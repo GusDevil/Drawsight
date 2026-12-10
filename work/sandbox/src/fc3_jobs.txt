@@ -1,0 +1,14 @@
+7 10 cec
+7 10 nocec
+7 20 cec
+7 20 nocec
+11 10 cec
+11 10 nocec
+11 20 cec
+11 20 nocec
+3 10 cec
+3 10 nocec
+3 20 cec
+3 20 nocec
+3 40 cec
+3 40 nocec

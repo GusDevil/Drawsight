@@ -1,0 +1,99 @@
+"""Automatic version of the Dec 9 2026 hand-run combiner (site build). Same math, no hand-typed dates or file names.
+Inputs:
+  data/standing.json            {"A": "<prefix>", "B": "<prefix>", "worst": "<prefix>", "best": "<prefix>", "w_hist": 0.92, "alt": {"A": ..., "B": ...}}
+                                (alt = runs with the older fortnightly-French schedule, weight 1 - w_hist; if missing, the main runs are used)
+  ee_model/live/hc_latest.json  main model (by_week, size_probs)
+  ee_model/live/weekcall_latest.json  chance of a CEC round in a draw week
+Rule for the sandbox's two variants (CEC round in each future draw week or not): weight = 0 in a draw week where a CEC round already ran
+(both variants are then the same run); later weeks = the week call's chance of a CEC round. (v18 used the main model's p_cec_first, which
+now means "a post-Nov 3 CEC round has run", = 1 since round #458; the week-call chance is the closer match to what the variants simulate.)
+Main model date for each sandbox date = the nearest by_week date (within 4 days).
+Writes data/scenarios_final_current.json and data/scenarios_final_auto_<stamp>.json. Usage: python3 combine_auto.py [--v18]"""
+import json, glob, re, sys, datetime, numpy as np, pandas as pd
+D = '/home/claude/work/sandbox/data/'; L = '/home/claude/work/ee_model/live/'
+ST = json.load(open(D + 'standing.json'))
+H = json.load(open(L + 'hc_latest.json'))
+WC = json.load(open(L + 'weekcall_latest.json'))
+T = pd.read_csv('/home/claude/work/ee_model/data/ircc_rounds.csv', parse_dates=['date'])
+SP = {int(k): v for k, v in H['size_probs'].items()}; SZ = ['2500', '3000', '3500', '4000']
+W_HIST = float(ST.get('w_hist', 1.0))
+def load(fc):
+    rx = re.compile(re.escape(fc) + r'_s(\d+)_p([\d.]+)_(\w+)\.json'); out = []
+    for f in glob.glob(D + f'{fc}_*.json'):
+        m = rx.search(f)
+        if m and m.group(1) in ('7', '11'):
+            try: out.append(dict(pile=m.group(2), cec=m.group(3) == 'cec', o=json.load(open(f))))
+            except Exception: pass
+    return out
+RUNS = {k: load(ST[k]) for k in ('A', 'B', 'worst', 'best')}
+DATES = sorted(RUNS['A'][0]['o']['by_date'])
+def nearest_main(d):
+    ks = sorted(H['by_week']); dd = pd.Timestamp(d)
+    k = min(ks, key=lambda x: abs((pd.Timestamp(x) - dd).days))
+    return k if abs((pd.Timestamp(k) - dd).days) <= 4 else None
+def week_monday(d): d = pd.Timestamp(d); return d - pd.Timedelta(days=d.weekday())
+def pcf(d):
+    if '--v18' in sys.argv: return 0.0 if d == DATES[0] else H['by_week'][nearest_main(d)]['p_cec_first']
+    mon = week_monday(d)
+    if ((T.type == 'CEC') & (T.date >= mon) & (T.date <= pd.Timestamp(d))).any(): return 0.0
+    return float(WC['probs'].get('CEC', 0.5))
+def rank_b(x, b):
+    r0 = x['3500']['rank']; above = x['hc_above_491']; n = dict(x['n_eq']); n['491'] -= 1; frac = (r0 - 1 - above) / max(n['491'], 1)
+    return r0 if b == 0 else above + sum(n[str(491 - k)] for k in range(0, b)) + frac * n[str(491 - b)] + 1
+def stats(runs, piles, corr, b):
+    res = {}
+    for d in DATES:
+        w = pcf(d); cut = {}; pp = []
+        for pile in piles:
+            for z in SZ:
+                v = [np.mean([r['o']['by_date'][d][z]['cutoff'] for r in runs if r['pile'] == pile and r['cec'] == c]) for c in (True, False)]
+                cut.setdefault(z, []).append(w * v[0] + (1 - w) * v[1] + corr)
+            v = [np.mean([sum(p for zz, p in SP.items() if rank_b(r['o']['by_date'][d], b) <= zz) for r in runs if r['pile'] == pile and r['cec'] == c]) for c in (True, False)]
+            pp.append(w * v[0] + (1 - w) * v[1])
+        res[d] = dict(cut={z: float(np.mean(v)) for z, v in cut.items()}, p491=float(np.mean(pp)))
+    return res
+def mix(a, b, wa):
+    return {d: dict(cut={z: round(wa * a[d]['cut'][z] + (1 - wa) * b[d]['cut'][z], 1) for z in SZ}, p491=round(wa * a[d]['p491'] + (1 - wa) * b[d]['p491'], 3)) for d in DATES}
+out = dict(made_at=datetime.datetime.now().strftime('%Y-%m-%dT%H:%M'), standing=ST, dates=DATES,
+           main={d: dict(cut=H['by_week'][nearest_main(d)]['forecast_2500_3500_4000'], p491=H['by_week'][nearest_main(d)]['p491_if_healthcare'], main_date=nearest_main(d)) for d in DATES})
+if '--v18' in sys.argv:   # reproduce v18's special case for the first week (main CEC-first branch, size-weighted)
+    _sp = {z: float(p) for z, p in H['size_probs'].items()}
+    out['main'][DATES[0]]['p491'] = round(sum(_sp[z] * H['by_size'][z]['cec_first']['p491'] for z in H['by_size'] if z in _sp), 3)
+    out['main'][DATES[0]]['cut'] = {z: H['by_size'][z]['cec_first']['forecast'] for z in ('2500', '3500', '4000')}
+# the equation model's weekly output lists 2,500 / 3,500 / 4,000 only. Fill the other simulated sizes (3,000) from its by-size run, moved by the
+# date shift seen at the listed sizes (its level is additive in ln(days since the last round)), so every size's headline is a true average of both models.
+for d in DATES:
+    c = dict(out['main'][d]['cut']); out['main'][d]['cut'] = c
+    listed = [z for z in c if z in H.get('by_size', {})]
+    sh = float(np.mean([c[z] - H['by_size'][z]['forecast'] for z in listed])) if listed else None
+    for z in SZ:
+        if z not in c and z in H.get('by_size', {}) and sh is not None: c[z] = round(H['by_size'][z]['forecast'] + sh, 1)
+alt = ST.get('alt', {})
+for nm in ('A', 'B'):
+    main_s = stats(RUNS[nm], ('0', '0.17'), 1, 1)
+    alt_s = stats(load(alt[nm]), ('0', '0.17'), 1, 1) if alt.get(nm) else main_s
+    out[nm + '_F'] = mix(main_s, alt_s, W_HIST); out[nm + '_F_hist_only'] = main_s
+out['corner_worst'] = stats(RUNS['worst'], ('0',), 2, 2); out['corner_best'] = stats(RUNS['best'], ('0.17',), 0, 0)
+out['pcf'] = {d: pcf(d) for d in DATES}
+out['final'] = {}
+try: WM = float(json.load(open('/home/claude/work/pipeline/machine_state.json'))['weights']['Healthcare']['main'])
+except Exception: WM = 0.5
+if '--v18' in sys.argv: WM = 0.5
+out['weight_main'] = WM
+for d in DATES:
+    sb = np.mean([out['A_F'][d]['cut']['3500'], out['B_F'][d]['cut']['3500']]); sp = np.mean([out['A_F'][d]['p491'], out['B_F'][d]['p491']]); m = out['main'][d]
+    out['final'][d] = dict(cut3500=round(float((1 - WM) * sb + WM * m['cut']['3500']), 1), cut3500_worst=round(max(out['corner_worst'][d]['cut']['3500'], m['cut']['3500']), 1),
+                           cut3500_best=round(min(out['corner_best'][d]['cut']['3500'], m['cut']['3500']), 1), p491=round(float((1 - WM) * sp + WM * m['p491']), 3),
+                           p491_worst=round(min(out['corner_worst'][d]['p491'], m['p491']), 3), p491_best=round(max(out['corner_best'][d]['p491'], m['p491']), 3),
+                           by_size={z: round(float((1 - WM) * np.mean([out['A_F'][d]['cut'][z], out['B_F'][d]['cut'][z]]) + WM * (m['cut'][z] if z in m['cut'] else np.mean([out['A_F'][d]['cut'][z], out['B_F'][d]['cut'][z]]))), 1) for z in SZ},
+                           sandbox_cut3500=round(float(sb), 1), main_cut3500=m['cut']['3500'], sandbox_p491=round(float(sp), 3), main_p491=m['p491'])
+stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M')
+if '--v18' not in sys.argv:
+    json.dump(out, open(D + f'scenarios_final_auto_{stamp}.json', 'w'), indent=1)
+    json.dump(out, open(D + 'scenarios_final_current.json', 'w'), indent=1)
+else:
+    json.dump(out, open('/tmp/combine_auto_v18check.json', 'w'), indent=1)
+for d in DATES:
+    f = out['final'][d]
+    print(d, '| main', out['main'][d]['cut'].get('3500'), out['main'][d]['p491'], '| A', out['A_F'][d]['cut']['3500'], out['A_F'][d]['p491'], '| B', out['B_F'][d]['cut']['3500'], out['B_F'][d]['p491'],
+          '| FINAL 3500', f['cut3500'], (f['cut3500_best'], f['cut3500_worst']), 'P491', f['p491'], (f['p491_worst'], f['p491_best']), 'pcf', out['pcf'][d])

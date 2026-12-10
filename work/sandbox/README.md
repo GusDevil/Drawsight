@@ -1,0 +1,277 @@
+# Express Entry pool sandbox (agent-based, built Dec 2 2026)
+
+A bottom-up replay of the whole Express Entry pool. Every candidate is one block with real CRS attributes (age, education,
+Canadian education, four language abilities, Canadian and foreign experience, spouse factors, sibling, French, occupation
+NOC 2011, in-Canada or abroad, profile date, expiry, nomination, job offer). Score is computed with the exact CRS grid
+(recon/crs.py) every time it is needed, so ageing, extra experience and the Nov 3 2026 points act on each block by date.
+
+## What drives it (all from IRCC data unless noted)
+- Start: IRCC pool snapshot of Apr 13 2025 (15 bands). Each later snapshot is used only when IRCC published it (with the
+  round that carries it). Reconciliation adds/removes blocks band by band and learns per-band inflow (learn_inflow).
+- Attribute templates: src/library.py (priors from IRCC invitee open data, data/ODP-EE_*.pkl), exact CRS per template.
+- Occupations: IRCC invitee mix by program (CEC for in-Canada, FSW for abroad, 2025+26), healthcare mix inside the category
+  from hc_noc/Healthcare_invitees_by_NOC_IRCC_data_2024_2026.csv. Category lists by date in src/tables.py (2025 lists, then
+  Feb 18 2026 lists with 12 months experience; physicians, senior managers, researchers need Canadian experience).
+- Nov 3 2026: occupation points +20/+40/+70 (186 listed NOCs, hw/hw_list.py, tier by NOC) for in-Canada blocks with >=12 months;
+  job offers (offer_cec 0.049, offer_abroad 0.019 of the pool; increments OT/AT in engine.py).
+- Rounds: every IRCC round replayed with its real size. Before each round the sandbox PREDICTS the cutoff from its own state,
+  then learns the real cutoff (relabels blocks at the same score: stream, French, occupation) and invites the top N
+  (CRS, then profile date). Exits: expiry (recreate 0.6), withdrawals 10%/yr, retests 15%/yr, PNP nominations at a learned rate.
+
+## Dec 2 2026 changes (evidence in data/)
+1. Post-Nov-3 placement fix: blocks added to fill a band, and relabelled blocks, are given a template that lands on the
+   target score after the new points (_settle). Ordinary inflow is the same stream as before Nov 3 and now also gets the points.
+2. Healthcare cutoff lessons act within kw=10 points above a cutoff (was 40). IRCC's own before/after snapshots measure how
+   many healthcare invitees came from each band (recon/hc_invitee_bands.json). kw=40 put far too many healthcare candidates
+   at 501-520 in 2026 (Jun 25: 1,267 vs IRCC 503; Sep 4: 951 vs 557). kw=10: 639 and 601. Fit-window band error favoured
+   kw=40 (110 vs 145 per band), test window strongly favoured kw=10 (75 vs 300); chosen on all windows: disclosed, so the
+   2026 band test error of kw=10 is not a clean out-of-sample number. Cutoff skill is the same.
+3. Band-shape learning from those depletions (eta_band) was tested and rejected (made 2026 bands worse).
+4. Scenario tool set_pile_share: healthcare share of the pool at 441-475 before Nov 3 (no IRCC series measures it in 2026).
+5. After the independent review (Dec 2, /tmp/review_sb): forecast physicians rounds clear every eligible physician (all 2026
+   physicians rounds did; was fixed at 250), learn_post=False
+   (one post-reform snapshot cannot separate a one-off surge from lasting inflow), +1 point cutoff correction in the
+   forecast (walk-forward healthcare bias -2.2/-2.6; half-shrunk correction without the burn-in round improves MAE
+   3.43->2.96 and 3.29->3.11; bias is -0.6/-1.0 for rounds >=3,000 and -5 for <=2,500).
+
+## Dec 3 2026 changes (checks against IRCC data that the sandbox was not fitted to before)
+6. 2026 healthcare list fixed: 32104 animal health technologists (3213) and 32123 cardiology technologists (3217) are on it
+   (37 occupations, same as 2025); an earlier summary had dropped them.
+7. French ability by stream (fr_ratio=8: French 8x as common abroad). IRCC open data, invitees by score x program, Jan-Jun 2026:
+   table mismatch 30% -> 12% (401-450: IRCC 2,330 CEC / 17,115 FSW; sandbox was 6,673 / 9,125, now 2,424 / 13,361).
+   French cutoff fit MAE 10.0 -> 9.4-9.6. Raises the healthcare cutoff somewhat (fewer in-Canada healthcare leave via French rounds).
+8. Job offers: _assign_offers ('random' default; 'listed' mode = offers only in high-wage occupations, 50/70/100) and an optional
+   post-Nov-3 inflow surge: tested against the Nov 22 snapshot (src/nov22_fit.py, 45 variants): none closes the gap. Not adopted.
+9. Stream-mix tools tested, not adopted (mixed evidence): sin_lo/sin_mid, hc_stream_ratio, hc_in_target, hc_fr_mult, kw_fr. Nov 22 snapshot residual (+1,600 at 501-600, -300..-1,100 per band at 431-500).
+10. Sensitivity noc_by_score (occupation mix inside healthcare by typical score): ~30 places; not adopted.
+
+## Dec 3 2026, afternoon
+11. gamma_listed=0.3: in-Canada high-wage share thins below 510 (CEC invitee mix is from 500+ scorers; IRCC's largest pool
+    occupations include food service supervisors and cooks). Nov 22 one-step miss sum 6,156 -> ~5,000. Tested on the next snapshot.
+12. Tier misses fixed: 2148 -> +40, 0651 -> +20, 5121 -> +20 x half.
+13. IRCC open data window corrected: the 2026 file runs Jan-Sep 2026 and counts ~65% of ITAs (2025: 74,495 of 113,998), so
+    shares, not counts, are compared. CEC share of invitees by score, Jan-Sep 2026 (IRCC / sandbox): 351-400 9% / 18%;
+    401-450 12% / 17%; 451-500 48% / 55%; 501-600 96% / 98% (before the Dec 3 fixes: 22% / 42% / 72% / 99%).
+14. WITHDRAWN: "healthcare invitees 70% in Canada vs IRCC 53%" compared healthcare-round invitees with all-round healthcare-NOC
+    invitees. Like-for-like (all rounds, healthcare primary occupation) the sandbox has 54%.
+15. Exact mirror: per-block exactness offset `adj` + Pool._exact (rounds) + exact band loop (snapshots). verify_exact.py:
+    45/45 snapshots identical band by band, 114/114 rounds identical in size and cutoff. Predictions are still made before
+    each round's / snapshot's data is used, so the skill numbers below are honest.
+16. Both models side by side: src/combine.py (main model hc_latest.json + sandbox summary): combined (equal weight), worst
+    (sandbox own pile + 2-point correction), best (thinnest pile, no correction).
+17. src/gainers.py: who gained on Nov 3 and where they sit (doc tab "Nov 3 gainers").
+
+## Dec 3 2026, evening: error audit (doc tab "Error audit (Dec 3)", generated by src/make_audit_md.py -> data/audit_tab.md)
+18. Noise floor: same Oct 28 state, 6 fresh random draws -> ~40 per band (src/nov22_combos.py). Nov 22 miss 554 per band (14x).
+19. Normal one-step error of the 431-500 total, 37 snapshots Jun 2025-Oct 2026 (after burn-in): SD 703, mean ~0, max 1,679;
+    mean band error 1.2% (excl. 601+). Nov 22: +3,689 = 5.2 SD -> a real post-reform change, not noise.
+20. Mechanism search: 17 fingerprints (nov22_fingerprints.py, nov22_surge.py, nov22_relabel.py), all 833 combinations of 1-3,
+    NNLS + leave-one-band-out CV (nov22_combos2.py -> data/nov22_combos2.json). Best single: ~3,250 extra usual-mix profiles at
+    431-500 (CV 374 vs 554). Best 3: CV 189; 12 best 189-267 with different mechanisms -> not identifiable from one snapshot.
+    Offers / tier misses alone push to 501-600 and cannot make the pattern.
+21. Engine options (default off, verify_exact still 45/45 + 114/114): recon_listed=[lo,hi] (post-reform reconcile entrants in
+    that range are in-Canada, listed occupations), surge_listed=[rate/day at Nov 3, lo, hi, half-life] + surge_kind
+    ('listed'|'generic') + surge_from (day). Runs: fc10a (H1a one-off listed), fc10b (H1b listed continuing 240/d, hl 30),
+    fc10c (H2 generic continuing 210/d, hl 30); fc_run10.sh / fc_run11.sh; compare_hyp.py -> data/compare_hypotheses.json.
+    Result: one-off explanations +0.00..+0.01; continuing generic surge 0.00/-0.04/-0.07/-0.04 (Dec 10/24, Jan 7/21).
+22. Pre-registered test: data/PREREG_hypotheses_2026-12-03.json (prereg_hyp.py). IRCC 431-500 total vs H0 88,952 (Dec 6):
+    excess < +703 one-off; > +1,405 continuing; between undecided. Score it with the next IRCC pool count.
+23. Not fixed (measured): template library ages/education hand-set (invitees: too few master's, too few 40+, age-18 pile-up
+    from clipping). Education is static; age drift effect estimated (not run) at a few dozen healthcare competitors.
+
+## Dec 3 2026, night: mirror loop (doc tab "Mirror loop (Dec 3)", generated by src/make_mirror_md.py -> data/mirror_tab.md)
+24. Hidden-attribute calibration: src/calib_lib.py fits template weights (data/library_w1.npz + .json) so invitees match IRCC open data
+    2025-Sep 2026 by program (CEC: age group x Canadian education; FSW: age group x foreign education). Hard rules: age >= 19; Canadian
+    credential <= highest education (removes 9.7% of in-Canada templates). Engine: Library(w=prm['lib_w']) weighted sampling inside
+    each score (scores unchanged).
+25. Nominations: src/fit_nom.py fits selection weight exp(beta*(s-450)/100) x in-Canada boost to IRCC PNP invitees (base score, age,
+    Canadian education): beta -1.0, boost 5.0, learning from PNP cutoffs off (learn_nom 0; it dragged nominees to <=300). Engine:
+    nom_beta0 param.
+26. src/validate_mirror.py = one replay, all checks (cutoff errors, one-step pool error, Nov 22, invitee attributes, healthcare
+    invitees by band vs recon/hc_invitee_bands.json); src/run_jobs.py runs lists; src/compare_val.py -> data/mirror_scoreboard.json
+    (composite = mean of each check / published value). Adopted: w1nom_eb3 = lib_w + nominations + eta_band 0.3 (composite 0.77).
+27. Forecast with the adopted mirror: data/fc12_* (src/run_fc.py). Sensitivity: healthcare at 481-500 raised to IRCC's band evidence.
+28. Side quest: src/oinp_rank.py (Ontario Workforce Priority EOI grid on in-Canada blocks; cut-offs of Dec 1 2026), src/oinp_facts.py
+    (IRCC: Ontario PNP invitees' base CRS). Hypothetical: OWPS does not require an EE profile; TEER 4-5 cannot be in EE.
+ADOPTED CONFIG = FINAL + {"lib_w": "/home/claude/work/sandbox/data/library_w1.npz", "nom_beta0": -1.0, "nom_in_boost": 5.0,
+    "learn_nom": 0.0, "eta_band": 0.3}
+
+## Dec 8 2026: anchored to IRCC's Dec 6 count; French-round correction
+29. run.py replays every published round (end=None); forecast.py starts after the last IRCC round (t_last). verify 46/46, 115/115.
+30. src/score_prereg_dec6.py -> data/SCORE_prereg_dec6.json (pre-registered v3 and Dec 4 v4 vs IRCC Dec 6; hypothesis test: one-off).
+31. src/french_bias.py -> data/french_bias.json: per 1,000 French ITAs the sandbox misses 401-420 by about -45 and 431-490 by +140.
+    Engine eta_frband: at each snapshot after French rounds, move the French share by score toward the measured residual (walk-forward).
+32. src/recon_hc_share.py, recon_hc_jump.py, trace_hc.py: checks of who the Dec 6 reconcile adds (9% healthcare at 501-600) and the
+    physicians-round skip bug (found and fixed). Forecasts fc15 (adopted) and fc16 (+ eta_frband 0.3); combine_v9.py.
+
+33. Dec 8 7 am: src/week_sandbox.py (cutoff by size for CEC/French/Healthcare from the Dec 6-reconciled state, alone and after CEC 3,000;
+    eligible counts) -> data/week_<version>_s<seed>.json; src/week_reconcile.py -> data/week_reconcile_dec8.json (incl. the chance at 491
+    under 2026 healthcare sizes 3,500/4,000). Live tracker: "Week of Dec 7-11: every approach" table.
+
+34. Dec 8 8 am: src/flows_rescore.py -> data/flows_adopted_s7/11.json (every block tracked Oct 25 -> Dec 7: invited, left, newcomers,
+    score changes, Nov 3 rescore by band, gainers by band, healthcare by band; pre-rescore scores taken the day before Nov 3 because
+    score() adds the new points from Nov 3 on). src/make_flows_md.py prints the tables.
+35. Engine: learn_inflow_post (post-reform flow learning rate, used only with learn_post true). Out-of-sample test (learn to Nov 22,
+    predict Dec 6): src/mirror_post_score.py -> data/mirror_post_score.json. Mirror A = adopted + eta_frband 0.3 (1.20% band miss);
+    mirror B = A + learn_post true, learn_inflow_post 0.5 (0.98%, total +929 too many). Dec 3 adopted version retired (1.48%).
+36. src/week_proj.py -> data/wp_<frb3|frb3lp50>_s*.json: this week's cutoffs and the Dec 20 count (no rounds / CEC 3,000 + French 5,000).
+    data/PREREG_dec20_pool_2026-12-08.json. Forecasts fc16 (A) and fc17 (B); combine_v10.py -> combined_view_v10 (= combined_view.json).
+STANDING CONFIGS (from Dec 8): A = adopted + {"eta_frband": 0.3}; B = A + {"learn_post": true, "learn_inflow_post": 0.5}. Run both.
+
+## Final walk-forward backtest (Jul 2025 - Nov 26 2026; seeds 7 / 11; FINAL in src/final_bt.py)
+CEC 27 rounds MAE 1.4 / 1.3; Healthcare 8 rounds MAE 3.4 / 2.9 (bias -2.6 / -2.4); French 19 rounds MAE 8.2 / 8.0;
+French Nov 25 401-402 (actual 401); STEM Nov 26 547-548 (actual 547); small categories and PNP not usable.
+Snapshot one-step band error 0.7-2.5% before Nov 3; Nov 22 (first after Nov 3): within 3% in 7 of 15 bands, 481-490 -10%.
+
+## Forecast, both models (data/sandbox_forecast_summary_v6.json, data/combined_view.json; runs data/fc9_*.json)
+P(invited | healthcare round): Dec 10 main 0.505 / sandbox 0.47 / combined 0.49 (worst 0.21, best 0.59); Dec 24 0.43/0.41/0.42;
+Jan 7 0.38/0.33/0.35; Jan 21 0.32/0.21/0.26; next healthcare round whenever 0.35/0.32/0.33 (worst 0.19, best 0.40).
+Dec 10 at 3,500: main 487, sandbox 488.
+
+## Pre-registered next IRCC snapshot
+data/PREREG_next_snapshot_2026-12-03.json (06:03 UTC) and data/PREREG_next_snapshot_v3_2026-12-03.json (18:42 UTC, final).
+
+## Run
+python3 src/final_bt.py 7            # backtest of the final configuration
+python3 src/forecast.py '<json prm>' 7 cec|nocec   # play forward (prm = FINAL in src/final_bt.py, optional pile_share)
+python3 src/prereg_snapshot.py 7    # sandbox's picture of the pool now + next-snapshot prediction
+python3 src/summarize_fc.py 'data/fc7_*_m0_*.json' 'fc7_s(?P<seed>\\d+)_p(?P<pile>[\\d.]+)_m0_(?P<cec>\\w+)\\.json'
+data/library.npz is regenerated by python3 src/library.py (not stored).
+data/library_w1.npz (adopted mirror weights) is not stored either: after library.py run
+  python3 src/calib_lib.py --rebuild data/library_w1.npz data/library_w1.npz   (reads the fitted factors in data/library_w1.json; identical weights)
+37. Dec 8 9 am: src/hc_gain_dist.py -> data/hcgain_<A|B>_s<7|11>.json: size of Nov 3 point gains among healthcare-eligible blocks
+    (nominees excluded) at the rescore and in the Dec 7 pool; all / 492+ / 471-491. Gainers ~10.5-10.8% at Nov 3, ~11.8-12.2% now;
+    of gainers: +40 ~47%, +70 ~21-23%, +20 ~13.5-14%, +50 ~5-7%, +10 ~5%, +30 ~3.5%, +60/80/90/100/120 ~2.5% together.
+    492+ now: ~66% hold Nov 3 points. Occupation-point shares are rule-based; job-offer shares (~1/4 of gainers) rest on assumed rates.
+38. Dec 8 9:30 am: src/hc_gain_bands.py -> data/hcgband_<A|B>_s<7|11>.json: pre-gain band (score minus offer and occupation points) and
+    post band of healthcare blocks with gain exactly +20/+40/+70, at Nov 3 and now. +40: >99% occupation points, all in Canada, median
+    pre 460, 59-63% at 441-480 before; 53-55% crossed 491. +70: ~2/3 in Canada (median pre ~467), ~1/3 abroad job offers (median
+    pre 393; src/hc_gain70_split.py check, which skips the Oct 25 reconcile, so its totals differ slightly); 62-63% crossed 491.
+39. Dec 8 9:45 am: src/hc_dec6.py -> data/hcdec6_<A|B>_s<7|11>.json: healthcare-eligible (non-nominee) blocks by band after the Dec 6
+    reconcile: total 37,100-37,900 (~16% of IRCC's 235,802); above 491: 3,964-4,149; at 491: 99-112.
+    Healthcare share 17-22% of each band below 491, 8.7-9.2% at 491-500, 6.6-6.9% at 501-600. Healthcare walk-forward (A = B on
+    healthcare): MAE 3.0, bias -2.2/-2.5 (8 rounds), -1.2/-1.4 for rounds >= 3,000; main hc_model strict walk-forward recomputed:
+    MAE 2.51, bias +0.6 (5 rounds); mean of both MAE ~2.2. Both low on Sep 4 (-7 / -2.9). All backtest rounds pre-Nov 3.
+
+40. Dec 8 10-11 am: IRCC customized pool table (Oct 19 2026, program x NOC x 50-point CRS; data_ircc/rts43447/). src/sandbox_oct19.py
+    (sandbox in the table's layout), engine.occ_recon + prm occ_recon=data/occ_targets_oct19.json (run.py applies it on the table's
+    date; P._t_last = replay's last day, used by the hc_* scripts), prm sin_file 'recon' | 'start', prm p_lm (engine field nolm),
+    P.lm_pts(). src/fit_post.py (fast post-reform refit from a copy of the pre-Nov 3 state), src/hc_share_nov2.py, src/combine_v11.py.
+    Validation tags d8occ_*, d8occS_* (rejected), d8occR_* (adopted). Forecasts fc18 (A_R) and fc19 (B_R).
+STANDING CONFIGS (from Dec 8 11:00): A_R = data/config_AR.json, B_R = data/config_BR.json. Run both; combine_v11.py.
+
+41. Dec 9 night: audit + fine-tune + combined scenarios (see ee_model/README Dec 9 00:00 entry). run_fc.py: 4th arg pile list, 5th arg seed
+    list. engine.occ_recon 'hc_shift'. src/combine_scen.py, combine_final.py, combine_final_surge.py, fit_equation.py.
+42. Dec 9 00:15-00:55: within-range placement (owner: IRCC's Oct 19 table is 50-point ranges; whether a +40 gainer sat at 441 or 450 decides
+    481-490). engine.occ_recon gains 'listed_tilt' (float or [t351,t401,t451]: swap occupations between listed CEC blocks in one half of a
+    50-point range and non-listed in the other) and 'listed_moves' ([[src_lo,src_hi,dst_lo,dst_hi,frac]], same swap between named
+    10-point spans). Scores never change, so IRCC's 10-point pool counts and 50-point occupation totals still hold. Fit with fit_post.py
+    (tags d9lt*, d9lt3*, d9mv*). Whole-range tilts: Nov 22 better only at 0.3 in 401-450 and Dec 6 worse; all three ranges together worse.
+    Best: listed_moves [[401,430,441,450,0.15]]: Nov 22 RMSE 457->389, Dec 6 257->232 (seeds 7, 11); held-out seed 3: Nov 22 509->394,
+    Dec 6 221->260 (mixed). 481-490 gap +1,050 -> about +670; 441-450 caps it (more moves empty that band). Healthcare above 491 on Dec 6
+    unchanged within seed noise. Forecast fc29 (B_F3, piles 0.17/own, seeds 7, 11) vs fc28: this week 489.6->490.1 at 3,500, P491
+    0.436->0.405; later weeks within 0.3. combine_final_v12.py -> data/scenarios_final_dec9_v12.json: this week 488.4 (486.6-492.4),
+    P491 0.454 (0.214-0.528); Dec 21 week 490.7 / 0.343; Jan 4 week 492.9 / 0.245; Jan 18 week 495.1 / 0.175.
+43. Dec 9 00:40-01:00: inverse solve (owner: work back from the post-gain counts to the 10-point split inside IRCC's 50-point ranges).
+    Nov 3 gains are multiples of 10 (20/40/70, offers 50/70/100), so a 10-point band maps to an exact band. src/inverse_resp.py (engine
+    'occ_tag': trace every Oct 19 block to IRCC's Nov 22 count; data/inv_resp_s<seed>.npz, not stored) and src/inverse_solve.py (exact
+    equality-constrained ridge, KKT; fixed: every 10-point band total and every group's total per 50-point range; no negative cells;
+    fit Nov 22 351-600) -> data/inv_delta_lam<lam>.json. Engine 'occ_delta' applies it on Oct 19 (relabel within band). lam 300:
+    ~3,000 relabelled; Nov 22 RMSE 457->253 (seeds 7, 11), held-out seed 3 509->231; Dec 6 257->237 / seed 3 221->243 (MAPE 0.99->0.93
+    / 0.91->0.91); 481-490 gap +1,050 -> +200; healthcare above 491 3,744 -> 3,770 (noise). lam 3000 weaker (307 / 264).
+    Engine 'new_occ_pool' (owner: newcomers after Oct 19 get an occupation group from the pool's own mix at their 10-point band and
+    program): REJECTED by data (Nov 22 457->478, seed 3 509->528, Dec 6 257->279) but large: healthcare above 491 3,744 -> 2,576 (-31%),
+    toward a lower cutoff. Kept as a what-if only; newcomer occupation mix is the biggest unknown band counts cannot pin down.
+STANDING CONFIGS (from Dec 9 01:00): A_F4 = data/config_AF4.json, B_F4 = data/config_BF4.json (A_F / BF_surge20 + occ_delta lam 300).
+Forecasts fc31 (A_F4), fc30 (B_F4). Older: A_F, B_F2 (BF_surge20), B_F3 (moves A15) kept.
+Combined: src/combine_final_v13.py -> data/scenarios_final_dec9_v13.json (= scenarios_final_current.json): this week 488.2 at 3,500
+(486.6-492.4), P491 0.458 (0.214-0.528); Dec 21 week 490.7 / 0.343; Jan 4 week 492.9 / 0.256; Jan 18 week 494.9 / 0.175. By size this
+week 4,000 484.4, 3,000 494.5, 2,500 499.0. Within 0.2 of 00:45; cutoff equation not refitted (no change to explain).
+44. Dec 9 01:10-01:35 working back from Oct 19 (owner). src/oct19_backcheck.py (replay WITHOUT the Oct 19 reset; healthcare totals Sep 8
+    and Oct 19, group mix per 50-point range x program, past round errors) -> data/backcheck_<tag>_s<seed>.json. Model's own process:
+    healthcare Sep 8 31,949-32,500 (IRCC 31,400 +/-2,100), Oct 19 33,366-34,016 (IRCC ~33,100), growth +1,417-1,516 (IRCC +1,700);
+    healthcare 401-550 20,368 vs 21,005; CEC healthcare share 10-17% high at 401-500, FSW share low (0.21 vs 0.36 at 451-500).
+    Engine 'new_grp_fix' (+ 'new_grp_fix_start'): new profiles reweighted by F = IRCC share / model share (src/make_grp_fix.py ->
+    data/new_grp_fix_oct19.json). After the reset only (config_BF5): Nov 22 253->244 / seed 3 231->260, Dec 6 237->237 / 243->222,
+    healthcare above 491 3,770->3,572. From the start (config_BF5start): Sep 8 healthcare 37,311-37,402 (+5,900, ~3 se off IRCC),
+    healthcare-round walk-forward MAE 3.00->3.31 (bias -2.38->-1.81), CEC 1.35->1.41. REJECTED (pool stock ratios are not inflow
+    ratios). new_occ_pool also implies healthcare +400-600 from Oct 19 to Dec 6 (base +2,600-2,800; IRCC +1,700 in the 6 weeks before
+    with a CEC round): second reason to reject it.
+    Engine 'surge_step' [day, factor] (IRCC updated its job-offer page Nov 18): wave x3 from the first step after Nov 18 (in practice
+    after Nov 22; Nov 3-22 is one step): Dec 6 RMSE 237->165, 501-600 miss +628->+150, healthcare above 491 3,770->3,746. Fitted on
+    Dec 6 only; pre-registered test = IRCC's next pool snapshot. Config data/config_BF4step3.json; forecast fc32 vs fc30 (B_F4):
+    this week 489.6->489.2, Dec 21 week 492.7->492.8, Jan 4 week 495.4->496.1 (P491 0.128->0.09), Jan 18 week 497.8->498.4. Scenario only.
+45. Dec 9 01:30-01:55 the owner's rule (explore every data-backed explanation of an error, adopt only what improves held-out data, then use
+    the closest match). Sandbox healthcare-round bias -2.4 (pre-reform walk-forward, 8 rounds x 2 seeds):
+    (a) IRCC experience rule (verified: from Feb 18 2026, 12 months in the occupation, in Canada or abroad, past 3 years; before, 6 months):
+        engine 'cat_foreign_q' added; no effect, because the sandbox already counts EVERY healthcare-NOC holder as eligible (no in-Canada
+        holder is short of 12 Canadian months; in-Canada <1 year people sit in the abroad class, which has no experience test). The
+        sandbox's eligibility is as generous as possible, so eligibility cannot explain a shortage of eligible people at the top.
+    (b) Healthcare shifted down in score in the model's new profiles (Oct 19: 451-500 -12%, 501-550 -21%, 401-450 +7%): program-blind
+        per-range factor (src/make_hc_range_fix.py, data/hc_range_fix_oct19.json, config_BF6*). From start: 451-500 healthcare 9,034 ->
+        9,436, Sep 8 total 30,571-31,229 (closer to IRCC), but round bias -2.38 -> -2.50, MAE 3.00 -> 3.00, CEC 1.35 -> 1.43. After the
+        reset: Nov 22 253->231 / seed 3 231->286, Dec 6 237->248 / 243->229, healthcare above 491 3,770->3,888. Not adopted (no held-out gain).
+    (c) Stock-ratio group fix (item 44): worse. (d) Error vs gap since last round: no relation. (e) Error vs round size: smaller for big
+        rounds (1,000: -5; 2,500: -3.8; 3,500: -2.3; 4,000: -0.5; slope +1.5 per 1,000, t about 1.4, n = 8): not significant.
+    Endpoint: no data-backed explanation improves held-out rounds; keep the backtest-chosen half correction (+1), full (+2) in the worst
+    case, none in the best. Note: the Oct 19 reset removes the stock shortage at 451-550 that existed before, so the post-reset bias may be
+    smaller; this cannot be checked until a healthcare round.
+    501-600 wave: closest match to Dec 6 = x3 after Nov 18 (fact: IRCC job-offer page update) -> B config now config_BF5w.json
+    (= config_BF4step3), forecast fc32. Combined: src/combine_final_v14.py -> scenarios_final_dec9_v14.json (= _current): this week 488.1
+    (486.6-492.4), P491 0.458 (0.214-0.528); Dec 21 week 490.7 / 0.343; Jan 4 week 493.0 / 0.246; Jan 18 week 495.1 / 0.165.
+46. Dec 9 01:35-02:10 whole pool (owner: every recalculation covers all NOCs and categories). data_ircc/rts43447/make_targets_cat.py ->
+    data/occ_targets_oct19_cat.json: Oct 19 groups = 2026 category (HC/STEM/TRADES/EDU/TRANSPORT/OTHER; NOC 2021 lists from IRCC's Feb 18
+    2026 announcement via immigration.ca, same source as tables.py) x tier (24 groups). engine.occ_recon uses T['groups'] when present;
+    occ_tag/occ_delta use the same groups. fit_post.py now records every non-PNP round from Oct 20 on (pred before the round, actual).
+    Category reset alone (config_BFcat, no solve) vs 8-group: Nov 22 457->397 (seed 3 509->476), Dec 6 257->258 (221->228), Transport
+    Oct 28 miss -37/-39/-32 -> +1/0/-2 (held out), STEM Nov 26 within 1, French Nov 25 -12..-17 -> -14..-19, healthcare above 491 noise.
+    Category solve: inverse_resp.py <seed> <prm> inv_cat; inverse_solve.py inv_cat 300 -> data/inv_cat_delta_lam300.json (Nov 22 fit
+    387->200, ~2,750 relabelled). config_BF7 (= BF5w with category reset + category solve) vs BF5w: Nov 22 253->201 (seed 3 231->281),
+    Dec 6 165->146 (143->125; MAPE 0.90->0.84, 0.76->0.65), Transport -31 -> -6..-8, French Nov 25 -16..-18 (open), STEM 0.
+    ADOPTED: A_F7 = config_AF7.json (fc34), B_F7 = config_BF7.json (fc33); combine_final_v15.py -> scenarios_final_dec9_v15.json.
+    Result (= scenarios_final_current.json): this week 488.4 at 3,500 (486.6-492.4), P491 0.443 (0.214-0.528); Dec 21 week 490.8 / 0.333;
+    Jan 4 week 493.2 / 0.234; Jan 18 week 495.4 / 0.164; by size this week 4,000 484.5, 3,000 495.4, 2,500 499.4.
+47. Dec 9 01:55-02:15 round schedule (found while auditing for the owner's whole-model question). forecast.py had a 5,000 French round the
+    day before every possible healthcare round, every fortnight. IRCC history: French in the week before a healthcare round 1 of 13 since
+    2024 (0 of 10 since 2025); 2026 French rounds every 24.3 days (sizes ~5,000, last Nov 25); physicians round in the week before all 3
+    healthcare rounds of 2026 (391, 271, 229). forecast.py FR_MODE 'hist' (French Dec 19, Jan 12, Feb 5; physicians kept); run_fc.py
+    6th arg. fc35 (B_F7) / fc36 (A_F7) hist; corners fc37 (worst: B_F7 + hc_shift +300 + full learning, own pile, +2) / fc38 (best: A_F7 +
+    hc_shift -300, pile 0.17, +0), both hist. Effect: the French round itself removed only ~50 healthcare above 491 (Dec 10 3,403 ->
+    3,446 without it); most of the ~330 drop Dec 7 -> Dec 10 is the physicians round + ageing. Sandbox this week +0.3..+0.9.
+    CEC-first chance this week 0.25 (no CEC round on Tuesday), applied to sandbox and main model (main p491 adjusted by size mix).
+    src/combine_final_v16.py (hist 0.92 / fortnight 0.08) -> scenarios_final_dec9_v16.json (= _current): this week 488.8 at 3,500
+    (487.0-493.5), P491 0.422 (0.214-0.483); Dec 21 week 490.8 / 0.329; Jan 4 week 493.5 / 0.234; Jan 18 week 495.4 / 0.164.
+    By size this week: 4,000 484.9, 3,000 496.1, 2,500 499.7.
+48. Dec 9 02:15-02:50 physicians (owner asked for a physicians-then-healthcare prediction). IRCC 2026 physicians rounds: Feb 19 391 at 169,
+    Jun 24 271 at 223, Sep 3 229 at 198, each the day before a healthcare round; every eligible physician invited; 2.2-3.2 newly eligible
+    a day. Sandbox had ~600 eligible physicians on Dec 7 (median score 527, ~430 above 491) and predicted past physicians-round cutoffs
+    411-471 (+252). Physicians get +70 on Nov 3 (hw_list: 31100/31101/31102 tier 70). IRCC Oct 19: 230 physicians in CEC (mostly 401-500),
+    3,568 FSW, ~28 above 501. Fixes: make_targets_cat2.py -> occ_targets_oct19_cat2.json (PHYS own group, 28 groups; reset gives 226 CEC
+    physicians, right ranges); engine 'phys_new_factor' (keep share of new physicians; rest relabelled; 'phys_relabel' hc / hc_tier /
+    nonhc_tier) + 'phys_new_factor_start'; inv_phys solve (lam 300). Factor 0.25 (IRCC rate): sandbox physicians round this week 257-313
+    (IRCC-implied ~265, 215-315). Past physicians rounds (factor from start): +252 -> +136; healthcare bias -2.38 -> -2.19 (not explained).
+    Pool fit vs B_F7: Nov 22 201 -> 228-239, Dec 6 146 -> 171-176 (worse; not isolated: group change + re-solve + factor). Adopted on the
+    direct IRCC physicians evidence. Configs A_F9 / B_F9 (fc40 / fc39); corners worst9 (factor 0.15, relabel within healthcare tier 70,
+    hc_shift +300, full learning, own pile, +2; fc41) and best9 (factor 0.37, relabel outside healthcare, hc_shift -300, pile 0.17; fc42).
+    forecast.py records physicians invited (phys_k). combine_final_v17.py -> scenarios_final_dec9_v17.json (= _current): this week 489.4
+    at 3,500 (487.0-496.5), P491 0.406 (0.063-0.483); sandbox A/B 491.6/492.1, P 0.34; main 487, 0.47. Dec 21 week 491.6 / 0.309;
+    Jan 4 week 494.1 / 0.215; Jan 18 week 496.2 / 0.143. By size this week 4,000 485.4, 3,000 497.4, 2,500 500.1.
+49. Dec 9 11:46 ROUND #458: CEC, Dec 9, 6,000 at 550 (tie-break Nov 30 2026 07:58:29 UTC). Scored: sandbox scan (cec_size_scan.py, 10:20
+    call) 551 (+1); main flow-anchored, extended to 6,000 with method unchanged (/tmp/cec_ext.py -> /home/claude/nov22/flows/
+    cec_from_flows_ext6000.json) 552 (540-556) (+2); main headline only at 3,000 (562). Timing call 0.18-0.30 for the rest of the week.
+    ircc_rounds.csv: #458 appended (backup ircc_rounds_before458.csv; distribution = Dec 6). forecast.py: this week physicians Thu Dec 10,
+    healthcare Fri Dec 11 (key '2026-12-11'). Reruns fc43 (B_F9), fc44 (A_F9), fc45 (worst9), fc46 (best9), all 'hist'. Physicians
+    invited Dec 10: 236-263. combine_final_v18.py (main this week = its CEC-first branch, p491 0.495) -> scenarios_final_dec9_v18.json
+    (= _current): Fri Dec 11 at 3,500 488.3 (485.5-493.0), P491 0.466 (0.214-0.589); by size 2,500 498.2, 3,000 494.5, 4,000 484.6.
+    Dec 21 week 490.5 / 0.348; Jan 4 week 493.3 / 0.24; Jan 18 week 495.1 / 0.164.
+    Weekly-total lens (owner): 2026 weekly ITA totals median 7,515, max 10,670 (Feb 16 week: CEC 6,000 + physicians 391 + HC 4,000); this
+    week 6,717 so far. Sizes keeping the week <= 10,670 (HC <= 3,700): P491 if healthcare 0.33 (sandbox 0.28, main 0.38) vs 0.47 with
+    the usual size mix. Precedent Dec 8 2025: CEC 6,000 then HC 1,000. History: 6 of 44 CEC rounds since 2024 followed by healthcare
+    within 3 days; 3 of 13 CEC rounds >= 4,000.
+STANDING (from 12:05): configs A_F9 / B_F9, schedule 'hist' (this week HC Fri Dec 11), combine_final_v18.py.
+PREVIOUS STANDING (from 02:50): configs A_F9 / B_F9, schedule 'hist', combine_final_v17.py.
+PREVIOUS STANDING (from 02:15): configs A_F7 / B_F7, schedule 'hist', combine_final_v16.py.
+PREVIOUS STANDING CONFIGS (from Dec 9 02:10): A_F7 = config_AF7.json (fc34), B_F7 = config_BF7.json (fc33); combine_final_v15.py.
+PREVIOUS STANDING CONFIGS (from Dec 9 01:55): A_F4 = config_AF4.json (fc31), B_F5w = config_BF5w.json (fc32); combine_final_v14.py.
+PREVIOUS STANDING CONFIGS (from Dec 9 00:55): A_F = data/config_AF.json, B_F3 = data/config_BF3.json (= config_BF_surge20 + listed_moves A15;
+B_F2 kept). Run both; combine_final_v12.py (central = own pile and 0.17 at +1; worst own +2; best 0.17 +0).

@@ -1,0 +1,6 @@
+7 '{}'
+7 '{"hc_fr_mult":0.4}'
+7 '{"hc_fr_mult":0.2}'
+7 '{"hc_fr_mult":0.4,"gamma_listed":0.3}'
+7 '{"hc_fr_mult":0.2,"gamma_listed":0.3}'
+7 '{"gamma_listed":0.3}'

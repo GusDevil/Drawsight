@@ -1,0 +1,494 @@
+{
+ "freq_all": {
+  "PNP": {
+   "hit": 21,
+   "miss": 0,
+   "fa": 2,
+   "brier": 2.75,
+   "weeks_right": 41,
+   "n": 43
+  },
+  "CEC": {
+   "hit": 16,
+   "miss": 2,
+   "fa": 5,
+   "brier": 4.8,
+   "weeks_right": 36,
+   "n": 43
+  },
+  "French": {
+   "hit": 5,
+   "miss": 7,
+   "fa": 5,
+   "brier": 5.93,
+   "weeks_right": 31,
+   "n": 43
+  },
+  "Healthcare": {
+   "hit": 0,
+   "miss": 3,
+   "fa": 0,
+   "brier": 3.08,
+   "weeks_right": 40,
+   "n": 43
+  },
+  "Trades": {
+   "hit": 0,
+   "miss": 2,
+   "fa": 0,
+   "brier": 2.06,
+   "weeks_right": 41,
+   "n": 43
+  },
+  "Education": {
+   "hit": 0,
+   "miss": 0,
+   "fa": 0,
+   "brier": 0.14,
+   "weeks_right": 43,
+   "n": 43
+  },
+  "Physicians": {
+   "hit": 0,
+   "miss": 3,
+   "fa": 0,
+   "brier": 2.94,
+   "weeks_right": 40,
+   "n": 43
+  },
+  "SeniorManagers": {
+   "hit": 0,
+   "miss": 3,
+   "fa": 0,
+   "brier": 2.8,
+   "weeks_right": 40,
+   "n": 43
+  },
+  "Transport": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 1.07,
+   "weeks_right": 42,
+   "n": 43
+  },
+  "Military": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 1.08,
+   "weeks_right": 42,
+   "n": 43
+  }
+ },
+ "freq_dev": {
+  "PNP": {
+   "hit": 12,
+   "miss": 0,
+   "fa": 2,
+   "brier": 2.29,
+   "weeks_right": 24,
+   "n": 26
+  },
+  "CEC": {
+   "hit": 8,
+   "miss": 2,
+   "fa": 4,
+   "brier": 3.41,
+   "weeks_right": 20,
+   "n": 26
+  },
+  "French": {
+   "hit": 0,
+   "miss": 6,
+   "fa": 2,
+   "brier": 3.55,
+   "weeks_right": 18,
+   "n": 26
+  },
+  "Healthcare": {
+   "hit": 0,
+   "miss": 2,
+   "fa": 0,
+   "brier": 2.02,
+   "weeks_right": 24,
+   "n": 26
+  },
+  "Trades": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 1.04,
+   "weeks_right": 25,
+   "n": 26
+  },
+  "Education": {
+   "hit": 0,
+   "miss": 0,
+   "fa": 0,
+   "brier": 0.09,
+   "weeks_right": 26,
+   "n": 26
+  },
+  "Physicians": {
+   "hit": 0,
+   "miss": 2,
+   "fa": 0,
+   "brier": 1.88,
+   "weeks_right": 24,
+   "n": 26
+  },
+  "SeniorManagers": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 1.05,
+   "weeks_right": 25,
+   "n": 26
+  },
+  "Transport": {
+   "hit": 0,
+   "miss": 0,
+   "fa": 0,
+   "brier": 0.07,
+   "weeks_right": 26,
+   "n": 26
+  },
+  "Military": {
+   "hit": 0,
+   "miss": 0,
+   "fa": 0,
+   "brier": 0.07,
+   "weeks_right": 26,
+   "n": 26
+  }
+ },
+ "freq_hold": {
+  "PNP": {
+   "hit": 9,
+   "miss": 0,
+   "fa": 0,
+   "brier": 0.46,
+   "weeks_right": 17,
+   "n": 17
+  },
+  "CEC": {
+   "hit": 8,
+   "miss": 0,
+   "fa": 1,
+   "brier": 1.38,
+   "weeks_right": 16,
+   "n": 17
+  },
+  "French": {
+   "hit": 5,
+   "miss": 1,
+   "fa": 3,
+   "brier": 2.38,
+   "weeks_right": 13,
+   "n": 17
+  },
+  "Healthcare": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 1.06,
+   "weeks_right": 16,
+   "n": 17
+  },
+  "Trades": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 1.01,
+   "weeks_right": 16,
+   "n": 17
+  },
+  "Education": {
+   "hit": 0,
+   "miss": 0,
+   "fa": 0,
+   "brier": 0.05,
+   "weeks_right": 17,
+   "n": 17
+  },
+  "Physicians": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 1.06,
+   "weeks_right": 16,
+   "n": 17
+  },
+  "SeniorManagers": {
+   "hit": 0,
+   "miss": 2,
+   "fa": 0,
+   "brier": 1.75,
+   "weeks_right": 15,
+   "n": 17
+  },
+  "Transport": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 1.0,
+   "weeks_right": 16,
+   "n": 17
+  },
+  "Military": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 1.02,
+   "weeks_right": 16,
+   "n": 17
+  }
+ },
+ "slot_all": {
+  "PNP": {
+   "hit": 21,
+   "miss": 0,
+   "fa": 2,
+   "brier": 2.75,
+   "weeks_right": 41,
+   "n": 43
+  },
+  "CEC": {
+   "hit": 16,
+   "miss": 2,
+   "fa": 5,
+   "brier": 4.8,
+   "weeks_right": 36,
+   "n": 43
+  },
+  "French": {
+   "hit": 4,
+   "miss": 8,
+   "fa": 2,
+   "brier": 5.7,
+   "weeks_right": 33,
+   "n": 43
+  },
+  "Healthcare": {
+   "hit": 0,
+   "miss": 3,
+   "fa": 0,
+   "brier": 3.11,
+   "weeks_right": 40,
+   "n": 43
+  },
+  "Trades": {
+   "hit": 0,
+   "miss": 2,
+   "fa": 0,
+   "brier": 1.87,
+   "weeks_right": 41,
+   "n": 43
+  },
+  "Education": {
+   "hit": 0,
+   "miss": 0,
+   "fa": 0,
+   "brier": 0.04,
+   "weeks_right": 43,
+   "n": 43
+  },
+  "Physicians": {
+   "hit": 0,
+   "miss": 3,
+   "fa": 0,
+   "brier": 2.77,
+   "weeks_right": 40,
+   "n": 43
+  },
+  "SeniorManagers": {
+   "hit": 0,
+   "miss": 3,
+   "fa": 0,
+   "brier": 2.8,
+   "weeks_right": 40,
+   "n": 43
+  },
+  "Transport": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 1.07,
+   "weeks_right": 42,
+   "n": 43
+  },
+  "Military": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 1.08,
+   "weeks_right": 42,
+   "n": 43
+  }
+ },
+ "slot_dev": {
+  "PNP": {
+   "hit": 12,
+   "miss": 0,
+   "fa": 2,
+   "brier": 2.29,
+   "weeks_right": 24,
+   "n": 26
+  },
+  "CEC": {
+   "hit": 8,
+   "miss": 2,
+   "fa": 4,
+   "brier": 3.41,
+   "weeks_right": 20,
+   "n": 26
+  },
+  "French": {
+   "hit": 0,
+   "miss": 6,
+   "fa": 0,
+   "brier": 3.61,
+   "weeks_right": 20,
+   "n": 26
+  },
+  "Healthcare": {
+   "hit": 0,
+   "miss": 2,
+   "fa": 0,
+   "brier": 2.77,
+   "weeks_right": 24,
+   "n": 26
+  },
+  "Trades": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 0.94,
+   "weeks_right": 25,
+   "n": 26
+  },
+  "Education": {
+   "hit": 0,
+   "miss": 0,
+   "fa": 0,
+   "brier": 0.02,
+   "weeks_right": 26,
+   "n": 26
+  },
+  "Physicians": {
+   "hit": 0,
+   "miss": 2,
+   "fa": 0,
+   "brier": 2.31,
+   "weeks_right": 24,
+   "n": 26
+  },
+  "SeniorManagers": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 1.05,
+   "weeks_right": 25,
+   "n": 26
+  },
+  "Transport": {
+   "hit": 0,
+   "miss": 0,
+   "fa": 0,
+   "brier": 0.07,
+   "weeks_right": 26,
+   "n": 26
+  },
+  "Military": {
+   "hit": 0,
+   "miss": 0,
+   "fa": 0,
+   "brier": 0.07,
+   "weeks_right": 26,
+   "n": 26
+  }
+ },
+ "slot_hold": {
+  "PNP": {
+   "hit": 9,
+   "miss": 0,
+   "fa": 0,
+   "brier": 0.46,
+   "weeks_right": 17,
+   "n": 17
+  },
+  "CEC": {
+   "hit": 8,
+   "miss": 0,
+   "fa": 1,
+   "brier": 1.38,
+   "weeks_right": 16,
+   "n": 17
+  },
+  "French": {
+   "hit": 4,
+   "miss": 2,
+   "fa": 2,
+   "brier": 2.09,
+   "weeks_right": 13,
+   "n": 17
+  },
+  "Healthcare": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 0.33,
+   "weeks_right": 16,
+   "n": 17
+  },
+  "Trades": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 0.93,
+   "weeks_right": 16,
+   "n": 17
+  },
+  "Education": {
+   "hit": 0,
+   "miss": 0,
+   "fa": 0,
+   "brier": 0.02,
+   "weeks_right": 17,
+   "n": 17
+  },
+  "Physicians": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 0.46,
+   "weeks_right": 16,
+   "n": 17
+  },
+  "SeniorManagers": {
+   "hit": 0,
+   "miss": 2,
+   "fa": 0,
+   "brier": 1.75,
+   "weeks_right": 15,
+   "n": 17
+  },
+  "Transport": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 1.0,
+   "weeks_right": 16,
+   "n": 17
+  },
+  "Military": {
+   "hit": 0,
+   "miss": 1,
+   "fa": 0,
+   "brier": 1.02,
+   "weeks_right": 16,
+   "n": 17
+  }
+ }
+}

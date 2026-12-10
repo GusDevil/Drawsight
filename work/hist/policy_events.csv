@@ -1,0 +1,45 @@
+date,kind,description,tag
+2015-01-01,regime,Express Entry launches; LMIA job offer or provincial nomination worth 600 points,rule
+2015-10-19,political,Federal election: Liberal majority (Trudeau),political
+2015-11-04,political,Minister John McCallum,political
+2016-03-08,target,2016 levels plan tabled,target
+2016-10-31,target,"2017 levels plan tabled (300,000 total)",target
+2016-11-19,rule,CRS reform: job-offer points cut from 600 to 50/200; Canadian study points added; 90-day ITA window,rule
+2017-01-10,political,Minister Ahmed Hussen,political
+2017-06-06,rule,CRS: French-language points (+15/+30) and sibling-in-Canada points (+15) added,rule
+2017-11-01,target,"First multi-year levels plan (2018-2020), rising Express Entry targets",target
+2018-10-31,target,Levels plan 2019-2021,target
+2019-10-21,political,Federal election: Liberal minority,political
+2019-11-20,political,Minister Marco Mendicino,political
+2020-03-12,target,"Levels plan 2020-2022 (Federal High Skilled 85,800 in 2020)",target
+2020-03-18,regime,COVID-19: all-program rounds stop; PNP and CEC-only rounds,regime
+2020-07-08,regime,All-program rounds resume alongside CEC/PNP,regime
+2020-10-27,rule,CRS: French points raised to +25/+50,rule
+2020-10-30,target,"Levels plan 2021-2023 (Federal High Skilled 108,500 in 2021)",target
+2021-01-06,regime,Program-specific era: CEC and PNP rounds only (no all-program rounds),regime
+2021-02-13,regime,"Record CEC round: 27,332 invitations at CRS 75",regime
+2021-09-15,regime,CEC and FSW rounds paused; PNP-only rounds (backlog),regime
+2021-09-20,political,Federal election: Liberal minority,political
+2021-10-26,political,Minister Sean Fraser,political
+2022-02-14,target,"Levels plan 2022-2024 cuts Federal High Skilled to 55,900 in 2022",target
+2022-06-23,rule,Bill C-19 royal assent: minister may select by category,rule
+2022-07-06,regime,All-program rounds resume after 18-month CEC/FSW pause,regime
+2022-11-01,target,"Levels plan 2023-2025 (Federal High Skilled 82,880 in 2023)",target
+2022-11-16,rule,NOC 2021 (TEER) adopted in Express Entry,rule
+2023-05-31,rule,"Category-based selection announced (healthcare, STEM, trades, transport, agriculture, French)",rule
+2023-06-27,regime,First category-based rounds,regime
+2023-07-26,political,Minister Marc Miller,political
+2023-11-01,target,"Levels plan 2024-2026 (Federal High Skilled 110,770 in 2024)",target
+2024-01-22,political,Cap on study permits announced,political
+2024-03-21,political,Target to cut temporary residents to 5% of population announced,political
+2024-05-30,regime,Shift to CEC- and PNP-focused rounds plus French; all-program rounds end,regime
+2024-10-24,target,"Levels plan 2025-2027 cuts PR targets; Federal High Skilled 41,700 plus In-Canada Focus 82,980 in 2025",target
+2025-02-27,rule,2025 categories: education added; STEM and transport dropped; French and healthcare prioritized,rule
+2025-03-14,political,Prime Minister Mark Carney; Minister Rachel Bendayan,political
+2025-03-25,rule,CRS: job-offer points removed,rule
+2025-04-28,political,Federal election: Liberal government,political
+2025-05-13,political,Minister Lena Metlege Diab,political
+2025-11-04,target,"Levels plan 2026-2028 with Budget 2025: Federal High Skilled 109,000 (2026), 111,000 (2027); francophone 9%",target
+2026-02-18,rule,"2026 categories: 12 months' experience; physicians, senior managers, researchers, military, transport",rule
+2026-10-16,rule,Labour Market Integration Factor announced; LMIA requirement for job-offer points removed,rule
+2026-11-03,rule,Labour Market Integration Factor and high-wage list take effect; scores recalculated; rounds paused up to 2 weeks,rule

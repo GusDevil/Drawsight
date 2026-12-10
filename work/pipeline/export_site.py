@@ -1,0 +1,498 @@
+"""Build the website's data files from the machine's current state. Usage: python3 export_site.py <site_dir> [--today YYYY-MM-DD]
+Reads only files the models already produce; writes <site_dir>/data/*.json. Never edits model files.
+Every number the site shows comes from here, so the pages never compute forecasts themselves (they only filter and display)."""
+import sys, os, json, glob, math, datetime, numpy as np, pandas as pd
+
+W = os.environ.get('EE_WORK', '/home/claude/work')
+L = f'{W}/ee_model/live'; SB = f'{W}/sandbox/data'; PIPE = os.path.dirname(os.path.abspath(__file__))
+SITE = sys.argv[1] if len(sys.argv) > 1 else f'{W}/site'
+OUT = f'{SITE}/data'; os.makedirs(OUT, exist_ok=True)
+TODAY = pd.Timestamp(sys.argv[sys.argv.index('--today') + 1]) if '--today' in sys.argv else pd.Timestamp(datetime.datetime.now().date())
+NOW = datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
+GRID = pd.Timestamp(json.load(open(f'{L}/config.json')).get('draw_grid_anchor', '2026-11-23'))
+
+def jload(p, default=None):
+    try: return json.load(open(p))
+    except Exception: return default
+def dump(name, obj):
+    json.dump(obj, open(f'{OUT}/{name}', 'w'), separators=(',', ':'), default=lambda o: o.item() if hasattr(o, 'item') else str(o))
+def r1(x): return None if x is None or (isinstance(x, float) and math.isnan(x)) else round(float(x), 1)
+
+CT = json.load(open(f'{PIPE}/category_tests.json')) if os.path.exists(f'{PIPE}/category_tests.json') else {'types': {}, 'pooled_small': {}}
+SMALL_RULE = 'Too few rounds to test a method for this category alone. Uses the method that did best across all small categories in walk-forward tests: the last cutoff, moved for the difference in round size (healthcare\'s measured size effect). The pool simulation\'s figure is shown beside it but not used: it missed badly on physicians and senior managers.'
+TYPES = {  # id: (name, kind, how we forecast it, confidence, chosen method in category_tests)
+    'Healthcare': ('Healthcare and social services', 'category', 'Two models side by side and averaged: the pool simulation and an equation fitted to IRCC\'s healthcare rounds. Averaging two models beat either alone in walk-forward tests.', 'high', 'avg_sim_ens'),
+    'CEC': ('Canadian Experience Class', 'program', 'The pool simulation. Best of every method tested on 30 CEC rounds since April 2025 (average miss 1.6 points; the statistical ensemble 2.8).', 'high', 'simulation'),
+    'French': ('French-language proficiency', 'category', 'Average of the pool simulation and the statistical ensemble. The average beat each model alone on 18 French rounds, in 2025 and in 2026.', 'medium', 'avg_sim_ens'),
+    'PNP': ('Provincial Nominee Program', 'program', 'Mean of the last 3 PNP cutoffs. It beat every other method in walk-forward tests in both 2025 and 2026. PNP cutoffs include the 600 nomination points and swing widely.', 'medium', 'mean_last3'),
+    'Trades': ('Trades', 'category', 'The pool simulation: best of the methods tested on IRCC\'s 3 trades rounds since April 2025. Three rounds is a small test, so the range is wide.', 'low', 'simulation'),
+    'Physicians': ('Physicians with Canadian work experience', 'category', SMALL_RULE, 'low', 'last_size_adj'),
+    'SeniorManagers': ('Senior managers with Canadian work experience', 'category', SMALL_RULE, 'low', 'last_size_adj'),
+    'Researchers': ('Researchers with Canadian work experience', 'category', 'No round yet: nothing to test or repeat.', 'none', None),
+    'STEM': ('STEM', 'category', SMALL_RULE, 'low', 'last_size_adj'),
+    'Education': ('Education', 'category', SMALL_RULE, 'low', 'last_size_adj'),
+    'Transport': ('Transport', 'category', SMALL_RULE, 'low', 'last_size_adj'),
+    'Military': ('Skilled military recruits', 'category', SMALL_RULE, 'low', 'last_size_adj'),
+    'General': ('General (all programs)', 'program', 'No general round since 2024.', 'none', None),
+    'FSW': ('Federal Skilled Worker', 'program', 'Rare program-only rounds.', 'none', None),
+    'FST': ('Federal Skilled Trades', 'program', 'Rare program-only rounds.', 'none', None),
+    'Agriculture': ('Agriculture and agri-food (retired in 2026)', 'category', 'Retired category.', 'none', None),
+}
+SMALL_TYPES = ('Physicians', 'SeniorManagers', 'STEM', 'Education', 'Transport', 'Military')
+BANDS = [('dd1', '601-1200'), ('dd2', '501-600'), ('dd4', '491-500'), ('dd5', '481-490'), ('dd6', '471-480'), ('dd7', '461-470'), ('dd8', '451-460'),
+         ('dd10', '441-450'), ('dd11', '431-440'), ('dd12', '421-430'), ('dd13', '411-420'), ('dd14', '401-410'), ('dd15', '351-400'), ('dd16', '301-350'), ('dd17', '0-300')]
+
+# ---------------- rounds ----------------
+T = pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv', parse_dates=['date', 'asof']).sort_values(['date', 'round'])
+rounds = []
+for _, r in T.iterrows():
+    d = dict(n=int(r['round']), date=str(r.date.date()), type=r.type, name=r['name'], size=int(r.itas), cutoff=int(r.crs))
+    if r.get('dd18', 0) and r.dd18 > 0:
+        d['asof'] = str(r['asof'].date()) if pd.notna(r['asof']) else None
+        d['pool'] = {b: int(r[k]) for k, b in BANDS}; d['pool_total'] = int(r.dd18)
+    rounds.append(d)
+dump('rounds.json', rounds)
+last = rounds[-1]
+pool_rounds = [x for x in rounds if 'pool' in x]
+
+# ---------------- accuracy: live + backtest ----------------
+acc_all = pd.read_csv(f'{L}/accuracy_all.csv') if os.path.exists(f'{L}/accuracy_all.csv') else pd.DataFrame()
+acc_log = pd.read_csv(f'{L}/accuracy_log.csv') if os.path.exists(f'{L}/accuracy_log.csv') else pd.DataFrame()
+bt = pd.concat([pd.read_csv(f'{W}/bt25/bt2025_withdata.csv'), pd.read_csv(f'{W}/bt25/bt2026_withdata.csv')])
+bt['date'] = pd.to_datetime(bt.date); bt['err'] = bt.withdata - bt.actual
+def margin(tp):
+    """Margin of error of the method this type uses, from the walk-forward tests (category_tests.json): 80% of misses were within p80."""
+    m = TYPES[tp][4]
+    if not m: return dict(p80=None, mae=None, n=0, within5=None)
+    own = CT['types'].get(tp, {}).get('methods', {}).get(m)
+    pooled = CT.get('pooled_small', {}).get(m)
+    if tp in SMALL_TYPES or not own or own['n'] < 3:
+        if pooled: return dict(p80=pooled['p80'], mae=pooled['mae'], n=pooled['n'], within5=None, basis='pooled across small categories')
+    if tp == 'Trades' and own and pooled_ls():
+        return dict(p80=max(own['p80'], pooled_ls()['p80']), mae=own['mae'], n=own['n'], within5=own.get('within5'), basis='own rounds, widened to the small-category range')
+    if tp == 'Healthcare':
+        strict = CT['types'].get(tp, {}).get('methods', {}).get('ensemble') or own
+        return dict(p80=max(own['p80'], strict['p80']), mae=own['mae'], n=own['n'], within5=own.get('within5'), basis='two-model average; range at least the strict walk-forward one')
+    if m in ('simulation', 'avg_sim_ens'):
+        # the simulation's test is softer (its settings were tuned on data up to Dec 6, 2026): never state a margin narrower than the
+        # strictly walk-forward-tested ensemble's on the same type
+        strict = CT['types'].get(tp, {}).get('methods', {}).get('ensemble')
+        if strict and strict['p80'] > own['p80']:
+            return dict(p80=strict['p80'], mae=own['mae'], n=own['n'], within5=own.get('within5'), basis='at least the strict walk-forward range of the statistical ensemble')
+    return dict(p80=own['p80'], mae=own['mae'], n=own['n'], within5=own.get('within5'), basis='walk-forward on this type')
+def pooled_ls(): return CT.get('pooled_small', {}).get('last_size_adj')
+MARGIN = {t: margin(t) for t in TYPES}
+
+# ---------------- forecasts ----------------
+H = jload(f'{L}/hc_latest.json', {}); NR = jload(f'{L}/forecasts_latest.json', {}).get('types', {})
+WC = jload(f'{L}/weekcall_latest.json', {}); SC = jload(f'{SB}/scenarios_final_current.json', {})
+CAL = jload(f'{L}/calibration.json', {}); CFG = jload(f'{L}/config.json', {})
+STAND = jload(f'{SB}/standing.json', {})
+def sandbox_other():
+    """CEC / French / PNP cutoffs the sandbox expects in its future schedule (runs of the standing setups A and B)."""
+    out = {}
+    for key in ('A', 'B'):
+        for f in glob.glob(f"{SB}/{STAND.get(key, 'none')}_s*_p*_cec.json"):
+            o = jload(f, {})
+            for k, v in (o.get('other') or {}).items():
+                for z, c in v['by_size'].items(): out.setdefault(k, {}).setdefault(z, []).append(c)
+    return {k: {z: r1(np.mean(c) + 1) for z, c in v.items()} for k, v in out.items()}   # +1: the sandbox's measured bias on recent rounds
+SBO = sandbox_other()
+HIST_SIZES = {t: int(T[(T.type == t) & (T.date >= '2026-01-01')].itas.median()) for t in TYPES if ((T.type == t) & (T.date >= '2026-01-01')).any()}
+
+def hc_by_size(date_key):
+    """Healthcare: combined central by size + an 80% range: the main model's range around its own centre, moved to the combined
+    centre and widened to cover the two corner setups."""
+    fin = SC.get('final', {}).get(date_key, {})
+    rows = []
+    # sizes IRCC may use but the main model doesn't list: interpolate its forecast and range on log size (straight line beyond the ends)
+    mb = {int(k): v for k, v in H.get('by_size', {}).items()}; ks = sorted(mb)
+    def interp(z, key):
+        xs = np.log(ks); ys = [mb[k][key] for k in ks]; x = math.log(z)
+        if x < xs[0]: return ys[0] + (ys[1] - ys[0]) / (xs[1] - xs[0]) * (x - xs[0])
+        if x > xs[-1]: return ys[-1] + (ys[-1] - ys[-2]) / (xs[-1] - xs[-2]) * (x - xs[-1])
+        return float(np.interp(x, xs, ys))
+    # the equation model's own values for this date (its latest run lists 2,500 / 3,500 / 4,000 for each later date); its level is additive in
+    # ln(days since the last round), so at other sizes the date moves it by the average shift seen at the listed sizes
+    dm = {int(k): v for k, v in SC.get('main', {}).get(date_key, {}).get('cut', {}).items()}
+    same_date = date_key == H.get('target_date') or SC.get('main', {}).get(date_key, {}).get('main_date') == min(H.get('by_week', {}) or [None])
+    shifts = [dm[k] - mb[k]['forecast'] for k in dm if k in mb]
+    shift = 0.0 if same_date or not shifts else float(np.mean(shifts))
+    for z, p in sorted(((int(k), v) for k, v in H.get('size_probs', {}).items()), key=lambda x: x[0]):
+        zs = str(z); m = H.get('by_size', {}).get(zs)
+        if m is None and len(ks) > 1: m = dict(forecast=round(interp(z, 'forecast')), low=round(interp(z, 'low')), high=round(interp(z, 'high')), interpolated=True)
+        if m is not None and not same_date:
+            if z in dm: d = dm[z] - m['forecast']; m = dict(m, forecast=dm[z])
+            else: d = shift; m = dict(m, forecast=round(m['forecast'] + shift, 1), interpolated=True)
+            m['low'], m['high'] = m['low'] + d, m['high'] + d
+        c = fin.get('by_size', {}).get(zs)
+        if c is None and m: c = m['forecast']
+        if c is None: continue
+        lo, hi = (c - 6, c + 6) if not m else (c + (m['low'] - m['forecast']), c + (m['high'] - m['forecast']))
+        for corner in ('corner_worst', 'corner_best'):
+            v = SC.get(corner, {}).get(date_key, {}).get('cut', {}).get(zs)
+            if v is not None: lo, hi = min(lo, v), max(hi, v)
+        rows.append(dict(size=z, p_size=round(p, 3), cutoff=r1(c), low=int(math.floor(lo)), high=int(math.ceil(hi)), interpolated=bool(m and m.get('interpolated')),
+                         main=m['forecast'] if m else None, sandbox=r1((SC['A_F'][date_key]['cut'][zs] + SC['B_F'][date_key]['cut'][zs]) / 2) if zs in SC.get('A_F', {}).get(date_key, {}).get('cut', {}) else None))
+    return rows
+def nr_by_size(tp, extra_center=None):
+    v = NR.get(tp, {}); rows = []
+    bs = v.get('by_size')
+    if bs:
+        for z, x in sorted(bs.items(), key=lambda kv: float(kv[0]) if kv[0].replace('.', '').isdigit() else 0):
+            if not z.replace('.', '').isdigit(): continue
+            rows.append(dict(size=int(float(z)), cutoff=r1(x['forecast']), low=x.get('low'), high=x.get('high'), statistical=r1(x['forecast'])))
+    elif 'forecast' in v:
+        rows.append(dict(size=HIST_SIZES.get(tp), cutoff=r1(v['forecast']), low=v.get('low'), high=v.get('high'), statistical=r1(v['forecast'])))
+    return rows
+
+def next_sandbox(tp):
+    ks = sorted(k for k in SBO if k.endswith('_' + tp)); return (ks[0][:10], SBO[ks[0]]) if ks else (None, None)
+def models_at(tp, f, date_key=None):
+    """Up to 4 models side by side at the headline size (most likely size, else typical size), each with its projected margin."""
+    rows = f.get('rows') or []
+    if not rows: return None, []
+    if any(r.get('p_size') is not None for r in rows): top = max(rows, key=lambda r: r.get('p_size') or 0)
+    else:
+        t = f.get('typical_size') or 3000; top = min(rows, key=lambda r: abs(math.log(r['size'] / t)))
+    src = f.get('source'); out = []
+    head_fam = {'combined': 'Two-model average', 'average': 'Two-model average', 'sandbox': 'Pool simulation', 'last_size_adj': 'Size-moved last cutoff',
+                'mean_last3': 'Mean of last 3', 'statistical': 'Statistical model'}.get(src, 'Headline')
+    hm, hb, hl = margin_for(tp, head_fam, stated=(top['high'] - top['low']) / 2 if top.get('high') is not None else None)
+    out.append(dict(family=head_fam, value=top['cutoff'], margin=hm, basis=hb, live=hl, headline=True))
+    if top.get('sandbox') is not None and head_fam != 'Pool simulation':
+        mm, mb, ml = margin_for(tp, 'Pool simulation'); note = 'not used: missed badly in tests' if tp in ('Physicians', 'SeniorManagers') else ''
+        out.append(dict(family='Pool simulation', value=top['sandbox'], margin=mm, basis=mb, live=ml, note=note))
+    if top.get('main') is not None:
+        mm, mb, ml = margin_for(tp, 'Equation model', stated=None)
+        hcm = H.get('by_size', {}).get(str(top['size']))   # its stated range at this size (the latest run states ranges for its own date; later dates move the centre, not the width)
+        st = (hcm['high'] - hcm['low']) / 2 if hcm else None
+        out.append(dict(family='Equation model', value=top['main'], margin=r1(st) if st else mm, basis='its stated range' if st else mb, live=ml))
+    if top.get('statistical') is not None and top.get('statistical') != top['cutoff']:
+        fam = 'Size-moved last cutoff' if src in ('last_size_adj', 'sandbox') and tp not in ('CEC', 'French') else 'Statistical model'
+        mm, mb, ml = margin_for(tp, fam)
+        out.append(dict(family=fam, value=top['statistical'], margin=mm, basis=mb, live=ml))
+    return top['size'], out[:4]
+def type_forecast(tp):
+    f = _type_forecast(tp)
+    if f and f.get('rows') and not any(r.get('p_size') is not None for r in f['rows']):
+        # headline size = the typical size of this type's 2026 rounds (the median), else its last round's size
+        sub = T[T.type == tp]; s26 = sub[sub.date >= '2026-01-01']
+        typ = int(s26.itas.median()) if len(s26) else (int(sub.itas.iloc[-1]) if len(sub) else None)
+        if typ: f['typical_size'] = typ
+    if f and f.get('rows'):
+        z, ms = models_at(tp, f); f['models_size'] = z; f['models'] = ms
+        # the headline's band uses the same margin as its line in the table (one number, one meaning)
+        hm = ms[0]['margin'] if ms else None
+        if hm is not None and f.get('source') != 'combined':
+            for r in f['rows']: r['low'] = int(math.floor(r['cutoff'] - hm)); r['high'] = int(math.ceil(r['cutoff'] + hm))
+    return f
+def _type_forecast(tp):
+    """Next-round forecast for one type, by the method the walk-forward tests chose: list of {size, cutoff, low, high} + the other models beside it."""
+    m = MARGIN.get(tp, {}); half = m.get('p80') or 10
+    if tp == 'Healthcare':
+        d0 = SC.get('dates', sorted(SC.get('final', {})))[0] if SC.get('final') else None
+        return dict(date=d0, rows=hc_by_size(d0) if d0 else [], source='combined')
+    dk, sb = next_sandbox(tp); stat = {r['size']: r for r in nr_by_size(tp)}
+    if tp == 'CEC' and sb:
+        rows = [dict(size=int(z), cutoff=c, low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=c,
+                     statistical=stat.get(int(z), {}).get('cutoff')) for z, c in sorted(sb.items(), key=lambda kv: int(kv[0]))]
+        return dict(date=dk, rows=rows, source='sandbox')
+    if tp == 'French' and stat:
+        rows = []
+        for z, r in sorted(stat.items()):
+            sv = sb.get(str(z)) if sb else None
+            c = (r['cutoff'] + sv) / 2 if sv is not None else r['cutoff']
+            rows.append(dict(size=z, cutoff=r1(c), low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=sv, statistical=r['cutoff']))
+        return dict(date=NR.get(tp, {}).get('date'), rows=rows, source='average' if sb else 'statistical')
+    sub = T[T.type == tp]
+    if not len(sub): return dict(date=None, rows=[], source='none')
+    last_c, last_z = float(sub.crs.iloc[-1]), float(sub.itas.iloc[-1])
+    if tp == 'PNP':
+        c = float(sub.crs.tail(3).mean()); z = int(sub.itas.tail(4).median())
+        st = NR.get(tp, {}).get('forecast')   # the statistical model beside it (its PNP forecast does not depend on size)
+        return dict(date=NR.get(tp, {}).get('date'), rows=[dict(size=z, cutoff=r1(c), low=int(math.floor(c - half)), high=int(math.ceil(c + half)),
+                                                                statistical=r1(st) if st is not None else None)], source='mean_last3')
+    if tp == 'Trades' and sb:
+        rows = [dict(size=int(z), cutoff=r1(c), low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=c,
+                     statistical=r1(last_c + SLOPE * math.log(int(z) / last_z))) for z, c in sorted(sb.items(), key=lambda kv: int(kv[0]))]
+        return dict(date=dk, rows=rows, source='sandbox')
+    # small categories: last cutoff moved for size (pooled best); the simulation beside it
+    s26 = sub[sub.date >= '2026-01-01']; typ = int(s26.itas.median()) if len(s26) else int(last_z)
+    sizes = sorted({int(last_z), typ, 250, 500, 1000, 1500, 2000, 3000} if tp not in ('Physicians', 'Military') else {int(last_z)})
+    rows = []
+    for z in sizes:
+        c = last_c + SLOPE * math.log(z / last_z)
+        rows.append(dict(size=z, cutoff=r1(c), low=int(math.floor(c - half)), high=int(math.ceil(c + half)),
+                         sandbox=(sb or {}).get(str(z)), statistical=r1(c)))
+    return dict(date=dk, rows=rows, source='last_size_adj', typical_size=int(last_z))
+SLOPE = -15.658
+# ---------------- week ----------------
+def monday(d): d = pd.Timestamp(d); return (d - pd.Timedelta(days=d.weekday())).normalize()
+def grid_week(d):
+    return ((monday(d) - GRID).days // 7) % 2 == 0
+H_ALL = [json.loads(l) for l in open(f'{L}/forecast_history.jsonl') if l.strip()]
+def weekcall_for(mon):
+    c = [h for h in H_ALL if h.get('type') == 'weekcall' and h.get('week_start') == str(mon.date()) and pd.Timestamp(h['made_at']) < mon + pd.Timedelta(hours=9)]
+    return max(c, key=lambda h: pd.Timestamp(h['made_at'])) if c else None
+WD = T[T.date >= '2025-01-01'].assign(wd=lambda x: x.date.dt.weekday)
+def later_share(tp, wd_today):
+    g = WD[WD.type == tp].wd
+    if len(g) < 5: g = WD[~WD.type.isin(['PNP', 'CEC', 'French'])].wd
+    return float(((g > wd_today).sum() + 0.5 * (g == wd_today).sum()) / max(len(g), 1))
+def family(src, primary):
+    sl = str(src).lower()
+    if 'pool simulation' in sl: return 'Pool simulation'
+    if sl.startswith('average'): return 'Two-model average'
+    if sl.startswith('last_size_adj') or sl.startswith('size-moved last cutoff'): return 'Size-moved last cutoff'
+    if sl.startswith('mean_last3'): return 'Mean of last 3'
+    if sl.startswith('combined (site headline)'): return 'Headline (two models combined)'
+    if 'site headline' in sl: return 'Headline'
+    if sl == 'hc_model': return 'Equation model'
+    if sl.startswith('next_round') or sl == 'statistical': return 'Statistical model'
+    if primary: return 'Main model (headline at the time)'
+    return 'Other saved model'
+FAM_ORDER = ['Pool simulation', 'Headline (two models combined)', 'Two-model average', 'Headline', 'Main model (headline at the time)', 'Equation model', 'Statistical model', 'Size-moved last cutoff', 'Mean of last 3', 'Other saved model']
+def models_for(n):
+    if not len(acc_all): return []
+    x = acc_all[(acc_all['round'] == n) & acc_all.forecast.notna()]
+    out = []
+    for _, r in x.iterrows():
+        prim = str(r.get('primary')) in ('True', 'true', '1')
+        out.append(dict(family=family(r.source, prim), label=str(r.source).split(' (')[0].split(':')[0][:70], source=str(r.source), made_at=str(r.made_at),
+                        size_used=str(r.size_used), forecast=r1(r.forecast), low=r1(r.low) if pd.notna(r.low) else None, high=r1(r.high) if pd.notna(r.high) else None,
+                        error=r1(r.error), in_range=(None if pd.isna(r.get('in_range')) else str(r.get('in_range')) in ('True', 'true', '1')), primary=prim,
+                        baseline=str(r.get('baseline')) in ('True', 'true', '1')))
+    prim = [m for m in out if m['family'] == 'Main model (headline at the time)']
+    if len(prim) > 1:
+        latest = max(prim, key=lambda m: m['made_at'])
+        for m in prim:
+            if m is not latest: m['family'] = 'Other saved model'; m['label'] = m['label'] + ' (earlier headline)'
+    out.sort(key=lambda m: (FAM_ORDER.index(m['family']), m['made_at']))
+    return out
+FH = {}; SAVED_MARGIN = {}
+for h in H_ALL:
+    if h.get('margin') is not None: SAVED_MARGIN[(h.get('source'), str(h.get('made_at')), h.get('type'))] = h['margin']
+    if isinstance(h.get('by_size'), dict): FH[(h.get('source'), str(h.get('made_at')), h.get('type'))] = h['by_size']
+def at_size(by_size, z):
+    """A saved forecast's cutoff at round size z: exact, interpolated on log size, or extended with the slope of its two nearest saved sizes."""
+    pts = []
+    for k, v in by_size.items():
+        if not str(k).replace('.', '').isdigit(): continue
+        f = v.get('forecast') if isinstance(v, dict) else v
+        lo = v.get('low') if isinstance(v, dict) else None; hi = v.get('high') if isinstance(v, dict) else None
+        if f is not None: pts.append((float(k), float(f), lo, hi))
+    if not pts: return None
+    pts.sort(); xs = [math.log(p[0]) for p in pts]; x = math.log(z)
+    def lin(i, j, k):
+        a, b = pts[i], pts[j]
+        if a[k] is None or b[k] is None: return None
+        return a[k] + (b[k] - a[k]) / (xs[j] - xs[i]) * (x - xs[i]) if xs[j] != xs[i] else a[k]
+    for p in pts:
+        if p[0] == z: return dict(value=p[1], low=p[2], high=p[3], how='exact')
+    if len(pts) == 1: return None
+    if x < xs[0]: i, j, how = 0, 1, 'extended'
+    elif x > xs[-1]: i, j, how = len(pts) - 2, len(pts) - 1, 'extended'
+    else:
+        j = next(k for k in range(len(xs)) if xs[k] >= x); i, how = j - 1, 'interpolated'
+    return dict(value=lin(i, j, 1), low=lin(i, j, 2), high=lin(i, j, 3), how=how)
+def p80_of(tp, method):
+    v = CT['types'].get(tp, {}).get('methods', {}).get(method)
+    return v['p80'] if v else None
+def matched(rnd):
+    """The best 3-4 models for this round, each at IRCC's actual size, with its margin and miss. The rest stay in 'models' (details)."""
+    z, act, tp = rnd['size'], rnd['cutoff'], rnd['type']
+    out = {}
+    for m in models_for(rnd['n']):
+        fam = m['family']
+        if fam == 'Other saved model' or fam in out: continue
+        bs = FH.get((m['source'], m['made_at'], tp)) or next((v for (src, mt, ty), v in FH.items() if ty == tp and mt == m['made_at'] and str(src).startswith(m['source'].strip()[:60])), None)
+        r = at_size(bs, z) if bs else None
+        if r is None:
+            if m['size_used'] in (str(z), 'any', str(float(z))): r = dict(value=m['forecast'], low=m['low'], high=m['high'], how='exact')
+            else: continue
+        marg = (r['high'] - r['low']) / 2 if r.get('low') is not None and r.get('high') is not None else None
+        saved = SAVED_MARGIN.get((m['source'], m['made_at'], tp))
+        if saved is not None: marg, basis = saved, 'stated before the round'
+        elif fam == 'Pool simulation': marg = max(p80_of(tp, 'simulation') or 0, p80_of(tp, 'ensemble') or 0) or None; basis = 'typical miss in tests'
+        elif fam == 'Statistical model': marg = p80_of(tp, 'ensemble') or marg; basis = 'typical miss in tests'
+        else: basis = 'its stated range' if marg else ''
+        out[fam] = dict(family=fam, value=r1(r['value']), how=r['how'], margin=r1(marg) if marg else None, margin_basis=basis, made_at=m['made_at'], label=m['label'],
+                        error=r1(r['value'] - act), in_margin=(abs(r['value'] - act) <= marg) if marg else None)
+        if m.get('baseline'): out[fam]['baseline'] = True   # the model itself warned before the round: no-change baseline, blind to the Nov 3 rules
+    sim, main = out.get('Pool simulation'), out.get('Main model (headline at the time)') or out.get('Headline (two models combined)') or out.get('Equation model')
+    if sim and main and 'Headline (two models combined)' not in out:
+        v = (sim['value'] + main['value']) / 2; mg = max(p80_of(tp, 'avg_sim_ens') or 0, p80_of(tp, 'ensemble') or 0) or None   # never narrower than the strict test
+        out['Two-model average'] = dict(family='Two-model average', value=r1(v), how='exact' if sim['how'] == main['how'] == 'exact' else 'from the two above', margin=r1(mg) if mg else None,
+                                        margin_basis='typical miss in tests' if mg else '', made_at=max(sim['made_at'], main['made_at']), label='average of the two models',
+                                        error=r1(v - act), in_margin=(abs(v - act) <= mg) if mg else None)
+    order = ['Pool simulation', 'Headline (two models combined)', 'Main model (headline at the time)', 'Two-model average', 'Equation model', 'Statistical model', 'Size-moved last cutoff', 'Mean of last 3']
+    return [out[k] for k in order if k in out][:4]
+FAM_METHOD = {'Pool simulation': 'simulation', 'Statistical model': 'ensemble', 'Two-model average': 'avg_sim_ens', 'Size-moved last cutoff': 'last_size_adj',
+              'Mean of last 3': 'mean_last3'}
+LIVE_MISS = {}
+def collect_live():
+    for x in rounds:
+        if x['date'] < '2026-11-03': continue
+        for m in matched(x):
+            LIVE_MISS.setdefault(x['type'], {}).setdefault(m['family'], []).append(abs(m['error']))
+def margin_for(tp, family, stated=None):
+    """Projected margin of one model: its typical miss in walk-forward tests (simulation-based ones never narrower than the strict test),
+    or its own stated range, and never narrower than its typical live miss since the Nov 3 rule change. Returns (margin, basis, live misses)."""
+    m = FAM_METHOD.get(family); base, basis = None, ''
+    if m:
+        own = p80_of(tp, m)
+        if tp in SMALL_TYPES or own is None or (CT['types'].get(tp, {}).get('methods', {}).get(m, {}).get('n', 0) < 3):
+            own = (CT.get('pooled_small', {}).get(m) or {}).get('p80', own)
+        # simulation-based: never narrower than the best strictly walk-forward-tested method for this type (pooled for small types)
+        strict = None
+        if m in ('simulation', 'avg_sim_ens'):
+            meths = CT['types'].get(tp, {}).get('methods', {})
+            sp = [v['p80'] for k, v in meths.items() if k in ('repeat_last', 'mean_last3', 'median_last4', 'last_size_adj', 'ensemble') and v.get('n', 0) >= 3]
+            strict = min(sp) if sp and tp not in SMALL_TYPES else (CT.get('pooled_small', {}).get('last_size_adj') or {}).get('p80')
+        base = max([v for v in (own, strict) if v is not None], default=None); basis = 'typical miss in tests'
+    if base is None and stated is not None: base, basis = stated, 'its stated range'
+    live = LIVE_MISS.get(tp, {}).get(family, [])
+    if live:
+        lp = float(np.percentile(live, 80))
+        if base is None or lp > base: base, basis = lp, f'its live misses since Nov 3 ({len(live)})'
+    return (r1(base) if base is not None else None), basis, [r1(v) for v in live]
+def our_call(rnd):
+    """What we said before this round (primary forecast scored by score.py), if anything."""
+    if not len(acc_log): return None
+    x = acc_log[acc_log['round'] == rnd['n']]
+    if not len(x) or pd.isna(x.iloc[0].get('forecast')): return None
+    x = x.iloc[0]
+    return dict(forecast=r1(x.forecast), low=r1(x.low), high=r1(x.high), size_used=str(x.size_used), error=r1(x.error), in_range=bool(x.in_range),
+                made_at=str(x.made_at), source=str(x.source))
+def build_week(mon, live=True):
+    fri = mon + pd.Timedelta(days=4); sun = mon + pd.Timedelta(days=6)
+    happened = [x for x in rounds if mon <= pd.Timestamp(x['date']) <= sun]
+    for x in happened: x['ours'] = our_call(x); x['models'] = models_for(x['n']); x['matched'] = matched(x)
+    call = weekcall_for(mon)
+    ran = {x['type'] for x in happened}
+    in_progress = mon <= TODAY <= sun
+    wd = min(TODAY.weekday(), 4) if in_progress else -1
+    exp = []
+    if call:
+        for tp, p0 in sorted(call['probs'].items(), key=lambda kv: -kv[1]):
+            if tp == 'any_other_category' or tp in ran: continue
+            if TODAY > fri: p_now = 0.0
+            elif in_progress: s = later_share(tp, wd); p_now = p0 * s / (1 - p0 + p0 * s)
+            else: p_now = p0
+            s_used = round(later_share(tp, wd), 3) if in_progress and TODAY <= fri else None
+            f = type_forecast(tp) if live else None
+            exp.append(dict(type=tp, name=TYPES.get(tp, (tp,))[0], p_before_week=round(p0, 3), p_now=round(p_now, 3), s_later=s_used, forecast=f,
+                            margin=MARGIN.get(tp), confidence=TYPES.get(tp, ('', '', '', 'low'))[3], method=TYPES.get(tp, ('', '', ''))[2]))
+    return dict(monday=str(mon.date()), friday=str(fri.date()), grid_week=grid_week(mon), in_progress=in_progress,
+                happened=happened, expected=exp, call_made_at=call['made_at'] if call else None)
+collect_live()
+this_mon = monday(TODAY)
+cur = build_week(this_mon)
+# the next draw week too (from the latest week call, which looks one draw week ahead)
+nxt = None
+if WC.get('week_start') and pd.Timestamp(WC['week_start']) > this_mon:
+    nm = pd.Timestamp(WC['week_start'])
+    nxt = dict(monday=str(nm.date()), friday=str((nm + pd.Timedelta(days=4)).date()), call_made_at=WC.get('as_of'),
+               expected=[dict(type=t, name=TYPES.get(t, (t,))[0], p_before_week=round(p, 3), p_now=round(p, 3), forecast=type_forecast(t) if t != 'Healthcare' else None,
+                              margin=MARGIN.get(t), confidence=TYPES.get(t, ('', '', '', 'low'))[3]) for t, p in sorted(WC['probs'].items(), key=lambda kv: -kv[1]) if t != 'any_other_category'])
+    hc_next = [d for d in SC.get('dates', []) if monday(d) == nm]
+    for e in nxt['expected']:
+        if e['type'] == 'Healthcare' and hc_next:
+            e['forecast'] = dict(date=hc_next[0], rows=hc_by_size(hc_next[0]), source='combined')
+            z, ms = models_at('Healthcare', e['forecast'], date_key=hc_next[0]); e['forecast']['models_size'] = z; e['forecast']['models'] = ms
+dump('week.json', dict(made_at=NOW, today=str(TODAY.date()), this_week=cur, next_week=nxt,
+                       note='IRCC does not announce round dates in advance. Rounds listed under "Happened" are confirmed by IRCC. Everything else is a forecast.'))
+
+# ---------------- forecasts page ----------------
+fc = {}
+for tp in TYPES:
+    sub = T[T.type == tp]
+    if not len(sub) and tp != 'Researchers': continue
+    lastr = sub.iloc[-1] if len(sub) else None
+    fc[tp] = dict(name=TYPES[tp][0], kind=TYPES[tp][1], method=TYPES[tp][2], confidence=TYPES[tp][3], margin=MARGIN.get(tp), method_id=TYPES[tp][4],
+                  tests=CT['types'].get(tp),
+                  last=dict(n=int(lastr['round']), date=str(lastr.date.date()), size=int(lastr.itas), cutoff=int(lastr.crs)) if lastr is not None else None,
+                  rounds_2026=int(((T.type == tp) & (T.date >= '2026-01-01')).sum()), p_next_draw_week=WC.get('probs', {}).get(tp),
+                  next=type_forecast(tp) if TYPES[tp][3] not in ('none',) else None,
+                  history=[dict(date=str(r.date.date()), size=int(r.itas), cutoff=int(r.crs)) for _, r in sub[sub.date >= '2024-01-01'].iterrows()])
+hc = dict(
+    as_of=H.get('as_of'), last=H.get('last_healthcare'), days_since_last=H.get('days_since_last_healthcare'),
+    size_probs=H.get('size_probs'), by_week=[dict(date=d, **SC['final'][d], main_date=SC['main'][d].get('main_date'), pcf=SC.get('pcf', {}).get(d),
+                                                 main=SC['main'][d], A=SC['A_F'][d], B=SC['B_F'][d], worst=SC['corner_worst'][d], best=SC['corner_best'][d])
+                                            for d in SC.get('dates', [])],
+    p_round_in_week=H.get('next_healthcare_round', {}).get('p_round_in_week'),
+    level_model=H.get('level_model'), kappa=H.get('rule_effect_scale_kappa'), by_size_main=H.get('by_size'),
+    combined_made_at=SC.get('made_at'))
+dump('forecasts.json', dict(made_at=NOW, types=fc, healthcare=hc, week_call=WC, pooled_small=CT.get('pooled_small')))
+
+# ---------------- scorecard ----------------
+def bt_summary(g):
+    e = g.err.dropna()
+    return dict(n=int(len(e)), mae=r1(e.abs().mean()) if len(e) else None, within5=round(float((e.abs() <= 5).mean()), 2) if len(e) else None,
+                bias=r1(e.mean()) if len(e) else None, p80=r1(np.percentile(e.abs(), 80)) if len(e) else None)
+btsum = {str(y): {t: bt_summary(g) for t, g in bt[bt.year == y].groupby('type')} for y in sorted(bt.year.unique())}
+live_rows = []
+if len(acc_log):
+    for _, x in acc_log.iterrows():
+        live_rows.append({k: (None if (isinstance(v, float) and math.isnan(v)) else v) for k, v in x.to_dict().items()})
+p491 = pd.read_csv(f'{L}/p491_log.csv').to_dict('records') if os.path.exists(f'{L}/p491_log.csv') else []
+wcl = pd.read_csv(f'{L}/weekcall_log.csv').to_dict('records') if os.path.exists(f'{L}/weekcall_log.csv') else []
+bt_rows = [dict(n=int(r['round']), date=str(r.date.date()), type=r.type, size=int(r.itas), actual=int(r.actual), forecast=r1(r.withdata), error=r1(r.err))
+           for _, r in bt.iterrows() if pd.notna(r.withdata)]
+RB = {x['n']: x for x in rounds}
+dump('scorecard.json', dict(made_at=NOW, live=live_rows, matched_by_round={str(int(n)): matched(RB[int(n)]) for n in sorted(set(acc_all['round'])) if int(n) in RB} if len(acc_all) else {}, models_by_round={str(int(n)): models_for(int(n)) for n in sorted(set(acc_all['round'])) } if len(acc_all) else {}, backtest_summary=btsum, backtest=bt_rows, p491=p491, weekcalls=wcl, calibration=CAL,
+                            notes=['Live calls are scored only against forecasts published before the round.',
+                                   'Backtest = the model re-run as if on each past date, using only data IRCC had published by then. It is a test, not a record of past calls.']))
+
+# ---------------- look-back (wayback) ----------------
+weeks = {}
+for x in rounds:
+    d = pd.Timestamp(x['date'])
+    if d < pd.Timestamp('2025-01-01'): continue
+    weeks.setdefault(str(monday(d).date()), []).append(x['n'])
+bt_by_round = {r['n']: r for r in bt_rows}
+live_by_round = {int(r['round']): r for r in live_rows if r.get('forecast') is not None}
+wb = []
+for mon, ns in sorted(weeks.items()):
+    items = []
+    for n in ns:
+        x = next(r for r in rounds if r['n'] == n)
+        it = dict(n=n, date=x['date'], type=x['type'], size=x['size'], cutoff=x['cutoff'])
+        if n in live_by_round:
+            lr = live_by_round[n]; it['live'] = dict(forecast=lr['forecast'], low=lr.get('low'), high=lr.get('high'), made_at=lr.get('made_at'), error=lr.get('error'), size_used=lr.get('size_used'))
+        if n in bt_by_round: it['backtest'] = dict(forecast=bt_by_round[n]['forecast'], error=bt_by_round[n]['error'])
+        items.append(it)
+    call = weekcall_for(pd.Timestamp(mon))
+    wb.append(dict(monday=mon, rounds=items, week_call=dict(made_at=call['made_at'], probs=call['probs']) if call else None))
+# forecasts logged for weeks still to come or in progress are part of the archive too (pre-registered)
+logged = [dict(made_at=h['made_at'], type=h['type'], source=h.get('source'), primary=bool(h.get('primary')),
+               by_size={k: (v.get('forecast') if isinstance(v, dict) else v) for k, v in (h.get('by_size') or {}).items()} if isinstance(h.get('by_size'), dict) else None,
+               expected_date=h.get('expected_date'), probs=h.get('probs'), week_start=h.get('week_start')) for h in H_ALL]
+dump('wayback.json', dict(made_at=NOW, weeks=wb, logged=logged))
+
+# ---------------- pool ----------------
+lastpool = pool_rounds[-1]
+series = [dict(date=x['asof'] or x['date'], total=x['pool_total'], **{b: x['pool'][b] for _, b in BANDS}) for x in pool_rounds if x['date'] >= '2023-01-01']
+dedup = {}
+for s in series: dedup[s['date']] = s
+dump('pool.json', dict(latest=dict(asof=lastpool.get('asof'), round=lastpool['n'], bands=lastpool['pool'], total=lastpool['pool_total']),
+                       bands=[b for _, b in BANDS], series=list(dedup.values())))
+
+# ---------------- machine (self-learning state) ----------------
+state = jload(f'{PIPE}/machine_state.json', {})
+changelog = [json.loads(l) for l in open(f'{PIPE}/changelog.jsonl')] if os.path.exists(f'{PIPE}/changelog.jsonl') else []
+kap = H.get('rule_effect_scale_kappa', {})
+INV = jload(f'{PIPE}/innovate.json', {}); SR = jload(f'{PIPE}/self_review.json', {})
+dump('machine.json', dict(made_at=NOW, state=state, innovate=INV, self_review=SR, changelog=sorted(changelog, key=lambda c: c.get('at', ''), reverse=True),
+     learned=dict(kappa=kap.get('mean'), kappa_sd=kap.get('sd'), cec_learning=kap.get('cec_learning'), calibration=CAL,
+                  hc_level_model=H.get('level_model'), weights=state.get('weights'), sandbox_bias_correction=1, hc_bias=CFG.get('hc_bias'),
+                  p_cec_before_hc=CFG.get('p_cec_before_hc'), standing=STAND)))
+
+# ---------------- reference lists for the calculator ----------------
+for f in ('categories_2026.json', 'highwage_2026.json', 'noc_2021.json'):
+    if os.path.exists(f'{PIPE}/{f}'): json.dump(json.load(open(f'{PIPE}/{f}')), open(f'{OUT}/{f}', 'w'), separators=(',', ':'))
+status = state.get('status', 'ok')
+dump('meta.json', dict(updated=NOW, today=str(TODAY.date()), last_round=dict(n=last['n'], date=last['date'], type=last['type'], size=last['size'], cutoff=last['cutoff']),
+                       pool_asof=lastpool.get('asof'), status=status, review=state.get('review', []), last_check=state.get('last_check', NOW)))
+print('export ok:', OUT, '| week', cur['monday'], 'happened', [x['type'] for x in cur['happened']], 'expected', [(e['type'], e['p_now']) for e in cur['expected'][:6]])

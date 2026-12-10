@@ -1,0 +1,170 @@
+{
+ "as_of": "2026-12-09",
+ "last_round": 458,
+ "last_round_date": "2026-12-09",
+ "types": {
+  "CEC": {
+   "date": "2026-12-22",
+   "by_size": {
+    "2000": {
+     "forecast": 532.2,
+     "low": 527,
+     "high": 537,
+     "pool": 526,
+     "simple_avg": 538.3,
+     "snapshot": "2026-12-06"
+    },
+    "2500": {
+     "forecast": 529.7,
+     "low": 525,
+     "high": 535,
+     "pool": 524,
+     "simple_avg": 535.4,
+     "snapshot": "2026-12-06"
+    },
+    "3000": {
+     "forecast": 527.8,
+     "low": 523,
+     "high": 533,
+     "pool": 523,
+     "simple_avg": 532.6,
+     "snapshot": "2026-12-06"
+    },
+    "4000": {
+     "forecast": 523.4,
+     "low": 519,
+     "high": 528,
+     "pool": 520,
+     "simple_avg": 526.8,
+     "snapshot": "2026-12-06"
+    }
+   },
+   "live_bias": null,
+   "post_rescore_rounds_seen": true
+  },
+  "French": {
+   "date": "2026-12-19",
+   "by_size": {
+    "4000": {
+     "forecast": 397.7,
+     "low": 381,
+     "high": 414,
+     "seq": 389,
+     "adaptive": 406.3
+    },
+    "5000": {
+     "forecast": 391.8,
+     "low": 375,
+     "high": 408,
+     "seq": 382,
+     "adaptive": 401.5
+    },
+    "6000": {
+     "forecast": 386.4,
+     "low": 370,
+     "high": 403,
+     "seq": 376,
+     "adaptive": 396.7
+    }
+   },
+   "bias_applied": -0.0,
+   "seq_origin": "2026-11-25",
+   "seq_params": {
+    "rho": 90,
+    "R": 1600.0,
+    "L": 40
+   },
+   "post_rescore_rounds_seen": true
+  },
+  "Healthcare": {
+   "date": "2026-12-11",
+   "by_size": {
+    "2500": {
+     "forecast": 488.2,
+     "low": 479,
+     "high": 498,
+     "seq": 489,
+     "adaptive": 481.3
+    },
+    "3500": {
+     "forecast": 480.4,
+     "low": 471,
+     "high": 490,
+     "seq": 479,
+     "adaptive": 475.9
+    },
+    "4000": {
+     "forecast": 477.1,
+     "low": 468,
+     "high": 487,
+     "seq": 475,
+     "adaptive": 473.2
+    }
+   },
+   "bias_applied": 3.0,
+   "seq_origin": "2025-08-19",
+   "seq_params": {
+    "rho": 60,
+    "R": 1050.0,
+    "L": 35
+   },
+   "post_rescore_rounds_seen": false,
+   "warning": "no-change baseline: no post-Nov 3 round of this type yet; use registry.json (rescore model) for this round"
+  },
+  "PNP": {
+   "date": "2026-12-21",
+   "forecast": 724.5,
+   "low": 662,
+   "high": 787,
+   "post_rescore_rounds_seen": true
+  },
+  "Military": {
+   "last_date": "2026-07-23",
+   "forecast": 368.0,
+   "low": 312,
+   "high": 424,
+   "method": "repeat last",
+   "post_rescore_rounds_seen": false
+  },
+  "Physicians": {
+   "last_date": "2026-09-03",
+   "forecast": 198.0,
+   "low": 142,
+   "high": 254,
+   "method": "repeat last",
+   "post_rescore_rounds_seen": false
+  },
+  "STEM": {
+   "last_date": "2026-11-26",
+   "forecast": 547.0,
+   "low": 491,
+   "high": 603,
+   "method": "repeat last",
+   "post_rescore_rounds_seen": true
+  },
+  "SeniorManagers": {
+   "last_date": "2026-09-16",
+   "forecast": 389.0,
+   "low": 333,
+   "high": 445,
+   "method": "repeat last",
+   "post_rescore_rounds_seen": false
+  },
+  "Trades": {
+   "last_date": "2026-10-01",
+   "forecast": 476.0,
+   "low": 420,
+   "high": 532,
+   "method": "repeat last",
+   "post_rescore_rounds_seen": false
+  },
+  "Transport": {
+   "last_date": "2026-10-28",
+   "forecast": 477.0,
+   "low": 421,
+   "high": 533,
+   "method": "repeat last",
+   "post_rescore_rounds_seen": false
+  }
+ }
+}

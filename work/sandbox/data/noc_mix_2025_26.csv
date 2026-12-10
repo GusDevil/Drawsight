@@ -1,0 +1,518 @@
+code,title,T,tier,prog
+0013,"Senior managers - financial, communications and other business services",285.0,70.0,CEC
+0014,"Senior managers - health, education, social and community services and membership organizations",80.0,70.0,CEC
+0015,"Senior managers - trade, broadcasting and other services, n.e.c.",125.0,40.0,CEC
+0016,"Senior managers - construction, transportation, production and utilities",165.0,40.0,CEC
+0111,Financial managers,180.0,70.0,CEC
+0112,Human resources managers,80.0,70.0,CEC
+0113,Purchasing managers,70.0,70.0,CEC
+0114,Other administrative services managers,225.0,40.0,CEC
+0121,"Insurance, real estate and financial brokerage managers",25.0,70.0,CEC
+0122,"Banking, credit and other investment managers",150.0,70.0,CEC
+0124,"Advertising, marketing and public relations managers",505.0,40.0,CEC
+0125,Other business services managers,220.0,40.0,CEC
+0211,Engineering managers,85.0,70.0,CEC
+0212,Architecture and science managers,15.0,70.0,CEC
+0213,Computer and information systems managers,310.0,70.0,CEC
+0311,Managers in health care,40.0,40.0,CEC
+0421,Administrators - post-secondary education and vocational training,25.0,40.0,CEC
+0422,School principals and administrators of elementary and secondary education,10.0,40.0,CEC
+0423,"Managers in social, community and correctional services",45.0,40.0,CEC
+0512,"Managers - publishing, motion pictures, broadcasting and performing arts",15.0,40.0,CEC
+0513,"Recreation, sports and fitness program and service directors",15.0,20.0,CEC
+0601,Corporate sales managers,295.0,70.0,CEC
+0621,Retail and wholesale trade managers,1365.0,20.0,CEC
+0631,Restaurant and food service managers,1040.0,0.0,CEC
+0632,Accommodation service managers,130.0,20.0,CEC
+0651,"Managers in customer and personal services, n.e.c.",75.0,0.0,CEC
+0711,Construction managers,1040.0,40.0,CEC
+0712,Home building and renovation managers,20.0,0.0,CEC
+0714,Facility operation and maintenance managers,115.0,40.0,CEC
+0731,Managers in transportation,160.0,40.0,CEC
+0821,Managers in agriculture,5.0,0.0,CEC
+0911,Manufacturing managers,70.0,40.0,CEC
+1111,Financial auditors and accountants,1395.0,20.0,CEC
+1112,Financial and investment analysts,1150.0,20.0,CEC
+1113,"Securities agents, investment dealers and brokers",155.0,40.0,CEC
+1114,Other financial officers,1080.0,20.0,CEC
+1121,Human resources professionals,485.0,20.0,CEC
+1122,Professional occupations in business management consulting,1055.0,40.0,CEC
+1123,"Professional occupations in advertising, marketing and public relations",2680.0,0.0,CEC
+1211,"Supervisors, general office and administrative support workers",185.0,0.0,CEC
+1212,"Supervisors, finance and insurance office workers",205.0,0.0,CEC
+1214,"Supervisors, mail and message distribution occupations",25.0,0.0,CEC
+1215,"Supervisors, supply chain, tracking and scheduling co-ordination occupations",935.0,0.0,CEC
+1221,Administrative officers,2025.0,0.0,CEC
+1222,Executive assistants,185.0,0.0,CEC
+1223,Human resources and recruitment officers,655.0,0.0,CEC
+1224,Property administrators,155.0,0.0,CEC
+1225,Purchasing agents and officers,590.0,0.0,CEC
+1226,Conference and event planners,145.0,0.0,CEC
+1228,"Employment insurance, immigration, border services and revenue officers",15.0,0.0,CEC
+1241,Administrative assistants,3205.0,0.0,CEC
+1242,Legal administrative assistants,320.0,0.0,CEC
+1243,Medical administrative assistants,460.0,0.0,CEC
+1251,"Court reporters, medical transcriptionists and related occupations",15.0,0.0,CEC
+1252,Health information management occupations,35.0,0.0,CEC
+1253,Records management technicians,55.0,0.0,CEC
+1254,Statistical officers and related research support occupations,20.0,0.0,CEC
+1311,Accounting technicians and bookkeepers,1920.0,0.0,CEC
+1312,Insurance adjusters and claims examiners,135.0,20.0,CEC
+1313,Insurance underwriters,80.0,0.0,CEC
+1314,"Assessors, valuators and appraisers",25.0,0.0,CEC
+1315,"Customs, ship and other brokers",55.0,0.0,CEC
+1432,Payroll clerks,155.0,0.0,CEC
+1523,Production logistics co-ordinators,1045.0,0.0,CEC
+2111,Physicists and astronomers,25.0,40.0,CEC
+2112,Chemists,85.0,20.0,CEC
+2113,Geoscientists and oceanographers,105.0,40.0,CEC
+2115,Other professional occupations in physical sciences,5.0,40.0,CEC
+2121,Biologists and related scientists,240.0,20.0,CEC
+2123,"Agricultural representatives, consultants and specialists",10.0,20.0,CEC
+2131,Civil engineers,570.0,40.0,CEC
+2132,Mechanical engineers,635.0,40.0,CEC
+2133,Electrical and electronics engineers,500.0,40.0,CEC
+2134,Chemical engineers,170.0,40.0,CEC
+2141,Industrial and manufacturing engineers,455.0,40.0,CEC
+2142,Metallurgical and materials engineers,30.0,40.0,CEC
+2143,Mining engineers,35.0,70.0,CEC
+2144,Geological engineers,30.0,40.0,CEC
+2145,Petroleum engineers,25.0,70.0,CEC
+2146,Aerospace engineers,40.0,40.0,CEC
+2147,Computer engineers (except software engineers and designers),165.0,40.0,CEC
+2148,"Other professional engineers, n.e.c.",60.0,0.0,CEC
+2151,Architects,120.0,20.0,CEC
+2153,Urban and land use planners,90.0,40.0,CEC
+2161,"Mathematicians, statisticians and actuaries",110.0,40.0,CEC
+2171,Information systems analysts and consultants,3360.0,40.0,CEC
+2172,Database analysts and data administrators,2280.0,40.0,CEC
+2173,Software engineers and designers,2160.0,40.0,CEC
+2174,Computer programmers and interactive media developers,3065.0,40.0,CEC
+2175,Web designers and developers,740.0,10.0,CEC
+2211,Chemical technologists and technicians,725.0,0.0,CEC
+2212,Geological and mineral technologists and technicians,45.0,0.0,CEC
+2221,Biological technologists and technicians,200.0,0.0,CEC
+2222,Agricultural and fish products inspectors,25.0,0.0,CEC
+2225,Landscape and horticulture technicians and specialists,45.0,0.0,CEC
+2231,Civil engineering technologists and technicians,330.0,0.0,CEC
+2232,Mechanical engineering technologists and technicians,275.0,0.0,CEC
+2233,Industrial engineering and manufacturing technologists and technicians,355.0,0.0,CEC
+2234,Construction estimators,455.0,0.0,CEC
+2241,Electrical and electronics engineering technologists and technicians,340.0,20.0,CEC
+2242,Electronic service technicians (household and business equipment),115.0,0.0,CEC
+2243,Industrial instrument technicians and mechanics,20.0,40.0,CEC
+2251,Architectural technologists and technicians,200.0,0.0,CEC
+2252,Industrial designers,30.0,0.0,CEC
+2253,Drafting technologists and technicians,330.0,0.0,CEC
+2254,Land survey technologists and technicians,40.0,0.0,CEC
+2255,Technical occupations in geomatics and meteorology,40.0,20.0,CEC
+2261,Non-destructive testers and inspection technicians,15.0,0.0,CEC
+2262,Engineering inspectors and regulatory officers,5.0,40.0,CEC
+2263,Inspectors in public and environmental health and occupational health and safety,190.0,20.0,CEC
+2264,Construction inspectors,60.0,20.0,CEC
+2271,"Air pilots, flight engineers and flying instructors",50.0,40.0,CEC
+2281,Computer network technicians,295.0,0.0,CEC
+2282,User support technicians,2060.0,0.0,CEC
+2283,Information systems testing technicians,265.0,0.0,CEC
+3011,Nursing co-ordinators and supervisors,60.0,40.0,CEC
+3012,Registered nurses and registered psychiatric nurses,1180.0,40.0,CEC
+3111,Specialist physicians,550.0,70.0,CEC
+3112,General practitioners and family physicians,320.0,70.0,CEC
+3113,Dentists,265.0,40.0,CEC
+3114,Veterinarians,125.0,70.0,CEC
+3121,Optometrists,5.0,0.0,CEC
+3124,Allied primary health practitioners,45.0,70.0,CEC
+3125,Other professional occupations in health diagnosing and treating,5.0,0.0,CEC
+3131,Pharmacists,200.0,40.0,CEC
+3132,Dietitians and nutritionists,60.0,20.0,CEC
+3141,Audiologists and speech-language pathologists,40.0,40.0,CEC
+3142,Physiotherapists,210.0,40.0,CEC
+3143,Occupational therapists,25.0,40.0,CEC
+3144,Other professional occupations in therapy and assessment,170.0,0.0,CEC
+3211,Medical laboratory technologists,70.0,20.0,CEC
+3212,Medical laboratory technicians and pathologists' assistants,265.0,0.0,CEC
+3213,Animal health technologists and veterinary technicians,110.0,0.0,CEC
+3214,"Respiratory therapists, clinical perfusionists and cardiopulmonary technologists",40.0,20.0,CEC
+3215,Medical radiation technologists,35.0,20.0,CEC
+3217,"Cardiology technologists and electrophysiological diagnostic technologists, n.e.c.",15.0,0.0,CEC
+3219,Other medical technologists and technicians (except dental health),2055.0,0.0,CEC
+3222,Dental hygienists and dental therapists,25.0,40.0,CEC
+3223,"Dental technologists, technicians and laboratory assistants",190.0,0.0,CEC
+3231,Opticians,15.0,0.0,CEC
+3232,Practitioners of natural healing,5.0,0.0,CEC
+3233,Licensed practical nurses,185.0,0.0,CEC
+3234,Paramedical occupations,5.0,20.0,CEC
+3236,Massage therapists,30.0,0.0,CEC
+3237,Other technical occupations in therapy and assessment,635.0,0.0,CEC
+3413,"Nurse aides, orderlies and patient service associates",2445.0,0.0,CEC
+3414,Other assisting occupations in support of health services,235.0,0.0,CEC
+4011,University professors and lecturers,680.0,70.0,CEC
+4012,Post-secondary teaching and research assistants,295.0,0.0,CEC
+4021,College and other vocational instructors,280.0,40.0,CEC
+4031,Secondary school teachers,400.0,40.0,CEC
+4032,Elementary school and kindergarten teachers,330.0,40.0,CEC
+4033,Educational counsellors,190.0,40.0,CEC
+4112,Lawyers and Quebec notaries,230.0,70.0,CEC
+4151,Psychologists,30.0,40.0,CEC
+4152,Social workers,200.0,20.0,CEC
+4154,Professional occupations in religion,25.0,0.0,CEC
+4156,Employment counsellors,45.0,0.0,CEC
+4161,"Natural and applied science policy researchers, consultants and program officers",175.0,20.0,CEC
+4162,Economists and economic policy researchers and analysts,80.0,40.0,CEC
+4163,Business development officers and marketing researchers and consultants,495.0,40.0,CEC
+4164,"Social policy researchers, consultants and program officers",125.0,20.0,CEC
+4165,"Health policy researchers, consultants and program officers",125.0,40.0,CEC
+4166,"Education policy researchers, consultants and program officers",105.0,20.0,CEC
+4167,"Recreation, sports and fitness policy researchers, consultants and program officers",15.0,0.0,CEC
+4168,Program officers unique to government,15.0,40.0,CEC
+4169,"Other professional occupations in social science, n.e.c.",10.0,0.0,CEC
+4211,Paralegal and related occupations,115.0,0.0,CEC
+4212,Social and community service workers,2635.0,0.0,CEC
+4214,Early childhood educators and assistants,1625.0,0.0,CEC
+4215,Instructors of persons with disabilities,200.0,0.0,CEC
+4216,Other instructors,20.0,0.0,CEC
+4217,Other religious occupations,10.0,0.0,CEC
+4412,"Home support workers, housekeepers and related occupations",5.0,0.0,CEC
+4413,Elementary and secondary school teacher assistants,175.0,0.0,CEC
+4422,Correctional service officers,15.0,20.0,CEC
+5121,Authors and writers,120.0,0.0,CEC
+5122,Editors,35.0,0.0,CEC
+5123,Journalists,40.0,0.0,CEC
+5125,"Translators, terminologists and interpreters",55.0,0.0,CEC
+5131,"Producers, directors, choreographers and related occupations",50.0,20.0,CEC
+5133,Musicians and singers,10.0,0.0,CEC
+5211,Library and public archive technicians,5.0,0.0,CEC
+5212,Technical occupations related to museums and art galleries,5.0,0.0,CEC
+5221,Photographers,10.0,0.0,CEC
+5222,Film and video camera operators,15.0,0.0,CEC
+5223,Graphic arts technicians,30.0,0.0,CEC
+5224,Broadcast technicians,5.0,20.0,CEC
+5225,Audio and video recording technicians,60.0,0.0,CEC
+5226,"Other technical and co-ordinating occupations in motion pictures, broadcasting and the performing arts",40.0,0.0,CEC
+5227,"Support occupations in motion pictures, broadcasting, photography and the performing arts",20.0,0.0,CEC
+5241,Graphic designers and illustrators,590.0,0.0,CEC
+5242,Interior designers and interior decorators,85.0,0.0,CEC
+5243,"Theatre, fashion, exhibit and other creative designers",10.0,0.0,CEC
+5244,Artisans and craftspersons,5.0,0.0,CEC
+5252,Coaches,15.0,0.0,CEC
+6211,Retail sales supervisors,2535.0,0.0,CEC
+6221,Technical sales specialists - wholesale trade,1140.0,0.0,CEC
+6222,Retail and wholesale buyers,95.0,0.0,CEC
+6231,Insurance agents and brokers,540.0,0.0,CEC
+6232,Real estate agents and salespersons,5.0,0.0,CEC
+6235,Financial sales representatives,1565.0,0.0,CEC
+6311,Food service supervisors,3435.0,0.0,CEC
+6312,Executive housekeepers,20.0,0.0,CEC
+6313,"Accommodation, travel, tourism and related services supervisors",290.0,0.0,CEC
+6314,Customer and information services supervisors,240.0,0.0,CEC
+6315,Cleaning supervisors,160.0,0.0,CEC
+6316,Other services supervisors,750.0,0.0,CEC
+6321,Chefs,170.0,0.0,CEC
+6322,Cooks,1985.0,0.0,CEC
+6331,"Butchers, meat cutters and fishmongers - retail and wholesale",100.0,0.0,CEC
+6332,Bakers,255.0,0.0,CEC
+6341,Hairstylists and barbers,45.0,0.0,CEC
+6562,"Estheticians, electrologists and related occupations",55.0,0.0,CEC
+6733,"Janitors, caretakers and building superintendents",105.0,0.0,CEC
+7201,"Contractors and supervisors, machining, metal forming, shaping and erecting trades and related occupations",20.0,20.0,CEC
+7202,"Contractors and supervisors, electrical trades and telecommunications occupations",5.0,40.0,CEC
+7204,"Contractors and supervisors, carpentry trades",5.0,20.0,CEC
+7205,"Contractors and supervisors, other construction trades, installers, repairers and servicers",80.0,20.0,CEC
+7231,Machinists and machining and tooling inspectors,680.0,0.0,CEC
+7232,Tool and die makers,15.0,0.0,CEC
+7233,Sheet metal workers,25.0,20.0,CEC
+7235,Structural metal and platework fabricators and fitters,10.0,0.0,CEC
+7237,Welders and related machine operators,525.0,0.0,CEC
+7241,Electricians (except industrial and power system),70.0,0.0,CEC
+7242,Industrial electricians,100.0,20.0,CEC
+7245,Telecommunications line and cable workers,65.0,0.0,CEC
+7246,Telecommunications installation and repair workers,185.0,0.0,CEC
+7251,Plumbers,20.0,0.0,CEC
+7253,Gas fitters,35.0,20.0,CEC
+7271,Carpenters,280.0,0.0,CEC
+7272,Cabinetmakers,105.0,0.0,CEC
+7281,Bricklayers,10.0,20.0,CEC
+7282,Concrete finishers,75.0,0.0,CEC
+7284,"Plasterers, drywall installers and finishers and lathers",20.0,0.0,CEC
+7291,Roofers and shinglers,20.0,0.0,CEC
+7292,Glaziers,20.0,0.0,CEC
+7293,Insulators,5.0,20.0,CEC
+7294,Painters and decorators (except interior decorators),215.0,0.0,CEC
+7295,Floor covering installers,90.0,0.0,CEC
+7301,"Contractors and supervisors, mechanic trades",45.0,20.0,CEC
+7302,"Contractors and supervisors, heavy equipment operator crews",20.0,20.0,CEC
+7303,"Supervisors, printing and related occupations",15.0,0.0,CEC
+7305,"Supervisors, motor transport and other ground transit operators",120.0,0.0,CEC
+7311,Construction millwrights and industrial mechanics,445.0,0.0,CEC
+7312,Heavy-duty equipment mechanics,40.0,20.0,CEC
+7313,Refrigeration and air conditioning mechanics,25.0,0.0,CEC
+7314,Railway carmen/women,15.0,20.0,CEC
+7315,Aircraft mechanics and aircraft inspectors,25.0,20.0,CEC
+7321,"Automotive service technicians, truck and bus mechanics and mechanical repairers",115.0,0.0,CEC
+7322,Motor vehicle body repairers,20.0,0.0,CEC
+7332,Appliance servicers and repairers,5.0,0.0,CEC
+7333,Electrical mechanics,80.0,0.0,CEC
+7334,"Motorcycle, all-terrain vehicle and other related mechanics",5.0,0.0,CEC
+7362,Railway conductors and brakemen/women,15.0,20.0,CEC
+7371,Crane operators,10.0,20.0,CEC
+7381,Printing press operators,35.0,0.0,CEC
+7384,"Other trades and related occupations, n.e.c.",5.0,0.0,CEC
+7441,Residential and commercial installers and servicers,50.0,0.0,CEC
+7444,Pest controllers and fumigators,45.0,0.0,CEC
+7445,Other repairers and servicers,25.0,0.0,CEC
+7511,Transport truck drivers,260.0,0.0,CEC
+7512,"Bus drivers, subway operators and other transit operators",25.0,0.0,CEC
+7521,Heavy equipment operators (except crane),10.0,0.0,CEC
+8222,"Contractors and supervisors, oil and gas drilling and services",10.0,40.0,CEC
+8252,"Agricultural service contractors, farm supervisors and specialized livestock workers",15.0,0.0,CEC
+8255,"Contractors and supervisors, landscaping, grounds maintenance and horticulture services",30.0,0.0,CEC
+9213,"Supervisors, food, beverage and associated products processing",170.0,0.0,CEC
+9214,"Supervisors, plastic and rubber products manufacturing",10.0,0.0,CEC
+9217,"Supervisors, textile, fabric, fur and leather products processing and manufacturing",5.0,0.0,CEC
+9221,"Supervisors, motor vehicle assembling",20.0,0.0,CEC
+9223,"Supervisors, electrical products manufacturing",5.0,0.0,CEC
+9226,"Supervisors, other mechanical and metal products manufacturing",5.0,0.0,CEC
+9227,"Supervisors, other products manufacturing and assembly",25.0,0.0,CEC
+9231,"Central control and process operators, mineral and metal processing",10.0,40.0,CEC
+9232,"Petroleum, gas and chemical process operators",70.0,0.0,CEC
+9241,Power engineers and power systems operators,95.0,40.0,CEC
+9243,Water and waste treatment plant operators,60.0,0.0,CEC
+9521,Aircraft assemblers and aircraft assembly inspectors,10.0,0.0,CEC
+0012,Senior government managers and officials,45.0,70.0,FSW
+0013,"Senior managers - financial, communications and other business services",190.0,70.0,FSW
+0014,"Senior managers - health, education, social and community services and membership organizations",75.0,70.0,FSW
+0015,"Senior managers - trade, broadcasting and other services, n.e.c.",30.0,40.0,FSW
+0016,"Senior managers - construction, transportation, production and utilities",50.0,40.0,FSW
+0111,Financial managers,400.0,70.0,FSW
+0112,Human resources managers,225.0,70.0,FSW
+0113,Purchasing managers,170.0,70.0,FSW
+0114,Other administrative services managers,340.0,40.0,FSW
+0121,"Insurance, real estate and financial brokerage managers",25.0,70.0,FSW
+0122,"Banking, credit and other investment managers",175.0,70.0,FSW
+0124,"Advertising, marketing and public relations managers",595.0,40.0,FSW
+0125,Other business services managers,135.0,40.0,FSW
+0131,Telecommunication carriers managers,15.0,40.0,FSW
+0211,Engineering managers,60.0,70.0,FSW
+0212,Architecture and science managers,5.0,70.0,FSW
+0213,Computer and information systems managers,475.0,70.0,FSW
+0311,Managers in health care,50.0,40.0,FSW
+0411,Government managers - health and social policy development and program administration,15.0,70.0,FSW
+0412,"Government managers - economic analysis, policy development and program administration",20.0,70.0,FSW
+0414,Other managers in public administration,5.0,70.0,FSW
+0421,Administrators - post-secondary education and vocational training,40.0,40.0,FSW
+0422,School principals and administrators of elementary and secondary education,30.0,40.0,FSW
+0423,"Managers in social, community and correctional services",60.0,40.0,FSW
+0431,Commissioned police officers,10.0,0.0,FSW
+0433,Commissioned officers of the Canadian Forces,5.0,40.0,FSW
+0512,"Managers - publishing, motion pictures, broadcasting and performing arts",15.0,40.0,FSW
+0601,Corporate sales managers,260.0,70.0,FSW
+0621,Retail and wholesale trade managers,290.0,20.0,FSW
+0631,Restaurant and food service managers,60.0,0.0,FSW
+0632,Accommodation service managers,40.0,20.0,FSW
+0651,"Managers in customer and personal services, n.e.c.",35.0,0.0,FSW
+0711,Construction managers,150.0,40.0,FSW
+0712,Home building and renovation managers,25.0,0.0,FSW
+0714,Facility operation and maintenance managers,30.0,40.0,FSW
+0731,Managers in transportation,60.0,40.0,FSW
+0821,Managers in agriculture,45.0,0.0,FSW
+0823,Managers in aquaculture,10.0,0.0,FSW
+0911,Manufacturing managers,65.0,40.0,FSW
+1111,Financial auditors and accountants,3345.0,20.0,FSW
+1112,Financial and investment analysts,535.0,20.0,FSW
+1113,"Securities agents, investment dealers and brokers",20.0,40.0,FSW
+1114,Other financial officers,550.0,20.0,FSW
+1121,Human resources professionals,515.0,20.0,FSW
+1122,Professional occupations in business management consulting,555.0,40.0,FSW
+1123,"Professional occupations in advertising, marketing and public relations",1680.0,0.0,FSW
+1211,"Supervisors, general office and administrative support workers",95.0,0.0,FSW
+1212,"Supervisors, finance and insurance office workers",115.0,0.0,FSW
+1215,"Supervisors, supply chain, tracking and scheduling co-ordination occupations",320.0,0.0,FSW
+1221,Administrative officers,1070.0,0.0,FSW
+1222,Executive assistants,490.0,0.0,FSW
+1223,Human resources and recruitment officers,570.0,0.0,FSW
+1224,Property administrators,25.0,0.0,FSW
+1225,Purchasing agents and officers,500.0,0.0,FSW
+1226,Conference and event planners,35.0,0.0,FSW
+1228,"Employment insurance, immigration, border services and revenue officers",35.0,0.0,FSW
+1241,Administrative assistants,1570.0,0.0,FSW
+1242,Legal administrative assistants,430.0,0.0,FSW
+1243,Medical administrative assistants,80.0,0.0,FSW
+1252,Health information management occupations,25.0,0.0,FSW
+1253,Records management technicians,40.0,0.0,FSW
+1254,Statistical officers and related research support occupations,45.0,0.0,FSW
+1311,Accounting technicians and bookkeepers,1385.0,0.0,FSW
+1312,Insurance adjusters and claims examiners,50.0,20.0,FSW
+1313,Insurance underwriters,55.0,0.0,FSW
+1314,"Assessors, valuators and appraisers",5.0,0.0,FSW
+1315,"Customs, ship and other brokers",60.0,0.0,FSW
+1432,Payroll clerks,40.0,0.0,FSW
+1523,Production logistics co-ordinators,675.0,0.0,FSW
+2111,Physicists and astronomers,5.0,40.0,FSW
+2112,Chemists,120.0,20.0,FSW
+2113,Geoscientists and oceanographers,90.0,40.0,FSW
+2115,Other professional occupations in physical sciences,5.0,40.0,FSW
+2121,Biologists and related scientists,230.0,20.0,FSW
+2122,Forestry professionals,55.0,40.0,FSW
+2123,"Agricultural representatives, consultants and specialists",380.0,20.0,FSW
+2131,Civil engineers,1000.0,40.0,FSW
+2132,Mechanical engineers,310.0,40.0,FSW
+2133,Electrical and electronics engineers,420.0,40.0,FSW
+2134,Chemical engineers,110.0,40.0,FSW
+2141,Industrial and manufacturing engineers,370.0,40.0,FSW
+2142,Metallurgical and materials engineers,10.0,40.0,FSW
+2143,Mining engineers,80.0,70.0,FSW
+2144,Geological engineers,100.0,40.0,FSW
+2145,Petroleum engineers,65.0,70.0,FSW
+2146,Aerospace engineers,5.0,40.0,FSW
+2147,Computer engineers (except software engineers and designers),425.0,40.0,FSW
+2148,"Other professional engineers, n.e.c.",170.0,0.0,FSW
+2151,Architects,255.0,20.0,FSW
+2153,Urban and land use planners,45.0,40.0,FSW
+2154,Land surveyors,85.0,20.0,FSW
+2161,"Mathematicians, statisticians and actuaries",125.0,40.0,FSW
+2171,Information systems analysts and consultants,975.0,40.0,FSW
+2172,Database analysts and data administrators,555.0,40.0,FSW
+2173,Software engineers and designers,460.0,40.0,FSW
+2174,Computer programmers and interactive media developers,890.0,40.0,FSW
+2175,Web designers and developers,535.0,10.0,FSW
+2211,Chemical technologists and technicians,195.0,0.0,FSW
+2212,Geological and mineral technologists and technicians,75.0,0.0,FSW
+2221,Biological technologists and technicians,180.0,0.0,FSW
+2222,Agricultural and fish products inspectors,15.0,0.0,FSW
+2223,Forestry technologists and technicians,10.0,0.0,FSW
+2231,Civil engineering technologists and technicians,715.0,0.0,FSW
+2232,Mechanical engineering technologists and technicians,130.0,0.0,FSW
+2233,Industrial engineering and manufacturing technologists and technicians,125.0,0.0,FSW
+2234,Construction estimators,20.0,0.0,FSW
+2241,Electrical and electronics engineering technologists and technicians,425.0,20.0,FSW
+2242,Electronic service technicians (household and business equipment),20.0,0.0,FSW
+2243,Industrial instrument technicians and mechanics,40.0,40.0,FSW
+2251,Architectural technologists and technicians,45.0,0.0,FSW
+2253,Drafting technologists and technicians,20.0,0.0,FSW
+2254,Land survey technologists and technicians,40.0,0.0,FSW
+2255,Technical occupations in geomatics and meteorology,50.0,20.0,FSW
+2262,Engineering inspectors and regulatory officers,5.0,40.0,FSW
+2263,Inspectors in public and environmental health and occupational health and safety,635.0,20.0,FSW
+2264,Construction inspectors,15.0,20.0,FSW
+2271,"Air pilots, flight engineers and flying instructors",5.0,40.0,FSW
+2272,Air traffic controllers and related occupations,10.0,40.0,FSW
+2281,Computer network technicians,975.0,0.0,FSW
+2282,User support technicians,600.0,0.0,FSW
+2283,Information systems testing technicians,20.0,0.0,FSW
+3011,Nursing co-ordinators and supervisors,20.0,40.0,FSW
+3012,Registered nurses and registered psychiatric nurses,835.0,40.0,FSW
+3111,Specialist physicians,320.0,70.0,FSW
+3112,General practitioners and family physicians,1675.0,70.0,FSW
+3113,Dentists,765.0,40.0,FSW
+3114,Veterinarians,190.0,70.0,FSW
+3121,Optometrists,95.0,0.0,FSW
+3124,Allied primary health practitioners,510.0,70.0,FSW
+3131,Pharmacists,930.0,40.0,FSW
+3132,Dietitians and nutritionists,145.0,20.0,FSW
+3141,Audiologists and speech-language pathologists,25.0,40.0,FSW
+3142,Physiotherapists,175.0,40.0,FSW
+3143,Occupational therapists,10.0,40.0,FSW
+3144,Other professional occupations in therapy and assessment,105.0,0.0,FSW
+3211,Medical laboratory technologists,1040.0,20.0,FSW
+3212,Medical laboratory technicians and pathologists' assistants,435.0,0.0,FSW
+3213,Animal health technologists and veterinary technicians,15.0,0.0,FSW
+3214,"Respiratory therapists, clinical perfusionists and cardiopulmonary technologists",5.0,20.0,FSW
+3215,Medical radiation technologists,100.0,20.0,FSW
+3216,Medical sonographers,5.0,20.0,FSW
+3219,Other medical technologists and technicians (except dental health),445.0,0.0,FSW
+3222,Dental hygienists and dental therapists,15.0,40.0,FSW
+3223,"Dental technologists, technicians and laboratory assistants",20.0,0.0,FSW
+3232,Practitioners of natural healing,10.0,0.0,FSW
+3233,Licensed practical nurses,195.0,0.0,FSW
+3234,Paramedical occupations,10.0,20.0,FSW
+3236,Massage therapists,25.0,0.0,FSW
+3237,Other technical occupations in therapy and assessment,30.0,0.0,FSW
+3413,"Nurse aides, orderlies and patient service associates",1815.0,0.0,FSW
+3414,Other assisting occupations in support of health services,50.0,0.0,FSW
+4011,University professors and lecturers,440.0,70.0,FSW
+4012,Post-secondary teaching and research assistants,240.0,0.0,FSW
+4021,College and other vocational instructors,610.0,40.0,FSW
+4031,Secondary school teachers,4830.0,40.0,FSW
+4032,Elementary school and kindergarten teachers,970.0,40.0,FSW
+4033,Educational counsellors,150.0,40.0,FSW
+4112,Lawyers and Quebec notaries,270.0,70.0,FSW
+4151,Psychologists,135.0,40.0,FSW
+4152,Social workers,145.0,20.0,FSW
+4156,Employment counsellors,5.0,0.0,FSW
+4161,"Natural and applied science policy researchers, consultants and program officers",115.0,20.0,FSW
+4162,Economists and economic policy researchers and analysts,65.0,40.0,FSW
+4163,Business development officers and marketing researchers and consultants,230.0,40.0,FSW
+4164,"Social policy researchers, consultants and program officers",175.0,20.0,FSW
+4165,"Health policy researchers, consultants and program officers",95.0,40.0,FSW
+4166,"Education policy researchers, consultants and program officers",40.0,20.0,FSW
+4167,"Recreation, sports and fitness policy researchers, consultants and program officers",10.0,0.0,FSW
+4168,Program officers unique to government,30.0,40.0,FSW
+4169,"Other professional occupations in social science, n.e.c.",25.0,0.0,FSW
+4211,Paralegal and related occupations,245.0,0.0,FSW
+4212,Social and community service workers,465.0,0.0,FSW
+4214,Early childhood educators and assistants,245.0,0.0,FSW
+4215,Instructors of persons with disabilities,20.0,0.0,FSW
+4216,Other instructors,15.0,0.0,FSW
+4311,Police officers (except commissioned),5.0,40.0,FSW
+4413,Elementary and secondary school teacher assistants,225.0,0.0,FSW
+5113,Archivists,20.0,20.0,FSW
+5121,Authors and writers,40.0,0.0,FSW
+5122,Editors,30.0,0.0,FSW
+5123,Journalists,70.0,0.0,FSW
+5125,"Translators, terminologists and interpreters",260.0,0.0,FSW
+5131,"Producers, directors, choreographers and related occupations",25.0,20.0,FSW
+5133,Musicians and singers,5.0,0.0,FSW
+5223,Graphic arts technicians,20.0,0.0,FSW
+5225,Audio and video recording technicians,20.0,0.0,FSW
+5227,"Support occupations in motion pictures, broadcasting, photography and the performing arts",5.0,0.0,FSW
+5231,Announcers and other broadcasters,20.0,0.0,FSW
+5241,Graphic designers and illustrators,150.0,0.0,FSW
+5242,Interior designers and interior decorators,30.0,0.0,FSW
+5252,Coaches,15.0,0.0,FSW
+6211,Retail sales supervisors,520.0,0.0,FSW
+6221,Technical sales specialists - wholesale trade,985.0,0.0,FSW
+6222,Retail and wholesale buyers,35.0,0.0,FSW
+6231,Insurance agents and brokers,90.0,0.0,FSW
+6232,Real estate agents and salespersons,35.0,0.0,FSW
+6235,Financial sales representatives,275.0,0.0,FSW
+6311,Food service supervisors,70.0,0.0,FSW
+6313,"Accommodation, travel, tourism and related services supervisors",70.0,0.0,FSW
+6314,Customer and information services supervisors,305.0,0.0,FSW
+6315,Cleaning supervisors,5.0,0.0,FSW
+6316,Other services supervisors,5.0,0.0,FSW
+6321,Chefs,10.0,0.0,FSW
+6322,Cooks,100.0,0.0,FSW
+6331,"Butchers, meat cutters and fishmongers - retail and wholesale",5.0,0.0,FSW
+6332,Bakers,20.0,0.0,FSW
+6562,"Estheticians, electrologists and related occupations",5.0,0.0,FSW
+6733,"Janitors, caretakers and building superintendents",5.0,0.0,FSW
+7202,"Contractors and supervisors, electrical trades and telecommunications occupations",15.0,40.0,FSW
+7205,"Contractors and supervisors, other construction trades, installers, repairers and servicers",30.0,20.0,FSW
+7231,Machinists and machining and tooling inspectors,10.0,0.0,FSW
+7234,Boilermakers,20.0,40.0,FSW
+7237,Welders and related machine operators,25.0,0.0,FSW
+7241,Electricians (except industrial and power system),145.0,0.0,FSW
+7242,Industrial electricians,95.0,20.0,FSW
+7243,Power system electricians,25.0,40.0,FSW
+7244,Electrical power line and cable workers,5.0,40.0,FSW
+7245,Telecommunications line and cable workers,10.0,0.0,FSW
+7246,Telecommunications installation and repair workers,50.0,0.0,FSW
+7251,Plumbers,10.0,0.0,FSW
+7271,Carpenters,20.0,0.0,FSW
+7301,"Contractors and supervisors, mechanic trades",10.0,20.0,FSW
+7303,"Supervisors, printing and related occupations",5.0,0.0,FSW
+7311,Construction millwrights and industrial mechanics,70.0,0.0,FSW
+7312,Heavy-duty equipment mechanics,15.0,20.0,FSW
+7313,Refrigeration and air conditioning mechanics,35.0,0.0,FSW
+7321,"Automotive service technicians, truck and bus mechanics and mechanical repairers",120.0,0.0,FSW
+7333,Electrical mechanics,40.0,0.0,FSW
+7381,Printing press operators,15.0,0.0,FSW
+7441,Residential and commercial installers and servicers,5.0,0.0,FSW
+7511,Transport truck drivers,5.0,0.0,FSW
+8222,"Contractors and supervisors, oil and gas drilling and services",5.0,40.0,FSW
+8252,"Agricultural service contractors, farm supervisors and specialized livestock workers",60.0,0.0,FSW
+9212,"Supervisors, petroleum, gas and chemical processing and utilities",10.0,40.0,FSW
+9213,"Supervisors, food, beverage and associated products processing",80.0,0.0,FSW
+9232,"Petroleum, gas and chemical process operators",10.0,0.0,FSW
+9241,Power engineers and power systems operators,5.0,40.0,FSW
+9243,Water and waste treatment plant operators,10.0,0.0,FSW

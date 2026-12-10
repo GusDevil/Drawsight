@@ -1,0 +1,16 @@
+bt 7
+bt 11
+7 x cec 0 false
+7 x nocec 0 false
+7 x cec 0.17 false
+7 x nocec 0.17 false
+7 x cec 0.13 false
+7 x nocec 0.13 false
+11 x cec 0 false
+11 x nocec 0 false
+11 x cec 0.17 false
+11 x nocec 0.17 false
+11 x cec 0.13 false
+11 x nocec 0.13 false
+7 x cec 0 true
+7 x nocec 0 true

@@ -1,0 +1,108 @@
+"""Play the next rounds forward from the sandbox's state after the last IRCC round."""
+import sys, json, numpy as np, pandas as pd
+sys.path.insert(0, '/home/claude/work/sandbox/src'); import run as RN, engine as E
+SIZES = (1000, 2000, 2500, 3000, 3500, 4000, 4500, 5000)
+FR_MODE = 'fortnight'
+GRID_ANCHOR = '2026-11-23'   # Monday of a draw week; IRCC's 2026 draw weeks fall on a 14-day grid from here (config draw_grid_anchor)
+def schedule_auto(cec=True):
+    """FR_MODE 'auto' (Dec 9 2026, site build): the 'hist' schedule built from the data instead of typed dates.
+    French: every 24 days after the last French round (3 rounds). Draw weeks: the next 4 weeks on the 14-day grid that still have a
+    healthcare day ahead. Inside a week: PNP Mon, CEC Tue, physicians Wed, healthcare Thu. In the week already under way, round types
+    that already ran that week are skipped and the rest go on the next days in that order (Dec 9: physicians Thu Dec 10, HC Fri Dec 11).
+    A week where healthcare already ran is skipped. With fewer days left than rounds, PNP and CEC are dropped first."""
+    T = pd.read_csv('/home/claude/work/ee_model/data/ircc_rounds.csv', parse_dates=['date'])
+    last = T.date.max(); D = E.day; ev = []
+    fl = T[T.type == 'French'].date.max(); k = 1
+    while sum(1 for e in ev if e[1] == 'French') < 3:
+        fd = fl + pd.Timedelta(days=24 * k); k += 1
+        if fd > last: ev.append((D(str(fd.date())), 'French', 5000))
+    g0 = pd.Timestamp(GRID_ANCHOR); w = g0 + pd.Timedelta(days=14 * max(0, (last - g0).days // 14)); weeks = 0
+    while weeks < 4:
+        mon, fri = w, w + pd.Timedelta(days=4)
+        done = set(T[(T.date >= mon) & (T.date <= last)].type)
+        if fri > last and 'Healthcare' not in done:
+            R = [t for t in ('PNP', 'CEC', 'Physicians', 'HC?') if t not in done and (cec or t != 'CEC')]
+            if mon > last:   # week not started: fixed weekday slots (Mon PNP, Tue CEC, Wed physicians, Thu healthcare)
+                OFF = {'PNP': 0, 'CEC': 1, 'Physicians': 2, 'HC?': 3}; days = [mon + pd.Timedelta(days=OFF[t]) for t in R]
+            else:            # week under way: the remaining rounds on the next days
+                days = [d for d in pd.date_range(last + pd.Timedelta(days=1), fri)]
+                while len(days) < len(R) and len(R) > 2: R.pop(0)
+                if len(days) < len(R): R = ['HC?']
+            for t, d in zip(R, days):
+                ev.append((D(str(d.date())), t, {'PNP': None, 'CEC': 3000, 'Physicians': 250, 'HC?': None}[t]))
+            weeks += 1
+        w += pd.Timedelta(days=14)
+    return sorted(ev, key=lambda e: e[0])
+def schedule(cec=True):
+    if FR_MODE == 'auto': return schedule_auto(cec)
+    """FR_MODE 'fortnight' (old): a 5,000 French round every fortnight, the day before each possible healthcare round. FR_MODE 'hist'
+    (Dec 9, data-backed): since 2024 a French round came in the week before a healthcare round 1 time in 13 (0 of 10 since 2025);
+    2026 French rounds came every 24.3 days on average (sizes ~5,000), last Nov 25 -> French rounds Dec 19, Jan 12, Feb 5.
+    Physicians rounds came in the week before all 3 healthcare rounds of 2026: kept."""
+    D = E.day; ev = []
+    if FR_MODE == 'hist':
+        for fd in ('2026-12-19', '2027-01-12', '2027-02-05'): ev.append((D(fd), 'French', 5000))
+    # Dec 9 11:50: CEC #458 (6,000 at 550) ran Wed Dec 9 with no physicians round yet -> this week's physicians Thu Dec 10, healthcare Fri Dec 11
+    for pnp, cecd, fr, hc in (('2026-12-07', '2026-12-08', '2026-12-09', '2026-12-11'), ('2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'),
+                              ('2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07'), ('2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21')):
+        ev.append((D(pnp), 'PNP', None))
+        if cec: ev.append((D(cecd), 'CEC', 3000))
+        if FR_MODE != 'hist': ev.append((D(fr), 'French', 5000))
+        ev.append((D(hc) - 1, 'Physicians', 250))
+        ev.append((D(hc), 'HC?', None))
+    return sorted(ev, key=lambda e: e[0])
+def one(prm, seed, cec=True):
+    P, snaps, rounds = RN.run(prm, seed=seed, verbose=False)
+    t = t_last = E.day(str(pd.read_csv('/home/claude/work/ee_model/data/ircc_rounds.csv').date.max())[:10])   # last IRCC round replayed (Dec 8: was fixed Nov 26)
+    ref = P.add_person(t, E.day('2026-01-02'), age=28, edu=3, clb=np.array([10, 9, 10, 10]), cdn_start=E.day('2025-02-15'), frn=3, noc='0000')
+    P.frozen = {int(ref)}
+    s_ref = int(P.score(t, np.array([ref]))[0]); out = dict(ref_score_now=s_ref, by_date={})
+    ix = P.ids(); sc, cdn = P.score(t, ix, parts=True); el = P.eligible(t, 'Healthcare', ix, cdn) & (ix != ref)
+    out['hc_bands_nov26'] = {f'{a}-{b}': int((el & (sc >= a) & (sc <= b)).sum()) for a, b in ((451, 475), (476, 491), (492, 500), (501, 520), (521, 600), (601, 2000))}
+    out['pile_info'] = getattr(P, 'pile_info', None)
+    out['hc_share_451_475_nov26'] = round(float(el[(sc >= 451) & (sc <= 475)].mean()), 3)
+    for d, kind, size in schedule(cec):
+        if d <= t_last: continue      # already happened and replayed from IRCC's data (compare with the last IRCC round, not the moving t)
+        P.advance(t, d); t = d
+        if kind == 'PNP':
+            ix = P.ids(); k = int(P.nominated[ix].sum()); P.round(d, 'PNP', max(1, int(k * 0.95)))
+        elif kind == 'HC?':
+            # Dec 9 2026 (site build): what the simulation expects for every small category in this draw week, before healthcare runs
+            dk = str((E.D0 + pd.Timedelta(days=d)).date())
+            for ck in ('STEM', 'Trades', 'Education', 'Transport', 'SeniorManagers', 'Researchers'):
+                try:
+                    ix = P.ids(); sc_, cdn_ = P.score(d, ix, parts=True); k = int(P.eligible(d, ck, ix, cdn_).sum())
+                    zs = [z for z in (100, 250, 500, 1000, 1500, 2000, 3000) if z <= k]
+                    out.setdefault('other', {})[dk + '_' + ck] = dict(kind=ck, by_size={str(z): P.predict(d, ck, z) for z in zs}, n_eligible=k)
+                except Exception as ex:
+                    out.setdefault('other_err', {})[ck] = str(ex)[:200]
+            res = {}
+            for z in SIZES:
+                pos, sc = P.rank_of(d, 'Healthcare', ref); cut = P.predict(d, 'Healthcare', z)
+                res[str(z)] = dict(cutoff=cut, invited=bool(pos is not None and pos <= z), rank=pos)
+            res['ref_score'] = int(P.score(d, np.array([ref]))[0])
+            res['hc_above_491'] = int((sc > 491).sum()); res['hc_at_491'] = int((sc == 491).sum())
+            res['n_eq'] = {str(x): int((sc == x).sum()) for x in range(480, 501)}; res['n_gt500'] = int((sc > 500).sum())
+            out['by_date'][str((E.D0 + pd.Timedelta(days=d)).date())] = res
+        elif kind == 'Physicians':
+            ix = P.ids(); sc_, cdn_ = P.score(d, ix, parts=True); k = int(P.eligible(d, 'Physicians', ix, cdn_).sum())
+            out.setdefault('phys_k', {})[str((E.D0 + pd.Timedelta(days=d)).date())] = k   # Dec 9: eligible physicians invited (IRCC: ~265, 215-315 this week)
+            if k: out.setdefault('other', {})[str((E.D0 + pd.Timedelta(days=d)).date()) + '_Physicians'] = dict(kind='Physicians', by_size={str(k): P.predict(d, 'Physicians', k)}, n_eligible=k)
+            if k: P.round(d, 'Physicians', k)
+        else:
+            # Dec 9 2026 (site build): record what the sandbox expects for CEC / French / PNP rounds before running them
+            dk = str((E.D0 + pd.Timedelta(days=d)).date())
+            if kind in ('CEC', 'French'):
+                zs = (1500, 2000, 2500, 3000, 4000, 5000, 6000) if kind == 'CEC' else (2000, 3000, 4000, 5000, 6000, 7000)
+                out.setdefault('other', {})[dk + '_' + kind] = dict(kind=kind, by_size={str(z): P.predict(d, kind, z) for z in zs}, run_size=size)
+            if kind == 'PNP':
+                ix = P.ids(); k = int(P.nominated[ix].sum()); size = max(1, int(k * 0.95))
+                out.setdefault('other', {})[dk + '_PNP'] = dict(kind='PNP', by_size={str(size): P.predict(d, 'PNP', size)}, run_size=size)
+                P.round(d, 'PNP', size); continue
+            P.round(d, kind, size)
+    return out
+if __name__ == '__main__':
+    prm = json.loads(sys.argv[1]) if len(sys.argv) > 1 else RN.PRM
+    seed = int(sys.argv[2]) if len(sys.argv) > 2 else 7; cec = (sys.argv[3] == 'cec') if len(sys.argv) > 3 else True
+    FR_MODE = sys.argv[4] if len(sys.argv) > 4 else 'fortnight'
+    o = one(dict(RN.PRM, **prm), seed, cec); print(json.dumps(o))

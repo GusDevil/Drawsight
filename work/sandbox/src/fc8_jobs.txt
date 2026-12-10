@@ -1,0 +1,15 @@
+bt 7
+pre 7
+fc 7 cec 0
+fc 7 nocec 0
+fc 11 cec 0
+fc 11 nocec 0
+fc 7 cec 0.17
+fc 7 nocec 0.17
+fc 11 cec 0.17
+fc 11 nocec 0.17
+fc 7 cec 0.13
+fc 7 nocec 0.13
+fc 11 cec 0.13
+fc 11 nocec 0.13
+bt 11

@@ -1,0 +1,69 @@
+"""Test every forecasting method on every round type, walk-forward, the same way healthcare was tested, and pick each type's method.
+Candidates (each uses only rounds published before the one it forecasts, and IRCC's actual round size, like the simulation's call):
+  repeat_last        last cutoff of the same type
+  mean_last3         mean of the last 3 cutoffs of the same type
+  median_last4       median of the last 4
+  last_size_adj      last cutoff, moved for the size difference with healthcare's measured size effect (-15.7 points per doubling x ln2)
+  ensemble           the validated statistical ensemble (bt25 walk-forward files; CEC, French, PNP, healthcare only)
+  simulation         the pool simulation's one-step call (data/catbt_s7/s11.json; softer test, see category_bt.py)
+Rounds scored: Apr 13 2025 to now (the simulation's replay window). Rule: the method with the lowest average miss on the rounds where
+every candidate has a call. Types with fewer than 3 such rounds: no choice is possible; the site says so and uses the simulation if it
+exists (it models the Nov 3 rule change; the simple rules cannot), with a margin pooled across all small categories.
+Writes pipeline/category_tests.json. Usage: python3 category_tests.py"""
+import json, os, glob, math, numpy as np, pandas as pd
+W = '/home/claude/work'; P = os.path.dirname(os.path.abspath(__file__))
+T = pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv', parse_dates=['date']).sort_values(['date', 'round']).reset_index(drop=True)
+START = pd.Timestamp('2025-04-13')
+SLOPE = -15.658          # healthcare equation's size coefficient (points per unit of ln size)
+sim = {}
+for f in glob.glob(f'{W}/sandbox/data/catbt_s*.json'):
+    for r in json.load(open(f)):
+        if r.get('round') is not None and r.get('pred') is not None and r.get('actual') is not None: sim.setdefault(int(r['round']), []).append(r['pred'])
+sim = {k: float(np.mean(v)) + 1 for k, v in sim.items()}     # +1: the simulation's standing bias correction
+ens = {}
+for f in (f'{W}/bt25/bt2025_withdata.csv', f'{W}/bt25/bt2026_withdata.csv'):
+    for _, r in pd.read_csv(f).iterrows():
+        if pd.notna(r.withdata): ens[int(r['round'])] = float(r.withdata)
+rows = []
+for i, r in T.iterrows():
+    if r.date < START: continue
+    prev = T[(T.type == r.type) & (T.date < r.date)]
+    c = dict(round=int(r['round']), date=str(r.date.date()), type=r.type, size=int(r.itas), actual=int(r.crs))
+    if len(prev):
+        c['repeat_last'] = float(prev.crs.iloc[-1])
+        c['last_size_adj'] = float(prev.crs.iloc[-1] + SLOPE * math.log(r.itas / max(1, prev.itas.iloc[-1])))
+    if len(prev) >= 3: c['mean_last3'] = float(prev.crs.tail(3).mean())
+    if len(prev) >= 4: c['median_last4'] = float(prev.crs.tail(4).median())
+    if int(r['round']) in ens: c['ensemble'] = ens[int(r['round'])]
+    if int(r['round']) in sim: c['simulation'] = sim[int(r['round'])]
+    if 'simulation' in c and 'ensemble' in c: c['avg_sim_ens'] = (c['simulation'] + c['ensemble']) / 2
+    if 'simulation' in c and 'last_size_adj' in c: c['avg_sim_size'] = (c['simulation'] + c['last_size_adj']) / 2
+    rows.append(c)
+R = pd.DataFrame(rows)
+METHODS = ['repeat_last', 'mean_last3', 'median_last4', 'last_size_adj', 'ensemble', 'simulation', 'avg_sim_ens', 'avg_sim_size']
+SMALL = ['STEM', 'Trades', 'Education', 'Transport', 'Physicians', 'SeniorManagers', 'Military', 'Agriculture']
+out = dict(made_at=pd.Timestamp.now().strftime('%Y-%m-%dT%H:%M'), window_from=str(START.date()), types={}, note=__doc__.split('\n')[0])
+pooled = {m: [] for m in METHODS}
+for tp, g in R.groupby('type'):
+    have = [m for m in METHODS if m in g and g[m].notna().any()]
+    res = {}
+    for m in have:
+        e = (g[m] - g.actual).dropna()
+        res[m] = dict(n=int(len(e)), mae=round(float(e.abs().mean()), 1), within5=round(float((e.abs() <= 5).mean()), 2), bias=round(float(e.mean()), 1),
+                      p80=round(float(np.percentile(e.abs(), 80)), 1))
+        if tp in SMALL: pooled[m] += list(e.abs())
+    # common rounds: where every available method made a call (methods needing 3-4 earlier rounds are dropped if that leaves < 3 rounds)
+    cand = [m for m in have if m in METHODS]
+    common = g.dropna(subset=cand) if cand else g.iloc[0:0]
+    while len(common) < 3 and len(cand) > 2:
+        drop = max(cand, key=lambda m: g[m].isna().sum()); cand.remove(drop); common = g.dropna(subset=cand)
+    cm = {m: round(float((common[m] - common.actual).abs().mean()), 1) for m in cand} if len(common) else {}
+    best = min(cm, key=cm.get) if len(common) >= 3 else None
+    by_year = {str(y): {m: round(float((gy[m] - gy.actual).abs().mean()), 1) for m in cand if gy[m].notna().any()} for y, gy in common.assign(y=pd.to_datetime(common.date).dt.year).groupby('y')} if len(common) else {}
+    out['types'][tp] = dict(n_rounds=int(len(g)), methods=res, common_n=int(len(common)), common_mae=cm, best=best, by_year=by_year,
+                            rows=[{k: (round(v, 1) if isinstance(v, float) else v) for k, v in x.items() if not (isinstance(v, float) and math.isnan(v))} for x in g.to_dict('records')])
+out['pooled_small'] = {m: dict(n=len(v), mae=round(float(np.mean(v)), 1), p80=round(float(np.percentile(v, 80)), 1)) for m, v in pooled.items() if v}
+json.dump(out, open(f'{P}/category_tests.json', 'w'), indent=1)
+for tp, x in sorted(out['types'].items(), key=lambda kv: -kv[1]['n_rounds']):
+    print(f"{tp:15s} rounds {x['n_rounds']:3d} common {x['common_n']:3d} best {str(x['best']):14s} " + ' '.join(f"{m}={v}" for m, v in x['common_mae'].items()))
+print('pooled small categories:', out['pooled_small'])

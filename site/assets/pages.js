@@ -1,0 +1,446 @@
+/* Page renderers. Each returns a promise. Uses window.DS helpers from app.js. */
+(function () {
+  'use strict';
+  const {simNote, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvitedRound, pInvited, typeName, confLabel, DAYS, $, $$} = window.DS;
+  const P = window.PAGES = window.PAGES || {};
+  const you = () => { const s = store.get('score', null); return s && s.total ? s.total : null; };
+  const youCats = () => store.get('cats', null);
+  // can the saved profile be invited in this round type? null = no profile saved
+  const eligibleFor = t => {
+    const cats = youCats(); const prof = store.get('profile', null);
+    if (!cats || !prof) return null;
+    if (t === 'PNP') return !!prof.pnp;
+    if (t === 'General') return true;
+    return cats.includes(t);
+  };
+  P.eligibleFor = eligibleFor;
+
+  // size explorer: cutoff for any round size, interpolated on log size between the sizes the models forecast
+  function cutAtSize(rows, z) {
+    const r = rows.filter(x => x.size && x.cutoff != null).sort((a, b) => a.size - b.size);
+    if (r.length < 2) return null;
+    const lx = Math.log(z);
+    let i = r.findIndex(x => x.size >= z);
+    let a, b, note = '';
+    if (i === -1) { a = r[r.length - 2]; b = r[r.length - 1]; note = 'outside'; }
+    else if (i === 0) { if (r[0].size === z) return Object.assign({}, r[0], {note: ''}); a = r[0]; b = r[1]; note = 'outside'; }
+    else { a = r[i - 1]; b = r[i]; }
+    const t = (lx - Math.log(a.size)) / (Math.log(b.size) - Math.log(a.size));
+    const f = k => a[k] + t * (b[k] - a[k]);
+    return {size: z, cutoff: f('cutoff'), low: Math.floor(f('low')), high: Math.ceil(f('high')), note, minSize: r[0].size, maxSize: r[r.length - 1].size};
+  }
+  P.cutAtSize = cutAtSize;
+  function sizeExplorer(id, rows, typeLabel, typeId) {
+    const r = rows.filter(x => x.size && x.cutoff != null);
+    if (r.length < 2) return `<p class="small muted">Not enough rounds of this type to estimate how size changes the cutoff, so only the most common size is shown.</p>`;
+    const lo = Math.min(...r.map(x => x.size)), hi = Math.max(...r.map(x => x.size));
+    const start = r.reduce((best, x) => (x.p_size || 0) > (best.p_size || 0) ? x : best, r[Math.floor(r.length / 2)]).size;
+    return `<div class="panel" style="margin-top:10px" data-explorer="${esc(id)}" data-type="${esc(typeId || '')}">
+      <label for="sz-${esc(id)}"><b>Try a round size</b> for ${esc(typeLabel)}</label>
+      <div class="grid2"><input id="sz-${esc(id)}" type="number" inputmode="numeric" min="100" max="15000" step="100" value="${start}">
+      <input type="range" min="${Math.max(100, Math.round(lo / 2 / 100) * 100)}" max="${Math.round(hi * 1.5 / 100) * 100}" step="100" value="${start}" aria-label="Round size slider"></div>
+      <div class="sz-out" aria-live="polite" style="margin-top:10px"></div></div>`;
+  }
+  function wireExplorers(root, rowsById) {
+    $$('[data-explorer]', root).forEach(box => {
+      const rows = rowsById[box.dataset.explorer]; if (!rows) return;
+      const num = box.querySelector('input[type=number]'), rng = box.querySelector('input[type=range]'), out = box.querySelector('.sz-out');
+      const draw = z => {
+        z = Math.max(100, Math.min(15000, Math.round(+z || 0)));
+        const c = cutAtSize(rows, z); if (!c) return;
+        const y = eligibleFor(box.dataset.type) === false ? null : you();
+        out.innerHTML = `<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div><div class="muted small">Projected cutoff at ${n0(z)}</div><div class="chance num">${n1(c.cutoff)} <small>likely ${c.low}–${c.high}</small></div></div>
+          ${y ? `<div><div class="muted small">Your chance at this size</div><div class="chance num">${pct(pInvited(y, c))}</div></div>` : ''}</div>
+          <div class="ruler">${ruler(c, y)}</div>${c.note === 'outside' ? `<p class="small" style="color:var(--forecast)">${n0(z)} is outside the sizes the models ran (${n0(c.minSize)} to ${n0(c.maxSize)}). The number is a straight-line extension and less reliable.</p>` : ''}`;
+      };
+      num.addEventListener('input', () => { rng.value = num.value; draw(num.value); });
+      rng.addEventListener('input', () => { num.value = rng.value; draw(rng.value); });
+      draw(num.value);
+    });
+  }
+  P.sizeExplorer = sizeExplorer; P.wireExplorers = wireExplorers;
+
+  function mostLikelyRow(rows, typical) {
+    if (!rows || !rows.length) return null;
+    const withP = rows.filter(r => r.p_size != null);
+    if (withP.length) return withP.reduce((a, b) => b.p_size > a.p_size ? b : a);
+    const t = typical || 3000;
+    return rows.reduce((a, b) => Math.abs(Math.log(b.size / t)) < Math.abs(Math.log(a.size / t)) ? b : a);
+  }
+  // the best 3-4 models side by side at the headline size, each with its projected margin; after the round the same models are scored
+  function modelTable(f, typeId) {
+    const ms = (f && f.models) || [];
+    if (!ms.length) return '';
+    return `<div class="mtable"><div class="mhead"><span>Model, at ${n0(f.models_size)} invited</span><span>Cutoff</span><span>Margin</span><span></span></div>` + ms.map(m => `<div class="mline${m.headline ? ' head' : ''}">
+      <span class="mname">${esc(m.family)}${m.headline ? ' <span class="muted" style="font-weight:400">(headline)</span>' : ''}</span><span class="mval num">${n1(m.value)}</span><span class="mmarg num">${m.margin != null ? '±' + n1(m.margin) : ''}</span><span></span>
+      ${(() => { const bits = []; if (m.basis && m.basis !== 'typical miss in tests') bits.push(`margin from ${esc(m.basis)}`); if (m.live && m.live.length) bits.push(`live misses since Nov 3: ${m.live.map(v => n1(v)).join(', ')}`); if (m.note) bits.push(esc(m.note)); return bits.length ? `<span class="hint">${bits.join('; ')}</span>` : ''; })()}</div>`).join('') + `<div class="hint" style="margin-top:2px">Margin = typical miss in walk-forward tests (8 in 10 misses were smaller) unless noted. Checked against IRCC's result after the round.</div></div>`;
+  }
+  P.modelTable = modelTable;
+  function modelsBeside(e, top) { return modelTable(e.forecast, e.type); }
+  // cutoff adjuster: slide a cutoff, see the chance IRCC's cutoff lands at or below it (averaged over likely round sizes)
+  function adjuster(id, rows, top) {
+    const lo = Math.floor((top.low - 15) / 5) * 5, hi = Math.ceil((top.high + 15) / 5) * 5;
+    const start = you() && you() >= lo && you() <= hi ? you() : Math.round(top.cutoff);
+    return `<div class="adjuster" data-adj="${esc(id)}"><label class="small" for="adj-${esc(id)}" style="margin:0">Try a cutoff: slide to see the chance IRCC's cutoff is at or below it</label>
+      <input id="adj-${esc(id)}" type="range" min="${lo}" max="${hi}" step="1" value="${start}"><div class="adj-out" aria-live="polite"></div></div>`;
+  }
+  function wireAdjusters(root, rowsById, topById) {
+    $$('[data-adj]', root).forEach(box => {
+      const id = box.dataset.adj, rows = rowsById[id], top = topById[id]; if (!rows || !top) return;
+      const inp = box.querySelector('input'), out = box.querySelector('.adj-out'), rul = root.querySelector(`[data-ruler="${id}"]`);
+      const lo = +inp.min, hi = +inp.max;
+      const y0 = rul ? (rul.dataset.you ? +rul.dataset.you : null) : null;
+      const draw = () => {
+        const v = +inp.value;
+        const p = rows.some(r => r.p_size != null) ? pInvitedRound(v + 0.0, rows) : pInvited(v, top);
+        const avg = rows.some(r => r.p_size != null);
+        out.innerHTML = `Chance the cutoff is <b class="num">${v}</b> or lower: <b class="num">${pct(p)}</b>. Above ${v}: ${pct(1 - p)}.${avg ? ' <span class="muted">Averaged over the likely round sizes, so smaller rounds with higher cutoffs count too.</span>' : ''}`;
+        if (rul) rul.innerHTML = ruler(top, rul.dataset.you ? +rul.dataset.you : null, {test: v});
+      };
+      inp.addEventListener('input', draw); draw();
+    });
+  }
+  P.adjuster = adjuster; P.wireAdjusters = wireAdjusters;
+  function forecastRow(e, week, hc, idx) {
+    const rows = (e.forecast && e.forecast.rows) || [];
+    const top = mostLikelyRow(rows, e.forecast && e.forecast.typical_size); const el = eligibleFor(e.type); const y = el === false ? null : you();
+    const pY = y && rows.length ? (rows.some(r => r.p_size != null) ? pInvitedRound(y, rows) : pInvited(y, top)) : null;
+    const id = 'x' + idx;
+    return `<div class="row reveal">
+      <div class="name">${esc(typeName(e.type))}<small>${top ? (top.p_size != null ? `Most likely size ${n0(top.size)}` : `Typical size ${n0(top.size)}`) : 'No cutoff forecast'}</small></div>
+      <div><div class="chance num">${pct(e.p_now)}<small>chance this week${week && week.in_progress && e.p_before_week !== e.p_now ? `, was ${pct(e.p_before_week)}` : ''}</small></div><div class="meter"><i style="width:${Math.round(e.p_now * 100)}%"></i></div></div>
+      <div class="ruler-cell">${top ? `<div class="small"><b class="num">Most likely ${n1(top.cutoff)}</b> <span class="muted num">likely range ${top.low}–${top.high}</span>${pY != null ? `<br><span style="color:var(--you)">Your chance if it runs: <b>${pct(pY)}</b></span>` : el === false ? `<br><span class="muted">Your profile doesn't look eligible for this round type.</span>` : ''}</div>${modelsBeside(e, top)}<div class="ruler" data-ruler="${id}" ${y != null ? `data-you="${y}"` : ''}>${ruler(top, y)}</div>${adjuster(id, rows, top)}` : '<span class="muted small">Too few rounds of this type to forecast a cutoff.</span>'}</div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><span class="conf ${esc(e.confidence)}">${esc(confLabel(e.confidence))}</span>
+        <button class="btn quiet" aria-expanded="false" aria-controls="${id}" data-toggle="${id}">How we got this</button></div>
+    </div><div class="detail" id="${id}" hidden>${explainType(e, week, {hc})}${rows.length > 1 ? sizeExplorer(id, rows, typeName(e.type), e.type) : ''}</div>`;
+  }
+  function wireToggles(root) {
+    $$('[data-toggle]', root).forEach(b => b.addEventListener('click', () => {
+      const el = document.getElementById(b.dataset.toggle); const open = el.hidden; el.hidden = !open; b.setAttribute('aria-expanded', open);
+    }));
+  }
+  function modelLine(m, actualSize) {
+    const sz = m.size_used && m.size_used !== 'any' && String(m.size_used) !== String(actualSize) ? `for ${n0(+m.size_used)} invited, ` : '';
+    return `<div class="mline"><span class="mname">${esc(m.family === 'Other saved model' ? m.label : m.family)}</span>
+      <span class="mval num">${n1(m.forecast)}</span><span class="mmiss num">${m.error > 0 ? '+' : ''}${n1(m.error)}</span>
+      <span class="hint">${sz}saved ${esc(fmtDate(String(m.made_at).slice(0, 10)))}${m.low != null ? `, range ${n0(m.low)}–${n0(m.high)} ${m.in_range ? '<span class="ok">hit</span>' : '<span class="bad">missed</span>'}` : ''}</span></div>`;
+  }
+  function sideBySide(list, opts) {
+    opts = opts || {};
+    if (!list.length) return '';
+    let hasSim = false;
+    const howTxt = h => h === 'exact' ? '' : h === 'extended' ? ' (extended to this size)' : h === 'interpolated' ? ' (between its saved sizes)' : ' (from the two above)';
+    const rows = list.map((x, i) => {
+      const best = x.matched || [];
+      const all = x.models || [];
+      if (best.some(m => m.family === 'Pool simulation')) hasSim = true;
+      const id = (opts.id || 'sb') + i;
+      const lines = best.length ? best.map(m => `<div class="mline"><span class="mname">${esc(m.family === 'Main model (headline at the time)' ? 'Main model' : m.family)}</span>
+          <span class="mval num">${n1(m.value)}</span><span class="mmarg num">${m.margin != null ? '±' + n1(m.margin) : ''}</span><span class="mmiss num ${m.in_margin === false ? 'bad' : m.in_margin ? 'ok' : ''}">${m.error > 0 ? '+' : ''}${n1(m.error)}</span>
+          <span class="hint">at ${n0(x.size)} invited${esc(howTxt(m.how))}; saved ${esc(fmtDate(String(m.made_at).slice(0, 10)))}${m.baseline ? '; a no-change baseline: the model warned before the round that it could not see the Nov 3 rule change' : ''}${m.margin != null ? `; margin from ${esc(m.margin_basis)}` : ''}</span></div>`).join('')
+        : (x.ours ? `<div class="mline"><span class="mname">Main model</span><span class="mval num">${n1(x.ours.forecast)}</span><span class="mmarg num">${x.ours.low != null ? '±' + n1((x.ours.high - x.ours.low) / 2) : ''}</span><span class="mmiss num">${x.ours.error > 0 ? '+' : ''}${n1(x.ours.error)}</span><span class="hint">saved ${esc(fmtDate(String(x.ours.made_at).slice(0, 10)))}${x.ours.size_used && x.ours.size_used !== 'any' && String(x.ours.size_used) !== String(x.size) ? `; forecast for ${n0(+x.ours.size_used)} invited` : ''}</span></div>` : '');
+      return `<div class="vsrow"><div><b>#${x.n} ${esc(typeName(x.type))}</b><div class="hint">${esc(fmtDate(x.date, 'day'))}${opts.year ? ', ' + D(x.date).getUTCFullYear() : ''}, ${n0(x.size)} invited</div></div>
+        <div class="vsact"><span class="muted small">IRCC actual</span><div class="act-num num">${x.cutoff}</div></div>
+        <div>${lines ? `<div class="mhead"><span>Best models, saved before the round</span><span>Cutoff</span><span>Margin</span><span>Miss</span></div>${lines}` : '<span class="muted small">No forecast was saved before this round.</span>'}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${all.length > best.length ? `<button class="btn quiet small-btn" data-toggle="${id}" aria-expanded="false" aria-controls="${id}">All ${all.length} saved forecasts</button>` : ''}<a class="btn quiet small-btn" href="forecasts.html?type=${esc(x.type)}">All ${esc(typeName(x.type))} projections</a></div>
+          ${all.length > best.length ? `<div id="${id}" hidden class="small" style="margin-top:6px"><div class="tbl"><table><thead><tr><th>Model</th><th>Saved</th><th class="r">For size</th><th class="r">Cutoff</th><th class="r">Miss</th></tr></thead><tbody>${all.map(m => `<tr><td>${esc(m.family === 'Other saved model' ? m.label : m.family)}</td><td>${esc(String(m.made_at).replace('T', ' '))}</td><td class="r num">${m.size_used === 'any' ? 'any' : n0(+m.size_used)}</td><td class="r num">${n1(m.forecast)}</td><td class="r num">${m.error > 0 ? '+' : ''}${n1(m.error)}</td></tr>`).join('')}</tbody></table></div><p class="hint">Each model's latest forecast saved before the round, at the size it was saved for.</p></div>` : ''}</div></div>`;
+    }).join('');
+    return `<div class="vs-list">${rows}</div><p class="small muted">Each model's cutoff is shown at IRCC's actual round size. Where a model only saved other sizes, its value is extended along its own size curve, and the line says so. Margin = the model's typical miss (8 in 10 past misses were smaller) or its own stated range. Miss = model minus IRCC's cutoff: green inside the margin, red outside.</p>${hasSim ? simNote(true) : ''}`;
+  }
+  P.sideBySide = sideBySide;
+
+  // ---------- tickets: the same layout for every projection; green with misses once IRCC publishes ----------
+  const SHORT = {'Two-model average': 'Average', 'Pool simulation': 'Simulation', 'Equation model': 'Equation', 'Statistical model': 'Statistical',
+    'Size-moved last cutoff': 'Last cutoff, size-moved', 'Mean of last 3': 'Mean of last 3', 'Main model (headline at the time)': 'Main model',
+    'Headline (two models combined)': 'Average', 'Headline': 'Headline'};
+  function forecastTicket(e) {
+    const f = e.forecast || {}; const rows = f.rows || [];
+    const top = mostLikelyRow(rows, f.typical_size);
+    const ms = (f.models || []).filter(m => !(m.note || '').startsWith('not used'));
+    return `<div class="ticket forecast"><div class="t-type">${esc(typeName(e.type))}?</div>
+      <div class="t-cut num">${top ? n0(top.cutoff) : '—'}</div>
+      <div class="t-sub num">${pct(e.p_now)} chance${top ? `, likely ${top.low}–${top.high}` : ''}${f.models_size ? `<br>at ${n0(f.models_size)} invited` : ''}</div>
+      ${ms.map(m => `<div class="t-vs num">${esc(SHORT[m.family] || m.family)} ${n1(m.value)}${m.margin != null ? ` ±${n1(m.margin)}` : ''}</div>`).join('')}</div>`;
+  }
+  function confirmedTicket(x) {
+    return `<div class="ticket confirmed"><div class="t-type">${esc(typeName(x.type))}</div><div class="t-cut num">${x.cutoff}</div><div class="t-sub num">#${x.n}, ${n0(x.size)} invited</div>
+      ${(x.matched || []).map(m => `<div class="t-vs num">${esc(SHORT[m.family] || m.family)}${m.baseline ? ' (no-change baseline)' : ''} ${n1(m.value)}${m.margin != null ? ` ±${n1(m.margin)}` : ''}, miss ${m.error > 0 ? '+' : ''}${n1(m.error)}${m.in_margin === true ? ' ✓' : m.in_margin === false ? ' ✗' : ''}</div>`).join('')}</div>`;
+  }
+  // one Monday-to-Friday strip; forecasts go on their likely day when the calendar gives one, the rest are listed under it
+  function weekStrip(wk, today, opts) {
+    opts = opts || {};
+    const days = [0, 1, 2, 3, 4].map(i => addDays(wk.monday, i));
+    const hcE = wk.expected.find(e => e.type === 'Healthcare');
+    const hcDate = hcE && hcE.forecast && hcE.forecast.date;
+    const dayOf = e => {
+      const d = e.forecast && e.forecast.date;
+      if (e.type === 'Healthcare' && hcDate && days.includes(hcDate) && hcDate >= today) return hcDate;
+      if (e.type === 'Physicians' && hcDate && days.includes(addDays(hcDate, -1)) && addDays(hcDate, -1) > today) return addDays(hcDate, -1);
+      if (['CEC', 'PNP', 'French'].includes(e.type) && d && days.includes(d) && d > today) return d;
+      return null;
+    };
+    const minP = opts.minP || 0.05;
+    const strip = days.map(d => {
+      const conf = (wk.happened || []).filter(x => x.date === d).map(confirmedTicket).join('');
+      const fc_ = wk.expected.filter(e => dayOf(e) === d && e.p_now >= minP).map(forecastTicket).join('');
+      const cls = d === today ? 'today' : d < today ? 'past' : '';
+      return `<div class="day ${cls}"><div class="day-name"><b>${DAYS[D(d).getUTCDay()]}</b><span>${fmtDate(d)}</span></div>${conf}${fc_}${!conf && !fc_ ? `<div class="small muted" style="margin-top:8px">${d < today ? 'No round' : ''}</div>` : ''}</div>`;
+    }).join('');
+    const anyDay = wk.expected.filter(e => !dayOf(e) && e.p_now >= (opts.anyMin || 0.1));
+    return `<div class="days">${strip}</div>
+      ${anyDay.length ? `<p class="small" style="margin:14px 0 6px"><b>Also possible on any ${wk.in_progress ? 'remaining ' : ''}day:</b></p><div class="any-day">${anyDay.map(forecastTicket).join('')}</div>` : ''}`;
+  }
+
+  // ---------- HOME ----------
+  P.home = async function () {
+    const [w, fc] = await Promise.all([data('week'), data('forecasts')]);
+    const sc = await data('scorecard').catch(() => null);
+    const wk = w.this_week, today = w.today, y = you();
+    const rounds = await data('rounds');
+    const recent = sc ? sc.live.filter(r => r.date >= '2026-10-28').map(r => ({n: r.round, date: r.date, type: r.type, size: r.size, cutoff: r.actual,
+      models: (sc.models_by_round || {})[String(r.round)] || [], matched: (sc.matched_by_round || {})[String(r.round)] || [],
+      ours: r.forecast != null ? {forecast: r.forecast, low: r.low, high: r.high, size_used: r.size_used, error: r.error, in_range: r.in_range === true || r.in_range === 'True', made_at: r.made_at} : null})).reverse() : [];
+    const rest = wk.expected.filter(e => e.p_now >= 0.05);
+    const unlikely = wk.expected.filter(e => e.p_now > 0 && e.p_now < 0.05);
+    const nextMain = w.next_week ? w.next_week.expected.filter(e => e.p_now >= 0.10) : [];
+    const nextLow = w.next_week ? w.next_week.expected.filter(e => e.p_now > 0 && e.p_now < 0.10) : [];
+    const main = $('#main');
+    main.innerHTML = `
+      <div class="wrap">
+        <h1>Express Entry rounds this week</h1>
+        <p class="lede">${esc(fmtRange(wk.monday, wk.friday))}. Rounds IRCC has confirmed are solid. Everything with a dotted edge is our forecast, with its chance and its likely range.</p>
+        <div class="you-bar">${y ? `<div><span class="muted small">Your CRS score</span><div class="you-score num">${y}</div></div><div class="you-cats"><span class="muted small">You look eligible for</span><div>${(youCats() || []).length ? [...new Set(youCats())].map(c => `<span class="pill">${esc(typeName(c))}</span>`).join(' ') : '<span class="small">Add your occupation in the calculator to see your categories.</span>'}</div></div><a class="btn" href="calculator.html">Update</a>`
+          : `<div><b>Where do you stand?</b><div class="small muted">Work out your CRS score with the Nov 2026 rules and see which programs and categories you qualify for. Every forecast on this page then shows your chance.</div></div><a class="btn primary" href="calculator.html">Calculate my score and eligibility</a>`}</div>
+        <section class="week" aria-label="This week, day by day">
+          <div class="week-head"><h2>${wk.in_progress ? 'This draw week' : 'Next draw week'}</h2><span class="small muted">Chances saved before the week: ${esc(wk.call_made_at ? fmtDate(wk.call_made_at.slice(0, 10), 'y') : 'none')}${wk.in_progress ? ', updated for the days already passed' : ''}</span></div>
+          ${weekStrip(wk, today)}
+          <div class="legend"><span><span class="key c"></span>Confirmed by IRCC</span><span><span class="key f"></span>Forecast</span>${y ? '<span><span class="key y"></span>Your score</span>' : ''}</div>
+          <p class="small muted" style="margin-top:8px">${esc(w.note)}</p>
+        </section>
+
+        <h2>Still possible this week</h2>
+        <p class="muted">Chance of at least one round of each type before the week ends, and the cutoff if it runs. Open <b>How we got this</b> for the numbers behind each line.</p>
+        <div class="rows" id="exp">${rest.map((e, i) => forecastRow(e, wk, fc.healthcare, i)).join('') || '<p>No more rounds expected this week.</p>'}</div>
+        ${simNote(true)}
+        ${unlikely.length ? `<p class="small muted" style="margin-top:10px">Less likely this week (under 5% each): ${unlikely.map(e => `${esc(typeName(e.type))} ${pct(e.p_now)}`).join(', ')}. <a href="forecasts.html">Their forecasts</a></p>` : ''}
+
+        ${wk.happened.length ? `<h2>This week: our forecasts against IRCC's results</h2>${sideBySide(wk.happened, {id: 'wk'})}` : ''}
+
+        ${recent.length ? `<h2>Recent rounds: forecast against actual</h2><p class="muted">Every round since our live record started (Oct 28, 2026), newest first. <a href="record.html">Full track record</a></p>${sideBySide(recent, {year: true, id: 'rc'})}` : ''}
+
+        ${adSlot('home')}
+
+        ${w.next_week ? `<h2>Next draw week: ${esc(fmtRange(w.next_week.monday, w.next_week.friday))}</h2>
+          <p class="muted">Early call, saved ${esc(fmtDate(String(w.next_week.call_made_at).slice(0, 10), 'y'))}. It will be updated after every round.</p>
+          <section class="week" aria-label="Next draw week, day by day">${weekStrip(Object.assign({happened: [], in_progress: false}, w.next_week), today, {minP: 0.10, anyMin: 0.10})}
+            <div class="legend"><span><span class="key f"></span>Forecast, with each model's projection and margin</span></div></section>
+          <h3>Details for next week</h3>
+          <div class="rows" id="next">${nextMain.map((e, i) => forecastRow(e, null, fc.healthcare, 'n' + i)).join('')}</div>
+          ${nextLow.length ? `<p class="small muted" style="margin-top:10px">Less likely that week (under 10% each): ${nextLow.map(e => `${esc(typeName(e.type))} ${pct(e.p_now)}`).join(', ')}.</p>` : ''}` : ''}
+
+        <h2>More</h2>
+        <div class="split">
+          <div class="panel"><h3 style="margin-top:0">Your score and eligibility</h3><p>Score your profile with IRCC's current points grid, see how it changes on future dates, what would raise it most, and which programs and categories you qualify for.</p><a class="btn primary" href="calculator.html">Open the calculator</a></div>
+          <div class="panel"><h3 style="margin-top:0">Look back at any week</h3><p>Pick a past week. See what we forecast before it and what IRCC actually did. Nothing is edited after the fact.</p><a class="btn" href="lookback.html">Look back</a></div>
+        </div>
+      </div>`;
+    wireToggles(main);
+    const rowsById = {};
+    rest.forEach((e, i) => { rowsById['x' + i] = (e.forecast && e.forecast.rows) || []; });
+    nextMain.forEach((e, i) => { rowsById['xn' + i] = (e.forecast && e.forecast.rows) || []; });
+    wireExplorers(main, rowsById);
+    const topById = {};
+    rest.forEach((e, i) => { topById['x' + i] = mostLikelyRow((e.forecast && e.forecast.rows) || [], e.forecast && e.forecast.typical_size); });
+    nextMain.forEach((e, i) => { topById['xn' + i] = mostLikelyRow((e.forecast && e.forecast.rows) || [], e.forecast && e.forecast.typical_size); });
+    wireAdjusters(main, rowsById, topById);
+  };
+
+  // ---------- FORECASTS (every type) ----------
+  P.forecasts = async function () {
+    const fc = await data('forecasts'); const y0 = you();
+    const order = ['Healthcare', 'CEC', 'French', 'PNP', 'Physicians', 'SeniorManagers', 'STEM', 'Trades', 'Education', 'Transport', 'Researchers', 'Military', 'FSW', 'FST', 'General', 'Agriculture'];
+    const types = order.filter(t => fc.types[t]);
+    const sel = new URLSearchParams(location.search).get('type') || (youCats() && youCats()[0]) || 'Healthcare';
+    const main = $('#main');
+    main.innerHTML = `<div class="wrap"><h1>Forecasts for every round type</h1>
+      <p class="lede">The next round's cutoff for each program and category, by round size, with the chance of a round in the next draw week. Pick a type.</p>
+      <div class="steps" role="tablist" aria-label="Round type">${types.map(t => `<button role="tab" aria-selected="${t === sel}" data-t="${t}">${esc(typeName(t))}</button>`).join('')}</div>
+      <div id="fc-body"></div>${adSlot('forecasts')}</div>`;
+    const draw = t => {
+      const x = fc.types[t]; const rows = (x.next && x.next.rows) || []; const y = eligibleFor(t) === false ? null : y0;
+      const top = mostLikelyRow(rows, x.next && x.next.typical_size);
+      const hist = x.history || [];
+      const isHC = t === 'Healthcare';
+      let html = `<div class="split"><div>
+        <h2 style="margin-top:8px">${esc(x.name)}</h2>
+        <p><span class="conf ${esc(x.confidence)}">${esc(confLabel(x.confidence))}</span></p>
+        <p>${esc(x.method)}</p>
+        ${x.last ? `<p>Last round: <b>#${x.last.n}</b> on ${esc(fmtDate(x.last.date, 'y'))}, ${n0(x.last.size)} invited, cutoff <b>${x.last.cutoff}</b>. Rounds in 2026: ${x.rounds_2026}.</p>` : '<p>No round of this type yet.</p>'}
+        ${x.p_next_draw_week != null ? `<p>Chance of a round in the next draw week: <b>${pct(x.p_next_draw_week)}</b>.</p>` : ''}
+        ${x.next && x.next.models && x.next.models[0] && x.next.models[0].margin != null ? `<p>Projected margin of the headline: <b>±${n1(x.next.models[0].margin)}</b> points (${esc(x.next.models[0].basis)}). Each model's margin is checked when IRCC publishes the round, and the newest misses feed the next margins.</p>` : ''}
+        </div><div class="panel">${top ? `<div class="muted small">Next round${x.next.date ? `, around ${esc(fmtDate(x.next.date, 'y'))}` : ''}, at ${n0(top.size)}</div><div class="score-big num" style="font-size:52px">${n1(top.cutoff)}</div><div class="small muted num">likely ${top.low}–${top.high}</div><div class="ruler" data-ruler="fcadj" ${y != null ? `data-you="${y}"` : ''}>${ruler(top, y)}</div>${modelTable(x.next, t)}${adjuster('fcadj', rows, top)}` : '<p class="muted">No cutoff forecast for this type.</p>'}</div></div>`;
+      if (rows.length) {
+        html += `<h3>By round size</h3><div class="tbl"><table><thead><tr><th>Size</th>${rows[0].p_size != null ? '<th class="r">Chance of this size</th>' : ''}<th class="r">Cutoff</th><th class="r">Likely range (80%)</th>${y ? '<th class="r">Your chance</th>' : ''}</tr></thead><tbody>${rows.map(r => `<tr><td class="num">${n0(r.size)}</td>${r.p_size != null ? `<td class="r num">${pct(r.p_size)}</td>` : ''}<td class="r num"><b>${n1(r.cutoff)}</b></td><td class="r num">${r.low}–${r.high}</td>${y ? `<td class="r num">${pct(pInvited(y, r))}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+        html += sizeExplorer('fc-' + t, rows, x.name, t);
+        if (rows.some(r => r.sandbox != null)) html += simNote(true);
+      }
+      const tests = x.tests;
+      if (tests && Object.keys(tests.common_mae || {}).length) {
+        const NM = {repeat_last: 'Repeat the last cutoff', mean_last3: 'Mean of the last 3 cutoffs', median_last4: 'Median of the last 4', last_size_adj: 'Last cutoff, moved for round size', ensemble: 'Statistical ensemble', simulation: 'Pool simulation', avg_sim_ens: 'Average: simulation + statistical ensemble', avg_sim_size: 'Average: simulation + size-moved last cutoff'};
+        const yrs = Object.keys(tests.by_year || {});
+        const ms = Object.keys(tests.common_mae).sort((a, b) => tests.common_mae[a] - tests.common_mae[b]);
+        html += `<h3>How this method was chosen</h3><p>Every candidate method was tested walk-forward on IRCC's ${esc(x.name)} rounds since April 2025: each forecast uses only rounds published before it, at IRCC's actual round size. Average miss in points (lower is better), on the ${tests.common_n} round${tests.common_n === 1 ? '' : 's'} where every method made a call:</p>
+          <div class="tbl"><table><thead><tr><th>Method</th><th class="r">All</th>${yrs.map(y => `<th class="r">${y}</th>`).join('')}</tr></thead><tbody>${ms.map(m => `<tr${m === x.method_id ? ' class="you"' : ''}><td>${esc(NM[m] || m)}${m === x.method_id ? ' <b>(used)</b>' : ''}</td><td class="r num">${n1(tests.common_mae[m])}</td>${yrs.map(y => `<td class="r num">${tests.by_year[y][m] != null ? n1(tests.by_year[y][m]) : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+          ${tests.common_n < 3 ? '<p class="small" style="color:var(--forecast)">Fewer than 3 rounds: too few to choose between methods for this category alone, so the choice comes from all small categories pooled.</p>' : ''}
+          <p class="small muted">The simulation's calls are a softer test than the others: its settings were tuned on IRCC data up to Dec 6, 2026.</p>`;
+      }
+      if (isHC && fc.healthcare && fc.healthcare.by_week) {
+        const bw = fc.healthcare.by_week;
+        html += `<h3>Healthcare in the coming draw weeks (if a round runs that week)</h3><div class="tbl"><table><thead><tr><th>Week of</th><th class="r">Cutoff at 3,500</th><th class="r">Best to worst</th><th class="r">Chance a 491 is invited</th><th class="r">Chance a healthcare round runs that week</th></tr></thead><tbody>${bw.map(b => `<tr><td>${esc(fmtDate(b.date, 'y'))}</td><td class="r num"><b>${n1(b.cut3500)}</b></td><td class="r num">${n1(b.cut3500_best)}–${n1(b.cut3500_worst)}</td><td class="r num">${pct(b.p491)} <span class="muted">(${pct(b.p491_worst)}–${pct(b.p491_best)})</span></td><td class="r num">${pct((fc.healthcare.p_round_in_week || {})[b.main_date])}</td></tr>`).join('')}</tbody></table></div>
+          <p class="small muted">The 491 column is shown because the model was first built around that score; use the calculator for yours. Cutoffs rise week by week because the pool keeps gaining high scorers between rounds.</p>`;
+        const e = {type: 'Healthcare', forecast: x.next, margin: x.margin, method: x.method, confidence: x.confidence};
+        html += `<button class="btn quiet" data-toggle="hcx" aria-expanded="false" aria-controls="hcx">How we got this</button><div class="detail" id="hcx" hidden>${explainType(e, null, {hc: fc.healthcare})}</div>`;
+      }
+      if (hist.length) {
+        html += `<h3>Past cutoffs since 2024</h3>${lineChart([{name: 'Cutoff', color: 'var(--confirmed)', points: hist.map(h => ({x: h.date, y: h.cutoff, label: `${h.cutoff} (${n0(h.size)} invited)`}))}], {label: `${x.name} cutoffs since 2024`, hline: y0, hlineLabel: y0 ? `You ${y0}` : ''})}`;
+        html += `<div class="tbl"><table><thead><tr><th>Date</th><th class="r">Invited</th><th class="r">Cutoff</th></tr></thead><tbody>${hist.slice().reverse().slice(0, 12).map(h => `<tr><td>${esc(fmtDate(h.date, 'y'))}</td><td class="r num">${n0(h.size)}</td><td class="r num">${h.cutoff}</td></tr>`).join('')}</tbody></table></div>`;
+      }
+      $('#fc-body').innerHTML = html;
+      wireToggles($('#fc-body'));
+      const ex = {}; ex['fc-' + t] = rows; wireExplorers($('#fc-body'), ex);
+      if (top) wireAdjusters($('#fc-body'), {fcadj: rows}, {fcadj: top});
+      $$('.steps button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+      history.replaceState(null, '', '?type=' + t);
+    };
+    $$('.steps button').forEach(b => b.addEventListener('click', () => draw(b.dataset.t)));
+    draw(types.includes(sel) ? sel : 'Healthcare');
+  };
+
+  // ---------- LOOK BACK ----------
+  P.lookback = async function () {
+    const wb = await data('wayback');
+    const weeks = wb.weeks.slice().reverse();
+    const sel = new URLSearchParams(location.search).get('week') || weeks[0].monday;
+    const main = $('#main');
+    main.innerHTML = `<div class="wrap"><h1>Look back</h1>
+      <p class="lede">Pick any week since January 2025. You'll see what IRCC did and what we said before it. Live calls are the forecasts we saved at the time. For weeks before our live record started, we show a backtest: the model re-run as if on that date, using only data IRCC had published by then.</p>
+      <div class="grid2" style="max-width:520px"><div><label for="wk">Week</label><select id="wk">${weeks.map(w => `<option value="${w.monday}"${w.monday === sel ? ' selected' : ''}>Week of ${esc(fmtDate(w.monday, 'y'))} (${w.rounds.length} round${w.rounds.length > 1 ? 's' : ''})</option>`).join('')}</select></div>
+      <div style="display:flex;gap:8px;align-items:flex-end"><button class="btn" id="prev">Earlier</button><button class="btn" id="next">Later</button></div></div>
+      <div id="wk-body" style="margin-top:18px"></div>${adSlot('lookback')}
+      <h2>Every forecast we saved</h2><p class="muted">The full log, oldest first. Entries are never changed after they are saved.</p><div id="log"></div></div>`;
+    const draw = m => {
+      const w = weeks.find(x => x.monday === m); if (!w) return;
+      let h = `<h2 style="margin-top:0">Week of ${esc(fmtRange(w.monday, addDays(w.monday, 4)))}</h2>`;
+      if (w.week_call) h += `<p>Chances we saved before this week (${esc(fmtDate(w.week_call.made_at.slice(0, 10), 'y'))}): ${Object.entries(w.week_call.probs).filter(([k, v]) => v >= 0.05 && k !== 'any_other_category').sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(typeName(k))} <b>${pct(v)}</b>`).join(', ')}.</p>`;
+      h += `<div class="tbl"><table><thead><tr><th>Round</th><th>Date</th><th>Type</th><th class="r">Invited</th><th class="r">Actual cutoff</th><th class="r">Live call (saved before)</th><th class="r">Backtest call</th><th class="r">Miss</th></tr></thead><tbody>` +
+        w.rounds.map(r => {
+          const lv = r.live, bt = r.backtest; const miss = lv ? lv.error : bt ? bt.error : null;
+          return `<tr><td>#${r.n}</td><td>${esc(fmtDate(r.date, 'day'))}</td><td>${esc(typeName(r.type))}</td><td class="r num">${n0(r.size)}</td><td class="r num"><b>${r.cutoff}</b></td><td class="r num">${lv ? `${n1(lv.forecast)} <span class="muted">(${n0(lv.low)}–${n0(lv.high)})</span>` : '<span class="muted">none</span>'}</td><td class="r num">${bt ? n1(bt.forecast) : '<span class="muted">none</span>'}</td><td class="r num">${miss != null ? (miss > 0 ? '+' : '') + n1(miss) : ''}</td></tr>`;
+        }).join('') + `</tbody></table></div><p class="small muted">Miss = forecast minus actual (live call when there is one, otherwise backtest). Positive means we said higher than IRCC's cutoff.</p>`;
+      $('#wk-body').innerHTML = h;
+      $('#wk').value = m; history.replaceState(null, '', '?week=' + m);
+    };
+    $('#wk').addEventListener('change', e => draw(e.target.value));
+    $('#prev').addEventListener('click', () => { const i = weeks.findIndex(x => x.monday === $('#wk').value); if (i < weeks.length - 1) draw(weeks[i + 1].monday); });
+    $('#next').addEventListener('click', () => { const i = weeks.findIndex(x => x.monday === $('#wk').value); if (i > 0) draw(weeks[i - 1].monday); });
+    draw(weeks.some(x => x.monday === sel) ? sel : weeks[0].monday);
+    const lg = wb.logged.filter(l => l.type !== 'weekcall' || l.probs);
+    $('#log').innerHTML = `<div class="tbl"><table><thead><tr><th>Saved</th><th>Type</th><th>Source</th><th>For</th><th>Forecast</th></tr></thead><tbody>${lg.map(l => {
+      const v = l.type === 'weekcall' ? Object.entries(l.probs || {}).filter(([k, v]) => v >= 0.2).map(([k, v]) => `${typeName(k)} ${pct(v)}`).join(', ')
+        : l.by_size ? Object.entries(l.by_size).filter(([k]) => /^\d/.test(k)).slice(0, 5).map(([k, v]) => `${n0(+k)}: ${v == null ? '' : n1(v)}`).join(', ') : '';
+      return `<tr><td class="num">${esc(String(l.made_at).replace('T', ' '))}</td><td>${esc(l.type === 'weekcall' ? 'Week call' : typeName(l.type))}${l.primary ? ' <span class="conf high">primary</span>' : ''}</td><td class="small">${esc(l.source || '')}</td><td>${esc(l.week_start ? 'week of ' + fmtDate(l.week_start) : l.expected_date ? fmtDate(l.expected_date) : '')}</td><td class="small num">${esc(v)}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+  };
+
+  // ---------- POOL ----------
+  P.pool = async function () {
+    const pool = await data('pool'); const y = you();
+    const L = pool.latest; const order = pool.bands.slice().reverse();
+    const bandOf = s => { for (const b of pool.bands) { const [a, c] = b.split('-').map(Number); if (s >= a && s <= c) return b; } return null; };
+    let above = null;
+    if (y) {
+      above = 0; for (const b of pool.bands) { const [a, c] = b.split('-').map(Number); if (a > y) above += L.bands[b]; else if (c >= y) above += L.bands[b] * (c - y) / (c - a + 1); }
+    }
+    const main = $('#main');
+    main.innerHTML = `<div class="wrap"><h1>The Express Entry pool</h1>
+      <p class="lede">IRCC publishes how many candidates are in each score band with every round. Latest: <b>${n0(L.total)}</b> candidates as of ${esc(fmtDate(L.asof, 'y'))} (published with round #${L.round}).</p>
+      ${y ? `<div class="note">About <b>${n0(above)}</b> candidates had a higher score than your ${y} on ${esc(fmtDate(L.asof, 'y'))}, across all programs and categories. A category round only counts candidates in that category, so your place in a category line is much better than this. Within a 10-point band, candidates are assumed spread evenly.</div>` : ''}
+      <h2>Candidates by score band</h2>${barsChart(order.map(b => ({label: b, value: L.bands[b], highlight: y && bandOf(y) === b})), {label: 'Candidates by CRS band', labelW: 80})}
+      <h2>How the top of the pool has changed</h2><p class="muted">Candidates at 501 and above, 451 to 500, and 401 to 450, at each IRCC snapshot since 2023.</p>
+      ${lineChart([
+        {name: '501 and above', color: 'var(--ink)', points: pool.series.map(s => ({x: s.date, y: s['501-600'] + s['601-1200']}))},
+        {name: '451 to 500', color: 'var(--confirmed)', points: pool.series.map(s => ({x: s.date, y: ['491-500', '481-490', '471-480', '461-470', '451-460'].reduce((t, b) => t + s[b], 0)}))},
+        {name: '401 to 450', color: '#9A6400', points: pool.series.map(s => ({x: s.date, y: ['441-450', '431-440', '421-430', '411-420', '401-410'].reduce((t, b) => t + s[b], 0)}))}
+      ], {label: 'Pool bands over time', yMin: 0, yFmt: v => (v / 1000) + 'k'})}
+      <p class="small muted">Since Nov 3, 2026 many candidates gained points for Canadian work in high-wage jobs or job offers, so the 501+ group jumped.</p>
+      <h2>Total pool</h2>${lineChart([{name: 'Total candidates', color: 'var(--ink)', points: pool.series.map(s => ({x: s.date, y: s.total}))}], {label: 'Total pool', yMin: 0, yFmt: v => (v / 1000) + 'k'})}</div>`;
+  };
+
+  // ---------- TRACK RECORD ----------
+  P.record = async function () {
+    const sc = await data('scorecard');
+    const main = $('#main');
+    const yrs = Object.keys(sc.backtest_summary);
+    const types = ['CEC', 'Healthcare', 'French', 'PNP'];
+    main.innerHTML = `<div class="wrap"><h1>Track record</h1>
+      <p class="lede">Every forecast is saved before the round and scored after it, misses included. Two kinds of record: live calls (made before the round, since Nov 2026) and backtests (the model re-run on past dates using only the data available then).</p>
+      <h2>Live calls</h2>${sc.live.filter(r => r.forecast != null).length ? `<div class="tbl"><table><thead><tr><th>Round</th><th>Type</th><th class="r">Invited</th><th class="r">Actual</th><th class="r">Our call</th><th class="r">Range</th><th class="r">Miss</th><th>Inside range?</th><th>Saved</th></tr></thead><tbody>${sc.live.filter(r => r.forecast != null).map(r => `<tr><td>#${r.round}</td><td>${esc(typeName(r.type))}</td><td class="r num">${n0(r.size)}</td><td class="r num"><b>${r.actual}</b></td><td class="r num">${n1(r.forecast)}${r.size_used && r.size_used !== 'any' && String(r.size_used) !== String(r.size) ? `<br><span class="small muted">at size ${n0(+r.size_used)}</span>` : ''}</td><td class="r num">${n0(r.low)}–${n0(r.high)}</td><td class="r num">${r.error > 0 ? '+' : ''}${n1(r.error)}</td><td>${r.in_range ? '<span class="ok">Yes</span>' : '<span class="bad">No</span>'}</td><td class="small">${esc(String(r.made_at).slice(0, 10))}</td></tr>`).join('')}</tbody></table></div>` : '<p>No live calls scored yet.</p>'}
+      <p class="small muted">The live record is short because the current models started on Oct 28, 2026. It grows with every round.</p>
+      <h2>Backtests by round type</h2><div class="tbl"><table><thead><tr><th>Type</th>${yrs.map(y => `<th class="r">${y}: average miss</th><th class="r">${y}: within 5</th><th class="r">${y}: rounds</th>`).join('')}</tr></thead><tbody>${types.map(t => `<tr><td>${esc(typeName(t))}</td>${yrs.map(y => { const s = sc.backtest_summary[y][t]; return s ? `<td class="r num">${n1(s.mae)}</td><td class="r num">${pct(s.within5)}</td><td class="r num">${s.n}</td>` : '<td></td><td></td><td></td>'; }).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="small muted">PNP cutoffs swing widely because nominees get 600 points; small categories are not shown because they have too few rounds to score fairly.</p>
+      <h2>Every method, every round type</h2><p class="muted">Walk-forward test on IRCC's rounds since April 2025: average miss in points of each method (lower is better). The method each type uses is highlighted.</p><div id="alltests"></div>
+      <h2>Backtest calls against IRCC's cutoffs</h2><div id="btc"></div>
+      <h2>Notes</h2><ul>${sc.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>`;
+    const draw = t => {
+      const r = sc.backtest.filter(x => x.type === t);
+      return `<h3>${esc(typeName(t))}</h3>` + lineChart([{name: 'IRCC cutoff', color: 'var(--confirmed)', points: r.map(x => ({x: x.date, y: x.actual}))}, {name: 'Backtest call', color: 'var(--forecast)', hollow: true, dotsOnly: true, points: r.map(x => ({x: x.date, y: x.forecast, label: `${n1(x.forecast)} (miss ${n1(x.error)})`}))}], {label: t + ' backtest'});
+    };
+    $('#btc').innerHTML = ['CEC', 'Healthcare', 'French'].map(draw).join('');
+    const fc = await data('forecasts');
+    const NM = {repeat_last: 'Repeat last', mean_last3: 'Mean of last 3', median_last4: 'Median of last 4', last_size_adj: 'Last, moved for size', ensemble: 'Statistical ensemble', simulation: 'Pool simulation', avg_sim_ens: 'Simulation + ensemble', avg_sim_size: 'Simulation + size-moved'};
+    const ms = Object.keys(NM);
+    const ts = Object.entries(fc.types).filter(([t, x]) => x.tests && x.tests.n_rounds);
+    $('#alltests').innerHTML = `<div class="tbl"><table><thead><tr><th>Type</th><th class="r">Rounds</th>${ms.map(m => `<th class="r">${esc(NM[m])}</th>`).join('')}</tr></thead><tbody>${ts.map(([t, x]) => `<tr><td>${esc(typeName(t))}</td><td class="r num">${x.tests.n_rounds}</td>${ms.map(m => { const v = (x.tests.common_mae || {})[m] != null && x.tests.common_n >= 3 ? x.tests.common_mae[m] : (x.tests.methods && x.tests.methods[m] ? x.tests.methods[m].mae : null); return `<td class="r num"${m === x.method_id ? ' style="background:#EEF2FE;font-weight:700"' : ''}>${v != null ? n1(v) : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="small muted">Types with 3 or more rounds: average miss on the rounds where every method made a call. Smaller types: each method's own average miss, too few rounds to choose with; they use the method that did best across all small categories pooled (last cutoff moved for size: average miss ${n1(((fc.pooled_small || {}).last_size_adj || {}).mae)} on ${((fc.pooled_small || {}).last_size_adj || {}).n} rounds). The simulation's figures are a softer test: its settings were tuned on data up to Dec 6, 2026.</p>`;
+  };
+
+  // ---------- HOW IT WORKS (+ the machine) ----------
+  P.how = async function () {
+    const mc = await data('machine'); const L = mc.learned || {}; const st = mc.state || {};
+    const steps = [['Check', 'Every hour on weekdays, the machine reads IRCC\'s public round data.'], ['Verify', 'It checks that IRCC\'s band counts add up. If they don\'t, it publishes nothing and flags the problem.'],
+      ['Score', 'It scores the forecast it saved before the round against IRCC\'s cutoff.'], ['Learn', 'It recalibrates: ranges get wider if misses were bigger than promised, narrower if smaller; the strength of the Nov 3 rule effect is re-estimated; each model\'s weight follows its track record.'],
+      ['Re-forecast', 'Both models re-run on the new pool: the equation in seconds, the pool simulation (every candidate, 24 runs) in about 30 minutes.'], ['Publish', 'Forecasts, the track record and this changelog update on the site. Nothing earlier is overwritten.']];
+    const main = $('#main');
+    main.innerHTML = `<div class="wrap"><h1>How it works</h1>
+      <p class="lede">The forecasts come from a machine that updates itself after every IRCC round. It adjusts its own settings from its own track record. It does not rewrite its own code: if its misses grow beyond what it promised, it marks the forecast "under review" and a person checks it.</p>
+      <h2>The learning loop</h2><ol>${steps.map(([a, b]) => `<li style="margin-bottom:8px"><b>${a}.</b> ${esc(b)}</li>`).join('')}</ol>
+      <p>Status: <b>${st.status === 'ok' ? '<span class="ok">Running normally</span>' : '<span class="bad">Under review</span>'}</b>. Last checked ${esc(String(st.last_check || mc.made_at).replace('T', ' '))} ET. Last round seen: #${esc(st.last_round_seen)}.</p>
+      <h2>How it improves itself</h2>
+      <ul>
+        <li><b>After every round:</b> it scores every model's saved forecast, widens or narrows each model's margin from its real misses, re-estimates the Nov 3 rule effect, re-weights the healthcare models by their record, and re-runs the method tests for every round type.</li>
+        <li><b>Every Saturday:</b> it re-tests every method in use against its challengers, and invents new methods (blends with learned weights, bias corrections, recency-weighted averages) and tests them on IRCC's past rounds, choosing every setting only from rounds before the one being forecast.</li>
+        <li><b>Its limit, on purpose:</b> it never switches its own methods or code. A winning new method opens an issue for review first, so one lucky run can't quietly make the forecasts worse.</li>
+      </ul>
+      ${mc.innovate && mc.innovate.types ? `<p>Latest method search (${esc(String(mc.innovate.at || '').replace('T', ' '))}): ${Object.entries(mc.innovate.types).map(([t, v]) => `${esc(typeName(t))}: ${v.tested} new methods tested, best ${v.best && v.best[0] ? `"${esc(v.best[0].name)}" at ${n1(v.best[0].mae)} vs ${n1(v.best[0].in_use_mae)} for the method in use` : 'none'}`).join('; ')}. ${(mc.innovate.flags || []).length ? '<b>New method found:</b> ' + mc.innovate.flags.map(esc).join(' | ') : 'None beats the methods in use in every year, so nothing changes.'}</p>` : ''}
+      ${mc.self_review && mc.self_review.mirror ? `<p>Latest mirror check (${esc(String(mc.self_review.at).replace('T', ' '))}): the simulation replayed every IRCC round. Average miss: CEC ${n1(mc.self_review.mirror.CEC.mae)} (${mc.self_review.mirror.CEC.n} rounds), healthcare ${n1(mc.self_review.mirror.HC.mae)} (${mc.self_review.mirror.HC.n}), French ${n1(mc.self_review.mirror.FR.mae)} (${mc.self_review.mirror.FR.n}); score-band snapshots within ${(mc.self_review.mirror.mape * 100).toFixed(1)}%.</p>` : ''}
+      <h2>What it has learned so far</h2><div class="tbl"><table><tbody>
+        <tr><td>Strength of the Nov 3, 2026 rule effect on healthcare cutoffs</td><td class="r num"><b>${n1(L.kappa)}×</b> ± ${n1(L.kappa_sd)}</td><td class="small">${L.cec_learning ? `Learned from CEC round #${L.cec_learning.round}: ${L.cec_learning.actual} vs ${L.cec_learning.predicted} expected at its size.` : 'Not yet learned.'}</td></tr>
+        <tr><td>Pool simulation's bias correction</td><td class="r num">+${L.sandbox_bias_correction}</td><td class="small">It ran about 2 points low on past healthcare rounds; +1 is added (+2 in the worst case).</td></tr>
+        <tr><td>Weights of the two healthcare models</td><td class="r num">${L.weights && L.weights.Healthcare ? `${pct(L.weights.Healthcare.main)} / ${pct(L.weights.Healthcare.sandbox)}` : '50% / 50%'}</td><td class="small">${esc(L.weights && L.weights.Healthcare ? L.weights.Healthcare.note : '')}</td></tr>
+        <tr><td>Range calibration</td><td class="r num">${Object.keys(L.calibration || {}).length ? Object.entries(L.calibration).map(([t, v]) => `${esc(typeName(t))}: ×${v._all.factor}`).join('<br>') : 'none yet'}</td><td class="small">×1 means past ranges were honest. Shrunk toward 1 so one lucky hit or one big miss can't swing it.</td></tr>
+      </tbody></table></div>
+      <h2>The models</h2>
+      <h3>The pool simulation</h3><p>Every candidate in the Express Entry pool is simulated individually: age, education, language results, Canadian and foreign work, occupation, partner and the new labour-market points, using IRCC's exact points grid. It replays every round IRCC has run, matches IRCC's published score distribution at each snapshot, and takes its occupation mix from IRCC's own occupation table of Oct 19, 2026, for every category at once. Then it plays the coming rounds forward: aging, people gaining work experience, new profiles, expiries, and invitations that people decline.</p>
+      <h3>The equation models</h3><p>For healthcare: an equation fitted to IRCC's healthcare rounds (size, time since the last round, last cutoff) plus the simulated effect of the Nov 3 rule change. For CEC, French and PNP: statistical models tested walk-forward on 2025 and 2026 rounds.</p>
+      <h3>Why two models</h3><p>They fail in different ways. When they agree, confidence is higher. When they disagree, the range widens. Neither overrides the other.</p>
+      <h3>Ranges and chances</h3><p>"Likely range" means 80% of the time the cutoff should land inside it. That claim is checked after every round. The chance of a round in a given week comes from IRCC's own pattern of rounds in 2025 and 2026.</p>
+      <h3>What it can't know</h3><ul><li>IRCC's round sizes and dates are policy choices. We give a chance for each, never a certainty.</li><li>New rules (new categories, points changes) make forecasts less reliable until the models are re-tested on rounds under the new rules.</li><li>Small categories (physicians, senior managers, trades, transport, education) have too few rounds for a tested model. Their ranges are wide on purpose.</li></ul>
+      <h2>Changes to the machine</h2><p class="muted">Every change, with its effect on forecasts.</p>
+      <div class="rows">${(mc.changelog || []).slice(0, 8).map(c => `<div class="row" style="grid-template-columns:150px 1fr"><div class="small muted">${esc(String(c.at).replace('T', ' '))}</div><div><b>${esc(c.title)}</b><p class="small" style="margin:4px 0 0">${esc(c.text)}</p></div></div>`).join('')}</div>
+      <p><a href="changelog.html">Full changelog</a></p></div>`;
+  };
+  P.changelog = async function () {
+    const mc = await data('machine');
+    $('#main').innerHTML = `<div class="wrap"><h1>Changelog</h1><p class="lede">Every change to the data, the models and the site, newest first.</p><div class="rows">${(mc.changelog || []).map(c => `<div class="row" style="grid-template-columns:150px 1fr"><div class="small muted">${esc(String(c.at).replace('T', ' '))}<br>${esc(c.kind)}</div><div><b>${esc(c.title)}</b><p class="small" style="margin:4px 0 0">${esc(c.text)}</p></div></div>`).join('')}</div></div>`;
+  };
+})();

@@ -1,0 +1,184 @@
+{
+ "CEC": {
+  "naive": {
+   "n": 18,
+   "mae": 2.11,
+   "within2": 0.78,
+   "within3": 0.78,
+   "within5": 0.89,
+   "bias": -0.22,
+   "maxabs": 7
+  },
+  "pool_known": {
+   "n": 18,
+   "mae": 1.72,
+   "within2": 0.72,
+   "within3": 0.89,
+   "within5": 0.94,
+   "bias": 0.5,
+   "maxabs": 6
+  },
+  "pool_blind": {
+   "n": 18,
+   "mae": 3.56,
+   "within2": 0.44,
+   "within3": 0.61,
+   "within5": 0.78,
+   "bias": 0.67,
+   "maxabs": 10
+  },
+  "flow_known": {
+   "n": 18,
+   "mae": 2.94,
+   "within2": 0.5,
+   "within3": 0.72,
+   "within5": 0.89,
+   "bias": -0.94,
+   "maxabs": 8
+  },
+  "flow_blind": {
+   "n": 18,
+   "mae": 3.33,
+   "within2": 0.5,
+   "within3": 0.56,
+   "within5": 0.78,
+   "bias": -0.67,
+   "maxabs": 7
+  }
+ },
+ "French": {
+  "naive": {
+   "n": 12,
+   "mae": 16.0,
+   "within2": 0.08,
+   "within3": 0.17,
+   "within5": 0.25,
+   "bias": -0.67,
+   "maxabs": 53
+  },
+  "flow_known": {
+   "n": 12,
+   "mae": 10.33,
+   "within2": 0.08,
+   "within3": 0.08,
+   "within5": 0.17,
+   "bias": -6.33,
+   "maxabs": 26
+  },
+  "flow_blind": {
+   "n": 12,
+   "mae": 11.58,
+   "within2": 0.08,
+   "within3": 0.08,
+   "within5": 0.25,
+   "bias": -6.75,
+   "maxabs": 27
+  }
+ },
+ "Healthcare": {
+  "naive": {
+   "n": 3,
+   "mae": 5.67,
+   "within2": 0.33,
+   "within3": 0.33,
+   "within5": 0.33,
+   "bias": 0.33,
+   "maxabs": 9
+  },
+  "flow_known": {
+   "n": 3,
+   "mae": 3.67,
+   "within2": 0.33,
+   "within3": 0.33,
+   "within5": 1.0,
+   "bias": -3.67,
+   "maxabs": 5
+  },
+  "flow_blind": {
+   "n": 3,
+   "mae": 11.0,
+   "within2": 0.0,
+   "within3": 0.0,
+   "within5": 0.33,
+   "bias": 1.67,
+   "maxabs": 19
+  }
+ },
+ "PNP": {
+  "naive": {
+   "n": 21,
+   "mae": 30.29,
+   "within2": 0.0,
+   "within3": 0.1,
+   "within5": 0.1,
+   "bias": -1.43,
+   "maxabs": 79
+  },
+  "flow_known": {
+   "n": 6,
+   "mae": 30.0,
+   "within2": 0.33,
+   "within3": 0.33,
+   "within5": 0.33,
+   "bias": -15.67,
+   "maxabs": 65
+  },
+  "flow_blind": {
+   "n": 6,
+   "mae": 40.17,
+   "within2": 0.0,
+   "within3": 0.0,
+   "within5": 0.0,
+   "bias": -20.5,
+   "maxabs": 63
+  },
+  "pnp_med4": {
+   "n": 21,
+   "mae": 32.36,
+   "within2": 0.0,
+   "within3": 0.0,
+   "within5": 0.0,
+   "bias": -0.74,
+   "maxabs": 88
+  }
+ },
+ "Trades": {
+  "naive": {
+   "n": 2,
+   "mae": 14.5,
+   "within2": 0.5,
+   "within3": 0.5,
+   "within5": 0.5,
+   "bias": 14.5,
+   "maxabs": 28
+  }
+ },
+ "SeniorManagers": {
+  "naive": {
+   "n": 2,
+   "mae": 20.0,
+   "within2": 0.0,
+   "within3": 0.5,
+   "within5": 0.5,
+   "bias": 20.0,
+   "maxabs": 37
+  }
+ },
+ "Physicians": {
+  "naive": {
+   "n": 2,
+   "mae": 39.5,
+   "within2": 0.0,
+   "within3": 0.0,
+   "within5": 0.0,
+   "bias": -14.5,
+   "maxabs": 54
+  }
+ },
+ "Transport": {
+  "naive": null
+ },
+ "Military": {
+  "naive": null
+ }
+}

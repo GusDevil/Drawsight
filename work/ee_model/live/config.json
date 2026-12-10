@@ -1,0 +1,72 @@
+{
+ "seq_origin": {
+  "French": "2026-11-25",
+  "Healthcare": "2025-08-19"
+ },
+ "hc_bias": 3.0,
+ "sizes": {
+  "CEC": [
+   2000,
+   2500,
+   3000,
+   4000
+  ],
+  "French": [
+   4000,
+   5000,
+   6000
+  ],
+  "Healthcare": [
+   2500,
+   3500,
+   4000
+  ]
+ },
+ "rescore_date": "2026-11-03",
+ "note": "After the first post-rescore round of French or healthcare, set seq_origin for that type to that round's date (the leftover-stock model must restart after the rescore).",
+ "next_dates": {
+  "CEC": "2026-12-22",
+  "French": "2026-12-19",
+  "Healthcare": "2026-12-11",
+  "PNP": "2026-12-21",
+  "Physicians": "2026-12-10"
+ },
+ "next_dates_note": "Set automatically 2026-12-09T18:17 from the round calendar (forecast.py schedule_auto).",
+ "p_cec_before_hc": 0.5,
+ "p_cec_before_hc_note": "Dec 2 2026: 0.73 (3 of 3 2026 healthcare rounds had a CEC round days before) lowered to 0.5: no CEC round since Oct 15 (7 weeks) while PNP, French, Transport and STEM rounds resumed after Nov 3. Independent review 2 flagged it; worth ~0.3 points against a 491.",
+ "draw_grid_anchor": "2026-11-23",
+ "hc_selection_inflation": 1.26,
+ "hc_selection_inflation_note": "nested LOO RMSE incl. model selection (3.64) / LOO RMSE of the chosen spec (2.88), Nov 25 2026 test on 10 rounds",
+ "weekcall_prior_strength": 8,
+ "profile_created": null,
+ "profile_created_note": null,
+ "hc_tiebreak_lag_days": [
+  285,
+  65,
+  131,
+  118,
+  156,
+  347,
+  15,
+  73,
+  35,
+  101
+ ],
+ "hc_tiebreak_source": "IRCC round pages as reported by CIC News, immigration.ca, Immigration News Canada, Business Standard (checked Dec 2, 2026)",
+ "kappa_prior_sd": 0.3,
+ "p_cec_before_hc_prev": 0.73,
+ "p_cec_pause_continue_2wk": 0.7,
+ "p_cec_pause_continue_2wk_note": "Dec 2 2026: chance the CEC pause (no CEC round since Oct 15) lasts another two weeks; judgment, not fitted. Used only for healthcare rounds after the target date. 0.5 or 0.9 moves the Feb odds by about +/-2 points.",
+ "cec_learning": {
+  "round": 458,
+  "date": "2026-12-09",
+  "size": 6000,
+  "actual": 550,
+  "predicted": 546.9,
+  "pre_change_cec_cutoff": 519.0,
+  "form": 1.111,
+  "kappa_prior_mean": 1.056,
+  "forecast_made_at": "2026-12-01T19:40",
+  "note": "half of the CEC surprise transferred to healthcare (assumption)"
+ }
+}

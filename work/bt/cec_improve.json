@@ -1,0 +1,340 @@
+{
+ "base": [
+  {
+   "date": "2026-01-07",
+   "actual": 511,
+   "naive": 515,
+   "known": 511,
+   "blind_last": 514,
+   "blind_med3": 514,
+   "known_bc": 511.0,
+   "blind_avg": 514.5,
+   "blind_med3_avg": 514.5
+  },
+  {
+   "date": "2026-01-21",
+   "actual": 509,
+   "naive": 511,
+   "known": 508,
+   "blind_last": 506,
+   "blind_med3": 508,
+   "known_bc": 508.0,
+   "blind_avg": 508.5,
+   "blind_med3_avg": 509.5
+  },
+  {
+   "date": "2026-02-17",
+   "actual": 508,
+   "naive": 509,
+   "known": 507,
+   "blind_last": 507,
+   "blind_med3": 507,
+   "known_bc": 507.0,
+   "blind_avg": 508.0,
+   "blind_med3_avg": 508.0
+  },
+  {
+   "date": "2026-03-03",
+   "actual": 508,
+   "naive": 508,
+   "known": 507,
+   "blind_last": 506,
+   "blind_med3": 506,
+   "known_bc": 507.6666666666667,
+   "blind_avg": 507.0,
+   "blind_med3_avg": 507.0
+  },
+  {
+   "date": "2026-03-17",
+   "actual": 507,
+   "naive": 508,
+   "known": 507,
+   "blind_last": 507,
+   "blind_med3": 505,
+   "known_bc": 507.75,
+   "blind_avg": 507.5,
+   "blind_med3_avg": 506.5
+  },
+  {
+   "date": "2026-03-31",
+   "actual": 509,
+   "naive": 507,
+   "known": 507,
+   "blind_last": 505,
+   "blind_med3": 505,
+   "known_bc": 507.6,
+   "blind_avg": 506.0,
+   "blind_med3_avg": 506.0
+  },
+  {
+   "date": "2026-04-14",
+   "actual": 515,
+   "naive": 509,
+   "known": 511,
+   "blind_last": 510,
+   "blind_med3": 508,
+   "known_bc": 511.8333333333333,
+   "blind_avg": 509.5,
+   "blind_med3_avg": 508.5
+  },
+  {
+   "date": "2026-04-28",
+   "actual": 514,
+   "naive": 515,
+   "known": 520,
+   "blind_last": 520,
+   "blind_med3": 517,
+   "known_bc": 521.5,
+   "blind_avg": 517.5,
+   "blind_med3_avg": 516.0
+  },
+  {
+   "date": "2026-05-27",
+   "actual": 518,
+   "naive": 514,
+   "known": 519,
+   "blind_last": 523,
+   "blind_med3": 523,
+   "known_bc": 519.3333333333334,
+   "blind_avg": 518.5,
+   "blind_med3_avg": 518.5
+  },
+  {
+   "date": "2026-06-23",
+   "actual": 516,
+   "naive": 518,
+   "known": 519,
+   "blind_last": 522,
+   "blind_med3": 525,
+   "known_bc": 519.0,
+   "blind_avg": 520.0,
+   "blind_med3_avg": 521.5
+  },
+  {
+   "date": "2026-07-07",
+   "actual": 517,
+   "naive": 516,
+   "known": 518,
+   "blind_last": 515,
+   "blind_med3": 516,
+   "known_bc": 517.3333333333334,
+   "blind_avg": 515.5,
+   "blind_med3_avg": 516.0
+  },
+  {
+   "date": "2026-07-21",
+   "actual": 516,
+   "naive": 517,
+   "known": 519,
+   "blind_last": 519,
+   "blind_med3": 517,
+   "known_bc": 518.1666666666666,
+   "blind_avg": 518.0,
+   "blind_med3_avg": 517.0
+  },
+  {
+   "date": "2026-08-05",
+   "actual": 516,
+   "naive": 516,
+   "known": 516,
+   "blind_last": 518,
+   "blind_med3": 518,
+   "known_bc": 514.3333333333334,
+   "blind_avg": 517.0,
+   "blind_med3_avg": 517.0
+  },
+  {
+   "date": "2026-08-18",
+   "actual": 523,
+   "naive": 516,
+   "known": 522,
+   "blind_last": 515,
+   "blind_med3": 517,
+   "known_bc": 519.6666666666666,
+   "blind_avg": 515.5,
+   "blind_med3_avg": 516.5
+  },
+  {
+   "date": "2026-09-01",
+   "actual": 521,
+   "naive": 523,
+   "known": 524,
+   "blind_last": 531,
+   "blind_med3": 524,
+   "known_bc": 522.8333333333334,
+   "blind_avg": 527.0,
+   "blind_med3_avg": 523.5
+  },
+  {
+   "date": "2026-09-15",
+   "actual": 519,
+   "naive": 521,
+   "known": 521,
+   "blind_last": 521,
+   "blind_med3": 521,
+   "known_bc": 519.5,
+   "blind_avg": 521.0,
+   "blind_med3_avg": 521.0
+  },
+  {
+   "date": "2026-09-29",
+   "actual": 518,
+   "naive": 519,
+   "known": 519,
+   "blind_last": 519,
+   "blind_med3": 519,
+   "known_bc": 517.6666666666666,
+   "blind_avg": 519.0,
+   "blind_med3_avg": 519.0
+  },
+  {
+   "date": "2026-10-15",
+   "actual": 519,
+   "naive": 518,
+   "known": 518,
+   "blind_last": 518,
+   "blind_med3": 518,
+   "known_bc": 516.6666666666666,
+   "blind_avg": 518.0,
+   "blind_med3_avg": 518.0
+  }
+ ],
+ "horizon": [
+  {
+   "date": "2026-01-21",
+   "snapshot": "2025-12-14",
+   "horizon": 38,
+   "n_between": 2,
+   "pred": 507,
+   "actual": 509
+  },
+  {
+   "date": "2026-02-17",
+   "snapshot": "2026-01-19",
+   "horizon": 29,
+   "n_between": 1,
+   "pred": 507,
+   "actual": 508
+  },
+  {
+   "date": "2026-03-03",
+   "snapshot": "2026-02-02",
+   "horizon": 29,
+   "n_between": 1,
+   "pred": 507,
+   "actual": 508
+  },
+  {
+   "date": "2026-03-17",
+   "snapshot": "2026-02-15",
+   "horizon": 30,
+   "n_between": 2,
+   "pred": 508,
+   "actual": 507
+  },
+  {
+   "date": "2026-03-31",
+   "snapshot": "2026-03-01",
+   "horizon": 30,
+   "n_between": 2,
+   "pred": 506,
+   "actual": 509
+  },
+  {
+   "date": "2026-04-14",
+   "snapshot": "2026-03-15",
+   "horizon": 30,
+   "n_between": 2,
+   "pred": 510,
+   "actual": 515
+  },
+  {
+   "date": "2026-04-28",
+   "snapshot": "2026-03-15",
+   "horizon": 44,
+   "n_between": 3,
+   "pred": 510,
+   "actual": 514
+  },
+  {
+   "date": "2026-05-27",
+   "snapshot": "2026-04-26",
+   "horizon": 31,
+   "n_between": 1,
+   "pred": 528,
+   "actual": 518
+  },
+  {
+   "date": "2026-06-23",
+   "snapshot": "2026-05-24",
+   "horizon": 30,
+   "n_between": 1,
+   "pred": 517,
+   "actual": 516
+  },
+  {
+   "date": "2026-07-07",
+   "snapshot": "2026-05-24",
+   "horizon": 44,
+   "n_between": 2,
+   "pred": 517,
+   "actual": 517
+  },
+  {
+   "date": "2026-07-21",
+   "snapshot": "2026-06-21",
+   "horizon": 30,
+   "n_between": 2,
+   "pred": 520,
+   "actual": 516
+  },
+  {
+   "date": "2026-08-05",
+   "snapshot": "2026-07-05",
+   "horizon": 31,
+   "n_between": 2,
+   "pred": 516,
+   "actual": 516
+  },
+  {
+   "date": "2026-08-18",
+   "snapshot": "2026-07-19",
+   "horizon": 30,
+   "n_between": 2,
+   "pred": 524,
+   "actual": 523
+  },
+  {
+   "date": "2026-09-01",
+   "snapshot": "2026-08-03",
+   "horizon": 29,
+   "n_between": 2,
+   "pred": 519,
+   "actual": 521
+  },
+  {
+   "date": "2026-09-15",
+   "snapshot": "2026-08-16",
+   "horizon": 30,
+   "n_between": 2,
+   "pred": 518,
+   "actual": 519
+  },
+  {
+   "date": "2026-09-29",
+   "snapshot": "2026-08-30",
+   "horizon": 30,
+   "n_between": 2,
+   "pred": 524,
+   "actual": 518
+  },
+  {
+   "date": "2026-10-15",
+   "snapshot": "2026-09-13",
+   "horizon": 32,
+   "n_between": 2,
+   "pred": 521,
+   "actual": 519
+  }
+ ]
+}

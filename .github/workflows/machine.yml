@@ -1,0 +1,95 @@
+# The machine: checks IRCC, learns from new rounds, re-forecasts and publishes. Runs on GitHub's servers for free.
+name: machine
+on:
+  schedule:
+    - cron: '7 13-23 * * 1-5'   # every hour 8:07 to 18:07 Toronto time (winter), Monday to Friday
+    - cron: '7 0-3 * * 2-6'     # every hour 19:07 to 22:07 Toronto time, Monday to Friday evenings
+    - cron: '41 4 * * *'        # daily refresh at 23:41 Toronto time: week chances, forecasts, pre-registration
+    - cron: '17 15 * * 6'       # weekly self-review, Saturday 10:17 Toronto time: re-test every method against its challengers
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = look for a new round; refresh = re-run the fast models; force = run everything'
+        default: 'check'
+        type: choice
+        options: [check, refresh, force, review]
+concurrency:
+  group: machine
+  cancel-in-progress: false
+permissions:
+  contents: write
+  issues: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Set up paths
+        run: bash setup_paths.sh
+      - name: Run the machine
+        id: machine
+        env:
+          SITE_DIR: ${{ github.workspace }}/site
+          TZ: America/Toronto
+        run: |
+          MODE="${{ github.event.inputs.mode }}"
+          [ -z "$MODE" ] && MODE=check
+          [ "${{ github.event.schedule }}" = '41 4 * * *' ] && MODE=refresh
+          ARGS=""
+          [ "$MODE" = refresh ] && ARGS="--refresh"
+          [ "$MODE" = force ] && ARGS="--force"
+          [ "${{ github.event.schedule }}" = '17 15 * * 6' ] && MODE=review
+          if [ "$MODE" = review ]; then
+            python3 work/pipeline/self_review.py | tee run.log
+          else
+            python3 work/pipeline/run_pipeline.py $ARGS | tee run.log
+          fi
+      - name: Save results
+        run: |
+          git config user.name "machine"
+          git config user.email "machine@users.noreply.github.com"
+          git add -A site/data work/ee_model work/hist work/pipeline work/sandbox/data work/bt3 work/nov22
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git commit -q -m "Machine run $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
+      - name: Alert if the weekly re-test found a better method
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f work/pipeline/self_review.json ] || exit 0
+          FLAGS=$(python3 -c "import json;f=json.load(open('work/pipeline/self_review.json'));print(' | '.join(f.get('flags',[])))")
+          AT=$(python3 -c "import json;print(json.load(open('work/pipeline/self_review.json')).get('at',''))")
+          if [ -n "$FLAGS" ] && grep -q "SELF REVIEW" run.log 2>/dev/null; then
+            gh label create improvement --color 0E6B5C --force >/dev/null 2>&1 || true
+            gh issue create --label improvement --title "Method improvement found ($AT)" --body "The weekly re-test found a challenger that beats a method in use on every test:
+
+          $FLAGS
+
+          Nothing was switched automatically. Review it (with Claude), then change the method by hand if it holds up." || true
+          fi
+      - name: Alert if something needs a look
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          STATUS=$(python3 -c "import json;print(json.load(open('work/pipeline/machine_state.json')).get('status','ok'))" 2>/dev/null || echo unknown)
+          REVIEW=$(python3 -c "import json;print('; '.join(json.load(open('work/pipeline/machine_state.json')).get('review',[])))" 2>/dev/null || echo "")
+          if [ "${{ job.status }}" != "success" ] || [ "$STATUS" = "review" ]; then
+            OPEN=$(gh issue list --label machine --state open --json number --jq 'length' 2>/dev/null || echo 0)
+            if [ "$OPEN" = "0" ]; then
+              gh label create machine --color B42318 --force >/dev/null 2>&1 || true
+              gh issue create --label machine --title "Machine needs a look: ${STATUS}" --body "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+          Review flags: ${REVIEW:-none}
+
+          The site keeps showing the last good forecasts. Open the run log, then decide what to fix." || true
+            fi
+          fi

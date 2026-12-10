@@ -1,0 +1,6 @@
+7 {"kw":40,"eta_band":0}
+7 {"kw":10,"eta_band":0.5}
+7 {"kw":10,"eta_band":1.0}
+7 {"kw":20,"eta_band":1.0}
+7 {"kw":10,"eta_band":0}
+7 {"kw":5,"eta_band":1.0}

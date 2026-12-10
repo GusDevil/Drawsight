@@ -1,0 +1,1170 @@
+{
+ "rows": [
+  {
+   "week": "2026-01-05",
+   "p_draw_week": 0.6,
+   "weeks_since": 3,
+   "probs": {
+    "PNP": 0.55,
+    "CEC": 0.35,
+    "French": 0.2,
+    "Healthcare": 0.3,
+    "Trades": 0.09
+   },
+   "probs_f": {
+    "PNP": 0.5,
+    "CEC": 0.4,
+    "French": 0.3,
+    "Healthcare": 0.2,
+    "Trades": 0.1,
+    "Education": 0.1
+   },
+   "actual": [
+    "CEC",
+    "PNP"
+   ]
+  },
+  {
+   "week": "2026-01-12",
+   "p_draw_week": 0.18,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.16,
+    "CEC": 0.11,
+    "French": 0.14,
+    "Healthcare": 0.09
+   },
+   "probs_f": {
+    "PNP": 0.15,
+    "CEC": 0.12,
+    "French": 0.07,
+    "Healthcare": 0.06
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-01-19",
+   "p_draw_week": 0.83,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.76,
+    "CEC": 0.53,
+    "French": 0.56,
+    "Trades": 0.12
+   },
+   "probs_f": {
+    "PNP": 0.69,
+    "CEC": 0.56,
+    "French": 0.35,
+    "Healthcare": 0.28,
+    "Trades": 0.14,
+    "Education": 0.14,
+    "Physicians": 0.07,
+    "SeniorManagers": 0.07,
+    "Transport": 0.07,
+    "Military": 0.07
+   },
+   "actual": [
+    "CEC",
+    "PNP"
+   ]
+  },
+  {
+   "week": "2026-01-26",
+   "p_draw_week": 0.17,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.16,
+    "CEC": 0.12,
+    "Healthcare": 0.09
+   },
+   "probs_f": {
+    "PNP": 0.14,
+    "CEC": 0.13,
+    "French": 0.07,
+    "Healthcare": 0.06
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-02-02",
+   "p_draw_week": 0.84,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.76,
+    "CEC": 0.57,
+    "Healthcare": 0.84,
+    "Trades": 0.13,
+    "Education": 0.84
+   },
+   "probs_f": {
+    "PNP": 0.7,
+    "CEC": 0.63,
+    "French": 0.35,
+    "Healthcare": 0.28,
+    "Trades": 0.07,
+    "Education": 0.07,
+    "Physicians": 0.07,
+    "SeniorManagers": 0.07,
+    "Transport": 0.07,
+    "Military": 0.07
+   },
+   "actual": [
+    "French",
+    "PNP"
+   ]
+  },
+  {
+   "week": "2026-02-09",
+   "p_draw_week": 0.17,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.15,
+    "CEC": 0.11,
+    "Healthcare": 0.17,
+    "Education": 0.08
+   },
+   "probs_f": {
+    "PNP": 0.14,
+    "CEC": 0.11,
+    "French": 0.08,
+    "Healthcare": 0.06
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-02-16",
+   "p_draw_week": 0.85,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.77,
+    "CEC": 0.54,
+    "French": 0.19,
+    "Healthcare": 0.42,
+    "Trades": 0.13,
+    "Education": 0.42
+   },
+   "probs_f": {
+    "PNP": 0.71,
+    "CEC": 0.56,
+    "French": 0.42,
+    "Healthcare": 0.28,
+    "Trades": 0.07,
+    "Education": 0.07,
+    "Physicians": 0.07,
+    "SeniorManagers": 0.07,
+    "Transport": 0.07,
+    "Military": 0.07
+   },
+   "actual": [
+    "CEC",
+    "Healthcare",
+    "PNP",
+    "Physicians"
+   ]
+  },
+  {
+   "week": "2026-02-23",
+   "p_draw_week": 0.16,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.15,
+    "CEC": 0.11,
+    "French": 0.07,
+    "Education": 0.08
+   },
+   "probs_f": {
+    "PNP": 0.15,
+    "CEC": 0.12,
+    "French": 0.07,
+    "Healthcare": 0.07
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-03-02",
+   "p_draw_week": 0.85,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.77,
+    "CEC": 0.58,
+    "French": 0.43,
+    "Trades": 0.13,
+    "Education": 0.43,
+    "Physicians": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.78,
+    "CEC": 0.64,
+    "French": 0.35,
+    "Healthcare": 0.35,
+    "Trades": 0.07,
+    "Education": 0.07,
+    "Physicians": 0.14,
+    "SeniorManagers": 0.07,
+    "Transport": 0.07,
+    "Military": 0.07
+   },
+   "actual": [
+    "CEC",
+    "French",
+    "PNP",
+    "SeniorManagers"
+   ]
+  },
+  {
+   "week": "2026-03-09",
+   "p_draw_week": 0.16,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.14,
+    "CEC": 0.11,
+    "Education": 0.08
+   },
+   "probs_f": {
+    "PNP": 0.14,
+    "CEC": 0.13,
+    "French": 0.08,
+    "Healthcare": 0.05
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-03-16",
+   "p_draw_week": 0.86,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.78,
+    "CEC": 0.58,
+    "French": 0.17,
+    "Healthcare": 0.37,
+    "Trades": 0.13,
+    "Education": 0.43,
+    "Physicians": 0.13,
+    "SeniorManagers": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.79,
+    "CEC": 0.71,
+    "French": 0.43,
+    "Healthcare": 0.29,
+    "Trades": 0.07,
+    "Education": 0.07,
+    "Physicians": 0.14,
+    "SeniorManagers": 0.14,
+    "Transport": 0.07,
+    "Military": 0.07
+   },
+   "actual": [
+    "CEC",
+    "French",
+    "PNP"
+   ]
+  },
+  {
+   "week": "2026-03-23",
+   "p_draw_week": 0.15,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.14,
+    "CEC": 0.1,
+    "Healthcare": 0.08,
+    "Education": 0.08
+   },
+   "probs_f": {
+    "PNP": 0.14,
+    "CEC": 0.13,
+    "French": 0.08,
+    "Healthcare": 0.05
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-03-30",
+   "p_draw_week": 0.86,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.78,
+    "CEC": 0.59,
+    "French": 0.24,
+    "Trades": 0.13,
+    "Education": 0.43,
+    "Physicians": 0.13,
+    "SeniorManagers": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.79,
+    "CEC": 0.72,
+    "French": 0.43,
+    "Healthcare": 0.29,
+    "Trades": 0.07,
+    "Education": 0.07,
+    "Physicians": 0.14,
+    "SeniorManagers": 0.14,
+    "Transport": 0.07,
+    "Military": 0.07
+   },
+   "actual": [
+    "CEC",
+    "PNP",
+    "Trades"
+   ]
+  },
+  {
+   "week": "2026-04-06",
+   "p_draw_week": 0.15,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.13,
+    "CEC": 0.1,
+    "Education": 0.07
+   },
+   "probs_f": {
+    "PNP": 0.13,
+    "CEC": 0.12,
+    "French": 0.07
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-04-13",
+   "p_draw_week": 0.87,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.79,
+    "CEC": 0.59,
+    "French": 0.62,
+    "Healthcare": 0.43,
+    "Education": 0.43,
+    "Physicians": 0.13,
+    "SeniorManagers": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.79,
+    "CEC": 0.72,
+    "French": 0.43,
+    "Healthcare": 0.22,
+    "Trades": 0.14,
+    "Education": 0.07,
+    "Physicians": 0.14,
+    "SeniorManagers": 0.14,
+    "Transport": 0.07,
+    "Military": 0.07
+   },
+   "actual": [
+    "CEC",
+    "French",
+    "PNP"
+   ]
+  },
+  {
+   "week": "2026-04-20",
+   "p_draw_week": 0.14,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.13,
+    "CEC": 0.1,
+    "Healthcare": 0.07,
+    "Education": 0.07
+   },
+   "probs_f": {
+    "PNP": 0.13,
+    "CEC": 0.12,
+    "French": 0.07
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-04-27",
+   "p_draw_week": 0.87,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.79,
+    "CEC": 0.63,
+    "French": 0.22,
+    "Healthcare": 0.87,
+    "Education": 0.44,
+    "Physicians": 0.13,
+    "SeniorManagers": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.8,
+    "CEC": 0.73,
+    "French": 0.44,
+    "Healthcare": 0.22,
+    "Trades": 0.15,
+    "Education": 0.07,
+    "Physicians": 0.15,
+    "SeniorManagers": 0.15,
+    "Transport": 0.07,
+    "Military": 0.07
+   },
+   "actual": [
+    "CEC",
+    "French",
+    "PNP"
+   ]
+  },
+  {
+   "week": "2026-05-04",
+   "p_draw_week": 0.14,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.13,
+    "CEC": 0.1,
+    "Healthcare": 0.14,
+    "Education": 0.07
+   },
+   "probs_f": {
+    "PNP": 0.13,
+    "CEC": 0.12,
+    "French": 0.08
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-05-11",
+   "p_draw_week": 0.88,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.8,
+    "CEC": 0.64,
+    "French": 0.27,
+    "Healthcare": 0.44,
+    "Education": 0.44,
+    "Physicians": 0.13,
+    "SeniorManagers": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.8,
+    "CEC": 0.73,
+    "French": 0.51,
+    "Healthcare": 0.15,
+    "Trades": 0.15,
+    "Education": 0.07,
+    "Physicians": 0.15,
+    "SeniorManagers": 0.15,
+    "Transport": 0.07,
+    "Military": 0.07
+   },
+   "actual": [
+    "PNP"
+   ]
+  },
+  {
+   "week": "2026-05-18",
+   "p_draw_week": 0.14,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.12,
+    "CEC": 0.1,
+    "Healthcare": 0.07,
+    "Education": 0.07
+   },
+   "probs_f": {
+    "PNP": 0.12,
+    "CEC": 0.1,
+    "French": 0.07
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-05-25",
+   "p_draw_week": 0.88,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.8,
+    "CEC": 0.64,
+    "French": 0.66,
+    "Healthcare": 0.44,
+    "Education": 0.44,
+    "Physicians": 0.13,
+    "SeniorManagers": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.81,
+    "CEC": 0.66,
+    "French": 0.44,
+    "Healthcare": 0.15,
+    "Trades": 0.15,
+    "Education": 0.07,
+    "Physicians": 0.15,
+    "SeniorManagers": 0.15,
+    "Transport": 0.07,
+    "Military": 0.07
+   },
+   "actual": [
+    "CEC",
+    "French",
+    "PNP"
+   ]
+  },
+  {
+   "week": "2026-06-01",
+   "p_draw_week": 0.13,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.12,
+    "CEC": 0.1,
+    "Healthcare": 0.07,
+    "Education": 0.07
+   },
+   "probs_f": {
+    "PNP": 0.12,
+    "CEC": 0.1,
+    "French": 0.08
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-06-08",
+   "p_draw_week": 0.88,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.8,
+    "CEC": 0.64,
+    "French": 0.25,
+    "Healthcare": 0.44,
+    "Education": 0.44,
+    "Physicians": 0.13,
+    "SeniorManagers": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.81,
+    "CEC": 0.66,
+    "French": 0.51,
+    "Healthcare": 0.15,
+    "Trades": 0.15,
+    "Education": 0.07,
+    "Physicians": 0.15,
+    "SeniorManagers": 0.15,
+    "Transport": 0.07,
+    "Military": 0.07
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-06-15",
+   "p_draw_week": 0.67,
+   "weeks_since": 3,
+   "probs": {
+    "PNP": 0.61,
+    "CEC": 0.48,
+    "French": 0.22,
+    "Healthcare": 0.33,
+    "Education": 0.33,
+    "Physicians": 0.1,
+    "SeniorManagers": 0.1
+   },
+   "probs_f": {
+    "PNP": 0.61,
+    "CEC": 0.5,
+    "French": 0.39,
+    "Healthcare": 0.11,
+    "Trades": 0.11,
+    "Education": 0.06,
+    "Physicians": 0.11,
+    "SeniorManagers": 0.11,
+    "Transport": 0.06,
+    "Military": 0.06
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-06-22",
+   "p_draw_week": 0.57,
+   "weeks_since": 3,
+   "probs": {
+    "PNP": 0.52,
+    "CEC": 0.42,
+    "French": 0.38,
+    "Healthcare": 0.29,
+    "Education": 0.29,
+    "Physicians": 0.09,
+    "SeniorManagers": 0.09
+   },
+   "probs_f": {
+    "PNP": 0.52,
+    "CEC": 0.43,
+    "French": 0.33,
+    "Healthcare": 0.1,
+    "Trades": 0.1,
+    "Physicians": 0.1,
+    "SeniorManagers": 0.1
+   },
+   "actual": [
+    "CEC",
+    "Healthcare",
+    "PNP",
+    "Physicians"
+   ]
+  },
+  {
+   "week": "2026-06-29",
+   "p_draw_week": 0.13,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.12,
+    "CEC": 0.1,
+    "French": 0.08,
+    "Education": 0.06
+   },
+   "probs_f": {
+    "PNP": 0.12,
+    "CEC": 0.1,
+    "French": 0.07
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-07-06",
+   "p_draw_week": 0.86,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.78,
+    "CEC": 0.66,
+    "Education": 0.43,
+    "SeniorManagers": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.79,
+    "CEC": 0.64,
+    "French": 0.5,
+    "Healthcare": 0.21,
+    "Trades": 0.14,
+    "Education": 0.07,
+    "Physicians": 0.21,
+    "SeniorManagers": 0.14,
+    "Transport": 0.07,
+    "Military": 0.07
+   },
+   "actual": [
+    "CEC",
+    "French",
+    "PNP",
+    "SeniorManagers"
+   ]
+  },
+  {
+   "week": "2026-07-13",
+   "p_draw_week": 0.12,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.11,
+    "CEC": 0.1,
+    "Education": 0.06
+   },
+   "probs_f": {
+    "PNP": 0.11,
+    "CEC": 0.1,
+    "French": 0.07
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-07-20",
+   "p_draw_week": 0.86,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.78,
+    "CEC": 0.67,
+    "French": 0.23,
+    "Healthcare": 0.32,
+    "Education": 0.43
+   },
+   "probs_f": {
+    "PNP": 0.79,
+    "CEC": 0.72,
+    "French": 0.5,
+    "Healthcare": 0.22,
+    "Trades": 0.14,
+    "Education": 0.07,
+    "Physicians": 0.22,
+    "SeniorManagers": 0.22,
+    "Transport": 0.07,
+    "Military": 0.07
+   },
+   "actual": [
+    "CEC",
+    "French",
+    "Military",
+    "PNP"
+   ]
+  },
+  {
+   "week": "2026-07-27",
+   "p_draw_week": 0.12,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.12,
+    "CEC": 0.1,
+    "Education": 0.06
+   },
+   "probs_f": {
+    "PNP": 0.11,
+    "CEC": 0.1,
+    "French": 0.08
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-08-03",
+   "p_draw_week": 0.86,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.83,
+    "CEC": 0.71,
+    "French": 0.27,
+    "Education": 0.43,
+    "Military": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.79,
+    "CEC": 0.72,
+    "French": 0.58,
+    "Healthcare": 0.14,
+    "Trades": 0.14,
+    "Education": 0.07,
+    "Physicians": 0.14,
+    "SeniorManagers": 0.22,
+    "Transport": 0.07,
+    "Military": 0.14
+   },
+   "actual": [
+    "CEC",
+    "French",
+    "PNP",
+    "Transport"
+   ]
+  },
+  {
+   "week": "2026-08-10",
+   "p_draw_week": 0.12,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.11,
+    "CEC": 0.1,
+    "Education": 0.06
+   },
+   "probs_f": {
+    "PNP": 0.11,
+    "CEC": 0.1,
+    "French": 0.08
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-08-17",
+   "p_draw_week": 0.87,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.83,
+    "CEC": 0.75,
+    "French": 0.31,
+    "Healthcare": 0.29,
+    "Education": 0.43,
+    "Transport": 0.13,
+    "Military": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.8,
+    "CEC": 0.72,
+    "French": 0.58,
+    "Healthcare": 0.14,
+    "Trades": 0.14,
+    "Education": 0.07,
+    "Physicians": 0.14,
+    "SeniorManagers": 0.14,
+    "Transport": 0.14,
+    "Military": 0.14
+   },
+   "actual": [
+    "CEC",
+    "French",
+    "PNP"
+   ]
+  },
+  {
+   "week": "2026-08-24",
+   "p_draw_week": 0.12,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.11,
+    "CEC": 0.1,
+    "Education": 0.06
+   },
+   "probs_f": {
+    "PNP": 0.11,
+    "CEC": 0.1,
+    "French": 0.08
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-08-31",
+   "p_draw_week": 0.87,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.83,
+    "CEC": 0.75,
+    "French": 0.34,
+    "Healthcare": 0.44,
+    "Education": 0.44,
+    "Transport": 0.13,
+    "Military": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.8,
+    "CEC": 0.73,
+    "French": 0.58,
+    "Healthcare": 0.15,
+    "Trades": 0.15,
+    "Education": 0.07,
+    "Physicians": 0.15,
+    "SeniorManagers": 0.15,
+    "Transport": 0.15,
+    "Military": 0.15
+   },
+   "actual": [
+    "CEC",
+    "Healthcare",
+    "PNP",
+    "Physicians"
+   ]
+  },
+  {
+   "week": "2026-09-07",
+   "p_draw_week": 0.11,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.11,
+    "CEC": 0.1,
+    "Education": 0.06
+   },
+   "probs_f": {
+    "PNP": 0.1,
+    "CEC": 0.09,
+    "French": 0.08
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-09-14",
+   "p_draw_week": 0.88,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.84,
+    "CEC": 0.76,
+    "French": 0.61,
+    "Education": 0.44,
+    "Transport": 0.13,
+    "Military": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.8,
+    "CEC": 0.73,
+    "French": 0.58,
+    "Healthcare": 0.22,
+    "Trades": 0.07,
+    "Education": 0.07,
+    "Physicians": 0.22,
+    "SeniorManagers": 0.15,
+    "Transport": 0.15,
+    "Military": 0.15
+   },
+   "actual": [
+    "CEC",
+    "PNP",
+    "SeniorManagers"
+   ]
+  },
+  {
+   "week": "2026-09-21",
+   "p_draw_week": 0.11,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.11,
+    "CEC": 0.1,
+    "Education": 0.06
+   },
+   "probs_f": {
+    "PNP": 0.1,
+    "CEC": 0.09,
+    "French": 0.06
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-09-28",
+   "p_draw_week": 0.88,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.84,
+    "CEC": 0.76,
+    "French": 0.29,
+    "Healthcare": 0.29,
+    "Education": 0.44,
+    "Transport": 0.13,
+    "Military": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.8,
+    "CEC": 0.73,
+    "French": 0.51,
+    "Healthcare": 0.22,
+    "Trades": 0.07,
+    "Education": 0.07,
+    "Physicians": 0.22,
+    "SeniorManagers": 0.22,
+    "Transport": 0.15,
+    "Military": 0.15
+   },
+   "actual": [
+    "CEC",
+    "PNP",
+    "Trades"
+   ]
+  },
+  {
+   "week": "2026-10-05",
+   "p_draw_week": 0.11,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.1,
+    "CEC": 0.09,
+    "French": 0.05,
+    "Education": 0.05
+   },
+   "probs_f": {
+    "PNP": 0.1,
+    "CEC": 0.09,
+    "French": 0.05
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-10-12",
+   "p_draw_week": 0.88,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.84,
+    "CEC": 0.76,
+    "French": 0.44,
+    "Education": 0.44,
+    "Transport": 0.13,
+    "Military": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.81,
+    "CEC": 0.73,
+    "French": 0.44,
+    "Healthcare": 0.22,
+    "Trades": 0.15,
+    "Education": 0.07,
+    "Physicians": 0.22,
+    "SeniorManagers": 0.22,
+    "Transport": 0.15,
+    "Military": 0.15
+   },
+   "actual": [
+    "CEC",
+    "French",
+    "PNP"
+   ]
+  },
+  {
+   "week": "2026-10-19",
+   "p_draw_week": 0.11,
+   "weeks_since": 1,
+   "probs": {
+    "PNP": 0.1,
+    "CEC": 0.09,
+    "Education": 0.05
+   },
+   "probs_f": {
+    "PNP": 0.1,
+    "CEC": 0.1,
+    "French": 0.06
+   },
+   "actual": []
+  },
+  {
+   "week": "2026-10-26",
+   "p_draw_week": 0.88,
+   "weeks_since": 2,
+   "probs": {
+    "PNP": 0.84,
+    "CEC": 0.76,
+    "French": 0.33,
+    "Healthcare": 0.22,
+    "Education": 0.44,
+    "Transport": 0.13,
+    "Military": 0.13
+   },
+   "probs_f": {
+    "PNP": 0.81,
+    "CEC": 0.81,
+    "French": 0.52,
+    "Healthcare": 0.22,
+    "Trades": 0.15,
+    "Education": 0.07,
+    "Physicians": 0.22,
+    "SeniorManagers": 0.22,
+    "Transport": 0.15,
+    "Military": 0.15
+   },
+   "actual": [
+    "French",
+    "PNP"
+   ]
+  }
+ ],
+ "rhythm": {
+  "PNP": {
+   "hit": 21,
+   "miss": 0,
+   "false": 2,
+   "brier": 2.542,
+   "n_actual": 21
+  },
+  "CEC": {
+   "hit": 16,
+   "miss": 2,
+   "false": 4,
+   "brier": 4.916,
+   "n_actual": 18
+  },
+  "French": {
+   "hit": 2,
+   "miss": 10,
+   "false": 2,
+   "brier": 7.628,
+   "n_actual": 12
+  },
+  "Healthcare": {
+   "hit": 0,
+   "miss": 3,
+   "false": 2,
+   "brier": 4.124,
+   "n_actual": 3
+  },
+  "Trades": {
+   "hit": 0,
+   "miss": 2,
+   "false": 0,
+   "brier": 1.847,
+   "n_actual": 2
+  },
+  "Education": {
+   "hit": 0,
+   "miss": 0,
+   "false": 1,
+   "brier": 4.384,
+   "n_actual": 0
+  },
+  "Physicians": {
+   "hit": 0,
+   "miss": 3,
+   "false": 0,
+   "brier": 2.974,
+   "n_actual": 3
+  },
+  "SeniorManagers": {
+   "hit": 0,
+   "miss": 3,
+   "false": 0,
+   "brier": 2.894,
+   "n_actual": 3
+  },
+  "Transport": {
+   "hit": 0,
+   "miss": 1,
+   "false": 0,
+   "brier": 1.102,
+   "n_actual": 1
+  },
+  "Military": {
+   "hit": 0,
+   "miss": 1,
+   "false": 0,
+   "brier": 1.119,
+   "n_actual": 1
+  }
+ },
+ "freq": {
+  "PNP": {
+   "hit": 21,
+   "miss": 0,
+   "false": 2,
+   "brier": 2.744,
+   "n_actual": 21
+  },
+  "CEC": {
+   "hit": 16,
+   "miss": 2,
+   "false": 5,
+   "brier": 4.797,
+   "n_actual": 18
+  },
+  "French": {
+   "hit": 5,
+   "miss": 7,
+   "false": 5,
+   "brier": 5.91,
+   "n_actual": 12
+  },
+  "Healthcare": {
+   "hit": 0,
+   "miss": 3,
+   "false": 0,
+   "brier": 3.056,
+   "n_actual": 3
+  },
+  "Trades": {
+   "hit": 0,
+   "miss": 2,
+   "false": 0,
+   "brier": 2.062,
+   "n_actual": 2
+  },
+  "Education": {
+   "hit": 0,
+   "miss": 0,
+   "false": 0,
+   "brier": 0.129,
+   "n_actual": 0
+  },
+  "Physicians": {
+   "hit": 0,
+   "miss": 3,
+   "false": 0,
+   "brier": 2.912,
+   "n_actual": 3
+  },
+  "SeniorManagers": {
+   "hit": 0,
+   "miss": 3,
+   "false": 0,
+   "brier": 2.795,
+   "n_actual": 3
+  },
+  "Transport": {
+   "hit": 0,
+   "miss": 1,
+   "false": 0,
+   "brier": 1.065,
+   "n_actual": 1
+  },
+  "Military": {
+   "hit": 0,
+   "miss": 1,
+   "false": 0,
+   "brier": 1.081,
+   "n_actual": 1
+  }
+ },
+ "draw_weeks": 21,
+ "weeks": 43,
+ "dw_hit": 21,
+ "dw_false": 2
+}

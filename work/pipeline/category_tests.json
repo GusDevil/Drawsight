@@ -1,0 +1,2560 @@
+{
+ "made_at": "2026-12-09T18:17",
+ "window_from": "2025-04-13",
+ "types": {
+  "CEC": {
+   "n_rounds": 31,
+   "methods": {
+    "repeat_last": {
+     "n": 31,
+     "mae": 5.1,
+     "within5": 0.74,
+     "bias": -0.9,
+     "p80": 7.0
+    },
+    "mean_last3": {
+     "n": 31,
+     "mae": 6.1,
+     "within5": 0.55,
+     "bias": -0.5,
+     "p80": 11.3
+    },
+    "median_last4": {
+     "n": 31,
+     "mae": 6.3,
+     "within5": 0.48,
+     "bias": -0.5,
+     "p80": 9.0
+    },
+    "last_size_adj": {
+     "n": 31,
+     "mae": 6.1,
+     "within5": 0.55,
+     "bias": -1.1,
+     "p80": 8.9
+    },
+    "ensemble": {
+     "n": 30,
+     "mae": 2.8,
+     "within5": 0.9,
+     "bias": 1.2,
+     "p80": 4.0
+    },
+    "simulation": {
+     "n": 31,
+     "mae": 1.6,
+     "within5": 0.97,
+     "bias": 0.6,
+     "p80": 2.0
+    },
+    "avg_sim_ens": {
+     "n": 30,
+     "mae": 1.8,
+     "within5": 0.9,
+     "bias": 0.9,
+     "p80": 2.2
+    },
+    "avg_sim_size": {
+     "n": 31,
+     "mae": 3.5,
+     "within5": 0.81,
+     "bias": -0.3,
+     "p80": 4.9
+    }
+   },
+   "common_n": 30,
+   "common_mae": {
+    "repeat_last": 4.3,
+    "mean_last3": 5.3,
+    "median_last4": 5.4,
+    "last_size_adj": 4.8,
+    "ensemble": 2.8,
+    "simulation": 1.6,
+    "avg_sim_ens": 1.8,
+    "avg_sim_size": 2.9
+   },
+   "best": "simulation",
+   "by_year": {
+    "2025": {
+     "repeat_last": 7.5,
+     "mean_last3": 8.4,
+     "median_last4": 7.7,
+     "last_size_adj": 4.7,
+     "ensemble": 4.4,
+     "simulation": 2.1,
+     "avg_sim_ens": 2.9,
+     "avg_sim_size": 3.2
+    },
+    "2026": {
+     "repeat_last": 2.1,
+     "mean_last3": 3.2,
+     "median_last4": 3.9,
+     "last_size_adj": 4.8,
+     "ensemble": 1.7,
+     "simulation": 1.2,
+     "avg_sim_ens": 1.1,
+     "avg_sim_size": 2.8
+    }
+   },
+   "rows": [
+    {
+     "round": 347,
+     "date": "2025-05-13",
+     "type": "CEC",
+     "size": 500,
+     "actual": 547,
+     "repeat_last": 521.0,
+     "last_size_adj": 553.6,
+     "mean_last3": 530.0,
+     "median_last4": 533.0,
+     "ensemble": 552.0,
+     "simulation": 564.0,
+     "avg_sim_ens": 558.0,
+     "avg_sim_size": 558.8
+    },
+    {
+     "round": 351,
+     "date": "2025-06-12",
+     "type": "CEC",
+     "size": 3000,
+     "actual": 529,
+     "repeat_last": 547.0,
+     "last_size_adj": 518.9,
+     "mean_last3": 531.7,
+     "median_last4": 534.5,
+     "ensemble": 544.0,
+     "simulation": 528.0,
+     "avg_sim_ens": 536.0,
+     "avg_sim_size": 523.5
+    },
+    {
+     "round": 353,
+     "date": "2025-06-26",
+     "type": "CEC",
+     "size": 3000,
+     "actual": 521,
+     "repeat_last": 529.0,
+     "last_size_adj": 529.0,
+     "mean_last3": 532.3,
+     "median_last4": 528.0,
+     "ensemble": 526.0,
+     "simulation": 520.0,
+     "avg_sim_ens": 523.0,
+     "avg_sim_size": 524.5
+    },
+    {
+     "round": 355,
+     "date": "2025-07-08",
+     "type": "CEC",
+     "size": 3000,
+     "actual": 518,
+     "repeat_last": 521.0,
+     "last_size_adj": 521.0,
+     "mean_last3": 532.3,
+     "median_last4": 525.0,
+     "ensemble": 519.0,
+     "simulation": 517.0,
+     "avg_sim_ens": 518.0,
+     "avg_sim_size": 519.0
+    },
+    {
+     "round": 359,
+     "date": "2025-08-07",
+     "type": "CEC",
+     "size": 1000,
+     "actual": 534,
+     "repeat_last": 518.0,
+     "last_size_adj": 535.2,
+     "mean_last3": 522.7,
+     "median_last4": 525.0,
+     "ensemble": 521.0,
+     "simulation": 535.0,
+     "avg_sim_ens": 528.0,
+     "avg_sim_size": 535.1
+    },
+    {
+     "round": 364,
+     "date": "2025-09-03",
+     "type": "CEC",
+     "size": 1000,
+     "actual": 534,
+     "repeat_last": 534.0,
+     "last_size_adj": 534.0,
+     "mean_last3": 524.3,
+     "median_last4": 525.0,
+     "ensemble": 536.0,
+     "simulation": 533.5,
+     "avg_sim_ens": 534.8,
+     "avg_sim_size": 533.8
+    },
+    {
+     "round": 370,
+     "date": "2025-10-01",
+     "type": "CEC",
+     "size": 1000,
+     "actual": 534,
+     "repeat_last": 534.0,
+     "last_size_adj": 534.0,
+     "mean_last3": 528.7,
+     "median_last4": 527.5,
+     "ensemble": 537.0,
+     "simulation": 534.0,
+     "avg_sim_ens": 535.5,
+     "avg_sim_size": 534.0
+    },
+    {
+     "round": 375,
+     "date": "2025-10-28",
+     "type": "CEC",
+     "size": 1000,
+     "actual": 533,
+     "repeat_last": 534.0,
+     "last_size_adj": 534.0,
+     "mean_last3": 534.0,
+     "median_last4": 534.0,
+     "ensemble": 536.0,
+     "simulation": 534.0,
+     "avg_sim_ens": 535.0,
+     "avg_sim_size": 534.0
+    },
+    {
+     "round": 378,
+     "date": "2025-11-12",
+     "type": "CEC",
+     "size": 1000,
+     "actual": 533,
+     "repeat_last": 533.0,
+     "last_size_adj": 533.0,
+     "mean_last3": 533.7,
+     "median_last4": 534.0,
+     "ensemble": 533.0,
+     "simulation": 532.5,
+     "avg_sim_ens": 532.8,
+     "avg_sim_size": 532.8
+    },
+    {
+     "round": 381,
+     "date": "2025-11-26",
+     "type": "CEC",
+     "size": 1000,
+     "actual": 531,
+     "repeat_last": 533.0,
+     "last_size_adj": 533.0,
+     "mean_last3": 533.3,
+     "median_last4": 533.5,
+     "ensemble": 533.0,
+     "simulation": 532.0,
+     "avg_sim_ens": 532.5,
+     "avg_sim_size": 532.5
+    },
+    {
+     "round": 384,
+     "date": "2025-12-10",
+     "type": "CEC",
+     "size": 6000,
+     "actual": 520,
+     "repeat_last": 531.0,
+     "last_size_adj": 502.9,
+     "mean_last3": 532.3,
+     "median_last4": 533.0,
+     "ensemble": 524.0,
+     "simulation": 520.0,
+     "avg_sim_ens": 522.0,
+     "avg_sim_size": 511.5
+    },
+    {
+     "round": 387,
+     "date": "2025-12-16",
+     "type": "CEC",
+     "size": 5000,
+     "actual": 515,
+     "repeat_last": 520.0,
+     "last_size_adj": 522.9,
+     "mean_last3": 528.0,
+     "median_last4": 532.0,
+     "ensemble": 515.0,
+     "simulation": 514.0,
+     "avg_sim_ens": 514.5,
+     "avg_sim_size": 518.4
+    },
+    {
+     "round": 390,
+     "date": "2026-01-07",
+     "type": "CEC",
+     "size": 8000,
+     "actual": 511,
+     "repeat_last": 515.0,
+     "last_size_adj": 507.6,
+     "mean_last3": 522.0,
+     "median_last4": 525.5,
+     "ensemble": 511.0,
+     "simulation": 510.5,
+     "avg_sim_ens": 510.8,
+     "avg_sim_size": 509.1
+    },
+    {
+     "round": 392,
+     "date": "2026-01-21",
+     "type": "CEC",
+     "size": 6000,
+     "actual": 509,
+     "repeat_last": 511.0,
+     "last_size_adj": 515.5,
+     "mean_last3": 515.3,
+     "median_last4": 517.5,
+     "ensemble": 508.0,
+     "simulation": 508.5,
+     "avg_sim_ens": 508.2,
+     "avg_sim_size": 512.0
+    },
+    {
+     "round": 396,
+     "date": "2026-02-17",
+     "type": "CEC",
+     "size": 6000,
+     "actual": 508,
+     "repeat_last": 509.0,
+     "last_size_adj": 509.0,
+     "mean_last3": 511.7,
+     "median_last4": 513.0,
+     "ensemble": 507.0,
+     "simulation": 509.0,
+     "avg_sim_ens": 508.0,
+     "avg_sim_size": 509.0
+    },
+    {
+     "round": 400,
+     "date": "2026-03-03",
+     "type": "CEC",
+     "size": 4000,
+     "actual": 508,
+     "repeat_last": 508.0,
+     "last_size_adj": 514.3,
+     "mean_last3": 509.3,
+     "median_last4": 510.0,
+     "ensemble": 507.0,
+     "simulation": 508.0,
+     "avg_sim_ens": 507.5,
+     "avg_sim_size": 511.2
+    },
+    {
+     "round": 404,
+     "date": "2026-03-17",
+     "type": "CEC",
+     "size": 4000,
+     "actual": 507,
+     "repeat_last": 508.0,
+     "last_size_adj": 508.0,
+     "mean_last3": 508.3,
+     "median_last4": 508.5,
+     "ensemble": 507.0,
+     "simulation": 507.0,
+     "avg_sim_ens": 507.0,
+     "avg_sim_size": 507.5
+    },
+    {
+     "round": 407,
+     "date": "2026-03-31",
+     "type": "CEC",
+     "size": 2250,
+     "actual": 509,
+     "repeat_last": 507.0,
+     "last_size_adj": 516.0,
+     "mean_last3": 507.7,
+     "median_last4": 508.0,
+     "ensemble": 507.0,
+     "simulation": 510.0,
+     "avg_sim_ens": 508.5,
+     "avg_sim_size": 513.0
+    },
+    {
+     "round": 410,
+     "date": "2026-04-14",
+     "type": "CEC",
+     "size": 2000,
+     "actual": 515,
+     "repeat_last": 509.0,
+     "last_size_adj": 510.8,
+     "mean_last3": 508.0,
+     "median_last4": 508.0,
+     "ensemble": 511.0,
+     "simulation": 512.0,
+     "avg_sim_ens": 511.5,
+     "avg_sim_size": 511.4
+    },
+    {
+     "round": 413,
+     "date": "2026-04-28",
+     "type": "CEC",
+     "size": 2000,
+     "actual": 514,
+     "repeat_last": 515.0,
+     "last_size_adj": 515.0,
+     "mean_last3": 510.3,
+     "median_last4": 508.5,
+     "ensemble": 520.0,
+     "simulation": 514.5,
+     "avg_sim_ens": 517.2,
+     "avg_sim_size": 514.8
+    },
+    {
+     "round": 417,
+     "date": "2026-05-27",
+     "type": "CEC",
+     "size": 3000,
+     "actual": 518,
+     "repeat_last": 514.0,
+     "last_size_adj": 507.7,
+     "mean_last3": 512.7,
+     "median_last4": 511.5,
+     "ensemble": 519.0,
+     "simulation": 522.5,
+     "avg_sim_ens": 520.8,
+     "avg_sim_size": 515.1
+    },
+    {
+     "round": 420,
+     "date": "2026-06-23",
+     "type": "CEC",
+     "size": 4000,
+     "actual": 516,
+     "repeat_last": 518.0,
+     "last_size_adj": 513.5,
+     "mean_last3": 515.7,
+     "median_last4": 514.5,
+     "ensemble": 519.0,
+     "simulation": 515.0,
+     "avg_sim_ens": 517.0,
+     "avg_sim_size": 514.2
+    },
+    {
+     "round": 424,
+     "date": "2026-07-07",
+     "type": "CEC",
+     "size": 2000,
+     "actual": 517,
+     "repeat_last": 516.0,
+     "last_size_adj": 526.9,
+     "mean_last3": 516.0,
+     "median_last4": 515.5,
+     "ensemble": 518.0,
+     "simulation": 517.0,
+     "avg_sim_ens": 517.5,
+     "avg_sim_size": 521.9
+    },
+    {
+     "round": 428,
+     "date": "2026-07-21",
+     "type": "CEC",
+     "size": 2000,
+     "actual": 516,
+     "repeat_last": 517.0,
+     "last_size_adj": 517.0,
+     "mean_last3": 517.0,
+     "median_last4": 516.5,
+     "ensemble": 519.0,
+     "simulation": 516.0,
+     "avg_sim_ens": 517.5,
+     "avg_sim_size": 516.5
+    },
+    {
+     "round": 432,
+     "date": "2026-08-05",
+     "type": "CEC",
+     "size": 3000,
+     "actual": 516,
+     "repeat_last": 516.0,
+     "last_size_adj": 509.7,
+     "mean_last3": 516.3,
+     "median_last4": 516.5,
+     "ensemble": 516.0,
+     "simulation": 515.0,
+     "avg_sim_ens": 515.5,
+     "avg_sim_size": 512.3
+    },
+    {
+     "round": 436,
+     "date": "2026-08-18",
+     "type": "CEC",
+     "size": 1000,
+     "actual": 523,
+     "repeat_last": 516.0,
+     "last_size_adj": 533.2,
+     "mean_last3": 516.3,
+     "median_last4": 516.0,
+     "ensemble": 522.0,
+     "simulation": 525.5,
+     "avg_sim_ens": 523.8,
+     "avg_sim_size": 529.4
+    },
+    {
+     "round": 439,
+     "date": "2026-09-01",
+     "type": "CEC",
+     "size": 2000,
+     "actual": 521,
+     "repeat_last": 523.0,
+     "last_size_adj": 512.1,
+     "mean_last3": 518.3,
+     "median_last4": 516.5,
+     "ensemble": 524.0,
+     "simulation": 518.0,
+     "avg_sim_ens": 521.0,
+     "avg_sim_size": 515.1
+    },
+    {
+     "round": 443,
+     "date": "2026-09-15",
+     "type": "CEC",
+     "size": 2000,
+     "actual": 519,
+     "repeat_last": 521.0,
+     "last_size_adj": 521.0,
+     "mean_last3": 520.0,
+     "median_last4": 518.5,
+     "ensemble": 521.0,
+     "simulation": 521.0,
+     "avg_sim_ens": 521.0,
+     "avg_sim_size": 521.0
+    },
+    {
+     "round": 446,
+     "date": "2026-09-29",
+     "type": "CEC",
+     "size": 2000,
+     "actual": 518,
+     "repeat_last": 519.0,
+     "last_size_adj": 519.0,
+     "mean_last3": 521.0,
+     "median_last4": 520.0,
+     "ensemble": 519.0,
+     "simulation": 519.0,
+     "avg_sim_ens": 519.0,
+     "avg_sim_size": 519.0
+    },
+    {
+     "round": 449,
+     "date": "2026-10-15",
+     "type": "CEC",
+     "size": 2500,
+     "actual": 519,
+     "repeat_last": 518.0,
+     "last_size_adj": 514.5,
+     "mean_last3": 519.3,
+     "median_last4": 520.0,
+     "ensemble": 518.0,
+     "simulation": 518.0,
+     "avg_sim_ens": 518.0,
+     "avg_sim_size": 516.3
+    },
+    {
+     "round": 458,
+     "date": "2026-12-09",
+     "type": "CEC",
+     "size": 6000,
+     "actual": 550,
+     "repeat_last": 519.0,
+     "last_size_adj": 505.3,
+     "mean_last3": 518.7,
+     "median_last4": 519.0,
+     "simulation": 552.0,
+     "avg_sim_size": 528.6
+    }
+   ]
+  },
+  "Education": {
+   "n_rounds": 2,
+   "methods": {
+    "repeat_last": {
+     "n": 1,
+     "mae": 17.0,
+     "within5": 0.0,
+     "bias": 17.0,
+     "p80": 17.0
+    },
+    "last_size_adj": {
+     "n": 1,
+     "mae": 2.7,
+     "within5": 1.0,
+     "bias": 2.7,
+     "p80": 2.7
+    },
+    "ensemble": {
+     "n": 1,
+     "mae": 17.0,
+     "within5": 0.0,
+     "bias": 17.0,
+     "p80": 17.0
+    },
+    "simulation": {
+     "n": 2,
+     "mae": 12.8,
+     "within5": 0.5,
+     "bias": 10.2,
+     "p80": 18.9
+    },
+    "avg_sim_ens": {
+     "n": 1,
+     "mae": 7.2,
+     "within5": 0.0,
+     "bias": 7.2,
+     "p80": 7.2
+    },
+    "avg_sim_size": {
+     "n": 1,
+     "mae": 0.1,
+     "within5": 1.0,
+     "bias": 0.1,
+     "p80": 0.1
+    }
+   },
+   "common_n": 1,
+   "common_mae": {
+    "simulation": 2.5,
+    "avg_sim_size": 0.1
+   },
+   "best": null,
+   "by_year": {
+    "2025": {
+     "simulation": 2.5,
+     "avg_sim_size": 0.1
+    }
+   },
+   "rows": [
+    {
+     "round": 344,
+     "date": "2025-05-01",
+     "type": "Education",
+     "size": 1000,
+     "actual": 479,
+     "simulation": 502.0
+    },
+    {
+     "round": 367,
+     "date": "2025-09-17",
+     "type": "Education",
+     "size": 2500,
+     "actual": 462,
+     "repeat_last": 479.0,
+     "last_size_adj": 464.7,
+     "ensemble": 479.0,
+     "simulation": 459.5,
+     "avg_sim_ens": 469.2,
+     "avg_sim_size": 462.1
+    }
+   ]
+  },
+  "French": {
+   "n_rounds": 19,
+   "methods": {
+    "repeat_last": {
+     "n": 19,
+     "mae": 20.1,
+     "within5": 0.16,
+     "bias": -1.2,
+     "p80": 26.8
+    },
+    "mean_last3": {
+     "n": 19,
+     "mae": 18.3,
+     "within5": 0.21,
+     "bias": -1.2,
+     "p80": 22.9
+    },
+    "median_last4": {
+     "n": 19,
+     "mae": 18.4,
+     "within5": 0.16,
+     "bias": -2.1,
+     "p80": 25.8
+    },
+    "last_size_adj": {
+     "n": 19,
+     "mae": 19.4,
+     "within5": 0.05,
+     "bias": -1.0,
+     "p80": 25.9
+    },
+    "ensemble": {
+     "n": 18,
+     "mae": 8.2,
+     "within5": 0.67,
+     "bias": -3.9,
+     "p80": 11.8
+    },
+    "simulation": {
+     "n": 19,
+     "mae": 8.1,
+     "within5": 0.32,
+     "bias": -4.0,
+     "p80": 11.7
+    },
+    "avg_sim_ens": {
+     "n": 18,
+     "mae": 5.3,
+     "within5": 0.61,
+     "bias": -3.7,
+     "p80": 6.4
+    },
+    "avg_sim_size": {
+     "n": 19,
+     "mae": 7.1,
+     "within5": 0.63,
+     "bias": -2.5,
+     "p80": 9.4
+    }
+   },
+   "common_n": 18,
+   "common_mae": {
+    "repeat_last": 20.9,
+    "mean_last3": 18.9,
+    "median_last4": 19.4,
+    "last_size_adj": 20.3,
+    "ensemble": 8.2,
+    "simulation": 7.8,
+    "avg_sim_ens": 5.3,
+    "avg_sim_size": 7.2
+   },
+   "best": "avg_sim_ens",
+   "by_year": {
+    "2025": {
+     "repeat_last": 30.7,
+     "mean_last3": 30.2,
+     "median_last4": 28.7,
+     "last_size_adj": 25.5,
+     "ensemble": 11.5,
+     "simulation": 11.1,
+     "avg_sim_ens": 8.5,
+     "avg_sim_size": 8.7
+    },
+    "2026": {
+     "repeat_last": 16.0,
+     "mean_last3": 13.2,
+     "median_last4": 14.7,
+     "last_size_adj": 17.7,
+     "ensemble": 6.6,
+     "simulation": 6.2,
+     "avg_sim_ens": 3.6,
+     "avg_sim_size": 6.5
+    }
+   },
+   "rows": [
+    {
+     "round": 360,
+     "date": "2025-08-08",
+     "type": "French",
+     "size": 2500,
+     "actual": 481,
+     "repeat_last": 379.0,
+     "last_size_adj": 396.2,
+     "mean_last3": 405.7,
+     "median_last4": 419.0,
+     "ensemble": 426.3,
+     "simulation": 491.0,
+     "avg_sim_ens": 458.6,
+     "avg_sim_size": 443.6
+    },
+    {
+     "round": 365,
+     "date": "2025-09-04",
+     "type": "French",
+     "size": 4500,
+     "actual": 446,
+     "repeat_last": 481.0,
+     "last_size_adj": 471.8,
+     "mean_last3": 423.3,
+     "median_last4": 419.0,
+     "ensemble": 454.1,
+     "simulation": 441.0,
+     "avg_sim_ens": 447.6,
+     "avg_sim_size": 456.4
+    },
+    {
+     "round": 371,
+     "date": "2025-10-06",
+     "type": "French",
+     "size": 4500,
+     "actual": 432,
+     "repeat_last": 446.0,
+     "last_size_adj": 446.0,
+     "mean_last3": 435.3,
+     "median_last4": 428.0,
+     "ensemble": 428.8,
+     "simulation": 415.5,
+     "avg_sim_ens": 422.1,
+     "avg_sim_size": 430.8
+    },
+    {
+     "round": 376,
+     "date": "2025-10-29",
+     "type": "French",
+     "size": 6000,
+     "actual": 416,
+     "repeat_last": 432.0,
+     "last_size_adj": 427.5,
+     "mean_last3": 453.0,
+     "median_last4": 439.0,
+     "ensemble": 414.6,
+     "simulation": 401.5,
+     "avg_sim_ens": 408.0,
+     "avg_sim_size": 414.5
+    },
+    {
+     "round": 382,
+     "date": "2025-11-28",
+     "type": "French",
+     "size": 6000,
+     "actual": 408,
+     "repeat_last": 416.0,
+     "last_size_adj": 416.0,
+     "mean_last3": 431.3,
+     "median_last4": 439.0,
+     "ensemble": 408.1,
+     "simulation": 397.5,
+     "avg_sim_ens": 402.8,
+     "avg_sim_size": 406.8
+    },
+    {
+     "round": 388,
+     "date": "2025-12-17",
+     "type": "French",
+     "size": 6000,
+     "actual": 399,
+     "repeat_last": 408.0,
+     "last_size_adj": 408.0,
+     "mean_last3": 418.7,
+     "median_last4": 424.0,
+     "ensemble": 400.4,
+     "simulation": 389.0,
+     "avg_sim_ens": 394.7,
+     "avg_sim_size": 398.5
+    },
+    {
+     "round": 394,
+     "date": "2026-02-06",
+     "type": "French",
+     "size": 8500,
+     "actual": 400,
+     "repeat_last": 399.0,
+     "last_size_adj": 393.5,
+     "mean_last3": 407.7,
+     "median_last4": 412.0,
+     "ensemble": 385.7,
+     "simulation": 401.5,
+     "avg_sim_ens": 393.6,
+     "avg_sim_size": 397.5
+    },
+    {
+     "round": 401,
+     "date": "2026-03-04",
+     "type": "French",
+     "size": 5500,
+     "actual": 397,
+     "repeat_last": 400.0,
+     "last_size_adj": 406.8,
+     "mean_last3": 402.3,
+     "median_last4": 404.0,
+     "ensemble": 400.6,
+     "simulation": 388.5,
+     "avg_sim_ens": 394.6,
+     "avg_sim_size": 397.7
+    },
+    {
+     "round": 405,
+     "date": "2026-03-18",
+     "type": "French",
+     "size": 4000,
+     "actual": 393,
+     "repeat_last": 397.0,
+     "last_size_adj": 402.0,
+     "mean_last3": 398.7,
+     "median_last4": 399.5,
+     "ensemble": 397.6,
+     "simulation": 388.5,
+     "avg_sim_ens": 393.1,
+     "avg_sim_size": 395.2
+    },
+    {
+     "round": 411,
+     "date": "2026-04-15",
+     "type": "French",
+     "size": 4000,
+     "actual": 419,
+     "repeat_last": 393.0,
+     "last_size_adj": 393.0,
+     "mean_last3": 396.7,
+     "median_last4": 398.0,
+     "ensemble": 401.1,
+     "simulation": 427.5,
+     "avg_sim_ens": 414.3,
+     "avg_sim_size": 410.2
+    },
+    {
+     "round": 414,
+     "date": "2026-04-29",
+     "type": "French",
+     "size": 4000,
+     "actual": 400,
+     "repeat_last": 419.0,
+     "last_size_adj": 419.0,
+     "mean_last3": 403.0,
+     "median_last4": 398.5,
+     "ensemble": 404.4,
+     "simulation": 390.0,
+     "avg_sim_ens": 397.2,
+     "avg_sim_size": 404.5
+    },
+    {
+     "round": 418,
+     "date": "2026-05-28",
+     "type": "French",
+     "size": 4500,
+     "actual": 409,
+     "repeat_last": 400.0,
+     "last_size_adj": 398.2,
+     "mean_last3": 404.0,
+     "median_last4": 398.5,
+     "ensemble": 406.6,
+     "simulation": 417.5,
+     "avg_sim_ens": 412.1,
+     "avg_sim_size": 407.8
+    },
+    {
+     "round": 425,
+     "date": "2026-07-09",
+     "type": "French",
+     "size": 5000,
+     "actual": 420,
+     "repeat_last": 409.0,
+     "last_size_adj": 407.4,
+     "mean_last3": 409.3,
+     "median_last4": 404.5,
+     "ensemble": 420.2,
+     "simulation": 419.0,
+     "avg_sim_ens": 419.6,
+     "avg_sim_size": 413.2
+    },
+    {
+     "round": 429,
+     "date": "2026-07-22",
+     "type": "French",
+     "size": 5000,
+     "actual": 399,
+     "repeat_last": 420.0,
+     "last_size_adj": 420.0,
+     "mean_last3": 409.7,
+     "median_last4": 414.0,
+     "ensemble": 402.6,
+     "simulation": 385.5,
+     "avg_sim_ens": 394.1,
+     "avg_sim_size": 402.8
+    },
+    {
+     "round": 433,
+     "date": "2026-08-06",
+     "type": "French",
+     "size": 5000,
+     "actual": 391,
+     "repeat_last": 399.0,
+     "last_size_adj": 399.0,
+     "mean_last3": 409.3,
+     "median_last4": 404.5,
+     "ensemble": 392.8,
+     "simulation": 383.0,
+     "avg_sim_ens": 387.9,
+     "avg_sim_size": 391.0
+    },
+    {
+     "round": 437,
+     "date": "2026-08-19",
+     "type": "French",
+     "size": 5000,
+     "actual": 382,
+     "repeat_last": 391.0,
+     "last_size_adj": 391.0,
+     "mean_last3": 403.3,
+     "median_last4": 404.0,
+     "ensemble": 387.0,
+     "simulation": 383.0,
+     "avg_sim_ens": 385.0,
+     "avg_sim_size": 387.0
+    },
+    {
+     "round": 450,
+     "date": "2026-10-16",
+     "type": "French",
+     "size": 5000,
+     "actual": 435,
+     "repeat_last": 382.0,
+     "last_size_adj": 382.0,
+     "mean_last3": 390.7,
+     "median_last4": 395.0,
+     "ensemble": 419.8,
+     "simulation": 437.5,
+     "avg_sim_ens": 428.6,
+     "avg_sim_size": 409.8
+    },
+    {
+     "round": 452,
+     "date": "2026-10-27",
+     "type": "French",
+     "size": 5000,
+     "actual": 407,
+     "repeat_last": 435.0,
+     "last_size_adj": 435.0,
+     "mean_last3": 402.7,
+     "median_last4": 395.0,
+     "ensemble": 412.7,
+     "simulation": 414.0,
+     "avg_sim_ens": 413.4,
+     "avg_sim_size": 424.5
+    },
+    {
+     "round": 455,
+     "date": "2026-11-25",
+     "type": "French",
+     "size": 6000,
+     "actual": 401,
+     "repeat_last": 407.0,
+     "last_size_adj": 404.1,
+     "mean_last3": 408.0,
+     "median_last4": 399.0,
+     "simulation": 387.5,
+     "avg_sim_size": 395.8
+    }
+   ]
+  },
+  "Healthcare": {
+   "n_rounds": 10,
+   "methods": {
+    "repeat_last": {
+     "n": 10,
+     "mae": 13.0,
+     "within5": 0.3,
+     "bias": -1.2,
+     "p80": 17.0
+    },
+    "mean_last3": {
+     "n": 10,
+     "mae": 18.3,
+     "within5": 0.2,
+     "bias": -4.7,
+     "p80": 27.3
+    },
+    "median_last4": {
+     "n": 10,
+     "mae": 19.8,
+     "within5": 0.3,
+     "bias": -7.5,
+     "p80": 25.6
+    },
+    "last_size_adj": {
+     "n": 10,
+     "mae": 7.6,
+     "within5": 0.4,
+     "bias": -1.4,
+     "p80": 12.4
+    },
+    "ensemble": {
+     "n": 10,
+     "mae": 6.0,
+     "within5": 0.8,
+     "bias": -5.9,
+     "p80": 5.1
+    },
+    "simulation": {
+     "n": 10,
+     "mae": 5.4,
+     "within5": 0.8,
+     "bias": 2.3,
+     "p80": 4.8
+    },
+    "avg_sim_ens": {
+     "n": 10,
+     "mae": 2.3,
+     "within5": 1.0,
+     "bias": -1.8,
+     "p80": 4.2
+    },
+    "avg_sim_size": {
+     "n": 10,
+     "mae": 3.8,
+     "within5": 0.6,
+     "bias": 0.4,
+     "p80": 5.4
+    }
+   },
+   "common_n": 10,
+   "common_mae": {
+    "repeat_last": 13.0,
+    "mean_last3": 18.3,
+    "median_last4": 19.8,
+    "last_size_adj": 7.6,
+    "ensemble": 6.0,
+    "simulation": 5.4,
+    "avg_sim_ens": 2.3,
+    "avg_sim_size": 3.8
+   },
+   "best": "avg_sim_ens",
+   "by_year": {
+    "2025": {
+     "repeat_last": 16.1,
+     "mean_last3": 24.4,
+     "median_last4": 26.3,
+     "last_size_adj": 7.6,
+     "ensemble": 6.8,
+     "simulation": 6.7,
+     "avg_sim_ens": 2.1,
+     "avg_sim_size": 3.7
+    },
+    "2026": {
+     "repeat_last": 5.7,
+     "mean_last3": 4.0,
+     "median_last4": 4.5,
+     "last_size_adj": 7.6,
+     "ensemble": 4.3,
+     "simulation": 2.3,
+     "avg_sim_ens": 3.0,
+     "avg_sim_size": 3.9
+    }
+   },
+   "rows": [
+    {
+     "round": 345,
+     "date": "2025-05-02",
+     "type": "Healthcare",
+     "size": 500,
+     "actual": 510,
+     "repeat_last": 463.0,
+     "last_size_adj": 491.1,
+     "mean_last3": 443.3,
+     "median_last4": 438.0,
+     "ensemble": 476.1,
+     "simulation": 539.5,
+     "avg_sim_ens": 507.8,
+     "avg_sim_size": 515.3
+    },
+    {
+     "round": 349,
+     "date": "2025-06-04",
+     "type": "Healthcare",
+     "size": 500,
+     "actual": 504,
+     "repeat_last": 510.0,
+     "last_size_adj": 510.0,
+     "mean_last3": 472.7,
+     "median_last4": 454.0,
+     "ensemble": 502.1,
+     "simulation": 508.5,
+     "avg_sim_ens": 505.3,
+     "avg_sim_size": 509.2
+    },
+    {
+     "round": 357,
+     "date": "2025-07-22",
+     "type": "Healthcare",
+     "size": 4000,
+     "actual": 475,
+     "repeat_last": 504.0,
+     "last_size_adj": 471.4,
+     "mean_last3": 492.3,
+     "median_last4": 483.5,
+     "ensemble": 473.6,
+     "simulation": 475.0,
+     "avg_sim_ens": 474.3,
+     "avg_sim_size": 473.2
+    },
+    {
+     "round": 362,
+     "date": "2025-08-19",
+     "type": "Healthcare",
+     "size": 2500,
+     "actual": 470,
+     "repeat_last": 475.0,
+     "last_size_adj": 482.4,
+     "mean_last3": 496.3,
+     "median_last4": 489.5,
+     "ensemble": 470.4,
+     "simulation": 469.0,
+     "avg_sim_ens": 469.7,
+     "avg_sim_size": 475.7
+    },
+    {
+     "round": 373,
+     "date": "2025-10-15",
+     "type": "Healthcare",
+     "size": 2500,
+     "actual": 472,
+     "repeat_last": 470.0,
+     "last_size_adj": 470.0,
+     "mean_last3": 483.0,
+     "median_last4": 489.5,
+     "ensemble": 467.0,
+     "simulation": 467.5,
+     "avg_sim_ens": 467.2,
+     "avg_sim_size": 468.8
+    },
+    {
+     "round": 379,
+     "date": "2025-11-14",
+     "type": "Healthcare",
+     "size": 3500,
+     "actual": 462,
+     "repeat_last": 472.0,
+     "last_size_adj": 466.7,
+     "mean_last3": 472.3,
+     "median_last4": 473.5,
+     "ensemble": 461.2,
+     "simulation": 465.5,
+     "avg_sim_ens": 463.4,
+     "avg_sim_size": 466.1
+    },
+    {
+     "round": 385,
+     "date": "2025-12-11",
+     "type": "Healthcare",
+     "size": 1000,
+     "actual": 476,
+     "repeat_last": 462.0,
+     "last_size_adj": 481.6,
+     "mean_last3": 468.0,
+     "median_last4": 471.0,
+     "ensemble": 471.9,
+     "simulation": 472.0,
+     "avg_sim_ens": 472.0,
+     "avg_sim_size": 476.8
+    },
+    {
+     "round": 398,
+     "date": "2026-02-20",
+     "type": "Healthcare",
+     "size": 4000,
+     "actual": 467,
+     "repeat_last": 476.0,
+     "last_size_adj": 454.3,
+     "mean_last3": 470.0,
+     "median_last4": 471.0,
+     "ensemble": 463.4,
+     "simulation": 467.5,
+     "avg_sim_ens": 465.4,
+     "avg_sim_size": 460.9
+    },
+    {
+     "round": 422,
+     "date": "2026-06-25",
+     "type": "Healthcare",
+     "size": 4000,
+     "actual": 475,
+     "repeat_last": 467.0,
+     "last_size_adj": 467.0,
+     "mean_last3": 468.3,
+     "median_last4": 469.5,
+     "ensemble": 469.6,
+     "simulation": 475.5,
+     "avg_sim_ens": 472.6,
+     "avg_sim_size": 471.2
+    },
+    {
+     "round": 441,
+     "date": "2026-09-04",
+     "type": "Healthcare",
+     "size": 3500,
+     "actual": 475,
+     "repeat_last": 475.0,
+     "last_size_adj": 477.1,
+     "mean_last3": 472.7,
+     "median_last4": 471.0,
+     "ensemble": 471.2,
+     "simulation": 469.0,
+     "avg_sim_ens": 470.1,
+     "avg_sim_size": 473.0
+    }
+   ]
+  },
+  "Military": {
+   "n_rounds": 1,
+   "methods": {},
+   "common_n": 0,
+   "common_mae": {},
+   "best": null,
+   "by_year": {},
+   "rows": [
+    {
+     "round": 430,
+     "date": "2026-07-23",
+     "type": "Military",
+     "size": 4,
+     "actual": 368
+    }
+   ]
+  },
+  "PNP": {
+   "n_rounds": 42,
+   "methods": {
+    "repeat_last": {
+     "n": 42,
+     "mae": 34.6,
+     "within5": 0.07,
+     "bias": 1.1,
+     "p80": 56.2
+    },
+    "mean_last3": {
+     "n": 42,
+     "mae": 31.0,
+     "within5": 0.17,
+     "bias": 1.0,
+     "p80": 54.7
+    },
+    "median_last4": {
+     "n": 42,
+     "mae": 32.6,
+     "within5": 0.05,
+     "bias": 1.5,
+     "p80": 54.8
+    },
+    "last_size_adj": {
+     "n": 42,
+     "mae": 32.5,
+     "within5": 0.12,
+     "bias": 1.0,
+     "p80": 47.5
+    },
+    "ensemble": {
+     "n": 40,
+     "mae": 33.9,
+     "within5": 0.03,
+     "bias": -0.1,
+     "p80": 54.3
+    },
+    "simulation": {
+     "n": 42,
+     "mae": 162.1,
+     "within5": 0.0,
+     "bias": 160.4,
+     "p80": 259.6
+    },
+    "avg_sim_ens": {
+     "n": 40,
+     "mae": 84.2,
+     "within5": 0.05,
+     "bias": 80.2,
+     "p80": 140.1
+    },
+    "avg_sim_size": {
+     "n": 42,
+     "mae": 84.8,
+     "within5": 0.02,
+     "bias": 80.7,
+     "p80": 132.9
+    }
+   },
+   "common_n": 40,
+   "common_mae": {
+    "repeat_last": 33.7,
+    "mean_last3": 29.4,
+    "median_last4": 31.0,
+    "last_size_adj": 32.3,
+    "ensemble": 33.9,
+    "simulation": 162.3,
+    "avg_sim_ens": 84.2,
+    "avg_sim_size": 84.2
+   },
+   "best": "mean_last3",
+   "by_year": {
+    "2025": {
+     "repeat_last": 37.5,
+     "mean_last3": 28.5,
+     "median_last4": 29.5,
+     "last_size_adj": 35.2,
+     "ensemble": 35.6,
+     "simulation": 148.0,
+     "avg_sim_ens": 80.7,
+     "avg_sim_size": 81.0
+    },
+    "2026": {
+     "repeat_last": 30.3,
+     "mean_last3": 30.2,
+     "median_last4": 32.4,
+     "last_size_adj": 29.7,
+     "ensemble": 32.4,
+     "simulation": 175.2,
+     "avg_sim_ens": 87.4,
+     "avg_sim_size": 87.1
+    }
+   },
+   "rows": [
+    {
+     "round": 342,
+     "date": "2025-04-14",
+     "type": "PNP",
+     "size": 825,
+     "actual": 764,
+     "repeat_last": 736.0,
+     "last_size_adj": 729.2,
+     "mean_last3": 717.7,
+     "median_last4": 743.0,
+     "ensemble": 736.6,
+     "simulation": 783.5,
+     "avg_sim_ens": 760.0,
+     "avg_sim_size": 756.4
+    },
+    {
+     "round": 343,
+     "date": "2025-04-28",
+     "type": "PNP",
+     "size": 421,
+     "actual": 727,
+     "repeat_last": 764.0,
+     "last_size_adj": 774.5,
+     "mean_last3": 722.3,
+     "median_last4": 743.0,
+     "ensemble": 766.9,
+     "simulation": 847.0,
+     "avg_sim_ens": 807.0,
+     "avg_sim_size": 810.8
+    },
+    {
+     "round": 346,
+     "date": "2025-05-12",
+     "type": "PNP",
+     "size": 511,
+     "actual": 706,
+     "repeat_last": 727.0,
+     "last_size_adj": 724.0,
+     "mean_last3": 742.3,
+     "median_last4": 731.5,
+     "ensemble": 727.7,
+     "simulation": 813.5,
+     "avg_sim_ens": 770.6,
+     "avg_sim_size": 768.7
+    },
+    {
+     "round": 348,
+     "date": "2025-06-02",
+     "type": "PNP",
+     "size": 277,
+     "actual": 726,
+     "repeat_last": 706.0,
+     "last_size_adj": 715.6,
+     "mean_last3": 732.3,
+     "median_last4": 731.5,
+     "ensemble": 719.7,
+     "simulation": 1025.0,
+     "avg_sim_ens": 872.4,
+     "avg_sim_size": 870.3
+    },
+    {
+     "round": 350,
+     "date": "2025-06-10",
+     "type": "PNP",
+     "size": 125,
+     "actual": 784,
+     "repeat_last": 726.0,
+     "last_size_adj": 738.5,
+     "mean_last3": 719.7,
+     "median_last4": 726.5,
+     "ensemble": 727.1,
+     "simulation": 1000.5,
+     "avg_sim_ens": 863.8,
+     "avg_sim_size": 869.5
+    },
+    {
+     "round": 352,
+     "date": "2025-06-23",
+     "type": "PNP",
+     "size": 503,
+     "actual": 742,
+     "repeat_last": 784.0,
+     "last_size_adj": 762.2,
+     "mean_last3": 738.7,
+     "median_last4": 726.5,
+     "ensemble": 766.2,
+     "simulation": 818.5,
+     "avg_sim_ens": 792.4,
+     "avg_sim_size": 790.3
+    },
+    {
+     "round": 354,
+     "date": "2025-07-07",
+     "type": "PNP",
+     "size": 356,
+     "actual": 750,
+     "repeat_last": 742.0,
+     "last_size_adj": 747.4,
+     "mean_last3": 750.7,
+     "median_last4": 734.0,
+     "ensemble": 749.6,
+     "simulation": 933.5,
+     "avg_sim_ens": 841.5,
+     "avg_sim_size": 840.5
+    },
+    {
+     "round": 356,
+     "date": "2025-07-21",
+     "type": "PNP",
+     "size": 202,
+     "actual": 788,
+     "repeat_last": 750.0,
+     "last_size_adj": 758.9,
+     "mean_last3": 758.7,
+     "median_last4": 746.0,
+     "ensemble": 764.9,
+     "simulation": 1022.0,
+     "avg_sim_ens": 893.5,
+     "avg_sim_size": 890.4
+    },
+    {
+     "round": 358,
+     "date": "2025-08-06",
+     "type": "PNP",
+     "size": 225,
+     "actual": 739,
+     "repeat_last": 788.0,
+     "last_size_adj": 786.3,
+     "mean_last3": 760.0,
+     "median_last4": 767.0,
+     "ensemble": 793.1,
+     "simulation": 999.0,
+     "avg_sim_ens": 896.0,
+     "avg_sim_size": 892.7
+    },
+    {
+     "round": 361,
+     "date": "2025-08-18",
+     "type": "PNP",
+     "size": 192,
+     "actual": 800,
+     "repeat_last": 739.0,
+     "last_size_adj": 741.5,
+     "mean_last3": 759.0,
+     "median_last4": 746.0,
+     "ensemble": 742.8,
+     "simulation": 929.5,
+     "avg_sim_ens": 836.1,
+     "avg_sim_size": 835.5
+    },
+    {
+     "round": 363,
+     "date": "2025-09-02",
+     "type": "PNP",
+     "size": 249,
+     "actual": 772,
+     "repeat_last": 800.0,
+     "last_size_adj": 795.9,
+     "mean_last3": 775.7,
+     "median_last4": 769.0,
+     "ensemble": 799.5,
+     "simulation": 937.0,
+     "avg_sim_ens": 868.2,
+     "avg_sim_size": 866.5
+    },
+    {
+     "round": 366,
+     "date": "2025-09-15",
+     "type": "PNP",
+     "size": 228,
+     "actual": 746,
+     "repeat_last": 772.0,
+     "last_size_adj": 773.4,
+     "mean_last3": 770.3,
+     "median_last4": 780.0,
+     "ensemble": 774.3,
+     "simulation": 865.5,
+     "avg_sim_ens": 819.9,
+     "avg_sim_size": 819.4
+    },
+    {
+     "round": 369,
+     "date": "2025-09-29",
+     "type": "PNP",
+     "size": 291,
+     "actual": 855,
+     "repeat_last": 746.0,
+     "last_size_adj": 742.2,
+     "mean_last3": 772.7,
+     "median_last4": 759.0,
+     "ensemble": 741.9,
+     "simulation": 818.5,
+     "avg_sim_ens": 780.2,
+     "avg_sim_size": 780.3
+    },
+    {
+     "round": 372,
+     "date": "2025-10-14",
+     "type": "PNP",
+     "size": 345,
+     "actual": 778,
+     "repeat_last": 855.0,
+     "last_size_adj": 852.3,
+     "mean_last3": 791.0,
+     "median_last4": 786.0,
+     "ensemble": 854.8,
+     "simulation": 818.5,
+     "avg_sim_ens": 836.6,
+     "avg_sim_size": 835.4
+    },
+    {
+     "round": 374,
+     "date": "2025-10-27",
+     "type": "PNP",
+     "size": 302,
+     "actual": 761,
+     "repeat_last": 778.0,
+     "last_size_adj": 780.1,
+     "mean_last3": 793.0,
+     "median_last4": 775.0,
+     "ensemble": 778.2,
+     "simulation": 805.5,
+     "avg_sim_ens": 791.9,
+     "avg_sim_size": 792.8
+    },
+    {
+     "round": 377,
+     "date": "2025-11-10",
+     "type": "PNP",
+     "size": 714,
+     "actual": 738,
+     "repeat_last": 761.0,
+     "last_size_adj": 747.5,
+     "mean_last3": 798.0,
+     "median_last4": 769.5,
+     "ensemble": 747.6,
+     "simulation": 821.0,
+     "avg_sim_ens": 784.3,
+     "avg_sim_size": 784.3
+    },
+    {
+     "round": 380,
+     "date": "2025-11-25",
+     "type": "PNP",
+     "size": 777,
+     "actual": 699,
+     "repeat_last": 738.0,
+     "last_size_adj": 736.7,
+     "mean_last3": 759.0,
+     "median_last4": 769.5,
+     "ensemble": 733.5,
+     "simulation": 725.5,
+     "avg_sim_ens": 729.5,
+     "avg_sim_size": 731.1
+    },
+    {
+     "round": 383,
+     "date": "2025-12-08",
+     "type": "PNP",
+     "size": 1123,
+     "actual": 729,
+     "repeat_last": 699.0,
+     "last_size_adj": 693.2,
+     "mean_last3": 732.7,
+     "median_last4": 749.5,
+     "ensemble": 681.4,
+     "simulation": 1060.0,
+     "avg_sim_ens": 870.7,
+     "avg_sim_size": 876.6
+    },
+    {
+     "round": 386,
+     "date": "2025-12-15",
+     "type": "PNP",
+     "size": 399,
+     "actual": 731,
+     "repeat_last": 729.0,
+     "last_size_adj": 745.2,
+     "mean_last3": 722.0,
+     "median_last4": 733.5,
+     "ensemble": 740.9,
+     "simulation": 1051.0,
+     "avg_sim_ens": 896.0,
+     "avg_sim_size": 898.1
+    },
+    {
+     "round": 389,
+     "date": "2026-01-05",
+     "type": "PNP",
+     "size": 574,
+     "actual": 711,
+     "repeat_last": 731.0,
+     "last_size_adj": 725.3,
+     "mean_last3": 719.7,
+     "median_last4": 730.0,
+     "ensemble": 730.0,
+     "simulation": 1092.0,
+     "avg_sim_ens": 911.0,
+     "avg_sim_size": 908.7
+    },
+    {
+     "round": 391,
+     "date": "2026-01-20",
+     "type": "PNP",
+     "size": 681,
+     "actual": 746,
+     "repeat_last": 711.0,
+     "last_size_adj": 708.3,
+     "mean_last3": 723.7,
+     "median_last4": 720.0,
+     "ensemble": 720.0,
+     "simulation": 1054.5,
+     "avg_sim_ens": 887.2,
+     "avg_sim_size": 881.4
+    },
+    {
+     "round": 393,
+     "date": "2026-02-03",
+     "type": "PNP",
+     "size": 423,
+     "actual": 749,
+     "repeat_last": 746.0,
+     "last_size_adj": 753.5,
+     "mean_last3": 729.3,
+     "median_last4": 730.0,
+     "ensemble": 730.0,
+     "simulation": 1062.0,
+     "avg_sim_ens": 896.0,
+     "avg_sim_size": 907.7
+    },
+    {
+     "round": 395,
+     "date": "2026-02-16",
+     "type": "PNP",
+     "size": 279,
+     "actual": 789,
+     "repeat_last": 749.0,
+     "last_size_adj": 755.5,
+     "mean_last3": 735.3,
+     "median_last4": 738.5,
+     "ensemble": 738.5,
+     "simulation": 1068.5,
+     "avg_sim_ens": 903.5,
+     "avg_sim_size": 912.0
+    },
+    {
+     "round": 399,
+     "date": "2026-03-02",
+     "type": "PNP",
+     "size": 264,
+     "actual": 710,
+     "repeat_last": 789.0,
+     "last_size_adj": 789.9,
+     "mean_last3": 761.3,
+     "median_last4": 747.5,
+     "ensemble": 747.5,
+     "simulation": 1052.5,
+     "avg_sim_ens": 900.0,
+     "avg_sim_size": 921.2
+    },
+    {
+     "round": 403,
+     "date": "2026-03-16",
+     "type": "PNP",
+     "size": 362,
+     "actual": 742,
+     "repeat_last": 710.0,
+     "last_size_adj": 705.1,
+     "mean_last3": 749.3,
+     "median_last4": 747.5,
+     "ensemble": 747.5,
+     "simulation": 1000.0,
+     "avg_sim_ens": 873.8,
+     "avg_sim_size": 852.5
+    },
+    {
+     "round": 406,
+     "date": "2026-03-30",
+     "type": "PNP",
+     "size": 356,
+     "actual": 802,
+     "repeat_last": 742.0,
+     "last_size_adj": 742.3,
+     "mean_last3": 747.0,
+     "median_last4": 745.5,
+     "ensemble": 745.5,
+     "simulation": 979.0,
+     "avg_sim_ens": 862.2,
+     "avg_sim_size": 860.6
+    },
+    {
+     "round": 409,
+     "date": "2026-04-13",
+     "type": "PNP",
+     "size": 324,
+     "actual": 786,
+     "repeat_last": 802.0,
+     "last_size_adj": 803.5,
+     "mean_last3": 751.3,
+     "median_last4": 765.5,
+     "ensemble": 765.5,
+     "simulation": 985.5,
+     "avg_sim_ens": 875.5,
+     "avg_sim_size": 894.5
+    },
+    {
+     "round": 412,
+     "date": "2026-04-27",
+     "type": "PNP",
+     "size": 473,
+     "actual": 795,
+     "repeat_last": 786.0,
+     "last_size_adj": 780.1,
+     "mean_last3": 776.7,
+     "median_last4": 764.0,
+     "ensemble": 764.0,
+     "simulation": 965.0,
+     "avg_sim_ens": 864.5,
+     "avg_sim_size": 872.5
+    },
+    {
+     "round": 415,
+     "date": "2026-05-11",
+     "type": "PNP",
+     "size": 380,
+     "actual": 798,
+     "repeat_last": 795.0,
+     "last_size_adj": 798.4,
+     "mean_last3": 794.3,
+     "median_last4": 790.5,
+     "ensemble": 790.5,
+     "simulation": 977.5,
+     "avg_sim_ens": 884.0,
+     "avg_sim_size": 888.0
+    },
+    {
+     "round": 416,
+     "date": "2026-05-25",
+     "type": "PNP",
+     "size": 334,
+     "actual": 805,
+     "repeat_last": 798.0,
+     "last_size_adj": 800.0,
+     "mean_last3": 793.0,
+     "median_last4": 796.5,
+     "ensemble": 796.5,
+     "simulation": 986.5,
+     "avg_sim_ens": 891.5,
+     "avg_sim_size": 893.3
+    },
+    {
+     "round": 419,
+     "date": "2026-06-22",
+     "type": "PNP",
+     "size": 955,
+     "actual": 730,
+     "repeat_last": 805.0,
+     "last_size_adj": 788.6,
+     "mean_last3": 799.3,
+     "median_last4": 796.5,
+     "ensemble": 796.5,
+     "simulation": 943.0,
+     "avg_sim_ens": 869.8,
+     "avg_sim_size": 865.8
+    },
+    {
+     "round": 423,
+     "date": "2026-07-06",
+     "type": "PNP",
+     "size": 534,
+     "actual": 708,
+     "repeat_last": 730.0,
+     "last_size_adj": 739.1,
+     "mean_last3": 777.7,
+     "median_last4": 796.5,
+     "ensemble": 796.5,
+     "simulation": 776.0,
+     "avg_sim_ens": 786.2,
+     "avg_sim_size": 757.6
+    },
+    {
+     "round": 427,
+     "date": "2026-07-20",
+     "type": "PNP",
+     "size": 511,
+     "actual": 744,
+     "repeat_last": 708.0,
+     "last_size_adj": 708.7,
+     "mean_last3": 747.7,
+     "median_last4": 764.0,
+     "ensemble": 764.0,
+     "simulation": 800.0,
+     "avg_sim_ens": 782.0,
+     "avg_sim_size": 754.3
+    },
+    {
+     "round": 431,
+     "date": "2026-08-04",
+     "type": "PNP",
+     "size": 507,
+     "actual": 768,
+     "repeat_last": 744.0,
+     "last_size_adj": 744.1,
+     "mean_last3": 727.3,
+     "median_last4": 737.0,
+     "ensemble": 737.0,
+     "simulation": 881.0,
+     "avg_sim_ens": 809.0,
+     "avg_sim_size": 812.6
+    },
+    {
+     "round": 435,
+     "date": "2026-08-17",
+     "type": "PNP",
+     "size": 442,
+     "actual": 760,
+     "repeat_last": 768.0,
+     "last_size_adj": 770.1,
+     "mean_last3": 740.0,
+     "median_last4": 737.0,
+     "ensemble": 737.0,
+     "simulation": 898.5,
+     "avg_sim_ens": 817.8,
+     "avg_sim_size": 834.3
+    },
+    {
+     "round": 438,
+     "date": "2026-08-31",
+     "type": "PNP",
+     "size": 562,
+     "actual": 697,
+     "repeat_last": 760.0,
+     "last_size_adj": 756.2,
+     "mean_last3": 757.3,
+     "median_last4": 752.0,
+     "ensemble": 752.0,
+     "simulation": 760.0,
+     "avg_sim_ens": 756.0,
+     "avg_sim_size": 758.1
+    },
+    {
+     "round": 442,
+     "date": "2026-09-14",
+     "type": "PNP",
+     "size": 576,
+     "actual": 734,
+     "repeat_last": 697.0,
+     "last_size_adj": 696.6,
+     "mean_last3": 741.7,
+     "median_last4": 752.0,
+     "ensemble": 752.0,
+     "simulation": 803.0,
+     "avg_sim_ens": 777.5,
+     "avg_sim_size": 749.8
+    },
+    {
+     "round": 445,
+     "date": "2026-09-28",
+     "type": "PNP",
+     "size": 733,
+     "actual": 725,
+     "repeat_last": 734.0,
+     "last_size_adj": 730.2,
+     "mean_last3": 730.3,
+     "median_last4": 747.0,
+     "ensemble": 747.0,
+     "simulation": 801.0,
+     "avg_sim_ens": 774.0,
+     "avg_sim_size": 765.6
+    },
+    {
+     "round": 448,
+     "date": "2026-10-13",
+     "type": "PNP",
+     "size": 752,
+     "actual": 772,
+     "repeat_last": 725.0,
+     "last_size_adj": 724.6,
+     "mean_last3": 718.7,
+     "median_last4": 729.5,
+     "ensemble": 729.5,
+     "simulation": 810.0,
+     "avg_sim_ens": 769.8,
+     "avg_sim_size": 767.3
+    },
+    {
+     "round": 451,
+     "date": "2026-10-26",
+     "type": "PNP",
+     "size": 792,
+     "actual": 761,
+     "repeat_last": 772.0,
+     "last_size_adj": 771.2,
+     "mean_last3": 743.7,
+     "median_last4": 729.5,
+     "ensemble": 729.5,
+     "simulation": 815.0,
+     "avg_sim_ens": 772.2,
+     "avg_sim_size": 793.1
+    },
+    {
+     "round": 454,
+     "date": "2026-11-23",
+     "type": "PNP",
+     "size": 1999,
+     "actual": 673,
+     "repeat_last": 761.0,
+     "last_size_adj": 746.5,
+     "mean_last3": 752.7,
+     "median_last4": 747.5,
+     "simulation": 768.0,
+     "avg_sim_size": 757.3
+    },
+    {
+     "round": 457,
+     "date": "2026-12-07",
+     "type": "PNP",
+     "size": 717,
+     "actual": 688,
+     "repeat_last": 673.0,
+     "last_size_adj": 689.1,
+     "mean_last3": 735.3,
+     "median_last4": 743.0,
+     "simulation": 911.0,
+     "avg_sim_size": 800.0
+    }
+   ]
+  },
+  "Physicians": {
+   "n_rounds": 3,
+   "methods": {
+    "repeat_last": {
+     "n": 2,
+     "mae": 39.5,
+     "within5": 0.0,
+     "bias": -14.5,
+     "p80": 48.2
+    },
+    "last_size_adj": {
+     "n": 2,
+     "mae": 37.9,
+     "within5": 0.0,
+     "bias": -10.3,
+     "p80": 44.1
+    },
+    "ensemble": {
+     "n": 2,
+     "mae": 39.5,
+     "within5": 0.0,
+     "bias": -14.5,
+     "p80": 48.2
+    },
+    "simulation": {
+     "n": 3,
+     "mae": 253.0,
+     "within5": 0.0,
+     "bias": 253.0,
+     "p80": 269.2
+    },
+    "avg_sim_ens": {
+     "n": 2,
+     "mae": 111.5,
+     "within5": 0.0,
+     "bias": 111.5,
+     "p80": 120.5
+    },
+    "avg_sim_size": {
+     "n": 2,
+     "mae": 113.6,
+     "within5": 0.0,
+     "bias": 113.6,
+     "p80": 122.1
+    }
+   },
+   "common_n": 2,
+   "common_mae": {
+    "simulation": 237.5,
+    "avg_sim_size": 113.6
+   },
+   "best": null,
+   "by_year": {
+    "2026": {
+     "simulation": 237.5,
+     "avg_sim_size": 113.6
+    }
+   },
+   "rows": [
+    {
+     "round": 397,
+     "date": "2026-02-19",
+     "type": "Physicians",
+     "size": 391,
+     "actual": 169,
+     "simulation": 453.0
+    },
+    {
+     "round": 421,
+     "date": "2026-06-24",
+     "type": "Physicians",
+     "size": 271,
+     "actual": 223,
+     "repeat_last": 169.0,
+     "last_size_adj": 174.7,
+     "ensemble": 169.0,
+     "simulation": 470.0,
+     "avg_sim_ens": 319.5,
+     "avg_sim_size": 322.4
+    },
+    {
+     "round": 440,
+     "date": "2026-09-03",
+     "type": "Physicians",
+     "size": 229,
+     "actual": 198,
+     "repeat_last": 223.0,
+     "last_size_adj": 225.6,
+     "ensemble": 223.0,
+     "simulation": 426.0,
+     "avg_sim_ens": 324.5,
+     "avg_sim_size": 325.8
+    }
+   ]
+  },
+  "STEM": {
+   "n_rounds": 1,
+   "methods": {
+    "repeat_last": {
+     "n": 1,
+     "mae": 56.0,
+     "within5": 0.0,
+     "bias": -56.0,
+     "p80": 56.0
+    },
+    "mean_last3": {
+     "n": 1,
+     "mae": 61.0,
+     "within5": 0.0,
+     "bias": -61.0,
+     "p80": 61.0
+    },
+    "last_size_adj": {
+     "n": 1,
+     "mae": 24.5,
+     "within5": 0.0,
+     "bias": -24.5,
+     "p80": 24.5
+    },
+    "simulation": {
+     "n": 1,
+     "mae": 1.0,
+     "within5": 1.0,
+     "bias": 1.0,
+     "p80": 1.0
+    },
+    "avg_sim_size": {
+     "n": 1,
+     "mae": 11.7,
+     "within5": 0.0,
+     "bias": -11.7,
+     "p80": 11.7
+    }
+   },
+   "common_n": 1,
+   "common_mae": {
+    "simulation": 1.0,
+    "avg_sim_size": 11.7
+   },
+   "best": null,
+   "by_year": {
+    "2026": {
+     "simulation": 1.0,
+     "avg_sim_size": 11.7
+    }
+   },
+   "rows": [
+    {
+     "round": 456,
+     "date": "2026-11-26",
+     "type": "STEM",
+     "size": 600,
+     "actual": 547,
+     "repeat_last": 491.0,
+     "last_size_adj": 522.5,
+     "mean_last3": 486.0,
+     "simulation": 548.0,
+     "avg_sim_size": 535.3
+    }
+   ]
+  },
+  "SeniorManagers": {
+   "n_rounds": 3,
+   "methods": {
+    "repeat_last": {
+     "n": 2,
+     "mae": 20.0,
+     "within5": 0.5,
+     "bias": 20.0,
+     "p80": 30.2
+    },
+    "last_size_adj": {
+     "n": 2,
+     "mae": 20.0,
+     "within5": 0.0,
+     "bias": 20.0,
+     "p80": 23.7
+    },
+    "ensemble": {
+     "n": 2,
+     "mae": 20.0,
+     "within5": 0.5,
+     "bias": 20.0,
+     "p80": 30.2
+    },
+    "simulation": {
+     "n": 3,
+     "mae": 68.0,
+     "within5": 0.0,
+     "bias": -28.7,
+     "p80": 72.8
+    },
+    "avg_sim_ens": {
+     "n": 2,
+     "mae": 26.2,
+     "within5": 0.0,
+     "bias": -26.2,
+     "p80": 30.9
+    },
+    "avg_sim_size": {
+     "n": 2,
+     "mae": 26.2,
+     "within5": 0.0,
+     "bias": -26.2,
+     "p80": 27.6
+    }
+   },
+   "common_n": 2,
+   "common_mae": {
+    "simulation": 72.5,
+    "avg_sim_size": 26.2
+   },
+   "best": null,
+   "by_year": {
+    "2026": {
+     "simulation": 72.5,
+     "avg_sim_size": 26.2
+    }
+   },
+   "rows": [
+    {
+     "round": 402,
+     "date": "2026-03-05",
+     "type": "SeniorManagers",
+     "size": 250,
+     "actual": 429,
+     "simulation": 488.0
+    },
+    {
+     "round": 426,
+     "date": "2026-07-10",
+     "type": "SeniorManagers",
+     "size": 500,
+     "actual": 392,
+     "repeat_last": 429.0,
+     "last_size_adj": 418.1,
+     "ensemble": 429.0,
+     "simulation": 318.0,
+     "avg_sim_ens": 373.5,
+     "avg_sim_size": 368.1
+    },
+    {
+     "round": 444,
+     "date": "2026-09-16",
+     "type": "SeniorManagers",
+     "size": 250,
+     "actual": 389,
+     "repeat_last": 392.0,
+     "last_size_adj": 402.9,
+     "ensemble": 392.0,
+     "simulation": 318.0,
+     "avg_sim_ens": 355.0,
+     "avg_sim_size": 360.4
+    }
+   ]
+  },
+  "Trades": {
+   "n_rounds": 3,
+   "methods": {
+    "repeat_last": {
+     "n": 3,
+     "mae": 33.7,
+     "within5": 0.33,
+     "bias": -14.3,
+     "p80": 54.4
+    },
+    "mean_last3": {
+     "n": 3,
+     "mae": 32.3,
+     "within5": 0.33,
+     "bias": -32.3,
+     "p80": 51.8
+    },
+    "median_last4": {
+     "n": 3,
+     "mae": 46.0,
+     "within5": 0.0,
+     "bias": -46.0,
+     "p80": 62.6
+    },
+    "last_size_adj": {
+     "n": 3,
+     "mae": 27.3,
+     "within5": 0.33,
+     "bias": -17.8,
+     "p80": 45.5
+    },
+    "ensemble": {
+     "n": 3,
+     "mae": 33.3,
+     "within5": 0.0,
+     "bias": -27.4,
+     "p80": 50.8
+    },
+    "simulation": {
+     "n": 3,
+     "mae": 13.8,
+     "within5": 0.33,
+     "bias": -12.2,
+     "p80": 20.1
+    },
+    "avg_sim_ens": {
+     "n": 3,
+     "mae": 19.8,
+     "within5": 0.33,
+     "bias": -19.8,
+     "p80": 29.2
+    },
+    "avg_sim_size": {
+     "n": 3,
+     "mae": 15.0,
+     "within5": 0.33,
+     "bias": -15.0,
+     "p80": 23.9
+    }
+   },
+   "common_n": 3,
+   "common_mae": {
+    "repeat_last": 33.7,
+    "mean_last3": 32.3,
+    "median_last4": 46.0,
+    "last_size_adj": 27.3,
+    "ensemble": 33.3,
+    "simulation": 13.8,
+    "avg_sim_ens": 19.8,
+    "avg_sim_size": 15.0
+   },
+   "best": "simulation",
+   "by_year": {
+    "2025": {
+     "repeat_last": 72.0,
+     "mean_last3": 73.7,
+     "median_last4": 76.0,
+     "last_size_adj": 66.3,
+     "ensemble": 72.0,
+     "simulation": 2.5,
+     "avg_sim_ens": 34.8,
+     "avg_sim_size": 31.9
+    },
+    "2026": {
+     "repeat_last": 14.5,
+     "mean_last3": 11.7,
+     "median_last4": 31.0,
+     "last_size_adj": 7.9,
+     "ensemble": 13.9,
+     "simulation": 19.5,
+     "avg_sim_ens": 12.3,
+     "avg_sim_size": 6.5
+    }
+   },
+   "rows": [
+    {
+     "round": 368,
+     "date": "2025-09-18",
+     "type": "Trades",
+     "size": 1250,
+     "actual": 505,
+     "repeat_last": 433.0,
+     "last_size_adj": 438.7,
+     "mean_last3": 431.3,
+     "median_last4": 429.0,
+     "ensemble": 433.0,
+     "simulation": 507.5,
+     "avg_sim_ens": 470.2,
+     "avg_sim_size": 473.1
+    },
+    {
+     "round": 408,
+     "date": "2026-04-02",
+     "type": "Trades",
+     "size": 3000,
+     "actual": 477,
+     "repeat_last": 505.0,
+     "last_size_adj": 491.3,
+     "mean_last3": 458.0,
+     "median_last4": 434.5,
+     "ensemble": 485.8,
+     "simulation": 460.5,
+     "avg_sim_ens": 473.1,
+     "avg_sim_size": 475.9
+    },
+    {
+     "round": 447,
+     "date": "2026-10-01",
+     "type": "Trades",
+     "size": 3500,
+     "actual": 476,
+     "repeat_last": 477.0,
+     "last_size_adj": 474.6,
+     "mean_last3": 471.7,
+     "median_last4": 456.5,
+     "ensemble": 457.0,
+     "simulation": 453.5,
+     "avg_sim_ens": 455.2,
+     "avg_sim_size": 464.0
+    }
+   ]
+  },
+  "Transport": {
+   "n_rounds": 2,
+   "methods": {
+    "repeat_last": {
+     "n": 2,
+     "mae": 23.5,
+     "within5": 0.0,
+     "bias": -23.5,
+     "p80": 33.4
+    },
+    "mean_last3": {
+     "n": 2,
+     "mae": 34.3,
+     "within5": 0.0,
+     "bias": -34.3,
+     "p80": 35.7
+    },
+    "median_last4": {
+     "n": 1,
+     "mae": 42.0,
+     "within5": 0.0,
+     "bias": -42.0,
+     "p80": 42.0
+    },
+    "last_size_adj": {
+     "n": 2,
+     "mae": 12.7,
+     "within5": 0.5,
+     "bias": -8.8,
+     "p80": 18.0
+    },
+    "ensemble": {
+     "n": 2,
+     "mae": 23.5,
+     "within5": 0.0,
+     "bias": -23.5,
+     "p80": 33.4
+    },
+    "simulation": {
+     "n": 2,
+     "mae": 25.8,
+     "within5": 0.0,
+     "bias": -25.8,
+     "p80": 37.6
+    },
+    "avg_sim_ens": {
+     "n": 2,
+     "mae": 24.6,
+     "within5": 0.0,
+     "bias": -24.6,
+     "p80": 35.5
+    },
+    "avg_sim_size": {
+     "n": 2,
+     "mae": 17.3,
+     "within5": 0.5,
+     "bias": -17.3,
+     "p80": 27.0
+    }
+   },
+   "common_n": 2,
+   "common_mae": {
+    "avg_sim_ens": 24.6,
+    "avg_sim_size": 17.3
+   },
+   "best": null,
+   "by_year": {
+    "2026": {
+     "avg_sim_ens": 24.6,
+     "avg_sim_size": 17.3
+    }
+   },
+   "rows": [
+    {
+     "round": 434,
+     "date": "2026-08-07",
+     "type": "Transport",
+     "size": 300,
+     "actual": 470,
+     "repeat_last": 430.0,
+     "last_size_adj": 448.5,
+     "mean_last3": 433.3,
+     "ensemble": 430.0,
+     "simulation": 424.5,
+     "avg_sim_ens": 427.2,
+     "avg_sim_size": 436.5
+    },
+    {
+     "round": 453,
+     "date": "2026-10-28",
+     "type": "Transport",
+     "size": 150,
+     "actual": 477,
+     "repeat_last": 470.0,
+     "last_size_adj": 480.9,
+     "mean_last3": 445.0,
+     "median_last4": 435.0,
+     "ensemble": 470.0,
+     "simulation": 471.0,
+     "avg_sim_ens": 470.5,
+     "avg_sim_size": 475.9
+    }
+   ]
+  }
+ },
+ "note": "Test every forecasting method on every round type, walk-forward, the same way healthcare was tested, and pick each type's method.",
+ "pooled_small": {
+  "repeat_last": {
+   "n": 11,
+   "mae": 30.9,
+   "p80": 54.0
+  },
+  "mean_last3": {
+   "n": 6,
+   "mae": 37.8,
+   "p80": 61.0
+  },
+  "median_last4": {
+   "n": 4,
+   "mae": 45.0,
+   "p80": 55.9
+  },
+  "last_size_adj": {
+   "n": 11,
+   "mae": 22.8,
+   "p80": 27.6
+  },
+  "ensemble": {
+   "n": 10,
+   "mae": 28.3,
+   "p80": 42.8
+  },
+  "simulation": {
+   "n": 14,
+   "mae": 77.3,
+   "p80": 135.6
+  },
+  "avg_sim_ens": {
+   "n": 10,
+   "mae": 39.1,
+   "p80": 53.5
+  },
+  "avg_sim_size": {
+   "n": 11,
+   "mae": 33.7,
+   "p80": 33.5
+  }
+ }
+}

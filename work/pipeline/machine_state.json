@@ -1,0 +1,107 @@
+{
+ "status": "ok",
+ "review": [],
+ "last_check": "2026-12-09T18:30",
+ "last_run": "2026-12-09T18:30",
+ "last_round_seen": 458,
+ "steps": [
+  {
+   "step": "ingest",
+   "status": "ok",
+   "seconds": 0,
+   "tail": "NO NEW ROUNDS\n"
+  },
+  {
+   "step": "score",
+   "status": "ok",
+   "seconds": 0,
+   "tail": "LIVE ACCURACY: 0/3 within 5 (0%); excluding PNP 0/2 (0%); inside stated range 3/3\n"
+  },
+  {
+   "step": "learn_cec",
+   "status": "ok",
+   "seconds": 0,
+   "tail": "CEC LEARNING: already done {'round': 458, 'date': '2026-12-09', 'size': 6000, 'actual': 550, 'predicted': 546.9, 'pre_change_cec_cutoff': 519.0, 'form': 1.111, 'kappa_prior_mean': 1.056, 'forecast_made_at': '2026-12-01T19:40', 'note': 'half of the CEC surprise transferred to healthcare (assumption)'}\n"
+  },
+  {
+   "step": "calibrate",
+   "status": "ok",
+   "seconds": 0,
+   "tail": "1.0,\n   \"nominal\": 0.9,\n   \"rms_z\": 0.88,\n   \"factor\": 0.987\n  },\n  \"_all\": {\n   \"n\": 5,\n   \"coverage\": 0.8,\n   \"nominal\": 0.86,\n   \"rms_z\": 3.75,\n   \"factor\": 2.0\n  }\n },\n \"PNP\": {\n  \"next_round\": {\n   \"n\": 1,\n   \"coverage\": 1.0,\n   \"nominal\": 0.9,\n   \"rms_z\": 1.44,\n   \"factor\": 1.057\n  },\n  \"_all\": {\n   \"n\": 1,\n   \"coverage\": 1.0,\n   \"nominal\": 0.9,\n   \"rms_z\": 1.44,\n   \"factor\": 1.057\n  }\n }\n}\n"
+  },
+  {
+   "step": "next_round",
+   "status": "ok",
+   "seconds": 26,
+   "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
+  },
+  {
+   "step": "week_call",
+   "status": "ok",
+   "seconds": 3,
+   "tail": "0.036,\n  \"SeniorManagers\": 0.236,\n  \"Transport\": 0.041,\n  \"Military\": 0.036,\n  \"any_other_category\": 0.01\n },\n \"method\": \"smoothed share of draw weeks by draw-weeks-since-last (2025-26, 2026 double weight); Healthcare = half that + half days-since-last lognormal hazard (bt3/iter3_timing.py)\",\n \"healthcare_parts\": {\n  \"week_model\": 0.339,\n  \"days_since_hazard\": 0.212,\n  \"days_since_last\": 108\n }\n}\n"
+  },
+  {
+   "step": "hc_model",
+   "status": "ok",
+   "seconds": 1,
+   "tail": "raw_week\": 0.109,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.303,\n  \"p_round_in_week\": {\n   \"2026-12-10\": 0.291,\n   \"2026-12-24\": 0.078,\n   \"2027-01-07\": 0.109,\n   \"2027-01-21\": 0.087,\n   \"2027-02-04\": 0.07,\n   \"2027-02-18\": 0.057,\n   \"later\": 0.308\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
+  },
+  {
+   "step": "simulation A",
+   "status": "ok",
+   "seconds": 264,
+   "tail": ""
+  },
+  {
+   "step": "simulation B",
+   "status": "ok",
+   "seconds": 258,
+   "tail": ""
+  },
+  {
+   "step": "simulation worst",
+   "status": "ok",
+   "seconds": 130,
+   "tail": ""
+  },
+  {
+   "step": "simulation best",
+   "status": "ok",
+   "seconds": 129,
+   "tail": ""
+  },
+  {
+   "step": "learn_weights",
+   "status": "ok",
+   "seconds": 0,
+   "tail": "WEIGHTS {'main': 0.5, 'sandbox': 0.5, 'n_scored': 0, 'note': '50/50 until post-Nov 3 healthcare rounds are scored'}\n"
+  },
+  {
+   "step": "combine",
+   "status": "ok",
+   "seconds": 0,
+   "tail": ".589) pcf 0.0\n2026-12-24 | main 489 0.394 | A 491.3 0.311 | B 492.5 0.311 | FINAL 3500 490.4 (487.4, 496.1) P491 0.353 (0.013, 0.514) pcf 0.764\n2027-01-07 | main 491 0.338 | A 494.5 0.19 | B 496.6 0.09 | FINAL 3500 493.3 (490.2, 499.6) P491 0.239 (0.013, 0.408) pcf 0.764\n2027-01-21 | main 493 0.264 | A 496.4 0.09 | B 498.9 0.013 | FINAL 3500 495.3 (492.4, 501.9) P491 0.158 (0.01, 0.287) pcf 0.764\n"
+  },
+  {
+   "step": "export",
+   "status": "ok",
+   "seconds": 0,
+   "tail": "export ok: /home/claude/work/site/data | week 2026-12-07 happened ['PNP', 'CEC'] expected [('French', 0.382), ('Healthcare', 0.223), ('SeniorManagers', 0.222), ('Physicians', 0.199), ('Transport', 0.041), ('Trades', 0.031)]\n"
+  },
+  {
+   "step": "preregister",
+   "status": "ok",
+   "seconds": 0,
+   "tail": "PREREGISTERED [('Healthcare', 'combined (site headline)'), ('Healthcare', 'pool simulation'), ('CEC', 'pool simulation')]\n"
+  }
+ ],
+ "weights": {
+  "Healthcare": {
+   "main": 0.5,
+   "sandbox": 0.5,
+   "n_scored": 0,
+   "note": "50/50 until post-Nov 3 healthcare rounds are scored"
+  }
+ }
+}

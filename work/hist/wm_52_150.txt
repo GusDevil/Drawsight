@@ -1,0 +1,100 @@
+150|2020-05-28|Canadian Experience Class|Canadian Experience Class (CEC)|3515|440
+149|2020-05-27|Provincial Nominee Program|Provincial Nominee Program (PNP)|385|757
+148|2020-05-14|Canadian Experience Class|Canadian Experience Class (CEC)|3371|447
+147|2020-05-13|Provincial Nominee Program|Provincial Nominee Program (PNP)|529|718
+146|2020-04-30|Canadian Experience Class|Canadian Experience Class (CEC)|3311|452
+145|2020-04-29|Provincial Nominee Program|Provincial Nominee Program (PNP)|589|692
+144|2020-04-16|Canadian Experience Class|Canadian Experience Class (CEC)|3782|455
+143|2020-04-15|Provincial Nominee Program|Provincial Nominee Program (PNP)|118|808
+142|2020-04-09|Canadian Experience Class|Canadian Experience Class (CEC)|3294|464
+141|2020-04-09|Provincial Nominee Program|Provincial Nominee Program (PNP)|606|698
+140|2020-03-23|Canadian Experience Class|Canadian Experience Class (CEC)|3232|467
+139|2020-03-18|Provincial Nominee Program|Provincial Nominee Program (PNP)|668|720
+138|2020-03-04|No Program Specified|General (all programs)|3900|471
+137|2020-02-19|No Program Specified|General (all programs)|4500|470
+136|2020-02-05|No Program Specified|General (all programs)|3500|472
+135|2020-01-22|No Program Specified|General (all programs)|3400|471
+134|2020-01-08|No Program Specified|General (all programs)|3400|473
+133|2019-12-19|No Program Specified|General (all programs)|3200|469
+132|2019-12-11|No Program Specified|General (all programs)|3200|472
+131|2019-11-27|No Program Specified|General (all programs)|3600|471
+130|2019-11-13|No Program Specified|General (all programs)|3600|472
+129|2019-10-30|No Program Specified|General (all programs)|3900|475
+128|2019-10-16|Federal Skilled Trades|Federal Skilled Trades (FST)|500|357
+127|2019-10-02|No Program Specified|General (all programs)|3900|464
+126|2019-09-18|No Program Specified|General (all programs)|3600|462
+125|2019-09-04|No Program Specified|General (all programs)|3600|463
+124|2019-08-20|No Program Specified|General (all programs)|3600|457
+123|2019-08-12|No Program Specified|General (all programs)|3600|466
+122|2019-07-24|No Program Specified|General (all programs)|3600|459
+121|2019-07-10|No Program Specified|General (all programs)|3600|460
+120|2019-06-26|No Program Specified|General (all programs)|3350|462
+119|2019-06-12|No Program Specified|General (all programs)|3350|465
+118|2019-05-29|No Program Specified|General (all programs)|3350|470
+117|2019-05-15|Federal Skilled Trades|Federal Skilled Trades (FST)|500|332
+116|2019-05-01|No Program Specified|General (all programs)|3350|450
+115|2019-04-17|No Program Specified|General (all programs)|3350|451
+114|2019-04-03|No Program Specified|General (all programs)|3350|451
+113|2019-03-20|No Program Specified|General (all programs)|3350|452
+112|2019-03-06|No Program Specified|General (all programs)|3350|454
+111|2019-02-20|No Program Specified|General (all programs)|3350|457
+110|2019-01-30|No Program Specified|General (all programs)|3350|438
+109|2019-01-23|No Program Specified|General (all programs)|3900|443
+108|2019-01-09|No Program Specified|General (all programs)|3900|449
+107|2018-12-19|No Program Specified|General (all programs)|3900|439
+106|2018-12-12|No Program Specified|General (all programs)|3900|445
+105|2018-11-28|No Program Specified|General (all programs)|3900|445
+104|2018-11-14|No Program Specified|General (all programs)|3900|449
+103|2018-10-29|No Program Specified|General (all programs)|3900|442
+102|2018-10-15|No Program Specified|General (all programs)|3900|440
+101|2018-10-03|No Program Specified|General (all programs)|3900|445
+100|2018-09-24|Federal Skilled Trades|Federal Skilled Trades (FST)|400|284
+99|2018-09-19|No Program Specified|General (all programs)|3500|441
+98|2018-09-05|No Program Specified|General (all programs)|3900|440
+97|2018-08-22|No Program Specified|General (all programs)|3750|440
+96|2018-08-08|No Program Specified|General (all programs)|3750|440
+95|2018-07-25|No Program Specified|General (all programs)|3750|441
+94|2018-07-11|No Program Specified|General (all programs)|3750|442
+93|2018-06-25|No Program Specified|General (all programs)|3750|442
+92|2018-06-13|No Program Specified|General (all programs)|3750|451
+91b|2018-05-30|Provincial Nominee Program|Provincial Nominee Program (PNP)|200|902
+91a|2018-05-30|Federal Skilled Trades|Federal Skilled Trades (FST)|500|288
+90|2018-05-23|No Program Specified|General (all programs)|3500|440
+89|2018-05-09|No Program Specified|General (all programs)|3500|441
+88|2018-04-25|No Program Specified|General (all programs)|3500|441
+87|2018-04-11|No Program Specified|General (all programs)|3500|444
+86|2018-03-26|No Program Specified|General (all programs)|3000|446
+85|2018-03-14|No Program Specified|General (all programs)|3000|456
+84|2018-02-21|No Program Specified|General (all programs)|3000|442
+83|2018-02-07|No Program Specified|General (all programs)|3000|442
+82|2018-01-24|No Program Specified|General (all programs)|2750|444
+81|2018-01-10|No Program Specified|General (all programs)|2750|446
+80|2017-12-20|No Program Specified|General (all programs)|2750|446
+79|2017-12-06|No Program Specified|General (all programs)|2750|452
+78|2017-11-15|No Program Specified|General (all programs)|2750|439
+77|2017-11-08|No Program Specified|General (all programs)|2000|458
+76|2017-11-01|Federal Skilled Trades|Federal Skilled Trades (FST)|505|241
+75|2017-11-01|Provincial Nominee Program|Provincial Nominee Program (PNP)|290|673
+74|2017-10-18|No Program Specified|General (all programs)|2757|436
+73|2017-10-04|No Program Specified|General (all programs)|2801|438
+72|2017-09-20|No Program Specified|General (all programs)|2871|433
+71|2017-09-06|No Program Specified|General (all programs)|2772|435
+70|2017-08-23|No Program Specified|General (all programs)|3035|434
+69|2017-08-09|No Program Specified|General (all programs)|2991|433
+68|2017-08-02|No Program Specified|General (all programs)|3264|441
+67|2017-07-12|No Program Specified|General (all programs)|3202|440
+66|2017-06-28|No Program Specified|General (all programs)|3409|449
+65|2017-05-31|No Program Specified|General (all programs)|3877|413
+64|2017-05-26|Federal Skilled Trades|Federal Skilled Trades (FST)|400|199
+63|2017-05-26|Provincial Nominee Program|Provincial Nominee Program (PNP)|143|775
+62|2017-05-17|No Program Specified|General (all programs)|3687|415
+61|2017-05-04|No Program Specified|General (all programs)|3796|423
+60|2017-04-19|No Program Specified|General (all programs)|3665|415
+59|2017-04-12|No Program Specified|General (all programs)|3923|423
+58|2017-04-05|No Program Specified|General (all programs)|3753|431
+57|2017-03-24|No Program Specified|General (all programs)|3749|441
+56|2017-03-01|No Program Specified|General (all programs)|3884|434
+55|2017-02-22|No Program Specified|General (all programs)|3611|441
+54|2017-02-08|No Program Specified|General (all programs)|3644|447
+53|2017-01-25|No Program Specified|General (all programs)|3508|453
+52|2017-01-11|No Program Specified|General (all programs)|3334|459

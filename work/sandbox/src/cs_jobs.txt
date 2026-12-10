@@ -1,0 +1,8 @@
+7 {}
+7 {"fr_ratio":4}
+7 {"fr_ratio":8}
+7 {"fr_ratio":4,"sin_mid":-0.8}
+7 {"fr_ratio":4,"sin_mid":-0.8,"sin_lo":1.2}
+7 {"fr_ratio":8,"sin_mid":-0.8,"sin_lo":1.2}
+7 {"fr_ratio":4,"sin_mid":-1.5,"sin_lo":1.2}
+7 {"fr_ratio":4,"sin_lo":1.2}

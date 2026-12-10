@@ -1,0 +1,4 @@
+7 '{"fr_ratio":6,"sin_lo":1.2,"hc_stream_ratio":1.8}'
+7 '{"fr_ratio":6,"sin_lo":1.2,"hc_stream_ratio":3.0}'
+7 '{"fr_ratio":6,"sin_lo":1.2}'
+7 '{"fr_ratio":6,"sin_lo":0.6,"hc_stream_ratio":2.2}'

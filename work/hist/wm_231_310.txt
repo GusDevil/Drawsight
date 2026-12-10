@@ -1,0 +1,80 @@
+310|2024-08-15|French language proficiency (Version 1)|French-language proficiency|2000|394
+309|2024-08-14|Canadian Experience Class|Canadian Experience Class (CEC)|3200|509
+308|2024-08-13|Provincial Nominee Program|Provincial Nominee Program (PNP)|763|690
+307|2024-07-31|Canadian Experience Class|Canadian Experience Class (CEC)|5000|510
+306|2024-07-30|Provincial Nominee Program|Provincial Nominee Program (PNP)|964|686
+305|2024-07-18|French language proficiency (Version 1)|French-language proficiency|1800|400
+304|2024-07-17|Canadian Experience Class|Canadian Experience Class (CEC)|6300|515
+303|2024-07-16|Provincial Nominee Program|Provincial Nominee Program (PNP)|1391|670
+302|2024-07-08|French language proficiency (Version 1)|French-language proficiency|3200|420
+301|2024-07-05|Healthcare occupations (Version 1)|Healthcare and social services occupations|3750|445
+300|2024-07-04|Trade occupations (Version 1)|Trades occupations|1800|436
+299|2024-07-02|Provincial Nominee Program|Provincial Nominee Program (PNP)|920|739
+298|2024-06-19|Provincial Nominee Program|Provincial Nominee Program (PNP)|1499|663
+297|2024-05-31|Canadian Experience Class|Canadian Experience Class (CEC)|3000|522
+296|2024-05-30|Provincial Nominee Program|Provincial Nominee Program (PNP)|2985|676
+295|2024-04-24|French language proficiency (Version 1)|French-language proficiency|1400|410
+294|2024-04-23|General|General (all programs)|2095|529
+293|2024-04-11|STEM occupations (Version 1)|STEM occupations|4500|491
+292|2024-04-10|General|General (all programs)|1280|549
+291|2024-03-26|French language proficiency (Version 1)|French-language proficiency|1500|388
+290|2024-03-25|General|General (all programs)|1980|524
+289|2024-03-13|Transport occupations (Version 1)|Transport occupations|975|430
+288|2024-03-12|General|General (all programs)|2850|525
+287|2024-02-29|French language proficiency (Version 1)|French-language proficiency|2500|336
+286|2024-02-28|General|General (all programs)|1470|534
+285|2024-02-16|Agriculture and agri-food occupations (Version 1)|Agriculture and agri-food occupations|150|437
+284|2024-02-14|Healthcare occupations (Version 1)|Healthcare and social services occupations|3500|422
+283|2024-02-13|General|General (all programs)|1490|535
+282|2024-02-01|French language proficiency (Version 1)|French-language proficiency|7000|365
+281|2024-01-31|General|General (all programs)|730|541
+280|2024-01-23|General|General (all programs)|1040|543
+279|2024-01-10|General|General (all programs)|1510|546
+278|2023-12-21|Agriculture and agri-food occupations (Version 1)|Agriculture and agri-food occupations|400|386
+277|2023-12-20|Transport occupations (Version 1)|Transport occupations|670|435
+276|2023-12-19|Trade occupations (Version 1)|Trades occupations|1000|425
+275|2023-12-18|General|General (all programs)|1325|542
+274|2023-12-08|STEM occupations (Version 1)|STEM occupations|5900|481
+273|2023-12-07|French language proficiency (Version 1)|French-language proficiency|1000|470
+272|2023-12-06|General|General (all programs)|4750|561
+271|2023-10-26|Healthcare occupations (Version 1)|Healthcare and social services occupations|3600|431
+270|2023-10-25|French language proficiency (Version 1)|French-language proficiency|300|486
+269|2023-10-24|Provincial Nominee Program|Provincial Nominee Program (PNP)|1548|776
+268|2023-10-10|No Program Specified|General (all programs)|3725|500
+267|2023-09-28|Agriculture and agri-food occupations (Version 1)|Agriculture and agri-food occupations|600|354
+266|2023-09-27|French language proficiency (Version 1)|French-language proficiency|500|472
+265|2023-09-26|No Program Specified|General (all programs)|3000|504
+264|2023-09-20|Transport occupations (Version 1)|Transport occupations|1000|435
+263|2023-09-19|No Program Specified|General (all programs)|3200|531
+262|2023-08-15|No Program Specified|General (all programs)|4300|496
+261|2023-08-03|Trade occupations (Version 1)|Trades occupations|1500|388
+260|2023-08-02|French language proficiency (Version 1)|French-language proficiency|800|435
+259|2023-08-01|No Program Specified|General (all programs)|2000|517
+258|2023-07-12|French language proficiency (Version 1)|French-language proficiency|3800|375
+257|2023-07-11|No Program Specified|General (all programs)|800|505
+256|2023-07-07|French language proficiency (Version 1)|French-language proficiency|2300|439
+255|2023-07-06|Healthcare occupations (Version 1)|Healthcare and social services occupations|1500|463
+254|2023-07-05|STEM occupations (Version 1)|STEM occupations|500|486
+253|2023-07-04|No Program Specified|General (all programs)|700|511
+252|2023-06-28|Healthcare occupations (Version 1)|Healthcare and social services occupations|500|476
+251|2023-06-27|No Program Specified|General (all programs)|4300|486
+250|2023-06-08|No Program Specified|General (all programs)|4800|486
+249|2023-05-24|No Program Specified|General (all programs)|4800|488
+248|2023-05-10|Provincial Nominee Program|Provincial Nominee Program (PNP)|589|691
+247|2023-04-26|No Program Specified|General (all programs)|3500|483
+246|2023-04-12|No Program Specified|General (all programs)|3500|486
+245|2023-03-29|No Program Specified|General (all programs)|7000|481
+244|2023-03-23|No Program Specified|General (all programs)|7000|484
+243|2023-03-15|No Program Specified|General (all programs)|7000|490
+242|2023-03-01|Provincial Nominee Program|Provincial Nominee Program (PNP)|667|748
+241|2023-02-15|Provincial Nominee Program|Provincial Nominee Program (PNP)|699|791
+240|2023-02-02|Federal Skilled Worker|Federal Skilled Worker (FSW)|3300|489
+239|2023-02-01|Provincial Nominee Program|Provincial Nominee Program (PNP)|893|733
+238|2023-01-18|No Program Specified|General (all programs)|5500|490
+237|2023-01-11|No Program Specified|General (all programs)|5500|507
+236|2022-11-23|No Program Specified|General (all programs)|4750|491
+235|2022-11-09|No Program Specified|General (all programs)|4750|494
+234|2022-10-26|No Program Specified|General (all programs)|4750|496
+233|2022-10-12|No Program Specified|General (all programs)|4250|500
+232|2022-09-28|No Program Specified|General (all programs)|3750|504
+231|2022-09-14|No Program Specified|General (all programs)|3250|510

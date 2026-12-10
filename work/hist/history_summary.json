@@ -1,0 +1,354 @@
+{
+ "big": [
+  {
+   "date": "2021-02-13",
+   "type": "CEC",
+   "itas": 27332,
+   "forecast": 454,
+   "actual": 75,
+   "miss": 379,
+   "event": "Program-specific era: CEC and PNP rounds only (no all-program rounds); Record CEC round: 27,332 invitations at CRS 75"
+  },
+  {
+   "date": "2015-05-22",
+   "type": "General",
+   "itas": 1361,
+   "forecast": 435,
+   "actual": 755,
+   "miss": -320,
+   "event": "-"
+  },
+  {
+   "date": "2021-03-18",
+   "type": "CEC",
+   "itas": 5000,
+   "forecast": 131,
+   "actual": 449,
+   "miss": -318,
+   "event": "Program-specific era: CEC and PNP rounds only (no all-program rounds); Record CEC round: 27,332 invitations at CRS 75"
+  },
+  {
+   "date": "2015-06-12",
+   "type": "General",
+   "itas": 1501,
+   "forecast": 729,
+   "actual": 482,
+   "miss": 247,
+   "event": "-"
+  },
+  {
+   "date": "2015-03-20",
+   "type": "General",
+   "itas": 1620,
+   "forecast": 705,
+   "actual": 481,
+   "miss": 224,
+   "event": "-"
+  },
+  {
+   "date": "2024-02-29",
+   "type": "French",
+   "itas": 2500,
+   "forecast": 424,
+   "actual": 336,
+   "miss": 88,
+   "event": "Cap on study permits announced"
+  },
+  {
+   "date": "2025-08-08",
+   "type": "French",
+   "itas": 2500,
+   "forecast": 401,
+   "actual": 481,
+   "miss": -80,
+   "event": "-"
+  },
+  {
+   "date": "2015-04-10",
+   "type": "General",
+   "itas": 925,
+   "forecast": 545,
+   "actual": 469,
+   "miss": 76,
+   "event": "-"
+  },
+  {
+   "date": "2015-02-27",
+   "type": "General",
+   "itas": 1187,
+   "forecast": 808,
+   "actual": 735,
+   "miss": 73,
+   "event": "Express Entry launches; LMIA job offer or provincial nomination worth "
+  },
+  {
+   "date": "2025-02-19",
+   "type": "French",
+   "itas": 6500,
+   "forecast": 356,
+   "actual": 428,
+   "miss": -72,
+   "event": "-"
+  },
+  {
+   "date": "2022-07-06",
+   "type": "General",
+   "itas": 1500,
+   "forecast": 488,
+   "actual": 557,
+   "miss": -69,
+   "event": "Bill C-19 royal assent: minister may select by category; All-program rounds resume after 18-month CEC/FSW pause"
+  },
+  {
+   "date": "2015-02-07",
+   "type": "General",
+   "itas": 779,
+   "forecast": 886,
+   "actual": 818,
+   "miss": 68,
+   "event": "Express Entry launches; LMIA job offer or provincial nomination worth "
+  },
+  {
+   "date": "2023-07-12",
+   "type": "French",
+   "itas": 3800,
+   "forecast": 439,
+   "actual": 375,
+   "miss": 64,
+   "event": "Category-based selection announced (healthcare, STEM, trades, transpor; First category-based rounds"
+  },
+  {
+   "date": "2024-05-31",
+   "type": "CEC",
+   "itas": 3000,
+   "forecast": 584,
+   "actual": 522,
+   "miss": 62,
+   "event": "Target to cut temporary residents to 5% of population announced; Shift to CEC- and PNP-focused rounds plus French; all-program rounds e"
+  }
+ ],
+ "era": [
+  {
+   "era": "2015-16",
+   "rounds": 50,
+   "itas": 64845,
+   "main_rounds": 49,
+   "main_med_size": 1463.0,
+   "main_cut_min": 450,
+   "main_cut_max": 886,
+   "main_cut_med": 473.0,
+   "cat_rounds": NaN,
+   "cat_itas": NaN,
+   "acc_all": 40.0,
+   "acc_exPNP": 40.0,
+   "mae_exPNP": 31.2
+  },
+  {
+   "era": "2017-19",
+   "rounds": 84,
+   "itas": 261143,
+   "main_rounds": 75,
+   "main_med_size": 3500.0,
+   "main_cut_min": 413,
+   "main_cut_max": 475,
+   "main_cut_med": 445.0,
+   "cat_rounds": NaN,
+   "cat_itas": NaN,
+   "acc_all": 66.0,
+   "acc_exPNP": 69.0,
+   "mae_exPNP": 5.9
+  },
+  {
+   "era": "2020",
+   "rounds": 37,
+   "itas": 107350,
+   "main_rounds": 26,
+   "main_med_size": 3841.0,
+   "main_cut_min": 431,
+   "main_cut_max": 478,
+   "main_cut_med": 469.5,
+   "cat_rounds": NaN,
+   "cat_itas": NaN,
+   "acc_all": 62.0,
+   "acc_exPNP": 81.0,
+   "mae_exPNP": 3.2
+  },
+  {
+   "era": "2021",
+   "rounds": 42,
+   "itas": 114224,
+   "main_rounds": 17,
+   "main_med_size": 4750.0,
+   "main_cut_min": 75,
+   "main_cut_max": 462,
+   "main_cut_med": 401.0,
+   "cat_rounds": NaN,
+   "cat_itas": NaN,
+   "acc_all": 10.0,
+   "acc_exPNP": 18.0,
+   "mae_exPNP": 56.6
+  },
+  {
+   "era": "2022",
+   "rounds": 24,
+   "itas": 46539,
+   "main_rounds": 11,
+   "main_med_size": 3250.0,
+   "main_cut_min": 491,
+   "main_cut_max": 557,
+   "main_cut_med": 510.0,
+   "cat_rounds": NaN,
+   "cat_itas": NaN,
+   "acc_all": 25.0,
+   "acc_exPNP": 55.0,
+   "mae_exPNP": 10.4
+  },
+  {
+   "era": "2023",
+   "rounds": 42,
+   "itas": 110266,
+   "main_rounds": 19,
+   "main_med_size": 4300.0,
+   "main_cut_min": 481,
+   "main_cut_max": 561,
+   "main_cut_med": 496.0,
+   "cat_rounds": 17.0,
+   "cat_itas": 25870.0,
+   "acc_all": 36.0,
+   "acc_exPNP": 42.0,
+   "mae_exPNP": 17.2
+  },
+  {
+   "era": "2024",
+   "rounds": 52,
+   "itas": 98903,
+   "main_rounds": 19,
+   "main_med_size": 1510.0,
+   "main_cut_min": 507,
+   "main_cut_max": 549,
+   "main_cut_med": 534.0,
+   "cat_rounds": 19.0,
+   "cat_itas": 42475.0,
+   "acc_all": 40.0,
+   "acc_exPNP": 50.0,
+   "mae_exPNP": 14.7
+  },
+  {
+   "era": "2025",
+   "rounds": 58,
+   "itas": 113998,
+   "main_rounds": 15,
+   "main_med_size": 1350.0,
+   "main_cut_min": 515,
+   "main_cut_max": 547,
+   "main_cut_med": 531.0,
+   "cat_rounds": 19.0,
+   "cat_itas": 67250.0,
+   "acc_all": 33.0,
+   "acc_exPNP": 52.0,
+   "mae_exPNP": 12.7
+  },
+  {
+   "era": "2026",
+   "rounds": 64,
+   "itas": 149259,
+   "main_rounds": 18,
+   "main_med_size": 2375.0,
+   "main_cut_min": 507,
+   "main_cut_max": 523,
+   "main_cut_med": 516.0,
+   "cat_rounds": 25.0,
+   "cat_itas": 80695.0,
+   "acc_all": 56.0,
+   "acc_exPNP": 75.0,
+   "mae_exPNP": 7.3
+  }
+ ],
+ "by_type": [
+  {
+   "type": "Agriculture",
+   "n": 2.0,
+   "w5": 0.0,
+   "mae": 41.5
+  },
+  {
+   "type": "CEC",
+   "n": 70.0,
+   "w5": 66.0,
+   "mae": 17.4
+  },
+  {
+   "type": "Education",
+   "n": 1.0,
+   "w5": 0.0,
+   "mae": 17.0
+  },
+  {
+   "type": "FST",
+   "n": 6.0,
+   "w5": 17.0,
+   "mae": 29.1
+  },
+  {
+   "type": "FSW",
+   "n": 1.0,
+   "w5": 100.0,
+   "mae": 1.0
+  },
+  {
+   "type": "French",
+   "n": 37.0,
+   "w5": 43.0,
+   "mae": 19.3
+  },
+  {
+   "type": "General",
+   "n": 178.0,
+   "w5": 60.0,
+   "mae": 12.7
+  },
+  {
+   "type": "Healthcare",
+   "n": 15.0,
+   "w5": 53.0,
+   "mae": 9.6
+  },
+  {
+   "type": "PNP",
+   "n": 115.0,
+   "w5": 9.0,
+   "mae": 39.8
+  },
+  {
+   "type": "Physicians",
+   "n": 2.0,
+   "w5": 0.0,
+   "mae": 39.5
+  },
+  {
+   "type": "STEM",
+   "n": 2.0,
+   "w5": 50.0,
+   "mae": 7.5
+  },
+  {
+   "type": "SeniorManagers",
+   "n": 2.0,
+   "w5": 50.0,
+   "mae": 20.0
+  },
+  {
+   "type": "Trades",
+   "n": 6.0,
+   "w5": 17.0,
+   "mae": 23.8
+  },
+  {
+   "type": "Transport",
+   "n": 3.0,
+   "w5": 67.0,
+   "mae": 15.0
+  }
+ ],
+ "coverage": 89
+}

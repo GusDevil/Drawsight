@@ -1,0 +1,6 @@
+7 '{}'
+7 '{"gamma_listed":1.0}'
+7 '{"gamma_listed":2.0}'
+7 '{"kw_fr":15}'
+7 '{"gamma_listed":1.0,"kw_fr":15}'
+7 '{"gamma_listed":1.0,"kw_fr":15,"sin_mid":-0.5}'

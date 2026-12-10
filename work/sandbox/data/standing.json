@@ -1,0 +1,14 @@
+{
+ "A": "r4581817A",
+ "B": "r4581817B",
+ "worst": "r4581817worst",
+ "best": "r4581817best",
+ "w_hist": 1.0,
+ "note": "Set automatically 2026-12-09T18:30 after round #458.",
+ "previous": {
+  "A": "site1A",
+  "B": "site1B",
+  "worst": "site1W",
+  "best": "site1X"
+ }
+}

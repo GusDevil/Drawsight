@@ -1,0 +1,16 @@
+"""Replay every IRCC round with the standing setup and keep the simulation's one-step call for each round (its cutoff at IRCC's actual size,
+from its state just before the round, before it learns the result). Usage: python3 category_bt.py <seed> -> data/catbt_s<seed>.json
+Caveat (stated on the site): the standing settings were tuned on IRCC data up to Dec 6, 2026, so for rounds before that this is a softer
+test than a strict walk-forward."""
+import sys, json
+sys.path.insert(0, '/home/claude/work/sandbox/src')
+import run as RN, engine as E, pandas as pd
+from final_bt import FINAL
+seed = int(sys.argv[1])
+cfg = json.load(open('/home/claude/work/sandbox/data/config_AF9.json'))
+prm = dict(RN.PRM); prm.update(FINAL); prm.update(cfg); prm['pile_share'] = 0
+P, snaps, rounds = RN.run(prm, seed=seed, verbose=False)
+out = [dict(round=int(r['round']) if r.get('round') is not None else None, date=str((E.D0 + pd.Timedelta(days=int(r['day']))).date()), kind=r['kind'],
+            size=int(r['size']), pred=r['pred'], actual=r['actual']) for r in rounds]
+json.dump(out, open(f'/home/claude/work/sandbox/data/catbt_s{seed}.json', 'w'))
+print('rounds', len(out))

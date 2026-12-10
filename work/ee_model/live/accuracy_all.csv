@@ -1,0 +1,9 @@
+round,date,type,size,actual,source,made_at,primary,baseline,size_used,scenario,forecast,low,high,level,error,in_range
+457,2026-12-07,PNP,717,688,next_round,2026-11-27,False,False,any,,743.0,680.0,806.0,0.9,55.0,True
+458,2026-12-09,CEC,6000,550,rescore model (data_ircc/final7.py + hc_dist/hc_bands3.py),2026-10-28,False,False,4000,,554.0,547.0,562.0,0.9,4.0,True
+458,2026-12-09,CEC,6000,550,Nov 22 refit (nov22/calib.py + hc_post2.py),2026-11-23,False,False,6000,,550.0,544.0,555.0,0.9,0.0,True
+458,2026-12-09,CEC,6000,550,"rebuild: data-only CEC change model (rebuild/, fit on 42 CEC rounds 2024-26; ext",2026-11-24T10:05,False,False,4000,,533.7,,,,-16.3,
+458,2026-12-09,CEC,6000,550,next_round,2026-12-08,False,True,4000,,524.8,520.0,530.0,0.9,-25.2,False
+458,2026-12-09,CEC,6000,550,"CEC official (structural 70/30 blend), transcribed from the 2026-11-24T10:25 wee",2026-11-24T10:25,True,False,4000,,553.0,543.0,563.0,0.8,3.0,True
+458,2026-12-09,CEC,6000,550,CEC combined (Dec 1 audit): mean of structural (Nov 24) and flow-anchored refit ,2026-12-01T19:40,True,False,4000,,556.0,546.0,566.0,0.8,6.0,True
+458,2026-12-09,CEC,6000,550,"pool simulation (CEC size scan; saved in sandbox/data/cecscan, files time-stamped Dec 9 08:43-08:49, before the round was published; added to this record Dec 9 18:45)",2026-12-09T08:49,False,False,6000,,551.0,,,,1.0,

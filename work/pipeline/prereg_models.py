@@ -1,0 +1,29 @@
+"""Save (pre-register) the site's headline forecasts in forecast_history.jsonl so score.py scores them after each round:
+Healthcare 'combined' (primary: it is what the site shows) and 'pool simulation'; CEC and French 'pool simulation' (primary for those
+types since Dec 9 2026: the site's headline). Usage: python3 prereg_models.py"""
+import json, glob, datetime, numpy as np
+W = '/home/claude/work'; L = f'{W}/ee_model/live'; SB = f'{W}/sandbox/data'
+now = datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
+import os
+site = json.load(open(os.environ.get('SITE_DIR', f'{W}/site') + '/data/forecasts.json'))
+H = json.load(open(f'{L}/hc_latest.json'))
+out = []
+# every type with a forecast: the site's headline (primary, with its range), plus the pool simulation and the statistical model beside it,
+# so every model is scored side by side after the round
+for tp, x in site['types'].items():
+    n = x.get('next') or {}; rows = n.get('rows') or []
+    if not rows: continue
+    MG = {m['family']: m.get('margin') for m in (n.get('models') or [])}
+    head = 'combined (site headline)' if tp == 'Healthcare' else f"{n.get('source')} (site headline)"
+    out.append(dict(made_at=now, source=head, type=tp, primary=True, level=0.8, expected_date=n.get('date'),
+                    by_size={str(r['size']): dict(forecast=r['cutoff'], low=r['low'], high=r['high']) for r in rows}, size_probs=H.get('size_probs') if tp == 'Healthcare' else None,
+                    margin=(n.get('models') or [{}])[0].get('margin')))
+    sb = {str(r['size']): r['sandbox'] for r in rows if r.get('sandbox') is not None}
+    if sb and n.get('source') != 'sandbox': out.append(dict(made_at=now, source='pool simulation', type=tp, expected_date=n.get('date'), by_size=sb, margin=MG.get('Pool simulation')))
+    if sb and n.get('source') == 'sandbox': out[-1]['source'] = 'pool simulation (site headline)'
+    st = {str(r['size']): r['statistical'] for r in rows if r.get('statistical') is not None and r.get('statistical') != r['cutoff']}
+    if st and tp not in ('CEC', 'French'): out.append(dict(made_at=now, source='size-moved last cutoff' if n.get('source') in ('last_size_adj', 'sandbox') else 'statistical', type=tp, expected_date=n.get('date'), by_size=st,
+                                                     margin=MG.get('Size-moved last cutoff') or MG.get('Statistical model')))
+with open(f'{L}/forecast_history.jsonl', 'a') as f:
+    for e in out: f.write(json.dumps(e) + '\n')
+print('PREREGISTERED', [(e['type'], e['source']) for e in out])

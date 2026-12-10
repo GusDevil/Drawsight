@@ -1,0 +1,147 @@
+"""The machine: one run = check IRCC, learn from any new round, re-forecast, publish.
+Usage: python3 run_pipeline.py [--force] [--refresh] [--no-sandbox] [--rounds-file FILE] [--site DIR]
+  (default)      check the feed; if no new round, only refresh the site's "last checked" time
+  --refresh      no new round needed: re-run the fast models (week call, healthcare equation), combine, publish (daily)
+  --force        run everything as if a new round arrived (including the pool simulation)
+  --no-sandbox   skip the 30-minute pool simulation (reuse the standing runs)
+Guardrails (any of them puts the site in "under review" and keeps the last good forecasts where it matters):
+  G1 IRCC's band counts must add up (ingest.py check); otherwise the new rows are rolled back and nothing is learned.
+  G2 every simulation run must finish; otherwise the previous standing runs are kept.
+  G3 a type with 2 of its last 3 scored calls outside the stated range is flagged.
+  G4 the healthcare headline moving more than 8 points without a new healthcare round is flagged.
+The machine changes its settings (ranges, rule-effect scale, model weights), never its code."""
+import subprocess, json, os, sys, shutil, datetime, glob, re
+W = '/home/claude/work'; L = f'{W}/ee_model/live'; SBX = f'{W}/sandbox'; P = os.path.dirname(os.path.abspath(__file__))
+SITE = sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else os.environ.get('SITE_DIR', f'{W}/site')
+NOW = lambda: datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
+ST_F = f'{P}/machine_state.json'
+st = json.load(open(ST_F)) if os.path.exists(ST_F) else {}
+steps, review, log = [], [], []
+def save_state():
+    st.update(steps=steps, last_check=NOW()); json.dump(st, open(ST_F, 'w'), indent=1)
+def run(name, cmd, cwd=L, timeout=1800):
+    t0 = datetime.datetime.now()
+    try:
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        out = (r.stdout or '') + (r.stderr or ''); ok = r.returncode == 0
+    except subprocess.TimeoutExpired:
+        out, ok = 'TIMEOUT', False
+    steps.append(dict(step=name, status='ok' if ok else 'failed', seconds=int((datetime.datetime.now() - t0).total_seconds()), tail=out[-400:]))
+    print(f'[{name}] {"ok" if ok else "FAILED"}\n{out[-1500:]}'); sys.stdout.flush()
+    return ok, out
+def changelog(kind, title, text, direction='neutral'):
+    with open(f'{P}/changelog.jsonl', 'a') as f: f.write(json.dumps(dict(at=NOW(), kind=kind, title=title, text=text, direction_for_491=direction)) + '\n')
+def jl(p, d=None):
+    try: return json.load(open(p))
+    except Exception: return d
+PY = [sys.executable, '-I']
+
+# ---- 1. fetch + ingest (G1) ----
+new_rounds = []
+rf = sys.argv[sys.argv.index('--rounds-file') + 1] if '--rounds-file' in sys.argv else '/tmp/ee_new_rounds.txt'
+if '--rounds-file' not in sys.argv:
+    ok, out = run('fetch', PY + [f'{P}/fetch_ircc.py', rf], cwd=P, timeout=180)
+    if not ok:
+        review.append('IRCC feed unreachable'); st['status'] = 'ok' if st.get('status') != 'review' else 'review'
+        save_state(); sys.exit(0)        # nothing new can be learned; the site keeps the last good state
+bk = {f: open(f).read() for f in (f'{W}/ee_model/data/ircc_rounds.csv', f'{W}/hist/ee_rounds_all.csv')}
+ok, out = run('ingest', [sys.executable, 'ingest.py', rf])
+if 'WARNING' in out or not ok:
+    for f, txt in bk.items(): open(f, 'w').write(txt)
+    review.append('IRCC data did not add up: new round not used'); st['status'] = 'review'; st['review'] = review
+    changelog('guard', 'New IRCC data held back', 'The band counts in IRCC\'s feed did not add up, so the new round was not used. It will be retried on the next run.')
+    save_state(); run('export', PY + [f'{P}/export_site.py', SITE], cwd=P); sys.exit(0)
+new_rounds = re.findall(r'^\s*(\d+)\s', out, re.M) if 'NO NEW ROUNDS' not in out else []
+if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv):
+    # nothing to learn; the daily --refresh run updates the week view (in-week chances move by the day)
+    print('NO NEW ROUNDS'); sys.exit(0)
+
+prev = jl(f'{SBX}/data/scenarios_final_current.json', {}); prev_k = (jl(f'{L}/hc_latest.json', {}) or {}).get('rule_effect_scale_kappa', {}).get('mean')
+import pandas as pd
+T = pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv', parse_dates=['date']).sort_values(['date', 'round'])
+last = T.iloc[-1]
+fresh = T[T['round'] > int(st.get('last_round_seen', last['round']))]
+
+# ---- 2. learn ----
+if len(fresh):
+    run('score', PY + ['score.py']); run('learn_cec', PY + ['learn_cec.py']); run('calibrate', PY + ['calibrate.py'])
+# ---- 3. calendar for the main model (same rules as the simulation's calendar) ----
+try:
+    sys.path.insert(0, f'{SBX}/src'); import forecast as FC, engine as E
+    ev = FC.schedule_auto(True); day = lambda d: str((E.D0 + pd.Timedelta(days=int(d))).date())
+    nxt = {}
+    for d, k, _ in ev:
+        k2 = {'HC?': 'Healthcare'}.get(k, k)
+        if k2 not in nxt: nxt[k2] = day(d)
+    cfg = jl(f'{L}/config.json'); cfg['next_dates'] = {k: nxt[k] for k in ('CEC', 'French', 'Healthcare', 'PNP', 'Physicians') if k in nxt}
+    cfg['next_dates_note'] = f'Set automatically {NOW()} from the round calendar (forecast.py schedule_auto).'
+    json.dump(cfg, open(f'{L}/config.json', 'w'), indent=1)
+except Exception as e:
+    steps.append(dict(step='calendar', status='failed', tail=str(e)[:300]))
+# ---- 4. fast models ----
+run('next_round', [sys.executable, 'next_round.py'], timeout=600)
+run('week_call', PY + ['week_call.py']); run('hc_model', PY + ['hc_model.py'], timeout=1200)
+# ---- 5. pool simulation (G2) ----
+if len(fresh) and '--no-sandbox' not in sys.argv or '--force' in sys.argv and '--no-sandbox' not in sys.argv:
+    pre = f'r{int(last["round"])}{datetime.datetime.now().strftime("%H%M")}'
+    cfgs = {'A': ('config_AF9.json', '[0, 0.17]'), 'B': ('config_BF9.json', '[0, 0.17]'), 'worst': ('config_corner_worst9.json', '[0]'), 'best': ('config_corner_best9.json', '[0.17]')}
+    ok_all = True; new_st = dict(jl(f'{SBX}/data/standing.json', {}))
+    for k, (cf, piles) in cfgs.items():
+        extra = open(f'{SBX}/data/{cf}').read()
+        ok, _ = run(f'simulation {k}', [sys.executable, 'src/run_fc.py', f'{pre}{k}', extra, str(os.cpu_count() or 2), piles, '[7, 11]', 'auto'], cwd=SBX, timeout=5400)
+        files = glob.glob(f'{SBX}/data/{pre}{k}_s*_p*_*.json'); need = 4 * len(json.loads(piles))
+        good = [f for f in files if (jl(f) or {}).get('by_date')]
+        if len(good) < need: ok_all = False
+        else: new_st[k] = f'{pre}{k}'
+    if ok_all:
+        old_st = jl(f'{SBX}/data/standing.json', {})
+        new_st['note'] = f'Set automatically {NOW()} after round #{int(last["round"])}.'; new_st.pop('alt', None); new_st['w_hist'] = 1.0
+        new_st['previous'] = {k: old_st.get(k) for k in ('A', 'B', 'worst', 'best')}
+        json.dump(new_st, open(f'{SBX}/data/standing.json', 'w'), indent=1)
+        # keep the standing runs and the ones before them; delete older automatic runs (r<round><time><setup>_*) to keep the repo small
+        keep = {new_st[k] for k in ('A', 'B', 'worst', 'best')} | {v for v in new_st['previous'].values() if v}
+        for f in glob.glob(f'{SBX}/data/r[0-9]*_s*_p*_*.*'):
+            pref = os.path.basename(f).split('_s')[0]
+            if pref not in keep: os.remove(f)
+    else:
+        review.append('Simulation run incomplete: previous runs kept')
+# ---- 5b. method tests with the new round (every type; margins learn from the newest misses) ----
+if len(fresh):
+    run('replay s7', [sys.executable, 'src/category_bt.py', '7'], cwd=SBX, timeout=1800)
+    run('replay s11', [sys.executable, 'src/category_bt.py', '11'], cwd=SBX, timeout=1800)
+    run('method tests', PY + [f'{P}/category_tests.py'], cwd=P)
+# ---- 6. combine, weights, publish ----
+run('learn_weights', PY + [f'{P}/learn_weights.py'], cwd=P)
+st.update(jl(ST_F, {}) or {})   # keep the weights learn_weights.py just wrote
+run('combine', [sys.executable, 'src/combine_auto.py'], cwd=SBX)
+run('export', PY + [f'{P}/export_site.py', SITE], cwd=P)
+run('preregister', PY + [f'{P}/prereg_models.py'], cwd=P)
+# ---- 7. guardrails G3, G4 ----
+if os.path.exists(f'{L}/accuracy_log.csv'):
+    a = pd.read_csv(f'{L}/accuracy_log.csv').dropna(subset=['forecast'])
+    for tp, g in a.groupby('type'):
+        g = g.tail(3)
+        if len(g) >= 2 and (~g.in_range.astype(bool)).sum() >= 2: review.append(f'{tp}: 2 of the last 3 calls outside the stated range')
+cur = jl(f'{SBX}/data/scenarios_final_current.json', {})
+if prev.get('final') and cur.get('final'):
+    d0p, d0c = sorted(prev['final'])[0], sorted(cur['final'])[0]
+    jump = cur['final'][d0c]['cut3500'] - prev['final'][d0p]['cut3500']
+    hc_new = (fresh.type == 'Healthcare').any() if len(fresh) else False
+    if abs(jump) > 8 and not hc_new: review.append(f'Healthcare headline moved {jump:+.1f} points without a healthcare round')
+# ---- 8. changelog ----
+if len(fresh):
+    acc = pd.read_csv(f'{L}/accuracy_log.csv') if os.path.exists(f'{L}/accuracy_log.csv') else pd.DataFrame()
+    for _, r in fresh.iterrows():
+        x = acc[acc['round'] == r['round']] if len(acc) else acc
+        call = f" Our saved call: {x.iloc[0].forecast:.1f} (range {x.iloc[0].low:.0f}-{x.iloc[0].high:.0f}), miss {x.iloc[0].error:+.1f}." if len(x) and pd.notna(x.iloc[0].get('forecast')) else ' No saved call to score.'
+        changelog('data', f'Round #{int(r["round"])} added: {r["type"]}, {pd.Timestamp(r["date"]).date()}', f'{int(r["itas"]):,} invited, cutoff {int(r["crs"])}.{call}')
+    k = (jl(f'{L}/hc_latest.json', {}) or {}).get('rule_effect_scale_kappa', {}).get('mean')
+    if prev.get('final') and cur.get('final'):
+        a0, b0 = prev['final'][sorted(prev['final'])[0]], cur['final'][sorted(cur['final'])[0]]
+        changelog('learned', 'Forecasts updated', f'Healthcare at 3,500 for the next possible round: {a0["cut3500"]} -> {b0["cut3500"]}. Rule-effect scale {prev_k} -> {k}. ' + ('; '.join(review) if review else 'All checks passed.'),
+                  'against a 491' if b0['cut3500'] > a0['cut3500'] else 'for a 491' if b0['cut3500'] < a0['cut3500'] else 'neutral')
+    st['last_round_seen'] = int(last['round'])
+st['status'] = 'review' if review else 'ok'; st['review'] = review; st['last_run'] = NOW()
+save_state()
+run('export', PY + [f'{P}/export_site.py', SITE], cwd=P)    # final export with the new state and changelog
+print('MACHINE RUN DONE', 'REVIEW: ' + '; '.join(review) if review else 'all checks passed')

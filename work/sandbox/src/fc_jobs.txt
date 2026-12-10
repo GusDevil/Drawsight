@@ -1,0 +1,16 @@
+7 true cec
+7 true nocec
+7 false cec
+7 false nocec
+11 true cec
+11 true nocec
+11 false cec
+11 false nocec
+3 true cec
+3 true nocec
+3 false cec
+3 false nocec
+5 true cec
+5 true nocec
+5 false cec
+5 false nocec

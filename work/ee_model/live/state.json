@@ -1,0 +1,37 @@
+{
+ "last_scored_round": 458,
+ "weeks_scored": [
+  "week_2026-10-26"
+ ],
+ "levels_plan_noted": true,
+ "levels_plan_2027_2029": {
+  "released": "2026-11-05",
+  "federal_high_skilled": {
+   "2027": 100000,
+   "2028": 100000,
+   "2029": 100000
+  },
+  "range": "87000-123000",
+  "prior_plan_2027": 111000
+ },
+ "rescore_checkpoint": {
+  "checked": "2026-11-24",
+  "distribution_asof": "2026-11-22",
+  "round": 454,
+  "published_501plus": 45822,
+  "dd1_601plus": 2068,
+  "dd2_501_600": 43754,
+  "projected_501plus": 36300,
+  "projected_90": [
+   33500,
+   39900
+  ],
+  "oct25_501plus": 21449,
+  "result": "well above range (+9,522 vs central, +5,922 above top of 90% range)",
+  "projected_521plus": 16700,
+  "note_521": "521+ not published by IRCC (bands are 501-600 and 601+); cannot be checked",
+  "implication": "more candidates gained points than modelled; CEC and healthcare cutoffs likely higher than the Oct 28 pre-registered forecasts",
+  "caveat": "as-of Nov 22 includes ~4 weeks of new arrivals since Oct 25; even so far above the range"
+ },
+ "last_run": "2026-11-27"
+}

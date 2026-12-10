@@ -1,0 +1,90 @@
+400|2026-03-03|Canadian Experience Class|Canadian Experience Class (CEC)|4000|508
+399|2026-03-02|Provincial Nominee Program|Provincial Nominee Program (PNP)|264|710
+398|2026-02-20|Healthcare and Social Services Occupations, 2026-Version 3|Healthcare and social services occupations|4000|467
+397|2026-02-19|Physicians with Canadian Work Experience, 2026-Version 1|Physicians with Canadian work experience|391|169
+396|2026-02-17|Canadian Experience Class|Canadian Experience Class (CEC)|6000|508
+395|2026-02-16|Provincial Nominee Program|Provincial Nominee Program (PNP)|279|789
+394|2026-02-06|French-Language proficiency 2026-Version 2|French-language proficiency|8500|400
+393|2026-02-03|Provincial Nominee Program|Provincial Nominee Program (PNP)|423|749
+392|2026-01-21|Canadian Experience Class|Canadian Experience Class (CEC)|6000|509
+391|2026-01-20|Provincial Nominee Program|Provincial Nominee Program (PNP)|681|746
+390|2026-01-07|Canadian Experience Class|Canadian Experience Class (CEC)|8000|511
+389|2026-01-05|Provincial Nominee Program|Provincial Nominee Program (PNP)|574|711
+388|2025-12-17|French language proficiency (Version 1)|French-language proficiency|6000|399
+387|2025-12-16|Canadian Experience Class|Canadian Experience Class (CEC)|5000|515
+386|2025-12-15|Provincial Nominee Program|Provincial Nominee Program (PNP)|399|731
+385|2025-12-11|Healthcare and social services occupations (Version 2)|Healthcare and social services occupations|1000|476
+384|2025-12-10|Canadian Experience Class|Canadian Experience Class (CEC)|6000|520
+383|2025-12-08|Provincial Nominee Program|Provincial Nominee Program (PNP)|1123|729
+382|2025-11-28|French language proficiency (Version 1)|French-language proficiency|6000|408
+381|2025-11-26|Canadian Experience Class|Canadian Experience Class (CEC)|1000|531
+380|2025-11-25|Provincial Nominee Program|Provincial Nominee Program (PNP)|777|699
+379|2025-11-14|Healthcare and social services occupations (Version 2)|Healthcare and social services occupations|3500|462
+378|2025-11-12|Canadian Experience Class|Canadian Experience Class (CEC)|1000|533
+377|2025-11-10|Provincial Nominee Program|Provincial Nominee Program (PNP)|714|738
+376|2025-10-29|French language proficiency (Version 1)|French-language proficiency|6000|416
+375|2025-10-28|Canadian Experience Class|Canadian Experience Class (CEC)|1000|533
+374|2025-10-27|Provincial Nominee Program|Provincial Nominee Program (PNP)|302|761
+373|2025-10-15|Healthcare and social services occupations (Version 2)|Healthcare and social services occupations|2500|472
+372|2025-10-14|Provincial Nominee Program|Provincial Nominee Program (PNP)|345|778
+371|2025-10-06|French language proficiency (Version 1)|French-language proficiency|4500|432
+370|2025-10-01|Canadian Experience Class|Canadian Experience Class (CEC)|1000|534
+369|2025-09-29|Provincial Nominee Program|Provincial Nominee Program (PNP)|291|855
+368|2025-09-18|Trade occupations (Version 2)|Trades occupations|1250|505
+367|2025-09-17|Education occupations (Version 1)|Education occupations|2500|462
+366|2025-09-15|Provincial Nominee Program|Provincial Nominee Program (PNP)|228|746
+365|2025-09-04|French language proficiency (Version 1)|French-language proficiency|4500|446
+364|2025-09-03|Canadian Experience Class|Canadian Experience Class (CEC)|1000|534
+363|2025-09-02|Provincial Nominee Program|Provincial Nominee Program (PNP)|249|772
+362|2025-08-19|Healthcare and social services occupations (Version 2)|Healthcare and social services occupations|2500|470
+361|2025-08-18|Provincial Nominee Program|Provincial Nominee Program (PNP)|192|800
+360|2025-08-08|French language proficiency (Version 1)|French-language proficiency|2500|481
+359|2025-08-07|Canadian Experience Class|Canadian Experience Class (CEC)|1000|534
+358|2025-08-06|Provincial Nominee Program|Provincial Nominee Program (PNP)|225|739
+357|2025-07-22|Healthcare and social services occupations (Version 2)|Healthcare and social services occupations|4000|475
+356|2025-07-21|Provincial Nominee Program|Provincial Nominee Program (PNP)|202|788
+355|2025-07-08|Canadian Experience Class|Canadian Experience Class (CEC)|3000|518
+354|2025-07-07|Provincial Nominee Program|Provincial Nominee Program (PNP)|356|750
+353|2025-06-26|Canadian Experience Class|Canadian Experience Class (CEC)|3000|521
+352|2025-06-23|Provincial Nominee Program|Provincial Nominee Program (PNP)|503|742
+351|2025-06-12|Canadian Experience Class|Canadian Experience Class (CEC)|3000|529
+350|2025-06-10|Provincial Nominee Program|Provincial Nominee Program (PNP)|125|784
+349|2025-06-04|Healthcare and social services occupations (Version 2)|Healthcare and social services occupations|500|504
+348|2025-06-02|Provincial Nominee Program|Provincial Nominee Program (PNP)|277|726
+347|2025-05-13|Canadian Experience Class|Canadian Experience Class (CEC)|500|547
+346|2025-05-12|Provincial Nominee Program|Provincial Nominee Program (PNP)|511|706
+345|2025-05-02|Healthcare and social services occupations (Version 2)|Healthcare and social services occupations|500|510
+344|2025-05-01|Education occupations (Version 1)|Education occupations|1000|479
+343|2025-04-28|Provincial Nominee Program|Provincial Nominee Program (PNP)|421|727
+342|2025-04-14|Provincial Nominee Program|Provincial Nominee Program (PNP)|825|764
+341|2025-03-21|French language proficiency (Version 1)|French-language proficiency|7500|379
+340|2025-03-17|Provincial Nominee Program|Provincial Nominee Program (PNP)|536|736
+339|2025-03-06|French language proficiency (Version 1)|French-language proficiency|4500|410
+338|2025-03-03|Provincial Nominee Program|Provincial Nominee Program (PNP)|725|667
+337|2025-02-19|French language proficiency (Version 1)|French-language proficiency|6500|428
+336|2025-02-17|Provincial Nominee Program|Provincial Nominee Program (PNP)|646|750
+335|2025-02-05|Canadian Experience Class|Canadian Experience Class (CEC)|4000|521
+334|2025-02-04|Provincial Nominee Program|Provincial Nominee Program (PNP)|455|802
+333|2025-01-23|Canadian Experience Class|Canadian Experience Class (CEC)|4000|527
+332|2025-01-08|Canadian Experience Class|Canadian Experience Class (CEC)|1350|542
+331|2025-01-07|Provincial Nominee Program|Provincial Nominee Program (PNP)|471|793
+330|2024-12-16|Provincial Nominee Program|Provincial Nominee Program (PNP)|1085|727
+329|2024-12-03|French language proficiency (Version 1)|French-language proficiency|800|466
+328|2024-12-02|Provincial Nominee Program|Provincial Nominee Program (PNP)|676|705
+327|2024-11-20|Healthcare occupations (Version 1)|Healthcare and social services occupations|3000|463
+326|2024-11-19|Canadian Experience Class|Canadian Experience Class (CEC)|400|539
+325|2024-11-18|Provincial Nominee Program|Provincial Nominee Program (PNP)|174|816
+324|2024-11-15|French language proficiency (Version 1)|French-language proficiency|800|478
+323|2024-11-13|Canadian Experience Class|Canadian Experience Class (CEC)|400|547
+322|2024-11-12|Provincial Nominee Program|Provincial Nominee Program (PNP)|733|812
+321|2024-10-23|Trade occupations (Version 1)|Trades occupations|1800|433
+320|2024-10-22|Canadian Experience Class|Canadian Experience Class (CEC)|400|539
+319|2024-10-21|Provincial Nominee Program|Provincial Nominee Program (PNP)|648|791
+318|2024-10-10|French language proficiency (Version 1)|French-language proficiency|1000|444
+317|2024-10-09|Canadian Experience Class|Canadian Experience Class (CEC)|500|539
+316|2024-10-07|Provincial Nominee Program|Provincial Nominee Program (PNP)|1613|743
+315|2024-09-19|Canadian Experience Class|Canadian Experience Class (CEC)|4000|509
+314|2024-09-13|French language proficiency (Version 1)|French-language proficiency|1000|446
+313|2024-09-09|Provincial Nominee Program|Provincial Nominee Program (PNP)|911|732
+312|2024-08-27|Canadian Experience Class|Canadian Experience Class (CEC)|3300|507
+311|2024-08-26|Provincial Nominee Program|Provincial Nominee Program (PNP)|1121|694
