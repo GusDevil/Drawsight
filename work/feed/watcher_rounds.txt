@@ -1,0 +1,2 @@
+# New IRCC rounds sent by the owner's Express Entry watchers (Claude scheduled tasks). One line per round, newest anywhere, same format as
+# IRCC's feed: drawNumber|drawDate|drawName|drawSize|drawCRS|drawDistributionAsOn|dd1|...|dd18. A push to this file starts the machine.

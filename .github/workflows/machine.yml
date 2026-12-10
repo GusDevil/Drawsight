@@ -1,6 +1,9 @@
 # The machine: checks IRCC, learns from new rounds, re-forecasts and publishes. Runs on GitHub's servers for free.
 name: machine
 on:
+  push:
+    branches: [main]
+    paths: ['work/feed/watcher_rounds.txt']   # a watcher sent a new round: process it now
   schedule:
     - cron: '7 13-23 * * 1-5'   # every hour 8:07 to 18:07 Toronto time (winter), Monday to Friday
     - cron: '7 0-3 * * 2-6'     # every hour 19:07 to 22:07 Toronto time, Monday to Friday evenings
@@ -25,6 +28,8 @@ jobs:
     timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -58,7 +63,8 @@ jobs:
           git add -A site/data work/ee_model work/hist work/pipeline work/sandbox/data work/bt3 work/nov22
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           git commit -q -m "Machine run $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
+          # a watcher may have pushed a new round while this run worked: put this run's results on top, then push
+          for i in 1 2 3; do git pull -q --rebase --autostash origin main && git push -q && exit 0; sleep 5; done; exit 1
       - name: Alert if the weekly re-test found a better method
         if: always()
         env:
