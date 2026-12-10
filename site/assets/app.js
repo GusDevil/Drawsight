@@ -139,7 +139,7 @@
     document.body.append(f);
     data('meta').then(m => {
       const rev = (m.review || []).length ? `<span class="flag">Under review: ${esc(m.review.join(', '))}</span>` : '';
-      $('#statusbar').innerHTML = `<span class="indep">Independent. Not IRCC or the Government of Canada.</span><span>Latest IRCC round: <b>#${m.last_round.n}</b> ${esc(typeName(m.last_round.type))}, ${fmtDate(m.last_round.date, 'y')}, cutoff <b>${m.last_round.cutoff}</b></span><span>Model updated ${esc(fmtDate(m.updated.slice(0, 10)))} at ${esc(m.updated.slice(11, 16))} ET</span>${rev}`;
+      $('#statusbar').innerHTML = `<span class="indep">Independent. Not IRCC or the Government of Canada.</span><span>Latest IRCC round: <b>#${m.last_round.n}</b> ${esc(typeName(m.last_round.type))}, ${fmtDate(m.last_round.date, 'y')}, cutoff <b>${m.last_round.cutoff}</b></span><span>Model updated ${esc(fmtDate(m.updated.slice(0, 10)))} at ${esc(m.updated.slice(11, 16))} ET</span>${rev}${(m.fetch_failures || 0) >= 2 && m.feed_fail_since ? `<span>IRCC's data feed hasn't answered since ${esc(fmtDate(m.feed_fail_since.slice(0, 10)))} at ${esc(m.feed_fail_since.slice(11, 16))} ET. We keep checking every hour; a round IRCC published since then may not show yet.</span>` : ''}`;
     }).catch(() => { $('#statusbar').textContent = 'Could not load the latest data. Refresh the page to try again.'; });
     consent();
   }

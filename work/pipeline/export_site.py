@@ -494,5 +494,6 @@ for f in ('categories_2026.json', 'highwage_2026.json', 'noc_2021.json'):
     if os.path.exists(f'{PIPE}/{f}'): json.dump(json.load(open(f'{PIPE}/{f}')), open(f'{OUT}/{f}', 'w'), separators=(',', ':'))
 status = state.get('status', 'ok')
 dump('meta.json', dict(updated=NOW, today=str(TODAY.date()), last_round=dict(n=last['n'], date=last['date'], type=last['type'], size=last['size'], cutoff=last['cutoff']),
-                       pool_asof=lastpool.get('asof'), status=status, review=state.get('review', []), last_check=state.get('last_check', NOW)))
+                       pool_asof=lastpool.get('asof'), status=status, review=state.get('review', []), last_check=state.get('last_check', NOW),
+                       fetch_failures=int(state.get('fetch_failures', 0)), feed_fail_since=state.get('feed_fail_since'), last_feed_ok=state.get('last_feed_ok')))
 print('export ok:', OUT, '| week', cur['monday'], 'happened', [x['type'] for x in cur['happened']], 'expected', [(e['type'], e['p_now']) for e in cur['expected'][:6]])

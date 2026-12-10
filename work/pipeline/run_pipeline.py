@@ -39,13 +39,20 @@ PY = [sys.executable, '-I']
 # ---- 1. fetch + ingest (G1) ----
 new_rounds = []
 rf = sys.argv[sys.argv.index('--rounds-file') + 1] if '--rounds-file' in sys.argv else '/tmp/ee_new_rounds.txt'
+feed_ok, feed_back = True, False
 if '--rounds-file' not in sys.argv:
-    ok, out = run('fetch', PY + [f'{P}/fetch_ircc.py', rf], cwd=P, timeout=180)
-    if not ok:
-        review.append('IRCC feed unreachable'); st['status'] = 'ok' if st.get('status') != 'review' else 'review'
-        save_state(); sys.exit(0)        # nothing new can be learned; the site keeps the last good state
+    ok, out = run('fetch', PY + [f'{P}/fetch_ircc.py', rf], cwd=P, timeout=420)
+    if ok:
+        feed_back = int(st.get('fetch_failures', 0)) > 0   # the feed answers again after failures: save that even if nothing else changed
+        st['fetch_failures'] = 0; st.pop('feed_fail_since', None); st['last_feed_ok'] = NOW()
+    else:
+        # IRCC's feed did not answer. Count it (3 in a row opens an issue); a daily refresh still re-runs the models on the data we have.
+        feed_ok = False
+        st['fetch_failures'] = int(st.get('fetch_failures', 0)) + 1; st.setdefault('feed_fail_since', NOW())
+        if not ('--refresh' in sys.argv or '--force' in sys.argv):
+            save_state(); sys.exit(0)    # nothing new can be learned; the site keeps the last good state
 bk = {f: open(f).read() for f in (f'{W}/ee_model/data/ircc_rounds.csv', f'{W}/hist/ee_rounds_all.csv')}
-ok, out = run('ingest', [sys.executable, 'ingest.py', rf])
+ok, out = run('ingest', [sys.executable, 'ingest.py', rf]) if feed_ok else (True, 'NO NEW ROUNDS (feed not reached; refreshing on the data we have)')
 if 'WARNING' in out or not ok:
     for f, txt in bk.items(): open(f, 'w').write(txt)
     review.append('IRCC data did not add up: new round not used'); st['status'] = 'review'; st['review'] = review
@@ -54,6 +61,7 @@ if 'WARNING' in out or not ok:
 new_rounds = re.findall(r'^\s*(\d+)\s', out, re.M) if 'NO NEW ROUNDS' not in out else []
 if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv):
     # nothing to learn; the daily --refresh run updates the week view (in-week chances move by the day)
+    if feed_back: save_state()
     print('NO NEW ROUNDS'); sys.exit(0)
 
 prev = jl(f'{SBX}/data/scenarios_final_current.json', {}); prev_k = (jl(f'{L}/hc_latest.json', {}) or {}).get('rule_effect_scale_kappa', {}).get('mean')

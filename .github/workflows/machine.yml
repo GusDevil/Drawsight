@@ -82,7 +82,9 @@ jobs:
         run: |
           STATUS=$(python3 -c "import json;print(json.load(open('work/pipeline/machine_state.json')).get('status','ok'))" 2>/dev/null || echo unknown)
           REVIEW=$(python3 -c "import json;print('; '.join(json.load(open('work/pipeline/machine_state.json')).get('review',[])))" 2>/dev/null || echo "")
-          if [ "${{ job.status }}" != "success" ] || [ "$STATUS" = "review" ]; then
+          FEEDFAIL=$(python3 -c "import json;print(int(json.load(open('work/pipeline/machine_state.json')).get('fetch_failures',0)))" 2>/dev/null || echo 0)
+          [ "$FEEDFAIL" -ge 3 ] && REVIEW="IRCC's feed did not answer on the last $FEEDFAIL checks (since $(python3 -c "import json;print(json.load(open('work/pipeline/machine_state.json')).get('feed_fail_since',''))")). Forecasts still refresh nightly on the data we have; new rounds are not picked up until the feed answers. ${REVIEW}" && STATUS="feed unreachable"
+          if [ "${{ job.status }}" != "success" ] || [ "$STATUS" = "review" ] || [ "$FEEDFAIL" -ge 3 ]; then
             OPEN=$(gh issue list --label machine --state open --json number --jq 'length' 2>/dev/null || echo 0)
             if [ "$OPEN" = "0" ]; then
               gh label create machine --color B42318 --force >/dev/null 2>&1 || true
