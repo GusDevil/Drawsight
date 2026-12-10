@@ -7,7 +7,7 @@
     tagline: 'Express Entry forecasts, scored in public',
     domain: 'expressentrydrawsight.com',     // set with tools/set_domain.py
     contact: 'contact@expressentrydrawsight.com',   // forwards to your inbox with Cloudflare Email Routing (see HOSTING-GUIDE.md)
-    adsenseClient: '',                       // e.g. 'ca-pub-1234567890123456' once AdSense approves the site; empty = no ads load
+    adsenseClient: 'ca-pub-5928139543583447',                       // e.g. 'ca-pub-1234567890123456' once AdSense approves the site; empty = no ads load
     adSlots: {home: '', forecasts: '', calculator: '', lookback: ''}
   };
   window.SITE = SITE;
@@ -146,7 +146,7 @@
 
   // ---------- ads (AdSense only after consent and only when configured) ----------
   function adSlot(name) {
-    return `<aside class="ad" aria-label="Advertisement" data-slot="${esc(name)}"><div class="ad-label">Advertisement</div><div class="ad-box">${SITE.adsenseClient ? '' : 'Ad space'}</div></aside>`;
+    return `<aside class="ad${SITE.adsenseClient ? ' wait' : ''}" aria-label="Advertisement" data-slot="${esc(name)}"><div class="ad-label">Advertisement</div><div class="ad-box">${SITE.adsenseClient ? '' : 'Ad space'}</div></aside>`;
   }
   function loadAds() {
     if (!SITE.adsenseClient || window.__adsLoaded) return;

@@ -1,2 +1,1 @@
-# Replace pub-0000000000000000 with your AdSense publisher ID once approved, then remove this line.
-# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+google.com, pub-5928139543583447, DIRECT, f08c47fec0942fa0
