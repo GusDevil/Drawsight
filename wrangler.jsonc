@@ -1,0 +1,16 @@
+{
+  // Cloudflare Workers settings for expressentrydrawsight.com. Cloudflare reads this file on every deploy from GitHub.
+  "name": "drawsight",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/geo"],
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "expressentrydrawsight.com", "custom_domain": true },
+    { "pattern": "www.expressentrydrawsight.com", "custom_domain": true }
+  ]
+}

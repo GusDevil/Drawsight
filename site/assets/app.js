@@ -135,43 +135,84 @@
     const f = document.createElement('footer');
     f.innerHTML = `<div class="wrap"><div class="cols"><div class="disclaimer"><p><b>${esc(SITE.name)}</b> is an independent project. It is not affiliated with Immigration, Refugees and Citizenship Canada (IRCC) or the Government of Canada.
       Forecasts are estimates from statistical models and can be wrong. They are not immigration or legal advice. Official round results are published by IRCC on canada.ca.</p></div>
-      <div><a href="about.html">About</a><br><a href="how.html">How it works</a><br><a href="changelog.html">Changelog</a><br><a href="privacy.html">Privacy and cookies</a><br><a href="terms.html">Terms</a></div></div></div>`;
+      <div><a href="about.html">About</a><br><a href="how.html">How it works</a><br><a href="changelog.html">Changelog</a><br><a href="privacy.html">Privacy and cookies</a><br><a href="#" id="ad-choices">Ad choices</a><br><a href="terms.html">Terms</a></div></div></div>`;
     document.body.append(f);
+    $('#ad-choices', f).addEventListener('click', adChoices);
     data('meta').then(m => {
       const rev = (m.review || []).length ? `<span class="flag">Under review: ${esc(m.review.join(', '))}</span>` : '';
       $('#statusbar').innerHTML = `<span class="indep">Independent. Not IRCC or the Government of Canada.</span><span>Latest IRCC round: <b>#${m.last_round.n}</b> ${esc(typeName(m.last_round.type))}, ${fmtDate(m.last_round.date, 'y')}, cutoff <b>${m.last_round.cutoff}</b></span><span>Model updated ${esc(fmtDate(m.updated.slice(0, 10)))} at ${esc(m.updated.slice(11, 16))} ET</span>${rev}${(m.fetch_failures || 0) >= 2 && m.feed_fail_since ? `<span>IRCC's data feed hasn't answered since ${esc(fmtDate(m.feed_fail_since.slice(0, 10)))} at ${esc(m.feed_fail_since.slice(11, 16))} ET. We keep checking every hour; a round IRCC published since then may not show yet.</span>` : ''}`;
     }).catch(() => { $('#statusbar').textContent = 'Could not load the latest data. Refresh the page to try again.'; });
-    consent();
+    startAds();
   }
 
-  // ---------- ads (AdSense only after consent and only when configured) ----------
+  // ---------- ads ----------
+  // The AdSense script is in every page's <head> with ad requests paused. Here we decide how ads may be shown, then release them:
+  //   most of Canada and elsewhere: personalised by default (notice + one-tap opt-out, as the OPC's opt-out guidance describes)
+  //   Quebec, or location unknown: non-personalised until the visitor opts in (Law 25, s. 8.1: profiling off by default)
+  //   EEA, UK, Switzerland: Google's own certified consent screen decides (Google's EU user consent policy)
+  // A visitor's own choice ("Ad choices" in the footer) always wins and is remembered on this device.
+  const CMP_COUNTRIES = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' '));
   function adSlot(name) {
     return `<aside class="ad${SITE.adsenseClient ? ' wait' : ''}" aria-label="Advertisement" data-slot="${esc(name)}"><div class="ad-label">Advertisement</div><div class="ad-box">${SITE.adsenseClient ? '' : 'Ad space'}</div></aside>`;
   }
-  function loadAds() {
-    if (!SITE.adsenseClient || window.__adsLoaded) return;
-    window.__adsLoaded = true;
-    const s = document.createElement('script'); s.async = true; s.crossOrigin = 'anonymous';
-    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(SITE.adsenseClient);
-    document.head.append(s);
-    $$('.ad').forEach(a => {
+  async function visitorPlace() {
+    const c = store.get('geo', null);
+    if (c && c.at && Date.now() - c.at < 864e5) return c;
+    try {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 3000);
+      const r = await fetch('/geo', {cache: 'no-store', signal: ctl.signal}); clearTimeout(t);
+      if (!r.ok) throw new Error('geo ' + r.status);
+      const g = await r.json(); const v = {country: g.country || null, region: g.region || null, at: Date.now()};
+      store.set('geo', v); return v;
+    } catch (e) { return {country: null, region: null, at: 0}; }
+  }
+  function adDefault(g) {
+    if (g.country && CMP_COUNTRIES.has(g.country)) return 'cmp';
+    if (!g.country || (g.country === 'CA' && g.region === 'QC')) return 'npa';
+    return 'personalised';
+  }
+  let adState = null;
+  async function startAds() {
+    if (!SITE.adsenseClient) return;
+    const g = await visitorPlace(); const def = adDefault(g); const choice = store.get('adchoice', null);
+    const mode = def === 'cmp' ? 'cmp' : (choice || def);
+    adState = {mode, def, choice, g};
+    const q = window.adsbygoogle = window.adsbygoogle || [];
+    if (mode === 'npa') q.requestNonPersonalizedAds = 1; else if (mode === 'personalised') q.requestNonPersonalizedAds = 0;
+    q.pauseAdRequests = 0;
+    fillAds();
+    if (mode !== 'cmp' && !choice) adNotice(mode, true);
+  }
+  function fillAds() {
+    if (!SITE.adsenseClient || !adState) return;
+    const q = window.adsbygoogle = window.adsbygoogle || [];
+    $$('.ad:not(.live)').forEach(a => {
       const slot = SITE.adSlots[a.dataset.slot] || '';
       a.classList.add('live');
       a.querySelector('.ad-box').innerHTML = `<ins class="adsbygoogle" style="display:block" data-ad-client="${esc(SITE.adsenseClient)}" ${slot ? `data-ad-slot="${esc(slot)}"` : ''} data-ad-format="auto" data-full-width-responsive="true"></ins>`;
-      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* ad blocked */ }
+      try { q.push({}); } catch (e) { /* ad blocked */ }
     });
   }
-  function consent() {
-    if (!SITE.adsenseClient) return;            // nothing to consent to until ads are switched on
-    const c = store.get('consent', null);
-    if (c === 'yes') return loadAds();
-    if (c === 'no') return;
-    const box = document.createElement('div'); box.className = 'consent'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Cookie choice');
-    box.innerHTML = `<b>Ads and cookies</b><p class="small" style="margin:6px 0 0">This site is free and paid for by ads from Google AdSense. Google uses cookies to show and measure ads. You can say no and still use everything. <a href="privacy.html">Details</a></p>
-      <div class="actions"><button class="btn primary" data-c="yes">Allow ad cookies</button><button class="btn" data-c="no">No thanks</button></div>`;
+  function setAdChoice(v) { store.set('adchoice', v); location.reload(); }
+  function adNotice(mode, firstVisit) {
+    const old = $('.consent'); if (old) old.remove();
+    if (mode === 'cmp') { try { (window.googlefc = window.googlefc || {}).callbackQueue = window.googlefc.callbackQueue || []; window.googlefc.callbackQueue.push(() => window.googlefc.showRevocationMessage()); } catch (e) {} return; }
+    const box = document.createElement('div'); box.className = 'consent'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Ad choices');
+    const on = mode === 'personalised';
+    box.innerHTML = on
+      ? `<b>Ads on this site</b><p class="small" style="margin:6px 0 0">${esc(SITE.name)} is free and paid for by ads from Google AdSense. Google uses cookies to choose and measure ads, including ads personalised to your interests. You can turn personalisation off now or any time from “Ad choices” at the bottom of every page. <a href="privacy.html">Details</a></p>
+        <div class="actions"><button class="btn primary" data-c="ok">OK</button><button class="linklike" data-c="npa">Turn off personalised ads</button></div>`
+      : `<b>Ads on this site</b><p class="small" style="margin:6px 0 0">${esc(SITE.name)} is free and paid for by ads from Google AdSense. ${adState && adState.def === 'npa' && !adState.choice ? 'Ads here are not personalised unless you allow it.' : 'You turned off personalised ads.'} Google still uses some cookies to limit repeats, count ads and stop fraud. <a href="privacy.html">Details</a></p>
+        <div class="actions"><button class="btn primary" data-c="personalised">Allow personalised ads</button><button class="btn" data-c="keep">${firstVisit ? 'Keep them off' : 'Keep off'}</button></div>`;
     document.body.append(box);
-    box.addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.c; if (!v) return; store.set('consent', v); box.remove(); if (v === 'yes') loadAds(); });
+    box.addEventListener('click', e => {
+      const v = e.target.dataset && e.target.dataset.c; if (!v) return;
+      if (v === 'ok') { store.set('adchoice', 'personalised'); box.remove(); }
+      else if (v === 'keep') { store.set('adchoice', 'npa'); box.remove(); }
+      else if (v === 'npa' || v === 'personalised') { if (adState && adState.mode === v) { store.set('adchoice', v); box.remove(); } else setAdChoice(v); }
+    });
   }
+  function adChoices(e) { if (e) e.preventDefault(); if (!adState) return; adNotice(adState.mode, false); }
 
   // ---------- "How we got this" panel ----------
   function explainType(e, week, opts) {
@@ -230,6 +271,6 @@
   document.addEventListener('DOMContentLoaded', () => {
     shell();
     const fn = window.PAGES && window.PAGES[document.body.dataset.page];
-    if (fn) fn().catch(err => { console.error(err); const m = $('#main'); if (m) m.insertAdjacentHTML('afterbegin', `<div class="alert">Part of this page could not load (${esc(err.message)}). Refresh to try again.</div>`); });
+    if (fn) fn().then(() => fillAds()).catch(err => { console.error(err); const m = $('#main'); if (m) m.insertAdjacentHTML('afterbegin', `<div class="alert">Part of this page could not load (${esc(err.message)}). Refresh to try again.</div>`); });
   });
 })();

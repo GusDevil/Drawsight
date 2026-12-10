@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-adsense-account" content="ca-pub-5928139543583447">
+<script>(window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1;</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5928139543583447" crossorigin="anonymous"></script>
 <title>Privacy and cookies | DrawSight</title>
 <meta name="description" content="How this site handles data, cookies and ads.">
 <link rel="canonical" href="https://expressentrydrawsight.com/privacy.html">
@@ -17,21 +19,27 @@
 <body data-page="static">
 <main id="main"><div class="wrap">
 <h1>Privacy and cookies</h1>
-<p class="lede">Short version: what you type into the calculator stays on your device. Ads, once switched on, come from Google AdSense, and only load cookies if you agree.</p>
+<p class="lede">Short version: what you type into the calculator stays on your device. The site is paid for by Google ads. You can turn off personalised ads at any time with <a href="#" class="js-adchoices">Ad choices</a> (also at the bottom of every page).</p>
 <h2>Your calculator answers</h2>
 <p>The calculator runs entirely in your browser. Your answers are saved in your browser's local storage so other pages can show where your score sits. They are never sent to us or anyone else. Use <b>Clear my answers</b> on the calculator page to delete them.</p>
 <h2>Ads</h2>
-<p>The site is free and is paid for by ads from Google AdSense. Google, as a third-party vendor, uses cookies to serve ads based on your visits to this and other websites. Before any ad code loads, the site asks you. If you say no, no ad cookies are set and every feature still works.</p>
+<p>The site is free and is paid for by ads from Google AdSense. Google, as a third-party vendor, uses cookies to serve ads based on your visits to this and other websites. How ads start depends on where you are, using the country and province your connection comes from:</p>
+<ul>
+<li><b>Most of Canada and most other places:</b> ads can be personalised from your first visit. A notice tells you so, and one tap on <b>Turn off personalised ads</b> switches personalisation off straight away and stays off on this device.</li>
+<li><b>Quebec, or if your location can't be told:</b> ads start <b>non-personalised</b>. They are only personalised if you choose <b>Allow personalised ads</b>.</li>
+<li><b>European Union, EEA, UK and Switzerland:</b> Google's own consent screen asks you first and records your choice.</li>
+</ul>
+<p>Non-personalised ads are chosen from the page you are reading and your general location, not your browsing history. Google still uses some cookies or similar storage for them, to limit how often you see the same ad, to count ads and to fight fraud. You can change your choice at any time with <a href="#" class="js-adchoices">Ad choices</a>. Your choice and your general location are remembered in your browser's local storage, not on our side.</p>
 <p>You can opt out of personalised advertising at <a href="https://adssettings.google.com/" rel="noopener">Google's Ads Settings</a>, and learn how Google uses information from sites that use its services at <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">policies.google.com/technologies/partner-sites</a>. You can also visit <a href="https://www.aboutads.info" rel="noopener">aboutads.info</a> to opt out of some third-party vendors' use of cookies for personalised advertising.</p>
 <h2>Fonts</h2>
 <p>The typeface (Atkinson Hyperlegible) is loaded from the jsDelivr content network, which receives your IP address to deliver the file, like any website request. No cookies are involved.</p>
 <h2>Hosting</h2>
-<p>The site is static and served by its hosting provider, which keeps standard server logs (such as IP address and pages requested) for security and reliability.</p>
+<p>The site is served by Cloudflare, which keeps standard server logs (such as IP address and pages requested) for security and reliability. To decide how ads start, the page asks our server for your country and province, which Cloudflare works out from your connection. We do not store that answer on our side; your browser keeps it for a day.</p>
 <h2>Analytics</h2>
 <p>None at the moment. If that changes, this page will say so first.</p>
 <h2>Your rights</h2>
-<p>Canada's privacy law (PIPEDA) applies. Since we hold no personal information from the calculator, there is nothing of yours to access or delete on our side. For ads data, use Google's controls above. Questions: <span id="contact"></span>.</p>
-<script>document.addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('contact');if(c&&window.SITE){c.innerHTML='<a href="mailto:'+window.SITE.contact+'">'+window.SITE.contact+'</a>'}});</script>
+<p>Canada's privacy law (PIPEDA) applies, and Quebec's law for visitors in Quebec. Since we hold no personal information from the calculator, there is nothing of yours to access or delete on our side. For ads data, use Ad choices and Google's controls above. Questions: <span id="contact"></span>.</p>
+<script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.js-adchoices').forEach(x=>x.addEventListener('click',e=>{e.preventDefault();const f=document.getElementById('ad-choices');if(f)f.click();}));const c=document.getElementById('contact');if(c&&window.SITE){c.innerHTML='<a href="mailto:'+window.SITE.contact+'">'+window.SITE.contact+'</a>'}});</script>
 </div></main>
 <script src="assets/app.js" defer></script>
 </body>
