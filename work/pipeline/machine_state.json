@@ -1,57 +1,15 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2026-12-09T20:55",
+ "last_check": "2026-12-09T22:32",
  "last_run": "2026-12-09T20:55",
  "last_round_seen": 458,
  "steps": [
   {
    "step": "fetch",
    "status": "failed",
-   "seconds": 61,
-   "tail": "roxy: no rule or network setting allows this host)> | with_curl ee_rounds_123_en.json: curl exit 22: curl: (22) The requested URL returned error: 403 | with_python ee_rounds_123_en.json: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)> | with_curl ee_rounds_123_en.json: curl exit 22: curl: (22) The requested URL returned error: 403\n"
-  },
-  {
-   "step": "next_round",
-   "status": "ok",
-   "seconds": 25,
-   "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
-  },
-  {
-   "step": "week_call",
-   "status": "ok",
-   "seconds": 0,
-   "tail": "0.036,\n  \"SeniorManagers\": 0.236,\n  \"Transport\": 0.041,\n  \"Military\": 0.036,\n  \"any_other_category\": 0.01\n },\n \"method\": \"smoothed share of draw weeks by draw-weeks-since-last (2025-26, 2026 double weight); Healthcare = half that + half days-since-last lognormal hazard (bt3/iter3_timing.py)\",\n \"healthcare_parts\": {\n  \"week_model\": 0.339,\n  \"days_since_hazard\": 0.212,\n  \"days_since_last\": 108\n }\n}\n"
-  },
-  {
-   "step": "hc_model",
-   "status": "ok",
-   "seconds": 1,
-   "tail": "raw_week\": 0.109,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.303,\n  \"p_round_in_week\": {\n   \"2026-12-10\": 0.291,\n   \"2026-12-24\": 0.078,\n   \"2027-01-07\": 0.109,\n   \"2027-01-21\": 0.087,\n   \"2027-02-04\": 0.07,\n   \"2027-02-18\": 0.057,\n   \"later\": 0.308\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
-  },
-  {
-   "step": "learn_weights",
-   "status": "ok",
-   "seconds": 0,
-   "tail": "WEIGHTS {'main': 0.5, 'sandbox': 0.5, 'n_scored': 0, 'note': '50/50 until post-Nov 3 healthcare rounds are scored'}\n"
-  },
-  {
-   "step": "combine",
-   "status": "ok",
-   "seconds": 0,
-   "tail": ".589) pcf 0.0\n2026-12-24 | main 489 0.394 | A 491.3 0.311 | B 492.5 0.311 | FINAL 3500 490.4 (487.4, 496.1) P491 0.353 (0.013, 0.514) pcf 0.764\n2027-01-07 | main 491 0.338 | A 494.5 0.19 | B 496.6 0.09 | FINAL 3500 493.3 (490.2, 499.6) P491 0.239 (0.013, 0.408) pcf 0.764\n2027-01-21 | main 493 0.264 | A 496.4 0.09 | B 498.9 0.013 | FINAL 3500 495.3 (492.4, 501.9) P491 0.158 (0.01, 0.287) pcf 0.764\n"
-  },
-  {
-   "step": "export",
-   "status": "ok",
-   "seconds": 0,
-   "tail": "export ok: /home/claude/work/site/data | week 2026-12-07 happened ['PNP', 'CEC'] expected [('French', 0.382), ('Healthcare', 0.223), ('SeniorManagers', 0.222), ('Physicians', 0.199), ('Transport', 0.041), ('Trades', 0.031)]\n"
-  },
-  {
-   "step": "preregister",
-   "status": "ok",
-   "seconds": 0,
-   "tail": "e_adj (site headline)'), ('SeniorManagers', 'last_size_adj (site headline)'), ('SeniorManagers', 'pool simulation'), ('STEM', 'last_size_adj (site headline)'), ('STEM', 'pool simulation'), ('Education', 'last_size_adj (site headline)'), ('Education', 'pool simulation'), ('Transport', 'last_size_adj (site headline)'), ('Transport', 'pool simulation'), ('Military', 'last_size_adj (site headline)')]\n"
+   "seconds": 196,
+   "tail": "FETCH FAILED: with_python ee_rounds_123_en.json: The read operation timed out | with_curl ee_rounds_123_en.json: curl exit 92: curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2) | with_python ee_rounds_123_en.json: The read operation timed out | with_curl ee_rounds_123_en.json: curl exit 92: curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)\n"
   }
  ],
  "weights": {
@@ -62,6 +20,6 @@
    "note": "50/50 until post-Nov 3 healthcare rounds are scored"
   }
  },
- "fetch_failures": 1,
+ "fetch_failures": 2,
  "feed_fail_since": "2026-12-09T20:50"
 }
