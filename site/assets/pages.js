@@ -1,7 +1,7 @@
 /* Page renderers. Each returns a promise. Uses window.DS helpers from app.js. */
 (function () {
   'use strict';
-  const {simNote, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvitedRound, pInvited, typeName, confLabel, DAYS, $, $$} = window.DS;
+  const {simNote, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvitedRound, pInvited, typeName, confLabel, DAYS, $, $$, wireTabs} = window.DS;
   const P = window.PAGES = window.PAGES || {};
   const you = () => { const s = store.get('score', null); return s && s.total ? s.total : null; };
   const youCats = () => store.get('cats', null);
@@ -209,6 +209,11 @@
       <div class="wrap">
         <h1>Express Entry rounds this week</h1>
         <p class="lede">${esc(fmtRange(wk.monday, wk.friday))}. Rounds IRCC has confirmed are solid. Everything with a dotted edge is our forecast, with its chance and its likely range.</p>
+        <details class="panel read-guide"><summary>How to read this week's forecasts</summary>
+          <ul class="small"><li>Solid green cards are rounds IRCC has confirmed; dotted gold cards are DrawSight forecasts, not announcements.</li>
+            <li><b>Chance this week</b> estimates whether a round of that type will happen. <b>Your chance if it runs</b> estimates whether your score reaches its cutoff. They answer different questions.</li>
+            <li>The <b>likely range</b> is an 80% model range: in testing, about 8 in 10 cutoffs should fall inside it. It is not a guarantee.</li></ul>
+        </details>
         <div class="you-bar">${y ? `<div><span class="muted small">Your CRS score</span><div class="you-score num">${y}</div></div><div class="you-cats"><span class="muted small">You look eligible for</span><div>${(youCats() || []).length ? [...new Set(youCats())].map(c => `<span class="pill">${esc(typeName(c))}</span>`).join(' ') : '<span class="small">Add your occupation in the calculator to see your categories.</span>'}</div></div><a class="btn" href="calculator.html">Update</a>`
           : `<div><b>Where do you stand?</b><div class="small muted">Work out your CRS score with the Nov 2026 rules and see which programs and categories you qualify for. Every forecast on this page then shows your chance.</div></div><a class="btn primary" href="calculator.html">Calculate my score and eligibility</a>`}</div>
         <section class="week" aria-label="This week, day by day">
@@ -261,11 +266,12 @@
     const order = ['Healthcare', 'CEC', 'French', 'PNP', 'Physicians', 'SeniorManagers', 'STEM', 'Trades', 'Education', 'Transport', 'Researchers', 'Military', 'FSW', 'FST', 'General', 'Agriculture'];
     const types = order.filter(t => fc.types[t]);
     const sel = new URLSearchParams(location.search).get('type') || (youCats() && youCats()[0]) || 'Healthcare';
+    const initial = types.includes(sel) ? sel : 'Healthcare';
     const main = $('#main');
     main.innerHTML = `<div class="wrap"><h1>Forecasts for every round type</h1>
       <p class="lede">The next round's cutoff for each program and category, by round size, with the chance of a round in the next draw week. Pick a type.</p>
-      <div class="steps" role="tablist" aria-label="Round type">${types.map(t => `<button role="tab" aria-selected="${t === sel}" data-t="${t}">${esc(typeName(t))}</button>`).join('')}</div>
-      <div id="fc-body"></div>${adSlot('forecasts')}</div>`;
+      <div class="steps" id="forecast-tabs" role="tablist" aria-label="Round type" aria-orientation="horizontal">${types.map(t => `<button type="button" role="tab" id="forecast-tab-${t}" aria-controls="forecast-panel" aria-selected="${t === initial}" tabindex="${t === initial ? 0 : -1}" data-t="${t}">${esc(typeName(t))}</button>`).join('')}</div>
+      <section id="forecast-panel" role="tabpanel" tabindex="0" aria-labelledby="forecast-tab-${initial}"><div id="fc-body"></div></section>${adSlot('forecasts')}</div>`;
     const draw = t => {
       const x = fc.types[t]; const rows = (x.next && x.next.rows) || []; const y = eligibleFor(t) === false ? null : y0;
       const top = mostLikelyRow(rows, x.next && x.next.typical_size);
@@ -309,11 +315,9 @@
       wireToggles($('#fc-body'));
       const ex = {}; ex['fc-' + t] = rows; wireExplorers($('#fc-body'), ex);
       if (top) wireAdjusters($('#fc-body'), {fcadj: rows}, {fcadj: top});
-      $$('.steps button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
       history.replaceState(null, '', '?type=' + t);
     };
-    $$('.steps button').forEach(b => b.addEventListener('click', () => draw(b.dataset.t)));
-    draw(types.includes(sel) ? sel : 'Healthcare');
+    wireTabs($('#forecast-tabs'), 'data-t', initial, draw);
   };
 
   // ---------- LOOK BACK ----------

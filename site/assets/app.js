@@ -34,6 +34,37 @@
     get(k, d) { try { const v = localStorage.getItem('ds_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('ds_' + k, JSON.stringify(v)); } catch (e) { /* storage off: keep going */ } }
   };
+  function wireTabs(list, keyAttribute, selected, onSelect) {
+    if (!list) return;
+    const tabs = $$('[role="tab"]', list);
+    if (!tabs.length) return;
+    const vertical = list.getAttribute('aria-orientation') === 'vertical';
+    const activate = (tab, focus) => {
+      tabs.forEach(item => {
+        const active = item === tab;
+        item.setAttribute('aria-selected', String(active));
+        item.tabIndex = active ? 0 : -1;
+      });
+      const panel = document.getElementById(tab.getAttribute('aria-controls'));
+      if (panel) panel.setAttribute('aria-labelledby', tab.id);
+      if (focus) tab.focus();
+      onSelect(tab.getAttribute(keyAttribute));
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(tab, false));
+      tab.addEventListener('keydown', e => {
+        let next;
+        if (e.key === (vertical ? 'ArrowDown' : 'ArrowRight')) next = (index + 1) % tabs.length;
+        else if (e.key === (vertical ? 'ArrowUp' : 'ArrowLeft')) next = (index - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        else return;
+        e.preventDefault();
+        activate(tabs[next], true);
+      });
+    });
+    activate(tabs.find(tab => tab.getAttribute(keyAttribute) === selected) || tabs[0], false);
+  }
   // normal CDF (Abramowitz-Stegun 7.1.26)
   function Phi(z) { const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2); return z >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y); }
   // chance that a score is at or above the cutoff of a round of known forecast (80% range low-high); ties count half
@@ -131,7 +162,17 @@
       <nav class="main" id="nav" aria-label="Main">${NAV.map(([h, t]) => `<a href="${h}"${h === here || (here === '' && h === 'index.html') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div></div>
       <div class="status-bar" role="status"><div class="wrap" id="statusbar">Loading the latest data…</div></div>`;
     document.body.prepend(header);
-    $('.menu-btn').addEventListener('click', e => { const n = $('#nav'); const o = n.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o); });
+    const menuButton = $('.menu-btn'), nav = $('#nav');
+    menuButton.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      menuButton.setAttribute('aria-expanded', open);
+    });
+    header.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || !nav.classList.contains('open')) return;
+      nav.classList.remove('open');
+      menuButton.setAttribute('aria-expanded', 'false');
+      menuButton.focus();
+    });
     const f = document.createElement('footer');
     f.innerHTML = `<div class="wrap"><div class="cols"><div class="disclaimer"><p><b>${esc(SITE.name)}</b> is an independent project. It is not affiliated with Immigration, Refugees and Citizenship Canada (IRCC) or the Government of Canada.
       Forecasts are estimates from statistical models and can be wrong. They are not immigration or legal advice. Official round results are published by IRCC on canada.ca.</p></div>
@@ -268,7 +309,7 @@
     const t = `<b>About the pool simulation.</b> It is our own model of the whole Express Entry pool, not IRCC data. It simulates every candidate one by one with IRCC's points rules and plays IRCC's rounds forward. It is fed only by IRCC's published data: every round's results and score-band counts (since 2015), IRCC's table of the pool by program, occupation and score as of Oct 19, 2026 (released by IRCC on request), IRCC's open data on invited candidates (age, education, program, 2025 and 2026), IRCC's category occupation lists and the points grid, including the Nov 3, 2026 changes. Who exactly is in the pool (each person's occupation, job offer, work history) is estimated from those tables, because IRCC doesn't publish it. Its settings were last tuned on data up to Dec 6, 2026.`;
     return short ? `<details class="small muted" style="margin-top:8px"><summary>What is the pool simulation?</summary><p style="margin-top:6px">${t.replace('<b>About the pool simulation.</b> ', '')}</p></details>` : `<div class="note">${t}</div>`;
   }
-  window.DS = {simNote, SITE, $, $$, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvited, pInvitedRound, typeName, confLabel, Phi, DAYS, MON};
+  window.DS = {simNote, SITE, $, $$, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvited, pInvitedRound, typeName, confLabel, Phi, DAYS, MON, wireTabs};
   document.addEventListener('DOMContentLoaded', () => {
     shell();
     const fn = window.PAGES && window.PAGES[document.body.dataset.page];

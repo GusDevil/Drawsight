@@ -1,7 +1,7 @@
 /* Calculator page: CRS score, future score, what would raise it, eligibility (programs and categories), and chances by round type. */
 (function () {
   'use strict';
-  const {esc, data, store, fmtDate, pct, n0, n1, D, ruler, lineChart, adSlot, pInvited, pInvitedRound, typeName, $, $$} = window.DS;
+  const {esc, data, store, fmtDate, pct, n0, n1, D, ruler, lineChart, adSlot, pInvited, pInvitedRound, typeName, $, $$, wireTabs} = window.DS;
   const C = window.CRS;
   const P = window.PAGES = window.PAGES || {};
   const TODAY = new Date().toISOString().slice(0, 10);
@@ -269,11 +269,13 @@
     const [hw, cats, fc, noc] = await Promise.all([data('highwage_2026'), data('categories_2026'), data('forecasts'), data('noc_2021')]);
     const main = $('#main');
     const tabs = [['score', 'Score'], ['future', 'Future'], ['raise', 'Raise it'], ['elig', 'Eligibility'], ['chances', 'Your chances']];
+    const requestedTab = new URLSearchParams(location.search).get('tab');
+    const initialTab = tabs.some(([key]) => key === requestedTab) ? requestedTab : 'score';
     main.innerHTML = `<div class="wrap"><h1>CRS score and eligibility</h1>
       <p class="lede">Uses IRCC's points grid as in force since Nov 3, 2026, including the new labour-market points. Answer what you can: the score updates as you type.</p>
       <div class="split"><div>${form(hw, cats)}</div>
-      <div class="sticky"><div class="panel"><div class="steps" role="tablist">${tabs.map(([k, v], i) => `<button role="tab" data-tab="${k}" aria-selected="${i === 0}">${v}</button>`).join('')}</div><div id="res-body" aria-live="polite"></div></div>${adSlot('calculator')}</div></div></div>`;
-    const ctx = {hw, cats, fc, tab: 'score', nocName: c => { const z = noc.nocs.find(n => n.code === c); if (z) return z.title; for (const k of cats.categories) { const x = k.nocs.find(n => n.code === c); if (x) return x.name; } const y = hw.nocs.find(n => n.code === c); return y ? y.name : null; },
+      <div class="sticky"><div class="panel"><div class="steps" id="calc-tabs" role="tablist" aria-label="Calculator results" aria-orientation="horizontal">${tabs.map(([k, v]) => `<button type="button" role="tab" id="calc-tab-${k}" aria-controls="calc-panel" data-tab="${k}" aria-selected="${k === initialTab}" tabindex="${k === initialTab ? 0 : -1}">${v}</button>`).join('')}</div><div id="calc-panel" role="tabpanel" tabindex="0" aria-labelledby="calc-tab-${initialTab}"><div id="res-body" aria-live="polite"></div></div></div>${adSlot('calculator')}</div></div></div>`;
+    const ctx = {hw, cats, fc, tab: initialTab, nocName: c => { const z = noc.nocs.find(n => n.code === c); if (z) return z.title; for (const k of cats.categories) { const x = k.nocs.find(n => n.code === c); if (x) return x.name; } const y = hw.nocs.find(n => n.code === c); return y ? y.name : null; },
       hwLevel: c => { const y = hw.nocs.find(n => n.code === c); return y ? y.level : 0; }};
     const saved = store.get('profile', null);
     if (saved) fillForm(saved);
@@ -285,9 +287,7 @@
       $('#noc').value = b.dataset.usenoc; res.innerHTML = `<p class="small ok" style="margin:6px 0 0">Using ${esc(b.dataset.usenoc)}. Now add your months of work in it below.</p>`; q.value = ''; go();
     });
     $('#calc').addEventListener('input', go); $('#calc').addEventListener('change', go);
-    $$('[data-tab]').forEach(b => b.addEventListener('click', () => { ctx.tab = b.dataset.tab; $$('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b)); go(); }));
     $('#clear').addEventListener('click', () => { try { ['profile', 'score', 'cats'].forEach(k => localStorage.removeItem('ds_' + k)); } catch (e) {} location.reload(); });
-    const tabQ = new URLSearchParams(location.search).get('tab'); if (tabQ) { const b = document.querySelector(`[data-tab="${tabQ}"]`); if (b) b.click(); }
-    go();
+    wireTabs($('#calc-tabs'), 'data-tab', initialTab, key => { ctx.tab = key; go(); });
   };
 })();
