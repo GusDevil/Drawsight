@@ -5,7 +5,7 @@ Time: about 1 to 2 hours the first time. Do the steps in order; each one ends wi
 
 What runs where:
 - **GitHub** (free, private repository): stores the site and the machine. Its "Actions" run the machine every hour on weekdays.
-- **Cloudflare Pages** (free): serves the website to visitors. It republishes automatically whenever the machine saves new forecasts.
+- **Cloudflare Workers** (free): serves the website from `site/` and provides the `/geo` endpoint used to choose the right ad-consent experience. Git deployments publish changes automatically.
 - **Your domain** (paid, yearly): the address people type, and what Google AdSense approves.
 
 ---
@@ -25,19 +25,15 @@ Shortcut: create the empty private repository (steps 1–2), attach it to your C
 
 Check: on github.com, your repository shows the `site` and `work` folders and `.github/workflows/machine.yml`.
 
-## 2. Publish the site with Cloudflare Pages (15 minutes)
+## 2. Publish the site with Cloudflare Workers (15 minutes)
 
 1. Create a free account at dash.cloudflare.com.
-2. Go to **Workers & Pages > Create application > Pages > Connect to Git**. Authorise GitHub and pick `drawsight`.
-3. Build settings:
-   - Framework preset: **None**
-   - Build command: leave **empty**
-   - Build output directory: **site**
-4. Open **Advanced** (or later: Settings > Builds > Build watch paths) and set *Include paths* to `site/*`,
-   so only forecast changes trigger a rebuild.
-5. Click **Save and Deploy**.
+2. Go to **Workers & Pages > Create application > Workers > Import a repository**. Authorise GitHub and pick `drawsight`.
+3. Configure the repository root as the project root and use `npx wrangler deploy` as the deploy command. Leave the build command empty.
+   The checked-in `wrangler.jsonc` configures the Worker, serves static files from `./site`, and routes `/geo` through the Worker.
+4. Deploy. Subsequent commits to the connected branch publish automatically.
 
-Check: Cloudflare gives you an address like `drawsight-xyz.pages.dev`. Open it: you should see this week's rounds.
+Check: open the Worker URL and confirm the site loads. Also open `/geo`; it should return JSON with the visitor's country and region (or `null` values), not a 404.
 
 ## 3. Turn on the machine (10 minutes)
 

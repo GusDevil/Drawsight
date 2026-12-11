@@ -11,6 +11,10 @@ export default {
         headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store' },
       });
     }
+    if (url.pathname === '/meta.json') {
+      url.pathname = '/data/meta.json';
+      return env.ASSETS.fetch(new Request(url, request));
+    }
     return env.ASSETS.fetch(request);
   },
 };

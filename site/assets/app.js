@@ -188,8 +188,9 @@
     const q = window.adsbygoogle = window.adsbygoogle || [];
     $$('.ad:not(.live)').forEach(a => {
       const slot = SITE.adSlots[a.dataset.slot] || '';
+      if (!slot) return;
       a.classList.add('live');
-      a.querySelector('.ad-box').innerHTML = `<ins class="adsbygoogle" style="display:block" data-ad-client="${esc(SITE.adsenseClient)}" ${slot ? `data-ad-slot="${esc(slot)}"` : ''} data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+      a.querySelector('.ad-box').innerHTML = `<ins class="adsbygoogle" style="display:block" data-ad-client="${esc(SITE.adsenseClient)}" data-ad-slot="${esc(slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
       try { q.push({}); } catch (e) { /* ad blocked */ }
     });
   }
