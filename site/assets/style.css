@@ -164,6 +164,8 @@ tr.you td { background: #EEF2FE; }
 .read-guide { margin: 14px 0; padding: 12px 16px; }
 .read-guide summary { color: var(--ink); font-weight: 700; cursor: pointer; }
 .read-guide ul { margin: 8px 0 0; padding-left: 22px; }
+.shadow-comparison { margin-top: 20px; border-left: 4px solid var(--forecast-fill); }
+.shadow-comparison h3 { margin-top: 0; }
 .split { display: grid; grid-template-columns: 1.1fr .9fr; gap: 22px; align-items: start; }
 @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
 .note { background: var(--forecast-bg); border-left: 4px solid var(--forecast-fill); padding: 10px 14px; border-radius: var(--r); font-size: 15px; margin: 12px 0; }

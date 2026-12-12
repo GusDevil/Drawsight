@@ -50,6 +50,8 @@ jobs:
         run: node tests/crs_test.js
       - name: Run UI tab keyboard tests
         run: node tests/ui_tabs_test.js
+      - name: Run challenger display tests
+        run: node tests/challenger_ui_test.js
       - name: Run draw explorer tests
         run: node tests/draw_explorer_test.js
       - name: Run production asset verification tests

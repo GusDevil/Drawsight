@@ -279,7 +279,7 @@
 
   // ---------- FORECASTS (every type) ----------
   P.forecasts = async function () {
-    const fc = await data('forecasts'); const y0 = you();
+    const [fc, shadow] = await Promise.all([data('forecasts'), data('challenger').catch(() => null)]); const y0 = you();
     const order = ['Healthcare', 'CEC', 'French', 'PNP', 'Physicians', 'SeniorManagers', 'STEM', 'Trades', 'Education', 'Transport', 'Researchers', 'Military', 'FSW', 'FST', 'General', 'Agriculture'];
     const types = order.filter(t => fc.types[t]);
     const sel = new URLSearchParams(location.search).get('type') || (youCats() && youCats()[0]) || 'Healthcare';
@@ -302,6 +302,14 @@
         ${x.p_next_draw_week != null ? `<p>Chance of a round in the next draw week: <b>${pct(x.p_next_draw_week)}</b>.</p>` : ''}
         ${x.next && x.next.models && x.next.models[0] && x.next.models[0].margin != null ? `<p>Projected margin of the headline: <b>±${n1(x.next.models[0].margin)}</b> points (${esc(x.next.models[0].basis)}). Each model's margin is checked when IRCC publishes the round, and the newest misses feed the next margins.</p>` : ''}
         </div><div class="panel">${top ? `<div class="muted small">Next round${x.next.date ? `, around ${esc(fmtDate(x.next.date, 'y'))}` : ''}, at ${n0(top.size)}</div><div class="score-big num" style="font-size:52px">${n1(top.cutoff)}</div><div class="small muted num">likely ${top.low}–${top.high}</div><div class="ruler" data-ruler="fcadj" ${y != null ? `data-you="${y}"` : ''}>${ruler(top, y)}</div>${modelTable(x.next, t)}${adjuster('fcadj', rows, top)}` : '<p class="muted">No cutoff forecast for this type.</p>'}</div></div>`;
+      const currentShadow = shadow && shadow.schema_version === 1 && shadow.site_generated_at === fc.generated_at_utc;
+      const alternatives = currentShadow && shadow.categories && shadow.categories[t];
+      const comparison = top && Array.isArray(alternatives) ? alternatives.find(r => r.size === top.size) : null;
+      html += `<section class="panel shadow-comparison"><h3>Experimental challenger</h3>
+        ${comparison ? `<p>At <b>${n0(top.size)}</b> invitations, the current forecast is <b>${n1(top.cutoff)}</b> and this experimental alternative is <b>${n1(comparison.cutoff)}</b>${comparison.low != null && comparison.high != null ? ` (estimated range ${n1(comparison.low)}–${n1(comparison.high)})` : ' (no estimated range available)'}.</p>
+        <p class="small muted">Generated ${esc(fmtDate(String(shadow.generated_at).slice(0, 10), 'y'))} at ${esc(String(shadow.generated_at).slice(11, 16))} UTC and paired with the archived current forecast. It uses prior cutoffs and does not adjust its estimate for draw size. Its future accuracy and range coverage are unverified.</p>`
+        : '<p class="small muted">No matching current challenger is available for this category. Older or unmatched comparisons are not shown.</p>'}
+        <p class="small muted">Research comparison only—not an IRCC announcement, a replacement forecast, or immigration advice. Results are not yet automatically scored after each draw.</p></section>`;
       if (rows.length) {
         html += `<h3>By round size</h3><div class="tbl"><table><thead><tr><th>Size</th>${rows[0].p_size != null ? '<th class="r">Chance of this size</th>' : ''}<th class="r">Cutoff</th><th class="r">Estimated range</th>${y ? '<th class="r">Your chance</th>' : ''}</tr></thead><tbody>${rows.map(r => `<tr><td class="num">${n0(r.size)}</td>${r.p_size != null ? `<td class="r num">${pct(r.p_size)}</td>` : ''}<td class="r num"><b>${n1(r.cutoff)}</b></td><td class="r num">${r.low}–${r.high}</td>${y ? `<td class="r num">${pct(pInvited(y, r))}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
         html += sizeExplorer('fc-' + t, rows, x.name, t);
