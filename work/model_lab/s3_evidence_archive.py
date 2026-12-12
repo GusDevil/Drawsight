@@ -20,10 +20,7 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def archive(source_dir, bucket, endpoint, region, run_id, attempt, kind, execute=subprocess.run):
-    if source_dir.is_symlink():
-        raise ValueError("Evidence directory is a symbolic link")
-    source_dir = source_dir.resolve()
+def validate_location(bucket, endpoint, region):
     parsed = urlsplit(endpoint)
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
         raise ValueError("Archive endpoint must be an HTTPS URL without credentials, query or fragment")
@@ -31,6 +28,13 @@ def archive(source_dir, bucket, endpoint, region, run_id, attempt, kind, execute
         raise ValueError("Invalid archive bucket name")
     if not re.fullmatch(r"[A-Za-z0-9-]+", region):
         raise ValueError("Invalid archive region")
+
+
+def archive(source_dir, bucket, endpoint, region, run_id, attempt, kind, execute=subprocess.run):
+    if source_dir.is_symlink():
+        raise ValueError("Evidence directory is a symbolic link")
+    source_dir = source_dir.resolve()
+    validate_location(bucket, endpoint, region)
     if not run_id.isdigit() or not attempt.isdigit() or kind not in ("machine", "research"):
         raise ValueError("Invalid archive run identity")
     for folder in ("observations", "snapshots"):

@@ -15,6 +15,17 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - name: Verify frozen forecast archive in a diagnostic prefix
+        env:
+          SOURCE_ARCHIVE_BUCKET: ${{ secrets.SOURCE_ARCHIVE_BUCKET }}
+          SOURCE_ARCHIVE_ENDPOINT: ${{ secrets.SOURCE_ARCHIVE_ENDPOINT }}
+          SOURCE_ARCHIVE_REGION: ${{ secrets.SOURCE_ARCHIVE_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SOURCE_ARCHIVE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_ARCHIVE_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: |
+          python -m work.model_lab.frozen_forecast_archive \
+            --kind diagnostic --run-id "${{ github.run_id }}" --attempt "${{ github.run_attempt }}" --revision "$GITHUB_SHA"
       - name: Check official sources
         shell: bash
         run: python -m work.model_lab.source_monitor --state-dir "$RUNNER_TEMP/official-source-evidence"
