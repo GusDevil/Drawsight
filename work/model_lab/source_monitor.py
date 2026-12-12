@@ -124,8 +124,11 @@ def fetch(url):
         "www.canada.ca", "api.io.canada.ca", "www.ontario.ca", "www.statcan.gc.ca", "www150.statcan.gc.ca"
     }:
         raise ValueError(f"Unapproved official source URL: {url}")
-    request = urllib.request.Request(url, headers={"User-Agent": "DrawSight-research/1.0"})
-    with urllib.request.build_opener(SameHostRedirect()).open(request, timeout=15) as response:
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "DrawSight/1.0 (Express Entry forecasts; +https://expressentrydrawsight.com; contact@expressentrydrawsight.com)",
+        "Accept": "application/json" if parsed.path.endswith(".json") else "*/*",
+    })
+    with urllib.request.build_opener(SameHostRedirect()).open(request, timeout=20) as response:
         data = response.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise ValueError("Source response exceeds size limit")
