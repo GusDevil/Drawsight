@@ -150,3 +150,17 @@ jobs:
           The site keeps showing the last good forecasts. Open the run log, then decide what to fix." || true
             fi
           fi
+      - name: Fail when machine state requires review
+        if: always() && steps.machine.outcome != 'skipped'
+        run: |
+          python3 - <<'PY'
+          import json
+          import sys
+
+          with open("work/pipeline/machine_state.json", encoding="utf-8") as state_file:
+              state = json.load(state_file)
+          if state.get("status") == "review":
+              review = "; ".join(state.get("review", []))
+              print(f"::error::Machine run requires review: {review}")
+              sys.exit(1)
+          PY
