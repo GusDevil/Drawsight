@@ -1,6 +1,6 @@
 """The machine: one run = check IRCC, learn from any new round, re-forecast, publish.
 Usage: python3 run_pipeline.py [--force] [--refresh] [--no-sandbox] [--rounds-file FILE] [--site DIR]
-  (default)      check the feed; if no new round, only refresh the site's "last checked" time
+  (default)      check the feed; if no new round, refresh the week view and completed-week archive
   --refresh      no new round needed: re-run the fast models (week call, healthcare equation), combine, publish (daily)
   --force        run everything as if a new round arrived (including the pool simulation)
   --no-sandbox   skip the 30-minute pool simulation (reuse the standing runs)
@@ -88,7 +88,6 @@ if 'WARNING' in out or not ok:
     save_state(); exported, _ = run('export', PY + [f'{P}/export_site.py', SITE], cwd=P); sys.exit(0 if exported else 1)
 new_rounds = re.findall(r'^\s*(\d+)\s', out, re.M) if 'NO NEW ROUNDS' not in out else []
 if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild')):
-    # nothing to learn; the daily --refresh run updates the week view (in-week chances move by the day)
     if feed_back or review:
         save_state()
         if review:
@@ -97,6 +96,12 @@ if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.a
                 st['pending_rebuild'] = True
                 save_state()
                 sys.exit(1)
+    if not review:
+        exported, _ = run('export week', PY + [f'{P}/export_site.py', SITE, '--week-only'], cwd=P)
+        if not exported:
+            st['pending_rebuild'] = True
+            save_state()
+            sys.exit(1)
     print('NO NEW ROUNDS'); sys.exit(0)
 
 prev = jl(f'{SBX}/data/scenarios_final_current.json', {}); prev_k = (jl(f'{L}/hc_latest.json', {}) or {}).get('rule_effect_scale_kappa', {}).get('mean')
