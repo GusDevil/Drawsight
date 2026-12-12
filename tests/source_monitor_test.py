@@ -6,7 +6,7 @@ import urllib.error
 from pathlib import Path
 from unittest import mock
 
-from work.model_lab.source_monitor import check_sources, fetch, save_observation, validate_content
+from work.model_lab.source_monitor import SOURCES, check_sources, fetch, save_observation, validate_content
 
 
 class SourceMonitorTests(unittest.TestCase):
@@ -91,6 +91,77 @@ class SourceMonitorTests(unittest.TestCase):
         source = {"format": "atom"}
         validate_content(source, b'<feed xmlns="http://www.w3.org/2005/Atom"><entry/></feed>')
         for data in (b"<feed", b'<feed xmlns="http://www.w3.org/2005/Atom"/>', b"<html/>"):
+            with self.assertRaises(ValueError):
+                validate_content(source, data)
+
+    def test_candidate_age_data_requires_expected_tabular_rows(self):
+        source = {"format": "ircc_candidates_age_csv"}
+        header = b"EN_YEAR\tEN_PROVINCE_TERRITORY\tEN_INVITATION_CATEGORY\tEN_AGE\tTOTAL\n"
+        validate_content(source, header + b"2025\tOntario\tCanadian Experience Class\t19 to 29 years old\t--\n")
+        for data in (header, b"<html>not data</html>", header + b"2025\tOntario\tCEC\t19 to 29\tbad\n"):
+            with self.assertRaises(ValueError):
+                validate_content(source, data)
+
+    def test_candidate_attribute_data_requires_expected_tabular_rows(self):
+        source = {"format": "ircc_candidates_attribute_csv", "attribute": "EN_OCCUPATION"}
+        header = b"EN_YEAR\tEN_PROVINCE_TERRITORY\tEN_OCCUPATION\tTOTAL\n"
+        validate_content(source, header + b"2025\tOntario\t1234 Example occupation\t5\n")
+        for data in (
+            header,
+            b"<html>not data</html>",
+            b"EN_YEAR\tEN_PROVINCE_TERRITORY\tTOTAL\n2025\tOntario\t5\n",
+            header + b"2025\tOntario\t\t5\n",
+            header + b"2025\tOntario\t1234 Example occupation\tbad\n",
+        ):
+            with self.assertRaises(ValueError):
+                validate_content(source, data)
+
+    def test_candidate_calibration_sources_match_official_catalog_urls(self):
+        sources = {source["id"]: source for source in SOURCES}
+        expected = {
+            "ircc_candidates_canadian_education_csv":
+                ("https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-CdnEduLvl.csv",
+                 "EN_CANADIAN_EDUCATION_LEVEL"),
+            "ircc_candidates_foreign_education_csv":
+                ("https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-FrnEduLvl.csv",
+                 "EN_FOREIGN_EDUCATION_LEVEL"),
+            "ircc_candidates_ita_score_csv":
+                ("https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-ITA_score.csv",
+                 "EN_ITA_SCORE"),
+            "ircc_candidates_occupation_cec_csv":
+                ("https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_CEC.csv",
+                 "EN_OCCUPATION"),
+            "ircc_candidates_occupation_fsw_csv":
+                ("https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_FSW.csv",
+                 "EN_OCCUPATION"),
+            "ircc_candidates_occupation_fst_csv":
+                ("https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_FST.csv",
+                 "EN_OCCUPATION"),
+            "ircc_candidates_occupation_pnp_csv":
+                ("https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_PNP.csv",
+                 "EN_OCCUPATION"),
+        }
+        for source_id, (url, attribute) in expected.items():
+            with self.subTest(source_id=source_id):
+                self.assertEqual(sources[source_id]["url"], url)
+                self.assertEqual(sources[source_id]["format"], "ircc_candidates_attribute_csv")
+                self.assertEqual(sources[source_id]["attribute"], attribute)
+                header = f"EN_YEAR\tEN_PROVINCE_TERRITORY\t{attribute}\tTOTAL\n"
+                row = f"2025\tOntario\tSample attribute\t5\n"
+                validate_content(sources[source_id], (header + row).encode())
+
+    def test_candidate_catalog_requires_matching_successful_dataset(self):
+        source = {"format": "ircc_candidates_catalog"}
+        validate_content(source, b'{"success":true,"result":{"id":"593e9165-c6ce-4f9b-b519-03d315f92cd4"}}')
+        for data in (b"[]", b'{"success":false}', b'{"success":true,"result":{"id":"other"}}'):
+            with self.assertRaises(ValueError):
+                validate_content(source, data)
+
+    def test_ati_index_rejects_unrelated_or_challenge_pages(self):
+        source = {"format": "canada_ati_index"}
+        validate_content(source, b'<html><title>ATI</title><a href="/en/search/ati">Search</a></html>')
+        for data in (b"<html><title>Other</title></html>",
+                     b'<html><title>Access Denied</title><a href="/en/search/ati"></a></html>'):
             with self.assertRaises(ValueError):
                 validate_content(source, data)
 

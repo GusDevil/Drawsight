@@ -43,7 +43,9 @@ def lmif_tier(code, title):
     best = max(HW.items(), key=lambda kv: difflib.SequenceMatcher(None, title.lower(), kv[1][1].lower()).ratio())
     r = difflib.SequenceMatcher(None, title.lower(), best[1][1].lower()).ratio()
     return best[1][0] if r >= 0.93 else 0
-# ---- base occupation mix by stream (IRCC invitees by NOC 2011, 2025 + Jan-Aug 2026)
+# ---- Fixed aggregate occupation mix by stream (invitees, 2025 + 2026).
+# This fixed mix is not a historical point-in-time vintage and must not be used to
+# describe the replay as strictly time-safe before the source data was available.
 def noc_mix():
     occ = {}
     for prog, f in (('CEC', 'ODP-EE_candidates-Occ_CEC.pkl'), ('FSW', 'ODP-EE_candidates-Occ_FSW.pkl'), ('FST', 'ODP-EE_candidates-Occ_FST.pkl')):
@@ -56,8 +58,14 @@ def noc_mix():
 if __name__ == '__main__':
     occ = noc_mix()
     for p, g in occ.items():
+        if g.empty:
+            print(p, 'no 2025-2026 occupation rows; omitted from fixed mix')
+            continue
         g['tier'] = [lmif_tier(c, t) for c, t in zip(g.code, g.title)]
         tot = g['T'].sum(); print(p, int(tot), 'codes', len(g), 'listed share %.3f' % (g.loc[g.tier > 0, 'T'].sum() / tot))
         for cat, (S, _, _) in cat_sets('2026-06-01').items():
             if S: print('   ', cat, '%.3f' % (g.loc[g.code.isin(S), 'T'].sum() / tot))
-    pd.concat([g.assign(prog=p) for p, g in occ.items()]).to_csv('/home/claude/work/sandbox/data/noc_mix_2025_26.csv', index=False)
+    populated = [g.assign(prog=p) for p, g in occ.items() if not g.empty]
+    if not populated:
+        raise ValueError('No 2025-2026 occupation rows available for the fixed mix')
+    pd.concat(populated).to_csv('/home/claude/work/sandbox/data/noc_mix_2025_26.csv', index=False)

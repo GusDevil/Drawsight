@@ -1,7 +1,9 @@
 """Check selected official sources for changes; never alter model parameters."""
 
 import argparse
+import csv
 import hashlib
+import io
 import json
 import re
 import sys
@@ -106,6 +108,91 @@ SOURCES = (
         "url": "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromCubePidCoordAndLatestNPeriods?productId=98100449&coordinate=1.1.1.1.1.1&latestN=1",
         "format": "statcan_wds_data",
     },
+    {
+        "id": "ircc_candidates_age_csv",
+        "topic": "candidate age by year, destination and invitation category; not an active-pool census",
+        "url": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_Candidates-AgeGroup.csv",
+        "format": "ircc_candidates_age_csv",
+    },
+    {
+        "id": "ircc_candidates_canadian_education_csv",
+        "topic": "invited-candidate Canadian education by year and destination; not an active-pool census",
+        "url": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-CdnEduLvl.csv",
+        "format": "ircc_candidates_attribute_csv",
+        "attribute": "EN_CANADIAN_EDUCATION_LEVEL",
+    },
+    {
+        "id": "ircc_candidates_foreign_education_csv",
+        "topic": "invited-candidate foreign education by year and destination; not an active-pool census",
+        "url": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-FrnEduLvl.csv",
+        "format": "ircc_candidates_attribute_csv",
+        "attribute": "EN_FOREIGN_EDUCATION_LEVEL",
+    },
+    {
+        "id": "ircc_candidates_ita_score_csv",
+        "topic": "invited-candidate CRS score by year and destination; not an active-pool census",
+        "url": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-ITA_score.csv",
+        "format": "ircc_candidates_attribute_csv",
+        "attribute": "EN_ITA_SCORE",
+    },
+    {
+        "id": "ircc_candidates_occupation_cec_csv",
+        "topic": "CEC invitee occupation by year and destination; not an active-pool census",
+        "url": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_CEC.csv",
+        "format": "ircc_candidates_attribute_csv",
+        "attribute": "EN_OCCUPATION",
+    },
+    {
+        "id": "ircc_candidates_occupation_fsw_csv",
+        "topic": "FSW invitee occupation by year and destination; not an active-pool census",
+        "url": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_FSW.csv",
+        "format": "ircc_candidates_attribute_csv",
+        "attribute": "EN_OCCUPATION",
+    },
+    {
+        "id": "ircc_candidates_occupation_fst_csv",
+        "topic": "FST invitee occupation by year and destination; not an active-pool census",
+        "url": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_FST.csv",
+        "format": "ircc_candidates_attribute_csv",
+        "attribute": "EN_OCCUPATION",
+    },
+    {
+        "id": "ircc_candidates_occupation_pnp_csv",
+        "topic": "PNP invitee occupation by year and destination; not an active-pool census",
+        "url": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_PNP.csv",
+        "format": "ircc_candidates_attribute_csv",
+        "attribute": "EN_OCCUPATION",
+    },
+    {
+        "id": "ircc_candidates_catalog",
+        "topic": "official metadata for the candidate dataset",
+        "url": "https://open.canada.ca/data/api/3/action/package_show?id=593e9165-c6ce-4f9b-b519-03d315f92cd4",
+        "format": "ircc_candidates_catalog",
+    },
+    {
+        "id": "canada_ati_index",
+        "topic": "completed access-to-information requests search index, first page only",
+        "url": "https://open.canada.ca/en/search/ati",
+        "format": "canada_ati_index",
+    },
+    {
+        "id": "canada_ati_index_fr",
+        "topic": "French completed access-to-information requests search index, first page only",
+        "url": "https://open.canada.ca/fr/search/ati",
+        "format": "canada_ati_index",
+    },
+    {
+        "id": "canada_ati_ircc_index",
+        "topic": "IRCC-filtered completed access-to-information requests search index, first page only",
+        "url": "https://open.canada.ca/en/search/ati?f%5B0%5D=ss_ati_organization_en%3AImmigration%2C%20Refugees%20and%20Citizenship%20Canada",
+        "format": "canada_ati_index",
+    },
+    {
+        "id": "ircc_completed_ati",
+        "topic": "IRCC completed access-to-information requests landing page",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/transparency/access-information-privacy/completed-requests.html",
+        "format": "html",
+    },
 )
 GAPS = [
     "Federal CRS, all program and category rules are not comprehensively covered.",
@@ -128,7 +215,8 @@ class SameHostRedirect(urllib.request.HTTPRedirectHandler):
 def fetch(url):
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme != "https" or parsed.hostname not in {
-        "www.canada.ca", "api.io.canada.ca", "www.ontario.ca", "www.statcan.gc.ca", "www150.statcan.gc.ca"
+        "www.canada.ca", "www.ircc.canada.ca", "open.canada.ca", "api.io.canada.ca",
+        "www.ontario.ca", "www.statcan.gc.ca", "www150.statcan.gc.ca"
     }:
         raise ValueError(f"Unapproved official source URL: {url}")
     body = None
@@ -217,13 +305,52 @@ def validate_content(source, data):
         if not isinstance(result, dict) or result.get("status") != "SUCCESS" or not isinstance(result.get("object"), (dict, list)):
             status = result.get("status") if isinstance(result, dict) else type(result).__name__
             raise ValueError(f"Statistics Canada data request did not succeed (status={status!r})")
-    elif source["format"] == "html":
+    elif source["format"] == "ircc_candidates_age_csv":
+        rows = csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline=""), delimiter="\t")
+        required = {"EN_YEAR", "EN_PROVINCE_TERRITORY", "EN_INVITATION_CATEGORY", "EN_AGE", "TOTAL"}
+        if not rows.fieldnames or not required.issubset(rows.fieldnames):
+            raise ValueError("Invalid candidate age data header")
+        count = 0
+        for row in rows:
+            if (None in row or not re.fullmatch(r"20[0-9]{2}", row["EN_YEAR"] or "")
+                    or not all(row[key] for key in ("EN_PROVINCE_TERRITORY", "EN_INVITATION_CATEGORY", "EN_AGE"))
+                    or not re.fullmatch(r"(?:--|[0-9]+)", row["TOTAL"] or "")):
+                raise ValueError("Invalid candidate age data row")
+            count += 1
+        if not count:
+            raise ValueError("Empty candidate age data")
+    elif source["format"] == "ircc_candidates_attribute_csv":
+        attribute = source.get("attribute")
+        if not isinstance(attribute, str) or not re.fullmatch(r"EN_[A-Z0-9_]+", attribute):
+            raise ValueError("Invalid candidate attribute field")
+        rows = csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline=""), delimiter="\t")
+        required = {"EN_YEAR", "EN_PROVINCE_TERRITORY", attribute, "TOTAL"}
+        if not rows.fieldnames or not required.issubset(rows.fieldnames):
+            raise ValueError("Invalid candidate attribute data header")
+        count = 0
+        for row in rows:
+            if (None in row or not re.fullmatch(r"20[0-9]{2}", row["EN_YEAR"] or "")
+                    or not row["EN_PROVINCE_TERRITORY"] or not row[attribute]
+                    or not re.fullmatch(r"(?:--|[0-9]+)", row["TOTAL"] or "")):
+                raise ValueError("Invalid candidate attribute data row")
+            count += 1
+        if not count:
+            raise ValueError("Empty candidate attribute data")
+    elif source["format"] == "ircc_candidates_catalog":
+        payload = json.loads(data.decode("utf-8-sig"))
+        result = payload.get("result") if isinstance(payload, dict) else None
+        if (not isinstance(payload, dict) or payload.get("success") is not True or not isinstance(result, dict)
+                or result.get("id") != "593e9165-c6ce-4f9b-b519-03d315f92cd4"):
+            raise ValueError("Invalid candidate dataset catalog response")
+    elif source["format"] in ("html", "canada_ati_index"):
         text = data.decode("utf-8-sig").lower()
         if "<html" not in text or "<title" not in text:
             raise ValueError("Response is not a recognizable HTML page")
         title = text.split("<title", 1)[1].split("</title>", 1)[0]
         if any(phrase in title for phrase in ("access denied", "just a moment", "page not found")):
             raise ValueError("Source returned an error or challenge page")
+        if source["format"] == "canada_ati_index" and "/search/ati" not in text:
+            raise ValueError("Response is not a recognizable ATI search index")
     else:
         raise ValueError(f"Unknown source format: {source['format']}")
 
