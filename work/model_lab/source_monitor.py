@@ -133,6 +133,12 @@ SOURCES = (
         "format": "canada_ati_index",
     },
     {
+        "id": "canada_ati_ircc_index",
+        "topic": "IRCC-filtered completed access-to-information requests search index, first page only",
+        "url": "https://open.canada.ca/en/search/ati?f%5B0%5D=ss_ati_organization_en%3AImmigration%2C%20Refugees%20and%20Citizenship%20Canada",
+        "format": "canada_ati_index",
+    },
+    {
         "id": "ircc_completed_ati",
         "topic": "IRCC completed access-to-information requests landing page",
         "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/transparency/access-information-privacy/completed-requests.html",
