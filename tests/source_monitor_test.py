@@ -1,10 +1,8 @@
-import io
 import hashlib
 import json
 import tempfile
 import unittest
 import urllib.error
-import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -96,42 +94,25 @@ class SourceMonitorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_content(source, data)
 
-    def test_statcan_archive_requires_expected_csv_and_data_rows(self):
-        source = {"format": "statcan_zip_csv"}
-        valid = io.BytesIO()
-        with zipfile.ZipFile(valid, "w") as archive:
-            archive.writestr("table.csv", "REF_DATE,GEO,VALUE\n2021,Canada,12\n")
-        validate_content(source, valid.getvalue())
+    def test_statcan_metadata_requires_successful_wds_response(self):
+        source = {"format": "statcan_wds_metadata"}
+        validate_content(source, b'{"status":"SUCCESS","object":{"productId":98100316}}')
+        with self.assertRaisesRegex(ValueError, "did not succeed"):
+            validate_content(source, b'{"status":"FAILURE","object":null}')
 
-        invalid = io.BytesIO()
-        with zipfile.ZipFile(invalid, "w") as archive:
-            archive.writestr("table.csv", "heading,other\nno,data\n")
-        with self.assertRaisesRegex(ValueError, "expected data columns"):
-            validate_content(source, invalid.getvalue())
-
-    def test_statcan_wds_resolves_only_the_official_download_url(self):
-        api = b'{"status":"SUCCESS","object":"https://www150.statcan.gc.ca/n1/tbl/csv/98100316-eng.zip"}'
-        zipped = io.BytesIO()
-        with zipfile.ZipFile(zipped, "w") as archive:
-            archive.writestr("98100316.csv", "REF_DATE,GEO,VALUE\n2021,Canada,12\n")
-
-        def response(data):
-            item = mock.MagicMock()
-            item.__enter__.return_value.read.return_value = data
-            return item
-
+    def test_statcan_wds_metadata_uses_post_with_valid_product_id(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b'{"status":"SUCCESS","object":{}}'
         opener = mock.MagicMock()
-        opener.open.side_effect = [response(api), response(zipped.getvalue())]
+        opener.open.return_value = response
+        url = "https://www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata?productId=98100316"
         with mock.patch("urllib.request.build_opener", return_value=opener):
-            result = fetch("https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/98100316/en")
-        self.assertEqual(result, zipped.getvalue())
-        self.assertEqual(opener.open.call_count, 2)
-
-        api = b'{"status":"SUCCESS","object":"https://example.com/table.zip"}'
-        opener.open.side_effect = [response(api)]
-        with mock.patch("urllib.request.build_opener", return_value=opener):
-            with self.assertRaisesRegex(ValueError, "unapproved"):
-                fetch("https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/98100316/en")
+            self.assertEqual(fetch(url), b'{"status":"SUCCESS","object":{}}')
+        request = opener.open.call_args.args[0]
+        self.assertEqual(request.get_method(), "POST")
+        self.assertEqual(json.loads(request.data), {"productId": 98100316})
+        with self.assertRaisesRegex(ValueError, "valid product ID"):
+            fetch("https://www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata?productId=bad")
 
 
 if __name__ == "__main__":
