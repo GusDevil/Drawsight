@@ -58,7 +58,7 @@ jobs:
           import json, os, tempfile
           from datetime import datetime, timezone
           from pathlib import Path
-          from work.model_lab import frozen_forecast_archive, s3_evidence_archive, prospective_candidate
+          from work.model_lab import frozen_forecast_archive, s3_evidence_archive, prospective_candidate, prospective_candidate_archive
           location = tuple(os.environ[name] for name in ("SOURCE_ARCHIVE_BUCKET", "SOURCE_ARCHIVE_ENDPOINT", "SOURCE_ARCHIVE_REGION"))
           run, attempt = "49019714246", "1"
           forecast_hash = "a6dcafec18370280274e1bed0b41869b1dd7f6e37a59db41d2d2347b1384a157"
@@ -68,7 +68,11 @@ jobs:
               source_hash = json.loads((forecast / "manifest.json").read_text())["official_evidence_manifest_sha256"]
               s3_evidence_archive.restore(source, *location, run, attempt, "machine", source_hash)
               candidate = prospective_candidate.run(forecast, source, forecast_hash, datetime.now(timezone.utc))
-              print(f"Verified challenger for {len(candidate['categories'])} categories; no data was published.")
+              receipt = prospective_candidate_archive.archive(forecast, source, forecast_hash, *location,
+                  os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"], "diagnostic")
+              prospective_candidate_archive.restore(Path(temp) / "candidate", *location,
+                  os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"], "diagnostic", receipt["manifest_sha256"])
+              print(f"Verified and privately archived challenger for {len(candidate['categories'])} categories; no data was published.")
           PY
       - name: Run Python tests
         run: python -m unittest discover -s tests -p '*_test.py'
