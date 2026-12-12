@@ -2,17 +2,12 @@ name: Research source check
 
 on:
   workflow_dispatch:
-    inputs:
-      diagnostic:
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
 jobs:
   capture:
-    if: ${{ inputs.diagnostic != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -43,33 +38,3 @@ jobs:
           python -m work.model_lab.s3_evidence_archive \
             --source-dir "$RUNNER_TEMP/official-source-evidence" \
             --kind research --run-id "${{ github.run_id }}" --attempt "${{ github.run_attempt }}"
-  diagnostic:
-    if: ${{ inputs.diagnostic == true }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Verify real candidate evidence
-        env:
-          SOURCE_ARCHIVE_BUCKET: ${{ secrets.SOURCE_ARCHIVE_BUCKET }}
-          SOURCE_ARCHIVE_ENDPOINT: ${{ secrets.SOURCE_ARCHIVE_ENDPOINT }}
-          SOURCE_ARCHIVE_REGION: ${{ secrets.SOURCE_ARCHIVE_REGION }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.SOURCE_ARCHIVE_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_ARCHIVE_SECRET_ACCESS_KEY }}
-          AWS_EC2_METADATA_DISABLED: 'true'
-        run: |
-          python -m work.model_lab.frozen_forecast_archive --run-id 49012712336 --attempt 1 \
-            --restore-dir "$RUNNER_TEMP/forecast" \
-            --manifest-sha256 b0d1c14417c7b95f28c058f8a80965d462a543228e0d30650f29a8a69a90c7b1
-          SOURCE_HASH=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["official_evidence_manifest_sha256"])' "$RUNNER_TEMP/forecast/manifest.json")
-          python -m work.model_lab.s3_evidence_archive --kind machine --run-id 49012712336 --attempt 1 \
-            --restore-dir "$RUNNER_TEMP/source" --manifest-sha256 "$SOURCE_HASH"
-          python -m work.model_lab.prospective_candidate_archive --kind diagnostic \
-            --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --forecast-dir "$RUNNER_TEMP/forecast" \
-            --source-dir "$RUNNER_TEMP/source" \
-            --forecast-manifest-sha256 b0d1c14417c7b95f28c058f8a80965d462a543228e0d30650f29a8a69a90c7b1 \
-            > "$RUNNER_TEMP/receipt.json"
-          cat "$RUNNER_TEMP/receipt.json"
-          HASH=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["manifest_sha256"])' "$RUNNER_TEMP/receipt.json")
-          python -m work.model_lab.prospective_candidate_archive --kind diagnostic \
-            --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --restore-dir "$RUNNER_TEMP/candidate" --manifest-sha256 "$HASH"
-          python -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d["categories"]) >= 1; print("Restored categories:", len(d["categories"]))' "$RUNNER_TEMP/candidate/candidate.json"
