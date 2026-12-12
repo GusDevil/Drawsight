@@ -28,6 +28,8 @@ Object Read & Write on the evidence bucket. Keep the bucket private. The workflo
 files and verifies each by downloading and hashing it. Missing credentials or archive failures fail
 the archive step; an incomplete source check remains failed even if its available evidence is saved.
 Storage and operations may incur provider charges. Bucket retention is not configured by this code.
+New source archives use create-only writes and finish with a read-back-verified manifest of file hashes;
+this avoids accidental replacement by this archiver, but does not prevent other authorized bucket writes.
 
 The production machine also captures the exact IRCC response used for ingestion, checks its approved
 URL, size and content, then retains it as an Actions artifact and archives it under
@@ -39,7 +41,8 @@ When a healthy run pre-registers forecasts, it also archives the forecast histor
 approved weights, model inputs and published forecasts under
 `prospective-forecast-evidence/machine/<run-id>-<attempt>/`. Each upload uses a create-only condition and is read
 back for SHA-256 verification; `manifest.json` is written last and records the source revision,
-hashes and the matching official-evidence prefix. The latest successful archive receipt is included
+hashes, the matching official-evidence prefix and, when available, that archive's manifest hash.
+The latest successful archive receipt is included
 in the normal machine commit; earlier receipts remain in Git history. If this separate archive fails, the workflow fails
 and alerts after attempting the normal site update. Retain the manifest and verify the hashes when
 retrieving the files. Runner timestamps and private bucket objects are not independently signed
@@ -49,10 +52,13 @@ To restore, use `python -m work.model_lab.frozen_forecast_archive --run-id RUN -
 variables and the manifest hash from the corresponding machine commit or run log. Restoration verifies the manifest
 and every file before creating the destination; this hash is not an independent signed timestamp.
 
-To restore a run, download its `official-source-evidence/<research-or-machine>/<run-id>-<attempt>/` prefix using
-an S3 client, then run `python -m work.model_lab.source_evidence_import --input-dir /path/to/download
---state-dir /path/to/state --restore-monitor-state`. Source identities, hashes and formats are checked
-before import. Capture timestamps and hashes do not independently prove when a source was published.
+For a new machine archive, use the `official_evidence_manifest_sha256` from its verified forecast manifest
+to restore source evidence: `python -m work.model_lab.s3_evidence_archive --kind machine --run-id RUN
+--attempt ATTEMPT --restore-dir /path/to/new-directory --manifest-sha256 HASH`. It verifies the manifest,
+file hashes, source identities and formats before creating the destination. Archives made before this
+manifest was introduced do not have that hash; download their prefix with an S3 client and use
+`python -m work.model_lab.source_evidence_import --input-dir /path/to/download --state-dir /path/to/state
+--restore-monitor-state`. Capture timestamps and hashes do not independently prove when a source was published.
 
 The source monitor checks metadata and one bounded latest-period aggregate for Statistics Canada
 tables 98-10-0316 and 98-10-0449 via the official Web Data Service (WDS). The metadata and coordinate

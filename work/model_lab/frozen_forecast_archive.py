@@ -35,11 +35,22 @@ def validate_identity(run_id, attempt, kind):
         raise ValueError("Invalid forecast archive kind")
 
 
-def archive(root, bucket, endpoint, region, run_id, attempt, revision, execute=subprocess.run, kind="machine"):
+def archive(root, bucket, endpoint, region, run_id, attempt, revision, execute=subprocess.run, kind="machine",
+            official_receipt=None):
     validate_location(bucket, endpoint, region)
     validate_identity(run_id, attempt, kind)
     if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", revision):
         raise ValueError("Invalid source revision")
+    official_manifest_sha256 = None
+    if official_receipt is not None:
+        expected_prefix = f"official-source-evidence/machine/{run_id}-{attempt}/"
+        if not isinstance(official_receipt, dict):
+            raise ValueError("Invalid official evidence receipt")
+        official_manifest_sha256 = official_receipt.get("manifest_sha256")
+        if (kind != "machine" or official_receipt.get("prefix") != expected_prefix or
+                not isinstance(official_manifest_sha256, str) or
+                not re.fullmatch(r"[0-9a-f]{64}", official_manifest_sha256)):
+            raise ValueError("Invalid official evidence receipt")
     root = root.resolve()
     content = {}
     for name in FILES:
@@ -62,6 +73,7 @@ def archive(root, bucket, endpoint, region, run_id, attempt, revision, execute=s
         "run_id": run_id,
         "attempt": attempt,
         "official_evidence_prefix": f"official-source-evidence/machine/{run_id}-{attempt}/" if kind == "machine" else None,
+        "official_evidence_manifest_sha256": official_manifest_sha256,
         "files": [
             {"path": name, "bytes": len(content[name]), "sha256": hashlib.sha256(content[name]).hexdigest()}
             for name in FILES
@@ -152,9 +164,12 @@ def main():
     parser.add_argument("--kind", choices=("machine", "diagnostic"), default="machine")
     parser.add_argument("--restore-dir", type=Path)
     parser.add_argument("--manifest-sha256")
+    parser.add_argument("--official-receipt", type=Path)
     args = parser.parse_args()
     if bool(args.restore_dir) != bool(args.manifest_sha256):
         parser.error("--restore-dir and --manifest-sha256 must be supplied together")
+    if args.restore_dir and args.official_receipt:
+        parser.error("--official-receipt is only valid when archiving")
     if not args.restore_dir and not args.revision:
         parser.error("--revision is required when archiving")
     for name in ("SOURCE_ARCHIVE_BUCKET", "SOURCE_ARCHIVE_ENDPOINT", "SOURCE_ARCHIVE_REGION",
@@ -167,7 +182,9 @@ def main():
                          kind=args.kind)
     else:
         result = archive(args.root, os.environ["SOURCE_ARCHIVE_BUCKET"], os.environ["SOURCE_ARCHIVE_ENDPOINT"],
-                         os.environ["SOURCE_ARCHIVE_REGION"], args.run_id, args.attempt, args.revision, kind=args.kind)
+                         os.environ["SOURCE_ARCHIVE_REGION"], args.run_id, args.attempt, args.revision, kind=args.kind,
+                         official_receipt=json.loads(args.official_receipt.read_text(encoding="utf-8"))
+                         if args.official_receipt else None)
     print(json.dumps(result, indent=2))
 
 
