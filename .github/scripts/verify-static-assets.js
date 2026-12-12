@@ -22,10 +22,16 @@ async function compareAssets(request, baseUrl, root) {
       });
       if (response.status() !== 200) {
         failures.push(`${asset}: HTTP ${response.status()}`);
-      } else if (!expected.equals(await response.body())) {
-        failures.push(`${asset}: content differs from checked-out commit`);
       } else {
-        console.log(`${asset}: matches checked-out commit`);
+        const actual = await response.body();
+        if (!expected.equals(actual)) {
+          let offset = 0;
+          while (offset < Math.min(expected.length, actual.length) && expected[offset] === actual[offset]) offset++;
+          console.log(`${asset}: first difference at byte ${offset}, expected=${JSON.stringify(expected.subarray(offset, offset + 100).toString())}, actual=${JSON.stringify(actual.subarray(offset, offset + 100).toString())}`);
+          failures.push(`${asset}: content differs from checked-out commit`);
+        } else {
+          console.log(`${asset}: matches checked-out commit`);
+        }
       }
     } catch (error) {
       failures.push(`${asset}: ${error.message}`);
