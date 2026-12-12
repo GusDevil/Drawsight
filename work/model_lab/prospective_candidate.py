@@ -145,7 +145,10 @@ def predict(rounds, site, generated_at):
     generated_at = generated_at.astimezone(timezone.utc)
     if not isinstance(site, dict) or not isinstance(site.get("types"), dict):
         raise ValueError("Invalid site forecasts")
-    site_time = datetime.fromisoformat(site["made_at"])
+    precise_time = site.get("generated_at_utc")
+    site_time = datetime.fromisoformat(precise_time if precise_time is not None else site["made_at"])
+    if precise_time is not None and (site_time.tzinfo is None or site_time.utcoffset() is None):
+        raise ValueError("Precise site forecast time must include a timezone")
     if site_time.tzinfo is None:
         zone = ZoneInfo("America/Toronto")
         first = site_time.replace(tzinfo=zone, fold=0)

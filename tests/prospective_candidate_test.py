@@ -56,6 +56,15 @@ class ProspectiveCandidateTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 predict(self.rounds, site, self.now)
 
+    def test_precise_site_time_requires_timezone_and_is_used(self):
+        site = copy.deepcopy(self.site)
+        site["generated_at_utc"] = "2026-12-12T17:00:45+00:00"
+        result = predict(self.rounds, site, self.now)
+        self.assertEqual(result["site_generated_at"], "2026-12-12T17:00:45+00:00")
+        site["generated_at_utc"] = "2026-12-12T17:00:45"
+        with self.assertRaisesRegex(ValueError, "must include a timezone"):
+            predict(self.rounds, site, self.now)
+
     def test_rejects_duplicate_size_or_invalid_baseline_interval(self):
         site = copy.deepcopy(self.site)
         site["types"]["CEC"]["next"]["rows"].append(site["types"]["CEC"]["next"]["rows"][0])
@@ -155,7 +164,7 @@ class ProspectiveCandidateTests(unittest.TestCase):
             source = next(s for s in SOURCES if s["id"] == "ircc_rounds_complete")
             rows, _, blobs = check_sources(
                 [source], {}, "2026-12-12T16:00:00+00:00", lambda _: json.dumps(official).encode())
-            rows[0]["observed_at"] = "2026-12-12T16:00:00+00:00"
+            rows[0]["observed_at"] = "2026-12-12T16:00:30+00:00"
             (source_dir / "snapshots").mkdir()
             for sha, content in blobs.items():
                 (source_dir / "snapshots" / sha).write_bytes(content)
@@ -193,6 +202,24 @@ class ProspectiveCandidateTests(unittest.TestCase):
             result = run(forecast_dir, source_dir, hashlib.sha256(forecast_bytes).hexdigest(), self.now)
             self.assertEqual(result["categories"]["CEC"]["by_size"][0]["challenger"], 510)
             self.assertEqual(result["forecast_archive"]["run_id"], "123")
+
+            site = copy.deepcopy(self.site)
+            site["made_at"] = "2026-12-12T11:00"
+            site["generated_at_utc"] = "2026-12-12T16:00:45+00:00"
+            site_path = forecast_dir / "site/data/forecasts.json"
+
+            def save_forecast():
+                site_path.write_text(json.dumps(site))
+                forecast_manifest["files"] = entries(forecast_dir, [forecast_dir / name for name in FILES])
+                data = json.dumps(forecast_manifest).encode()
+                (forecast_dir / "manifest.json").write_bytes(data)
+                return hashlib.sha256(data).hexdigest()
+
+            result = run(forecast_dir, source_dir, save_forecast(), self.now)
+            self.assertEqual(result["site_generated_at"], "2026-12-12T16:00:45+00:00")
+            del site["generated_at_utc"]
+            with self.assertRaisesRegex(ValueError, "out of order"):
+                run(forecast_dir, source_dir, save_forecast(), self.now)
 
 
 if __name__ == "__main__":

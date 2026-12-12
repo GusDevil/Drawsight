@@ -443,7 +443,8 @@ hc = dict(
     p_round_in_week=H.get('next_healthcare_round', {}).get('p_round_in_week'),
     level_model=H.get('level_model'), kappa=H.get('rule_effect_scale_kappa'), by_size_main=H.get('by_size'),
     combined_made_at=SC.get('made_at'))
-dump('forecasts.json', dict(made_at=NOW, types=fc, healthcare=hc, week_call=WC, pooled_small=CT.get('pooled_small')))
+dump('forecasts.json', dict(made_at=NOW, generated_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                            types=fc, healthcare=hc, week_call=WC, pooled_small=CT.get('pooled_small')))
 
 # ---------------- scorecard ----------------
 def bt_summary(g):
