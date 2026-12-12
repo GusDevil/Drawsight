@@ -1,0 +1,15 @@
+{
+ "approved": {
+  "main": 0.5,
+  "sandbox": 0.5,
+  "note": "Existing 50/50 production blend; candidates await independent verification."
+ },
+ "proposed": {
+  "main": 0.5,
+  "sandbox": 0.5,
+  "n_scored": 0,
+  "note": "50/50 until post-Nov 3 healthcare rounds are scored"
+ },
+ "verification_required": false,
+ "automatic_promotion": "not_implemented"
+}

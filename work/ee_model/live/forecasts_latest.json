@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-11",
+ "as_of": "2026-12-12",
  "last_round": 458,
  "last_round_date": "2026-12-09",
  "types": {
@@ -77,14 +77,14 @@
    "post_rescore_rounds_seen": true
   },
   "Healthcare": {
-   "date": "2026-12-12",
+   "date": "2026-12-13",
    "by_size": {
     "2500": {
      "forecast": 488.2,
      "low": 479,
      "high": 498,
      "seq": 489,
-     "adaptive": 481.4
+     "adaptive": 481.5
     },
     "3500": {
      "forecast": 480.5,
@@ -98,7 +98,7 @@
      "low": 468,
      "high": 487,
      "seq": 475,
-     "adaptive": 473.2
+     "adaptive": 473.3
     }
    },
    "bias_applied": 3.0,

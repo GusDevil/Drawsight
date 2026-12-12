@@ -1,15 +1,15 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2026-12-11T16:22",
- "last_run": "2026-12-11T16:22",
+ "last_check": "2026-12-12T11:20",
+ "last_run": "2026-12-12T11:20",
  "last_round_seen": 458,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
-   "seconds": 3,
-   "tail": "FEED OK via canada.ca: 0 new\n"
+   "seconds": 1,
+   "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 10227f908bdc0b8881c7609f17bd2eb97f36a32fc22ecfb69e0a9d3faabb20e1\n"
   },
   {
    "step": "ingest",
@@ -20,7 +20,7 @@
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 31,
+   "seconds": 34,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
@@ -39,19 +39,25 @@
    "step": "learn_weights",
    "status": "ok",
    "seconds": 0,
-   "tail": "WEIGHTS {'main': 0.5, 'sandbox': 0.5, 'n_scored': 0, 'note': '50/50 until post-Nov 3 healthcare rounds are scored'}\n"
+   "tail": "WEIGHT PROPOSAL (not applied) {'approved': {'main': 0.5, 'sandbox': 0.5, 'note': 'Existing 50/50 production blend; candidates await independent verification.'}, 'proposed': {'main': 0.5, 'sandbox': 0.5, 'n_scored': 0, 'note': '50/50 until post-Nov 3 healthcare rounds are scored'}, 'verification_required': False, 'automatic_promotion': 'not_implemented'}\n"
   },
   {
    "step": "combine",
-   "status": "failed",
+   "status": "ok",
    "seconds": 0,
-   "tail": "Traceback (most recent call last):\n  File \"/home/runner/work/Drawsight/Drawsight/work/sandbox/src/combine_auto.py\", line 58, in <module>\n    main={d: dict(cut=H['by_week'][nearest_main(d)]['forecast_2500_3500_4000'], p491=H['by_week'][nearest_main(d)]['p491_if_healthcare'], main_date=nearest_main(d)) for d in DATES})\n                      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nKeyError: None\n"
+   "tail": "2026-12-24 | main 489 0.396 | A 491.3 0.311 | B 492.5 0.311 | FINAL 3500 490.4 (487.4, 496.1) P491 0.354 (0.013, 0.514) pcf 0.764\n2027-01-07 | main 491 0.339 | A 494.5 0.19 | B 496.6 0.09 | FINAL 3500 493.3 (490.2, 499.6) P491 0.24 (0.013, 0.408) pcf 0.764\n2027-01-21 | main 493 0.266 | A 496.4 0.09 | B 498.9 0.013 | FINAL 3500 495.3 (492.4, 501.9) P491 0.159 (0.01, 0.287) pcf 0.764\n"
   },
   {
    "step": "export",
    "status": "ok",
    "seconds": 0,
-   "tail": "export ok: /home/runner/work/Drawsight/Drawsight/site/data | week 2026-12-07 happened ['PNP', 'CEC'] expected [('French', 0.094), ('Healthcare', 0.076), ('SeniorManagers', 0.041), ('Physicians', 0.036), ('Transport', 0.006), ('Trades', 0.005)]\n"
+   "tail": "export ok: /home/runner/work/Drawsight/Drawsight/site/data | week 2026-12-07 happened ['PNP', 'CEC'] expected [('French', 0.0), ('Healthcare', 0.0), ('SeniorManagers', 0.0), ('Physicians', 0.0), ('Transport', 0.0), ('Trades', 0.0)]\n"
+  },
+  {
+   "step": "export",
+   "status": "ok",
+   "seconds": 0,
+   "tail": "export ok: /home/runner/work/Drawsight/Drawsight/site/data | week 2026-12-07 happened ['PNP', 'CEC'] expected [('French', 0.0), ('Healthcare', 0.0), ('SeniorManagers', 0.0), ('Physicians', 0.0), ('Transport', 0.0), ('Trades', 0.0)]\n"
   },
   {
    "step": "preregister",
@@ -64,10 +70,11 @@
   "Healthcare": {
    "main": 0.5,
    "sandbox": 0.5,
-   "n_scored": 0,
-   "note": "50/50 until post-Nov 3 healthcare rounds are scored"
+   "note": "Existing 50/50 production blend; candidates await independent verification."
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-09T22:55"
+ "last_feed_ok": "2026-12-12T11:19",
+ "pending_rebuild": false,
+ "healthcare_combined_available": true
 }
