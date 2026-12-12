@@ -6,8 +6,10 @@ Two sources:
      feed the permitted way, and when they find a new round they add its line here (same pipe format) and push it, which starts
      this machine. ingest.py checks every line the same way (IRCC's band counts must add up), whichever source it came from.
 canada.ca is used when it answers; otherwise the watchers' file. Only if neither is usable does the check count as failed."""
-import json, os, sys, urllib.request
+import importlib.util, json, os, sys, urllib.request
 import pandas as pd
+from pathlib import Path
+W = str(Path(__file__).resolve().parents[2])
 URL = 'https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json'   # English: ingest.py reads the English round names
 UA = 'DrawSight/1.0 (Express Entry forecasts; +https://expressentrydrawsight.com; contact@expressentrydrawsight.com)'
 WATCH = '/home/claude/work/feed/watcher_rounds.txt'
@@ -17,7 +19,13 @@ base = lambda n: str(n).strip().rstrip('ab')
 
 def from_ircc():
     req = urllib.request.Request(URL, headers={'User-Agent': UA, 'Accept': 'application/json'})
-    rounds = json.loads(urllib.request.urlopen(req, timeout=20).read().decode('utf-8-sig'))['rounds']
+    with urllib.request.urlopen(req, timeout=20) as response:
+        if response.geturl() != URL:
+            raise ValueError('IRCC feed redirected to a different URL')
+        raw = response.read(5_000_001)
+    if len(raw) > 5_000_000:
+        raise ValueError('IRCC feed exceeds the capture size limit')
+    rounds = json.loads(raw.decode('utf-8-sig'))['rounds']
     assert isinstance(rounds, list) and len(rounds) > 100, 'feed looks truncated'
     lines = []
     for r in rounds:
@@ -25,7 +33,7 @@ def from_ircc():
         if not base(n).isdigit() or int(base(n)) in known: continue
         f = [n, r.get('drawDate', ''), r.get('drawName', ''), r.get('drawSize', ''), r.get('drawCRS', ''), r.get('drawDistributionAsOn', '')] + [r.get(f'dd{i}', '0') for i in range(1, 19)]
         lines.append('|'.join(str(x).replace('|', ' ').strip() for x in f))
-    return lines
+    return lines, raw
 def from_watchers():
     lines, seen = [], set()
     for line in open(WATCH, encoding='utf-8'):
@@ -38,7 +46,7 @@ def from_watchers():
 
 notes = []
 try:
-    lines, via = from_ircc(), 'canada.ca'
+    (lines, raw), via = from_ircc(), 'canada.ca'
 except Exception as e:
     notes.append(f'canada.ca: {str(e)[:120]}')
     if os.path.exists(WATCH):
@@ -47,3 +55,13 @@ except Exception as e:
         print('FETCH FAILED:', ' | '.join(notes + ['the watchers have not sent a round yet'])); sys.exit(3)
 open(out, 'w').write('\n'.join(lines) + ('\n' if lines else ''))
 print(f'FEED OK via {via}: {len(lines)} new' + (f' (canada.ca not used: {notes[0]})' if notes else ''))
+if via == 'canada.ca' and os.environ.get('IRCC_EVIDENCE_DIR'):
+    try:
+        spec = importlib.util.spec_from_file_location('drawsight_capture_feed', f'{W}/pipeline/capture_feed.py')
+        if spec is None or spec.loader is None:
+            raise ValueError('Could not load capture helper')
+        capture = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(capture)
+        print('OFFICIAL CAPTURE OK:', capture.capture(W, os.environ['IRCC_EVIDENCE_DIR'], URL, raw))
+    except (OSError, ValueError, KeyError) as e:
+        print(f'OFFICIAL CAPTURE FAILED: {type(e).__name__}: {e}')

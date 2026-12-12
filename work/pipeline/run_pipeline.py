@@ -18,7 +18,8 @@ ST_F = f'{P}/machine_state.json'
 st = json.load(open(ST_F)) if os.path.exists(ST_F) else {}
 steps, review, log = [], [], []
 def save_state():
-    st.update(steps=steps, last_check=NOW()); json.dump(st, open(ST_F, 'w'), indent=1)
+    st.update(steps=steps, last_check=NOW(), status='review' if review else 'ok', review=review)
+    json.dump(st, open(ST_F, 'w'), indent=1)
 def run(name, cmd, cwd=L, timeout=1800):
     t0 = datetime.datetime.now()
     try:
@@ -42,6 +43,9 @@ rf = sys.argv[sys.argv.index('--rounds-file') + 1] if '--rounds-file' in sys.arg
 feed_ok, feed_back = True, False
 if '--rounds-file' not in sys.argv:
     ok, out = run('fetch', PY + [f'{P}/fetch_ircc.py', rf], cwd=P, timeout=420)
+    if 'OFFICIAL CAPTURE FAILED:' in out:
+        steps.append(dict(step='official_capture', status='failed', tail=out[-400:]))
+        review.append('Official feed evidence capture failed; see machine run log')
     if ok:
         feed_back = int(st.get('fetch_failures', 0)) > 0   # the feed answers again after failures: save that even if nothing else changed
         st['fetch_failures'] = 0; st.pop('feed_fail_since', None); st['last_feed_ok'] = NOW()
@@ -61,7 +65,10 @@ if 'WARNING' in out or not ok:
 new_rounds = re.findall(r'^\s*(\d+)\s', out, re.M) if 'NO NEW ROUNDS' not in out else []
 if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv):
     # nothing to learn; the daily --refresh run updates the week view (in-week chances move by the day)
-    if feed_back: save_state()
+    if feed_back or review:
+        save_state()
+        if review:
+            run('export', PY + [f'{P}/export_site.py', SITE], cwd=P)
     print('NO NEW ROUNDS'); sys.exit(0)
 
 prev = jl(f'{SBX}/data/scenarios_final_current.json', {}); prev_k = (jl(f'{L}/hc_latest.json', {}) or {}).get('rule_effect_scale_kappa', {}).get('mean')
@@ -123,7 +130,6 @@ run('learn_weights', PY + [f'{P}/learn_weights.py'], cwd=P)
 st.update(jl(ST_F, {}) or {})   # keep the weights learn_weights.py just wrote
 run('combine', [sys.executable, 'src/combine_auto.py'], cwd=SBX)
 run('export', PY + [f'{P}/export_site.py', SITE], cwd=P)
-run('preregister', PY + [f'{P}/prereg_models.py'], cwd=P)
 # ---- 7. guardrails G3, G4 ----
 if os.path.exists(f'{L}/accuracy_log.csv'):
     a = pd.read_csv(f'{L}/accuracy_log.csv').dropna(subset=['forecast'])
@@ -136,6 +142,9 @@ if prev.get('final') and cur.get('final'):
     jump = cur['final'][d0c]['cut3500'] - prev['final'][d0p]['cut3500']
     hc_new = (fresh.type == 'Healthcare').any() if len(fresh) else False
     if abs(jump) > 8 and not hc_new: review.append(f'Healthcare headline moved {jump:+.1f} points without a healthcare round')
+failed_steps = [step['step'] for step in steps if step['status'] == 'failed']
+if failed_steps:
+    review.append('Pipeline steps failed: ' + ', '.join(failed_steps))
 # ---- 8. changelog ----
 if len(fresh):
     acc = pd.read_csv(f'{L}/accuracy_log.csv') if os.path.exists(f'{L}/accuracy_log.csv') else pd.DataFrame()
@@ -151,5 +160,16 @@ if len(fresh):
     st['last_round_seen'] = int(last['round'])
 st['status'] = 'review' if review else 'ok'; st['review'] = review; st['last_run'] = NOW()
 save_state()
-run('export', PY + [f'{P}/export_site.py', SITE], cwd=P)    # final export with the new state and changelog
+exported, _ = run('export', PY + [f'{P}/export_site.py', SITE], cwd=P)
+if not exported:
+    sys.exit(1)
+if not review and not any(step['status'] == 'failed' for step in steps):
+    preregistered, _ = run('preregister', PY + [f'{P}/prereg_models.py'], cwd=P)
+    if not preregistered:
+        review.append('Forecast pre-registration failed; see machine run log')
+        st['pending_rebuild'] = True
+        save_state()
+        run('export', PY + [f'{P}/export_site.py', SITE], cwd=P)
+else:
+    print('PREREGISTRATION SKIPPED: pipeline inputs or guardrails need review')
 print('MACHINE RUN DONE', 'REVIEW: ' + '; '.join(review) if review else 'all checks passed')

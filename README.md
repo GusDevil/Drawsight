@@ -26,7 +26,13 @@ files and verifies each by downloading and hashing it. Missing credentials or ar
 the archive step; an incomplete source check remains failed even if its available evidence is saved.
 Storage and operations may incur provider charges. Bucket retention is not configured by this code.
 
-To restore a run, download its `official-source-evidence/research/<run-id>-<attempt>/` prefix using
+The production machine also captures the exact IRCC response used for ingestion, checks its approved
+URL, size and content, then retains it as an Actions artifact and archives it under
+`official-source-evidence/machine/<run-id>-<attempt>/`. A capture failure marks the machine run for
+review and prevents forecast pre-registration. The archive step runs before GitHub publishes machine
+results; if archiving captured evidence fails, the workflow does not push those results.
+
+To restore a run, download its `official-source-evidence/<research-or-machine>/<run-id>-<attempt>/` prefix using
 an S3 client, then run `python -m work.model_lab.source_evidence_import --input-dir /path/to/download
 --state-dir /path/to/state --restore-monitor-state`. Source identities, hashes and formats are checked
 before import. Capture timestamps and hashes do not independently prove when a source was published.
