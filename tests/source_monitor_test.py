@@ -6,7 +6,7 @@ import urllib.error
 from pathlib import Path
 from unittest import mock
 
-from work.model_lab.source_monitor import check_sources, fetch, save_observation, validate_content
+from work.model_lab.source_monitor import SOURCES, check_sources, fetch, save_observation, validate_content
 
 
 class SourceMonitorTests(unittest.TestCase):
@@ -101,6 +101,54 @@ class SourceMonitorTests(unittest.TestCase):
         for data in (header, b"<html>not data</html>", header + b"2025\tOntario\tCEC\t19 to 29\tbad\n"):
             with self.assertRaises(ValueError):
                 validate_content(source, data)
+
+    def test_candidate_attribute_data_requires_expected_tabular_rows(self):
+        source = {"format": "ircc_candidates_attribute_csv", "attribute": "EN_OCCUPATION"}
+        header = b"EN_YEAR\tEN_PROVINCE_TERRITORY\tEN_OCCUPATION\tTOTAL\n"
+        validate_content(source, header + b"2025\tOntario\t1234 Example occupation\t5\n")
+        for data in (
+            header,
+            b"<html>not data</html>",
+            b"EN_YEAR\tEN_PROVINCE_TERRITORY\tTOTAL\n2025\tOntario\t5\n",
+            header + b"2025\tOntario\t\t5\n",
+            header + b"2025\tOntario\t1234 Example occupation\tbad\n",
+        ):
+            with self.assertRaises(ValueError):
+                validate_content(source, data)
+
+    def test_candidate_calibration_sources_match_official_catalog_urls(self):
+        sources = {source["id"]: source for source in SOURCES}
+        expected = {
+            "ircc_candidates_canadian_education_csv":
+                ("https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-CdnEduLvl.csv",
+                 "EN_CANADIAN_EDUCATION_LEVEL"),
+            "ircc_candidates_foreign_education_csv":
+                ("https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-FrnEduLvl.csv",
+                 "EN_FOREIGN_EDUCATION_LEVEL"),
+            "ircc_candidates_ita_score_csv":
+                ("https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-ITA_score.csv",
+                 "EN_ITA_SCORE"),
+            "ircc_candidates_occupation_cec_csv":
+                ("https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_CEC.csv",
+                 "EN_OCCUPATION"),
+            "ircc_candidates_occupation_fsw_csv":
+                ("https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_FSW.csv",
+                 "EN_OCCUPATION"),
+            "ircc_candidates_occupation_fst_csv":
+                ("https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_FST.csv",
+                 "EN_OCCUPATION"),
+            "ircc_candidates_occupation_pnp_csv":
+                ("https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_PNP.csv",
+                 "EN_OCCUPATION"),
+        }
+        for source_id, (url, attribute) in expected.items():
+            with self.subTest(source_id=source_id):
+                self.assertEqual(sources[source_id]["url"], url)
+                self.assertEqual(sources[source_id]["format"], "ircc_candidates_attribute_csv")
+                self.assertEqual(sources[source_id]["attribute"], attribute)
+                header = f"EN_YEAR\tEN_PROVINCE_TERRITORY\t{attribute}\tTOTAL\n"
+                row = f"2025\tOntario\tSample attribute\t5\n"
+                validate_content(sources[source_id], (header + row).encode())
 
     def test_candidate_catalog_requires_matching_successful_dataset(self):
         source = {"format": "ircc_candidates_catalog"}

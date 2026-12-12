@@ -1,4 +1,4 @@
-"""Final sandbox configuration: walk-forward backtest summary (leak-free: each round predicted before its own data is used)."""
+"""Retrospective replay summary; round outcomes follow their predictions, but pooled 2025-2026 invitee priors are mixed-vintage."""
 import sys, json, numpy as np, pandas as pd
 sys.path.insert(0, '/home/claude/work/sandbox/src'); import run as RN, engine as E
 FINAL = dict(eta_cec=1.4, om_cec=0.6, eta_fr=1.4, om_fr=0.6, eta_cat=1.4, om_cat=0.6, win=30, learn_inflow=0.25, shrink=0.04, learn_post=False, eta_band=0, kw=10, fr_ratio=8, gamma_listed=0.3)

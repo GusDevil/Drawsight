@@ -1,8 +1,14 @@
-"""Mirror calibration of the hidden attributes (Dec 3 2026). The sandbox's score distribution is fixed by IRCC; what was hand-set is
-WHO sits at each score (age, education, Canadian education). Fit template weights so the invitees the sandbox produces match IRCC's
-open data on invitees (2025 + Jan-Sep 2026, by program), keeping sampling within each score exact.
-Factual constraints: no candidates aged 18 or under (IRCC: 0.0%); a Canadian credential cannot exceed the highest education
-(cedu 30 needs bachelor's or higher, cedu 15 needs a post-secondary credential).
+"""Research calibration experiment using local invitee-data files.
+It fits template weights to IRCC invitee data for 2025 and Jan-Sep 2026 by program, keeping
+sampling within each score exact. The local input vintage is not pinned; these pooled,
+later-period targets are not valid inputs for earlier historical backtests without dated
+source vintages. The captured age table reports only ages 19-64; the absence of an under-19
+group is not, by itself, evidence of a zero share. Suppression and rounding also mean reported
+age shares are not exact.
+
+A Canadian credential cannot exceed the highest education (cedu 30 needs bachelor's or higher,
+cedu 15 needs a post-secondary credential). The age >=19 filter below remains a model assumption,
+not a validated population fact.
 Usage: python3 calib_lib.py <invitee pickle> <out weights> [<previous weights> <measured-vs-target damping>]"""
 import sys, json, numpy as np, pandas as pd
 D = '/home/claude/work/sandbox/data/'

@@ -115,6 +115,55 @@ SOURCES = (
         "format": "ircc_candidates_age_csv",
     },
     {
+        "id": "ircc_candidates_canadian_education_csv",
+        "topic": "invited-candidate Canadian education by year and destination; not an active-pool census",
+        "url": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-CdnEduLvl.csv",
+        "format": "ircc_candidates_attribute_csv",
+        "attribute": "EN_CANADIAN_EDUCATION_LEVEL",
+    },
+    {
+        "id": "ircc_candidates_foreign_education_csv",
+        "topic": "invited-candidate foreign education by year and destination; not an active-pool census",
+        "url": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-FrnEduLvl.csv",
+        "format": "ircc_candidates_attribute_csv",
+        "attribute": "EN_FOREIGN_EDUCATION_LEVEL",
+    },
+    {
+        "id": "ircc_candidates_ita_score_csv",
+        "topic": "invited-candidate CRS score by year and destination; not an active-pool census",
+        "url": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-ITA_score.csv",
+        "format": "ircc_candidates_attribute_csv",
+        "attribute": "EN_ITA_SCORE",
+    },
+    {
+        "id": "ircc_candidates_occupation_cec_csv",
+        "topic": "CEC invitee occupation by year and destination; not an active-pool census",
+        "url": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_CEC.csv",
+        "format": "ircc_candidates_attribute_csv",
+        "attribute": "EN_OCCUPATION",
+    },
+    {
+        "id": "ircc_candidates_occupation_fsw_csv",
+        "topic": "FSW invitee occupation by year and destination; not an active-pool census",
+        "url": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_FSW.csv",
+        "format": "ircc_candidates_attribute_csv",
+        "attribute": "EN_OCCUPATION",
+    },
+    {
+        "id": "ircc_candidates_occupation_fst_csv",
+        "topic": "FST invitee occupation by year and destination; not an active-pool census",
+        "url": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_FST.csv",
+        "format": "ircc_candidates_attribute_csv",
+        "attribute": "EN_OCCUPATION",
+    },
+    {
+        "id": "ircc_candidates_occupation_pnp_csv",
+        "topic": "PNP invitee occupation by year and destination; not an active-pool census",
+        "url": "https://www.ircc.canada.ca/opendata-donneesouvertes/data/ODP-EE_candidates-Occ_PNP.csv",
+        "format": "ircc_candidates_attribute_csv",
+        "attribute": "EN_OCCUPATION",
+    },
+    {
         "id": "ircc_candidates_catalog",
         "topic": "official metadata for the candidate dataset",
         "url": "https://open.canada.ca/data/api/3/action/package_show?id=593e9165-c6ce-4f9b-b519-03d315f92cd4",
@@ -270,6 +319,23 @@ def validate_content(source, data):
             count += 1
         if not count:
             raise ValueError("Empty candidate age data")
+    elif source["format"] == "ircc_candidates_attribute_csv":
+        attribute = source.get("attribute")
+        if not isinstance(attribute, str) or not re.fullmatch(r"EN_[A-Z0-9_]+", attribute):
+            raise ValueError("Invalid candidate attribute field")
+        rows = csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline=""), delimiter="\t")
+        required = {"EN_YEAR", "EN_PROVINCE_TERRITORY", attribute, "TOTAL"}
+        if not rows.fieldnames or not required.issubset(rows.fieldnames):
+            raise ValueError("Invalid candidate attribute data header")
+        count = 0
+        for row in rows:
+            if (None in row or not re.fullmatch(r"20[0-9]{2}", row["EN_YEAR"] or "")
+                    or not row["EN_PROVINCE_TERRITORY"] or not row[attribute]
+                    or not re.fullmatch(r"(?:--|[0-9]+)", row["TOTAL"] or "")):
+                raise ValueError("Invalid candidate attribute data row")
+            count += 1
+        if not count:
+            raise ValueError("Empty candidate attribute data")
     elif source["format"] == "ircc_candidates_catalog":
         payload = json.loads(data.decode("utf-8-sig"))
         result = payload.get("result") if isinstance(payload, dict) else None
