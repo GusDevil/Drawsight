@@ -431,7 +431,8 @@ change production forecasts. The 21:00 Toronto scheduled automation has **not** 
 
 `python -m work.model_lab.source_monitor` checks a small, explicitly incomplete set of official IRCC and Statistics Canada
 sources: draws and pool distributions, federal immigration news and selected rules, Ontario nominee pages, NOC classification,
-candidate age CSV and catalog metadata, the first page of the completed ATI request index, and selected census data.
+candidate age CSV and catalog metadata, the first page of the English and French completed ATI request indexes,
+IRCC's completed-requests landing page, and selected census data.
 Candidate attributes are not an active-pool census; consult the catalog and source documentation for the exact population,
 vintage, rounding and suppression. Capturing the index is not a complete ATI search and does not request records.
 It records UTC retrieval times, SHA-256 hashes and content-addressed copies of successful responses in
