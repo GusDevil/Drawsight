@@ -112,6 +112,12 @@ durable or independently timestamped preregistration. It does not evaluate futur
 or authenticate the past publication vintages of the source data. The nightly research cycle collects evidence and never
 changes production forecasts or authorizes promotion.
 
+After a healthy machine refresh archives its forecast and official feed, `machine_candidate` restores and verifies both
+archives and privately archives a challenger under `prospective-candidate-evidence/machine/`. If the latest round is on
+the current UTC day, generation is explicitly deferred to avoid using a same-day outcome. Its receipt is stored in
+`work/pipeline/candidate_archive_receipt.json` and Git history. Archival errors fail the machine workflow after its normal
+site update and trigger its alert. The candidate is not yet published on the site or automatically scored after each draw.
+
 For private create-only storage with read-back verification, use `python -m work.model_lab.prospective_candidate_archive`
 with `--kind manual --run-id RUN --attempt ATTEMPT --forecast-dir DIR --source-dir DIR
 --forecast-manifest-sha256 HASH` and the archive environment variables. Save its manifest and candidate hashes outside
