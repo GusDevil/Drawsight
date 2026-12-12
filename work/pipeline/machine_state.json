@@ -1,14 +1,14 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2026-12-12T18:21",
- "last_run": "2026-12-12T18:21",
+ "last_check": "2026-12-12T18:28",
+ "last_run": "2026-12-12T18:28",
  "last_round_seen": 458,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
-   "seconds": 3,
+   "seconds": 4,
    "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 10227f908bdc0b8881c7609f17bd2eb97f36a32fc22ecfb69e0a9d3faabb20e1\n"
   },
   {
@@ -20,7 +20,7 @@
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 22,
+   "seconds": 29,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
@@ -74,7 +74,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-12T18:21",
+ "last_feed_ok": "2026-12-12T18:28",
  "pending_rebuild": false,
  "healthcare_combined_available": true
 }
