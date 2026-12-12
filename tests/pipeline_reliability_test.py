@@ -1,0 +1,427 @@
+import contextlib
+import glob
+import io
+import json
+import os
+import runpy
+import shutil
+import subprocess
+import sys
+import tempfile
+import types
+import unittest
+import hashlib
+from pathlib import Path
+from unittest import mock
+
+import pandas as pd
+
+
+ROOT = Path(__file__).resolve().parents[1]
+WORK = ROOT / "work"
+
+
+class CombineTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.work = Path(self.temp.name)
+        for directory in ("sandbox/data", "ee_model/live", "ee_model/data", "pipeline"):
+            (self.work / directory).mkdir(parents=True)
+        for name in ("standing.json",):
+            shutil.copy(WORK / "sandbox/data" / name, self.work / "sandbox/data")
+        standing = json.loads((self.work / "sandbox/data/standing.json").read_text())
+        for key in ("A", "B", "worst", "best"):
+            for path in glob.glob(str(WORK / "sandbox/data" / (standing[key] + "_*.json"))):
+                shutil.copy(path, self.work / "sandbox/data")
+        for name in ("hc_latest.json", "weekcall_latest.json"):
+            shutil.copy(WORK / "ee_model/live" / name, self.work / "ee_model/live")
+        shutil.copy(WORK / "ee_model/data/ircc_rounds.csv", self.work / "ee_model/data")
+        shutil.copy(WORK / "pipeline/machine_state.json", self.work / "pipeline")
+
+    def combine(self):
+        return subprocess.run(
+            [sys.executable, str(WORK / "sandbox/src/combine_auto.py")],
+            env={**os.environ, "EE_WORK": str(self.work)},
+            capture_output=True, text=True,
+        )
+
+    def test_expired_sandbox_date_is_removed_without_losing_future_dates(self):
+        path = self.work / "ee_model/live/hc_latest.json"
+        model = json.loads(path.read_text())
+        model["as_of"] = "2026-12-12"
+        path.write_text(json.dumps(model))
+        result = self.combine()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        combined = json.loads((self.work / "sandbox/data/scenarios_final_current.json").read_text())
+        self.assertEqual(combined["dates"], ["2026-12-24", "2027-01-07", "2027-01-21"])
+
+    def test_missing_future_model_date_fails_without_overwriting_previous_output(self):
+        path = self.work / "ee_model/live/hc_latest.json"
+        model = json.loads(path.read_text())
+        model["as_of"] = "2026-12-12"
+        model["by_week"] = {"2028-01-01": next(iter(model["by_week"].values()))}
+        path.write_text(json.dumps(model))
+        output = self.work / "sandbox/data/scenarios_final_current.json"
+        output.write_text('{"previous": true}')
+        result = self.combine()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("No healthcare model date within 4 days", result.stderr)
+        self.assertEqual(json.loads(output.read_text()), {"previous": True})
+
+    def test_healthcare_model_keeps_current_draw_week_on_friday(self):
+        result = subprocess.run(
+            [sys.executable, str(WORK / "ee_model/live/hc_model.py"), "2026-12-11", "--nolog"],
+            env={**os.environ, "EE_BASE": str(WORK)}, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        model = json.loads(result.stdout[result.stdout.index("{"):])
+        self.assertIn("2026-12-10", model["by_week"])
+        self.assertIn("2026-12-24", model["by_week"])
+        (self.work / "ee_model/live/hc_latest.json").write_text(json.dumps(model))
+        combined = self.combine()
+        self.assertEqual(combined.returncode, 0, combined.stderr)
+        output = json.loads((self.work / "sandbox/data/scenarios_final_current.json").read_text())
+        self.assertEqual(output["main"]["2026-12-11"]["main_date"], "2026-12-10")
+
+    def test_healthcare_model_does_not_include_an_ended_week_on_saturday(self):
+        result = subprocess.run(
+            [sys.executable, str(WORK / "ee_model/live/hc_model.py"), "2026-12-12", "--nolog"],
+            env={**os.environ, "EE_BASE": str(WORK)}, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        model = json.loads(result.stdout[result.stdout.index("{"):])
+        self.assertNotIn("2026-12-10", model["by_week"])
+        self.assertIn("2026-12-24", model["by_week"])
+
+
+class PipelineTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.work = Path(self.temp.name) / "work"
+        shutil.copytree(WORK / "pipeline", self.work / "pipeline")
+        (self.work / "ee_model/data").mkdir(parents=True)
+        (self.work / "ee_model/live").mkdir()
+        (self.work / "sandbox/data").mkdir(parents=True)
+        (self.work / "sandbox/src").mkdir()
+        (self.work / "hist").mkdir()
+        shutil.copy(WORK / "ee_model/data/ircc_rounds.csv", self.work / "ee_model/data")
+        shutil.copy(WORK / "hist/ee_rounds_all.csv", self.work / "hist")
+        shutil.copy(WORK / "ee_model/live/config.json", self.work / "ee_model/live")
+        (self.work / "sandbox/data/standing.json").write_text(json.dumps({"A": "test"}))
+        (self.work / "sandbox/data/test_s7_p0_cec.json").write_text(json.dumps({"by_date": {"2099-01-01": {}}}))
+        for name in ("config_AF9.json", "config_BF9.json", "config_corner_worst9.json", "config_corner_best9.json"):
+            (self.work / "sandbox/data" / name).write_text("{}")
+        state = {"last_round_seen": 458, "pending_rebuild": True, "status": "review", "review": ["old failure"]}
+        (self.work / "pipeline/machine_state.json").write_text(json.dumps(state))
+        for name in ("accuracy_log.csv",):
+            (self.work / "ee_model/live" / name).unlink(missing_ok=True)
+
+    def execute(self, failed=None, feed=None):
+        calls = []
+
+        def fake_run(cmd, **kwargs):
+            name = Path(cmd[-1]).name if cmd[-1].endswith(".py") else ""
+            if "export_site.py" in " ".join(cmd):
+                name = "export_site.py"
+            if "fetch_ircc.py" in " ".join(cmd):
+                name = "fetch_ircc.py"
+            if "ingest.py" in cmd:
+                name = "ingest.py"
+            if "src/run_fc.py" in cmd:
+                name = "run_fc.py"
+            calls.append(name)
+            code = 1 if name == failed or (name == "fetch_ircc.py" and feed == "failed") else 0
+            text = "NO NEW ROUNDS" if name == "ingest.py" else "ok"
+            if name == "fetch_ircc.py" and feed == "watcher":
+                text = "WATCHER FALLBACK: 1 new; direct feed unavailable"
+            if name == "fetch_ircc.py" and feed == "capture_failed":
+                text = "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE FAILED: ValueError: invalid evidence"
+            return subprocess.CompletedProcess(cmd, code, text, "")
+
+        forecast = types.ModuleType("forecast")
+        forecast.schedule_auto = lambda _: []
+        engine = types.ModuleType("engine")
+        engine.D0 = pd.Timestamp("2026-01-01")
+        args = ["run_pipeline.py"]
+        if feed is None:
+            args += ["--rounds-file", str(self.work / "rounds.txt")]
+        marker = self.work / "preregistered"
+        marker.unlink(missing_ok=True)
+        with mock.patch.dict(os.environ, {"EE_WORK": str(self.work), "SITE_DIR": str(self.work / "site"),
+                                          "PREREGISTRATION_MARKER": str(marker)}), \
+             mock.patch.object(sys, "argv", args), \
+             mock.patch.dict(sys.modules, {"forecast": forecast, "engine": engine}), \
+             mock.patch("subprocess.run", side_effect=fake_run), \
+             contextlib.redirect_stdout(io.StringIO()):
+            self.exit_code = 0
+            try:
+                runpy.run_path(str(self.work / "pipeline/run_pipeline.py"), run_name="__main__")
+            except SystemExit as exc:
+                self.exit_code = exc.code
+                if exc.code not in (0, 1):
+                    raise
+        return json.loads((self.work / "pipeline/machine_state.json").read_text()), calls
+
+    def test_failed_combine_is_reviewed_and_not_preregistered(self):
+        state, calls = self.execute("combine_auto.py")
+        self.assertEqual(state["status"], "review")
+        self.assertFalse(state["healthcare_combined_available"])
+        self.assertTrue(state["pending_rebuild"])
+        self.assertTrue(any("combine step failed" in item for item in state["review"]))
+        self.assertNotIn("prereg_models.py", calls)
+        self.assertFalse((self.work / "preregistered").exists())
+
+    def test_guardrail_failure_blocks_preregistration(self):
+        (self.work / "ee_model/live/accuracy_log.csv").write_text(
+            "type,forecast,in_range\nHealthcare,500,False\nHealthcare,501,False\n"
+        )
+        state, calls = self.execute()
+        self.assertTrue(any("outside the stated range" in item for item in state["review"]))
+        self.assertNotIn("prereg_models.py", calls)
+
+    def test_failed_preregistration_sets_retry_and_reexports_review(self):
+        state, calls = self.execute("prereg_models.py")
+        self.assertEqual(state["status"], "review")
+        self.assertTrue(state["pending_rebuild"])
+        self.assertTrue(any("preregister step failed" in item for item in state["review"]))
+        self.assertEqual(calls.count("export_site.py"), 3)
+
+    def test_pending_rebuild_retries_on_no_new_round_and_clears_after_success(self):
+        state, calls = self.execute()
+        self.assertIn("combine_auto.py", calls)
+        self.assertIn("prereg_models.py", calls)
+        self.assertEqual(state["status"], "ok")
+        self.assertFalse(state["pending_rebuild"])
+        self.assertTrue(state["healthcare_combined_available"])
+        self.assertTrue((self.work / "preregistered").is_file())
+
+    def test_failed_model_blocks_combination(self):
+        state, calls = self.execute("hc_model.py")
+        self.assertNotIn("combine_auto.py", calls)
+        self.assertFalse(state["healthcare_combined_available"])
+        self.assertTrue(state["pending_rebuild"])
+
+    def test_expired_simulations_are_rebuilt(self):
+        (self.work / "sandbox/data/test_s7_p0_cec.json").write_text(
+            json.dumps({"by_date": {"2000-01-01": {}}})
+        )
+        state, calls = self.execute()
+        self.assertIn("run_fc.py", calls)
+        self.assertFalse(state["healthcare_combined_available"])
+        self.assertTrue(state["pending_rebuild"])
+
+    def test_failed_export_is_reviewed_and_retried(self):
+        state, calls = self.execute("export_site.py")
+        self.assertEqual(self.exit_code, 1)
+        self.assertEqual(calls.count("export_site.py"), 2)
+        self.assertNotIn("prereg_models.py", calls)
+        self.assertEqual(state["status"], "review")
+        self.assertTrue(state["pending_rebuild"])
+
+    def test_unreachable_feed_updates_review_and_exports_status(self):
+        state, calls = self.execute(feed="failed")
+        self.assertEqual(state["status"], "review")
+        self.assertEqual(state["fetch_failures"], 1)
+        self.assertIn("export_site.py", calls)
+        self.assertNotIn("combine_auto.py", calls)
+
+    def test_watcher_fallback_does_not_clear_direct_feed_failure(self):
+        state, calls = self.execute(feed="watcher")
+        self.assertIn("ingest.py", calls)
+        self.assertEqual(state["fetch_failures"], 1)
+        self.assertEqual(state["status"], "review")
+        self.assertTrue(state["pending_rebuild"])
+        self.assertNotIn("prereg_models.py", calls)
+
+    def test_feed_recovery_rebuilds_and_clears_review(self):
+        state, _ = self.execute(feed="failed")
+        self.assertTrue(state["pending_rebuild"])
+        state, calls = self.execute(feed="direct")
+        self.assertIn("combine_auto.py", calls)
+        self.assertEqual(state["fetch_failures"], 0)
+        self.assertFalse(state["pending_rebuild"])
+        self.assertEqual(state["status"], "ok")
+
+    def test_supplied_rounds_do_not_clear_a_feed_outage(self):
+        self.execute(feed="failed")
+        state, calls = self.execute()
+        self.assertIn("ingest.py", calls)
+        self.assertEqual(state["fetch_failures"], 1)
+        self.assertTrue(state["pending_rebuild"])
+        self.assertEqual(state["status"], "review")
+
+    def test_capture_failure_is_reported_without_claiming_feed_failure(self):
+        state, _ = self.execute(feed="capture_failed")
+        self.assertEqual(state["fetch_failures"], 0)
+        self.assertEqual(state["status"], "review")
+        self.assertTrue(state["pending_rebuild"])
+        self.assertTrue(any("evidence capture failed" in item for item in state["review"]))
+
+    def test_export_hides_failed_combination_and_keeps_other_types(self):
+        state_path = self.work / "pipeline/machine_state.json"
+        state_path.write_text(json.dumps({"status": "review", "review": ["combine failed"],
+                                          "healthcare_combined_available": False}))
+        site = self.work / "site"
+        result = subprocess.run(
+            [sys.executable, str(self.work / "pipeline/export_site.py"), str(site), "--today", "2026-12-12"],
+            env={**os.environ, "EE_WORK": str(WORK)}, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        forecasts = json.loads((site / "data/forecasts.json").read_text())
+        meta = json.loads((site / "data/meta.json").read_text())
+        self.assertEqual(forecasts["healthcare"]["by_week"], [])
+        self.assertEqual(forecasts["types"]["Healthcare"]["next"]["rows"], [])
+        self.assertTrue(forecasts["types"]["PNP"]["next"]["rows"])
+        self.assertEqual(meta["status"], "review")
+
+    def test_incomplete_export_does_not_replace_existing_site_data(self):
+        site = self.work / "site"
+        (site / "data").mkdir(parents=True)
+        original = site / "data/rounds.json"
+        original.write_text('{"previous":true}')
+        result = subprocess.run(
+            [sys.executable, str(self.work / "pipeline/export_site.py"), str(site), "--today", "2026-12-12"],
+            env={**os.environ, "EE_WORK": str(self.work)}, capture_output=True, text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(json.loads(original.read_text()), {"previous": True})
+        self.assertFalse(list(site.glob(".data-stage-*")))
+
+
+class FeedFallbackTests(unittest.TestCase):
+    def test_redirected_or_oversized_feed_is_not_captured(self):
+        official = "https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json"
+        for final_url, raw, message in (
+            ("https://example.com/feed.json", b"", "redirected"),
+            (official, b"x" * 5_000_001, "size limit"),
+        ):
+            with self.subTest(message=message), tempfile.TemporaryDirectory() as temp:
+                work = Path(temp)
+                (work / "ee_model/data").mkdir(parents=True)
+                shutil.copy(WORK / "ee_model/data/ircc_rounds.csv", work / "ee_model/data")
+                response = mock.MagicMock()
+                response.__enter__.return_value.geturl.return_value = final_url
+                response.__enter__.return_value.read.return_value = raw
+                output = work / "out.txt"
+                evidence = work / "evidence"
+                with mock.patch.dict(os.environ, {"EE_WORK": str(work), "IRCC_EVIDENCE_DIR": str(evidence)}), \
+                     mock.patch.object(sys, "argv", ["fetch_ircc.py", str(output)]), \
+                     mock.patch("urllib.request.urlopen", return_value=response), \
+                     contextlib.redirect_stdout(io.StringIO()) as text:
+                    with self.assertRaises(SystemExit) as result:
+                        runpy.run_path(str(WORK / "pipeline/fetch_ircc.py"), run_name="__main__")
+                self.assertEqual(result.exception.code, 3)
+                self.assertIn(message, text.getvalue())
+                self.assertFalse(output.exists())
+                self.assertFalse(evidence.exists())
+
+    def test_direct_feed_preserves_exact_official_response(self):
+        from work.model_lab.source_evidence_import import import_evidence
+
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp) / "work"
+            for directory in ("ee_model/data", "pipeline", "model_lab"):
+                (work / directory).mkdir(parents=True)
+            shutil.copy(WORK / "ee_model/data/ircc_rounds.csv", work / "ee_model/data")
+            shutil.copy(WORK / "pipeline/capture_feed.py", work / "pipeline")
+            shutil.copy(WORK / "model_lab/source_monitor.py", work / "model_lab")
+            raw = json.dumps({"rounds": [
+                {"drawNumber": str(n), "drawDate": "2026-12-01", "drawName": "CEC"}
+                for n in range(1000, 1101)
+            ]}).encode()
+            response = mock.MagicMock()
+            response.__enter__.return_value.read.return_value = raw
+            response.__enter__.return_value.geturl.return_value = (
+                "https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json"
+            )
+            evidence = work / "evidence"
+            with mock.patch.dict(os.environ, {"EE_WORK": str(work), "IRCC_EVIDENCE_DIR": str(evidence)}), \
+                 mock.patch.object(sys, "argv", ["fetch_ircc.py", str(work / "out.txt")]), \
+                 mock.patch("urllib.request.urlopen", return_value=response), \
+                 contextlib.redirect_stdout(io.StringIO()) as text:
+                runpy.run_path(str(WORK / "pipeline/fetch_ircc.py"), run_name="__main__")
+            sha = hashlib.sha256(raw).hexdigest()
+            self.assertIn(f"OFFICIAL CAPTURE OK: {sha}", text.getvalue())
+            self.assertEqual((evidence / "snapshots" / sha).read_bytes(), raw)
+            imported = import_evidence(evidence, work / "imported", restore_monitor_state=True)
+            self.assertEqual(imported["reports_checked"], 1)
+
+    def test_watcher_without_new_rounds_does_not_claim_feed_is_current(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            (work / "ee_model/data").mkdir(parents=True)
+            (work / "feed").mkdir()
+            shutil.copy(WORK / "ee_model/data/ircc_rounds.csv", work / "ee_model/data")
+            (work / "feed/watcher_rounds.txt").write_text("# no new rounds\n")
+            output = work / "out.txt"
+            args = ["fetch_ircc.py", str(output)]
+            with mock.patch.dict(os.environ, {"EE_WORK": str(work)}), \
+                 mock.patch.object(sys, "argv", args), \
+                 mock.patch("urllib.request.urlopen", side_effect=OSError("unavailable")), \
+                 contextlib.redirect_stdout(io.StringIO()) as text:
+                with self.assertRaises(SystemExit) as result:
+                    runpy.run_path(str(WORK / "pipeline/fetch_ircc.py"), run_name="__main__")
+            self.assertEqual(result.exception.code, 3)
+            self.assertIn("freshness is unknown", text.getvalue())
+            self.assertFalse(output.exists())
+
+    def test_watcher_new_rows_are_explicitly_a_fallback(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            (work / "ee_model/data").mkdir(parents=True)
+            (work / "feed").mkdir()
+            shutil.copy(WORK / "ee_model/data/ircc_rounds.csv", work / "ee_model/data")
+            line = "|".join(["999", "2026-12-12", "CEC", "1000", "500", ""] + ["0"] * 18)
+            (work / "feed/watcher_rounds.txt").write_text(line + "\n")
+            output = work / "out.txt"
+            with mock.patch.dict(os.environ, {"EE_WORK": str(work)}), \
+                 mock.patch.object(sys, "argv", ["fetch_ircc.py", str(output)]), \
+                 mock.patch("urllib.request.urlopen", side_effect=OSError("unavailable")), \
+                 contextlib.redirect_stdout(io.StringIO()) as text:
+                runpy.run_path(str(WORK / "pipeline/fetch_ircc.py"), run_name="__main__")
+            self.assertIn("WATCHER FALLBACK:", text.getvalue())
+            self.assertEqual(output.read_text(), line + "\n")
+
+
+class WeightApprovalTests(unittest.TestCase):
+    def test_learned_weights_are_only_a_proposal(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            (work / "pipeline").mkdir()
+            (work / "ee_model/live").mkdir(parents=True)
+            for name in ("learn_weights.py", "approved_model_weights.json", "machine_state.json"):
+                shutil.copy(WORK / "pipeline" / name, work / "pipeline")
+            state_path = work / "pipeline/machine_state.json"
+            original = state_path.read_bytes()
+            (work / "ee_model/live/accuracy_all.csv").write_text(
+                "type,date,error,source,round\n"
+                "Healthcare,2026-11-20,1,hc_model,1\n"
+                "Healthcare,2026-11-20,20,pool simulation,1\n"
+            )
+            result = subprocess.run([sys.executable, str(work / "pipeline/learn_weights.py")],
+                                    env={**os.environ, "EE_WORK": str(work)}, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            proposal = json.loads((work / "pipeline/model_weight_proposal.json").read_text())
+            self.assertTrue(proposal["verification_required"])
+            self.assertNotEqual(proposal["approved"]["main"], proposal["proposed"]["main"])
+            self.assertEqual(state_path.read_bytes(), original)
+
+    def test_invalid_approved_weights_fail_closed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            (work / "pipeline").mkdir()
+            shutil.copy(WORK / "pipeline/learn_weights.py", work / "pipeline")
+            (work / "pipeline/approved_model_weights.json").write_text(
+                '{"Healthcare":{"main":0.8,"sandbox":0.8}}'
+            )
+            result = subprocess.run([sys.executable, str(work / "pipeline/learn_weights.py")],
+                                    env={**os.environ, "EE_WORK": str(work)}, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("must sum to 1", result.stderr)
+            self.assertFalse((work / "pipeline/model_weight_proposal.json").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -29,12 +29,8 @@ def capture(work, output, url, data):
             raise ValueError(f"Conflicting captured source bytes: {sha}")
         if not target.exists():
             target.write_bytes(content)
-    report = {
-        "checked_at": checked_at,
-        "sources": rows,
-        "known_coverage_gaps": monitor.GAPS,
-        "note": "Captured from the production fetch; changes still require evidence verification.",
-    }
+    report = {"checked_at": checked_at, "sources": rows, "known_coverage_gaps": monitor.GAPS,
+              "note": "Captured from the production fetch; changes still require evidence verification."}
     monitor.save_observation(folder, report)
     (folder / "latest_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (folder / "last_successful.json").write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
