@@ -126,6 +126,18 @@ SOURCES = (
         "url": "https://open.canada.ca/en/search/ati",
         "format": "canada_ati_index",
     },
+    {
+        "id": "canada_ati_index_fr",
+        "topic": "French completed access-to-information requests search index, first page only",
+        "url": "https://open.canada.ca/fr/search/ati",
+        "format": "canada_ati_index",
+    },
+    {
+        "id": "ircc_completed_ati",
+        "topic": "IRCC completed access-to-information requests landing page",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/transparency/access-information-privacy/completed-requests.html",
+        "format": "html",
+    },
 )
 GAPS = [
     "Federal CRS, all program and category rules are not comprehensively covered.",
