@@ -1,0 +1,9 @@
+{
+  "status": "archived",
+  "run_id": "49039591814",
+  "attempt": "1",
+  "prefix": "prospective-candidate-evidence/machine/49039591814-1/",
+  "manifest_sha256": "08c97215bb0b483de5d69c1f81891fe6d7c82c467f2816a45caf7e79411b473a",
+  "candidate_sha256": "d9ec04e71bcef68aa6a77cb692738df2f10df57375c180865cbaf39acb1a138f",
+  "categories": 11
+}
