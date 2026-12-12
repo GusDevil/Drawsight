@@ -34,3 +34,15 @@ test("reports mismatches and HTTP failures together", async () => {
       error.message.includes(`${assets[1]}: HTTP 403`),
   );
 });
+
+test("accepts only the recognized Cloudflare script inserted before the closing body", async () => {
+  const html = await readFile(path.join(root, "site", "about.html"), "utf8");
+  const script = "<script>(function(){function c(){var b=a.contentDocument||" +
+    "window.__CF$cv$params='/cdn-cgi/challenge-platform/scripts/jsd/main.js';}})();</script>";
+  const body = Buffer.from(html.replace("</body>", `${script}</body>`));
+  await compareAssets(requestWith({ "about.html": { body } }), "https://example.test", root);
+
+  const changed = Buffer.from(html.replace("</body>", `${script}<script>unexpected()</script></body>`));
+  await assert.rejects(compareAssets(requestWith({ "about.html": { body: changed } }), "https://example.test", root),
+    /about.html: content differs/);
+});
