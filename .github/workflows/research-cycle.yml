@@ -1,0 +1,109 @@
+name: Research cycle
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-cycle
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check Toronto schedule
+        id: schedule
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          OFFSET="$(TZ=America/Toronto date +%z)"
+          if [ "$EVENT_NAME" = workflow_dispatch ] || \
+             { [ "$SCHEDULE" = '0 1 * * *' ] && [ "$OFFSET" = -0400 ]; } || \
+             { [ "$SCHEDULE" = '0 2 * * *' ] && [ "$OFFSET" = -0500 ]; }; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.schedule.outputs.run == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.schedule.outputs.run == 'true'
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install research dependencies
+        if: steps.schedule.outputs.run == 'true'
+        run: pip install -r requirements.txt
+      - name: Set up paths
+        if: steps.schedule.outputs.run == 'true'
+        run: bash setup_paths.sh
+      - name: Restore recent source evidence cache
+        if: steps.schedule.outputs.run == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/cached-source-evidence
+          key: research-source-evidence-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: research-source-evidence-v1-
+      - name: Verify and restore source baselines
+        if: steps.schedule.outputs.run == 'true'
+        run: |
+          if [ -d "$RUNNER_TEMP/cached-source-evidence" ]; then
+            python -m work.model_lab.source_evidence_import \
+              --input-dir "$RUNNER_TEMP/cached-source-evidence" \
+              --state-dir "$RUNNER_TEMP/official-source-evidence" --restore-monitor-state
+          else
+            echo "No prior source evidence cache; starting with fresh baselines."
+          fi
+      - name: Run research without promotion
+        id: cycle
+        if: steps.schedule.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m work.model_lab.research_cycle \
+            --output-root "$RUNNER_TEMP/research-cycles" \
+            --source-state "$RUNNER_TEMP/official-source-evidence"
+      - name: Preserve reports and captured evidence
+        if: always() && steps.schedule.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/research-cycles/
+            ${{ runner.temp }}/official-source-evidence/
+          if-no-files-found: error
+      - name: Prepare verified evidence cache
+        id: cache_prepare
+        if: always() && steps.cycle.outcome != 'skipped' && steps.schedule.outputs.run == 'true'
+        run: |
+          if [ -d "$RUNNER_TEMP/official-source-evidence/observations" ]; then
+            python -m work.model_lab.source_evidence_import \
+              --input-dir "$RUNNER_TEMP/official-source-evidence" \
+              --state-dir "$RUNNER_TEMP/verified-source-evidence"
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save verified evidence cache
+        if: always() && steps.cache_prepare.outputs.ready == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/verified-source-evidence
+          key: research-source-evidence-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Archive official evidence to private storage
+        if: always() && steps.schedule.outputs.run == 'true'
+        env:
+          SOURCE_ARCHIVE_BUCKET: ${{ secrets.SOURCE_ARCHIVE_BUCKET }}
+          SOURCE_ARCHIVE_ENDPOINT: ${{ secrets.SOURCE_ARCHIVE_ENDPOINT }}
+          SOURCE_ARCHIVE_REGION: ${{ secrets.SOURCE_ARCHIVE_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SOURCE_ARCHIVE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_ARCHIVE_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: |
+          if [ ! -d "$RUNNER_TEMP/official-source-evidence/observations" ]; then
+            echo "No source observation was produced."
+            exit 0
+          fi
+          python -m work.model_lab.s3_evidence_archive --source-dir "$RUNNER_TEMP/official-source-evidence" \
+            --kind research --run-id "${{ github.run_id }}" --attempt "${{ github.run_attempt }}"
