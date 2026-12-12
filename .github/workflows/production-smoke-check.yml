@@ -1,0 +1,61 @@
+name: Production smoke check
+
+on:
+  schedule:
+    - cron: '17 16 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE_URL: https://expressentrydrawsight.com
+    steps:
+      - name: Check production homepage
+        run: |
+          curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 \
+            --connect-timeout 10 --max-time 30 "$SITE_URL/" --output "$RUNNER_TEMP/index.html"
+          grep -Eiq '<title[^>]*>[^<]*DrawSight' "$RUNNER_TEMP/index.html"
+      - name: Check published machine and forecasts
+        run: |
+          curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 \
+            --connect-timeout 10 --max-time 30 "$SITE_URL/data/machine.json" --output "$RUNNER_TEMP/machine.json"
+          curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 \
+            --connect-timeout 10 --max-time 30 "$SITE_URL/data/forecasts.json" --output "$RUNNER_TEMP/forecasts.json"
+          python3 - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timedelta
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          temp = Path(os.environ["RUNNER_TEMP"])
+          machine = json.loads((temp / "machine.json").read_text(encoding="utf-8"))
+          state = machine.get("state")
+          if not isinstance(state, dict):
+              raise SystemExit("Published machine state is missing")
+          if state.get("status") != "ok" or state.get("pending_rebuild") is not False:
+              raise SystemExit(f"Published machine is not healthy: {state.get('status')!r}")
+          if state.get("healthcare_combined_available") is not True:
+              raise SystemExit("Healthcare combined forecast is unavailable")
+          last_run = datetime.fromisoformat(state["last_run"])
+          toronto = ZoneInfo("America/Toronto")
+          if last_run.tzinfo is None:
+              last_run = last_run.replace(tzinfo=toronto)
+          age = datetime.now(toronto) - last_run.astimezone(toronto)
+          if age > timedelta(hours=36) or age < -timedelta(minutes=10):
+              raise SystemExit(f"Published machine run is stale or future-dated: age={age}")
+          failed_steps = [step["step"] for step in state.get("steps", []) if step.get("status") != "ok"]
+          if failed_steps:
+              raise SystemExit(f"Published machine contains failed steps: {', '.join(failed_steps)}")
+
+          forecasts = json.loads((temp / "forecasts.json").read_text(encoding="utf-8"))
+          healthcare = forecasts.get("healthcare", {}).get("by_week", [])
+          rows = forecasts.get("types", {}).get("Healthcare", {}).get("next", {}).get("rows", [])
+          if not healthcare or not rows:
+              raise SystemExit("Published healthcare forecasts are empty")
+          print(f"Production health OK; {len(healthcare)} healthcare weeks and {len(rows)} rows published")
+          PY
