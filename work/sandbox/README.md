@@ -118,9 +118,14 @@ ADOPTED CONFIG = FINAL + {"lib_w": "/home/claude/work/sandbox/data/library_w1.np
     data/PREREG_dec20_pool_2026-12-08.json. Forecasts fc16 (A) and fc17 (B); combine_v10.py -> combined_view_v10 (= combined_view.json).
 STANDING CONFIGS (from Dec 8): A = adopted + {"eta_frband": 0.3}; B = A + {"learn_post": true, "learn_inflow_post": 0.5}. Run both.
 
-## Final walk-forward backtest (Jul 2025 - Nov 26 2026; seeds 7 / 11; FINAL in src/final_bt.py)
+## Historical replay diagnostics (Jul 2025 - Nov 26 2026; mixed-vintage, not strictly time-safe)
 CEC 27 rounds MAE 1.4 / 1.3; Healthcare 8 rounds MAE 3.4 / 2.9 (bias -2.6 / -2.4); French 19 rounds MAE 8.2 / 8.0;
 French Nov 25 401-402 (actual 401); STEM Nov 26 547-548 (actual 547); small categories and PNP not usable.
+
+Each round is predicted before its own outcome is assimilated, but the replay's fixed occupation mix includes
+2025-2026 invitee data for predictions beginning in 2025. The standard `final_bt.py` configuration also omits
+the fitted `lib_w` age/education weights. These scores are retrospective diagnostics, not a clean out-of-sample
+evaluation or evidence for the fitted hidden-attribute calibration.
 Snapshot one-step band error 0.7-2.5% before Nov 3; Nov 22 (first after Nov 3): within 3% in 7 of 15 bands, 481-490 -10%.
 
 ## Forecast, both models (data/sandbox_forecast_summary_v6.json, data/combined_view.json; runs data/fc9_*.json)

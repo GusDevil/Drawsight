@@ -43,7 +43,9 @@ def lmif_tier(code, title):
     best = max(HW.items(), key=lambda kv: difflib.SequenceMatcher(None, title.lower(), kv[1][1].lower()).ratio())
     r = difflib.SequenceMatcher(None, title.lower(), best[1][1].lower()).ratio()
     return best[1][0] if r >= 0.93 else 0
-# ---- base occupation mix by stream (IRCC invitees by NOC 2011, 2025 + Jan-Aug 2026)
+# ---- Fixed aggregate occupation mix by stream (invitees, 2025 + 2026).
+# This fixed mix is not a historical point-in-time vintage and must not be used to
+# describe the replay as strictly time-safe before the source data was available.
 def noc_mix():
     occ = {}
     for prog, f in (('CEC', 'ODP-EE_candidates-Occ_CEC.pkl'), ('FSW', 'ODP-EE_candidates-Occ_FSW.pkl'), ('FST', 'ODP-EE_candidates-Occ_FST.pkl')):

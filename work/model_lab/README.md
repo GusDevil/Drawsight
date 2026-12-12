@@ -431,8 +431,8 @@ change production forecasts. The 21:00 Toronto scheduled automation has **not** 
 
 `python -m work.model_lab.source_monitor` checks a small, explicitly incomplete set of official IRCC and Statistics Canada
 sources: draws and pool distributions, federal immigration news and selected rules, Ontario nominee pages, NOC classification,
-candidate age CSV and catalog metadata, the first page of the English, French and IRCC-filtered completed ATI request indexes,
-IRCC's completed-requests landing page, and selected census data.
+candidate age, education, CRS-score and occupation CSVs plus catalog metadata, the first page of the English, French and
+IRCC-filtered completed ATI request indexes, IRCC's completed-requests landing page, and selected census data.
 Candidate attributes are not an active-pool census; consult the catalog and source documentation for the exact population,
 vintage, rounding and suppression. Capturing the index is not a complete ATI search and does not request records.
 For a single captured observation, `python -m work.model_lab.candidate_age_evidence --source-dir /path/to/capture
@@ -872,3 +872,62 @@ rounding uncertainty; they describe only those ages and reported regions, not na
 or the active pool. The source population and annual completeness remain uncertain. Capture
 timestamps and hashes alone do not independently prove availability, and these targets neither
 change production calibration nor authorize a promotion.
+
+### Sandbox calibration vintage audit (December 12, 2026)
+
+The ignored local `ODP-EE_Candidates-AgeGroup.pkl` was compared with the captured official CSV
+using static pickle-opcode inspection; the pickle was not deserialized. The six bilingual
+province/category/age columns and both year arrays matched across all 1,371 rows. The pickle's
+numeric `T` array is exactly the numeric parsing of its `TOTAL` strings, with all
+328 suppressed cells represented as NaN. Against the captured CSV, `T` matched 1,303 rows; the
+other 68 were all for 2026 (23 CEC, 23 FSW, 22 PNP): 65 reported values differ and three cells
+changed from suppressed to 5. All 2025 values matched.
+The local pickle SHA-256 is
+`4b34196ae25be5b31d0086e9b3fe79af914610e1e4a73c11b885b9b6ec076f34`; the captured official
+CSV SHA-256 is
+`a6d3e129c21e39f57fcf2e7fcaffb71c5124d3c178c3fe71b580131997f2572c`. The pickle's local
+December 11 mtime is not evidence of when IRCC published that vintage. Keep the files distinct;
+do not replace historical inputs with the later capture or claim that the pickle is identical
+to the official CSV.
+
+The sandbox is not a strictly time-safe historical replay. `work/sandbox/src/tables.py` builds
+the occupation mix from 2025 and 2026 invitee rows, and `engine.py` loads that single mix for
+replay dates beginning in 2025. Category membership is date-aware, but the occupation prior is
+not vintage-specific. Also, `calib_lib.py` pools 2025 and 2026 age/education targets; its
+suppression coercion followed by grouped sums omits suppressed values rather than bounding them.
+The standard `final_bt.py` configuration does not pass `lib_w` to `run.py`, so its reported
+walk-forward scores do not establish the performance of those fitted age/education weights;
+they still use the fixed 2025–2026 occupation mix. Treat those historical scores as retrospective
+conditional results, not a clean out-of-sample evaluation. Re-evaluate only with dated inputs
+whose availability is independently established for each forecast date. These invitee marginals
+remain distinct from the active pool and must not be interpreted as its joint attribute
+distribution. No calibration input or production route was changed by this audit.
+
+### Independently reviewed prospective protocol
+
+`prospective_preregistration.py` verifies one category's fixed, at-least-365-day evaluation
+window against a protocol JSON stored under `docs/model-evaluations/`. The protocol must be
+merged into this repository before the window, with a final-commit approval from a human other
+than the PR author; the verifier retrieves the merged bytes and reviews from GitHub and checks
+their SHA-256 against the local file. It pins the production source revision and all candidate
+code fingerprints, plus the exact scorer and gate source hashes at a pinned repository revision.
+The scorer also rejects a category whose archived baseline revision changes.
+The protocol records `evaluation_id`, `category`, inclusive `window_start`/`window_end`,
+`baseline` (`id` and `revision`), `candidate` (`model_id` and `code_sha256`), `evaluation_code`
+(`revision`, `scorer_sha256`, and `gate_sha256`), and the four threshold fields below.
+The protocol thresholds cannot be weaker than 30 paired rounds, 90% paired-round rate, 5% lower
+MAE, and no more than a two-point loss in interval coverage. Thresholds, model identities and
+the evaluation window must be fixed in the reviewed protocol before its start. Scoring is blocked
+until an official source observation after the window's final day confirms it has closed.
+
+Run from the repository root after the evaluation window closes:
+
+`python -m work.model_lab.prospective_preregistration --protocol docs/model-evaluations/<protocol>.json --pull-request <merged-pr-number> --score-report <score-report.json> --output <evaluation.json>`
+
+The output can only mark a result `eligible_for_independent_review`; `promotion_status` remains
+blocked. It is not a significance test, and GitHub's review history is an external timestamp
+anchor rather than proof of scientific validity or data availability. This protocol verifier
+does not switch production models, operate rollback, or turn a local file into independently
+reviewed evidence by itself. The score JSON remains an input requiring audit against archived
+rounds, forecasts and candidate reports. A future protocol must be reviewed and merged before
+collecting its evaluation outcomes.
