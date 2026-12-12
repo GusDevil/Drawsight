@@ -92,6 +92,39 @@ Do not build one opaque model by concatenating every model's output. Test a **re
 Candidate model IDs, features, weights, data versions, and random seeds must be frozen before each evaluation run. A proposed
 feature needs an auditable source and an ablation test; a proposed blend needs to beat its component methods out of sample.
 
+### Preparing a future paired comparison
+
+`prospective_candidate` creates a research-only next-round challenger from a restored machine forecast archive and its linked
+official-source archive. It verifies both manifests and files, reconciles every training round with the official feed, rejects
+same-day outcomes, and pairs the candidate with the site's recorded forecast at each listed size. The challenger adapts among
+simple past-cutoff methods; it does not use a future round's actual date or size, so its cutoff is the same at every size. Its
+interval uses past adaptive residuals and may be absent when data are scarce.
+
+After restoring both archives as described in the repository README, run:
+
+```
+python -m work.model_lab.prospective_candidate --forecast-dir /path/to/forecast \
+  --source-dir /path/to/source --manifest-sha256 FORECAST_MANIFEST_HASH --output /path/to/new-report.json
+```
+
+The inputs must be from the same UTC day as generation. The report records input and code hashes, but is not by itself a
+durable or independently timestamped preregistration. It does not evaluate future outcomes, control production promotion,
+or authenticate the past publication vintages of the source data. Research scheduling remains manual-only.
+
+For private create-only storage with read-back verification, use `python -m work.model_lab.prospective_candidate_archive`
+with `--kind manual --run-id RUN --attempt ATTEMPT --forecast-dir DIR --source-dir DIR
+--forecast-manifest-sha256 HASH` and the archive environment variables. Save its manifest and candidate hashes outside
+the bucket. Restore with `--kind manual --run-id RUN --attempt ATTEMPT --restore-dir NEW_DIR --manifest-sha256 HASH`.
+
+`prospective_score` can compare restored candidate reports with a later restored official-source archive. Its `--reports`
+file is a JSON list of `{"path": "/path/to/candidate.json", "sha256": "..."}` entries. Supply
+`--source-dir DIR --source-manifest-sha256 HASH --run-id RUN --attempt ATTEMPT --start YYYY-MM-DD --output NEW_FILE`.
+It uses the latest report before midnight UTC on each draw date, scores only an exact listed invitation size, and reports
+excluded rounds rather than substituting an older or differently sized forecast. It rejects mixed challenger code versions
+and reports accuracy, bias, and available interval coverage by category. It always blocks promotion: the supplied hashes and
+runner timestamps do not independently prove preregistration, and a frozen protocol, validated baseline identity, promotion
+gates and rollback mechanism are still required.
+
 ## Cross-category transfer conclusion
 
 The CEC result is a reason to test the pool-simulation framework on other categories, not evidence that the CEC calibration
