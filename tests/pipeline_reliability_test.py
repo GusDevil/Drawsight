@@ -132,6 +132,8 @@ class PipelineTests(unittest.TestCase):
                 name = "ingest.py"
             if "src/run_fc.py" in cmd:
                 name = "run_fc.py"
+            if "src/category_bt.py" in cmd:
+                name = "category_bt.py"
             calls.append(name)
             if real_combine and name == "combine_auto.py":
                 result = real_run(
@@ -141,6 +143,8 @@ class PipelineTests(unittest.TestCase):
                 )
                 return subprocess.CompletedProcess(cmd, result.returncode, result.stdout, result.stderr)
             code = 1 if name == failed or (name == "fetch_ircc.py" and feed == "failed") else 0
+            if name == "category_review.py" and not code:
+                (self.work / "pipeline/category_review_latest.json").write_text(json.dumps({"flags": []}))
             text = "NO NEW ROUNDS" if name == "ingest.py" else "ok"
             if name == "fetch_ircc.py" and feed == "watcher":
                 text = "WATCHER FALLBACK: 1 new; direct feed unavailable"
@@ -171,6 +175,26 @@ class PipelineTests(unittest.TestCase):
                 if exc.code not in (0, 1):
                     raise
         return json.loads((self.work / "pipeline/machine_state.json").read_text()), calls
+
+    def test_new_round_runs_review_after_replays_and_method_tests(self):
+        state_file = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_file.read_text())
+        state["last_round_seen"] = 457
+        state_file.write_text(json.dumps(state))
+        state, calls = self.execute()
+        self.assertIn("category_review.py", calls)
+        self.assertGreater(calls.index("category_review.py"), calls.index("category_tests.py"))
+
+    def test_failed_replay_skips_category_review(self):
+        state_file = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_file.read_text())
+        state["last_round_seen"] = 457
+        state_file.write_text(json.dumps(state))
+        state, calls = self.execute("category_bt.py")
+        self.assertIn("category_tests.py", calls)
+        self.assertNotIn("category_review.py", calls)
+        self.assertTrue(state["pending_rebuild"])
+        self.assertEqual(state["status"], "review")
 
     def test_failed_combine_is_reviewed_and_not_preregistered(self):
         state, calls = self.execute("combine_auto.py")

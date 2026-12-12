@@ -66,6 +66,13 @@ jobs:
           name: machine-official-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/machine-official-evidence/
           if-no-files-found: warn
+      - name: Preserve failed machine log
+        if: always() && steps.machine.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: machine-failure-log-${{ github.run_id }}-${{ github.run_attempt }}
+          path: run.log
+          if-no-files-found: warn
       - name: Check for prospective forecasts
         id: prospective
         if: always() && steps.machine.outcome == 'success'
@@ -152,11 +159,11 @@ jobs:
           AT=$(python3 -c "import json;print(json.load(open('work/pipeline/self_review.json')).get('at',''))")
           if [ -n "$FLAGS" ] && grep -q "SELF REVIEW" run.log 2>/dev/null; then
             gh label create improvement --color 0E6B5C --force >/dev/null 2>&1 || true
-            gh issue create --label improvement --title "Method improvement found ($AT)" --body "The weekly re-test found a challenger that beats a method in use on every test:
+            gh issue create --label improvement --title "Method improvement found ($AT)" --body "The weekly retrospective re-test flagged the following candidates:
 
           $FLAGS
 
-          Nothing was switched automatically. Review it (with Claude), then change the method by hand if it holds up." || true
+          Nothing was switched automatically. These results are not prospective promotion evidence; review the paired data and promotion safeguards before considering a change." || true
           fi
       - name: Alert if something needs a look
         if: always()

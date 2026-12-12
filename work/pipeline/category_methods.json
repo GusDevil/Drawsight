@@ -1,0 +1,18 @@
+{
+  "Healthcare": "avg_sim_ens",
+  "CEC": "simulation",
+  "French": "avg_sim_ens",
+  "PNP": "mean_last3",
+  "Trades": "simulation",
+  "Physicians": "last_size_adj",
+  "SeniorManagers": "last_size_adj",
+  "STEM": "last_size_adj",
+  "Education": "last_size_adj",
+  "Transport": "last_size_adj",
+  "Military": "last_size_adj",
+  "Researchers": null,
+  "General": null,
+  "FSW": null,
+  "FST": null,
+  "Agriculture": null
+}

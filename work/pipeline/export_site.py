@@ -21,24 +21,25 @@ def dump(name, obj):
 def r1(x): return None if x is None or (isinstance(x, float) and math.isnan(x)) else round(float(x), 1)
 
 CT = json.load(open(f'{PIPE}/category_tests.json')) if os.path.exists(f'{PIPE}/category_tests.json') else {'types': {}, 'pooled_small': {}}
+METHODS = json.load(open(f'{PIPE}/category_methods.json'))
 SMALL_RULE = 'Too few rounds to test a method for this category alone. Uses the method that did best across all small categories in walk-forward tests: the last cutoff, moved for the difference in round size (healthcare\'s measured size effect). The pool simulation\'s figure is shown beside it but not used: it missed badly on physicians and senior managers.'
 TYPES = {  # id: (name, kind, how we forecast it, confidence, chosen method in category_tests)
-    'Healthcare': ('Healthcare and social services', 'category', 'Two models side by side and averaged: the pool simulation and an equation fitted to IRCC\'s healthcare rounds. Averaging two models beat either alone in walk-forward tests.', 'high', 'avg_sim_ens'),
-    'CEC': ('Canadian Experience Class', 'program', 'The pool simulation. Best of every method tested on 30 CEC rounds since April 2025 (average miss 1.6 points; the statistical ensemble 2.8).', 'high', 'simulation'),
-    'French': ('French-language proficiency', 'category', 'Average of the pool simulation and the statistical ensemble. The average beat each model alone on 18 French rounds, in 2025 and in 2026.', 'medium', 'avg_sim_ens'),
-    'PNP': ('Provincial Nominee Program', 'program', 'Mean of the last 3 PNP cutoffs. It beat every other method in walk-forward tests in both 2025 and 2026. PNP cutoffs include the 600 nomination points and swing widely.', 'medium', 'mean_last3'),
-    'Trades': ('Trades', 'category', 'The pool simulation: best of the methods tested on IRCC\'s 3 trades rounds since April 2025. Three rounds is a small test, so the range is wide.', 'low', 'simulation'),
-    'Physicians': ('Physicians with Canadian work experience', 'category', SMALL_RULE, 'low', 'last_size_adj'),
-    'SeniorManagers': ('Senior managers with Canadian work experience', 'category', SMALL_RULE, 'low', 'last_size_adj'),
-    'Researchers': ('Researchers with Canadian work experience', 'category', 'No round yet: nothing to test or repeat.', 'none', None),
-    'STEM': ('STEM', 'category', SMALL_RULE, 'low', 'last_size_adj'),
-    'Education': ('Education', 'category', SMALL_RULE, 'low', 'last_size_adj'),
-    'Transport': ('Transport', 'category', SMALL_RULE, 'low', 'last_size_adj'),
-    'Military': ('Skilled military recruits', 'category', SMALL_RULE, 'low', 'last_size_adj'),
-    'General': ('General (all programs)', 'program', 'No general round since 2024.', 'none', None),
-    'FSW': ('Federal Skilled Worker', 'program', 'Rare program-only rounds.', 'none', None),
-    'FST': ('Federal Skilled Trades', 'program', 'Rare program-only rounds.', 'none', None),
-    'Agriculture': ('Agriculture and agri-food (retired in 2026)', 'category', 'Retired category.', 'none', None),
+    'Healthcare': ('Healthcare and social services', 'category', 'Two models side by side and averaged: the pool simulation and an equation fitted to IRCC\'s healthcare rounds. Averaging two models beat either alone in walk-forward tests.', 'high', METHODS['Healthcare']),
+    'CEC': ('Canadian Experience Class', 'program', 'The pool simulation. Best of every method tested on 30 CEC rounds since April 2025 (average miss 1.6 points; the statistical ensemble 2.8).', 'high', METHODS['CEC']),
+    'French': ('French-language proficiency', 'category', 'Average of the pool simulation and the statistical ensemble. The average beat each model alone on 18 French rounds, in 2025 and in 2026.', 'medium', METHODS['French']),
+    'PNP': ('Provincial Nominee Program', 'program', 'Mean of the last 3 PNP cutoffs. It beat every other method in walk-forward tests in both 2025 and 2026. PNP cutoffs include the 600 nomination points and swing widely.', 'medium', METHODS['PNP']),
+    'Trades': ('Trades', 'category', 'The pool simulation: best of the methods tested on IRCC\'s 3 trades rounds since April 2025. Three rounds is a small test, so the range is wide.', 'low', METHODS['Trades']),
+    'Physicians': ('Physicians with Canadian work experience', 'category', SMALL_RULE, 'low', METHODS['Physicians']),
+    'SeniorManagers': ('Senior managers with Canadian work experience', 'category', SMALL_RULE, 'low', METHODS['SeniorManagers']),
+    'Researchers': ('Researchers with Canadian work experience', 'category', 'No round yet: nothing to test or repeat.', 'none', METHODS['Researchers']),
+    'STEM': ('STEM', 'category', SMALL_RULE, 'low', METHODS['STEM']),
+    'Education': ('Education', 'category', SMALL_RULE, 'low', METHODS['Education']),
+    'Transport': ('Transport', 'category', SMALL_RULE, 'low', METHODS['Transport']),
+    'Military': ('Skilled military recruits', 'category', SMALL_RULE, 'low', METHODS['Military']),
+    'General': ('General (all programs)', 'program', 'No general round since 2024.', 'none', METHODS['General']),
+    'FSW': ('Federal Skilled Worker', 'program', 'Rare program-only rounds.', 'none', METHODS['FSW']),
+    'FST': ('Federal Skilled Trades', 'program', 'Rare program-only rounds.', 'none', METHODS['FST']),
+    'Agriculture': ('Agriculture and agri-food (retired in 2026)', 'category', 'Retired category.', 'none', METHODS['Agriculture']),
 }
 SMALL_TYPES = ('Physicians', 'SeniorManagers', 'STEM', 'Education', 'Transport', 'Military')
 BANDS = [('dd1', '601-1200'), ('dd2', '501-600'), ('dd4', '491-500'), ('dd5', '481-490'), ('dd6', '471-480'), ('dd7', '461-470'), ('dd8', '451-460'),
