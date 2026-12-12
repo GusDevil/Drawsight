@@ -115,6 +115,30 @@ class SourceMonitorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "valid product ID"):
             fetch("https://www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata?productId=bad")
 
+    def test_statcan_wds_bounded_data_requires_successful_response(self):
+        source = {"format": "statcan_wds_data"}
+        validate_content(source, b'[{"status":"SUCCESS","object":{"vectorId":"1","vectorDataPoint":[{}]}}]')
+        with self.assertRaisesRegex(ValueError, "did not succeed"):
+            validate_content(source, b'[{"status":"FAILURE","object":null}]')
+
+    def test_statcan_wds_bounded_data_uses_coordinate_and_latest_period(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b'[{"status":"SUCCESS","object":{}}]'
+        opener = mock.MagicMock()
+        opener.open.return_value = response
+        url = ("https://www150.statcan.gc.ca/t1/wds/rest/"
+               "getDataFromCubePidCoordAndLatestNPeriods"
+               "?productId=98100316&coordinate=1.1.1.1.1.1.1&latestN=1")
+        with mock.patch("urllib.request.build_opener", return_value=opener):
+            self.assertEqual(fetch(url), b'[{"status":"SUCCESS","object":{}}]')
+        request = opener.open.call_args.args[0]
+        self.assertEqual(request.get_method(), "POST")
+        self.assertEqual(json.loads(request.data), [{
+            "productId": 98100316,
+            "coordinate": "1.1.1.1.1.1.1.0.0.0",
+            "latestN": 1,
+        }])
+
 
 if __name__ == "__main__":
     unittest.main()

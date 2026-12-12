@@ -17,12 +17,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = (
     {
-        "id": "ircc_rounds",
-        "topic": "draws and published pool distributions",
-        "url": "https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_4_en.json",
-        "format": "rounds_json",
-    },
-    {
         "id": "ircc_rounds_complete",
         "topic": "draws and published pool distributions, alternate feed",
         "url": "https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json",
@@ -112,12 +106,25 @@ SOURCES = (
         "url": "https://www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata?productId=98100449",
         "format": "statcan_wds_metadata",
     },
+    {
+        "id": "statcan_wds_data_98100316",
+        "topic": "bounded latest census observation for immigrant occupation, education and age (official WDS)",
+        "url": "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromCubePidCoordAndLatestNPeriods?productId=98100316&coordinate=1.1.1.1.1.1.1&latestN=1",
+        "format": "statcan_wds_data",
+    },
+    {
+        "id": "statcan_wds_data_98100449",
+        "topic": "bounded latest census observation for occupation, education and age labour force (official WDS)",
+        "url": "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromCubePidCoordAndLatestNPeriods?productId=98100449&coordinate=1.1.1.1.1.1&latestN=1",
+        "format": "statcan_wds_data",
+    },
 )
 GAPS = [
     "Federal CRS, all program and category rules are not comprehensively covered.",
     "Provincial and territorial nomination sources beyond Ontario and nomination allocations are not comprehensively covered.",
     "Immigration levels plans, other pool releases, processing changes and labour statistics are not comprehensively covered.",
     "A byte-level page change does not establish a policy change or quantify its effect.",
+    "Direct Statistics Canada HTML table pages may remain unavailable; only bounded WDS metadata and aggregate coordinates are captured.",
 ]
 MAX_BYTES = 100_000_000
 
@@ -139,13 +146,31 @@ def fetch(url):
     body = None
     headers = {
         "User-Agent": "DrawSight/1.0 (Express Entry forecasts; +https://expressentrydrawsight.com; contact@expressentrydrawsight.com)",
-        "Accept": "application/json" if parsed.path.endswith(".json") or parsed.path.endswith("/getCubeMetadata") else "*/*",
+        "Accept": "application/json" if parsed.path.endswith(".json") or parsed.path.endswith("/getCubeMetadata") or "getDataFromCubePidCoord" in parsed.path else "*/*",
     }
     if parsed.path.endswith("/getCubeMetadata"):
         product_ids = urllib.parse.parse_qs(parsed.query).get("productId", [])
         if len(product_ids) != 1 or not re.fullmatch(r"[0-9]{8}", product_ids[0]):
             raise ValueError("Statistics Canada metadata request requires one valid product ID")
         body = json.dumps([{"productId": int(product_ids[0])}]).encode()
+        headers["Content-Type"] = "application/json"
+    elif "getDataFromCubePidCoordAndLatestNPeriods" in parsed.path:
+        product_ids = urllib.parse.parse_qs(parsed.query).get("productId", [])
+        coordinates = urllib.parse.parse_qs(parsed.query).get("coordinate", [])
+        latest = urllib.parse.parse_qs(parsed.query).get("latestN", [])
+        if len(product_ids) != 1 or not re.fullmatch(r"[0-9]{8}", product_ids[0]):
+            raise ValueError("Statistics Canada data request requires one valid product ID")
+        if len(coordinates) != 1 or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", coordinates[0]):
+            raise ValueError("Statistics Canada data request requires a valid coordinate")
+        if len(latest) != 1 or not re.fullmatch(r"[1-9][0-9]*", latest[0]) or int(latest[0]) > 10:
+            raise ValueError("Statistics Canada data request requires latestN from 1 to 10")
+        coordinate = coordinates[0].split(".")
+        coordinate = ".".join((coordinate + ["0"] * 10)[:10])
+        body = json.dumps([{
+            "productId": int(product_ids[0]),
+            "coordinate": coordinate,
+            "latestN": int(latest[0]),
+        }]).encode()
         headers["Content-Type"] = "application/json"
     request = urllib.request.Request(url, data=body, headers=headers)
     with urllib.request.build_opener(SameHostRedirect()).open(request, timeout=20) as response:
@@ -194,6 +219,16 @@ def validate_content(source, data):
         if not isinstance(result, dict) or result.get("status") != "SUCCESS" or not result.get("object"):
             status = result.get("status") if isinstance(result, dict) else type(result).__name__
             raise ValueError(f"Statistics Canada metadata request did not succeed (status={status!r})")
+    elif source["format"] == "statcan_wds_data":
+        try:
+            result = json.loads(data)
+        except (UnicodeError, json.JSONDecodeError) as exc:
+            raise ValueError("Invalid Statistics Canada data response") from exc
+        if isinstance(result, list) and len(result) == 1:
+            result = result[0]
+        if not isinstance(result, dict) or result.get("status") != "SUCCESS" or not isinstance(result.get("object"), (dict, list)):
+            status = result.get("status") if isinstance(result, dict) else type(result).__name__
+            raise ValueError(f"Statistics Canada data request did not succeed (status={status!r})")
     elif source["format"] == "html":
         text = data.decode("utf-8-sig").lower()
         if "<html" not in text or "<title" not in text:
