@@ -110,7 +110,7 @@ class SourceMonitorTests(unittest.TestCase):
             self.assertEqual(fetch(url), b'{"status":"SUCCESS","object":{}}')
         request = opener.open.call_args.args[0]
         self.assertEqual(request.get_method(), "POST")
-        self.assertEqual(json.loads(request.data), {"productId": 98100316})
+        self.assertEqual(json.loads(request.data), [{"productId": 98100316}])
         with self.assertRaisesRegex(ValueError, "valid product ID"):
             fetch("https://www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata?productId=bad")
 

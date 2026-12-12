@@ -139,13 +139,13 @@ def fetch(url):
     body = None
     headers = {
         "User-Agent": "DrawSight/1.0 (Express Entry forecasts; +https://expressentrydrawsight.com; contact@expressentrydrawsight.com)",
-        "Accept": "application/json" if parsed.path.endswith(".json") else "*/*",
+        "Accept": "application/json" if parsed.path.endswith(".json") or parsed.path.endswith("/getCubeMetadata") else "*/*",
     }
     if parsed.path.endswith("/getCubeMetadata"):
         product_ids = urllib.parse.parse_qs(parsed.query).get("productId", [])
         if len(product_ids) != 1 or not re.fullmatch(r"[0-9]{8}", product_ids[0]):
             raise ValueError("Statistics Canada metadata request requires one valid product ID")
-        body = json.dumps({"productId": int(product_ids[0])}).encode()
+        body = json.dumps([{"productId": int(product_ids[0])}]).encode()
         headers["Content-Type"] = "application/json"
     request = urllib.request.Request(url, data=body, headers=headers)
     with urllib.request.build_opener(SameHostRedirect()).open(request, timeout=20) as response:
