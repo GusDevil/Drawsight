@@ -872,3 +872,32 @@ rounding uncertainty; they describe only those ages and reported regions, not na
 or the active pool. The source population and annual completeness remain uncertain. Capture
 timestamps and hashes alone do not independently prove availability, and these targets neither
 change production calibration nor authorize a promotion.
+
+### Independently reviewed prospective protocol
+
+`prospective_preregistration.py` verifies one category's fixed, at-least-365-day evaluation
+window against a protocol JSON stored under `docs/model-evaluations/`. The protocol must be
+merged into this repository before the window, with a final-commit approval from a human other
+than the PR author; the verifier retrieves the merged bytes and reviews from GitHub and checks
+their SHA-256 against the local file. It pins the production source revision and all candidate
+code fingerprints, plus the exact scorer and gate source hashes at a pinned repository revision.
+The scorer also rejects a category whose archived baseline revision changes.
+The protocol records `evaluation_id`, `category`, inclusive `window_start`/`window_end`,
+`baseline` (`id` and `revision`), `candidate` (`model_id` and `code_sha256`), `evaluation_code`
+(`revision`, `scorer_sha256`, and `gate_sha256`), and the four threshold fields below.
+The protocol thresholds cannot be weaker than 30 paired rounds, 90% paired-round rate, 5% lower
+MAE, and no more than a two-point loss in interval coverage. Thresholds, model identities and
+the evaluation window must be fixed in the reviewed protocol before its start. Scoring is blocked
+until an official source observation after the window's final day confirms it has closed.
+
+Run from the repository root after the evaluation window closes:
+
+`python -m work.model_lab.prospective_preregistration --protocol docs/model-evaluations/<protocol>.json --pull-request <merged-pr-number> --score-report <score-report.json> --output <evaluation.json>`
+
+The output can only mark a result `eligible_for_independent_review`; `promotion_status` remains
+blocked. It is not a significance test, and GitHub's review history is an external timestamp
+anchor rather than proof of scientific validity or data availability. This protocol verifier
+does not switch production models, operate rollback, or turn a local file into independently
+reviewed evidence by itself. The score JSON remains an input requiring audit against archived
+rounds, forecasts and candidate reports. A future protocol must be reviewed and merged before
+collecting its evaluation outcomes.

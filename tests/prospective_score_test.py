@@ -63,6 +63,14 @@ class ProspectiveScoreTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Incomplete challenger interval"):
             score([report], [self.outcome], self.observed, self.start)
 
+    def test_rejects_baseline_revision_changes_across_paired_rounds(self):
+        later = copy.deepcopy(self.report)
+        later["generated_at"] = "2026-12-17T12:00:00+00:00"
+        later["forecast_archive"]["source_revision"] = "f" * 40
+        outcome = {**self.outcome, "drawNumber": "101", "drawDate": "2026-12-18"}
+        with self.assertRaisesRegex(ValueError, "Baseline model revision changed"):
+            score([self.report, later], [self.outcome, outcome], self.observed, self.start)
+
 
 if __name__ == "__main__":
     unittest.main()
