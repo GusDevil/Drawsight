@@ -126,6 +126,9 @@ def score(reports, official, observed_at, start):
         group = [row for row in scored if row["type"] == kind]
         if len({row["baseline_source"] for row in group}) > 1:
             raise ValueError(f"Baseline model source changed for {kind}")
+        baseline_revisions = {row["baseline_revision"] for row in group}
+        if len(baseline_revisions) > 1:
+            raise ValueError(f"Baseline model revision changed for {kind}")
         intervals = [row["challenger_in_range"] for row in group if row["challenger_in_range"] is not None]
         summary[kind] = {
             "paired_rounds": len(group),
@@ -144,7 +147,7 @@ def score(reports, official, observed_at, start):
         "promotion_status": "blocked",
         "limitations": [
             "The supplied report hashes and local timestamps are not independent proof of preregistration.",
-            "Candidate and baseline code versions and the evaluation protocol must be frozen and independently checked.",
+            "The promotion gate requires an independently reviewed, time-anchored protocol and frozen candidate and baseline identities.",
             "This descriptive report does not establish a statistically reliable improvement or authorize promotion.",
         ],
     }
@@ -173,6 +176,7 @@ def main():
     observed, official = verify_source_snapshot(
         args.source_dir, args.source_manifest_sha256, args.run_id, args.attempt)
     result = score(reports, official, observed, args.start)
+    result["scorer_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     with args.output.open("x", encoding="utf-8") as handle:
         json.dump(result, handle, indent=2, allow_nan=False)
         handle.write("\n")
