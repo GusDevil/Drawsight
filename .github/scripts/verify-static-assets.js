@@ -27,7 +27,7 @@ async function compareAssets(request, baseUrl, root) {
         if (!expected.equals(actual)) {
           let offset = 0;
           while (offset < Math.min(expected.length, actual.length) && expected[offset] === actual[offset]) offset++;
-          console.log(`${asset}: first difference at byte ${offset}, expected=${JSON.stringify(expected.subarray(offset, offset + 100).toString())}, actual=${JSON.stringify(actual.subarray(offset, offset + 100).toString())}`);
+          console.log(`${asset}: first difference at byte ${offset}, expected=${JSON.stringify(expected.subarray(offset, offset + 100).toString())}, actual=${JSON.stringify(actual.subarray(offset, offset + 2000).toString())}`);
           failures.push(`${asset}: content differs from checked-out commit`);
         } else {
           console.log(`${asset}: matches checked-out commit`);
