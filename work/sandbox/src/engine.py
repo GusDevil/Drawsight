@@ -120,6 +120,13 @@ class Pool:
     # ---------------- basics
     def ids(self): return np.flatnonzero(self.alive[:self.n])
     def lm_pts(self, ix, cdn): return np.where(self.incan[ix] & (cdn >= 1) & ~self.nolm[ix], self.tier[self.noc[ix]], 0)
+    def potential_nomination_gain(self, ix):
+        if not self.p.get('cap_nomination_additional', False):
+            return np.full(len(ix), 600, dtype=int)
+        additional = self.cedu[ix].astype(int) + 15 * self.sib[ix].astype(int) + self.frb[ix].astype(int)
+        return 600 - np.clip(additional, 0, 600)
+    def nomination_gain(self, ix):
+        return self.nominated[ix] * self.potential_nomination_gain(ix)
     def score(self, t, ix=None, parts=False):
         ix = self.ids() if ix is None else ix
         age = ((t - self.birth[ix]) / 365.25).astype(int)
@@ -129,7 +136,7 @@ class Pool:
         s = P['total'].astype(int) + self.fr2[ix]
         if t >= NOV3:
             s = s + self.offer[ix] + np.where(self.incan[ix] & (cdn >= 1) & ~self.nolm[ix], self.tier[self.noc[ix]], 0)
-        s = s + 600 * self.nominated[ix] + self.adj[ix]
+        s = s + self.nomination_gain(ix) + self.adj[ix]
         return (s, cdn) if parts else s
     def class_probs(self, x):
         """stream x French mix for new blocks at score x. French ability is more common abroad: fr_ratio = (French share abroad) /
@@ -151,7 +158,7 @@ class Pool:
         hcm = self.catmask[('Healthcare', '2026')]; tb = np.select([self.tier >= 55, self.tier >= 30, self.tier > 0], [70, 40, 20], 0)
         gcode = (~hcm).astype(int) * 4 + np.searchsorted([0, 20, 40, 70], tb)
         if getattr(self, '_pm_t', -999) < t - 7:
-            ix = self.ids(); sc, cd = self.score(t, ix, parts=True); sc = sc - 600 * self.nominated[ix]; ce = (self.incan[ix] & (cd >= 1)).astype(int)
+            ix = self.ids(); sc, cd = self.score(t, ix, parts=True); sc = sc - self.nomination_gain(ix); ce = (self.incan[ix] & (cd >= 1)).astype(int)
             M = np.zeros((2, NB, 8)); np.add.at(M, (ce[~self.nominated[ix]], band_of(sc)[~self.nominated[ix]], gcode[self.noc[ix][~self.nominated[ix]]]), 1)
             self._pm, self._pm_t = M + 0.5, t
         _, cq = self.score(t, q, parts=True); ce = (self.incan[q] & (cq >= 1)).astype(int); bq = band_of(x)   # band the newcomer was drawn for
@@ -261,7 +268,7 @@ class Pool:
         if t < NOV3 or not len(ix): return
         ix = np.asarray(ix); target = np.asarray(target, int)
         for _ in range(iters):
-            s, cdn = self.score(t, ix, parts=True); s = s - 600 * self.nominated[ix]
+            s, cdn = self.score(t, ix, parts=True); s = s - self.nomination_gain(ix)
             bad = np.abs(s - target) > tol
             if not bad.any(): return
             b = self.offer[ix] + np.where(self.incan[ix] & (cdn >= 1) & ~self.nolm[ix], self.tier[self.noc[ix]], 0)
@@ -339,7 +346,7 @@ class Pool:
     def swap_class(self, ix, new_cls, t):
         """replace attributes of blocks ix with templates of class new_cls at the same current score (profile date, occupation kept)"""
         if not len(ix): return
-        s = np.clip(self.score(t, ix) - 600 * self.nominated[ix], 0, 2000)
+        s = np.clip(self.score(t, ix) - self.nomination_gain(ix), 0, 2000)
         tm = self.lib.sample_score(new_cls, s, self.rng); self._tmpl(ix, new_cls, tm, t)
         self._settle(t, ix, s)
     # ---------------- dynamics between events
@@ -501,11 +508,12 @@ class Pool:
                 continue
             k = size - B
             need_cdn = kind in ('CEC', 'Physicians', 'SeniorManagers', 'Researchers')
-            base = s - 600 * self.nominated[ix]
+            base = s - self.nomination_gain(ix)
             pool = ~el & ~self.nominated[ix] if kind != 'PNP' else ~self.nominated[ix]
             if need_cdn and kind != 'CEC': pool &= self.incan[ix] & (cdn >= 1)
             tgt = c - 600 if kind == 'PNP' else c
-            cand = np.flatnonzero(pool & (np.abs(base - tgt) <= 2))
+            distance = np.abs(base + self.potential_nomination_gain(ix) - c) if kind == 'PNP' else np.abs(base - tgt)
+            cand = np.flatnonzero(pool & (distance <= 2))
             if len(cand) > k: cand = self.rng.choice(cand, k, replace=False)
             if len(cand):
                 self._make(t, kind, ix[cand], True); done['on'] += len(cand)
@@ -619,7 +627,7 @@ class Pool:
                 if not len(m): continue
                 w = self.base['in' if inc else 'ab'] * (cm if make else ~cm)
                 if w.sum() == 0: w = cm.astype(float) if make else (~cm).astype(float)
-                s0 = np.clip(self.score(t, m) - 600 * self.nominated[m], 0, 2000)
+                s0 = np.clip(self.score(t, m) - self.nomination_gain(m), 0, 2000)
                 self.noc[m] = self.rng.choice(len(self.codes), len(m), p=w / w.sum())
                 self._settle(t, m, s0)
     # ---------------- Dec 8 2026: IRCC customized table, pool by program x primary occupation x 50-point CRS range (Oct 19 2026)
@@ -637,7 +645,7 @@ class Pool:
         (1) program mix per 50-point range: CEC (in Canada, >= 1 year Canadian work) vs FSW/FST, by swapping templates at the same
         score; (2) inside each range x program, the mix of occupation groups (healthcare list x Nov 3 occupation tier 0/20/40/70),
         by redrawing occupations from IRCC's invitee mix of that stream restricted to the group. Nominees untouched. T: targets json."""
-        ix = self.ids(); s, cdn = self.score(t, ix, parts=True); s = s - 600 * self.nominated[ix]; nm = ~self.nominated[ix]; r = self.rng
+        ix = self.ids(); s, cdn = self.score(t, ix, parts=True); s = s - self.nomination_gain(ix); nm = ~self.nominated[ix]; r = self.rng
         edges = np.array(T['edges']); k_of = np.clip(np.searchsorted(edges, s, side='right') - 1, 0, len(edges) - 2)
         cec = self.incan[ix] & (cdn >= 1); log = dict(swapped_to_cec=0, swapped_to_abroad=0, occ_moved=0)
         for k, rg in enumerate(T['ranges']):
@@ -659,7 +667,7 @@ class Pool:
                     q = pk[self.french[pk] == fr]
                     if len(q): self.swap_class(q, 'ab_fr' if fr else 'ab', t)
                 log['swapped_to_abroad'] += kk
-        s, cdn = self.score(t, ix, parts=True); s = s - 600 * self.nominated[ix]; cec = self.incan[ix] & (cdn >= 1)
+        s, cdn = self.score(t, ix, parts=True); s = s - self.nomination_gain(ix); cec = self.incan[ix] & (cdn >= 1)
         k_of = np.clip(np.searchsorted(edges, s, side='right') - 1, 0, len(edges) - 2)
         hcm = self.catmask[('Healthcare', '2026')]; tb = np.select([self.tier >= 55, self.tier >= 30, self.tier > 0], [70, 40, 20], 0)
         if 'groups' in T:   # Dec 9 (whole pool): groups = 2026 category (HC/STEM/TRADES/EDU/TRANSPORT/OTHER) x tier, keys '<cat>_<tier>'
@@ -701,7 +709,7 @@ class Pool:
         sh = int(self.p.get('hc_shift', 0))
         if sh:   # Dec 8 scenario: move healthcare between 451-475 and 476-500 inside IRCC's 451-500 total (swap occupations of
             # healthcare / non-healthcare pairs with the same program and tier bucket, so every IRCC 50-point target still holds)
-            s2, cdn2 = self.score(t, ix, parts=True); s2 = s2 - 600 * self.nominated[ix]; cec2 = self.incan[ix] & (cdn2 >= 1)
+            s2, cdn2 = self.score(t, ix, parts=True); s2 = s2 - self.nomination_gain(ix); cec2 = self.incan[ix] & (cdn2 >= 1)
             hcb = hcm[self.noc[ix]]; tbb = tb[self.noc[ix]]; lo_ = nm & (s2 >= 451) & (s2 <= 475); hi_ = nm & (s2 >= 476) & (s2 <= 500)
             src, dst = (lo_, hi_) if sh > 0 else (hi_, lo_); left = abs(sh); moved = 0
             for pm in (cec2, ~cec2):
@@ -717,7 +725,7 @@ class Pool:
         if any(lts):   # Dec 9 scenario: where listed-job (Nov 3 tier) CEC candidates sit inside each 50-point range; IRCC's table fixes only
             # the 50-point totals. Swap occupations between listed blocks in one half of the range and non-listed blocks in the other half
             # (same program, same healthcare status), so every IRCC 50-point target still holds. lt > 0 moves them toward the top.
-            s3, cdn3 = self.score(t, ix, parts=True); s3 = s3 - 600 * self.nominated[ix]; cec3 = self.incan[ix] & (cdn3 >= 1)
+            s3, cdn3 = self.score(t, ix, parts=True); s3 = s3 - self.nomination_gain(ix); cec3 = self.incan[ix] & (cdn3 >= 1)
             lst = self.tier[self.noc[ix]] > 0; hcb3 = hcm[self.noc[ix]]; moved = 0
             for lo, lt in zip((351, 401, 451), lts):
                 if not lt: continue
@@ -734,7 +742,7 @@ class Pool:
         if mv:   # Dec 9: targeted version of listed_tilt. Each move [src_lo, src_hi, dst_lo, dst_hi, frac] swaps occupations between listed CEC
             # blocks scoring src_lo..src_hi and non-listed CEC blocks scoring dst_lo..dst_hi (same program, same healthcare status) on Oct 19.
             # Scores do not change, so IRCC's 10-point pool counts and its 50-point occupation totals still hold.
-            s4, cdn4 = self.score(t, ix, parts=True); s4 = s4 - 600 * self.nominated[ix]; cec4 = nm & self.incan[ix] & (cdn4 >= 1)
+            s4, cdn4 = self.score(t, ix, parts=True); s4 = s4 - self.nomination_gain(ix); cec4 = nm & self.incan[ix] & (cdn4 >= 1)
             lst4 = self.tier[self.noc[ix]] > 0; hcb4 = hcm[self.noc[ix]]; mvd = []
             for a_lo, a_hi, b_lo, b_hi, fr in mv:
                 src = cec4 & (s4 >= a_lo) & (s4 <= a_hi); dst = cec4 & (s4 >= b_lo) & (s4 <= b_hi); k_tot = 0
@@ -753,7 +761,7 @@ class Pool:
             # changes sum to zero (score kept) and every group's changes sum to zero per 50-point range (IRCC's table kept). Relabel by
             # redrawing occupations of donor-group blocks from the receiving group (IRCC CEC invitee mix inside that group).
             Dd = json.load(open(od)) if isinstance(od, str) else od
-            s6, cdn6 = self.score(t, ix, parts=True); s6 = s6 - 600 * self.nominated[ix]; b6 = band_of(s6); cec6 = nm & self.incan[ix] & (cdn6 >= 1)
+            s6, cdn6 = self.score(t, ix, parts=True); s6 = s6 - self.nomination_gain(ix); b6 = band_of(s6); cec6 = nm & self.incan[ix] & (cdn6 >= 1)
             g6 = g_of_code[self.noc[ix]]; nrel = 0
             for j, bb in enumerate(Dd['bands']):
                 dlt = np.array([row[j] for row in Dd['delta']]); give = [gi for gi in range(len(G)) if dlt[gi] < 0]; take = [gi for gi in range(len(G)) if dlt[gi] > 0]
@@ -772,7 +780,7 @@ class Pool:
                     self.noc[q] = r.choice(len(self.codes), len(q), p=w / w.sum()); nrel += len(q)
             log['occ_delta_relabelled'] = nrel
         if self.p.get('occ_tag'):   # Dec 9 inverse solve: remember who was where on Oct 19 (group, 10-point band, CEC) to trace them forward
-            s5, cdn5 = self.score(t, ix, parts=True); s5 = s5 - 600 * self.nominated[ix]
+            s5, cdn5 = self.score(t, ix, parts=True); s5 = s5 - self.nomination_gain(ix)
             tb5 = np.select([self.tier >= 55, self.tier >= 30, self.tier > 0], [70, 40, 20], 0); hc5 = self.catmask[('Healthcare', '2026')]
             gi5 = g_of_code[self.noc[ix]]   # group index in G (8 healthcare x tier groups, or 24 category x tier groups)
             self.occ_tag = dict(ix=ix.copy(), band=band_of(s5), g=gi5, cec=self.incan[ix] & (cdn5 >= 1), nm=~self.nominated[ix])

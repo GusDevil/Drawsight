@@ -1,7 +1,8 @@
 """Walk-forward backtest of the 2026 Express Entry forecasts.
 
 For every 2026 round, the forecast uses only what was public before that round's date:
-earlier rounds (2025 and 2026) and IRCC pool snapshots already published.
+earlier rounds (2025 and 2026) and pool snapshots associated with a strictly
+earlier local round. Archived release times and revisions are not verified.
 Three forecasters per round:
   naive  - repeat the last cutoff of the same round type
   flow   - cutoff change = a*days_since_last - b*invitations, (a, b) fitted on earlier rounds of that type
@@ -11,7 +12,10 @@ Three forecasters per round:
 "blind" = round size not known (assume the previous size of that type); "known" = actual size plugged in.
 Also: round-type calls for each week, made on the Monday morning.
 """
-import numpy as np, pandas as pd, json
+import numpy as np, pandas as pd, json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from work.model_lab.snapshot_publication import publication_dates
 
 D = pd.read_csv("draws_all.csv", parse_dates=["date"])
 S = pd.read_csv("snapshots_all.csv")
@@ -19,11 +23,11 @@ SNAPS = [pd.Timestamp(c) for c in S.columns if c[:2] == "20"]
 X = np.arange(0, 1201)
 DELTA = 0.04
 
-# publication date of a snapshot = date of the first round after the snapshot date
-def pub_date(s):
-    later = D[D.date > s]
-    return later.date.iloc[0] if len(later) else s + pd.Timedelta(days=1)
-PUB = {s: pub_date(s) for s in SNAPS}
+_published = publication_dates(earliest_asof=min(SNAPS).date())
+missing = [s for s in SNAPS if s.date() not in _published]
+if missing:
+    raise ValueError(f"Missing publication dates for snapshots: {missing}")
+PUB = {s: pd.Timestamp(_published[s.date()]) for s in SNAPS}
 
 def latest_snapshot(before):
     ok = [s for s in SNAPS if PUB[s] < before]
