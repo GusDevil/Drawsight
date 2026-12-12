@@ -15,11 +15,41 @@ jobs:
       SITE_URL: https://expressentrydrawsight.com
     steps:
       - name: Check production homepage
+        id: homepage
+        continue-on-error: true
         run: |
-          curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 \
-            --connect-timeout 10 --max-time 30 "$SITE_URL/" --output "$RUNNER_TEMP/index.html"
+          set +e
+          status=$(curl --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 \
+            --connect-timeout 10 --max-time 30 --dump-header "$RUNNER_TEMP/homepage-headers.txt" \
+            --output "$RUNNER_TEMP/index.html" --write-out '%{http_code}' "$SITE_URL/")
+          curl_status=$?
+          set -e
+          echo "Homepage HTTP status: ${status:-unknown} (curl exit: $curl_status)"
+          if [ -f "$RUNNER_TEMP/homepage-headers.txt" ]; then
+            grep -iE '^(HTTP/|server:|cf-ray:|cf-mitigated:|cf-cache-status:|content-type:)' \
+              "$RUNNER_TEMP/homepage-headers.txt" || true
+          fi
+          if [ "$curl_status" -ne 0 ] || [ "$status" != "200" ]; then
+            python3 - "$RUNNER_TEMP/index.html" <<'PY'
+          import html
+          import re
+          import sys
+          from pathlib import Path
+
+          path = Path(sys.argv[1])
+          body = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
+          title = re.search(r"<title[^>]*>(.*?)</title>", body, flags=re.IGNORECASE | re.DOTALL)
+          print(f"Response title: {html.unescape(title.group(1)).strip() if title else '(missing)'}")
+          text = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", " ", body, flags=re.IGNORECASE | re.DOTALL)
+          text = html.unescape(re.sub(r"<[^>]+>", " ", text))
+          print(f"Response text: {' '.join(text.split())[:400]}")
+          PY
+            exit 1
+          fi
           grep -Eiq '<title[^>]*>[^<]*DrawSight' "$RUNNER_TEMP/index.html"
       - name: Check published machine and forecasts
+        id: published
+        continue-on-error: true
         run: |
           curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 \
             --connect-timeout 10 --max-time 30 "$SITE_URL/data/machine.json" --output "$RUNNER_TEMP/machine.json"
@@ -59,3 +89,13 @@ jobs:
               raise SystemExit("Published healthcare forecasts are empty")
           print(f"Production health OK; {len(healthcare)} healthcare weeks and {len(rows)} rows published")
           PY
+      - name: Require all production checks to pass
+        if: always()
+        env:
+          HOMEPAGE_RESULT: ${{ steps.homepage.outcome }}
+          PUBLISHED_RESULT: ${{ steps.published.outcome }}
+        run: |
+          if [ "$HOMEPAGE_RESULT" != "success" ] || [ "$PUBLISHED_RESULT" != "success" ]; then
+            echo "Production checks failed: homepage=$HOMEPAGE_RESULT published=$PUBLISHED_RESULT"
+            exit 1
+          fi
