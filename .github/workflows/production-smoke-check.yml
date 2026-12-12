@@ -10,51 +10,100 @@ permissions: {}
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     env:
       SITE_URL: https://expressentrydrawsight.com
     steps:
-      - name: Check production homepage
+      - name: Check production site in a browser
         id: homepage
         continue-on-error: true
         run: |
-          set +e
-          status=$(curl --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 \
-            --connect-timeout 10 --max-time 30 --dump-header "$RUNNER_TEMP/homepage-headers.txt" \
-            --output "$RUNNER_TEMP/index.html" --write-out '%{http_code}' "$SITE_URL/")
-          curl_status=$?
-          set -e
-          echo "Homepage HTTP status: ${status:-unknown} (curl exit: $curl_status)"
-          if [ -f "$RUNNER_TEMP/homepage-headers.txt" ]; then
-            grep -iE '^(HTTP/|server:|cf-ray:|cf-mitigated:|cf-cache-status:|content-type:)' \
-              "$RUNNER_TEMP/homepage-headers.txt" || true
-          fi
-          if [ "$curl_status" -ne 0 ] || [ "$status" != "200" ]; then
-            python3 - "$RUNNER_TEMP/index.html" <<'PY'
-          import html
-          import re
-          import sys
-          from pathlib import Path
+          npm install --prefix "$RUNNER_TEMP/smoke-deps" --no-audit --no-fund playwright
+          "$RUNNER_TEMP/smoke-deps/node_modules/.bin/playwright" install --with-deps chromium
+          PLAYWRIGHT_DIR="$RUNNER_TEMP/smoke-deps/node_modules/playwright" node <<'JS'
+          (async () => {
+          const { chromium } = require(process.env.PLAYWRIGHT_DIR);
+          const { writeFile } = require("node:fs/promises");
+          const path = require("node:path");
 
-          path = Path(sys.argv[1])
-          body = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
-          title = re.search(r"<title[^>]*>(.*?)</title>", body, flags=re.IGNORECASE | re.DOTALL)
-          print(f"Response title: {html.unescape(title.group(1)).strip() if title else '(missing)'}")
-          text = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", " ", body, flags=re.IGNORECASE | re.DOTALL)
-          text = html.unescape(re.sub(r"<[^>]+>", " ", text))
-          print(f"Response text: {' '.join(text.split())[:400]}")
-          PY
-            exit 1
-          fi
-          grep -Eiq '<title[^>]*>[^<]*DrawSight' "$RUNNER_TEMP/index.html"
+          const baseUrl = process.env.SITE_URL;
+          const tempDir = process.env.RUNNER_TEMP;
+          const browser = await chromium.launch({ headless: true });
+          let homepageOk = false;
+          const feedFailures = [];
+
+          try {
+            const context = await browser.newContext();
+            const page = await context.newPage();
+            let homepageResponse;
+            try {
+              homepageResponse = await page.goto(`${baseUrl}/`, {
+                waitUntil: "domcontentloaded",
+                timeout: 60000,
+              });
+            } catch (error) {
+              console.log(`Homepage navigation error: ${error.message}`);
+            }
+
+            if (homepageResponse) {
+              console.log(`Homepage initial HTTP status: ${homepageResponse.status()}`);
+              const headers = await homepageResponse.allHeaders();
+              for (const name of ["cf-mitigated", "server", "cf-ray", "cf-cache-status", "content-type"]) {
+                if (headers[name]) console.log(`Homepage ${name}: ${headers[name]}`);
+              }
+            }
+
+            try {
+              await page.waitForFunction(
+                () => /drawsight/i.test(document.title) && !/just a moment/i.test(document.title),
+                undefined,
+                { timeout: 60000 },
+              );
+              console.log(`Homepage browser check passed: ${await page.title()}`);
+              homepageOk = true;
+            } catch (error) {
+              console.log(`Homepage browser check failed; title=${JSON.stringify(await page.title())}; ${error.message}`);
+            }
+
+            for (const file of ["machine.json", "forecasts.json"]) {
+              try {
+                const url = new URL(`/data/${file}`, baseUrl).href;
+                const response = await context.request.get(url, { timeout: 30000 });
+                console.log(`${file} HTTP status: ${response.status()}`);
+                const headers = await response.allHeaders();
+                for (const name of ["cf-mitigated", "server", "cf-ray", "cf-cache-status", "content-type"]) {
+                  if (headers[name]) console.log(`${file} ${name}: ${headers[name]}`);
+                }
+                const body = await response.text();
+                if (response.status() !== 200) {
+                  const title = body.match(/<title[^>]*>(.*?)<\/title>/is)?.[1]?.trim() ?? "(missing)";
+                  console.log(`${file} response title: ${title}`);
+                  feedFailures.push(`${file} returned HTTP ${response.status()}`);
+                  continue;
+                }
+                JSON.parse(body);
+                await writeFile(path.join(tempDir, file), body);
+              } catch (error) {
+                console.log(`${file} request failed: ${error.message}`);
+                feedFailures.push(`${file} request failed`);
+              }
+            }
+
+            if (!homepageOk || feedFailures.length) {
+              throw new Error(`Browser smoke check failed: homepage=${homepageOk}; feeds=${feedFailures.join(", ")}`);
+            }
+          } finally {
+            await browser.close();
+          }
+          })().catch((error) => {
+            console.error(error);
+            process.exitCode = 1;
+          });
+          JS
       - name: Check published machine and forecasts
         id: published
         continue-on-error: true
         run: |
-          curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 \
-            --connect-timeout 10 --max-time 30 "$SITE_URL/data/machine.json" --output "$RUNNER_TEMP/machine.json"
-          curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 \
-            --connect-timeout 10 --max-time 30 "$SITE_URL/data/forecasts.json" --output "$RUNNER_TEMP/forecasts.json"
           python3 - <<'PY'
           import json
           import os
