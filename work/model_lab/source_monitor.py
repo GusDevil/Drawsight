@@ -1,7 +1,9 @@
 """Check selected official sources for changes; never alter model parameters."""
 
 import argparse
+import csv
 import hashlib
+import io
 import json
 import re
 import sys
@@ -10,6 +12,7 @@ import urllib.parse
 import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
+import zipfile
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -100,6 +103,18 @@ SOURCES = (
         "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810044901",
         "format": "html",
     },
+    {
+        "id": "statcan_wds_98100316",
+        "topic": "immigrant occupation, education and age statistics (official WDS download)",
+        "url": "https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/98100316/en",
+        "format": "statcan_zip_csv",
+    },
+    {
+        "id": "statcan_wds_98100449",
+        "topic": "occupation, education and age labour-force statistics (official WDS download)",
+        "url": "https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/98100449/en",
+        "format": "statcan_zip_csv",
+    },
 )
 GAPS = [
     "Federal CRS, all program and category rules are not comprehensively covered.",
@@ -107,7 +122,7 @@ GAPS = [
     "Immigration levels plans, other pool releases, processing changes and labour statistics are not comprehensively covered.",
     "A byte-level page change does not establish a policy change or quantify its effect.",
 ]
-MAX_BYTES = 5_000_000
+MAX_BYTES = 100_000_000
 
 
 class SameHostRedirect(urllib.request.HTTPRedirectHandler):
@@ -130,6 +145,23 @@ def fetch(url):
     })
     with urllib.request.build_opener(SameHostRedirect()).open(request, timeout=20) as response:
         data = response.read(MAX_BYTES + 1)
+    if "/t1/wds/rest/getFullTableDownloadCSV/" in parsed.path:
+        try:
+            payload = json.loads(data)
+            download_url = payload["object"]
+            if payload["status"] != "SUCCESS":
+                raise ValueError(f"Statistics Canada WDS status: {payload['status']}")
+            target = urllib.parse.urlsplit(download_url)
+            if (target.scheme != "https" or target.hostname != parsed.hostname
+                    or not target.path.startswith("/n1/tbl/csv/")):
+                raise ValueError("Statistics Canada returned an unapproved table download URL")
+            download_request = urllib.request.Request(download_url, headers={
+                "User-Agent": request.get_header("User-agent"), "Accept": "*/*",
+            })
+            with urllib.request.build_opener(SameHostRedirect()).open(download_request, timeout=30) as response:
+                data = response.read(MAX_BYTES + 1)
+        except (KeyError, TypeError, json.JSONDecodeError) as exc:
+            raise ValueError("Invalid Statistics Canada WDS download response") from exc
     if len(data) > MAX_BYTES:
         raise ValueError("Source response exceeds size limit")
     return data
@@ -163,6 +195,22 @@ def validate_content(source, data):
             "{http://www.w3.org/2005/Atom}entry"
         ):
             raise ValueError("Invalid or empty Atom feed")
+    elif source["format"] == "statcan_zip_csv":
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                files = [info for info in archive.infolist()
+                         if not info.is_dir() and info.filename.lower().endswith(".csv")]
+                if len(files) != 1 or files[0].file_size > 250_000_000:
+                    raise ValueError("Unexpected Statistics Canada table archive contents")
+                with archive.open(files[0]) as binary:
+                    text = io.TextIOWrapper(binary, encoding="utf-8-sig", newline="")
+                    reader = csv.DictReader(text)
+                    if not {"REF_DATE", "GEO", "VALUE"}.issubset(reader.fieldnames or ()):
+                        raise ValueError("Statistics Canada CSV is missing expected data columns")
+                    if next(reader, None) is None:
+                        raise ValueError("Statistics Canada table CSV has no data rows")
+        except (zipfile.BadZipFile, UnicodeError, csv.Error) as exc:
+            raise ValueError("Invalid Statistics Canada table ZIP/CSV") from exc
     elif source["format"] == "html":
         text = data.decode("utf-8-sig").lower()
         if "<html" not in text or "<title" not in text:

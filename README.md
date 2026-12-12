@@ -30,3 +30,10 @@ To restore a run, download its `official-source-evidence/research/<run-id>-<atte
 an S3 client, then run `python -m work.model_lab.source_evidence_import --input-dir /path/to/download
 --state-dir /path/to/state --restore-monitor-state`. Source identities, hashes and formats are checked
 before import. Capture timestamps and hashes do not independently prove when a source was published.
+
+The source monitor also checks Statistics Canada's official Web Data Service full-table CSV
+downloads for tables 98-10-0316 and 98-10-0449 as alternatives to the table HTML pages, which may
+deny automated requests. The WDS JSON response is restricted to the approved Statistics Canada
+host and download path; the ZIP is validated as a nonempty table CSV before its bytes are retained.
+The direct table pages remain separately reported, and an API fallback does not represent IRCC pool
+records or close any identified source-coverage gap.

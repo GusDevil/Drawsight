@@ -1,11 +1,14 @@
+import io
 import hashlib
 import json
 import tempfile
 import unittest
 import urllib.error
+import zipfile
 from pathlib import Path
+from unittest import mock
 
-from work.model_lab.source_monitor import check_sources, save_observation, validate_content
+from work.model_lab.source_monitor import check_sources, fetch, save_observation, validate_content
 
 
 class SourceMonitorTests(unittest.TestCase):
@@ -92,6 +95,43 @@ class SourceMonitorTests(unittest.TestCase):
         for data in (b"<feed", b'<feed xmlns="http://www.w3.org/2005/Atom"/>', b"<html/>"):
             with self.assertRaises(ValueError):
                 validate_content(source, data)
+
+    def test_statcan_archive_requires_expected_csv_and_data_rows(self):
+        source = {"format": "statcan_zip_csv"}
+        valid = io.BytesIO()
+        with zipfile.ZipFile(valid, "w") as archive:
+            archive.writestr("table.csv", "REF_DATE,GEO,VALUE\n2021,Canada,12\n")
+        validate_content(source, valid.getvalue())
+
+        invalid = io.BytesIO()
+        with zipfile.ZipFile(invalid, "w") as archive:
+            archive.writestr("table.csv", "heading,other\nno,data\n")
+        with self.assertRaisesRegex(ValueError, "expected data columns"):
+            validate_content(source, invalid.getvalue())
+
+    def test_statcan_wds_resolves_only_the_official_download_url(self):
+        api = b'{"status":"SUCCESS","object":"https://www150.statcan.gc.ca/n1/tbl/csv/98100316-eng.zip"}'
+        zipped = io.BytesIO()
+        with zipfile.ZipFile(zipped, "w") as archive:
+            archive.writestr("98100316.csv", "REF_DATE,GEO,VALUE\n2021,Canada,12\n")
+
+        def response(data):
+            item = mock.MagicMock()
+            item.__enter__.return_value.read.return_value = data
+            return item
+
+        opener = mock.MagicMock()
+        opener.open.side_effect = [response(api), response(zipped.getvalue())]
+        with mock.patch("urllib.request.build_opener", return_value=opener):
+            result = fetch("https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/98100316/en")
+        self.assertEqual(result, zipped.getvalue())
+        self.assertEqual(opener.open.call_count, 2)
+
+        api = b'{"status":"SUCCESS","object":"https://example.com/table.zip"}'
+        opener.open.side_effect = [response(api)]
+        with mock.patch("urllib.request.build_opener", return_value=opener):
+            with self.assertRaisesRegex(ValueError, "unapproved"):
+                fetch("https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/98100316/en")
 
 
 if __name__ == "__main__":
