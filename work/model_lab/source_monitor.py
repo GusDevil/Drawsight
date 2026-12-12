@@ -100,6 +100,18 @@ SOURCES = (
         "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810044901",
         "format": "html",
     },
+    {
+        "id": "statcan_wds_98100316",
+        "topic": "metadata for immigrant occupation, education and age statistics (official WDS)",
+        "url": "https://www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata?productId=98100316",
+        "format": "statcan_wds_metadata",
+    },
+    {
+        "id": "statcan_wds_98100449",
+        "topic": "metadata for occupation, education and age labour-force statistics (official WDS)",
+        "url": "https://www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata?productId=98100449",
+        "format": "statcan_wds_metadata",
+    },
 )
 GAPS = [
     "Federal CRS, all program and category rules are not comprehensively covered.",
@@ -107,7 +119,7 @@ GAPS = [
     "Immigration levels plans, other pool releases, processing changes and labour statistics are not comprehensively covered.",
     "A byte-level page change does not establish a policy change or quantify its effect.",
 ]
-MAX_BYTES = 5_000_000
+MAX_BYTES = 100_000_000
 
 
 class SameHostRedirect(urllib.request.HTTPRedirectHandler):
@@ -124,8 +136,19 @@ def fetch(url):
         "www.canada.ca", "api.io.canada.ca", "www.ontario.ca", "www.statcan.gc.ca", "www150.statcan.gc.ca"
     }:
         raise ValueError(f"Unapproved official source URL: {url}")
-    request = urllib.request.Request(url, headers={"User-Agent": "DrawSight-research/1.0"})
-    with urllib.request.build_opener(SameHostRedirect()).open(request, timeout=15) as response:
+    body = None
+    headers = {
+        "User-Agent": "DrawSight/1.0 (Express Entry forecasts; +https://expressentrydrawsight.com; contact@expressentrydrawsight.com)",
+        "Accept": "application/json" if parsed.path.endswith(".json") or parsed.path.endswith("/getCubeMetadata") else "*/*",
+    }
+    if parsed.path.endswith("/getCubeMetadata"):
+        product_ids = urllib.parse.parse_qs(parsed.query).get("productId", [])
+        if len(product_ids) != 1 or not re.fullmatch(r"[0-9]{8}", product_ids[0]):
+            raise ValueError("Statistics Canada metadata request requires one valid product ID")
+        body = json.dumps([{"productId": int(product_ids[0])}]).encode()
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(url, data=body, headers=headers)
+    with urllib.request.build_opener(SameHostRedirect()).open(request, timeout=20) as response:
         data = response.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise ValueError("Source response exceeds size limit")
@@ -141,7 +164,8 @@ def validate_content(source, data):
         if not isinstance(rounds, list) or not rounds or not all(
             isinstance(row, dict) and row.get("drawDate") and row.get("drawNumber") for row in rounds
         ):
-            raise ValueError("Invalid or empty IRCC rounds feed")
+            keys = sorted(payload) if isinstance(payload, dict) else type(payload).__name__
+            raise ValueError(f"Invalid or empty IRCC rounds feed (top-level={keys})")
         numbers = set()
         for row in rounds:
             number = str(row["drawNumber"])
@@ -160,6 +184,16 @@ def validate_content(source, data):
             "{http://www.w3.org/2005/Atom}entry"
         ):
             raise ValueError("Invalid or empty Atom feed")
+    elif source["format"] == "statcan_wds_metadata":
+        try:
+            result = json.loads(data)
+        except (UnicodeError, json.JSONDecodeError) as exc:
+            raise ValueError("Invalid Statistics Canada metadata response") from exc
+        if isinstance(result, list) and len(result) == 1:
+            result = result[0]
+        if not isinstance(result, dict) or result.get("status") != "SUCCESS" or not result.get("object"):
+            status = result.get("status") if isinstance(result, dict) else type(result).__name__
+            raise ValueError(f"Statistics Canada metadata request did not succeed (status={status!r})")
     elif source["format"] == "html":
         text = data.decode("utf-8-sig").lower()
         if "<html" not in text or "<title" not in text:

@@ -27,10 +27,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 170
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: 'pip'
@@ -43,7 +43,9 @@ jobs:
         env:
           SITE_DIR: ${{ github.workspace }}/site
           TZ: America/Toronto
+          IRCC_EVIDENCE_DIR: ${{ runner.temp }}/machine-official-evidence
         run: |
+          set -o pipefail
           MODE="${{ github.event.inputs.mode }}"
           [ -z "$MODE" ] && MODE=check
           [ "${{ github.event.schedule }}" = '41 4 * * *' ] && MODE=refresh
@@ -56,7 +58,33 @@ jobs:
           else
             python3 work/pipeline/run_pipeline.py $ARGS | tee run.log
           fi
+      - name: Preserve official feed response
+        if: always() && steps.machine.outcome != 'skipped'
+        uses: actions/upload-artifact@v7
+        with:
+          name: machine-official-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/machine-official-evidence/
+          if-no-files-found: warn
+      - name: Archive official feed to private storage
+        id: evidence_archive
+        if: always() && steps.machine.outcome != 'skipped'
+        env:
+          SOURCE_ARCHIVE_BUCKET: ${{ secrets.SOURCE_ARCHIVE_BUCKET }}
+          SOURCE_ARCHIVE_ENDPOINT: ${{ secrets.SOURCE_ARCHIVE_ENDPOINT }}
+          SOURCE_ARCHIVE_REGION: ${{ secrets.SOURCE_ARCHIVE_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SOURCE_ARCHIVE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_ARCHIVE_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: |
+          if [ ! -d "$RUNNER_TEMP/machine-official-evidence" ]; then
+            echo "No official feed response was captured in this run."
+            exit 0
+          fi
+          python -m work.model_lab.s3_evidence_archive \
+            --source-dir "$RUNNER_TEMP/machine-official-evidence" \
+            --kind machine --run-id "${{ github.run_id }}" --attempt "${{ github.run_attempt }}"
       - name: Save results
+        if: always() && steps.machine.outcome == 'success' && steps.evidence_archive.outcome == 'success'
         run: |
           git config user.name "machine"
           git config user.email "machine@users.noreply.github.com"
