@@ -1,3 +1,4 @@
+import hashlib
 import json
 import sys
 import tempfile
@@ -6,7 +7,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
-from work.model_lab.research_cycle import ROOT, digest, review_findings, run_cycle, run_stage
+from work.model_lab.candidate_attribute_evidence import ATTRIBUTE_SOURCES
+from work.model_lab.research_cycle import (
+    AGE_SOURCE_ID, ROOT, digest, review_findings, run_cycle, run_stage, summarize_candidate_sources,
+)
 
 
 class ResearchCycleTests(unittest.TestCase):
@@ -31,6 +35,135 @@ class ResearchCycleTests(unittest.TestCase):
         self.assertIn("draws", next(f["sources"] for f in findings if f.get("sources") == ["draws"]))
         self.assertIn("source_review", {f["kind"] for f in findings})
         self.assertIn("evidence_gap", {f["kind"] for f in findings})
+
+    def test_candidate_summaries_follow_verified_capture_hashes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source_state = root / "source-state"
+            snapshot_dir = source_state / "snapshots"
+            snapshot_dir.mkdir(parents=True)
+            data = {
+                AGE_SOURCE_ID: b"age data",
+                "ircc_candidates_catalog": b"catalog data",
+                "ircc_candidates_canadian_education_csv": b"education data",
+            }
+            hashes = {}
+            for source_id, contents in data.items():
+                hashes[source_id] = hashlib.sha256(contents).hexdigest()
+                (snapshot_dir / hashes[source_id]).write_bytes(contents)
+            source_report = {
+                "sources": [
+                    {"id": AGE_SOURCE_ID, "status": "baseline", "sha256": hashes[AGE_SOURCE_ID]},
+                    {"id": "ircc_candidates_catalog", "status": "unchanged",
+                     "sha256": hashes["ircc_candidates_catalog"]},
+                    {"id": "ircc_candidates_canadian_education_csv", "status": "changed",
+                     "sha256": hashes["ircc_candidates_canadian_education_csv"]},
+                    {"id": "ircc_candidates_foreign_education_csv", "status": "unavailable"},
+                ],
+            }
+            (root / "sources.json").write_text(json.dumps(source_report), encoding="utf-8")
+            observation_dir = source_state / "observations"
+            observation_dir.mkdir()
+            (observation_dir / f"{'1' * 32}.json").write_text(
+                json.dumps({"sources": [{"id": AGE_SOURCE_ID, "status": "baseline"}]}), encoding="utf-8",
+            )
+            (observation_dir / f"{'2' * 32}.json").write_text(json.dumps(source_report), encoding="utf-8")
+            commands = []
+
+            def fake_stage(name, command, folder, artifact=None):
+                commands.append((name, command))
+                capture = Path(command[command.index("--source-dir") + 1])
+                self.assertEqual(len(list((capture / "observations").glob("*.json"))), 1)
+                artifact.write_text(json.dumps({"source": name}), encoding="utf-8")
+                return {"status": "ok", "artifact": artifact.name, "artifact_sha256": digest(artifact),
+                        "log": f"{name}.log"}
+
+            with patch("work.model_lab.research_cycle.run_stage", side_effect=fake_stage):
+                stage, report = summarize_candidate_sources(source_state, source_report, root, sys.executable)
+
+            self.assertEqual(stage["status"], "degraded")
+            self.assertEqual(report["sources"][AGE_SOURCE_ID]["status"], "ok")
+            self.assertEqual(report["sources"]["ircc_candidates_canadian_education_csv"]["status"], "ok")
+            self.assertEqual(report["sources"]["ircc_candidates_foreign_education_csv"]["status"], "unavailable")
+            self.assertEqual(len(commands), 2)
+            age_command = next(command for name, command in commands if name == f"candidate_{AGE_SOURCE_ID}")
+            self.assertIn("--age-sha256", age_command)
+            attribute_command = next(command for name, command in commands
+                                     if name == "candidate_ircc_candidates_canadian_education_csv")
+            self.assertIn("--source-id", attribute_command)
+            self.assertIn(hashes["ircc_candidates_canadian_education_csv"], attribute_command)
+
+    def test_candidate_age_summary_is_blocked_without_catalog_capture(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source_state = root / "source-state"
+            snapshot_dir = source_state / "snapshots"
+            snapshot_dir.mkdir(parents=True)
+            age_data = b"age data"
+            age_hash = hashlib.sha256(age_data).hexdigest()
+            (snapshot_dir / age_hash).write_bytes(age_data)
+            source_report = {"sources": [
+                {"id": AGE_SOURCE_ID, "status": "baseline", "sha256": age_hash},
+                {"id": "ircc_candidates_catalog", "status": "unavailable"},
+            ]}
+            (root / "sources.json").write_text(json.dumps(source_report), encoding="utf-8")
+            with patch("work.model_lab.research_cycle.run_stage") as run:
+                stage, report = summarize_candidate_sources(source_state, source_report, root, sys.executable)
+            self.assertEqual(stage["status"], "degraded")
+            self.assertEqual(report["sources"][AGE_SOURCE_ID]["status"], "blocked")
+            run.assert_not_called()
+
+    def test_candidate_evidence_gaps_are_included_in_review_findings(self):
+        findings = review_findings(None, None, None, candidate_attributes={
+            "sources": {
+                "available_source": {"status": "ok"},
+                "missing_source": {"status": "unavailable"},
+            },
+        })
+        candidate_finding = next(item for item in findings if item["kind"] == "candidate_attribute_evidence")
+        self.assertEqual(candidate_finding["analyzed_sources"], ["available_source"])
+        self.assertEqual(candidate_finding["coverage_gaps"], ["missing_source"])
+
+    def test_candidate_summary_uses_current_capture_not_accumulated_history(self):
+        source_id = "ircc_candidates_canadian_education_csv"
+        source = ATTRIBUTE_SOURCES[source_id]
+        header = b"EN_YEAR\tEN_PROVINCE_TERRITORY\tEN_INVITATION_CATEGORY\tEN_CANADIAN_EDUCATION_LEVEL\tTOTAL\n"
+        old_data = header + b"2025\tOntario\tCEC\tBachelor\t90\n"
+        current_data = header + b"2025\tOntario\tCEC\tBachelor\t100\n"
+        old_hash = hashlib.sha256(old_data).hexdigest()
+        current_hash = hashlib.sha256(current_data).hexdigest()
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source_state = root / "source-state"
+            snapshot_dir = source_state / "snapshots"
+            observation_dir = source_state / "observations"
+            snapshot_dir.mkdir(parents=True)
+            observation_dir.mkdir()
+            (snapshot_dir / old_hash).write_bytes(old_data)
+            (snapshot_dir / current_hash).write_bytes(current_data)
+            old_row = {**source, "status": "baseline", "sha256": old_hash,
+                       "observed_at": "2026-12-11T20:00:00+00:00"}
+            current_row = {**source, "status": "changed", "sha256": current_hash,
+                           "observed_at": "2026-12-12T20:00:00+00:00"}
+            (observation_dir / f"{'3' * 32}.json").write_text(
+                json.dumps({"sources": [old_row]}), encoding="utf-8",
+            )
+            (observation_dir / f"{'4' * 32}.json").write_text(
+                json.dumps({"sources": [current_row]}), encoding="utf-8",
+            )
+            cycle_dir = root / "cycle"
+            cycle_dir.mkdir()
+            source_report = {"sources": [current_row]}
+            (cycle_dir / "sources.json").write_text(json.dumps(source_report), encoding="utf-8")
+
+            stage, report = summarize_candidate_sources(source_state, source_report, cycle_dir, sys.executable)
+
+            self.assertEqual(stage["status"], "degraded")
+            outcome = report["sources"][source_id]
+            self.assertEqual(outcome["status"], "ok")
+            result = json.loads((cycle_dir / outcome["artifact"]).read_text(encoding="utf-8"))
+            self.assertEqual(result["source"]["sha256"], current_hash)
+            self.assertEqual(result["groups"][0]["published_numeric_sum"], 100)
 
     def test_reconciliation_is_explicitly_retrospective(self):
         reconstruction = {
@@ -72,6 +205,7 @@ class ResearchCycleTests(unittest.TestCase):
                 folder, report = run_cycle(rounds, root / "cycles", root / "sources", offline=True)
             self.assertEqual(report["status"], "incomplete")
             self.assertEqual(report["stages"]["sources"]["status"], "skipped")
+            self.assertEqual(report["stages"]["candidate_attributes"]["status"], "skipped")
             self.assertEqual(report["stages"]["timing"]["status"], "skipped")
             self.assertEqual(report["stages"]["synthetic_evidence"]["status"], "skipped")
             self.assertEqual(report["stages"]["snapshot_vintage"]["status"], "degraded")
@@ -213,6 +347,7 @@ class ResearchCycleTests(unittest.TestCase):
                 folder, report = run_cycle(rounds, root / "cycles", root / "sources")
             self.assertEqual(report["status"], "incomplete")
             self.assertEqual(report["stages"]["sources"]["status"], "degraded")
+            self.assertEqual(report["stages"]["candidate_attributes"]["status"], "degraded")
             self.assertTrue((folder / "sources.json").exists())
             self.assertIn("ircc", next(f["sources"] for f in report["findings"] if f.get("sources")))
 
