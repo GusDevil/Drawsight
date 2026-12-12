@@ -164,7 +164,8 @@ def validate_content(source, data):
         if not isinstance(rounds, list) or not rounds or not all(
             isinstance(row, dict) and row.get("drawDate") and row.get("drawNumber") for row in rounds
         ):
-            raise ValueError("Invalid or empty IRCC rounds feed")
+            keys = sorted(payload) if isinstance(payload, dict) else type(payload).__name__
+            raise ValueError(f"Invalid or empty IRCC rounds feed (top-level={keys})")
         numbers = set()
         for row in rounds:
             number = str(row["drawNumber"])
@@ -188,9 +189,11 @@ def validate_content(source, data):
             result = json.loads(data)
         except (UnicodeError, json.JSONDecodeError) as exc:
             raise ValueError("Invalid Statistics Canada metadata response") from exc
-        if (not isinstance(result, dict) or result.get("status") != "SUCCESS"
-                or not result.get("object")):
-            raise ValueError("Statistics Canada metadata request did not succeed")
+        if isinstance(result, list) and len(result) == 1:
+            result = result[0]
+        if not isinstance(result, dict) or result.get("status") != "SUCCESS" or not result.get("object"):
+            status = result.get("status") if isinstance(result, dict) else type(result).__name__
+            raise ValueError(f"Statistics Canada metadata request did not succeed (status={status!r})")
     elif source["format"] == "html":
         text = data.decode("utf-8-sig").lower()
         if "<html" not in text or "<title" not in text:

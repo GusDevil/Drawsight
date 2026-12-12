@@ -97,6 +97,7 @@ class SourceMonitorTests(unittest.TestCase):
     def test_statcan_metadata_requires_successful_wds_response(self):
         source = {"format": "statcan_wds_metadata"}
         validate_content(source, b'{"status":"SUCCESS","object":{"productId":98100316}}')
+        validate_content(source, b'[{"status":"SUCCESS","object":{"productId":98100316}}]')
         with self.assertRaisesRegex(ValueError, "did not succeed"):
             validate_content(source, b'{"status":"FAILURE","object":null}')
 
