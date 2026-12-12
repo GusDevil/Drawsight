@@ -1,4 +1,4 @@
-"""Build the website's data files from the machine's current state. Usage: python3 export_site.py <site_dir> [--today YYYY-MM-DD]
+"""Build the website's data files from the machine's current state. Usage: python3 export_site.py <site_dir> [--today YYYY-MM-DD] [--week-only]
 Reads only files the models already produce; writes <site_dir>/data/*.json. Never edits model files.
 Every number the site shows comes from here, so the pages never compute forecasts themselves (they only filter and display)."""
 import sys, os, json, glob, math, datetime, tempfile, numpy as np, pandas as pd
@@ -252,7 +252,7 @@ def grid_week(d):
     return ((monday(d) - GRID).days // 7) % 2 == 0
 H_ALL = [json.loads(l) for l in open(f'{L}/forecast_history.jsonl') if l.strip()]
 def weekcall_for(mon):
-    c = [h for h in H_ALL if h.get('type') == 'weekcall' and h.get('week_start') == str(mon.date()) and pd.Timestamp(h['made_at']) < mon + pd.Timedelta(hours=9)]
+    c = [h for h in H_ALL if h.get('type') == 'weekcall' and h.get('week_start') == str(mon.date()) and pd.Timestamp(h['made_at']) < mon]
     return max(c, key=lambda h: pd.Timestamp(h['made_at'])) if c else None
 WD = T[T.date >= '2025-01-01'].assign(wd=lambda x: x.date.dt.weekday)
 def later_share(tp, wd_today):
@@ -280,6 +280,7 @@ def models_for(n):
         prim = str(r.get('primary')) in ('True', 'true', '1')
         out.append(dict(family=family(r.source, prim), label=str(r.source).split(' (')[0].split(':')[0][:70], source=str(r.source), made_at=str(r.made_at),
                         size_used=str(r.size_used), forecast=r1(r.forecast), low=r1(r.low) if pd.notna(r.low) else None, high=r1(r.high) if pd.notna(r.high) else None,
+                        margin=r1(SAVED_MARGIN.get((r.source, str(r.made_at), r.type))),
                         error=r1(r.error), in_range=(None if pd.isna(r.get('in_range')) else str(r.get('in_range')) in ('True', 'true', '1')), primary=prim,
                         baseline=str(r.get('baseline')) in ('True', 'true', '1')))
     prim = [m for m in out if m['family'] == 'Main model (headline at the time)']
@@ -470,7 +471,14 @@ weeks = {}
 for x in rounds:
     d = pd.Timestamp(x['date'])
     if d < pd.Timestamp('2025-01-01'): continue
-    weeks.setdefault(str(monday(d).date()), []).append(x['n'])
+    mon = monday(d)
+    if mon + pd.Timedelta(days=6) < TODAY:
+        weeks.setdefault(str(mon.date()), []).append(x['n'])
+for h in H_ALL:
+    if h.get('type') != 'weekcall' or not h.get('week_start'): continue
+    mon = pd.Timestamp(h['week_start'])
+    if mon.weekday() == 0 and mon + pd.Timedelta(days=6) < TODAY and pd.Timestamp(h['made_at']) < mon:
+        weeks.setdefault(str(mon.date()), [])
 bt_by_round = {r['n']: r for r in bt_rows}
 live_by_round = {int(r['round']): r for r in live_rows if r.get('forecast') is not None}
 wb = []
@@ -478,7 +486,8 @@ for mon, ns in sorted(weeks.items()):
     items = []
     for n in ns:
         x = next(r for r in rounds if r['n'] == n)
-        it = dict(n=n, date=x['date'], type=x['type'], size=x['size'], cutoff=x['cutoff'])
+        it = dict(n=n, date=x['date'], type=x['type'], size=x['size'], cutoff=x['cutoff'],
+                  models=models_for(n), matched=matched(x), ours=our_call(x))
         if n in live_by_round:
             lr = live_by_round[n]; it['live'] = dict(forecast=lr['forecast'], low=lr.get('low'), high=lr.get('high'), made_at=lr.get('made_at'), error=lr.get('error'), size_used=lr.get('size_used'))
         if n in bt_by_round: it['backtest'] = dict(forecast=bt_by_round[n]['forecast'], error=bt_by_round[n]['error'])
@@ -517,6 +526,8 @@ dump('meta.json', dict(updated=NOW, today=str(TODAY.date()), last_round=dict(n=l
                        pool_asof=lastpool.get('asof'), status=status, review=state.get('review', []), last_check=state.get('last_check', NOW),
                        fetch_failures=int(state.get('fetch_failures', 0)), feed_fail_since=state.get('feed_fail_since'), last_feed_ok=state.get('last_feed_ok')))
 output_files = sorted(glob.glob(f'{OUT}/*.json'))
+if '--week-only' in sys.argv:
+    output_files = [path for path in output_files if os.path.basename(path) in ('week.json', 'wayback.json')]
 for path in output_files:
     with open(path, encoding='utf-8') as handle:
         json.load(handle)

@@ -349,6 +349,50 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(json.loads(original.read_text()), {"previous": True})
         self.assertFalse(list(site.glob(".data-stage-*")))
 
+    def test_completed_empty_week_keeps_only_the_preweek_call(self):
+        work = Path(self.temp.name) / "archive-work"
+        for directory in ("ee_model", "sandbox/data", "bt25"):
+            shutil.copytree(WORK / directory, work / directory)
+        shutil.copytree(WORK / "pipeline", work / "pipeline")
+        history = work / "ee_model/live/forecast_history.jsonl"
+        calls = [
+            {"type": "weekcall", "week_start": "2026-12-14", "made_at": "2026-12-13T21:00", "probs": {"CEC": 0.4}},
+            {"type": "weekcall", "week_start": "2026-12-14", "made_at": "2026-12-14T08:00", "probs": {"CEC": 0.9}},
+            {"type": "weekcall", "week_start": "2026-12-21", "made_at": "2026-12-20T21:00", "probs": {"CEC": 0.6}},
+        ]
+        with history.open("a", encoding="utf-8") as handle:
+            for call in calls:
+                handle.write(json.dumps(call) + "\n")
+        site = work / "site"
+        result = subprocess.run(
+            [sys.executable, str(work / "pipeline/export_site.py"), str(site), "--today", "2026-12-22"],
+            env={**os.environ, "EE_WORK": str(work)}, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        weeks = {w["monday"]: w for w in json.loads((site / "data/wayback.json").read_text())["weeks"]}
+        self.assertEqual(weeks["2026-12-14"]["rounds"], [])
+        self.assertEqual(weeks["2026-12-14"]["week_call"]["probs"], {"CEC": 0.4})
+        self.assertNotIn("2026-12-21", weeks)
+        forecast = site / "data/forecasts.json"
+        original = forecast.read_bytes()
+        result = subprocess.run(
+            [sys.executable, str(work / "pipeline/export_site.py"), str(site), "--today", "2026-12-29", "--week-only"],
+            env={**os.environ, "EE_WORK": str(work)}, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(forecast.read_bytes(), original)
+        weeks = {w["monday"]: w for w in json.loads((site / "data/wayback.json").read_text())["weeks"]}
+        self.assertIn("2026-12-21", weeks)
+
+    def test_no_new_round_still_refreshes_week_without_preregistering(self):
+        state_file = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_file.read_text())
+        state.update(pending_rebuild=False, status="ok", review=[])
+        state_file.write_text(json.dumps(state))
+        state, calls = self.execute()
+        self.assertEqual(calls.count("export_site.py"), 1)
+        self.assertNotIn("prereg_models.py", calls)
+
 
 class FeedFallbackTests(unittest.TestCase):
     def test_redirected_or_oversized_feed_is_not_captured(self):

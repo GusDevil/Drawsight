@@ -142,8 +142,8 @@
       return `<div class="vsrow"><div><b>#${x.n} ${esc(typeName(x.type))}</b><div class="hint">${esc(fmtDate(x.date, 'day'))}${opts.year ? ', ' + D(x.date).getUTCFullYear() : ''}, ${n0(x.size)} invited</div></div>
         <div class="vsact"><span class="muted small">IRCC actual</span><div class="act-num num">${x.cutoff}</div></div>
         <div>${lines ? `<div class="mhead"><span>Best models, saved before the round</span><span>Cutoff</span><span>Margin</span><span>Miss</span></div>${lines}` : '<span class="muted small">No forecast was saved before this round.</span>'}
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${all.length > best.length ? `<button class="btn quiet small-btn" data-toggle="${id}" aria-expanded="false" aria-controls="${id}">All ${all.length} saved forecasts</button>` : ''}<a class="btn quiet small-btn" href="forecasts.html?type=${esc(x.type)}">All ${esc(typeName(x.type))} projections</a></div>
-          ${all.length > best.length ? `<div id="${id}" hidden class="small" style="margin-top:6px"><div class="tbl"><table><thead><tr><th>Model</th><th>Saved</th><th class="r">For size</th><th class="r">Cutoff</th><th class="r">Miss</th></tr></thead><tbody>${all.map(m => `<tr><td>${esc(m.family === 'Other saved model' ? m.label : m.family)}</td><td>${esc(String(m.made_at).replace('T', ' '))}</td><td class="r num">${m.size_used === 'any' ? 'any' : n0(+m.size_used)}</td><td class="r num">${n1(m.forecast)}</td><td class="r num">${m.error > 0 ? '+' : ''}${n1(m.error)}</td></tr>`).join('')}</tbody></table></div><p class="hint">Each model's latest forecast saved before the round, at the size it was saved for.</p></div>` : ''}</div></div>`;
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${all.length ? `<button class="btn quiet small-btn" data-toggle="${id}" aria-expanded="false" aria-controls="${id}">All ${all.length} saved forecasts</button>` : ''}<a class="btn quiet small-btn" href="forecasts.html?type=${esc(x.type)}">All ${esc(typeName(x.type))} projections</a></div>
+          ${all.length ? `<div id="${id}" hidden class="small" style="margin-top:6px"><div class="tbl"><table><thead><tr><th>Model</th><th>Saved</th><th class="r">For size</th><th class="r">Cutoff</th><th class="r">Saved margin</th><th class="r">Miss</th></tr></thead><tbody>${all.map(m => `<tr><td>${esc(m.family === 'Other saved model' ? m.label : m.family)}</td><td>${esc(String(m.made_at).replace('T', ' '))}</td><td class="r num">${m.size_used === 'any' ? 'any' : n0(+m.size_used)}</td><td class="r num">${n1(m.forecast)}</td><td class="r num">${m.margin != null ? '±' + n1(m.margin) : 'not saved'}</td><td class="r num">${m.error > 0 ? '+' : ''}${n1(m.error)}</td></tr>`).join('')}</tbody></table></div><p class="hint">Each source's latest forecast saved before the round, at its saved size; the miss may reflect a different invitation size.</p></div>` : ''}</div></div>`;
     }).join('');
     return `<div class="vs-list">${rows}</div><p class="small muted">Each model's cutoff is shown at IRCC's actual round size. Where a model only saved other sizes, its value is extended along its own size curve. Margins use historical misses or model assumptions; future coverage is not guaranteed. Miss = model minus IRCC's cutoff.</p>${hasSim ? simNote(true) : ''}`;
   }
@@ -234,7 +234,7 @@
         <div class="you-bar">${y ? `<div><span class="muted small">Your CRS score</span><div class="you-score num">${y}</div></div><div class="you-cats"><span class="muted small">You look eligible for</span><div>${(youCats() || []).length ? [...new Set(youCats())].map(c => `<span class="pill">${esc(typeName(c))}</span>`).join(' ') : '<span class="small">Add your occupation in the calculator to see your categories.</span>'}</div></div><a class="btn" href="calculator.html">Update</a>`
           : `<div><b>Where do you stand?</b><div class="small muted">Work out your CRS score with the Nov 2026 rules and see which programs and categories you qualify for. Every forecast on this page then shows your chance.</div></div><a class="btn primary" href="calculator.html">Calculate my score and eligibility</a>`}</div>
         <section class="week" aria-label="This week, day by day">
-          <div class="week-head"><h2>${wk.in_progress ? 'This draw week' : 'Next draw week'}</h2><span class="small muted">Chances saved before the week: ${esc(wk.call_made_at ? fmtDate(wk.call_made_at.slice(0, 10), 'y') : 'none')}${wk.in_progress ? ', updated for the days already passed' : ''}</span></div>
+          <div class="week-head"><h2>${wk.in_progress ? 'This draw week' : 'Next draw week'}</h2><span class="small muted">Chances saved before the week: ${esc(wk.call_made_at ? fmtDate(wk.call_made_at.slice(0, 10), 'y') : 'none')}${wk.in_progress ? ', adjusted for days passed' : ''}. View updated ${esc(String(w.made_at).replace('T', ' '))} Toronto time; within-day timing is approximate.</span></div>
           ${weekStrip(wk, today)}
           <div class="legend"><span><span class="key c"></span>Confirmed by IRCC</span><span><span class="key f"></span>Forecast</span>${y ? '<span><span class="key y"></span>Your score</span>' : ''}</div>
           <p class="small muted" style="margin-top:8px">${esc(w.note)}</p>
@@ -352,7 +352,7 @@
     const sel = new URLSearchParams(location.search).get('week') || weeks[0].monday;
     const main = $('#main');
     main.innerHTML = `<div class="wrap"><h1>Look back</h1>
-      <p class="lede">Pick any week since January 2025. Live calls are forecasts saved at the time. Backtests are retrospective re-runs, not live calls; historical publication times and some input vintages have not been independently verified.</p>
+      <p class="lede">Explore completed weeks with recorded rounds or saved week forecasts. Live calls are forecasts saved at the time. Backtests are retrospective re-runs, not live calls; historical publication times and some input vintages have not been independently verified.</p>
       <div class="grid2" style="max-width:520px"><div><label for="wk">Week</label><select id="wk">${weeks.map(w => `<option value="${w.monday}"${w.monday === sel ? ' selected' : ''}>Week of ${esc(fmtDate(w.monday, 'y'))} (${w.rounds.length} round${w.rounds.length > 1 ? 's' : ''})</option>`).join('')}</select></div>
       <div style="display:flex;gap:8px;align-items:flex-end"><button class="btn" id="prev">Earlier</button><button class="btn" id="next">Later</button></div></div>
       <div id="wk-body" style="margin-top:18px"></div>${adSlot('lookback')}
@@ -360,13 +360,16 @@
     const draw = m => {
       const w = weeks.find(x => x.monday === m); if (!w) return;
       let h = `<h2 style="margin-top:0">Week of ${esc(fmtRange(w.monday, addDays(w.monday, 4)))}</h2>`;
-      if (w.week_call) h += `<p>Chances we saved before this week (${esc(fmtDate(w.week_call.made_at.slice(0, 10), 'y'))}): ${Object.entries(w.week_call.probs).filter(([k, v]) => v >= 0.05 && k !== 'any_other_category').sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(typeName(k))} <b>${pct(v)}</b>`).join(', ')}.</p>`;
+      if (w.week_call) h += `<h3>Chances saved before the week</h3><p class="small muted">Saved ${esc(String(w.week_call.made_at).replace('T', ' '))} ET. Outcomes reflect rounds recorded at the latest update and may change if IRCC data arrives late.</p><div class="tbl"><table><thead><tr><th>Type</th><th class="r">Chance</th><th>Recorded outcome</th></tr></thead><tbody>${Object.entries(w.week_call.probs).filter(([k]) => k !== 'any_other_category').sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${esc(typeName(k))}</td><td class="r num">${pct(v)}</td><td>${w.rounds.some(r => r.type === k) ? 'Round recorded' : 'No round recorded'}</td></tr>`).join('')}</tbody></table></div>`;
+      if (!w.rounds.length) h += '<p>No confirmed round is recorded for this week in the data available at the last update.</p>';
       h += `<div class="tbl"><table><thead><tr><th>Round</th><th>Date</th><th>Type</th><th class="r">Invited</th><th class="r">Actual cutoff</th><th class="r">Live call (saved before)</th><th class="r">Backtest call</th><th class="r">Miss</th></tr></thead><tbody>` +
         w.rounds.map(r => {
           const lv = r.live, bt = r.backtest; const miss = lv ? lv.error : bt ? bt.error : null;
           return `<tr><td>#${r.n}</td><td>${esc(fmtDate(r.date, 'day'))}</td><td>${esc(typeName(r.type))}</td><td class="r num">${n0(r.size)}</td><td class="r num"><b>${r.cutoff}</b></td><td class="r num">${lv ? `${n1(lv.forecast)} <span class="muted">(${n0(lv.low)}–${n0(lv.high)})</span>` : '<span class="muted">none</span>'}</td><td class="r num">${bt ? n1(bt.forecast) : '<span class="muted">none</span>'}</td><td class="r num">${miss != null ? (miss > 0 ? '+' : '') + n1(miss) : ''}</td></tr>`;
         }).join('') + `</tbody></table></div><p class="small muted">Miss = forecast minus actual (live call when there is one, otherwise backtest). Positive means we said higher than IRCC's cutoff.</p>`;
+      if (w.rounds.length) h += `<h3>Saved model comparisons</h3>${sideBySide(w.rounds, {id: 'archive'})}`;
       $('#wk-body').innerHTML = h;
+      wireToggles($('#wk-body'));
       $('#wk').value = m; history.replaceState(null, '', '?week=' + m);
     };
     $('#wk').addEventListener('change', e => draw(e.target.value));
