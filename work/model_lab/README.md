@@ -862,3 +862,13 @@ simulated total averaged 231,547 with a seed standard deviation of 70 and estima
 27 people. This is a retrospective scenario estimate, not the actual live pool or a confidence
 interval for it. Across these seeds, the December 6 pre-reconciliation band MAE ranged from
 178 to 204 people; the post-reconciliation error was zero because those counts were imposed.
+
+`candidate_age_evidence.py` can also derive research-only conditional age-share bounds with
+`--forecast-at TIMESTAMP --target-year YEAR` (repeat the year option). The captured file's
+observation time must precede the time-zone-aware forecast time, and selected years must have
+ended before that forecast year. For each category it requires the same reported regions for
+all three 19–64 age groups, and lists exclusions. Bounds retain 0–5 suppression and nearest-five
+rounding uncertainty; they describe only those ages and reported regions, not national totals
+or the active pool. The source population and annual completeness remain uncertain. Capture
+timestamps and hashes alone do not independently prove availability, and these targets neither
+change production calibration nor authorize a promotion.
