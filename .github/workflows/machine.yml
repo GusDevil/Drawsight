@@ -165,6 +165,21 @@ jobs:
 
           Nothing was switched automatically. These results are not prospective promotion evidence; review the paired data and promotion safeguards before considering a change." || true
           fi
+      - name: Fail when machine state is not healthy
+        if: always() && steps.machine.outcome != 'skipped'
+        run: |
+          python3 - <<'PY'
+          import json
+          import sys
+
+          with open("work/pipeline/machine_state.json", encoding="utf-8") as state_file:
+              state = json.load(state_file)
+          if state.get("status") != "ok":
+              status = state.get("status", "missing")
+              review = "; ".join(state.get("review", []))
+              print(f"::error::Machine state is {status!r}: {review or 'health status is not ok'}")
+              sys.exit(1)
+          PY
       - name: Alert if something needs a look
         if: always()
         env:
@@ -185,18 +200,3 @@ jobs:
           The site keeps showing the last good forecasts. Open the run log, then decide what to fix." || true
             fi
           fi
-      - name: Fail when machine state is not healthy
-        if: always() && steps.machine.outcome != 'skipped'
-        run: |
-          python3 - <<'PY'
-          import json
-          import sys
-
-          with open("work/pipeline/machine_state.json", encoding="utf-8") as state_file:
-              state = json.load(state_file)
-          if state.get("status") != "ok":
-              status = state.get("status", "missing")
-              review = "; ".join(state.get("review", []))
-              print(f"::error::Machine state is {status!r}: {review or 'health status is not ok'}")
-              sys.exit(1)
-          PY

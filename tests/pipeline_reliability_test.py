@@ -445,6 +445,17 @@ class FeedFallbackTests(unittest.TestCase):
             self.assertEqual(output.read_text(), line + "\n")
 
 
+class MachineWorkflowTests(unittest.TestCase):
+    def test_unhealthy_state_check_runs_before_failure_alert(self):
+        workflow = (ROOT / ".github/workflows/machine.yml").read_text()
+        health_check = workflow.index("- name: Fail when machine state is not healthy")
+        alert = workflow.index("- name: Alert if something needs a look")
+        self.assertLess(health_check, alert)
+        alert_step = workflow[alert:]
+        self.assertIn("if: always()", alert_step)
+        self.assertIn('"${{ job.status }}" != "success"', alert_step)
+
+
 class WeightApprovalTests(unittest.TestCase):
     def test_learned_weights_are_only_a_proposal(self):
         with tempfile.TemporaryDirectory() as temp:
