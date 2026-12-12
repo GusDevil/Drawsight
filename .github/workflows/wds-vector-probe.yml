@@ -1,0 +1,47 @@
+name: WDS vector probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Probe bounded official WDS routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for product in 98100316 98100449; do
+            echo "===== $product metadata"
+            curl -sS -L --max-time 30 \
+              -A 'DrawSight/1.0 (Express Entry forecasts)' \
+              -H 'Accept: application/json' \
+              -H 'Content-Type: application/json' \
+              -X POST \
+              --data "[{\"productId\":$product}]" \
+              "https://www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata?productId=$product" \
+              -o "/tmp/$product-metadata.json"
+            python - "$product" <<'PY'
+          import json, sys
+          product = sys.argv[1]
+          d=json.load(open('/tmp/'+product+'-metadata.json'))
+          obj=d[0]['object']
+          print('title:', obj['cubeTitleEn'])
+          print('datapoints:', obj['nbDatapointsCube'], 'series:', obj['nbSeriesCube'])
+          print('dimensions:', [(x['dimensionNameEn'], len(x['member'])) for x in obj['dimension']])
+          PY
+            echo "===== $product full CSV"
+            curl -sS -L --max-time 60 \
+              -A 'DrawSight/1.0 (Express Entry forecasts)' \
+              -H 'Accept: text/csv,*/*;q=0.8' \
+              "https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/$product/en" \
+              -o "/tmp/$product.csv" \
+              -w 'HTTP %{http_code} type=%{content_type} bytes=%{size_download}\n'
+            head -c 160 "/tmp/$product.csv" | tr '\n' ' '
+            echo
+          done
