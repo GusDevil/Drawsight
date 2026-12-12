@@ -22,6 +22,16 @@ def r1(x): return None if x is None or (isinstance(x, float) and math.isnan(x)) 
 
 CT = json.load(open(f'{PIPE}/category_tests.json')) if os.path.exists(f'{PIPE}/category_tests.json') else {'types': {}, 'pooled_small': {}}
 METHODS = json.load(open(f'{PIPE}/category_methods.json'))
+# The forecast routing below is hard-coded; registry changes alone cannot switch models.
+IMPLEMENTED_METHODS = {
+    'Healthcare': 'avg_sim_ens', 'CEC': 'simulation', 'French': 'avg_sim_ens',
+    'PNP': 'mean_last3', 'Trades': 'simulation', 'Physicians': 'last_size_adj',
+    'SeniorManagers': 'last_size_adj', 'STEM': 'last_size_adj', 'Education': 'last_size_adj',
+    'Transport': 'last_size_adj', 'Military': 'last_size_adj', 'Researchers': None,
+    'General': None, 'FSW': None, 'FST': None, 'Agriculture': None,
+}
+if METHODS != IMPLEMENTED_METHODS:
+    raise ValueError('Category method registry does not match implemented forecast routing')
 SMALL_RULE = 'Too few rounds to test a method for this category alone. Uses the method that did best across all small categories in walk-forward tests: the last cutoff, moved for the difference in round size (healthcare\'s measured size effect). The pool simulation\'s figure is shown beside it but not used: it missed badly on physicians and senior managers.'
 TYPES = {  # id: (name, kind, how we forecast it, confidence, chosen method in category_tests)
     'Healthcare': ('Healthcare and social services', 'category', 'Two models side by side and averaged: the pool simulation and an equation fitted to IRCC\'s healthcare rounds. Averaging two models beat either alone in walk-forward tests.', 'high', METHODS['Healthcare']),
