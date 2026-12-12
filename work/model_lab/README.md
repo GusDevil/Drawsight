@@ -435,6 +435,16 @@ candidate age CSV and catalog metadata, the first page of the English, French an
 IRCC's completed-requests landing page, and selected census data.
 Candidate attributes are not an active-pool census; consult the catalog and source documentation for the exact population,
 vintage, rounding and suppression. Capturing the index is not a complete ATI search and does not request records.
+For a single captured observation, `python -m work.model_lab.candidate_age_evidence --source-dir /path/to/capture
+--age-sha256 EXPECTED_SHA256 --output /path/to/new-report.json` verifies the observation files and summarizes
+reported year/category/age cells. Suppressed and missing cells are not imputed; numeric sums are not national
+totals. The year represented is not proof of when that particular data vintage was available; prospective
+evaluations must not use later revisions as if they were known earlier. The summary is research-only and
+does not change model inputs or authorize promotion.
+The category method registry currently labels and evaluates the existing hard-coded forecast routes; changing a
+registry entry alone does not switch the forecasting implementation. The site exporter rejects registry changes
+that do not match those routes. A real category promotion and rollback mechanism still requires an implemented
+switching path and independently verified evaluation.
 It records UTC retrieval times, SHA-256 hashes and content-addressed copies of successful responses in
 `source_monitor/`. On later runs it flags byte-level changes, which may be unrelated to substantive policy or data changes.
 The first successful retrieval is a baseline, not evidence that a source is current or complete. No model or forecast is

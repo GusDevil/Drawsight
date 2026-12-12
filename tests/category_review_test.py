@@ -18,6 +18,29 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CategoryReviewTests(unittest.TestCase):
+    def test_registry_change_cannot_claim_a_model_switch_without_routing_change(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pipeline = root / "pipeline"
+            pipeline.mkdir()
+            shutil.copy(ROOT / "work/pipeline/export_site.py", pipeline)
+            methods = json.loads((ROOT / "work/pipeline/category_methods.json").read_text())
+            methods["CEC"] = "mean_last3"
+            (pipeline / "category_methods.json").write_text(json.dumps(methods))
+            live = root / "ee_model/live"
+            live.mkdir(parents=True)
+            (live / "config.json").write_text("{}")
+            site = root / "site"
+            (site / "data").mkdir(parents=True)
+            output = site / "data/forecasts.json"
+            output.write_text("unchanged")
+            env = dict(os.environ, EE_WORK=str(root))
+            result = subprocess.run([sys.executable, "-I", str(pipeline / "export_site.py"), str(site)],
+                                    capture_output=True, text=True, env=env)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("registry does not match implemented forecast routing", result.stderr)
+            self.assertEqual(output.read_text(), "unchanged")
+
     def test_checks_small_category_and_reports_unavailable_categories(self):
         tests = {"types": {
             "STEM": {"methods": {"last_size_adj": {}, "simulation": {}}, "rows": [
