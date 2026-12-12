@@ -13,6 +13,8 @@
   weeks with a pre-week call even when no round is recorded; late data can change the displayed outcomes.
   A pool-snapshot-triggered immutable weekly forecast lock is not yet implemented. Snapshot dates are as-of dates,
   not independently verified publication times, and a forecast made after a draw cannot be scored against that draw.
+  The look-back accuracy explorer filters saved calls by category, source and year. Its summary excludes calls
+  saved at a different invitation size; it counts forecasts rather than distinct rounds and excludes backtests.
 - `.github/workflows/production-smoke-check.yml`: daily and manual read-only checks of the public site, published forecast health,
   and selected static assets against the checked-out commit. The HTML comparison permits a recognized Cloudflare challenge
   script inserted before `</body>`; a match does not establish the running Worker version.
