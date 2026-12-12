@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from work.model_lab.frozen_forecast_archive import FILES, archive
+from work.model_lab.frozen_forecast_archive import FILES, archive, restore
 
 
 class FrozenForecastArchiveTests(unittest.TestCase):
@@ -42,9 +42,23 @@ class FrozenForecastArchiveTests(unittest.TestCase):
             for entry in manifest["files"]:
                 body = objects[result["prefix"] + entry["path"]]
                 self.assertEqual(entry["sha256"], hashlib.sha256(body).hexdigest())
+            destination = root / "restored"
+            restore(destination, "private-bucket", "https://objects.example.com", "auto", "123", "1",
+                    result["manifest_sha256"], execute)
+            for name in FILES:
+                self.assertEqual((destination / name).read_bytes(), (root / name).read_bytes())
             with self.assertRaises(subprocess.CalledProcessError):
                 archive(root, "private-bucket", "https://objects.example.com", "auto", "123", "1",
                         "a" * 40, execute)
+            with self.assertRaisesRegex(ValueError, "already exists"):
+                restore(destination, "private-bucket", "https://objects.example.com", "auto", "123", "1",
+                        result["manifest_sha256"], execute)
+            objects[result["prefix"] + FILES[0]] = b"corrupted"
+            missing_destination = root / "corrupt-restore"
+            with self.assertRaisesRegex(ValueError, "hash or size mismatch"):
+                restore(missing_destination, "private-bucket", "https://objects.example.com", "auto", "123", "1",
+                        result["manifest_sha256"], execute)
+            self.assertFalse(missing_destination.exists())
 
     def test_fails_before_upload_when_an_input_is_missing(self):
         with tempfile.TemporaryDirectory() as temp:
