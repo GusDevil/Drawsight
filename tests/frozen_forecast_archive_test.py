@@ -53,6 +53,15 @@ class FrozenForecastArchiveTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "already exists"):
                 restore(destination, "private-bucket", "https://objects.example.com", "auto", "123", "1",
                         result["manifest_sha256"], execute)
+            manifest_key = result["prefix"] + "manifest.json"
+            original_manifest = objects[manifest_key]
+            objects[manifest_key] = b"corrupted"
+            manifest_destination = root / "bad-manifest"
+            with self.assertRaisesRegex(ValueError, "manifest hash mismatch"):
+                restore(manifest_destination, "private-bucket", "https://objects.example.com", "auto", "123", "1",
+                        result["manifest_sha256"], execute)
+            self.assertFalse(manifest_destination.exists())
+            objects[manifest_key] = original_manifest
             objects[result["prefix"] + FILES[0]] = b"corrupted"
             missing_destination = root / "corrupt-restore"
             with self.assertRaisesRegex(ValueError, "hash or size mismatch"):

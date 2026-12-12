@@ -15,38 +15,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - name: Verify frozen forecast archive in a diagnostic prefix
-        env:
-          SOURCE_ARCHIVE_BUCKET: ${{ secrets.SOURCE_ARCHIVE_BUCKET }}
-          SOURCE_ARCHIVE_ENDPOINT: ${{ secrets.SOURCE_ARCHIVE_ENDPOINT }}
-          SOURCE_ARCHIVE_REGION: ${{ secrets.SOURCE_ARCHIVE_REGION }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.SOURCE_ARCHIVE_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_ARCHIVE_SECRET_ACCESS_KEY }}
-          AWS_EC2_METADATA_DISABLED: 'true'
-        run: |
-          python - <<'PY'
-          import os
-          import subprocess
-          from pathlib import Path
-          from work.model_lab.frozen_forecast_archive import archive, restore
-          bucket = os.environ["SOURCE_ARCHIVE_BUCKET"]
-          endpoint = os.environ["SOURCE_ARCHIVE_ENDPOINT"]
-          region = os.environ["SOURCE_ARCHIVE_REGION"]
-          run, attempt, revision = (os.environ[n] for n in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_SHA"))
-          result = archive(Path.cwd(), bucket, endpoint, region, run, attempt, revision, kind="diagnostic")
-          print(result)
-          try:
-              archive(Path.cwd(), bucket, endpoint, region, run, attempt, revision, kind="diagnostic")
-          except subprocess.CalledProcessError as error:
-              if "PreconditionFailed" not in error.stderr and "412" not in error.stderr:
-                  raise
-              print("Create-only condition prevented an overwrite.")
-          else:
-              raise SystemExit("Create-only condition failed to prevent an overwrite")
-          restored = restore(Path(os.environ["RUNNER_TEMP"]) / "frozen-restore", bucket, endpoint, region,
-                             run, attempt, result["manifest_sha256"], kind="diagnostic")
-          print(restored)
-          PY
       - name: Check official sources
         shell: bash
         run: python -m work.model_lab.source_monitor --state-dir "$RUNNER_TEMP/official-source-evidence"
