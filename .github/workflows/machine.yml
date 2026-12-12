@@ -103,7 +103,8 @@ jobs:
             exit 0
           fi
           python -m work.model_lab.s3_evidence_archive --source-dir "$RUNNER_TEMP/machine-official-evidence" \
-            --kind machine --run-id "${{ github.run_id }}" --attempt "${{ github.run_attempt }}"
+            --kind machine --run-id "${{ github.run_id }}" --attempt "${{ github.run_attempt }}" \
+            --receipt "$RUNNER_TEMP/official-evidence-receipt.json"
       - name: Archive frozen forecast inputs
         id: frozen_forecast_archive
         if: always() && steps.prospective.outputs.ready == 'true'
@@ -116,8 +117,13 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_ARCHIVE_SECRET_ACCESS_KEY }}
           AWS_EC2_METADATA_DISABLED: 'true'
         run: |
+          receipt_args=()
+          if [ -f "$RUNNER_TEMP/official-evidence-receipt.json" ]; then
+            receipt_args=(--official-receipt "$RUNNER_TEMP/official-evidence-receipt.json")
+          fi
           python -m work.model_lab.frozen_forecast_archive \
             --run-id "${{ github.run_id }}" --attempt "${{ github.run_attempt }}" --revision "$GITHUB_SHA" \
+            "${receipt_args[@]}" \
             > "$RUNNER_TEMP/frozen-forecast-receipt.json"
           cat "$RUNNER_TEMP/frozen-forecast-receipt.json"
           cp "$RUNNER_TEMP/frozen-forecast-receipt.json" work/pipeline/frozen_forecast_receipt.json

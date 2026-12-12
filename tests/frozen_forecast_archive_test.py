@@ -33,12 +33,14 @@ class FrozenForecastArchiveTests(unittest.TestCase):
                 else:
                     Path(cmd[-1]).write_bytes(objects[key])
 
+            receipt = {"prefix": "official-source-evidence/machine/123-1/", "manifest_sha256": "b" * 64}
             result = archive(root, "private-bucket", "https://objects.example.com", "auto", "123", "1",
-                             "a" * 40, execute)
+                             "a" * 40, execute, official_receipt=receipt)
             self.assertEqual(result["files_verified"], len(FILES))
             self.assertTrue(writes[-1].endswith("/manifest.json"))
             manifest = json.loads(objects[writes[-1]])
             self.assertEqual(manifest["official_evidence_prefix"], "official-source-evidence/machine/123-1/")
+            self.assertEqual(manifest["official_evidence_manifest_sha256"], "b" * 64)
             for entry in manifest["files"]:
                 body = objects[result["prefix"] + entry["path"]]
                 self.assertEqual(entry["sha256"], hashlib.sha256(body).hexdigest())
@@ -106,6 +108,19 @@ class FrozenForecastArchiveTests(unittest.TestCase):
                 archive(root, "private-bucket", "https://objects.example.com", "auto", "123", "1", "a" * 40)
             with self.assertRaisesRegex(ValueError, "run identity"):
                 archive(root, "private-bucket", "https://objects.example.com", "auto", "../123", "1", "a" * 40)
+
+    def test_rejects_wrong_official_receipt_before_upload(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.inputs(root)
+            for receipt in (
+                {"prefix": "official-source-evidence/machine/other/", "manifest_sha256": "b" * 64},
+                {"prefix": "official-source-evidence/machine/123-1/", "manifest_sha256": "invalid"},
+            ):
+                with self.assertRaisesRegex(ValueError, "official evidence receipt"):
+                    archive(root, "private-bucket", "https://objects.example.com", "auto", "123", "1",
+                            "a" * 40, lambda *args, **kwargs: self.fail("unexpected upload"),
+                            official_receipt=receipt)
 
 
 if __name__ == "__main__":
