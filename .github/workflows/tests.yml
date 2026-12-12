@@ -1,0 +1,51 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - 'requirements.txt'
+      - 'tests/**'
+      - 'work/**/*.py'
+      - 'site/**/*.html'
+      - 'site/**/*.js'
+      - 'site/**/*.css'
+      - 'worker/**/*.js'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - 'requirements.txt'
+      - 'tests/**'
+      - 'work/**/*.py'
+      - 'site/**/*.html'
+      - 'site/**/*.js'
+      - 'site/**/*.css'
+      - 'worker/**/*.js'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install test dependencies
+        run: pip install -r requirements.txt
+      - name: Run Python tests
+        run: python -m unittest discover -s tests -p '*_test.py'
+      - name: Run CRS calculator tests
+        run: node tests/crs_test.js
+      - name: Run UI tab keyboard tests
+        run: node tests/ui_tabs_test.js
