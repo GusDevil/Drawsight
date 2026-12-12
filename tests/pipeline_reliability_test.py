@@ -118,8 +118,9 @@ class PipelineTests(unittest.TestCase):
         for name in ("accuracy_log.csv",):
             (self.work / "ee_model/live" / name).unlink(missing_ok=True)
 
-    def execute(self, failed=None, feed=None):
+    def execute(self, failed=None, feed=None, real_combine=False):
         calls = []
+        real_run = subprocess.run
 
         def fake_run(cmd, **kwargs):
             name = Path(cmd[-1]).name if cmd[-1].endswith(".py") else ""
@@ -132,6 +133,13 @@ class PipelineTests(unittest.TestCase):
             if "src/run_fc.py" in cmd:
                 name = "run_fc.py"
             calls.append(name)
+            if real_combine and name == "combine_auto.py":
+                result = real_run(
+                    [sys.executable, str(WORK / "sandbox/src/combine_auto.py")],
+                    env={**os.environ, "EE_WORK": str(self.work)},
+                    capture_output=True, text=True,
+                )
+                return subprocess.CompletedProcess(cmd, result.returncode, result.stdout, result.stderr)
             code = 1 if name == failed or (name == "fetch_ircc.py" and feed == "failed") else 0
             text = "NO NEW ROUNDS" if name == "ingest.py" else "ok"
             if name == "fetch_ircc.py" and feed == "watcher":
@@ -172,6 +180,34 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(any("combine step failed" in item for item in state["review"]))
         self.assertNotIn("prereg_models.py", calls)
         self.assertFalse((self.work / "preregistered").exists())
+
+    def test_real_missing_healthcare_date_fails_pipeline_closed(self):
+        data = self.work / "sandbox/data"
+        shutil.copy(WORK / "sandbox/data/standing.json", data)
+        standing = json.loads((data / "standing.json").read_text())
+        for key in ("A", "B", "worst", "best"):
+            for path in glob.glob(str(WORK / "sandbox/data" / (standing[key] + "_*.json"))):
+                shutil.copy(path, data)
+        live = self.work / "ee_model/live"
+        for name in ("hc_latest.json", "weekcall_latest.json"):
+            shutil.copy(WORK / "ee_model/live" / name, live)
+        model_path = live / "hc_latest.json"
+        model = json.loads(model_path.read_text())
+        model["as_of"] = "2026-12-12"
+        model["by_week"] = {"2028-01-01": next(iter(model["by_week"].values()))}
+        model_path.write_text(json.dumps(model))
+
+        state, calls = self.execute(real_combine=True)
+
+        self.assertIn("combine_auto.py", calls)
+        self.assertEqual(state["status"], "review")
+        self.assertFalse(state["healthcare_combined_available"])
+        self.assertTrue(state["pending_rebuild"])
+        self.assertTrue(any("combine step failed" in item for item in state["review"]))
+        self.assertNotIn("prereg_models.py", calls)
+        self.assertFalse((self.work / "preregistered").exists())
+        combine = next(step for step in state["steps"] if step["step"] == "combine")
+        self.assertIn("No healthcare model date within 4 days", combine["tail"])
 
     def test_guardrail_failure_blocks_preregistration(self):
         (self.work / "ee_model/live/accuracy_log.csv").write_text(
