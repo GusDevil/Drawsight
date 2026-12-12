@@ -94,6 +94,29 @@ class SourceMonitorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_content(source, data)
 
+    def test_candidate_age_data_requires_expected_tabular_rows(self):
+        source = {"format": "ircc_candidates_age_csv"}
+        header = b"EN_YEAR\tEN_PROVINCE_TERRITORY\tEN_INVITATION_CATEGORY\tEN_AGE\tTOTAL\n"
+        validate_content(source, header + b"2025\tOntario\tCanadian Experience Class\t19 to 29 years old\t--\n")
+        for data in (header, b"<html>not data</html>", header + b"2025\tOntario\tCEC\t19 to 29\tbad\n"):
+            with self.assertRaises(ValueError):
+                validate_content(source, data)
+
+    def test_candidate_catalog_requires_matching_successful_dataset(self):
+        source = {"format": "ircc_candidates_catalog"}
+        validate_content(source, b'{"success":true,"result":{"id":"593e9165-c6ce-4f9b-b519-03d315f92cd4"}}')
+        for data in (b"[]", b'{"success":false}', b'{"success":true,"result":{"id":"other"}}'):
+            with self.assertRaises(ValueError):
+                validate_content(source, data)
+
+    def test_ati_index_rejects_unrelated_or_challenge_pages(self):
+        source = {"format": "canada_ati_index"}
+        validate_content(source, b'<html><title>ATI</title><a href="/en/search/ati">Search</a></html>')
+        for data in (b"<html><title>Other</title></html>",
+                     b'<html><title>Access Denied</title><a href="/en/search/ati"></a></html>'):
+            with self.assertRaises(ValueError):
+                validate_content(source, data)
+
     def test_statcan_metadata_requires_successful_wds_response(self):
         source = {"format": "statcan_wds_metadata"}
         validate_content(source, b'{"status":"SUCCESS","object":{"productId":98100316}}')
