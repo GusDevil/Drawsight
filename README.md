@@ -8,7 +8,9 @@
   - `work/sandbox/src/`: the pool simulation (`engine.py`, `run.py`, `forecast.py`, `run_fc.py`) and the two-model combiner (`combine_auto.py`).
   - `work/bt*`, `work/hist`: backtests and the adaptive ensemble used by the statistical models.
 - `.github/workflows/machine.yml`: runs the machine on GitHub's servers (hourly on weekdays, nightly refresh).
-- `.github/workflows/production-smoke-check.yml`: daily and manual read-only checks of the public site and published forecast health.
+- `.github/workflows/production-smoke-check.yml`: daily and manual read-only checks of the public site, published forecast health,
+  and selected static assets against the checked-out commit. The HTML comparison permits a recognized Cloudflare challenge
+  script inserted before `</body>`; a match does not establish the running Worker version.
 - `HOSTING-GUIDE.md`: how to put it online, AdSense, taxes, upkeep.
 - `tools/set_domain.py`: change the domain and contact email everywhere in one command.
 - Domain: expressentrydrawsight.com (contact@expressentrydrawsight.com).
