@@ -149,7 +149,7 @@
   }
 
   // ---------- layout ----------
-  const NAV = [['index.html', 'This week'], ['forecasts.html', 'Forecasts'], ['calculator.html', 'CRS & eligibility'], ['lookback.html', 'Look back'],
+  const NAV = [['index.html', 'This week'], ['forecasts.html', 'Forecasts'], ['calculator.html', 'CRS & eligibility'], ['explore.html', 'Draw explorer'], ['lookback.html', 'Look back'],
                ['pool.html', 'The pool'], ['record.html', 'Track record'], ['how.html', 'How it works']];
   function shell(meta) {
     const page = document.body.dataset.page;

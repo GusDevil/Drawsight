@@ -32,6 +32,7 @@ jobs:
           const tempDir = process.env.RUNNER_TEMP;
           const browser = await chromium.launch({ headless: true });
           let homepageOk = false;
+          let explorerOk = false;
           const feedFailures = [];
 
           try {
@@ -91,8 +92,19 @@ jobs:
               }
             }
 
-            if (!homepageOk || feedFailures.length) {
-              throw new Error(`Browser smoke check failed: homepage=${homepageOk}; feeds=${feedFailures.join(", ")}`);
+            try {
+              await page.goto(`${baseUrl}/explore.html`, { waitUntil: "domcontentloaded", timeout: 60000 });
+              await page.waitForSelector("#compare-type", { timeout: 60000 });
+              await page.selectOption("#compare-type", "PNP");
+              explorerOk = await page.locator(".explorer-summary section").count() === 2 &&
+                await page.locator("#draw-results tbody tr").count() > 0;
+              console.log(`Draw explorer browser check: ${explorerOk ? "passed" : "failed"}`);
+            } catch (error) {
+              console.log(`Draw explorer browser check failed: ${error.message}`);
+            }
+
+            if (!homepageOk || !explorerOk || feedFailures.length) {
+              throw new Error(`Browser smoke check failed: homepage=${homepageOk}; explorer=${explorerOk}; feeds=${feedFailures.join(", ")}`);
             }
           } finally {
             await browser.close();

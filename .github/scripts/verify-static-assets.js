@@ -4,10 +4,12 @@ const path = require("node:path");
 const assets = [
   "index.html",
   "about.html",
+  "explore.html",
   "assets/app.js",
   "assets/calc.js",
   "assets/crs.js",
   "assets/pages.js",
+  "assets/explore.js",
   "assets/style.css",
 ];
 

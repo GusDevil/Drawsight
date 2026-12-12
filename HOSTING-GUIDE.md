@@ -79,7 +79,9 @@ Check: `https://expressentrydrawsight.com` opens the site with a padlock, and an
    (Cloudflare > DNS > Add record, paste it). Verification can take a few minutes.
 2. **Sitemaps** > enter `sitemap.xml` > Submit.
 
-Check: Search Console says "Success" for the sitemap. Pages appear in Google over the next days to weeks.
+Check: Search Console says "Success" for the sitemap. Submission does not guarantee indexing or traffic.
+Use its aggregate search queries and landing pages to identify visitor needs and monitor changes; do not
+assume a page design or a search ranking will increase traffic.
 
 ## 6. Apply for Google AdSense (20 minutes now, then days to weeks of waiting)
 
@@ -91,7 +93,10 @@ Apply once the site has been live for a few days with the domain, and the About,
    - Commit and push. AdSense needs to see its code on the site to review it.
 3. In AdSense > **Privacy & messaging**: create the European regulations (GDPR) message so visitors from Europe get Google's
    certified consent screen. Visitors from Canada and elsewhere get the site's own simple consent banner.
-4. Wait for approval (email). Then in AdSense > **Ads > By site**: turn on Auto ads if you want more ad spots, or create
+4. Verify the current Google publisher policies and the consent message and choices in the actual AdSense account,
+   including for visitors in regulated regions. Repository code alone cannot establish consent compliance or approval.
+   Have privacy and legal requirements reviewed for the jurisdictions served.
+5. Wait for approval (email). Then in AdSense > **Ads > By site**: turn on Auto ads if you want more ad spots, or create
    ad units and paste their slot IDs into `adSlots` in `app.js`. Ads never appear inside the forecast tables.
 
 ### After approval: block bad immigration ads
