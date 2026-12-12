@@ -1,0 +1,101 @@
+import contextlib
+import io
+import json
+import os
+import runpy
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from work.pipeline.category_review import review_categories
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class CategoryReviewTests(unittest.TestCase):
+    def test_checks_small_category_and_reports_unavailable_categories(self):
+        tests = {"types": {
+            "STEM": {"methods": {"last_size_adj": {}, "simulation": {}}, "rows": [
+                {"date": "2025-01-01", "actual": 500, "last_size_adj": 510, "simulation": 506},
+                {"date": "2025-02-01", "actual": 500, "last_size_adj": 510, "simulation": 506},
+                {"date": "2026-01-01", "actual": 500, "last_size_adj": 510, "simulation": 506},
+            ]},
+            "Trades": {"methods": {"simulation": {}, "ensemble": {}}, "rows": [
+                {"date": "2026-01-01", "actual": 500, "simulation": 510, "ensemble": 506},
+            ]},
+        }}
+        result = review_categories(tests, {"STEM": "last_size_adj", "Trades": "simulation",
+                                           "Researchers": None, "Education": "last_size_adj"})
+        self.assertEqual(result["checked"][0]["category"], "STEM")
+        self.assertIn("STEM", result["flags"][0])
+        trade = next(item for item in result["checked"] if item["category"] == "Trades")
+        self.assertEqual(trade["comparisons"][0]["paired_rounds"], 1)
+        self.assertFalse(trade["comparisons"][0]["eligible_for_review_rule"])
+        reasons = {item["category"]: item["reason"] for item in result["skipped"]}
+        self.assertIn("no active", reasons["Researchers"])
+        self.assertIn("no retrospective", reasons["Education"])
+
+    def test_does_not_flag_when_a_year_regresses_or_when_scores_are_invalid(self):
+        tests = {"types": {"STEM": {
+            "methods": {"last_size_adj": {}, "simulation": {}},
+            "rows": [{"date": "2025-01-01", "actual": 500, "last_size_adj": 510, "simulation": 506},
+                     {"date": "2025-02-01", "actual": 500, "last_size_adj": 510, "simulation": 506},
+                     {"date": "2026-01-01", "actual": 500, "last_size_adj": 510, "simulation": 511}],
+        }}}
+        self.assertEqual(review_categories(tests, {"STEM": "last_size_adj"})["flags"], [])
+        tests["types"]["STEM"]["rows"][-1]["simulation"] = float("nan")
+        with self.assertRaisesRegex(ValueError, "Invalid category review score"):
+            review_categories(tests, {"STEM": "last_size_adj"})
+
+    def test_same_category_rounds_on_one_day_are_not_treated_as_independent(self):
+        row = {"date": "2026-01-01", "actual": 500, "last_size_adj": 510, "simulation": 506}
+        tests = {"types": {"STEM": {"methods": {"last_size_adj": {}, "simulation": {}}, "rows": [
+            row, dict(row), {**row, "date": "2025-01-01"},
+        ]}}}
+        result = review_categories(tests, {"STEM": "last_size_adj"})
+        self.assertEqual(result["checked"][0]["ambiguous_same_day_rounds"], 2)
+        self.assertEqual(result["checked"][0]["comparisons"][0]["paired_rounds"], 1)
+
+    def test_review_failure_is_reported_instead_of_claiming_success(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            pipeline, bt3, sandbox = work / "pipeline", work / "bt3", work / "sandbox"
+            for path in (pipeline, bt3, sandbox / "data"):
+                path.mkdir(parents=True)
+            for name in ("self_review.py", "category_review.py", "category_methods.json"):
+                shutil.copy(ROOT / "work/pipeline" / name, pipeline / name)
+            (sandbox / "data/config_AF9.json").write_text("{}")
+            (pipeline / "category_tests.json").write_text(json.dumps({"types": {}}))
+            (pipeline / "innovate.json").write_text(json.dumps({"flags": []}))
+            for name, value in {
+                "iter1_level.json": {"production (v2+ rounds, size+gap+previous cutoff)": {"wf_common_mae": 1, "loo_mae": 1}},
+                "iter2_size.json": {"same, half-life 2 years": {"group": 1, "exact": 1}},
+                "iter3_timing.json": {"half current + half lognormal": {"brier": 1, "logloss": 1}},
+            }.items():
+                (bt3 / name).write_text(json.dumps(value))
+
+            def execute(cmd, **kwargs):
+                failed = "src/validate_mirror.py" in cmd
+                return subprocess.CompletedProcess(cmd, 1 if failed else 0, "{}\n", "")
+
+            with mock.patch.dict(os.environ, {"EE_WORK": str(work)}), \
+                    mock.patch.object(sys, "path", [str(pipeline), *sys.path]), \
+                    mock.patch("subprocess.run", side_effect=execute), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(SystemExit) as exc:
+                    runpy.run_path(str(pipeline / "self_review.py"), run_name="__main__")
+            self.assertEqual(exc.exception.code, 1)
+            report = json.loads((pipeline / "self_review.json").read_text())
+            self.assertFalse(report["complete"])
+            self.assertIn("failed", report["ran"]["mirror check"])
+            self.assertFalse(json.loads((pipeline / "machine_state.json").read_text())["method_review"]["ran_ok"])
+            self.assertIn("Review incomplete", (pipeline / "changelog.jsonl").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

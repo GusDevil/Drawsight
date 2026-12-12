@@ -19,6 +19,14 @@ Run locally (Linux or Mac with Python 3.13): `pip install -r requirements.txt &&
 then serve `site/` with any static server (`python3 -m http.server -d site`).
 Calculator tests: `node tests/crs_test.js` (kept outside `site/` so they are not published).
 
+After a new round, and in the weekly method review, the machine checks every category with an active method in
+`work/pipeline/category_methods.json`. It compares each challenger on its paired rounds, reports comparisons
+with too little history for the review rule, and records categories without comparable forecasts. These
+retrospective tests use the actual round size and do not provide prospective promotion evidence. Flags prompt
+review, not automatic promotion. The registry records the configured method IDs; editing it does not switch
+the forecasting implementation. The new-round report is `work/pipeline/category_review_latest.json`.
+Failed review steps fail the workflow rather than being reported as a successful comparison.
+
 The manually triggered Research source check preserves verified observation reports and captured
 official-source bytes in a private S3-compatible bucket as well as an expiring Actions artifact.
 Configure repository Actions secrets `SOURCE_ARCHIVE_BUCKET`, `SOURCE_ARCHIVE_ENDPOINT` (HTTPS),

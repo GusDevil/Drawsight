@@ -164,9 +164,17 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
         review.append('Simulation run incomplete: previous runs kept')
 # ---- 5b. method tests with the new round (every type; margins learn from the newest misses) ----
 if len(fresh):
-    run('replay s7', [sys.executable, 'src/category_bt.py', '7'], cwd=SBX, timeout=1800)
-    run('replay s11', [sys.executable, 'src/category_bt.py', '11'], cwd=SBX, timeout=1800)
-    run('method tests', PY + [f'{P}/category_tests.py'], cwd=P)
+    replay7_ok, _ = run('replay s7', [sys.executable, 'src/category_bt.py', '7'], cwd=SBX, timeout=1800)
+    replay11_ok, _ = run('replay s11', [sys.executable, 'src/category_bt.py', '11'], cwd=SBX, timeout=1800)
+    tests_ok, _ = run('method tests', PY + [f'{P}/category_tests.py'], cwd=P)
+    if replay7_ok and replay11_ok and tests_ok:
+        category_ok, _ = run('category review', PY + [f'{P}/category_review.py'], cwd=P)
+        if category_ok:
+            with open(f'{P}/category_review_latest.json', encoding='utf-8') as f:
+                category_report = json.load(f)
+            if category_report['flags']:
+                changelog('review', 'Category challengers need review',
+                          'Retrospective comparisons only; no forecasting method was changed. ' + ' | '.join(category_report['flags']))
 # ---- 6. combine, weights, publish ----
 weights_ok, _ = run('learn_weights', PY + [f'{P}/learn_weights.py'], cwd=P)
 if weights_ok:
