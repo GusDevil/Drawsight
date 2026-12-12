@@ -1,0 +1,68 @@
+import copy
+import unittest
+from datetime import date, datetime, timezone
+
+from work.model_lab.prospective_candidate import MODEL_ID
+from work.model_lab.prospective_score import score
+
+
+class ProspectiveScoreTests(unittest.TestCase):
+    def setUp(self):
+        self.observed = datetime(2026, 12, 20, tzinfo=timezone.utc)
+        self.start = date(2026, 12, 10)
+        self.report = {
+            "schema_version": 1, "model_id": MODEL_ID, "generated_at": "2026-12-11T12:00:00+00:00",
+            "code_sha256": {"candidate": "a" * 64, "walk_forward_draws": "b" * 64, "typemap": "c" * 64},
+            "forecast_archive": {"source_revision": "a" * 40},
+            "categories": {"CEC": {"baseline_source": "sandbox", "by_size": [
+                {"size": 2000, "baseline": 500, "baseline_low": 490, "baseline_high": 510,
+                 "challenger": 495, "challenger_low": 485, "challenger_high": 505},
+            ]}},
+        }
+        self.outcome = {
+            "drawNumber": "100", "drawDate": "2026-12-12", "drawName": "Canadian Experience Class",
+            "drawSize": "2,000", "drawCRS": "497",
+        }
+
+    def test_scores_latest_pre_day_forecast_and_retains_promotion_block(self):
+        result = score([self.report], [self.outcome], self.observed, self.start)
+        self.assertEqual(result["promotion_status"], "blocked")
+        self.assertEqual(result["summary"]["CEC"]["paired_rounds"], 1)
+        self.assertEqual(result["summary"]["CEC"]["baseline_mae"], 3)
+        self.assertEqual(result["summary"]["CEC"]["challenger_mae"], 2)
+        self.assertEqual(result["summary"]["CEC"]["challenger_interval_coverage"], 1)
+
+    def test_does_not_use_same_day_or_fall_back_to_older_size(self):
+        older = copy.deepcopy(self.report)
+        older["generated_at"] = "2026-12-10T12:00:00+00:00"
+        latest = copy.deepcopy(self.report)
+        latest["categories"]["CEC"]["by_size"][0]["size"] = 3000
+        same_day = copy.deepcopy(self.report)
+        same_day["generated_at"] = "2026-12-12T00:00:00+00:00"
+        result = score([older, latest, same_day], [self.outcome], self.observed, self.start)
+        self.assertEqual(result["scored"], [])
+        self.assertIn("actual size", result["excluded"][0]["reason"])
+        latest["categories"] = {}
+        result = score([older, latest, same_day], [self.outcome], self.observed, self.start)
+        self.assertIn("does not include this category", result["excluded"][0]["reason"])
+
+    def test_excludes_ambiguous_same_day_category_rounds(self):
+        second = {**self.outcome, "drawNumber": "101"}
+        result = score([self.report], [self.outcome, second], self.observed, self.start)
+        self.assertEqual(len(result["excluded"]), 2)
+        self.assertEqual(result["summary"]["CEC"]["paired_rounds"], 0)
+
+    def test_rejects_mixed_candidate_code_and_bad_intervals(self):
+        changed = copy.deepcopy(self.report)
+        changed["generated_at"] = "2026-12-10T12:00:00+00:00"
+        changed["code_sha256"]["candidate"] = "d" * 64
+        with self.assertRaisesRegex(ValueError, "code changed"):
+            score([self.report, changed], [self.outcome], self.observed, self.start)
+        report = copy.deepcopy(self.report)
+        report["categories"]["CEC"]["by_size"][0]["challenger_low"] = None
+        with self.assertRaisesRegex(ValueError, "Incomplete challenger interval"):
+            score([report], [self.outcome], self.observed, self.start)
+
+
+if __name__ == "__main__":
+    unittest.main()
