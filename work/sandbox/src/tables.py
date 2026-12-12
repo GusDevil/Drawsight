@@ -58,8 +58,14 @@ def noc_mix():
 if __name__ == '__main__':
     occ = noc_mix()
     for p, g in occ.items():
+        if g.empty:
+            print(p, 'no 2025-2026 occupation rows; omitted from fixed mix')
+            continue
         g['tier'] = [lmif_tier(c, t) for c, t in zip(g.code, g.title)]
         tot = g['T'].sum(); print(p, int(tot), 'codes', len(g), 'listed share %.3f' % (g.loc[g.tier > 0, 'T'].sum() / tot))
         for cat, (S, _, _) in cat_sets('2026-06-01').items():
             if S: print('   ', cat, '%.3f' % (g.loc[g.code.isin(S), 'T'].sum() / tot))
-    pd.concat([g.assign(prog=p) for p, g in occ.items()]).to_csv('/home/claude/work/sandbox/data/noc_mix_2025_26.csv', index=False)
+    populated = [g.assign(prog=p) for p, g in occ.items() if not g.empty]
+    if not populated:
+        raise ValueError('No 2025-2026 occupation rows available for the fixed mix')
+    pd.concat(populated).to_csv('/home/claude/work/sandbox/data/noc_mix_2025_26.csv', index=False)
