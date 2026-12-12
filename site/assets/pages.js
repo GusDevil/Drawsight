@@ -356,6 +356,13 @@
       <div class="grid2" style="max-width:520px"><div><label for="wk">Week</label><select id="wk">${weeks.map(w => `<option value="${w.monday}"${w.monday === sel ? ' selected' : ''}>Week of ${esc(fmtDate(w.monday, 'y'))} (${w.rounds.length} round${w.rounds.length > 1 ? 's' : ''})</option>`).join('')}</select></div>
       <div style="display:flex;gap:8px;align-items:flex-end"><button class="btn" id="prev">Earlier</button><button class="btn" id="next">Later</button></div></div>
       <div id="wk-body" style="margin-top:18px"></div>${adSlot('lookback')}
+      <h2>Explore saved forecast accuracy</h2>
+      <p class="muted">Filter forecasts recorded before completed rounds. Summary statistics use only forecasts saved for the actual invitation size (or marked as size-independent); other sizes remain in the table for context. Backtests are excluded.</p>
+      <div class="panel"><div class="explorer-controls">
+        <div><label for="history-type">Category</label><select id="history-type"><option value="">All categories</option></select></div>
+        <div><label for="history-model">Model</label><select id="history-model"><option value="">All models</option></select></div>
+        <div><label for="history-year">Year</label><select id="history-year"><option value="">All years</option></select></div>
+      </div></div><div id="history-results" aria-live="polite"></div>
       <h2>Every forecast we saved</h2><p class="muted">The full log, oldest first. Entries are never changed after they are saved.</p><div id="log"></div></div>`;
     const draw = m => {
       const w = weeks.find(x => x.monday === m); if (!w) return;
@@ -376,6 +383,35 @@
     $('#prev').addEventListener('click', () => { const i = weeks.findIndex(x => x.monday === $('#wk').value); if (i < weeks.length - 1) draw(weeks[i + 1].monday); });
     $('#next').addEventListener('click', () => { const i = weeks.findIndex(x => x.monday === $('#wk').value); if (i > 0) draw(weeks[i - 1].monday); });
     draw(weeks.some(x => x.monday === sel) ? sel : weeks[0].monday);
+    const records = weeks.flatMap(w => w.rounds.flatMap(r => (r.models || [])
+      .filter(m => Number.isFinite(m.forecast) && Number.isFinite(m.error))
+      .map(m => ({round: r, model: m, exact: m.size_used === 'any' || Number(m.size_used) === r.size}))))
+      .sort((a, b) => b.round.date.localeCompare(a.round.date) || b.round.n - a.round.n);
+    const typeSelect = $('#history-type'), modelSelect = $('#history-model'), yearSelect = $('#history-year');
+    const addOptions = (select, values, label) => {
+      select.innerHTML += values.map(v => `<option value="${esc(v)}">${esc(label(v))}</option>`).join('');
+    };
+    addOptions(typeSelect, [...new Set(records.map(x => x.round.type))].sort(), typeName);
+    addOptions(modelSelect, [...new Set(records.map(x => x.model.source))].sort(), String);
+    addOptions(yearSelect, [...new Set(records.map(x => x.round.date.slice(0, 4)))].sort().reverse(), String);
+    const drawHistory = () => {
+      const selected = records.filter(x => (!typeSelect.value || x.round.type === typeSelect.value) &&
+        (!modelSelect.value || x.model.source === modelSelect.value) &&
+        (!yearSelect.value || x.round.date.slice(0, 4) === yearSelect.value));
+      const comparable = selected.filter(x => x.exact);
+      const covered = comparable.filter(x => typeof x.model.in_range === 'boolean');
+      const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+      $('#history-results').innerHTML = `<p role="status">${n0(selected.length)} saved forecast${selected.length === 1 ? '' : 's'}; ${n0(comparable.length)} at the actual size or size-independent.</p>
+        ${comparable.length ? `<div class="explorer-summary">
+          <section class="panel"><b>Average absolute miss</b><div class="num">${n1(mean(comparable.map(x => Math.abs(x.model.error))))} points</div></section>
+          <section class="panel"><b>Average signed miss</b><div class="num">${n1(mean(comparable.map(x => x.model.error)))} points</div></section>
+          <section class="panel"><b>Inside saved range</b><div class="num">${covered.length ? `${n0(covered.filter(x => x.model.in_range).length)} of ${n0(covered.length)}` : 'No saved ranges'}</div></section>
+        </div>` : '<p>No comparable saved forecasts for these filters.</p>'}
+        ${selected.length ? `<div class="tbl"><table><thead><tr><th>Round</th><th>Category</th><th>Model</th><th class="r">Actual size</th><th class="r">Saved size</th><th class="r">Forecast</th><th class="r">Actual</th><th class="r">Saved margin</th><th class="r">Miss</th></tr></thead><tbody>${selected.map(({round: r, model: m, exact}) => `<tr><td>#${n0(r.n)}<br><span class="small muted">${esc(fmtDate(r.date, 'y'))}</span></td><td>${esc(typeName(r.type))}</td><td>${esc(m.source)}</td><td class="r num">${n0(r.size)}</td><td class="r num">${m.size_used === 'any' ? 'any' : esc(m.size_used)}${exact ? '' : ' *'}</td><td class="r num">${n1(m.forecast)}</td><td class="r num">${n1(r.cutoff)}</td><td class="r num">${m.margin != null ? '±' + n1(m.margin) : 'not saved'}</td><td class="r num">${m.error > 0 ? '+' : ''}${n1(m.error)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+        <p class="small muted">* Different invitation size: excluded from summary statistics. Miss = forecast minus actual. Figures count saved forecasts, not unique rounds; small samples do not establish future accuracy.</p>`;
+    };
+    [typeSelect, modelSelect, yearSelect].forEach(el => el.addEventListener('change', drawHistory));
+    drawHistory();
     const lg = wb.logged.filter(l => l.type !== 'weekcall' || l.probs);
     $('#log').innerHTML = `<div class="tbl"><table><thead><tr><th>Saved</th><th>Type</th><th>Source</th><th>For</th><th>Forecast</th></tr></thead><tbody>${lg.map(l => {
       const v = l.type === 'weekcall' ? Object.entries(l.probs || {}).filter(([k, v]) => v >= 0.2).map(([k, v]) => `${typeName(k)} ${pct(v)}`).join(', ')
