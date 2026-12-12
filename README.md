@@ -35,6 +35,20 @@ URL, size and content, then retains it as an Actions artifact and archives it un
 review and prevents forecast pre-registration. The archive step runs before GitHub publishes machine
 results; if archiving captured evidence fails, the workflow does not push those results.
 
+When a healthy run pre-registers forecasts, it also archives the forecast history, current proposal,
+approved weights, model inputs and published forecasts under
+`prospective-forecast-evidence/machine/<run-id>-<attempt>/`. Each upload uses a create-only condition and is read
+back for SHA-256 verification; `manifest.json` is written last and records the source revision,
+hashes and the matching official-evidence prefix. The latest successful archive receipt is included
+in the normal machine commit; earlier receipts remain in Git history. If this separate archive fails, the workflow fails
+and alerts after attempting the normal site update. Retain the manifest and verify the hashes when
+retrieving the files. Runner timestamps and private bucket objects are not independently signed
+proof that a forecast preceded a draw, and the archive does not promote or validate a model.
+To restore, use `python -m work.model_lab.frozen_forecast_archive --run-id RUN --attempt ATTEMPT
+--restore-dir /path/to/new-directory --manifest-sha256 HASH`, with the same bucket environment
+variables and the manifest hash from the corresponding machine commit or run log. Restoration verifies the manifest
+and every file before creating the destination; this hash is not an independent signed timestamp.
+
 To restore a run, download its `official-source-evidence/<research-or-machine>/<run-id>-<attempt>/` prefix using
 an S3 client, then run `python -m work.model_lab.source_evidence_import --input-dir /path/to/download
 --state-dir /path/to/state --restore-monitor-state`. Source identities, hashes and formats are checked
