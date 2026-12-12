@@ -70,7 +70,7 @@ jobs:
                 const url = new URL(`/data/${file}`, baseUrl).href;
                 const response = await context.request.get(url, { timeout: 30000 });
                 console.log(`${file} HTTP status: ${response.status()}`);
-                const headers = await response.allHeaders();
+                const headers = response.headers();
                 for (const name of ["cf-mitigated", "server", "cf-ray", "cf-cache-status", "content-type"]) {
                   if (headers[name]) console.log(`${file} ${name}: ${headers[name]}`);
                 }
@@ -112,6 +112,9 @@ jobs:
           from zoneinfo import ZoneInfo
 
           temp = Path(os.environ["RUNNER_TEMP"])
+          missing = [name for name in ("machine.json", "forecasts.json") if not (temp / name).is_file()]
+          if missing:
+              raise SystemExit(f"Cannot validate published health; browser fetch failed for: {', '.join(missing)}")
           machine = json.loads((temp / "machine.json").read_text(encoding="utf-8"))
           state = machine.get("state")
           if not isinstance(state, dict):
