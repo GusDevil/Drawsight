@@ -5,7 +5,8 @@ on:
     - cron: '17 16 * * *'
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   smoke:
@@ -14,6 +15,7 @@ jobs:
     env:
       SITE_URL: https://expressentrydrawsight.com
     steps:
+      - uses: actions/checkout@v7
       - name: Check production site in a browser
         id: homepage
         continue-on-error: true
@@ -141,13 +143,34 @@ jobs:
               raise SystemExit("Published healthcare forecasts are empty")
           print(f"Production health OK; {len(healthcare)} healthcare weeks and {len(rows)} rows published")
           PY
+      - name: Compare deployed static assets with this commit
+        id: assets
+        continue-on-error: true
+        run: |
+          PLAYWRIGHT_DIR="$RUNNER_TEMP/smoke-deps/node_modules/playwright" node <<'JS'
+          (async () => {
+            const { chromium } = require(process.env.PLAYWRIGHT_DIR);
+            const { compareAssets } = require("./.github/scripts/verify-static-assets.js");
+            const browser = await chromium.launch({ headless: true });
+            try {
+              const context = await browser.newContext();
+              await compareAssets(context.request, process.env.SITE_URL, process.cwd());
+            } finally {
+              await browser.close();
+            }
+          })().catch((error) => {
+            console.error(error);
+            process.exitCode = 1;
+          });
+          JS
       - name: Require all production checks to pass
         if: always()
         env:
           HOMEPAGE_RESULT: ${{ steps.homepage.outcome }}
           PUBLISHED_RESULT: ${{ steps.published.outcome }}
+          ASSETS_RESULT: ${{ steps.assets.outcome }}
         run: |
-          if [ "$HOMEPAGE_RESULT" != "success" ] || [ "$PUBLISHED_RESULT" != "success" ]; then
-            echo "Production checks failed: homepage=$HOMEPAGE_RESULT published=$PUBLISHED_RESULT"
+          if [ "$HOMEPAGE_RESULT" != "success" ] || [ "$PUBLISHED_RESULT" != "success" ] || [ "$ASSETS_RESULT" != "success" ]; then
+            echo "Production checks failed: homepage=$HOMEPAGE_RESULT published=$PUBLISHED_RESULT assets=$ASSETS_RESULT"
             exit 1
           fi
