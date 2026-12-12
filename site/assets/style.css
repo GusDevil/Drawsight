@@ -66,6 +66,33 @@ p { margin: 0 0 12px; max-width: 72ch; }
 .small { font-size: 14.5px; }
 section { margin-bottom: 8px; }
 
+/* Homepage entry points */
+.home-intro { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, .75fr); gap: 32px; align-items: center; padding: 18px 0 24px; }
+.eyebrow { color: var(--confirmed); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.home-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.home-latest { display: grid; gap: 5px; background: var(--ink); color: #fff; padding: 22px; border-radius: 12px; }
+.home-latest-label { color: #b8ded5; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.home-latest strong { font-size: 20px; }
+.home-latest a { color: #fff; margin-top: 7px; }
+.home-stats { display: flex; gap: 30px; margin-top: 10px; }
+.home-stats b, .home-stats small { display: block; }
+.home-stats b { font-size: 30px; line-height: 1.1; }
+.home-stats small { color: #d3dded; }
+.journeys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.journeys a { display: flex; flex-direction: column; padding: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; text-decoration: none; }
+.journeys a:hover { border-color: var(--you); }
+.journeys span { color: var(--muted); font-size: 14px; }
+.explorer-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.explorer-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.explorer-summary h2 { margin: 0 0 10px; font-size: 20px; }
+.explorer-summary dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; }
+.explorer-summary dd { margin: 0; text-align: right; font-weight: 700; }
+@media (max-width: 760px) {
+  .home-intro, .explorer-controls, .explorer-summary { grid-template-columns: 1fr; }
+  .journeys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 390px) { .journeys { grid-template-columns: 1fr; } }
+
 /* the week strip: the page's one bold element */
 .week { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-top: 18px; }
 .week-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }

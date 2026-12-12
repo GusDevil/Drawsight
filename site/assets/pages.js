@@ -207,7 +207,24 @@
     const main = $('#main');
     main.innerHTML = `
       <div class="wrap">
-        <h1>Express Entry rounds this week</h1>
+        <div class="home-intro">
+          <div><p class="eyebrow">Independent Express Entry insights</p>
+            <h1>Understand the draws. Explore what comes next.</h1>
+            <p class="lede">See confirmed IRCC results, explore the pool and compare our forecasts with what actually happened.</p>
+            <div class="home-actions"><a class="btn primary" href="calculator.html">Calculate my CRS score</a><a class="btn" href="explore.html">Explore past draws</a></div>
+          </div>
+          <div class="home-latest"><span class="home-latest-label">Latest confirmed round</span>
+            ${rounds.length ? (() => { const r = rounds.reduce((a, b) => b.date > a.date || (b.date === a.date && b.n > a.n) ? b : a); return `<strong>${esc(typeName(r.type))}</strong><span>${esc(fmtDate(r.date, 'y'))} · Round #${n0(r.n)}</span><div class="home-stats"><div><b class="num">${n0(r.cutoff)}</b><small>CRS cutoff</small></div><div><b class="num">${n0(r.size)}</b><small>invitations</small></div></div>`; })() : '<span>Round data is unavailable.</span>'}
+            <a href="explore.html">Explore confirmed results →</a>
+          </div>
+        </div>
+        <nav class="journeys" aria-label="Find what you need">
+          <a href="#draw-week"><b>What happened this week?</b><span>Results and forecasts</span></a>
+          <a href="forecasts.html"><b>What could happen next?</b><span>Explore by category</span></a>
+          <a href="pool.html"><b>Where do I stand?</b><span>Explore the pool</span></a>
+          <a href="record.html"><b>How accurate are forecasts?</b><span>See the track record</span></a>
+        </nav>
+        <h2 id="draw-week">Express Entry rounds this week</h2>
         <p class="lede">${esc(fmtRange(wk.monday, wk.friday))}. Rounds IRCC has confirmed are solid. Everything with a dotted edge is our forecast, with its chance and its likely range.</p>
         <details class="panel read-guide"><summary>How to read this week's forecasts</summary>
           <ul class="small"><li>Solid green cards are rounds IRCC has confirmed; dotted gold cards are DrawSight forecasts, not announcements.</li>
@@ -246,7 +263,7 @@
         <h2>More</h2>
         <div class="split">
           <div class="panel"><h3 style="margin-top:0">Your score and eligibility</h3><p>Score your profile with IRCC's current points grid, see how it changes on future dates, what would raise it most, and which programs and categories you qualify for.</p><a class="btn primary" href="calculator.html">Open the calculator</a></div>
-          <div class="panel"><h3 style="margin-top:0">Look back at any week</h3><p>Pick a past week. See what we forecast before it and what IRCC actually did. Nothing is edited after the fact.</p><a class="btn" href="lookback.html">Look back</a></div>
+          <div class="panel"><h3 style="margin-top:0">Look back at any week</h3><p>Pick a past week and compare saved forecasts with IRCC's results. Retrospective backtests are labelled separately.</p><a class="btn" href="lookback.html">Look back</a></div>
         </div>
       </div>`;
     wireToggles(main);
@@ -295,7 +312,7 @@
         const NM = {repeat_last: 'Repeat the last cutoff', mean_last3: 'Mean of the last 3 cutoffs', median_last4: 'Median of the last 4', last_size_adj: 'Last cutoff, moved for round size', ensemble: 'Statistical ensemble', simulation: 'Pool simulation', avg_sim_ens: 'Average: simulation + statistical ensemble', avg_sim_size: 'Average: simulation + size-moved last cutoff'};
         const yrs = Object.keys(tests.by_year || {});
         const ms = Object.keys(tests.common_mae).sort((a, b) => tests.common_mae[a] - tests.common_mae[b]);
-        html += `<h3>How this method was chosen</h3><p>Every candidate method was tested walk-forward on IRCC's ${esc(x.name)} rounds since April 2025: each forecast uses only rounds published before it, at IRCC's actual round size. Average miss in points (lower is better), on the ${tests.common_n} round${tests.common_n === 1 ? '' : 's'} where every method made a call:</p>
+        html += `<h3>How this method was chosen</h3><p>These retrospective tests compare methods on IRCC's ${esc(x.name)} rounds since April 2025, using IRCC's actual round size. Some simulation settings were tuned using later data, so not every result is a strictly time-safe forecast. Average miss in points (lower is better), on the ${tests.common_n} round${tests.common_n === 1 ? '' : 's'} where every method made a call:</p>
           <div class="tbl"><table><thead><tr><th>Method</th><th class="r">All</th>${yrs.map(y => `<th class="r">${y}</th>`).join('')}</tr></thead><tbody>${ms.map(m => `<tr${m === x.method_id ? ' class="you"' : ''}><td>${esc(NM[m] || m)}${m === x.method_id ? ' <b>(used)</b>' : ''}</td><td class="r num">${n1(tests.common_mae[m])}</td>${yrs.map(y => `<td class="r num">${tests.by_year[y][m] != null ? n1(tests.by_year[y][m]) : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
           ${tests.common_n < 3 ? '<p class="small" style="color:var(--forecast)">Fewer than 3 rounds: too few to choose between methods for this category alone, so the choice comes from all small categories pooled.</p>' : ''}
           <p class="small muted">The simulation's calls are a softer test than the others: its settings were tuned on IRCC data up to Dec 6, 2026.</p>`;

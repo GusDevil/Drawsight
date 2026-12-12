@@ -18,6 +18,12 @@
 Run locally (Linux or Mac with Python 3.13): `pip install -r requirements.txt && bash setup_paths.sh && python3 work/pipeline/run_pipeline.py --refresh`
 then serve `site/` with any static server (`python3 -m http.server -d site`).
 Calculator tests: `node tests/crs_test.js` (kept outside `site/` so they are not published).
+The draw explorer compares confirmed rounds by category and year; its cutoff average is unweighted.
+Run its summary tests with `node tests/draw_explorer_test.js`.
+
+Everything in `site/`, including JavaScript and JSON, is public. Do not put credentials, private
+source captures, unpublished research or trade secrets there; client-side code cannot keep them secret.
+The repository and private evidence bucket must have their own access and retention controls.
 
 After a new round, and in the weekly method review, the machine checks every category with an active method in
 `work/pipeline/category_methods.json`. It compares each challenger on its paired rounds, reports comparisons
