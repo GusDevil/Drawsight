@@ -25,3 +25,16 @@ jobs:
           name: official-source-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/official-source-evidence/
           if-no-files-found: error
+      - name: Archive verified evidence to private storage
+        if: always() && !cancelled()
+        env:
+          SOURCE_ARCHIVE_BUCKET: ${{ secrets.SOURCE_ARCHIVE_BUCKET }}
+          SOURCE_ARCHIVE_ENDPOINT: ${{ secrets.SOURCE_ARCHIVE_ENDPOINT }}
+          SOURCE_ARCHIVE_REGION: ${{ secrets.SOURCE_ARCHIVE_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SOURCE_ARCHIVE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_ARCHIVE_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: |
+          python -m work.model_lab.s3_evidence_archive \
+            --source-dir "$RUNNER_TEMP/official-source-evidence" \
+            --kind research --run-id "${{ github.run_id }}" --attempt "${{ github.run_attempt }}"

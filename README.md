@@ -15,3 +15,18 @@
 Run locally (Linux or Mac with Python 3.13): `pip install -r requirements.txt && bash setup_paths.sh && python3 work/pipeline/run_pipeline.py --refresh`
 then serve `site/` with any static server (`python3 -m http.server -d site`).
 Calculator tests: `node tests/crs_test.js` (kept outside `site/` so they are not published).
+
+The manually triggered Research source check preserves verified observation reports and captured
+official-source bytes in a private S3-compatible bucket as well as an expiring Actions artifact.
+Configure repository Actions secrets `SOURCE_ARCHIVE_BUCKET`, `SOURCE_ARCHIVE_ENDPOINT` (HTTPS),
+`SOURCE_ARCHIVE_REGION`, `SOURCE_ARCHIVE_ACCESS_KEY_ID`, and `SOURCE_ARCHIVE_SECRET_ACCESS_KEY`.
+For Cloudflare R2, use the bucket's S3 API endpoint, region `auto`, and an R2 token scoped to
+Object Read & Write on the evidence bucket. Keep the bucket private. The workflow uploads validated
+files and verifies each by downloading and hashing it. Missing credentials or archive failures fail
+the archive step; an incomplete source check remains failed even if its available evidence is saved.
+Storage and operations may incur provider charges. Bucket retention is not configured by this code.
+
+To restore a run, download its `official-source-evidence/research/<run-id>-<attempt>/` prefix using
+an S3 client, then run `python -m work.model_lab.source_evidence_import --input-dir /path/to/download
+--state-dir /path/to/state --restore-monitor-state`. Source identities, hashes and formats are checked
+before import. Capture timestamps and hashes do not independently prove when a source was published.
