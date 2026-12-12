@@ -7,15 +7,29 @@ import importlib.metadata
 import json
 import subprocess
 import sys
+import tempfile
 import uuid
+from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+from work.model_lab.candidate_attribute_evidence import ATTRIBUTE_SOURCES
 from work.model_lab.walk_forward_draws import ROOT
+
+
+AGE_SOURCE_ID = "ircc_candidates_age_csv"
+CANDIDATE_ANALYSES = {
+    AGE_SOURCE_ID: ("work.model_lab.candidate_age_evidence", "--age-sha256"),
+    **{source_id: ("work.model_lab.candidate_attribute_evidence", "--sha256")
+       for source_id in ATTRIBUTE_SOURCES},
+}
+SUCCESSFUL_SOURCE_STATUSES = {"baseline", "changed", "unchanged"}
 
 
 CODE_FILES = (
     "work/model_lab/research_cycle.py", "work/model_lab/source_monitor.py",
+    "work/model_lab/candidate_age_evidence.py", "work/model_lab/candidate_attribute_evidence.py",
+    "work/model_lab/source_evidence_import.py",
     "work/model_lab/walk_forward_draws.py", "work/model_lab/expert_meeting.py",
     "work/model_lab/pool_band_walk_forward.py", "work/model_lab/collaborative_walk_forward.py",
     "work/model_lab/research_references.py", "work/model_lab/research_advancement.py",
@@ -59,8 +73,134 @@ def run_stage(name, command, folder, artifact=None):
     return stage
 
 
+@contextmanager
+def isolated_candidate_capture(source_dir, source_report):
+    source_ids = set(CANDIDATE_ANALYSES) | {"ircc_candidates_catalog"}
+    rows = [row for row in source_report.get("sources", []) if row.get("id") in source_ids]
+    with tempfile.TemporaryDirectory(prefix="drawsight-candidate-capture-") as temp:
+        capture_dir = Path(temp)
+        observations = capture_dir / "observations"
+        snapshots = capture_dir / "snapshots"
+        observations.mkdir()
+        snapshots.mkdir()
+        report_path = observations / f"{uuid.uuid4().hex}.json"
+        report_path.write_text(json.dumps({"sources": rows}, indent=2) + "\n", encoding="utf-8")
+        for row in rows:
+            if row.get("status") not in SUCCESSFUL_SOURCE_STATUSES:
+                continue
+            source_hash = row.get("sha256")
+            if not isinstance(source_hash, str) or len(source_hash) != 64 or any(
+                    character not in "0123456789abcdef" for character in source_hash):
+                raise ValueError(f"Invalid source content hash: {row.get('id')}")
+            blob = source_dir / "snapshots" / source_hash
+            if blob.is_symlink():
+                raise ValueError(f"Candidate source snapshot is a symbolic link: {source_hash}")
+            data = blob.read_bytes()
+            if hashlib.sha256(data).hexdigest() != source_hash:
+                raise ValueError(f"Candidate source snapshot hash mismatch: {source_hash}")
+            (snapshots / source_hash).write_bytes(data)
+        yield capture_dir
+
+
+def summarize_candidate_sources(source_dir, source_report, folder, python):
+    source_rows = {}
+    for row in source_report.get("sources", []):
+        source_id = row.get("id")
+        if source_id in CANDIDATE_ANALYSES or source_id == "ircc_candidates_catalog":
+            if source_id in source_rows:
+                report = {"schema_version": 1, "sources": {},
+                          "error": f"Duplicate source observation: {source_id}"}
+                artifact = folder / "candidate_attributes.json"
+                artifact.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+                return ({"status": "failed", "error": report["error"],
+                         "artifact": artifact.name, "artifact_sha256": digest(artifact)}, report)
+            source_rows[source_id] = row
+
+    catalog = source_rows.get("ircc_candidates_catalog", {})
+    outcomes = {}
+    child_failed = False
+    try:
+        with isolated_candidate_capture(source_dir, source_report) as capture_dir:
+            for source_id, (module, hash_argument) in sorted(CANDIDATE_ANALYSES.items()):
+                source = source_rows.get(source_id)
+                if source is None or source.get("status") not in SUCCESSFUL_SOURCE_STATUSES:
+                    outcomes[source_id] = {
+                        "status": "unavailable",
+                        "reason": (source.get("error") if source else None) or
+                                  "No successful source observation was captured in this cycle.",
+                    }
+                    continue
+                if source_id == AGE_SOURCE_ID and catalog.get("status") not in SUCCESSFUL_SOURCE_STATUSES:
+                    outcomes[source_id] = {
+                        "status": "blocked",
+                        "reason": catalog.get("error") or
+                                  "The required official candidate-dataset catalog was not captured.",
+                    }
+                    continue
+                source_hash = source.get("sha256")
+                if not isinstance(source_hash, str) or len(source_hash) != 64 or any(
+                        character not in "0123456789abcdef" for character in source_hash):
+                    outcomes[source_id] = {"status": "failed", "reason": "Invalid source content hash."}
+                    child_failed = True
+                    continue
+                artifact = folder / f"candidate_{source_id}.json"
+                stage_name = f"candidate_{source_id}"
+                command = [python, "-m", module, "--source-dir", str(capture_dir)]
+                if module.endswith("candidate_attribute_evidence"):
+                    command.extend(["--source-id", source_id])
+                command.extend([hash_argument, source_hash, "--output", str(artifact)])
+                stage = run_stage(stage_name, command, folder, artifact)
+                if stage["status"] == "ok":
+                    outcomes[source_id] = {
+                        "status": "ok", "artifact": stage["artifact"],
+                        "sha256": stage["artifact_sha256"], "log": stage["log"],
+                    }
+                else:
+                    child_failed = True
+                    outcomes[source_id] = {
+                        "status": "failed", "reason": stage.get("error", "Analysis failed."),
+                        "log": stage.get("log"),
+                    }
+    except (OSError, ValueError) as exc:
+        child_failed = True
+        for source_id in CANDIDATE_ANALYSES:
+            source = source_rows.get(source_id)
+            if source is not None and source.get("status") in SUCCESSFUL_SOURCE_STATUSES:
+                outcomes[source_id] = {"status": "failed", "reason": str(exc)}
+            else:
+                outcomes[source_id] = {
+                    "status": "unavailable",
+                    "reason": (source.get("error") if source else None) or
+                              "No successful source observation was captured in this cycle.",
+                }
+
+    missing = any(value["status"] != "ok" for value in outcomes.values())
+    report = {
+        "schema_version": 1,
+        "source_report_sha256": digest(folder / "sources.json"),
+        "sources": outcomes,
+        "limitations": [
+            "These are descriptive invited-candidate aggregates, not active-pool distributions.",
+            "Suppressed, rounded and unreported cells remain uncertain; no missing values are imputed.",
+            "Capture timestamps and hashes do not establish historical publication vintages.",
+            "Results do not update production inputs, forecasts or weights and do not authorize promotion.",
+        ],
+    }
+    artifact = folder / "candidate_attributes.json"
+    artifact.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    status = "failed" if child_failed else ("degraded" if missing else "ok")
+    stage = {
+        "status": status, "artifact": artifact.name, "artifact_sha256": digest(artifact),
+    }
+    if child_failed:
+        stage["error"] = "One or more captured candidate datasets failed analysis."
+    elif missing:
+        stage["reason"] = "One or more candidate datasets were unavailable or lacked required metadata."
+    return stage, report
+
+
 def review_findings(collaborative, pool, sources, reconstruction=None, references=None, advancement=None,
-                    additional_reconstructions=()):
+                    additional_reconstructions=(), candidate_attributes=None):
     """Produce review prompts, not automatic model-selection decisions."""
     findings = []
     if sources is None:
@@ -76,6 +216,17 @@ def review_findings(collaborative, pool, sources, reconstruction=None, reference
                              "sources": changed})
         findings.append({"kind": "evidence_gap", "detail": "Official source coverage is incomplete",
                          "coverage_gaps": sources["known_coverage_gaps"]})
+    if candidate_attributes:
+        analyzed = [source_id for source_id, value in candidate_attributes["sources"].items()
+                    if value["status"] == "ok"]
+        missing = [source_id for source_id, value in candidate_attributes["sources"].items()
+                   if value["status"] != "ok"]
+        findings.append({
+            "kind": "candidate_attribute_evidence",
+            "analyzed_sources": analyzed,
+            "coverage_gaps": missing,
+            "detail": "Summaries describe invited candidates, not the active pool, and are research-only.",
+        })
     if collaborative:
         if sources:
             for source in sources["sources"]:
@@ -176,6 +327,7 @@ def run_cycle(rounds, output_root, source_state, offline=False, confirmed_throug
 
     sources = None
     references = None
+    candidate_attributes = None
     if offline:
         stages["sources"] = {"status": "skipped", "reason": "explicit offline mode"}
         stages["research_references"] = {"status": "skipped", "reason": "explicit offline mode"}
@@ -234,6 +386,17 @@ def run_cycle(rounds, output_root, source_state, offline=False, confirmed_throug
                     reference_stage["artifact_sha256"] = digest(artifact)
             except (UnicodeError, json.JSONDecodeError, KeyError, TypeError) as exc:
                 reference_stage.update(status="failed", error=f"Invalid research-reference report: {exc}")
+
+    if offline:
+        stages["candidate_attributes"] = {"status": "skipped", "reason": "explicit offline mode"}
+    elif sources is None:
+        stages["candidate_attributes"] = {
+            "status": "blocked", "reason": "a fresh verified source report is unavailable",
+        }
+    else:
+        stages["candidate_attributes"], candidate_attributes = summarize_candidate_sources(
+            source_state.resolve(), sources, folder, python,
+        )
 
     benchmarks = [
         ("draws", "work.model_lab.walk_forward_draws"),
@@ -386,6 +549,7 @@ def run_cycle(rounds, output_root, source_state, offline=False, confirmed_throug
         references if stages["research_references"]["status"] in ("ok", "degraded") else None,
         reports.get("advancement") if integrity_ok and stages["advancement"]["status"] == "ok" else None,
         additional_reconstructions if integrity_ok else (),
+        candidate_attributes if stages["candidate_attributes"]["status"] in ("ok", "degraded") else None,
     )
     failed = any(s["status"] in ("failed", "blocked") for s in stages.values())
     degraded = any(s["status"] in ("degraded", "skipped") for s in stages.values())

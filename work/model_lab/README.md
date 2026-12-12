@@ -448,6 +448,11 @@ counts, numeric-only sum and bounds for reported cells; missing regions are not 
 incorporate suppression and nearest-five integer rounding, not uncertainty from missing rows. Source IDs
 are listed by `--help`; use the recorded capture hash as `EXPECTED_SHA256`. No shares or calibration inputs
 are inferred, and different groups' regions may not be comparable.
+The research cycle now runs the age, education, score and occupation summaries directly against the verified
+content-addressed captures. Its `candidate_attributes.json` records each source's analysis artifact and hash,
+or an explicit unavailable/blocked status, and is included with the cycle report. Missing sources make this
+stage degraded; malformed captures or failed analyses fail it. These summaries remain research-only and are
+not consumed by the production machine.
 The category method registry currently labels and evaluates the existing hard-coded forecast routes; changing a
 registry entry alone does not switch the forecasting implementation. The site exporter rejects registry changes
 that do not match those routes. A real category promotion and rollback mechanism still requires an implemented
