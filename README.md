@@ -37,10 +37,9 @@ an S3 client, then run `python -m work.model_lab.source_evidence_import --input-
 --state-dir /path/to/state --restore-monitor-state`. Source identities, hashes and formats are checked
 before import. Capture timestamps and hashes do not independently prove when a source was published.
 
-The source monitor also checks metadata for Statistics Canada tables 98-10-0316 and 98-10-0449 via
-the official Web Data Service (WDS), as an alternative to HTML pages that may deny automated requests.
-The WDS table metadata endpoint is POSTed to the approved Statistics Canada host and its response
-must report `SUCCESS`. A probe of the full-table CSV download returned more than the configured
-100 MB limit, so that large export is deliberately not downloaded. Metadata availability does not
-mean table values were captured; the direct HTML pages remain separately reported and the source
-coverage gap stays open.
+The source monitor checks metadata and one bounded latest-period aggregate for Statistics Canada
+tables 98-10-0316 and 98-10-0449 via the official Web Data Service (WDS). The metadata and coordinate
+endpoints are POSTed to the approved Statistics Canada host and their responses must report `SUCCESS`.
+The full-table archives are 1.23 GB and 1.84 GB, exceed the configured 100 MB capture limit, and are
+deliberately not downloaded. Bounded WDS observations are not a substitute for the complete tables;
+the remaining coverage gap is explicit.

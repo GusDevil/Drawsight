@@ -83,18 +83,6 @@ SOURCES = (
         "format": "html",
     },
     {
-        "id": "statcan_immigrant_occupation_census",
-        "topic": "immigrant occupation, education and age statistics",
-        "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810031601",
-        "format": "html",
-    },
-    {
-        "id": "statcan_labour_force_occupation_census",
-        "topic": "occupation, education and age labour-force statistics",
-        "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810044901",
-        "format": "html",
-    },
-    {
         "id": "statcan_wds_98100316",
         "topic": "metadata for immigrant occupation, education and age statistics (official WDS)",
         "url": "https://www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata?productId=98100316",
@@ -124,7 +112,7 @@ GAPS = [
     "Provincial and territorial nomination sources beyond Ontario and nomination allocations are not comprehensively covered.",
     "Immigration levels plans, other pool releases, processing changes and labour statistics are not comprehensively covered.",
     "A byte-level page change does not establish a policy change or quantify its effect.",
-    "Direct Statistics Canada HTML table pages may remain unavailable; only bounded WDS metadata and aggregate coordinates are captured.",
+    "Full Statistics Canada table archives exceed the configured capture limit; only bounded WDS metadata and aggregate coordinates are captured.",
 ]
 MAX_BYTES = 100_000_000
 
