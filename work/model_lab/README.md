@@ -116,7 +116,10 @@ After a healthy machine refresh archives its forecast and official feed, `machin
 archives and privately archives a challenger under `prospective-candidate-evidence/machine/`. If the latest round is on
 the current UTC day, generation is explicitly deferred to avoid using a same-day outcome. Its receipt is stored in
 `work/pipeline/candidate_archive_receipt.json` and Git history. Archival errors fail the machine workflow after its normal
-site update and trigger its alert. The candidate is not yet published on the site or automatically scored after each draw.
+site update and trigger its alert. `publish_candidate` restores the verified archive and writes only the experimental
+cutoff and range by category and size. It checks the complete baseline forecast hash and values before publishing;
+the site hides comparisons when the forecast generation timestamp no longer matches. It does not publish private source
+files or the candidate's internal fingerprints. Challenger results are not yet automatically scored after each draw.
 New site exports include a timezone-aware, sub-minute generation time so the verifier can distinguish an official capture
 and forecast generated within the same minute. It does not relax ordering checks for older minute-precision exports, and
 runner timestamps do not independently prove when an input or forecast was published.
