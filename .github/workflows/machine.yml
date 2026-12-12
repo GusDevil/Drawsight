@@ -134,6 +134,24 @@ jobs:
             > "$RUNNER_TEMP/frozen-forecast-receipt.json"
           cat "$RUNNER_TEMP/frozen-forecast-receipt.json"
           cp "$RUNNER_TEMP/frozen-forecast-receipt.json" work/pipeline/frozen_forecast_receipt.json
+      - name: Archive research challenger
+        id: candidate_archive
+        if: always() && steps.frozen_forecast_archive.outcome == 'success'
+        continue-on-error: true
+        env:
+          SOURCE_ARCHIVE_BUCKET: ${{ secrets.SOURCE_ARCHIVE_BUCKET }}
+          SOURCE_ARCHIVE_ENDPOINT: ${{ secrets.SOURCE_ARCHIVE_ENDPOINT }}
+          SOURCE_ARCHIVE_REGION: ${{ secrets.SOURCE_ARCHIVE_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SOURCE_ARCHIVE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_ARCHIVE_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: |
+          python -m work.model_lab.machine_candidate \
+            --forecast-receipt "$RUNNER_TEMP/frozen-forecast-receipt.json" \
+            --source-receipt "$RUNNER_TEMP/official-evidence-receipt.json" \
+            --run-id "${{ github.run_id }}" --attempt "${{ github.run_attempt }}" \
+            --output "$RUNNER_TEMP/candidate-receipt.json"
+          cp "$RUNNER_TEMP/candidate-receipt.json" work/pipeline/candidate_archive_receipt.json
       - name: Save results
         if: always() && steps.machine.outcome == 'success' && steps.evidence_archive.outcome == 'success'
         run: |
@@ -148,6 +166,11 @@ jobs:
         if: always() && steps.prospective.outputs.ready == 'true' && steps.frozen_forecast_archive.outcome != 'success'
         run: |
           echo "::error::Frozen forecast archival failed; the site update was not blocked, but this run cannot provide durable evaluation evidence."
+          exit 1
+      - name: Report challenger archival failure
+        if: always() && steps.frozen_forecast_archive.outcome == 'success' && steps.candidate_archive.outcome != 'success'
+        run: |
+          echo "::error::Research challenger archival failed; production forecasts were not changed by the challenger."
           exit 1
       - name: Alert if the weekly re-test found a better method
         if: always()

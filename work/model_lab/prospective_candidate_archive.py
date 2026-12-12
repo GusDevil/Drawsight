@@ -16,7 +16,7 @@ from work.model_lab.s3_evidence_archive import sha256, validate_location
 
 def validate_identity(run_id, attempt, kind):
     if (not re.fullmatch(r"[0-9]+", run_id) or not re.fullmatch(r"[0-9]+", attempt) or
-            kind not in ("manual", "diagnostic")):
+            kind not in ("manual", "diagnostic", "machine")):
         raise ValueError("Invalid candidate archive identity")
 
 
@@ -103,7 +103,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--attempt", required=True)
-    parser.add_argument("--kind", choices=("manual", "diagnostic"), required=True)
+    parser.add_argument("--kind", choices=("manual", "diagnostic", "machine"), required=True)
     parser.add_argument("--forecast-dir", type=Path)
     parser.add_argument("--source-dir", type=Path)
     parser.add_argument("--forecast-manifest-sha256")
