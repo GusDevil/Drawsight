@@ -1,0 +1,27 @@
+name: Research source check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check official sources
+        shell: bash
+        run: python -m work.model_lab.source_monitor --state-dir "$RUNNER_TEMP/official-source-evidence"
+      - name: Preserve source observations and bytes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-source-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/official-source-evidence/
+          if-no-files-found: error
