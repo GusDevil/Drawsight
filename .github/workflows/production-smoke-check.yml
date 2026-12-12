@@ -28,6 +28,10 @@ jobs:
               "https://support.google.com/adsense/answer/7670013?hl=en",
               "https://support.google.com/adsense/answer/10015918?hl=en",
               "https://support.google.com/adsense/answer/1346295?hl=en",
+              "https://support.google.com/adsense/answer/12171612?hl=en",
+              "https://support.google.com/publisherpolicies/answer/10502938?hl=en",
+              "https://support.google.com/adsense/answer/9274516?hl=en",
+              "https://support.google.com/adsense/answer/1709858?hl=en",
           ]
           class Text(html.parser.HTMLParser):
               def __init__(self):
