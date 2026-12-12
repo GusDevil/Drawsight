@@ -571,7 +571,7 @@ def run_cycle(rounds, output_root, source_state, offline=False, confirmed_throug
             "Source checks do not automatically ingest facts or verify source completeness.",
             "Point-in-time snapshot vintages, publication dates and policy assumptions remain unverified.",
             "Reconstruction is retrospective and its reconciled pool is not an independent forecast.",
-            "Scheduling, persistent external data updates, and continuous operation require separate setup.",
+            "The scheduled research workflow collects evidence only; it does not change production models or forecasts.",
         ],
     }
     (folder / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")

@@ -109,7 +109,8 @@ python -m work.model_lab.prospective_candidate --forecast-dir /path/to/forecast 
 
 The inputs must be from the same UTC day as generation. The report records input and code hashes, but is not by itself a
 durable or independently timestamped preregistration. It does not evaluate future outcomes, control production promotion,
-or authenticate the past publication vintages of the source data. Research scheduling remains manual-only.
+or authenticate the past publication vintages of the source data. The nightly research cycle collects evidence and never
+changes production forecasts or authorizes promotion.
 
 For private create-only storage with read-back verification, use `python -m work.model_lab.prospective_candidate_archive`
 with `--kind manual --run-id RUN --attempt ATTEMPT --forecast-dir DIR --source-dir DIR
@@ -423,9 +424,9 @@ score was 0.108 for the challenger versus 0.142 for the weekday baseline across 
 0.032 versus 0.045 across 23 PNP days. These are exploratory retrospective results, not a locked holdout, an assurance of
 calibration, or evidence that probabilities for sparse categories are reliable.
 
-This tests only missed-draw timing. A future daily process must also detect new and revised draws, snapshots, verified policy
-changes, input freshness, and model errors; it must retain source timestamps and assumptions and must not automatically
-change production forecasts. The 21:00 Toronto scheduled automation has **not** been created or enabled.
+This tests only missed-draw timing. A future daily timing model must also detect new and revised draws, snapshots, verified
+policy changes, input freshness, and model errors; it must retain source timestamps and assumptions and must not automatically
+change production forecasts. The nightly research cycle at 21:00 Toronto time is separate and runs research-only analyses.
 
 ### Research evidence change monitor
 
@@ -760,7 +761,8 @@ These hashes and local timestamps detect inconsistencies but do not independentl
 who supplied the files or prove when IRCC first published the data.
 
 The production machine can also preserve the exact official feed bytes from its existing direct fetch,
-avoiding a second request. The research cycle is manual-dispatch-only; no automatic schedule is enabled.
+avoiding a second request. The research cycle runs nightly at 21:00 Toronto time and can also be manually dispatched;
+it does not alter production forecasts or promote models. The separate source-check workflow remains manually dispatched.
 Both workflows archive verified source observations and bytes to a configured private S3-compatible bucket,
 with a download-and-hash check after upload. Artifacts remain a short-lived backup; bucket credentials,
 versioning and retention must be configured separately. An absent direct response or an access denial
