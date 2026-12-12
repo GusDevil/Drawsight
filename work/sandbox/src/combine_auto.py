@@ -7,14 +7,15 @@ Inputs:
 Rule for the sandbox's two variants (CEC round in each future draw week or not): weight = 0 in a draw week where a CEC round already ran
 (both variants are then the same run); later weeks = the week call's chance of a CEC round. (v18 used the main model's p_cec_first, which
 now means "a post-Nov 3 CEC round has run", = 1 since round #458; the week-call chance is the closer match to what the variants simulate.)
-Main model date for each sandbox date = the nearest by_week date (within 4 days).
+Main model date for each non-expired sandbox date = the nearest by_week date (within 4 days).
 Writes data/scenarios_final_current.json and data/scenarios_final_auto_<stamp>.json. Usage: python3 combine_auto.py [--v18]"""
-import json, glob, re, sys, datetime, numpy as np, pandas as pd
-D = '/home/claude/work/sandbox/data/'; L = '/home/claude/work/ee_model/live/'
+import json, glob, re, sys, datetime, os, numpy as np, pandas as pd
+W = os.environ.get('EE_WORK', '/home/claude/work')
+D = f'{W}/sandbox/data/'; L = f'{W}/ee_model/live/'
 ST = json.load(open(D + 'standing.json'))
 H = json.load(open(L + 'hc_latest.json'))
 WC = json.load(open(L + 'weekcall_latest.json'))
-T = pd.read_csv('/home/claude/work/ee_model/data/ircc_rounds.csv', parse_dates=['date'])
+T = pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv', parse_dates=['date'])
 SP = {int(k): v for k, v in H['size_probs'].items()}; SZ = ['2500', '3000', '3500', '4000']
 W_HIST = float(ST.get('w_hist', 1.0))
 def load(fc):
@@ -26,11 +27,18 @@ def load(fc):
             except Exception: pass
     return out
 RUNS = {k: load(ST[k]) for k in ('A', 'B', 'worst', 'best')}
-DATES = sorted(RUNS['A'][0]['o']['by_date'])
+as_of = pd.Timestamp(H['as_of']).normalize()
+DATES = sorted(d for d in RUNS['A'][0]['o']['by_date'] if pd.Timestamp(d) >= as_of)
+if not DATES:
+    raise ValueError(f'No non-expired sandbox healthcare dates remain as of {as_of.date()}; rerun the simulation')
 def nearest_main(d):
     ks = sorted(H['by_week']); dd = pd.Timestamp(d)
+    if not ks:
+        raise ValueError('Healthcare model has no weekly forecasts')
     k = min(ks, key=lambda x: abs((pd.Timestamp(x) - dd).days))
-    return k if abs((pd.Timestamp(k) - dd).days) <= 4 else None
+    if abs((pd.Timestamp(k) - dd).days) > 4:
+        raise ValueError(f'No healthcare model date within 4 days of sandbox date {d}; rerun the simulation or model')
+    return k
 def week_monday(d): d = pd.Timestamp(d); return d - pd.Timedelta(days=d.weekday())
 def pcf(d):
     if '--v18' in sys.argv: return 0.0 if d == DATES[0] else H['by_week'][nearest_main(d)]['p_cec_first']
@@ -76,7 +84,7 @@ for nm in ('A', 'B'):
 out['corner_worst'] = stats(RUNS['worst'], ('0',), 2, 2); out['corner_best'] = stats(RUNS['best'], ('0.17',), 0, 0)
 out['pcf'] = {d: pcf(d) for d in DATES}
 out['final'] = {}
-try: WM = float(json.load(open('/home/claude/work/pipeline/machine_state.json'))['weights']['Healthcare']['main'])
+try: WM = float(json.load(open(f'{W}/pipeline/machine_state.json'))['weights']['Healthcare']['main'])
 except Exception: WM = 0.5
 if '--v18' in sys.argv: WM = 0.5
 out['weight_main'] = WM

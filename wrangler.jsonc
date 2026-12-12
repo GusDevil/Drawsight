@@ -3,6 +3,7 @@
   "name": "drawsight",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
+  "previews": {},
   "assets": {
     "directory": "./site",
     "binding": "ASSETS",

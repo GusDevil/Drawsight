@@ -5,16 +5,15 @@ Two sources:
   2. work/feed/watcher_rounds.txt: the owner's Express Entry watchers (Claude scheduled tasks, every 30 minutes on weekdays) read IRCC's
      feed the permitted way, and when they find a new round they add its line here (same pipe format) and push it, which starts
      this machine. ingest.py checks every line the same way (IRCC's band counts must add up), whichever source it came from.
-canada.ca is used when it answers; otherwise the watchers' file. Only if neither is usable does the check count as failed."""
+canada.ca is used when it answers. The watchers' file can provide new rows, but it does not prove that IRCC's feed is current."""
 import importlib.util, json, os, sys, urllib.request
 import pandas as pd
-from pathlib import Path
-W = str(Path(__file__).resolve().parents[2])
 URL = 'https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json'   # English: ingest.py reads the English round names
 UA = 'DrawSight/1.0 (Express Entry forecasts; +https://expressentrydrawsight.com; contact@expressentrydrawsight.com)'
-WATCH = '/home/claude/work/feed/watcher_rounds.txt'
+W = os.environ.get('EE_WORK', '/home/claude/work')
+WATCH = f'{W}/feed/watcher_rounds.txt'
 out = sys.argv[1]
-known = set(pd.read_csv('/home/claude/work/ee_model/data/ircc_rounds.csv')['round'].astype(int))
+known = set(pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv')['round'].astype(int))
 base = lambda n: str(n).strip().rstrip('ab')
 
 def from_ircc():
@@ -51,17 +50,22 @@ except Exception as e:
     notes.append(f'canada.ca: {str(e)[:120]}')
     if os.path.exists(WATCH):
         lines, via = from_watchers(), 'the watchers'
+        if not lines:
+            print('FETCH FAILED:', ' | '.join(notes + ['watcher file has no new rounds; freshness is unknown'])); sys.exit(3)
     else:
         print('FETCH FAILED:', ' | '.join(notes + ['the watchers have not sent a round yet'])); sys.exit(3)
 open(out, 'w').write('\n'.join(lines) + ('\n' if lines else ''))
-print(f'FEED OK via {via}: {len(lines)} new' + (f' (canada.ca not used: {notes[0]})' if notes else ''))
-if via == 'canada.ca' and os.environ.get('IRCC_EVIDENCE_DIR'):
-    try:
-        spec = importlib.util.spec_from_file_location('drawsight_capture_feed', f'{W}/pipeline/capture_feed.py')
-        if spec is None or spec.loader is None:
-            raise ValueError('Could not load capture helper')
-        capture = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(capture)
-        print('OFFICIAL CAPTURE OK:', capture.capture(W, os.environ['IRCC_EVIDENCE_DIR'], URL, raw))
-    except (OSError, ValueError, KeyError) as e:
-        print(f'OFFICIAL CAPTURE FAILED: {type(e).__name__}: {e}')
+if via == 'the watchers':
+    print(f'WATCHER FALLBACK: {len(lines)} new; direct feed unavailable ({notes[0]})')
+else:
+    print(f'FEED OK via {via}: {len(lines)} new')
+    if os.environ.get('IRCC_EVIDENCE_DIR'):
+        try:
+            spec = importlib.util.spec_from_file_location('drawsight_capture_feed', f'{W}/pipeline/capture_feed.py')
+            if spec is None or spec.loader is None:
+                raise ValueError('Could not load capture helper')
+            capture = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(capture)
+            print('OFFICIAL CAPTURE OK:', capture.capture(W, os.environ['IRCC_EVIDENCE_DIR'], URL, raw))
+        except (OSError, ValueError, KeyError) as e:
+            print(f'OFFICIAL CAPTURE FAILED: {type(e).__name__}: {e}')

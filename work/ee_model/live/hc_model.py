@@ -177,7 +177,8 @@ for size in sorted(set(SIZES_OUT) | set(CAND)):
 p491_if_hc = sum(size_p[c] * res[c]["p491"] for c in CAND)
 # the same forecast for each of the next draw weeks (healthcare timing is uncertain): size-weighted median and 491 odds
 by_week = {}
-for d in grid_thursdays(asof - pd.Timedelta(days=4), 6):
+week_offset = asof.weekday() + 1 if asof.weekday() <= 4 else 4
+for d in grid_thursdays(asof - pd.Timedelta(days=week_offset), 6):
     g = (d - last.date).days
     if g < MIN_GAP: continue
     pw, meds = 0.0, {}

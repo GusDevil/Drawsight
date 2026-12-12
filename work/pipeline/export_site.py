@@ -1,12 +1,14 @@
 """Build the website's data files from the machine's current state. Usage: python3 export_site.py <site_dir> [--today YYYY-MM-DD]
 Reads only files the models already produce; writes <site_dir>/data/*.json. Never edits model files.
 Every number the site shows comes from here, so the pages never compute forecasts themselves (they only filter and display)."""
-import sys, os, json, glob, math, datetime, numpy as np, pandas as pd
+import sys, os, json, glob, math, datetime, tempfile, numpy as np, pandas as pd
 
 W = os.environ.get('EE_WORK', '/home/claude/work')
 L = f'{W}/ee_model/live'; SB = f'{W}/sandbox/data'; PIPE = os.path.dirname(os.path.abspath(__file__))
 SITE = sys.argv[1] if len(sys.argv) > 1 else f'{W}/site'
-OUT = f'{SITE}/data'; os.makedirs(OUT, exist_ok=True)
+os.makedirs(SITE, exist_ok=True)
+stage = tempfile.TemporaryDirectory(prefix='.data-stage-', dir=SITE)
+OUT = f'{stage.name}/data'; os.makedirs(OUT)
 TODAY = pd.Timestamp(sys.argv[sys.argv.index('--today') + 1]) if '--today' in sys.argv else pd.Timestamp(datetime.datetime.now().date())
 NOW = datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
 GRID = pd.Timestamp(json.load(open(f'{L}/config.json')).get('draw_grid_anchor', '2026-11-23'))
@@ -86,6 +88,11 @@ MARGIN = {t: margin(t) for t in TYPES}
 # ---------------- forecasts ----------------
 H = jload(f'{L}/hc_latest.json', {}); NR = jload(f'{L}/forecasts_latest.json', {}).get('types', {})
 WC = jload(f'{L}/weekcall_latest.json', {}); SC = jload(f'{SB}/scenarios_final_current.json', {})
+machine_state = jload(f'{PIPE}/machine_state.json', {})
+if not machine_state.get('healthcare_combined_available', True):
+    SC = {}
+elif SC:
+    SC['dates'] = [d for d in SC.get('dates', sorted(SC.get('final', {}))) if pd.Timestamp(d) >= TODAY]
 CAL = jload(f'{L}/calibration.json', {}); CFG = jload(f'{L}/config.json', {})
 STAND = jload(f'{SB}/standing.json', {})
 def sandbox_other():
@@ -191,7 +198,8 @@ def _type_forecast(tp):
     """Next-round forecast for one type, by the method the walk-forward tests chose: list of {size, cutoff, low, high} + the other models beside it."""
     m = MARGIN.get(tp, {}); half = m.get('p80') or 10
     if tp == 'Healthcare':
-        d0 = SC.get('dates', sorted(SC.get('final', {})))[0] if SC.get('final') else None
+        dates = SC.get('dates', sorted(SC.get('final', {})))
+        d0 = dates[0] if dates and SC.get('final') else None
         return dict(date=d0, rows=hc_by_size(d0) if d0 else [], source='combined')
     dk, sb = next_sandbox(tp); stat = {r['size']: r for r in nr_by_size(tp)}
     if tp == 'CEC' and sb:
@@ -443,7 +451,7 @@ bt_rows = [dict(n=int(r['round']), date=str(r.date.date()), type=r.type, size=in
 RB = {x['n']: x for x in rounds}
 dump('scorecard.json', dict(made_at=NOW, live=live_rows, matched_by_round={str(int(n)): matched(RB[int(n)]) for n in sorted(set(acc_all['round'])) if int(n) in RB} if len(acc_all) else {}, models_by_round={str(int(n)): models_for(int(n)) for n in sorted(set(acc_all['round'])) } if len(acc_all) else {}, backtest_summary=btsum, backtest=bt_rows, p491=p491, weekcalls=wcl, calibration=CAL,
                             notes=['Live calls are scored only against forecasts published before the round.',
-                                   'Backtest = the model re-run as if on each past date, using only data IRCC had published by then. It is a test, not a record of past calls.']))
+                                   'Backtests are retrospective, not records of live calls. Historical publication times and some input vintages have not been independently verified.']))
 
 # ---------------- look-back (wayback) ----------------
 weeks = {}
@@ -480,7 +488,7 @@ dump('pool.json', dict(latest=dict(asof=lastpool.get('asof'), round=lastpool['n'
                        bands=[b for _, b in BANDS], series=list(dedup.values())))
 
 # ---------------- machine (self-learning state) ----------------
-state = jload(f'{PIPE}/machine_state.json', {})
+state = machine_state
 changelog = [json.loads(l) for l in open(f'{PIPE}/changelog.jsonl')] if os.path.exists(f'{PIPE}/changelog.jsonl') else []
 kap = H.get('rule_effect_scale_kappa', {})
 INV = jload(f'{PIPE}/innovate.json', {}); SR = jload(f'{PIPE}/self_review.json', {})
@@ -496,4 +504,13 @@ status = state.get('status', 'ok')
 dump('meta.json', dict(updated=NOW, today=str(TODAY.date()), last_round=dict(n=last['n'], date=last['date'], type=last['type'], size=last['size'], cutoff=last['cutoff']),
                        pool_asof=lastpool.get('asof'), status=status, review=state.get('review', []), last_check=state.get('last_check', NOW),
                        fetch_failures=int(state.get('fetch_failures', 0)), feed_fail_since=state.get('feed_fail_since'), last_feed_ok=state.get('last_feed_ok')))
-print('export ok:', OUT, '| week', cur['monday'], 'happened', [x['type'] for x in cur['happened']], 'expected', [(e['type'], e['p_now']) for e in cur['expected'][:6]])
+output_files = sorted(glob.glob(f'{OUT}/*.json'))
+for path in output_files:
+    with open(path, encoding='utf-8') as handle:
+        json.load(handle)
+destination = f'{SITE}/data'
+os.makedirs(destination, exist_ok=True)
+for path in output_files:
+    os.replace(path, f'{destination}/{os.path.basename(path)}')
+stage.cleanup()
+print('export ok:', destination, '| week', cur['monday'], 'happened', [x['type'] for x in cur['happened']], 'expected', [(e['type'], e['p_now']) for e in cur['expected'][:6]])
