@@ -304,7 +304,7 @@ jobs:
 
           $FLAGS
 
-          Generated methods are never switched automatically (only PNP and small categories switch between history-only methods, see method_selector.py). These results are not prospective promotion evidence; review the paired data and promotion safeguards before considering a change." || true
+          Generated blends found by the weekly search are not switched automatically; only the methods listed in method_selector.py are (see ROUTABLE_BY_TYPE). These results are not prospective promotion evidence; review the paired data and promotion safeguards before considering a change." || true
           fi
       - name: Fail when machine state is not healthy
         if: always() && steps.machine.outcome != 'skipped'

@@ -1,6 +1,6 @@
-"""Automatic method switching for categories whose forecast uses only past rounds.
+"""Automatic method switching for PNP, the small categories (history-only methods) and CEC, French and Trades (model-based methods).
 
-The machine may switch a category between the routable methods below. Every switch must pass, in order:
+The machine may switch a category between the methods listed in ROUTABLE_BY_TYPE. Every switch must pass, in order:
   1. Strict bar: on at least MIN_PAIRED unambiguous paired rounds spanning at least MIN_YEARS years, the challenger's average miss
      is at least MIN_GAIN lower than the method in use overall AND in every year.
   2. Live trial: the first time a challenger passes it becomes a candidate and records the latest round seen. These methods use only
@@ -17,8 +17,13 @@ import os
 import statistics
 from collections import Counter
 
-ROUTABLE = ('mean_last3', 'last_size_adj')
-SWITCHABLE = ('PNP', 'Physicians', 'SeniorManagers', 'STEM', 'Education', 'Transport', 'Military')
+HISTORY_ONLY = ('mean_last3', 'last_size_adj')
+MODEL_BASED = ('simulation', 'ensemble', 'avg_sim_ens')
+# Methods each category may switch between. History-only methods use just earlier rounds, so rounds after a candidate appears are
+# out-of-sample. Model-based methods are re-run on each new round, so their test rows are a weaker (mixed-vintage) guide; the same
+# bar, trial and automatic rollback apply and the rollback is what protects against that weakness.
+ROUTABLE_BY_TYPE = {t: HISTORY_ONLY for t in ('PNP', 'Physicians', 'SeniorManagers', 'STEM', 'Education', 'Transport', 'Military')}
+ROUTABLE_BY_TYPE.update({t: MODEL_BASED for t in ('CEC', 'French', 'Trades')})
 MIN_PAIRED = 8
 MIN_YEARS = 2
 MIN_GAIN = 0.10
@@ -74,10 +79,10 @@ def evaluate(tests, methods, state, now):
     state = json.loads(json.dumps(state or {}))
     state.setdefault('types', {})
     events = []
-    for tp in SWITCHABLE:
+    for tp, routable in ROUTABLE_BY_TYPE.items():
         current = methods.get(tp)
         result = (tests.get('types') or {}).get(tp)
-        if current not in ROUTABLE or not result or not result.get('rows'):
+        if current not in routable or not result or not result.get('rows'):
             continue
         s = state['types'].setdefault(tp, {})
         rows = sorted(_unambiguous(result['rows']), key=lambda r: (r['date'], r['round']))
@@ -140,7 +145,7 @@ def evaluate(tests, methods, state, now):
                 continue
 
         best = None
-        for method in ROUTABLE:
+        for method in routable:
             if method == current:
                 continue
             paired = _clean(rows, 'actual', current, method)

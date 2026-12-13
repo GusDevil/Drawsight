@@ -2,6 +2,9 @@ name: Tests
 
 on:
   workflow_dispatch:
+  schedule:
+    # scheduled runs need no manual approval, unlike runs started by the coding agent's pushes
+    - cron: '17 */6 * * *'
   pull_request:
     branches: [main]
     paths:
@@ -9,6 +12,9 @@ on:
       - 'requirements.txt'
       - 'tests/**'
       - 'work/**/*.py'
+      - 'work/**/*.json'
+      - 'site/data/**'
+      - 'site/_headers'
       - 'site/**/*.html'
       - 'site/**/*.js'
       - 'site/**/*.css'
@@ -20,6 +26,9 @@ on:
       - 'requirements.txt'
       - 'tests/**'
       - 'work/**/*.py'
+      - 'work/**/*.json'
+      - 'site/data/**'
+      - 'site/_headers'
       - 'site/**/*.html'
       - 'site/**/*.js'
       - 'site/**/*.css'
