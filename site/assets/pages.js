@@ -297,7 +297,8 @@
       return `<div class="verdict calm" role="status"><b>Here is how ${y} compares.</b><p>${top ? `By score alone, the best match coming up is the ${esc(typeName(top.e.type))} draw on ${esc(fmtDate(top.date, 'day'))} (cutoff near ${n0(top.top.cutoff)}). ` : ''}Whether you can be invited also depends on your category, so check which draws fit your profile first. It takes about two minutes.</p>${steps}</div>`;
     }
     const opts = cands.map(c => ({c, p: eligibleFor(c.e.type) === false ? null : chanceIfRuns(c.e, y)})).filter(o => o.p != null);
-    if (!opts.length) return `<div class="verdict calm"><b>Not sure which draws fit you yet.</b> <span>Answer a few questions and we will show only the draws you can actually be invited in.</span> <a href="calculator.html">Check my eligibility</a></div>`;
+    if (!opts.length) return `<div class="verdict calm" data-calc="1"><b>Not sure which draws fit you yet.</b> <span>Answer a few questions and we will show only the draws you can actually be invited in.</span> <a href="calculator.html">Check my eligibility</a>
+      <ul class="g-list"><li><span>Score your profile with IRCC's current points grid</span></li><li><span>See what would raise it most</span></li><li><span>Check which draws you can be invited in</span></li></ul><a class="btn primary" href="calculator.html">Update my score</a></div>`;
     const best = opts.slice().sort((a, b) => b.p - a.p || a.c.date.localeCompare(b.c.date))[0]; const gap = Math.round(best.c.top.cutoff - y);
     const when = `${typeName(best.c.e.type)} draw on ${fmtDate(best.c.date, 'day')}`;
     let tone, head, body;
@@ -344,9 +345,11 @@
     } else lastCard = '<div class="hero-next hero-last"><span class="hero-label">Last draw</span><strong>No rounds yet</strong></div>';
     const ticker = (rounds || []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n).slice(0, 6)
       .map(r => `<a class="chip" href="explore.html"><b>${esc(typeName(r.type))}</b> <span class="num">${n0(r.cutoff)}</span> <small>${esc(fmtDate(r.date))}</small></a>`).join('');
+    const verdict = y != null ? verdictHtml(y, cands) : '';
+    const calcHero = chances && !verdict.includes('data-calc') ? `<div class="hero-chances"><span class="hero-label dark">CRS calculator</span><p class="small muted">Your saved score is <b>${y}</b>.</p><ul class="g-list"><li><span>Score your profile with IRCC's current points grid</span></li><li><span>See what would raise it most</span></li><li><span>Check which draws you can be invited in</span></li></ul><a class="btn primary" href="calculator.html">Update my score</a></div>` : '';
     const mine = y != null ? `<div class="hero-main"><p class="eyebrow">Your result</p>
-        ${verdictHtml(y, cands)}
-        ${chances ? `<div class="hero-chances"><span class="hero-label dark">Your chance if each round runs</span><ul>${chances}</ul><a class="small" href="#draw-week">See every category →</a></div>` : ''}
+        ${verdict}
+        ${calcHero}
       </div>` : '';
     return `<section class="hero${y != null ? '' : ' solo'}" aria-label="Latest draws">
       ${mine}
@@ -397,6 +400,8 @@
         <span class="g-meta muted">${esc(fmtDate(c.date, 'day'))} · most likely size ${n0(c.top.size)}</span>
         <span class="g-nums"><span><small>Likely cutoff</small><b class="num">${n0(c.top.cutoff)}</b></span><span><small>Range</small><b class="num">${c.top.low}–${c.top.high}</b></span>${y != null ? `<span><small>Your ${y}</small><b class="num">${eligibleFor(c.e.type) === false ? 'n/a' : pct(chanceIfRuns(c.e, y))}</b></span>` : ''}</span>${lines}<span class="g-go">Open ${esc(typeName(c.e.type))} →</span></a></li>`;
     }).join('');
+    const calcPart = `<section class="g-part g-part-calc" aria-labelledby="g-calc-h"><h2 id="g-calc-h">CRS calculator</h2><p class="small muted">${y != null ? `Your saved score is <b>${y}</b>.` : 'Find your score in a few minutes.'}</p><ul class="g-list"><li><span>Score your profile with IRCC's current points grid</span></li><li><span>See what would raise it most</span></li><li><span>Check which draws you can be invited in</span></li></ul><a class="btn primary" href="calculator.html">${y != null ? 'Update my score' : 'Calculate my score'}</a></section>`;
+    const chancesPart = `<section class="g-part g-part-calc hero-chances" aria-labelledby="g-ch-h"><h2 id="g-ch-h">Your chance if each round runs</h2><ul>${cands.slice(0, 5).map(c => `<li><span>${esc(typeName(c.e.type))} <small class="muted">${esc(fmtDate(c.date, 'day'))}</small></span><span class="num">${eligibleFor(c.e.type) === false ? '<span class="muted">not eligible</span>' : pct(chanceIfRuns(c.e, y))}</span></li>`).join('')}</ul><a class="small" href="#draw-week">See every category →</a></section>`;
     return `<section class="glance" aria-label="At a glance">
       <article class="g-card"><h2>Forecasts</h2><p class="small muted">Next likely draws: cutoff, range and the models behind it</p><ul class="g-list g-results">${fc || '<li>No draw forecast yet.</li>'}</ul><a class="g-link" href="forecasts.html">All categories and sizes →</a></article>
       <article class="g-card g-calc">
@@ -406,7 +411,7 @@
             <label for="hero-crs" class="g-step">2. Your CRS score</label>
             <div class="hero-row"><input id="hero-crs" type="number" inputmode="numeric" min="0" max="1200" placeholder="e.g. 491" ${y != null ? `value="${y}"` : ''}><button class="btn primary" type="submit">Calculate</button></div>
             <span class="small muted">Saved only on this device. You will get your answer and that category's full forecast.</span></form></section>
-        <section class="g-part g-part-calc" aria-labelledby="g-calc-h"><h2 id="g-calc-h">CRS calculator</h2><p class="small muted">${y != null ? `Your saved score is <b>${y}</b>.` : 'Find your score in a few minutes.'}</p><ul class="g-list"><li><span>Score your profile with IRCC's current points grid</span></li><li><span>See what would raise it most</span></li><li><span>Check which draws you can be invited in</span></li></ul><a class="btn primary" href="calculator.html">${y != null ? 'Update my score' : 'Calculate my score'}</a></section>
+        ${y != null && cands.length ? chancesPart : calcPart}
       </article>
     </section>
     <p class="small muted">Forecasts are estimates, not facts or IRCC announcements, and not immigration advice. Data as of ${esc(String(w.made_at).replace('T', ' '))} Toronto time.</p>`;
