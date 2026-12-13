@@ -487,3 +487,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 64px; }
 .g-results { max-height: 560px; overflow-y: auto; scrollbar-width: thin; }
 .g-results .g-res { padding: 12px 2px; }
 @media (max-width: 860px) { .g-results { max-height: none; } .gm-head, .gm-line { font-size: 12.5px; gap: 4px; } }
+
+/* Clickable rows */
+.g-list li.g-item { display: block; padding: 0; }
+a.g-res { display: grid; gap: 4px; padding: 12px 8px; margin: 0 -8px; border-radius: 10px; color: inherit; text-decoration: none; border-left: 4px solid transparent; }
+a.g-res:hover, a.g-res:focus-visible { background: color-mix(in srgb, var(--c) 8%, #fff); border-left-color: var(--c); color: inherit; }
+.g-go { font-size: 14px; font-weight: 700; color: var(--you); opacity: .85; margin-top: 2px; }
+a.g-res:hover .g-go { opacity: 1; text-decoration: underline; }
