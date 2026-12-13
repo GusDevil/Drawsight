@@ -337,13 +337,12 @@
           <div class="hero-row"><input id="hero-crs" type="number" inputmode="numeric" min="0" max="1200" placeholder="e.g. 491" ${y != null ? `value="${y}"` : ''}><button class="btn primary" type="submit">Show my chances</button></div>
           <span class="small muted">Saved only on this device. Don't know it? <a href="calculator.html">Calculate your score</a>.</span></form>
         ${y != null ? verdictHtml(y, cands) : ''}
-        ${chances ? `<div class="hero-chances"><span class="hero-label dark">Your chance if each round runs</span><ul>${chances}</ul><a class="small" href="#draw-week">See every category →</a></div>` : '<p class="lede">Waiting is stressful. Enter your score and we will tell you, in plain words, where you stand and what to do next. Nothing is sent anywhere.</p>'}
-        ${guideHtml}
+        ${chances ? `<div class="hero-chances"><span class="hero-label dark">Your chance if each round runs</span><ul>${chances}</ul><a class="small" href="#draw-week">See every category →</a></div>` : '<p class="lede">Enter your score for a plain-words read on where you stand. Nothing is sent anywhere.</p>'}
       </div>
       <div class="hero-side">${nextCard}${lastCard}</div>
     </section>
     <div class="ticker" aria-label="Recent IRCC rounds"><span class="hero-label dark">Latest rounds</span>${ticker}</div>
-    <p class="small muted">Forecasts are estimates, not facts or IRCC announcements, and not immigration advice. Data as of ${esc(String(w.made_at).replace('T', ' '))} Toronto time.</p>`;
+    `;
   }
 
   // ---------- WHAT THE DATA SAYS: stats, chart and table for one category, with the visitor's score marked ----------
@@ -370,6 +369,22 @@
       <div class="chips" role="tablist" aria-label="Category">${types.map(t => `<button type="button" role="tab" class="pill" data-t="${esc(t)}" aria-selected="${t === cur}">${esc(typeName(t))} <small>${cnt[t]}</small></button>`).join('')}</div>
       <div id="data-panel" role="tabpanel">${cur ? dataPanel(rounds, cur, y, today) : ''}</div>
       <p class="explore-more">Want more? <a href="explore.html">Filter every draw since 2015</a> · <a href="forecasts.html">See forecasts by size</a> · <a href="record.html">Check how accurate we have been</a></p></section>`;
+  }
+
+  // ---------- AT A GLANCE: the three things people open the site for, visible on first load ----------
+  function glanceHtml(w, today, rounds, recent) {
+    const wk = w.this_week, y = you(), cands = nextDrawCandidates(w, today);
+    const done = (wk.happened || []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n);
+    const list = done.length ? done : (rounds || []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n).slice(0, 4);
+    const res = list.slice(0, 5).map(r => { const o = r.ours; return `<li><span>${esc(typeName(r.type))}<small class="muted">${esc(fmtDate(r.date))} · ${n0(r.size)} invited</small></span><span class="num"><b>${n0(r.cutoff)}</b>${o && o.error != null ? `<small class="${Math.abs(o.error) <= 5 ? 'ok' : 'bad'}">${Math.abs(o.error) <= 5 ? 'we were close' : (o.error > 0 ? 'we were ' + Math.round(o.error) + ' high' : 'we were ' + Math.round(-o.error) + ' low')}</small>` : ''}</span></li>`; }).join('');
+    const fc = cands.slice(0, 5).map(c => `<li><span>${esc(typeName(c.e.type))}<small class="muted">${esc(fmtDate(c.date, 'day'))} · ${pct(c.e.p_now)} chance it runs</small></span><span class="num"><b>${n0(c.top.cutoff)}</b><small class="muted">likely cutoff</small></span></li>`).join('');
+    return `<section class="glance" aria-label="At a glance">
+      <article class="g-card"><h2>${done.length ? 'Last draw week' : 'Latest draws'}</h2><p class="small muted">${done.length ? esc(fmtRange(wk.monday, wk.friday)) : 'Most recent IRCC rounds'}</p><ul class="g-list">${res || '<li>No draws yet this week.</li>'}</ul><a class="g-link" href="record.html">See how we did →</a></article>
+      <article class="g-card"><h2>Forecasts</h2><p class="small muted">Next likely draws and the cutoff we expect</p><ul class="g-list">${fc || '<li>No draw forecast yet.</li>'}</ul><a class="g-link" href="forecasts.html">All categories and sizes →</a></article>
+      <article class="g-card g-calc"><h2>CRS calculator</h2><p class="small muted">${y != null ? `Your saved score is <b>${y}</b>.` : 'Find your score in a few minutes.'}</p><ul class="g-list"><li><span>Score your profile with IRCC's current points grid</span></li><li><span>See what would raise it most</span></li><li><span>Check which draws you can be invited in</span></li></ul><a class="btn primary" href="calculator.html">${y != null ? 'Update my score' : 'Calculate my score'}</a></article>
+    </section>
+    <p class="small muted">Forecasts are estimates, not facts or IRCC announcements, and not immigration advice. Data as of ${esc(String(w.made_at).replace('T', ' '))} Toronto time.</p>
+    ${guideHtml}`;
   }
 
   // ---------- HOME ----------
@@ -406,6 +421,7 @@
     main.innerHTML = `
       <div class="wrap">
         ${heroHtml(w, today, recent, rounds)}
+        ${glanceHtml(w, today, rounds, recent)}
         ${dataSection(rounds, you(), today, (nextDrawCandidates(w, today)[0] || {e: {}}).e.type)}
         <nav class="journeys goals" aria-labelledby="goals-h"><h2 id="goals-h">What are you looking for?</h2>
           <div class="goal-grid">
