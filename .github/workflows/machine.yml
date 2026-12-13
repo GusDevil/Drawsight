@@ -127,6 +127,26 @@ jobs:
           python -m work.model_lab.s3_evidence_archive --source-dir "$RUNNER_TEMP/machine-official-evidence" \
             --kind machine --run-id "${{ github.run_id }}" --attempt "${{ github.run_attempt }}" \
             --receipt "$RUNNER_TEMP/official-evidence-receipt.json"
+      - name: Record verified pool observation
+        id: pool_observation
+        if: always() && steps.machine.outcome == 'success' && steps.evidence_archive.outcome == 'success'
+        continue-on-error: true
+        env:
+          SOURCE_ARCHIVE_BUCKET: ${{ secrets.SOURCE_ARCHIVE_BUCKET }}
+          SOURCE_ARCHIVE_ENDPOINT: ${{ secrets.SOURCE_ARCHIVE_ENDPOINT }}
+          SOURCE_ARCHIVE_REGION: ${{ secrets.SOURCE_ARCHIVE_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SOURCE_ARCHIVE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_ARCHIVE_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: |
+          if [ ! -f "$RUNNER_TEMP/official-evidence-receipt.json" ]; then
+            echo "No direct official observation was captured; pool observations remain unchanged."
+            exit 0
+          fi
+          python -m work.model_lab.snapshot_observations \
+            --receipt "$RUNNER_TEMP/official-evidence-receipt.json" \
+            --run-id "${{ github.run_id }}" --attempt "${{ github.run_attempt }}" \
+            --ledger work/pipeline/pool_observations.json
       - name: Score archived challengers against official rounds
         id: challenger_score
         if: always() && steps.machine.outcome == 'success' && steps.evidence_archive.outcome == 'success' && steps.candidate_index.outcome == 'success'
@@ -224,6 +244,11 @@ jobs:
         if: always() && (steps.candidate_index.outcome == 'failure' || steps.challenger_score.outcome == 'failure')
         run: |
           echo "::error::Challenger indexing or scoring failed; production forecasts were not blocked, and previous scores were retained."
+          exit 1
+      - name: Report pool observation failure
+        if: always() && steps.pool_observation.outcome == 'failure'
+        run: |
+          echo "::error::Pool observation could not be verified; existing observations and production forecasts were retained."
           exit 1
       - name: Report challenger archival failure
         if: always() && steps.frozen_forecast_archive.outcome == 'success' && steps.candidate_archive.outcome != 'success'

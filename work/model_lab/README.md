@@ -11,6 +11,14 @@ training window, and scored misses. A method is useful only where its time-avail
 claim. Combining every method is not automatically better; avoid averaging correlated models or treating an assumption as an
 IRCC fact.
 
+## Live pool observations
+
+After a direct IRCC response is archived, the machine restores and verifies the archive before recording the latest pool
+snapshot in `work/pipeline/pool_observations.json`. New dates and revisions retain their first observed time and archive
+identity; unchanged observations do not create duplicate entries. Conflicting or invalid latest snapshots fail explicitly.
+The as-of date is not a publication time. This ledger is private evidence only: it does not update model inputs, lock forecasts,
+or authorize promotion.
+
 ## Kickoff evidence (repository snapshot)
 
 The current IRCC round file has 459 records from 2015-01-31 to 2026-12-09. Current published test summaries (`site/data/forecasts.json`,
