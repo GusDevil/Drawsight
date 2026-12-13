@@ -29,9 +29,9 @@ class CombineTests(unittest.TestCase):
         self.work = Path(self.temp.name)
         for directory in ("sandbox/data", "ee_model/live", "ee_model/data", "pipeline"):
             (self.work / directory).mkdir(parents=True)
-        for name in ("standing.json",):
-            shutil.copy(WORK / "sandbox/data" / name, self.work / "sandbox/data")
-        standing = json.loads((self.work / "sandbox/data/standing.json").read_text())
+        standing = {"A": "r4581817A", "B": "r4581817B", "worst": "r4581817worst",
+                    "best": "r4581817best", "w_hist": 1.0}
+        (self.work / "sandbox/data/standing.json").write_text(json.dumps(standing))
         for key in ("A", "B", "worst", "best"):
             for path in glob.glob(str(WORK / "sandbox/data" / (standing[key] + "_*.json"))):
                 shutil.copy(path, self.work / "sandbox/data")

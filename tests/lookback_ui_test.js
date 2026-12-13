@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 async function render(week, challenger = []) {
-  const elements = Object.fromEntries(['#main', '#wk', '#prev', '#next', '#wk-body', '#log',
+  const elements = Object.fromEntries(['#main', '#wk', '#prev', '#next', '#wk-body',
     '#history-type', '#history-model', '#history-year', '#history-results']
     .map(id => [id, {innerHTML: '', value: '', listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; }}]));
   const window = {DS: {
@@ -21,6 +21,7 @@ async function render(week, challenger = []) {
 (async () => {
   const empty = await render({monday: '2026-12-14', rounds: [],
     week_call: {made_at: '2026-12-13T21:00', probs: {CEC: 0.4}}});
+  assert.doesNotMatch(empty['#main'].innerHTML, /full log|id="log"/i);
   assert.match(empty['#wk-body'].innerHTML, /40%/);
   assert.match(empty['#wk-body'].innerHTML, /No round recorded/);
   assert.match(empty['#wk-body'].innerHTML, /No confirmed round is recorded/);

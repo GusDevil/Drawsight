@@ -176,11 +176,11 @@
     const f = document.createElement('footer');
     f.innerHTML = `<div class="wrap"><div class="cols"><div class="disclaimer"><p><b>${esc(SITE.name)}</b> is an independent project. It is not affiliated with Immigration, Refugees and Citizenship Canada (IRCC) or the Government of Canada.
       Forecasts are estimates from statistical models and can be wrong. They are not immigration or legal advice. Official round results are published by IRCC on canada.ca.</p></div>
-      <div><a href="about.html">About</a><br><a href="how.html">How it works</a><br><a href="changelog.html">Changelog</a><br><a href="privacy.html">Privacy and cookies</a><br><a href="#" id="ad-choices">Ad choices</a><br><a href="terms.html">Terms</a></div></div></div>`;
+      <div><a href="about.html">About</a><br><a href="how.html">How it works</a><br><a href="privacy.html">Privacy and cookies</a><br><a href="#" id="ad-choices">Ad choices</a><br><a href="terms.html">Terms</a></div></div></div>`;
     document.body.append(f);
     $('#ad-choices', f).addEventListener('click', adChoices);
     data('meta').then(m => {
-      const rev = (m.review || []).length ? `<span class="flag">Under review: ${esc(m.review.join(', '))}</span>` : '';
+      const rev = (m.review || []).length ? '<span class="flag">Some forecasts are under review.</span>' : '';
       $('#statusbar').innerHTML = `<span class="indep">Independent. Not IRCC or the Government of Canada.</span><span>Latest IRCC round: <b>#${m.last_round.n}</b> ${esc(typeName(m.last_round.type))}, ${fmtDate(m.last_round.date, 'y')}, cutoff <b>${m.last_round.cutoff}</b></span><span>Model updated ${esc(fmtDate(m.updated.slice(0, 10)))} at ${esc(m.updated.slice(11, 16))} ET</span>${rev}${(m.fetch_failures || 0) >= 2 && m.feed_fail_since ? `<span>IRCC's data feed hasn't answered since ${esc(fmtDate(m.feed_fail_since.slice(0, 10)))} at ${esc(m.feed_fail_since.slice(11, 16))} ET. We keep checking every hour; a round IRCC published since then may not show yet.</span>` : ''}`;
     }).catch(() => { $('#statusbar').textContent = 'Could not load the latest data. Refresh the page to try again.'; });
     startAds();
@@ -258,15 +258,12 @@
 
   // ---------- "How we got this" panel ----------
   function explainType(e, week, opts) {
-    opts = opts || {};
     const f = e.forecast || {}, m = e.margin || {}, rows = f.rows || [];
-    let h = `<h4>Chance of a ${esc(typeName(e.type))} round this week</h4>`;
+    let h = `<h4>Understanding this estimate</h4><p>Chances use past draw patterns, not IRCC's plans. They can change and are not guarantees.</p>`;
     if (week && week.call_made_at) {
-      h += `<p>Before the week started (${esc(fmtDate(week.call_made_at.slice(0, 10), 'y'))}) the model gave <b>${pct(e.p_before_week)}</b>. It uses historical draw patterns; future calibration is not guaranteed and it has no inside knowledge of IRCC's plans.</p>`;
+      h += `<p>Before the week started (${esc(fmtDate(week.call_made_at.slice(0, 10), 'y'))}), the estimated chance was <b>${pct(e.p_before_week)}</b>.</p>`;
       if (week.in_progress && e.p_now !== e.p_before_week) {
-        h += `<p>Now that part of the week has passed with no ${esc(typeName(e.type))} round, the chance is updated with the share of past rounds of this type that came later in the week (s):</p>
-          <div class="formula num">chance now = p × s ÷ (1 − p + p × s), with p = ${e.p_before_week.toFixed(3)} and s = ${e.s_later != null ? e.s_later.toFixed(2) : '?'}: ${e.p_before_week.toFixed(3)} × ${e.s_later != null ? e.s_later.toFixed(2) : 's'} ÷ (1 − ${e.p_before_week.toFixed(3)} + ${e.p_before_week.toFixed(3)} × ${e.s_later != null ? e.s_later.toFixed(2) : 's'}) = <b>${pct(e.p_now)}</b></div>
-          <p class="small muted">s counts rounds of this type in 2025 and 2026 that came after today's weekday, plus half of those that came on the same weekday (a round can still come later today).</p>`;
+        h += `<p>The estimate has changed as the week has progressed.</p>`;
       }
     }
     if (rows.length) {
@@ -274,39 +271,15 @@
         <div class="tbl"><table><thead><tr><th>Round size</th>${rows[0].p_size != null ? '<th class="r">Chance of this size</th>' : ''}<th class="r">Cutoff</th><th class="r">Estimated range</th>${rows.some(r => r.main != null) ? '<th class="r">Equation model</th>' : ''}${rows.some(r => r.sandbox != null) ? '<th class="r">Pool simulation</th>' : ''}${rows.some(r => r.statistical != null && r.sandbox != null) ? '<th class="r">Statistical model</th>' : ''}</tr></thead><tbody>` +
         rows.map(r => `<tr><td class="num">${n0(r.size)}${r.interpolated ? ' <span class="muted small">(in between)</span>' : ''}</td>${r.p_size != null ? `<td class="r num">${pct(r.p_size)}</td>` : ''}<td class="r num"><b>${n1(r.cutoff)}</b></td><td class="r num">${r.low}–${r.high}</td>${rows.some(x => x.main != null) ? `<td class="r num">${r.main != null ? n1(r.main) : ''}</td>` : ''}${rows.some(x => x.sandbox != null) ? `<td class="r num">${r.sandbox != null ? n1(r.sandbox) : ''}</td>` : ''}${rows.some(x => x.statistical != null && x.sandbox != null) ? `<td class="r num">${r.statistical != null ? n1(r.statistical) : ''}</td>` : ''}</tr>`).join('') + `</tbody></table></div>`;
     }
-    if (e.type === 'Healthcare' && opts.hc) h += explainHealthcare(opts.hc, f.date);
-    else h += `<h4>Method</h4><p>${esc(e.method || '')}</p>`;
     const hm = f.models && f.models[0];
-    if (hm && hm.margin != null) h += `<h4>Estimated margin</h4><p>Projected margin of the headline: <b>±${n1(hm.margin)} points</b>, from ${esc(hm.basis)}. Future coverage is not guaranteed. <a href="forecasts.html?type=${esc(e.type)}">How the method was chosen</a></p>`;
-    else if (m && m.p80 != null) h += `<h4>Estimated margin</h4><p>Historical margin <b>±${n1(m.p80)} points</b> (${esc(m.basis || 'tests')}, ${m.n} calls). Average miss ${n1(m.mae)} points${m.within5 != null ? `; ${pct(m.within5)} of calls within 5 points` : ''}. These results do not guarantee future coverage. <a href="forecasts.html?type=${esc(e.type)}">How the method was chosen</a></p>`;
+    if (hm && hm.margin != null) h += `<h4>Estimated margin</h4><p>Projected margin of the headline: <b>±${n1(hm.margin)} points</b>, from ${esc(hm.basis)}. Future coverage is not guaranteed. <a href="forecasts.html?type=${esc(e.type)}">See forecast comparisons</a></p>`;
+    else if (m && m.p80 != null) h += `<h4>Estimated margin</h4><p>Historical margin <b>±${n1(m.p80)} points</b> (${esc(m.basis || 'tests')}, ${m.n} calls). Average miss ${n1(m.mae)} points${m.within5 != null ? `; ${pct(m.within5)} of calls within 5 points` : ''}. These results do not guarantee future coverage. <a href="forecasts.html?type=${esc(e.type)}">See forecast comparisons</a></p>`;
     h += `<p class="small muted">Every forecast is saved before the round and scored after it. See the <a href="record.html">track record</a> and <a href="lookback.html">look back</a> at past weeks.</p>`;
     return h;
   }
-  function explainHealthcare(hc, date) {
-    const wk = (hc.by_week || []).find(w => w.date === date) || (hc.by_week || [])[0];
-    if (!wk) return '';
-    const lm = hc.level_model || {}, c = lm.coef || [], last = hc.last || {};
-    const gap = Math.round((D(date) - D(last.date)) / 864e5);
-    const kap = hc.kappa || {};
-    return `<h4>How the two models are combined</h4>
-      <p>Two methods are run side by side. They share inputs and may have correlated errors.</p>
-      <div class="tbl"><table><thead><tr><th>Model</th><th class="r">Cutoff at 3,500</th><th class="r">Chance a 491 is invited</th></tr></thead><tbody>
-      <tr><td>1. Equation fitted to IRCC's 10 healthcare rounds, plus the Nov 3 rule effect</td><td class="r num">${n1(wk.main.cut['3500'])}</td><td class="r num">${pct(wk.main.p491)}</td></tr>
-      <tr><td>2a. Pool simulation, setup A</td><td class="r num">${n1(wk.A.cut['3500'])}</td><td class="r num">${pct(wk.A.p491)}</td></tr>
-      <tr><td>2b. Pool simulation, setup B (more new profiles with job offers)</td><td class="r num">${n1(wk.B.cut['3500'])}</td><td class="r num">${pct(wk.B.p491)}</td></tr>
-      <tr><td><b>Combined</b> = average of model 1 and the mean of 2a and 2b</td><td class="r num"><b>${n1(wk.cut3500)}</b></td><td class="r num"><b>${pct(wk.p491)}</b></td></tr>
-      <tr><td>Worst case (every uncertain assumption against a 491)</td><td class="r num">${n1(wk.cut3500_worst)}</td><td class="r num">${pct(wk.p491_worst)}</td></tr>
-      <tr><td>Best case (every uncertain assumption for a 491)</td><td class="r num">${n1(wk.cut3500_best)}</td><td class="r num">${pct(wk.p491_best)}</td></tr></tbody></table></div>
-      <h4>Model 1: the equation</h4>
-      <div class="formula num">cutoff = ${c[0]} − ${Math.abs(c[1])} × ln(size) + ${c[2]} × ln(days since last healthcare round) + ${c[3]} × last cutoff + rule effect</div>
-      <p class="small">Here: last healthcare round ${esc(fmtDate(last.date, 'y'))} (size ${n0(last.size)}, cutoff ${last.cutoff}), ${gap} days before this date. Without the rule change it gives about ${n1(hc.by_size_main && hc.by_size_main['3500'] ? hc.by_size_main['3500'].no_change_level : null)} at 3,500. The Nov 3, 2026 rule change adds points to candidates with high-wage experience or job offers; its effect on healthcare cutoffs comes from a simulation and is scaled by a factor the machine learns from new rounds (now ${kap.mean != null ? kap.mean.toFixed(2) : '1.00'}× ± ${kap.sd != null ? kap.sd.toFixed(2) : ''}). Tested on IRCC's past healthcare rounds, the equation's average miss was 3.1 points (leave-one-out, including model selection).</p>
-      <h4>Model 2: the pool simulation</h4>
-      <p class="small">The simulation creates synthetic candidates, not IRCC records. Attributes and eligibility are estimates based on incomplete aggregates and assumptions. Matching a published score distribution is imposed during reconciliation and does not validate the modeled individuals.</p>`;
-  }
-
   // what the pool simulation is and what feeds it (shown wherever its numbers appear)
   function simNote(short) {
-    const t = `<b>About the pool simulation.</b> This is a model, not IRCC's live pool. Synthetic people and their attributes are estimates informed by published aggregates and modeling assumptions. One input is a rounded, partly suppressed derivative of an October 19, 2026 occupation observation; it is not a current or privileged master dataset. Reconciliation forces agreement with some published score bands and does not prove individual accuracy. The settings were tuned on data through Dec 6, 2026; later conditions are uncertain.`;
+    const t = `<b>About the pool simulation.</b> This model uses fictional profiles based on published data and assumptions, not IRCC's real candidate records. Some inputs are dated or incomplete. Matching published score bands does not verify individual profiles, and future results may differ.`;
     return short ? `<details class="small muted" style="margin-top:8px"><summary>What is the pool simulation?</summary><p style="margin-top:6px">${t.replace('<b>About the pool simulation.</b> ', '')}</p></details>` : `<div class="note">${t}</div>`;
   }
   window.DS = {simNote, SITE, $, $$, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvited, pInvitedRound, typeName, confLabel, Phi, DAYS, MON, wireTabs};
