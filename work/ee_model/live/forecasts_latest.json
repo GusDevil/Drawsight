@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-12",
+ "as_of": "2026-12-13",
  "last_round": 458,
  "last_round_date": "2026-12-09",
  "types": {
@@ -37,34 +37,80 @@
      "pool": 520,
      "simple_avg": 526.8,
      "snapshot": "2026-12-06"
+    },
+    "5000": {
+     "forecast": 520.0,
+     "low": 515,
+     "high": 525,
+     "pool": 519,
+     "simple_avg": 521.1,
+     "snapshot": "2026-12-06"
+    },
+    "6000": {
+     "forecast": 517.2,
+     "low": 512,
+     "high": 522,
+     "pool": 519,
+     "simple_avg": 515.4,
+     "snapshot": "2026-12-06"
+    },
+    "7000": {
+     "forecast": 513.8,
+     "low": 509,
+     "high": 519,
+     "pool": 518,
+     "simple_avg": 509.6,
+     "snapshot": "2026-12-06"
+    },
+    "8000": {
+     "forecast": 510.4,
+     "low": 506,
+     "high": 515,
+     "pool": 517,
+     "simple_avg": 503.9,
+     "snapshot": "2026-12-06"
     }
    },
    "live_bias": null,
    "post_rescore_rounds_seen": true
   },
   "French": {
-   "date": "2026-12-19",
+   "date": "2026-12-23",
    "by_size": {
     "4000": {
-     "forecast": 397.7,
-     "low": 381,
-     "high": 414,
-     "seq": 389,
-     "adaptive": 406.3
+     "forecast": 401.5,
+     "low": 385,
+     "high": 418,
+     "seq": 393,
+     "adaptive": 410.0
     },
     "5000": {
-     "forecast": 391.8,
-     "low": 375,
-     "high": 408,
-     "seq": 382,
-     "adaptive": 401.5
+     "forecast": 395.6,
+     "low": 379,
+     "high": 412,
+     "seq": 386,
+     "adaptive": 405.2
     },
     "6000": {
-     "forecast": 386.4,
-     "low": 370,
-     "high": 403,
-     "seq": 376,
-     "adaptive": 396.7
+     "forecast": 390.2,
+     "low": 374,
+     "high": 407,
+     "seq": 380,
+     "adaptive": 400.4
+    },
+    "7000": {
+     "forecast": 384.8,
+     "low": 368,
+     "high": 402,
+     "seq": 374,
+     "adaptive": 395.6
+    },
+    "8000": {
+     "forecast": 379.9,
+     "low": 363,
+     "high": 397,
+     "seq": 369,
+     "adaptive": 390.8
     }
    },
    "bias_applied": -0.0,
@@ -77,28 +123,28 @@
    "post_rescore_rounds_seen": true
   },
   "Healthcare": {
-   "date": "2026-12-24",
+   "date": "2026-12-23",
    "by_size": {
     "2500": {
-     "forecast": 490.1,
+     "forecast": 490.0,
      "low": 481,
      "high": 500,
      "seq": 492,
-     "adaptive": 482.2
+     "adaptive": 482.1
     },
     "3500": {
      "forecast": 482.3,
      "low": 473,
      "high": 492,
      "seq": 482,
-     "adaptive": 476.7
+     "adaptive": 476.6
     },
     "4000": {
      "forecast": 479.0,
      "low": 469,
      "high": 488,
      "seq": 478,
-     "adaptive": 474.0
+     "adaptive": 473.9
     }
    },
    "bias_applied": 3.0,
