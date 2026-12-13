@@ -252,6 +252,20 @@ def models_at(tp, f, date_key=None):
         if model['value'] is not None and model['family'] in sources:
             model['source'] = sources[model['family']]
     return top['size'], out
+MAX_SIZE = 8000
+EXTRA_SIZES = (4000, 5000, 6000, 7000, 8000)
+def extend_sizes(f):
+    """Add rows up to MAX_SIZE beyond the model's grid by extending the last two sizes' straight line on log size (marked interpolated)."""
+    rows = [r for r in f.get('rows', []) if r.get('size')]
+    if len(rows) < 2: return
+    rows.sort(key=lambda r: r['size']); a, b = rows[-2], rows[-1]
+    for z in EXTRA_SIZES:
+        if z <= b['size'] or z > MAX_SIZE: continue
+        k = (math.log(z) - math.log(b['size'])) / (math.log(b['size']) - math.log(a['size']))
+        ext = lambda key: r1(b[key] + (b[key] - a[key]) * k) if isinstance(a.get(key), (int, float)) and isinstance(b.get(key), (int, float)) else None
+        c = ext('cutoff'); half = (b['high'] - b['low']) / 2
+        f['rows'].append(dict(size=z, cutoff=c, low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=ext('sandbox'),
+                              statistical=ext('statistical'), interpolated=True, extrapolated=True))
 def type_forecast(tp):
     f = _type_forecast(tp)
     if f and f.get('rows') and not any(r.get('p_size') is not None for r in f['rows']):
@@ -259,6 +273,7 @@ def type_forecast(tp):
         sub = T[T.type == tp]; s26 = sub[sub.date >= '2026-01-01']
         typ = int(s26.itas.median()) if len(s26) else (int(sub.itas.iloc[-1]) if len(sub) else None)
         if typ: f['typical_size'] = typ
+    if f and tp in ('CEC', 'French', 'Trades'): extend_sizes(f)
     if f and len(f.get('rows') or []) > 1 and not any(r.get('p_size') is not None for r in f['rows']):
         # IRCC picks the size: give every listed size a chance from this type's own recent rounds (Healthcare has its own model)
         probs = size_probs(list(T[T.type == tp].itas), [r['size'] for r in f['rows']])
