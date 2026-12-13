@@ -85,19 +85,32 @@ assume a page design or a search ranking will increase traffic.
 
 ## 6. Apply for Google AdSense (20 minutes now, then days to weeks of waiting)
 
-Apply once the site has been live for a few days with the domain, and the About, Privacy and Terms pages are reachable (they are).
-1. adsense.google.com > Get started > your domain, your details (payee name must match your bank account; Canada, CAD).
-2. AdSense gives you a publisher ID like `pub-1234567890123456` and a code snippet.
-   - In `site/ads.txt`: replace the example line with `google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0` and delete the `#`.
-   - In `site/assets/app.js`: set `adsenseClient: 'ca-pub-1234567890123456'`.
-   - Commit and push. AdSense needs to see its code on the site to review it.
-3. In AdSense > **Privacy & messaging**: create the European regulations (GDPR) message so visitors from Europe get Google's
-   certified consent screen. Visitors from Canada and elsewhere get the site's own simple consent banner.
-4. Verify the current Google publisher policies and the consent message and choices in the actual AdSense account,
-   including for visitors in regulated regions. Repository code alone cannot establish consent compliance or approval.
-   Have privacy and legal requirements reviewed for the jurisdictions served.
-5. Wait for approval (email). Then in AdSense > **Ads > By site**: turn on Auto ads if you want more ad spots, or create
-   ad units and paste their slot IDs into `adSlots` in `app.js`. Ads never appear inside the forecast tables.
+The checked-in publisher ID is `pub-5928139543583447`; it appears in `site/ads.txt`, the content-page
+AdSense snippets and `SITE.adsenseClient`. These files do not establish account ownership, site approval,
+or whether Google is serving ads. Content pages release paused ad requests after the location check;
+empty manual slot IDs do not disable account-configured Auto ads.
+
+1. In AdSense, verify that this publisher ID belongs to the intended account, the domain is added, and its
+   site and ads.txt statuses are accepted. If the ID must change, update all three locations consistently.
+   `ads.txt` is recommended by Google, not a guarantee of authorization or approval.
+2. Before serving ads, configure and publish an appropriate Google-certified, TCF-integrated consent
+   message for the EEA, UK and Switzerland in **Privacy & messaging** (or integrate another certified CMP).
+   The site currently relies on the account-side CMP: its presence, certification, consent signals and
+   revocation behavior are **not verified by the code**. Non-personalised ads alone do not establish
+   that all required consent has been obtained. Verify actual behavior for consent, refusal and withdrawal,
+   including unknown locations and regional requirements, before enabling ad serving.
+3. Check the actual account's third-party ad-serving settings and identify its advertising providers in
+   the privacy policy as required by Google. Verify the privacy disclosures against actual services and
+   applicable law; the repository cannot establish the account's provider list or legal compliance.
+4. Review Google's [publisher policies](https://support.google.com/publisherpolicies/answer/10502938),
+   [AdSense program policies](https://support.google.com/adsense/answer/48182),
+   [privacy disclosures](https://support.google.com/adsense/answer/1348695),
+   [CMP requirements](https://support.google.com/adsense/answer/13554116) and
+   [ad placement policies](https://support.google.com/adsense/answer/1346295). Avoid invalid or
+   incentivised traffic and deceptive placement. Auto ads are configured in the account, so check their
+   actual placements too; code for manual slots alone cannot guarantee placement.
+5. Submit the site for review if needed and check its status in AdSense. Approval is Google's decision.
+   After approval, configure Auto ads or manual slot IDs in `adSlots`; verify the live result.
 
 ### After approval: block bad immigration ads
 Immigration ads attract unlicensed "consultants". In AdSense > **Brand safety > Content > Blocking controls**:

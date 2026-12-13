@@ -58,3 +58,5 @@ jobs:
         run: node tests/draw_explorer_test.js
       - name: Run production asset verification tests
         run: node tests/production_assets_test.js
+      - name: Run publisher configuration tests
+        run: node tests/publisher_config_test.js
