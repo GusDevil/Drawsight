@@ -41,6 +41,11 @@ jobs:
           try {
             const context = await browser.newContext();
             const page = await context.newPage();
+            for (const [url, headers] of [["/", {}], ["/", {"cache-control": "no-cache"}], ["/?cachecheck=20261213", {}], ["/index.html", {}]]) {
+              const response = await context.request.get(new URL(url, baseUrl).href, {headers, timeout: 30000});
+              const body = await response.text(), h = response.headers();
+              console.log(`Cache diagnostic ${url} ${JSON.stringify(headers)}: HTTP ${response.status()}, app-versioned=${body.includes('assets/app.js?v=')}, cache-control=${h["cache-control"]}, age=${h.age}, cf-cache-status=${h["cf-cache-status"]}`);
+            }
             const pageErrors = [];
             page.on("pageerror", error => pageErrors.push(error.message));
             const isSiteResource = url => {
