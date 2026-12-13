@@ -101,14 +101,14 @@
     });
   }
   P.adjuster = adjuster; P.wireAdjusters = wireAdjusters;
-  function forecastRow(e, week, hc, idx) {
+  function forecastRow(e, week, hc, idx, chanceLabel = 'this week') {
     const rows = (e.forecast && e.forecast.rows) || [];
     const top = mostLikelyRow(rows, e.forecast && e.forecast.typical_size); const el = eligibleFor(e.type); const y = el === false ? null : you();
     const pY = y && rows.length ? (rows.some(r => r.p_size != null) ? pInvitedRound(y, rows) : pInvited(y, top)) : null;
     const id = 'x' + idx;
     return `<div class="row reveal">
       <div class="name">${esc(typeName(e.type))}<small>${top ? (top.p_size != null ? `Most likely size ${n0(top.size)}` : `Typical size ${n0(top.size)}`) : 'No cutoff forecast'}</small></div>
-      <div><div class="chance num">${pct(e.p_now)}<small>chance this week${week && week.in_progress && e.p_before_week !== e.p_now ? `, was ${pct(e.p_before_week)}` : ''}</small></div><div class="meter"><i style="width:${Math.round(e.p_now * 100)}%"></i></div></div>
+      <div><div class="chance num">${pct(e.p_now)}<small>chance ${esc(chanceLabel)}${week && week.in_progress && e.p_before_week !== e.p_now ? `, was ${pct(e.p_before_week)}` : ''}</small></div><div class="meter"><i style="width:${Math.round(e.p_now * 100)}%"></i></div></div>
       <div class="ruler-cell">${top ? `<div class="small"><b class="num">Most likely ${n1(top.cutoff)}</b> <span class="muted num">likely range ${top.low}–${top.high}</span>${pY != null ? `<br><span style="color:var(--you)">Your chance if it runs: <b>${pct(pY)}</b></span>` : el === false ? `<br><span class="muted">Your profile doesn't look eligible for this round type.</span>` : ''}</div>${modelsBeside(e, top)}<div class="ruler" data-ruler="${id}" ${y != null ? `data-you="${y}"` : ''}>${ruler(top, y)}</div>${adjuster(id, rows, top)}` : '<span class="muted small">No cutoff forecast is currently available.</span>'}</div>
       <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><span class="conf ${esc(e.confidence)}">${esc(confLabel(e.confidence))}</span>
         <button class="btn quiet" aria-expanded="false" aria-controls="${id}" data-toggle="${id}">How we got this</button></div>
@@ -202,15 +202,27 @@
     const challengerRecord = await data('challenger_record').catch(() => null);
     const challenger = challengerRecord && Array.isArray(challengerRecord.rounds) ? challengerRecord.rounds : [];
     const sc = await data('scorecard').catch(() => null);
-    const wk = w.this_week, today = w.today, y = you();
+    const dateParts = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit'})
+      .formatToParts(new Date()).reduce((out, part) => { out[part.type] = part.value; return out; }, {});
+    const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+    const wk = w.this_week, ended = today > wk.friday, y = you();
+    const next = w.next_week && w.next_week.friday >= today ? w.next_week : null;
     const rounds = await data('rounds');
     const recent = sc ? sc.live.filter(r => r.date >= '2026-10-28').map(r => ({n: r.round, date: r.date, type: r.type, size: r.size, cutoff: r.actual,
       models: (sc.models_by_round || {})[String(r.round)] || [], matched: (sc.matched_by_round || {})[String(r.round)] || [],
       ours: r.forecast != null ? {forecast: r.forecast, low: r.low, high: r.high, size_used: r.size_used, error: r.error, in_range: r.in_range === true || r.in_range === 'True', made_at: r.made_at} : null})).reverse() : [];
     const rest = wk.expected.filter(e => e.p_now >= 0.05);
     const unlikely = wk.expected.filter(e => e.p_now > 0 && e.p_now < 0.05);
-    const nextMain = w.next_week ? w.next_week.expected.filter(e => e.p_now >= 0.10) : [];
-    const nextLow = w.next_week ? w.next_week.expected.filter(e => e.p_now > 0 && e.p_now < 0.10) : [];
+    const nextMain = next ? next.expected.filter(e => e.p_now >= 0.10) : [];
+    const nextLow = next ? next.expected.filter(e => e.p_now > 0 && e.p_now < 0.10) : [];
+    const nextBlock = next ? `<h2>${today >= next.monday ? 'Expected draw week' : 'Next expected draw week'}: ${esc(fmtRange(next.monday, next.friday))}</h2>
+      <p class="muted">Early call${next.call_made_at ? `, saved ${esc(fmtDate(String(next.call_made_at).slice(0, 10), 'y'))}` : ''}. These are estimates, not an IRCC schedule; draws can happen in other weeks.${w.today !== today ? ' The view has not yet been updated today.' : ''}</p>
+      <section class="week" aria-label="Next expected draw week, day by day">${weekStrip(Object.assign({happened: [], in_progress: false}, next), today, {minP: 0.10, anyMin: 0.10})}
+        <div class="legend"><span><span class="key f"></span>Forecast, with each model's projection and margin</span></div></section>
+      <h3>Details for the expected week</h3>
+      <div class="rows" id="next">${nextMain.map((e, i) => forecastRow(e, null, fc.healthcare, 'n' + i, 'in this expected week')).join('')}</div>
+      ${nextLow.length ? `<p class="small muted" style="margin-top:10px">Less likely that week (under 10% each): ${nextLow.map(e => `${esc(typeName(e.type))} ${pct(e.p_now)}`).join(', ')}.</p>` : ''}`
+      : '<h2>Next expected draw week</h2><p class="muted">An upcoming week forecast is not currently available.</p>';
     const main = $('#main');
     main.innerHTML = `
       <div class="wrap">
@@ -227,12 +239,14 @@
           </div>
         </div>
         <nav class="journeys" aria-label="Find what you need">
-          <a href="#draw-week"><b>What happened this week?</b><span>Results and forecasts</span></a>
+          <a href="#draw-week"><b>${ended ? 'What could happen next?' : 'What happened this week?'}</b><span>Results and forecasts</span></a>
           <a href="forecasts.html"><b>What could happen next?</b><span>Explore by category</span></a>
           <a href="pool.html"><b>Where do I stand?</b><span>Explore the pool</span></a>
           <a href="record.html"><b>How accurate are forecasts?</b><span>See the track record</span></a>
         </nav>
-        <h2 id="draw-week">Express Entry rounds this week</h2>
+        <div id="draw-week"></div>
+        ${ended ? nextBlock : ''}
+        ${!ended ? `<h2>Express Entry rounds this week</h2>
         <p class="lede">${esc(fmtRange(wk.monday, wk.friday))}. Rounds IRCC has confirmed are solid. Everything with a dotted edge is our forecast, with its chance and its likely range.</p>
         <details class="panel read-guide"><summary>How to read this week's forecasts</summary>
           <ul class="small"><li>Solid green cards are rounds IRCC has confirmed; dotted gold cards are DrawSight forecasts, not announcements.</li>
@@ -252,21 +266,15 @@
         <p class="muted">Chance of at least one round of each type before the week ends, and the cutoff if it runs. Open <b>How we got this</b> for the numbers behind each line.</p>
         <div class="rows" id="exp">${rest.map((e, i) => forecastRow(e, wk, fc.healthcare, i)).join('') || '<p>No more rounds expected this week.</p>'}</div>
         ${simNote(true)}
-        ${unlikely.length ? `<p class="small muted" style="margin-top:10px">Less likely this week (under 5% each): ${unlikely.map(e => `${esc(typeName(e.type))} ${pct(e.p_now)}`).join(', ')}. <a href="forecasts.html">Their forecasts</a></p>` : ''}
+        ${unlikely.length ? `<p class="small muted" style="margin-top:10px">Less likely this week (under 5% each): ${unlikely.map(e => `${esc(typeName(e.type))} ${pct(e.p_now)}`).join(', ')}. <a href="forecasts.html">Their forecasts</a></p>` : ''}` : ''}
 
-        ${wk.happened.length ? `<h2>This week: our forecasts against IRCC's results</h2>${sideBySide(wk.happened, {id: 'wk', challenger})}` : ''}
+        ${wk.happened.length ? `<h2>${ended ? 'Previous forecast week' : 'This week'}: our forecasts against IRCC's results</h2>${sideBySide(wk.happened, {id: 'wk', challenger})}` : ''}
 
         ${recent.length ? `<h2>Recent rounds: forecast against actual</h2><p class="muted">Every round since our live record started (Oct 28, 2026), newest first. <a href="record.html">Full track record</a></p>${sideBySide(recent, {year: true, id: 'rc', challenger})}` : ''}
 
         ${adSlot('home')}
 
-        ${w.next_week ? `<h2>Next draw week: ${esc(fmtRange(w.next_week.monday, w.next_week.friday))}</h2>
-          <p class="muted">Early call, saved ${esc(fmtDate(String(w.next_week.call_made_at).slice(0, 10), 'y'))}. It will be updated after every round.</p>
-          <section class="week" aria-label="Next draw week, day by day">${weekStrip(Object.assign({happened: [], in_progress: false}, w.next_week), today, {minP: 0.10, anyMin: 0.10})}
-            <div class="legend"><span><span class="key f"></span>Forecast, with each model's projection and margin</span></div></section>
-          <h3>Details for next week</h3>
-          <div class="rows" id="next">${nextMain.map((e, i) => forecastRow(e, null, fc.healthcare, 'n' + i)).join('')}</div>
-          ${nextLow.length ? `<p class="small muted" style="margin-top:10px">Less likely that week (under 10% each): ${nextLow.map(e => `${esc(typeName(e.type))} ${pct(e.p_now)}`).join(', ')}.</p>` : ''}` : ''}
+        ${!ended && next ? nextBlock : ''}
 
         <h2>More</h2>
         <div class="split">
