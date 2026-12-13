@@ -110,7 +110,8 @@ class PipelineTests(unittest.TestCase):
         shutil.copy(WORK / "ee_model/data/ircc_rounds.csv", self.work / "ee_model/data")
         shutil.copy(WORK / "hist/ee_rounds_all.csv", self.work / "hist")
         shutil.copy(WORK / "ee_model/live/config.json", self.work / "ee_model/live")
-        (self.work / "sandbox/data/standing.json").write_text(json.dumps({"A": "test"}))
+        today = pd.Timestamp.now(tz="America/Toronto").date().isoformat()
+        (self.work / "sandbox/data/standing.json").write_text(json.dumps({"A": "test", "schedule_as_of": today}))
         (self.work / "sandbox/data/test_s7_p0_cec.json").write_text(json.dumps({"by_date": {"2099-01-01": {}}}))
         for name in ("config_AF9.json", "config_BF9.json", "config_corner_worst9.json", "config_corner_best9.json"):
             (self.work / "sandbox/data" / name).write_text("{}")
@@ -119,7 +120,7 @@ class PipelineTests(unittest.TestCase):
         for name in ("accuracy_log.csv",):
             (self.work / "ee_model/live" / name).unlink(missing_ok=True)
 
-    def execute(self, failed=None, feed=None, real_combine=False):
+    def execute(self, failed=None, feed=None, real_combine=False, simulation_outputs=False):
         calls = []
         self.commands = []
         real_run = subprocess.run
@@ -148,6 +149,12 @@ class PipelineTests(unittest.TestCase):
                 )
                 return subprocess.CompletedProcess(cmd, result.returncode, result.stdout, result.stderr)
             code = 1 if name == failed or (name == "fetch_ircc.py" and feed == "failed") else 0
+            if name == "run_fc.py" and not code and simulation_outputs:
+                for seed in json.loads(cmd[6]):
+                    for pile in json.loads(cmd[5]):
+                        for scenario in ("cec", "nocec"):
+                            path = self.work / "sandbox/data" / f"{cmd[2]}_s{seed}_p{pile}_{scenario}.json"
+                            path.write_text(json.dumps({"by_date": {"2099-01-01": {}}}))
             if name == "category_review.py" and not code:
                 (self.work / "pipeline/category_review_latest.json").write_text(json.dumps({"flags": []}))
             text = "NO NEW ROUNDS" if name == "ingest.py" else "ok"
@@ -214,6 +221,8 @@ class PipelineTests(unittest.TestCase):
         data = self.work / "sandbox/data"
         shutil.copy(WORK / "sandbox/data/standing.json", data)
         standing = json.loads((data / "standing.json").read_text())
+        standing["schedule_as_of"] = pd.Timestamp.now(tz="America/Toronto").date().isoformat()
+        (data / "standing.json").write_text(json.dumps(standing))
         for key in ("A", "B", "worst", "best"):
             for path in glob.glob(str(WORK / "sandbox/data" / (standing[key] + "_*.json"))):
                 shutil.copy(path, data)
@@ -399,6 +408,36 @@ class PipelineTests(unittest.TestCase):
         state, calls = self.execute()
         self.assertEqual(calls.count("export_site.py"), 1)
         self.assertNotIn("prereg_models.py", calls)
+
+    def test_new_week_rebuilds_standing_even_without_new_rounds(self):
+        state_file = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_file.read_text())
+        state.update(pending_rebuild=False, status="ok", review=[])
+        state_file.write_text(json.dumps(state))
+        standing_file = self.work / "sandbox/data/standing.json"
+        standing = json.loads(standing_file.read_text())
+        standing["schedule_as_of"] = "2020-01-01"
+        standing_file.write_text(json.dumps(standing))
+        state, calls = self.execute(feed="direct")
+        self.assertIn("run_fc.py", calls)
+        self.assertTrue(state["pending_rebuild"])
+        self.assertNotIn("prereg_models.py", calls)
+
+    def test_successful_rollover_records_schedule_date(self):
+        state_file = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_file.read_text())
+        state.update(pending_rebuild=False, status="ok", review=[])
+        state_file.write_text(json.dumps(state))
+        standing_file = self.work / "sandbox/data/standing.json"
+        standing = json.loads(standing_file.read_text())
+        standing.pop("schedule_as_of")
+        standing_file.write_text(json.dumps(standing))
+        state, calls = self.execute(feed="direct", simulation_outputs=True)
+        standing = json.loads(standing_file.read_text())
+        self.assertIn("run_fc.py", calls)
+        self.assertFalse(state["pending_rebuild"])
+        self.assertNotEqual(standing["A"], standing["previous"]["A"])
+        self.assertEqual(standing["schedule_as_of"], pd.Timestamp.now(tz="America/Toronto").date().isoformat())
 
     def test_direct_feed_scores_on_no_new_round(self):
         state_file = self.work / "pipeline/machine_state.json"

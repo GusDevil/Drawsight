@@ -1,31 +1,37 @@
 """Play the next rounds forward from the sandbox's state after the last IRCC round."""
-import sys, json, numpy as np, pandas as pd
+import os, sys, json, numpy as np, pandas as pd
 sys.path.insert(0, '/home/claude/work/sandbox/src'); import run as RN, engine as E
 SIZES = (1000, 2000, 2500, 3000, 3500, 4000, 4500, 5000)
 FR_MODE = 'fortnight'
 GRID_ANCHOR = '2026-11-23'   # Monday of a draw week; IRCC's 2026 draw weeks fall on a 14-day grid from here (config draw_grid_anchor)
-def schedule_auto(cec=True):
+def schedule_auto(cec=True, today=None):
     """FR_MODE 'auto' (Dec 9 2026, site build): the 'hist' schedule built from the data instead of typed dates.
     French: every 24 days after the last French round (3 rounds). Draw weeks: the next 4 weeks on the 14-day grid that still have a
     healthcare day ahead. Inside a week: PNP Mon, CEC Tue, physicians Wed, healthcare Thu. In the week already under way, round types
-    that already ran that week are skipped and the rest go on the next days in that order (Dec 9: physicians Thu Dec 10, HC Fri Dec 11).
+    that already ran that week are skipped and the rest go on available days in that order.
     A week where healthcare already ran is skipped. With fewer days left than rounds, PNP and CEC are dropped first."""
     T = pd.read_csv('/home/claude/work/ee_model/data/ircc_rounds.csv', parse_dates=['date'])
-    last = T.date.max(); D = E.day; ev = []
+    last = T.date.max()
+    if today is None:
+        today = os.environ.get('DRAWSIGHT_SCHEDULE_AS_OF')
+    today = (pd.Timestamp.now(tz='America/Toronto').tz_localize(None).normalize()
+             if today is None else pd.Timestamp(today).normalize())
+    start = max(last + pd.Timedelta(days=1), today)
+    D = E.day; ev = []
     fl = T[T.type == 'French'].date.max(); k = 1
     while sum(1 for e in ev if e[1] == 'French') < 3:
         fd = fl + pd.Timedelta(days=24 * k); k += 1
-        if fd > last: ev.append((D(str(fd.date())), 'French', 5000))
-    g0 = pd.Timestamp(GRID_ANCHOR); w = g0 + pd.Timedelta(days=14 * max(0, (last - g0).days // 14)); weeks = 0
+        if fd >= start: ev.append((D(str(fd.date())), 'French', 5000))
+    g0 = pd.Timestamp(GRID_ANCHOR); w = g0 + pd.Timedelta(days=14 * max(0, (start - g0).days // 14)); weeks = 0
     while weeks < 4:
         mon, fri = w, w + pd.Timedelta(days=4)
         done = set(T[(T.date >= mon) & (T.date <= last)].type)
-        if fri > last and 'Healthcare' not in done:
+        if fri >= start and 'Healthcare' not in done:
             R = [t for t in ('PNP', 'CEC', 'Physicians', 'HC?') if t not in done and (cec or t != 'CEC')]
-            if mon > last:   # week not started: fixed weekday slots (Mon PNP, Tue CEC, Wed physicians, Thu healthcare)
+            if mon >= start:   # week not started: fixed weekday slots (Mon PNP, Tue CEC, Wed physicians, Thu healthcare)
                 OFF = {'PNP': 0, 'CEC': 1, 'Physicians': 2, 'HC?': 3}; days = [mon + pd.Timedelta(days=OFF[t]) for t in R]
             else:            # week under way: the remaining rounds on the next days
-                days = [d for d in pd.date_range(last + pd.Timedelta(days=1), fri)]
+                days = [d for d in pd.date_range(start, fri)]
                 while len(days) < len(R) and len(R) > 2: R.pop(0)
                 if len(days) < len(R): R = ['HC?']
             for t, d in zip(R, days):

@@ -1,6 +1,6 @@
 """The machine: one run = check IRCC, learn from any new round, re-forecast, publish.
 Usage: python3 run_pipeline.py [--force] [--refresh] [--no-sandbox] [--rounds-file FILE] [--site DIR]
-  (default)      check the feed; if no new round, refresh the week view and completed-week archive
+  (default)      check the feed; refresh week views, and rebuild simulations when their schedule enters a new week
   --refresh      no new round needed: re-run the fast models (week call, healthcare equation), combine, publish (daily)
   --force        run everything as if a new round arrived (including the pool simulation)
   --no-sandbox   skip the 30-minute pool simulation (reuse the standing runs)
@@ -12,6 +12,7 @@ Guardrails (any of them puts the site in "under review"):
 Failed steps are flagged and retried; an unavailable healthcare combination is not exported or pre-registered.
 The machine updates existing calibration and rule-effect parameters; weight proposals are not yet automatically promoted."""
 import subprocess, json, os, sys, shutil, datetime, glob, re
+from zoneinfo import ZoneInfo
 W = os.environ.get('EE_WORK', '/home/claude/work'); L = f'{W}/ee_model/live'; SBX = f'{W}/sandbox'; P = os.path.dirname(os.path.abspath(__file__))
 SITE = sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else os.environ.get('SITE_DIR', f'{W}/site')
 NOW = lambda: datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
@@ -46,6 +47,17 @@ def changelog(kind, title, text, direction='neutral'):
 def jl(p, d=None):
     try: return json.load(open(p))
     except Exception: return d
+def standing_schedule_stale(standing, today):
+    value = standing.get('schedule_as_of')
+    if value is None:
+        return True
+    try:
+        generated = datetime.date.fromisoformat(value)
+    except (TypeError, ValueError) as error:
+        raise ValueError('Invalid standing simulation schedule date') from error
+    if generated > today:
+        raise ValueError('Standing simulation schedule date is in the future')
+    return generated - datetime.timedelta(days=generated.weekday()) != today - datetime.timedelta(days=today.weekday())
 PY = [sys.executable, '-I']
 
 # ---- 1. fetch + ingest (G1) ----
@@ -87,6 +99,10 @@ if 'WARNING' in out or not ok:
     changelog('guard', 'New IRCC data held back', 'The band counts in IRCC\'s feed did not add up, so the new round was not used. It will be retried on the next run.')
     save_state(); exported, _ = run('export', PY + [f'{P}/export_site.py', SITE], cwd=P); sys.exit(0 if exported else 1)
 new_rounds = re.findall(r'^\s*(\d+)\s', out, re.M) if 'NO NEW ROUNDS' not in out else []
+today = datetime.datetime.now(ZoneInfo('America/Toronto')).date()
+os.environ['DRAWSIGHT_SCHEDULE_AS_OF'] = today.isoformat()
+standing = jl(f'{SBX}/data/standing.json', {}) or {}
+schedule_stale = standing_schedule_stale(standing, today)
 direct_feed_fresh = not provided_rounds and feed_ok and not watcher_fallback
 if direct_feed_fresh:
     scored, _ = run('score', PY + ['score.py'])
@@ -94,7 +110,7 @@ if direct_feed_fresh:
         st['pending_rebuild'] = True
         save_state()
         sys.exit(1)
-if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild')):
+if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild') or schedule_stale):
     if feed_back or review:
         save_state()
         if review:
@@ -140,20 +156,19 @@ except Exception as e:
 run('next_round', [sys.executable, 'next_round.py'], timeout=600)
 run('week_call', PY + ['week_call.py']); run('hc_model', PY + ['hc_model.py'], timeout=1200)
 # ---- 5. pool simulation (G2) ----
-standing = jl(f'{SBX}/data/standing.json', {}) or {}
 standing_files = glob.glob(f"{SBX}/data/{standing.get('A', 'none')}_s*_p*_*.json")
 standing_dates = {}
 for f in standing_files:
     standing_dates = (jl(f, {}) or {}).get('by_date') or {}
     if standing_dates:
         break
-simulation_expired = not any(pd.Timestamp(d).normalize() >= pd.Timestamp.now().normalize() for d in standing_dates)
-simulation_needed = bool(len(fresh) or '--force' in sys.argv or simulation_expired)
+simulation_expired = not any(pd.Timestamp(d).normalize() >= pd.Timestamp(today) for d in standing_dates)
+simulation_needed = bool(len(fresh) or '--force' in sys.argv or simulation_expired or schedule_stale)
 simulation_ok = not (simulation_needed and '--no-sandbox' in sys.argv)
 if not simulation_ok:
     review.append('Required simulation skipped: healthcare combination unavailable')
 if simulation_needed and '--no-sandbox' not in sys.argv:
-    pre = f'r{int(last["round"])}{datetime.datetime.now().strftime("%H%M")}'
+    pre = f'r{int(last["round"])}{datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S%f")}'
     cfgs = {'A': ('config_AF9.json', '[0, 0.17]'), 'B': ('config_BF9.json', '[0, 0.17]'), 'worst': ('config_corner_worst9.json', '[0]'), 'best': ('config_corner_best9.json', '[0.17]')}
     ok_all = True; new_st = dict(jl(f'{SBX}/data/standing.json', {}))
     for k, (cf, piles) in cfgs.items():
@@ -166,6 +181,7 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
     if ok_all:
         old_st = jl(f'{SBX}/data/standing.json', {})
         new_st['note'] = f'Set automatically {NOW()} after round #{int(last["round"])}.'; new_st.pop('alt', None); new_st['w_hist'] = 1.0
+        new_st['schedule_as_of'] = today.isoformat()
         new_st['previous'] = {k: old_st.get(k) for k in ('A', 'B', 'worst', 'best')}
         json.dump(new_st, open(f'{SBX}/data/standing.json', 'w'), indent=1)
         # keep the standing runs and the ones before them; delete older automatic runs (r<round><time><setup>_*) to keep the repo small

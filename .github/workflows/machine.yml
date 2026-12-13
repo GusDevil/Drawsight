@@ -7,7 +7,7 @@ on:
   schedule:
     - cron: '7 13-23 * * 1-5'   # every hour 8:07 to 18:07 Toronto time (winter), Monday to Friday
     - cron: '7 0-3 * * 2-6'     # every hour 19:07 to 22:07 Toronto time, Monday to Friday evenings
-    - cron: '7 5 * * 2-6'       # refresh the calendar after midnight in Toronto (01:07 during daylight time)
+    - cron: '7 5 * * 1-6'       # refresh the calendar after midnight in Toronto (01:07 during daylight time)
     - cron: '41 4 * * *'        # daily refresh at 23:41 Toronto time: week chances, forecasts, pre-registration
     - cron: '17 15 * * 6'       # weekly self-review, Saturday 10:17 Toronto time: re-test every method against its challengers
   workflow_dispatch:
