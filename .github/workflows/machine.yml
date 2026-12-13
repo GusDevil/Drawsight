@@ -274,6 +274,22 @@ jobs:
         run: |
           echo "::error::Experimental challenger publication failed; production forecasts were not changed by the challenger."
           exit 1
+      - name: Alert if the machine switched a forecast method
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f work/pipeline/method_events_latest.json ] || exit 0
+          TEXT=$(python3 -c "import json;e=json.load(open('work/pipeline/method_events_latest.json'));print('\n'.join('- '+x['text'] for x in e['events'] if x['kind'] in ('promoted','rolled_back')))")
+          AT=$(python3 -c "import json;print(json.load(open('work/pipeline/method_events_latest.json')).get('at',''))")
+          if [ -n "$TEXT" ]; then
+            gh label create improvement --color 0E6B5C --force >/dev/null 2>&1 || true
+            gh issue create --label improvement --title "Forecast method switched ($AT)" --body "The machine changed a forecast method by itself, after the strict bar, a live trial and probation:
+
+          $TEXT
+
+          This is a notice; no action is needed. A switch reverts automatically if the new method then does worse." || true
+          fi
       - name: Alert if the weekly re-test found a better method
         if: always()
         env:
@@ -288,7 +304,7 @@ jobs:
 
           $FLAGS
 
-          Nothing was switched automatically. These results are not prospective promotion evidence; review the paired data and promotion safeguards before considering a change." || true
+          Generated methods are never switched automatically (only PNP and small categories switch between history-only methods, see method_selector.py). These results are not prospective promotion evidence; review the paired data and promotion safeguards before considering a change." || true
           fi
       - name: Fail when machine state is not healthy
         if: always() && steps.machine.outcome != 'skipped'

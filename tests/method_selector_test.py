@@ -1,0 +1,54 @@
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'work', 'pipeline'))
+import method_selector as ms
+
+
+def rows(n, inc_err, cha_err, start=1):
+    out = []
+    for i in range(n):
+        month = 1 + i * 11 // max(n - 1, 1)
+        year = 2025 + (i >= n // 2)
+        out.append({'round': start + i, 'date': f'{year}-{month:02d}-{i + 1:02d}', 'actual': 500,
+                    'mean_last3': 500 + inc_err, 'last_size_adj': 500 + cha_err})
+    return out
+
+
+def tests_for(r):
+    return {'types': {'PNP': {'rows': r}}}
+
+
+class SelectorTest(unittest.TestCase):
+    def test_bar_needs_enough_clear_rounds(self):
+        self.assertFalse(ms.passes_bar(rows(7, 20, 5), 'mean_last3', 'last_size_adj'))
+        self.assertFalse(ms.passes_bar(rows(10, 20, 19), 'mean_last3', 'last_size_adj'))
+        self.assertTrue(ms.passes_bar(rows(10, 20, 5), 'mean_last3', 'last_size_adj'))
+
+    def test_candidate_then_trial_then_promotion_then_rollback(self):
+        methods = {'PNP': 'mean_last3', 'CEC': 'simulation'}
+        r = rows(10, 20, 5)
+        m, st, ev = ms.evaluate(tests_for(r), methods, {}, 't')
+        self.assertEqual(m['PNP'], 'mean_last3')
+        self.assertEqual([e['kind'] for e in ev], ['candidate'])
+        r += rows(3, 20, 5, start=11)
+        r = [dict(x, date=f'2026-12-{i + 1:02d}') if x['round'] > 10 else x for i, x in enumerate(r)]
+        m, st, ev = ms.evaluate(tests_for(r), m, st, 't')
+        self.assertEqual(m['PNP'], 'last_size_adj')
+        self.assertEqual([e['kind'] for e in ev], ['promoted'])
+        self.assertEqual(methods['PNP'], 'mean_last3')
+        worse = [dict(x, round=100 + i, date=f'2027-01-{i + 1:02d}', last_size_adj=540, mean_last3=505) for i, x in enumerate(rows(3, 0, 0))]
+        m, st, ev = ms.evaluate(tests_for(r + worse), m, st, 't')
+        self.assertEqual(m['PNP'], 'mean_last3')
+        self.assertEqual([e['kind'] for e in ev], ['rolled_back'])
+        self.assertIsNotNone(st['types']['PNP']['cooldown_after_round'])
+
+    def test_other_categories_untouched(self):
+        m, _, ev = ms.evaluate({'types': {'CEC': {'rows': rows(10, 20, 5)}}}, {'CEC': 'simulation'}, {}, 't')
+        self.assertEqual(m, {'CEC': 'simulation'})
+        self.assertEqual(ev, [])
+
+
+if __name__ == '__main__':
+    unittest.main()

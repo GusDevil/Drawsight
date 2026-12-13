@@ -214,6 +214,7 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
     else:
         simulation_ok = False
         review.append('Simulation run incomplete: previous runs kept')
+if os.path.exists(f'{P}/method_events_latest.json'): os.remove(f'{P}/method_events_latest.json')
 # ---- 5b. method tests with the new round (every type; margins learn from the newest misses) ----
 if len(fresh):
     replay7_ok, _ = run('replay s7', [sys.executable, 'src/category_bt.py', '7'], cwd=SBX, timeout=1800)
@@ -226,7 +227,13 @@ if len(fresh):
                 category_report = json.load(f)
             if category_report['flags']:
                 changelog('review', 'Category challengers need review',
-                          'Retrospective comparisons only; no forecasting method was changed. ' + ' | '.join(category_report['flags']))
+                          'Retrospective comparisons only; the machine itself only switches PNP and small categories between history-only methods, after a live trial. ' + ' | '.join(category_report['flags']))
+        selector_ok, _ = run('method selector', PY + [f'{P}/method_selector.py'], cwd=P)
+        if selector_ok:
+            ev = jl(f'{P}/method_events_latest.json', {}).get('events', [])
+            for e in ev:
+                changelog('method', {'promoted': 'Forecast method switched', 'rolled_back': 'Forecast method switched back',
+                                     'confirmed': 'Switched method confirmed'}.get(e['kind'], 'Method candidate update'), e['text'])
 # ---- 6. combine, weights, publish ----
 weights_ok, _ = run('learn_weights', PY + [f'{P}/learn_weights.py'], cwd=P)
 if weights_ok:
