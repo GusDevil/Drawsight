@@ -66,9 +66,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set +e
           python -m work.model_lab.research_cycle \
             --output-root "$RUNNER_TEMP/research-cycles" \
             --source-state "$RUNNER_TEMP/official-source-evidence"
+          code=$?
+          set -e
+          # exit 2 means some official sources were unavailable; the gap stays in the report and nothing is promoted
+          if [ "$code" -eq 2 ]; then
+            echo "::warning::Research cycle incomplete: some official sources were unavailable (recorded as an evidence gap)."
+            exit 0
+          fi
+          exit "$code"
       - name: Preserve reports and captured evidence
         if: always() && steps.schedule.outputs.run == 'true'
         uses: actions/upload-artifact@v4
