@@ -41,6 +41,7 @@ if set(METHODS) != set(DEFAULT_METHODS) or any(
     raise ValueError('Category method registry does not match implemented forecast routing')
 AUTO_NOTE = (' The machine chose this method itself: it beat the previous one in walk-forward tests and a live trial, and it switches back '
              'automatically if it then does worse.')
+from size_model import size_probs
 SMALL_RULE = 'Too few rounds to test a method for this category alone. Uses the method that did best across all small categories in walk-forward tests: the last cutoff, moved for the difference in round size (healthcare\'s measured size effect). The pool simulation\'s figure is shown beside it but not used: it missed badly on physicians and senior managers.'
 SMALL_MEAN = 'The mean of the last 3 cutoffs of this category.' + AUTO_NOTE + ' The size-moved last cutoff is shown beside it.'
 def _small(tp): return SMALL_RULE if METHODS[tp] == 'last_size_adj' else SMALL_MEAN
@@ -256,6 +257,11 @@ def type_forecast(tp):
         sub = T[T.type == tp]; s26 = sub[sub.date >= '2026-01-01']
         typ = int(s26.itas.median()) if len(s26) else (int(sub.itas.iloc[-1]) if len(sub) else None)
         if typ: f['typical_size'] = typ
+    if f and len(f.get('rows') or []) > 1 and not any(r.get('p_size') is not None for r in f['rows']):
+        # IRCC picks the size: give every listed size a chance from this type's own recent rounds (Healthcare has its own model)
+        probs = size_probs(list(T[T.type == tp].itas), [r['size'] for r in f['rows']])
+        if probs:
+            for r in f['rows']: r['p_size'] = round(probs[int(r['size'])], 3)
     if f and f.get('rows'):
         add_experimental_blend(tp, f)
         z, ms = models_at(tp, f); f['models_size'] = z; f['models'] = ms
