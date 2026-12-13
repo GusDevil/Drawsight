@@ -27,6 +27,7 @@ class CategoryReviewTests(unittest.TestCase):
             shutil.copy(ROOT / "work/pipeline/live_pool_snapshot.py", pipeline)
             shutil.copy(ROOT / "work/pipeline/method_selector.py", pipeline)
             shutil.copy(ROOT / "work/pipeline/size_model.py", pipeline)
+            shutil.copy(ROOT / "work/pipeline/generated_methods.py", pipeline)
             methods = json.loads((ROOT / "work/pipeline/category_methods.json").read_text())
             methods["CEC"] = "mean_last3"
             (pipeline / "category_methods.json").write_text(json.dumps(methods))

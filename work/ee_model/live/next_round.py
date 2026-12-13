@@ -55,7 +55,7 @@ i = len(pc.CEC) - 1
 Rf, Lf, R0, ntr, res = pc.fit_cec(i)
 prevC = D[D.type == "CEC"]; gC = (t_cec - prevC.date.iloc[-1]).days
 cec = {}
-for n in CFG["sizes"]["CEC"]:
+for n in CFG["sizes"]["CEC"] + CFG.get("extra_sizes", {}).get("CEC", []):
     c = pc.cec_case(i, size_override=n); pool = pc.cec_pool(c["snap"], c["last_cut"], c["days_since"], c["events"], Rf, Lf)[-1]
     a = avg3(prevC, gC, n); f = 0.5 * (pool + a); b = live_bias("CEC"); f = f - b if b is not None else f
     cec[n] = dict(forecast=round(f, 1), low=round(f - ERR["CEC"]), high=round(f + ERR["CEC"]), pool=int(pool), simple_avg=round(a, 1), snapshot=str(c["snap"].date()))
@@ -116,7 +116,7 @@ for kind in ("French", "Healthcare"):
     prev = D[D.type == kind]; gk = (tn - prev.date.iloc[-1]).days; mid = CFG["sizes"][kind][len(CFG["sizes"][kind]) // 2]
     bias = live_bias(kind); bias = bias if bias is not None else (-CFG["hc_bias"] if kind == "Healthcare" else 0.0)
     by = {}
-    for n in CFG["sizes"][kind]:
+    for n in CFG["sizes"][kind] + CFG.get("extra_sizes", {}).get(kind, []):
         seq = g["run"](kind, oc, ev + [((tn - O).days, n)], best[1], best[2], best[3], cuts)[-1]
         meta_n = meta_next[kind] + (avg3(prev, gk, n) - avg3(prev, gk, mid))
         f = 0.5 * (seq + meta_n) - bias

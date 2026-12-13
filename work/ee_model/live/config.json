@@ -4,6 +4,19 @@
   "Healthcare": "2025-08-19"
  },
  "hc_bias": 3.0,
+ "extra_sizes": {
+  "CEC": [
+   5000,
+   6000,
+   7000,
+   8000
+  ],
+  "French": [
+   7000,
+   8000
+  ]
+ },
+ "extra_sizes_note": "Sizes the statistical model also forecasts. Kept apart from sizes so the middle-size reference used by the sequential models does not move.",
  "sizes": {
   "CEC": [
    2000,

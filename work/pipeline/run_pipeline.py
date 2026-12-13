@@ -227,7 +227,7 @@ if len(fresh):
                 category_report = json.load(f)
             if category_report['flags']:
                 changelog('review', 'Category challengers need review',
-                          'Retrospective comparisons only; the machine itself only switches categories listed in method_selector.ROUTABLE_BY_TYPE, after a live trial. ' + ' | '.join(category_report['flags']))
+                          'Retrospective comparisons only; the machine switches methods itself only through method_selector.py, after its own bar and live trial. ' + ' | '.join(category_report['flags']))
         selector_ok, _ = run('method selector', PY + [f'{P}/method_selector.py'], cwd=P)
         if selector_ok:
             ev = jl(f'{P}/method_events_latest.json', {}).get('events', [])
