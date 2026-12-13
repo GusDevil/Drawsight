@@ -314,7 +314,6 @@
       let html = `<div class="split"><div>
         <h2 style="margin-top:8px">${esc(x.name)}</h2>
         <p><span class="conf ${esc(x.confidence)}">${esc(confLabel(x.confidence))}</span></p>
-        <p>${esc(x.method)}</p>
         ${x.last ? `<p>Last round: <b>#${x.last.n}</b> on ${esc(fmtDate(x.last.date, 'y'))}, ${n0(x.last.size)} invited, cutoff <b>${x.last.cutoff}</b>. Rounds in 2026: ${x.rounds_2026}.</p>` : '<p>No round of this type yet.</p>'}
         ${x.p_next_draw_week != null ? `<p>Chance of a round in the next draw week: <b>${pct(x.p_next_draw_week)}</b>.</p>` : ''}
         ${x.next && x.next.models && x.next.models[0] && x.next.models[0].margin != null ? `<p>Projected margin of the headline: <b>±${n1(x.next.models[0].margin)}</b> points (${esc(x.next.models[0].basis)}). Each model's margin is checked when IRCC publishes the round, and the newest misses feed the next margins.</p>` : ''}
@@ -337,9 +336,9 @@
         const NM = {repeat_last: 'Repeat the last cutoff', mean_last3: 'Mean of the last 3 cutoffs', median_last4: 'Median of the last 4', last_size_adj: 'Last cutoff, moved for round size', ensemble: 'Statistical ensemble', simulation: 'Pool simulation', avg_sim_ens: 'Average: simulation + statistical ensemble', avg_sim_size: 'Average: simulation + size-moved last cutoff'};
         const yrs = Object.keys(tests.by_year || {});
         const ms = Object.keys(tests.common_mae).sort((a, b) => tests.common_mae[a] - tests.common_mae[b]);
-        html += `<h3>How this method was chosen</h3><p>These retrospective tests compare methods on IRCC's ${esc(x.name)} rounds since April 2025, using IRCC's actual round size. Some simulation settings were tuned using later data, so not every result is a strictly time-safe forecast. Average miss in points (lower is better), on the ${tests.common_n} round${tests.common_n === 1 ? '' : 's'} where every method made a call:</p>
+        html += `<h3>Past forecast comparisons</h3><p>Average miss in points on ${tests.common_n} past ${esc(x.name)} round${tests.common_n === 1 ? '' : 's'} where every method made a call. Lower is better. These are retrospective tests, not live forecasts; some settings used later data.</p>
           <div class="tbl"><table><thead><tr><th>Method</th><th class="r">All</th>${yrs.map(y => `<th class="r">${y}</th>`).join('')}</tr></thead><tbody>${ms.map(m => `<tr${m === x.method_id ? ' class="you"' : ''}><td>${esc(NM[m] || m)}${m === x.method_id ? ' <b>(used)</b>' : ''}</td><td class="r num">${n1(tests.common_mae[m])}</td>${yrs.map(y => `<td class="r num">${tests.by_year[y][m] != null ? n1(tests.by_year[y][m]) : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-          ${tests.common_n < 3 ? '<p class="small" style="color:var(--forecast)">Fewer than 3 rounds: too few to choose between methods for this category alone, so the choice comes from all small categories pooled.</p>' : ''}
+          ${tests.common_n < 3 ? '<p class="small" style="color:var(--forecast)">Fewer than 3 rounds: too few to reliably compare methods for this category.</p>' : ''}
           <p class="small muted">The simulation's calls are a softer test than the others: its settings were tuned on IRCC data up to Dec 6, 2026.</p>`;
       }
       if (isHC && fc.healthcare && fc.healthcare.by_week && fc.healthcare.by_week.length) {
@@ -381,8 +380,7 @@
         <div><label for="history-type">Category</label><select id="history-type"><option value="">All categories</option></select></div>
         <div><label for="history-model">Model</label><select id="history-model"><option value="">All models</option></select></div>
         <div><label for="history-year">Year</label><select id="history-year"><option value="">All years</option></select></div>
-      </div></div><div id="history-results" aria-live="polite"></div>
-      <h2>Every forecast we saved</h2><p class="muted">The full log, oldest first. Entries are never changed after they are saved.</p><div id="log"></div></div>`;
+      </div></div><div id="history-results" aria-live="polite"></div></div>`;
     const draw = m => {
       const w = weeks.find(x => x.monday === m); if (!w) return;
       let h = `<h2 style="margin-top:0">Week of ${esc(fmtRange(w.monday, addDays(w.monday, 4)))}</h2>`;
@@ -437,12 +435,6 @@
     };
     [typeSelect, modelSelect, yearSelect].forEach(el => el.addEventListener('change', drawHistory));
     drawHistory();
-    const lg = wb.logged.filter(l => l.type !== 'weekcall' || l.probs);
-    $('#log').innerHTML = `<div class="tbl"><table><thead><tr><th>Saved</th><th>Type</th><th>Source</th><th>For</th><th>Forecast</th></tr></thead><tbody>${lg.map(l => {
-      const v = l.type === 'weekcall' ? Object.entries(l.probs || {}).filter(([k, v]) => v >= 0.2).map(([k, v]) => `${typeName(k)} ${pct(v)}`).join(', ')
-        : l.by_size ? Object.entries(l.by_size).filter(([k]) => /^\d/.test(k)).slice(0, 5).map(([k, v]) => `${n0(+k)}: ${v == null ? '' : n1(v)}`).join(', ') : '';
-      return `<tr><td class="num">${esc(String(l.made_at).replace('T', ' '))}</td><td>${esc(l.type === 'weekcall' ? 'Week call' : typeName(l.type))}${l.primary ? ' <span class="conf high">primary</span>' : ''}</td><td class="small">${esc(l.source || '')}</td><td>${esc(l.week_start ? 'week of ' + fmtDate(l.week_start) : l.expected_date ? fmtDate(l.expected_date) : '')}</td><td class="small num">${esc(v)}</td></tr>`;
-    }).join('')}</tbody></table></div>`;
   };
 
   // ---------- POOL ----------
@@ -497,43 +489,16 @@
       <p class="small muted">Types with 3 or more rounds: average miss on the rounds where every method made a call. Smaller types: each method's own average miss, too few rounds to choose with; they use the method that did best across all small categories pooled (last cutoff moved for size: average miss ${n1(((fc.pooled_small || {}).last_size_adj || {}).mae)} on ${((fc.pooled_small || {}).last_size_adj || {}).n} rounds). The simulation's figures are a softer test: its settings were tuned on data up to Dec 6, 2026.</p>`;
   };
 
-  // ---------- HOW IT WORKS (+ the machine) ----------
+  // ---------- HOW IT WORKS ----------
   P.how = async function () {
-    const mc = await data('machine'); const L = mc.learned || {}; const st = mc.state || {};
-    const steps = [['Check', 'Every hour on weekdays, the machine reads IRCC\'s public round data.'], ['Verify', 'It checks that IRCC\'s band counts add up. If they don\'t, it publishes nothing and flags the problem.'],
-      ['Score', 'It scores the forecast it saved before the round against IRCC\'s cutoff.'], ['Learn', 'It recalibrates ranges and re-estimates the Nov 3 rule effect. Proposed model weights are not applied without verification.'],
-      ['Re-forecast', 'Both models re-run on the new pool: the equation in seconds, the pool simulation (every candidate, 24 runs) in about 30 minutes.'], ['Publish', 'Forecasts, the track record and this changelog update on the site. Nothing earlier is overwritten.']];
-    const main = $('#main');
-    main.innerHTML = `<div class="wrap"><h1>How it works</h1>
-      <p class="lede">The forecasts come from a machine that updates itself after every IRCC round. It adjusts its own settings from its own track record. It does not rewrite its own code: if its misses grow beyond what it promised, it marks the forecast "under review" and a person checks it.</p>
-      <h2>The learning loop</h2><ol>${steps.map(([a, b]) => `<li style="margin-bottom:8px"><b>${a}.</b> ${esc(b)}</li>`).join('')}</ol>
-      <p>Status: <b>${st.status === 'ok' ? '<span class="ok">Running normally</span>' : '<span class="bad">Under review</span>'}</b>. Last checked ${esc(String(st.last_check || mc.made_at).replace('T', ' '))} ET. Last round seen: #${esc(st.last_round_seen)}.</p>
-      <h2>How it improves itself</h2>
-      <ul>
-        <li><b>After every round:</b> it scores saved forecasts, updates calibration and the estimated rule effect, proposes healthcare weights for review, and re-runs method tests.</li>
-        <li><b>Every Saturday:</b> it compares methods on historical rounds. Some simulation settings were tuned retrospectively and historical input vintages remain unverified.</li>
-        <li><b>Its limit, on purpose:</b> it never switches its own methods or code. A winning new method opens an issue for review first, so one lucky run can't quietly make the forecasts worse.</li>
-      </ul>
-      ${mc.innovate && mc.innovate.types ? `<p>Latest method search (${esc(String(mc.innovate.at || '').replace('T', ' '))}): ${Object.entries(mc.innovate.types).map(([t, v]) => `${esc(typeName(t))}: ${v.tested} new methods tested, best ${v.best && v.best[0] ? `"${esc(v.best[0].name)}" at ${n1(v.best[0].mae)} vs ${n1(v.best[0].in_use_mae)} for the method in use` : 'none'}`).join('; ')}. ${(mc.innovate.flags || []).length ? '<b>New method found:</b> ' + mc.innovate.flags.map(esc).join(' | ') : 'None beats the methods in use in every year, so nothing changes.'}</p>` : ''}
-      ${mc.self_review && mc.self_review.mirror ? `<p>Latest mirror check (${esc(String(mc.self_review.at).replace('T', ' '))}): the simulation replayed every IRCC round. Average miss: CEC ${n1(mc.self_review.mirror.CEC.mae)} (${mc.self_review.mirror.CEC.n} rounds), healthcare ${n1(mc.self_review.mirror.HC.mae)} (${mc.self_review.mirror.HC.n}), French ${n1(mc.self_review.mirror.FR.mae)} (${mc.self_review.mirror.FR.n}); score-band snapshots within ${(mc.self_review.mirror.mape * 100).toFixed(1)}%.</p>` : ''}
-      <h2>What it has learned so far</h2><div class="tbl"><table><tbody>
-        <tr><td>Strength of the Nov 3, 2026 rule effect on healthcare cutoffs</td><td class="r num"><b>${n1(L.kappa)}×</b> ± ${n1(L.kappa_sd)}</td><td class="small">${L.cec_learning ? `Learned from CEC round #${L.cec_learning.round}: ${L.cec_learning.actual} vs ${L.cec_learning.predicted} expected at its size.` : 'Not yet learned.'}</td></tr>
-        <tr><td>Pool simulation's bias correction</td><td class="r num">+${L.sandbox_bias_correction}</td><td class="small">It ran about 2 points low on past healthcare rounds; +1 is added (+2 in the worst case).</td></tr>
-        <tr><td>Weights of the two healthcare models</td><td class="r num">${L.weights && L.weights.Healthcare ? `${pct(L.weights.Healthcare.main)} / ${pct(L.weights.Healthcare.sandbox)}` : '50% / 50%'}</td><td class="small">${esc(L.weights && L.weights.Healthcare ? L.weights.Healthcare.note : '')}</td></tr>
-        <tr><td>Range calibration</td><td class="r num">${Object.keys(L.calibration || {}).length ? Object.entries(L.calibration).map(([t, v]) => `${esc(typeName(t))}: ×${v._all.factor}`).join('<br>') : 'none yet'}</td><td class="small">×1 means past ranges were honest. Shrunk toward 1 so one lucky hit or one big miss can't swing it.</td></tr>
-      </tbody></table></div>
-      <h2>The models</h2>
-      <h3>The pool simulation</h3><p>The model creates synthetic candidates; they are not actual IRCC records. Their attributes, occupations and eligibility are estimates informed by incomplete published aggregates and assumptions. A rounded, partly suppressed October 19, 2026 occupation derivative is one dated input, not a current census of the pool. Reconciliation to published score bands imposes agreement and does not validate hidden attributes. Future arrivals and departures are scenarios.</p>
-      <h3>The equation models</h3><p>For healthcare: an equation fitted to IRCC's healthcare rounds (size, time since the last round, last cutoff) plus the simulated effect of the Nov 3 rule change. For CEC, French and PNP: statistical models tested walk-forward on 2025 and 2026 rounds.</p>
-      <h3>Why two models</h3><p>The equation and simulation use different methods but share data and assumptions, so their errors may be related. Agreement does not guarantee accuracy.</p>
-      <h3>Ranges and chances</h3><p>Ranges use historical misses or model assumptions and do not guarantee future coverage. Invitation estimates assume a simplified cutoff distribution and do not model IRCC's tie-breaking dates. Round timing probabilities use historical patterns, not IRCC's plans.</p>
-      <h3>What it can't know</h3><ul><li>IRCC's round sizes and dates are policy choices. We give a chance for each, never a certainty.</li><li>New rules (new categories, points changes) make forecasts less reliable until the models are re-tested on rounds under the new rules.</li><li>Small categories (physicians, senior managers, trades, transport, education) have too few rounds for a tested model. Their ranges are wide on purpose.</li></ul>
-      <h2>Changes to the machine</h2><p class="muted">Every change, with its effect on forecasts.</p>
-      <div class="rows">${(mc.changelog || []).slice(0, 8).map(c => `<div class="row" style="grid-template-columns:150px 1fr"><div class="small muted">${esc(String(c.at).replace('T', ' '))}</div><div><b>${esc(c.title)}</b><p class="small" style="margin:4px 0 0">${esc(c.text)}</p></div></div>`).join('')}</div>
-      <p><a href="changelog.html">Full changelog</a></p></div>`;
+    $('#main').innerHTML = `<div class="wrap"><h1>How our forecasts work</h1>
+      <p class="lede">We use past IRCC draws, published pool information and statistical estimates to explore what may happen next.</p>
+      <h2>Simulated, not actual people</h2><p>Some forecasts use fictional candidate profiles based on published pool data and assumptions. These profiles are not IRCC records and do not reveal the real individuals in the pool.</p>
+      <h2>Understanding the estimates</h2><p>Forecasts, chances and ranges are estimates, not facts or announcements. IRCC decides when draws happen, their size and their cutoff. Actual results can differ, especially when rules change or a category has few past draws.</p>
+      <p>Invitation estimates do not account for IRCC's tie-breaking dates. Ranges are based on historical results or assumptions and are not guarantees.</p>
+      <h2>See the results</h2><p>Compare saved forecasts with confirmed draws and explore their misses in the <a href="lookback.html">past-week explorer</a> and <a href="record.html">track record</a>.</p></div>`;
   };
   P.changelog = async function () {
-    const mc = await data('machine');
-    $('#main').innerHTML = `<div class="wrap"><h1>Changelog</h1><p class="lede">Every change to the data, the models and the site, newest first.</p><div class="rows">${(mc.changelog || []).map(c => `<div class="row" style="grid-template-columns:150px 1fr"><div class="small muted">${esc(String(c.at).replace('T', ' '))}<br>${esc(c.kind)}</div><div><b>${esc(c.title)}</b><p class="small" style="margin:4px 0 0">${esc(c.text)}</p></div></div>`).join('')}</div></div>`;
+    $('#main').innerHTML = '<div class="wrap"><h1>Explore DrawSight</h1><p>See <a href="forecasts.html">forecasts</a> or explore <a href="lookback.html">past results</a>.</p></div>';
   };
 })();
