@@ -7,7 +7,7 @@
     tagline: 'Express Entry forecasts, scored in public',
     domain: 'expressentrydrawsight.com',     // set with tools/set_domain.py
     contact: 'contact@expressentrydrawsight.com',   // forwards to your inbox with Cloudflare Email Routing (see HOSTING-GUIDE.md)
-    adsenseClient: 'ca-pub-5928139543583447',                       // e.g. 'ca-pub-1234567890123456' once AdSense approves the site; empty = no ads load
+    adsenseClient: 'ca-pub-5928139543583447', // Must match the content-page snippets and ads.txt.
     adSlots: {home: '', forecasts: '', calculator: '', lookback: ''}
   };
   window.SITE = SITE;
@@ -187,10 +187,10 @@
   }
 
   // ---------- ads ----------
-  // The AdSense script is in every page's <head> with ad requests paused. Here we decide how ads may be shown, then release them:
+  // Content pages load the AdSense script with ad requests paused.
   //   most of Canada and elsewhere: personalised by default (notice + one-tap opt-out, as the OPC's opt-out guidance describes)
   //   Quebec, or location unknown: non-personalised until the visitor opts in (Law 25, s. 8.1: profiling off by default)
-  //   EEA, UK, Switzerland: Google's own certified consent screen decides (Google's EU user consent policy)
+  //   EEA, UK, Switzerland: a configured Google-certified consent screen must decide
   // A visitor's own choice ("Ad choices" in the footer) always wins and is remembered on this device.
   const CMP_COUNTRIES = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' '));
   function adSlot(name) {
@@ -242,9 +242,9 @@
     const box = document.createElement('div'); box.className = 'consent'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Ad choices');
     const on = mode === 'personalised';
     box.innerHTML = on
-      ? `<b>Ads on this site</b><p class="small" style="margin:6px 0 0">${esc(SITE.name)} is free and paid for by ads from Google AdSense. Google uses cookies to choose and measure ads, including ads personalised to your interests. You can turn personalisation off now or any time from “Ad choices” at the bottom of every page. <a href="privacy.html">Details</a></p>
+      ? `<b>Ads on this site</b><p class="small" style="margin:6px 0 0">${esc(SITE.name)} is free and may show Google AdSense ads. Google uses cookies to choose and measure ads, including ads personalised to your interests. You can turn personalisation off now or from “Ad choices” at the bottom of content pages. <a href="privacy.html">Details</a></p>
         <div class="actions"><button class="btn primary" data-c="ok">OK</button><button class="linklike" data-c="npa">Turn off personalised ads</button></div>`
-      : `<b>Ads on this site</b><p class="small" style="margin:6px 0 0">${esc(SITE.name)} is free and paid for by ads from Google AdSense. ${adState && adState.def === 'npa' && !adState.choice ? 'Ads here are not personalised unless you allow it.' : 'You turned off personalised ads.'} Google still uses some cookies to limit repeats, count ads and stop fraud. <a href="privacy.html">Details</a></p>
+      : `<b>Ads on this site</b><p class="small" style="margin:6px 0 0">${esc(SITE.name)} is free and may show Google AdSense ads. ${adState && adState.def === 'npa' && !adState.choice ? 'Ads here are not personalised unless you allow it.' : 'You turned off personalised ads.'} Google may still use cookies to limit repeats, count ads and stop fraud. <a href="privacy.html">Details</a></p>
         <div class="actions"><button class="btn primary" data-c="personalised">Allow personalised ads</button><button class="btn" data-c="keep">${firstVisit ? 'Keep them off' : 'Keep off'}</button></div>`;
     document.body.append(box);
     box.addEventListener('click', e => {
