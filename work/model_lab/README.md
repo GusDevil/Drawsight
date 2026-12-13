@@ -250,7 +250,7 @@ The lab's durable outputs should be:
 - point-in-time expert forecasts and fold definitions;
 - candidate and ablation results (including failed approaches);
 - paired score/calibration/stress-test report;
-- a separate promotion recommendation. No silent production switch.
+- a separate promotion recommendation. Lab methods are never switched silently. The only automatic switching is `work/pipeline/method_selector.py` (PNP and small categories, history-only methods), which is logged and reversible.
 
 ## Current status
 

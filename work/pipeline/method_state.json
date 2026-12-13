@@ -1,0 +1,11 @@
+{
+ "types": {
+  "PNP": {},
+  "Physicians": {},
+  "SeniorManagers": {},
+  "STEM": {},
+  "Education": {},
+  "Transport": {},
+  "Military": {}
+ }
+}

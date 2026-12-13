@@ -24,30 +24,39 @@ def r1(x): return None if x is None or (isinstance(x, float) and math.isnan(x)) 
 
 CT = json.load(open(f'{PIPE}/category_tests.json')) if os.path.exists(f'{PIPE}/category_tests.json') else {'types': {}, 'pooled_small': {}}
 METHODS = json.load(open(f'{PIPE}/category_methods.json'))
-# The forecast routing below is hard-coded; registry changes alone cannot switch models.
-IMPLEMENTED_METHODS = {
+# The forecast routing below is implemented per method; registry changes alone cannot switch a category to a method it cannot route.
+# Only the categories in SWITCHABLE_TYPES can change, and only between the history-only methods in ROUTABLE_METHODS
+# (the machine's method_selector.py makes those changes after a strict bar, a live trial and probation).
+DEFAULT_METHODS = {
     'Healthcare': 'avg_sim_ens', 'CEC': 'simulation', 'French': 'avg_sim_ens',
     'PNP': 'mean_last3', 'Trades': 'simulation', 'Physicians': 'last_size_adj',
     'SeniorManagers': 'last_size_adj', 'STEM': 'last_size_adj', 'Education': 'last_size_adj',
     'Transport': 'last_size_adj', 'Military': 'last_size_adj', 'Researchers': None,
     'General': None, 'FSW': None, 'FST': None, 'Agriculture': None,
 }
-if METHODS != IMPLEMENTED_METHODS:
+SWITCHABLE_TYPES = ('PNP', 'Physicians', 'SeniorManagers', 'STEM', 'Education', 'Transport', 'Military')
+ROUTABLE_METHODS = ('mean_last3', 'last_size_adj')
+if set(METHODS) != set(DEFAULT_METHODS) or any(
+        METHODS[t] != DEFAULT_METHODS[t] and not (t in SWITCHABLE_TYPES and METHODS[t] in ROUTABLE_METHODS) for t in DEFAULT_METHODS):
     raise ValueError('Category method registry does not match implemented forecast routing')
+AUTO_NOTE = (' The machine chose this method itself: it beat the previous one in walk-forward tests and a live trial, and it switches back '
+             'automatically if it then does worse.')
 SMALL_RULE = 'Too few rounds to test a method for this category alone. Uses the method that did best across all small categories in walk-forward tests: the last cutoff, moved for the difference in round size (healthcare\'s measured size effect). The pool simulation\'s figure is shown beside it but not used: it missed badly on physicians and senior managers.'
+SMALL_MEAN = 'The mean of the last 3 cutoffs of this category.' + AUTO_NOTE + ' The size-moved last cutoff is shown beside it.'
+def _small(tp): return SMALL_RULE if METHODS[tp] == 'last_size_adj' else SMALL_MEAN
 TYPES = {  # id: (name, kind, how we forecast it, confidence, chosen method in category_tests)
     'Healthcare': ('Healthcare and social services', 'category', 'Two models side by side and averaged: the pool simulation and an equation fitted to IRCC\'s healthcare rounds. Averaging two models beat either alone in walk-forward tests.', 'high', METHODS['Healthcare']),
     'CEC': ('Canadian Experience Class', 'program', 'The pool simulation. Best of every method tested on 30 CEC rounds since April 2025 (average miss 1.6 points; the statistical ensemble 2.8).', 'high', METHODS['CEC']),
     'French': ('French-language proficiency', 'category', 'Average of the pool simulation and the statistical ensemble. The average beat each model alone on 18 French rounds, in 2025 and in 2026.', 'medium', METHODS['French']),
-    'PNP': ('Provincial Nominee Program', 'program', 'Mean of the last 3 PNP cutoffs. It beat every other method in walk-forward tests in both 2025 and 2026. PNP cutoffs include the 600 nomination points and swing widely.', 'medium', METHODS['PNP']),
+    'PNP': ('Provincial Nominee Program', 'program', ('Mean of the last 3 PNP cutoffs. It beat every other method in walk-forward tests in both 2025 and 2026. PNP cutoffs include the 600 nomination points and swing widely.' if METHODS['PNP'] == 'mean_last3' else 'The last PNP cutoff, moved for the difference in round size.' + AUTO_NOTE + ' PNP cutoffs include the 600 nomination points and swing widely.'), 'medium', METHODS['PNP']),
     'Trades': ('Trades', 'category', 'The pool simulation: best of the methods tested on IRCC\'s 3 trades rounds since April 2025. Three rounds is a small test, so the range is wide.', 'low', METHODS['Trades']),
-    'Physicians': ('Physicians with Canadian work experience', 'category', SMALL_RULE, 'low', METHODS['Physicians']),
-    'SeniorManagers': ('Senior managers with Canadian work experience', 'category', SMALL_RULE, 'low', METHODS['SeniorManagers']),
+    'Physicians': ('Physicians with Canadian work experience', 'category', _small('Physicians'), 'low', METHODS['Physicians']),
+    'SeniorManagers': ('Senior managers with Canadian work experience', 'category', _small('SeniorManagers'), 'low', METHODS['SeniorManagers']),
     'Researchers': ('Researchers with Canadian work experience', 'category', 'No round yet: nothing to test or repeat.', 'none', METHODS['Researchers']),
-    'STEM': ('STEM', 'category', SMALL_RULE, 'low', METHODS['STEM']),
-    'Education': ('Education', 'category', SMALL_RULE, 'low', METHODS['Education']),
-    'Transport': ('Transport', 'category', SMALL_RULE, 'low', METHODS['Transport']),
-    'Military': ('Skilled military recruits', 'category', SMALL_RULE, 'low', METHODS['Military']),
+    'STEM': ('STEM', 'category', _small('STEM'), 'low', METHODS['STEM']),
+    'Education': ('Education', 'category', _small('Education'), 'low', METHODS['Education']),
+    'Transport': ('Transport', 'category', _small('Transport'), 'low', METHODS['Transport']),
+    'Military': ('Skilled military recruits', 'category', _small('Military'), 'low', METHODS['Military']),
     'General': ('General (all programs)', 'program', 'No general round since 2024.', 'none', METHODS['General']),
     'FSW': ('Federal Skilled Worker', 'program', 'Rare program-only rounds.', 'none', METHODS['FSW']),
     'FST': ('Federal Skilled Trades', 'program', 'Rare program-only rounds.', 'none', METHODS['FST']),
@@ -202,6 +211,7 @@ def models_at(tp, f, date_key=None):
     src = f.get('source'); out = []
     head_fam = {'combined': 'Two-model average', 'average': 'Two-model average', 'sandbox': 'Pool simulation', 'last_size_adj': 'Size-moved last cutoff',
                 'mean_last3': 'Mean of last 3', 'statistical': 'Statistical model'}.get(src, 'Headline')
+    stat_fam = 'Size-moved last cutoff' if (src in ('last_size_adj', 'sandbox') or (src == 'mean_last3' and tp in SMALL_TYPES)) and tp not in ('CEC', 'French') else 'Statistical model'
     hm, hb, hl = margin_for(tp, head_fam, stated=(top['high'] - top['low']) / 2 if top.get('high') is not None else None)
     out.append(dict(family=head_fam, value=top['cutoff'], margin=hm, basis=hb, live=hl, headline=True))
     if top.get('sandbox') is not None and head_fam != 'Pool simulation':
@@ -213,7 +223,7 @@ def models_at(tp, f, date_key=None):
         st = (hcm['high'] - hcm['low']) / 2 if hcm else None
         out.append(dict(family='Equation model', value=top['main'], margin=r1(st) if st else mm, basis='its stated range' if st else mb, live=ml))
     if top.get('statistical') is not None:
-        fam = 'Size-moved last cutoff' if src in ('last_size_adj', 'sandbox') and tp not in ('CEC', 'French') else 'Statistical model'
+        fam = stat_fam
         if fam != head_fam:
             mm, mb, ml = margin_for(tp, fam)
             out.append(dict(family=fam, value=top['statistical'], margin=mm, basis=mb, live=ml))
@@ -223,7 +233,7 @@ def models_at(tp, f, date_key=None):
                              + ('A no-change baseline; ' if f.get('blend_baseline') else '')
                              + 'future accuracy and range are unverified.'))
     for key, fam in (('sandbox', 'Pool simulation'),
-                     ('statistical', 'Size-moved last cutoff' if src in ('last_size_adj', 'sandbox') and tp not in ('CEC', 'French') else 'Statistical model'),
+                     ('statistical', stat_fam),
                      ('experimental_blend', 'Experimental equal-weight blend')):
         if fam != head_fam and not any(m['family'] == fam for m in out) and any(r.get(key) is not None for r in rows):
             out.append(dict(family=fam, value=None, margin=None, note='Not available at this invitation size.'))
@@ -281,7 +291,7 @@ def _type_forecast(tp):
     sub = T[T.type == tp]
     if not len(sub): return dict(date=None, rows=[], source='none')
     last_c, last_z = float(sub.crs.iloc[-1]), float(sub.itas.iloc[-1])
-    if tp == 'PNP':
+    if tp == 'PNP' and METHODS['PNP'] == 'mean_last3':
         c = float(sub.crs.tail(3).mean()); z = int(sub.itas.tail(4).median())
         st = NR.get(tp, {}).get('forecast')   # the statistical model beside it (its PNP forecast does not depend on size)
         date = NR.get(tp, {}).get('date')
@@ -295,12 +305,15 @@ def _type_forecast(tp):
     # small categories: last cutoff moved for size (pooled best); the simulation beside it
     s26 = sub[sub.date >= '2026-01-01']; typ = int(s26.itas.median()) if len(s26) else int(last_z)
     sizes = sorted({int(last_z), typ, 250, 500, 1000, 1500, 2000, 3000} if tp not in ('Physicians', 'Military') else {int(last_z)})
+    use_mean = METHODS[tp] == 'mean_last3' and len(sub) >= 3
+    mean3 = float(sub.crs.tail(3).mean()) if use_mean else None
     rows = []
     for z in sizes:
         c = last_c + SLOPE * math.log(z / last_z)
-        rows.append(dict(size=z, cutoff=r1(c), low=int(math.floor(c - half)), high=int(math.ceil(c + half)),
+        h = mean3 if use_mean else c
+        rows.append(dict(size=z, cutoff=r1(h), low=int(math.floor(h - half)), high=int(math.ceil(h + half)),
                          sandbox=(sb or {}).get(str(z)), statistical=r1(c)))
-    return dict(date=dk, rows=rows, source='last_size_adj', typical_size=int(last_z))
+    return dict(date=dk, rows=rows, source='mean_last3' if use_mean else 'last_size_adj', typical_size=int(last_z))
 SLOPE = -15.658
 # ---------------- week ----------------
 def monday(d): d = pd.Timestamp(d); return (d - pd.Timedelta(days=d.weekday())).normalize()
