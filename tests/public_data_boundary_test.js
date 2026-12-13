@@ -35,6 +35,18 @@ const fs = require('node:fs');
   const week = await (await get('/data/week.json')).json();
   assert.ok(week.this_week.monday);
   assert.equal(week.this_week.expected[0].s_later, undefined);
+  const synthetic = {
+    '/data/forecasts.json': {types: {CEC: {next: {models: [{source: 'private identity'}]}}}},
+    '/data/scorecard.json': {models_by_round: {'1': [{source: 'private identity'}]}},
+    '/data/week.json': {this_week: {expected: [{forecast: {models: [{source: 'private identity'}]}}]}},
+  };
+  const fixtureAssets = {fetch: async request => new Response(JSON.stringify(synthetic[new URL(request.url).pathname]))};
+  const fixture = async path => (await worker.fetch(new Request('https://example.test' + path), {ASSETS: fixtureAssets})).json();
+  const f = await fixture('/data/forecasts.json'), s = await fixture('/data/scorecard.json'), w = await fixture('/data/week.json');
+  const id = f.types.CEC.next.models[0].source;
+  assert.match(id, /^Saved model [0-9a-f]{16}$/);
+  assert.equal(id, s.models_by_round['1'][0].source);
+  assert.equal(id, w.this_week.expected[0].forecast.models[0].source);
   for (const data of [forecasts, scorecard, week, await (await get('/data/wayback.json')).json()]) {
     assert.doesNotMatch(JSON.stringify(data), /(?:bt3\/iter3_timing|hc_dist\/hc_bands3|nov22\/calib)\.py/);
   }

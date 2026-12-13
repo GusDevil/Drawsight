@@ -52,6 +52,8 @@ jobs:
         run: node tests/ui_tabs_test.js
       - name: Run challenger display tests
         run: node tests/challenger_ui_test.js
+      - name: Run forecast model ranking tests
+        run: node tests/forecast_model_ranking_test.js
       - name: Run home draw-week rollover tests
         run: node tests/home_week_ui_test.js
       - name: Run customer-facing content tests

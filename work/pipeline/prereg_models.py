@@ -1,10 +1,9 @@
 """Save (pre-register) the site's headline forecasts in forecast_history.jsonl so score.py scores them after each round:
 Healthcare 'combined' (primary: it is what the site shows) and 'pool simulation'; CEC and French 'pool simulation' (primary for those
 types since Dec 9 2026: the site's headline). Usage: python3 prereg_models.py"""
-import json, glob, datetime, numpy as np
-W = '/home/claude/work'; L = f'{W}/ee_model/live'; SB = f'{W}/sandbox/data'
+import json, glob, datetime, os, numpy as np
+W = os.environ.get('EE_WORK', '/home/claude/work'); L = f'{W}/ee_model/live'; SB = f'{W}/sandbox/data'
 now = datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
-import os
 site = json.load(open(os.environ.get('SITE_DIR', f'{W}/site') + '/data/forecasts.json'))
 H = json.load(open(f'{L}/hc_latest.json'))
 out = []
@@ -24,6 +23,11 @@ for tp, x in site['types'].items():
     st = {str(r['size']): r['statistical'] for r in rows if r.get('statistical') is not None and r.get('statistical') != r['cutoff']}
     if st and tp not in ('CEC', 'French'): out.append(dict(made_at=now, source='size-moved last cutoff' if n.get('source') in ('last_size_adj', 'sandbox') else 'statistical', type=tp, expected_date=n.get('date'), by_size=st,
                                                      margin=MG.get('Size-moved last cutoff') or MG.get('Statistical model')))
+    blend = {str(r['size']): r['experimental_blend'] for r in rows if r.get('experimental_blend') is not None}
+    if blend:
+        out.append(dict(made_at=now, source='experimental equal-weight blend (display only)', type=tp,
+                        expected_date=n.get('date'), by_size=blend, baseline_only=bool(n.get('blend_baseline')),
+                        display_only=True))
 with open(f'{L}/forecast_history.jsonl', 'a') as f:
     for e in out: f.write(json.dumps(e) + '\n')
 print('PREREGISTERED', [(e['type'], e['source']) for e in out])
