@@ -5,6 +5,7 @@ const assets = [
   "index.html",
   "about.html",
   "explore.html",
+  "ads.txt",
   "assets/app.js",
   "assets/calc.js",
   "assets/crs.js",

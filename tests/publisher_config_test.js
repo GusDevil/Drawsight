@@ -39,3 +39,16 @@ test('static landing and information pages expose navigation and contact', () =>
     assert.ok(read(file).includes(`href="mailto:${contact}"`), `${file}: missing contact`);
   }
 });
+
+test('interactive pages provide meaningful fallback content', () => {
+  for (const file of ['calculator.html', 'forecasts.html', 'lookback.html', 'pool.html', 'record.html']) {
+    const html = read(file);
+    const main = html.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0];
+    assert.ok(main, `${file}: missing main content`);
+    assert.match(main, /<h1>[^<]+<\/h1>/, `${file}: missing fallback heading`);
+    assert.match(main, /href="(?:how|lookback|record|forecasts|explore)\.html"/, `${file}: missing fallback navigation`);
+    assert.match(main, /id="loading-state"/, `${file}: missing loading error target`);
+  }
+  assert.match(read('how.html'), /fictional candidate profiles/);
+  assert.match(read('how.html'), /not guarantees/);
+});

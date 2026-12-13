@@ -35,6 +35,15 @@ test("reports mismatches and HTTP failures together", async () => {
   );
 });
 
+test("rejects an unavailable or stale ads.txt", async () => {
+  for (const result of [{status: 404}, {body: Buffer.from("stale")}]) {
+    await assert.rejects(
+      compareAssets(requestWith({"ads.txt": result}), "https://example.test", root),
+      /ads\.txt: (HTTP 404|content differs)/,
+    );
+  }
+});
+
 test("accepts only the recognized Cloudflare script inserted before the closing body", async () => {
   const html = await readFile(path.join(root, "site", "about.html"), "utf8");
   const script = "<script>(function(){function c(){var b=a.contentDocument||" +
