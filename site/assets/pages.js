@@ -297,8 +297,7 @@
       return `<div class="verdict calm" role="status"><b>Here is how ${y} compares.</b><p>${top ? `By score alone, the best match coming up is the ${esc(typeName(top.e.type))} draw on ${esc(fmtDate(top.date, 'day'))} (cutoff near ${n0(top.top.cutoff)}). ` : ''}Whether you can be invited also depends on your category, so check which draws fit your profile first. It takes about two minutes.</p>${steps}</div>`;
     }
     const opts = cands.map(c => ({c, p: eligibleFor(c.e.type) === false ? null : chanceIfRuns(c.e, y)})).filter(o => o.p != null);
-    if (!opts.length) return `<div class="verdict calm" data-calc="1"><b>Not sure which draws fit you yet.</b> <span>Answer a few questions and we will show only the draws you can actually be invited in.</span> <a href="calculator.html">Check my eligibility</a>
-      <ul class="g-list"><li><span>Score your profile with IRCC's current points grid</span></li><li><span>See what would raise it most</span></li><li><span>Check which draws you can be invited in</span></li></ul><a class="btn primary" href="calculator.html">Update my score</a></div>`;
+    if (!opts.length) return `<div class="verdict calm" data-calc="1"><b>Not sure which draws fit you yet.</b><p>Set up your profile to see eligible draws and ways to improve your CRS score.</p><a class="btn primary" href="calculator.html">Check my eligibility</a></div>`;
     const best = opts.slice().sort((a, b) => b.p - a.p || a.c.date.localeCompare(b.c.date))[0]; const gap = Math.round(best.c.top.cutoff - y);
     const when = `${typeName(best.c.e.type)} draw on ${fmtDate(best.c.date, 'day')}`;
     let tone, head, body;

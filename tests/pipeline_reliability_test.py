@@ -29,11 +29,13 @@ class CombineTests(unittest.TestCase):
         self.work = Path(self.temp.name)
         for directory in ("sandbox/data", "ee_model/live", "ee_model/data", "pipeline"):
             (self.work / directory).mkdir(parents=True)
-        standing = {"A": "r4581817A", "B": "r4581817B", "worst": "r4581817worst",
-                    "best": "r4581817best", "w_hist": 1.0}
+        standing = json.loads((WORK / "sandbox/data/standing.json").read_text())
+        standing["w_hist"] = 1.0
         (self.work / "sandbox/data/standing.json").write_text(json.dumps(standing))
         for key in ("A", "B", "worst", "best"):
-            for path in glob.glob(str(WORK / "sandbox/data" / (standing[key] + "_*.json"))):
+            paths = glob.glob(str(WORK / "sandbox/data" / (standing[key] + "_*.json")))
+            self.assertTrue(paths, f"no current simulation files for {key}: {standing[key]}")
+            for path in paths:
                 shutil.copy(path, self.work / "sandbox/data")
         for name in ("hc_latest.json", "weekcall_latest.json"):
             shutil.copy(WORK / "ee_model/live" / name, self.work / "ee_model/live")
@@ -52,10 +54,23 @@ class CombineTests(unittest.TestCase):
         model = json.loads(path.read_text())
         model["as_of"] = "2026-12-12"
         path.write_text(json.dumps(model))
+        standing = json.loads((self.work / "sandbox/data/standing.json").read_text())
+        simulation_paths = glob.glob(str(self.work / "sandbox/data" / f"{standing['A']}_*.json"))
+        self.assertTrue(simulation_paths, f"no simulation files for {standing['A']}")
+        for simulation_path in simulation_paths:
+            simulation = json.loads(Path(simulation_path).read_text())
+            first_date = min(simulation["by_date"])
+            simulation["by_date"]["2026-12-10"] = simulation["by_date"][first_date]
+            Path(simulation_path).write_text(json.dumps(simulation))
+        expected_dates = sorted(
+            date for date in json.loads(Path(simulation_paths[0]).read_text())["by_date"]
+            if pd.Timestamp(date) >= pd.Timestamp(model["as_of"])
+        )
         result = self.combine()
         self.assertEqual(result.returncode, 0, result.stderr)
         combined = json.loads((self.work / "sandbox/data/scenarios_final_current.json").read_text())
-        self.assertEqual(combined["dates"], ["2026-12-24", "2027-01-07", "2027-01-21"])
+        self.assertEqual(combined["dates"], expected_dates)
+        self.assertNotIn("2026-12-10", combined["dates"])
 
     def test_missing_future_model_date_fails_without_overwriting_previous_output(self):
         path = self.work / "ee_model/live/hc_latest.json"
@@ -83,7 +98,12 @@ class CombineTests(unittest.TestCase):
         combined = self.combine()
         self.assertEqual(combined.returncode, 0, combined.stderr)
         output = json.loads((self.work / "sandbox/data/scenarios_final_current.json").read_text())
-        self.assertEqual(output["main"]["2026-12-11"]["main_date"], "2026-12-10")
+        target_date = output["dates"][0]
+        expected_date = min(
+            model["by_week"],
+            key=lambda date: abs((pd.Timestamp(date) - pd.Timestamp(target_date)).days),
+        )
+        self.assertEqual(output["main"][target_date]["main_date"], expected_date)
 
     def test_healthcare_model_does_not_include_an_ended_week_on_saturday(self):
         result = subprocess.run(

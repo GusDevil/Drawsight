@@ -349,6 +349,8 @@ details summary { cursor: pointer; }
 .verdict.close { border-left-color: var(--forecast-fill); background: var(--forecast-bg); }
 .verdict.wait { border-left-color: var(--you); background: #EAF0FF; }
 .verdict.calm { border-left-color: var(--line); }
+.verdict[data-calc] { padding: 14px 16px; }
+.verdict[data-calc] p { margin: 4px 0 10px; }
 .next-steps { display: grid; gap: 8px; margin-top: 10px; }
 .next-steps a { display: flex; align-items: center; min-height: 48px; padding: 8px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; font-weight: 700; }
 .next-steps a::after { content: "→"; margin-left: auto; color: var(--you); }
