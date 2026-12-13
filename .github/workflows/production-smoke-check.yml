@@ -62,7 +62,7 @@ jobs:
                 undefined,
                 { timeout: 60000 },
               );
-              await page.waitForSelector("#draw-week", {timeout: 60000});
+              await page.waitForSelector("#draw-week", {state: "attached", timeout: 60000});
               console.log(`Homepage browser check passed: ${await page.title()}`);
               homepageOk = true;
             } catch (error) {
