@@ -25,7 +25,7 @@ def r1(x): return None if x is None or (isinstance(x, float) and math.isnan(x)) 
 CT = json.load(open(f'{PIPE}/category_tests.json')) if os.path.exists(f'{PIPE}/category_tests.json') else {'types': {}, 'pooled_small': {}}
 METHODS = json.load(open(f'{PIPE}/category_methods.json'))
 # The forecast routing below is implemented per method; registry changes alone cannot switch a category to a method it cannot route.
-# Only the categories in SWITCHABLE_TYPES can change, and only between the history-only methods in ROUTABLE_METHODS
+# Only the categories and methods in method_selector.ROUTABLE_BY_TYPE can change
 # (the machine's method_selector.py makes those changes after a strict bar, a live trial and probation).
 DEFAULT_METHODS = {
     'Healthcare': 'avg_sim_ens', 'CEC': 'simulation', 'French': 'avg_sim_ens',
@@ -34,10 +34,9 @@ DEFAULT_METHODS = {
     'Transport': 'last_size_adj', 'Military': 'last_size_adj', 'Researchers': None,
     'General': None, 'FSW': None, 'FST': None, 'Agriculture': None,
 }
-SWITCHABLE_TYPES = ('PNP', 'Physicians', 'SeniorManagers', 'STEM', 'Education', 'Transport', 'Military')
-ROUTABLE_METHODS = ('mean_last3', 'last_size_adj')
+from method_selector import ROUTABLE_BY_TYPE
 if set(METHODS) != set(DEFAULT_METHODS) or any(
-        METHODS[t] != DEFAULT_METHODS[t] and not (t in SWITCHABLE_TYPES and METHODS[t] in ROUTABLE_METHODS) for t in DEFAULT_METHODS):
+        METHODS[t] != DEFAULT_METHODS[t] and METHODS[t] not in ROUTABLE_BY_TYPE.get(t, ()) for t in DEFAULT_METHODS):
     raise ValueError('Category method registry does not match implemented forecast routing')
 AUTO_NOTE = (' The machine chose this method itself: it beat the previous one in walk-forward tests and a live trial, and it switches back '
              'automatically if it then does worse.')
@@ -45,12 +44,15 @@ from size_model import size_probs
 SMALL_RULE = 'Too few rounds to test a method for this category alone. Uses the method that did best across all small categories in walk-forward tests: the last cutoff, moved for the difference in round size (healthcare\'s measured size effect). The pool simulation\'s figure is shown beside it but not used: it missed badly on physicians and senior managers.'
 SMALL_MEAN = 'The mean of the last 3 cutoffs of this category.' + AUTO_NOTE + ' The size-moved last cutoff is shown beside it.'
 def _small(tp): return SMALL_RULE if METHODS[tp] == 'last_size_adj' else SMALL_MEAN
+def _auto(tp, text):
+    names = {'simulation': 'the pool simulation', 'ensemble': 'the statistical ensemble', 'avg_sim_ens': 'the average of the pool simulation and the statistical ensemble'}
+    return text if METHODS[tp] == DEFAULT_METHODS[tp] else f'Uses {names.get(METHODS[tp], METHODS[tp])}.' + AUTO_NOTE
 TYPES = {  # id: (name, kind, how we forecast it, confidence, chosen method in category_tests)
     'Healthcare': ('Healthcare and social services', 'category', 'Two models side by side and averaged: the pool simulation and an equation fitted to IRCC\'s healthcare rounds. Averaging two models beat either alone in walk-forward tests.', 'high', METHODS['Healthcare']),
-    'CEC': ('Canadian Experience Class', 'program', 'The pool simulation. Best of every method tested on 30 CEC rounds since April 2025 (average miss 1.6 points; the statistical ensemble 2.8).', 'high', METHODS['CEC']),
-    'French': ('French-language proficiency', 'category', 'Average of the pool simulation and the statistical ensemble. The average beat each model alone on 18 French rounds, in 2025 and in 2026.', 'medium', METHODS['French']),
+    'CEC': ('Canadian Experience Class', 'program', _auto('CEC', 'The pool simulation. Best of every method tested on 30 CEC rounds since April 2025 (average miss 1.6 points; the statistical ensemble 2.8).'), 'high', METHODS['CEC']),
+    'French': ('French-language proficiency', 'category', _auto('French', 'Average of the pool simulation and the statistical ensemble. The average beat each model alone on 18 French rounds, in 2025 and in 2026.'), 'medium', METHODS['French']),
     'PNP': ('Provincial Nominee Program', 'program', ('Mean of the last 3 PNP cutoffs. It beat every other method in walk-forward tests in both 2025 and 2026. PNP cutoffs include the 600 nomination points and swing widely.' if METHODS['PNP'] == 'mean_last3' else 'The last PNP cutoff, moved for the difference in round size.' + AUTO_NOTE + ' PNP cutoffs include the 600 nomination points and swing widely.'), 'medium', METHODS['PNP']),
-    'Trades': ('Trades', 'category', 'The pool simulation: best of the methods tested on IRCC\'s 3 trades rounds since April 2025. Three rounds is a small test, so the range is wide.', 'low', METHODS['Trades']),
+    'Trades': ('Trades', 'category', _auto('Trades', 'The pool simulation: best of the methods tested on IRCC\'s 3 trades rounds since April 2025. Three rounds is a small test, so the range is wide.'), 'low', METHODS['Trades']),
     'Physicians': ('Physicians with Canadian work experience', 'category', _small('Physicians'), 'low', METHODS['Physicians']),
     'SeniorManagers': ('Senior managers with Canadian work experience', 'category', _small('SeniorManagers'), 'low', METHODS['SeniorManagers']),
     'Researchers': ('Researchers with Canadian work experience', 'category', 'No round yet: nothing to test or repeat.', 'none', METHODS['Researchers']),
@@ -283,17 +285,28 @@ def _type_forecast(tp):
                 row['statistical'] = stat.get(row['size'])
         return dict(date=d0, rows=rows, source='combined')
     dk, sb = next_sandbox(tp); stat = {r['size']: r for r in nr_by_size(tp)}
-    if tp == 'CEC' and sb:
-        rows = [dict(size=int(z), cutoff=c, low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=c,
-                     statistical=stat.get(int(z), {}).get('cutoff')) for z, c in sorted(sb.items(), key=lambda kv: int(kv[0]))]
-        return dict(date=dk, rows=rows, source='sandbox')
+    def pick(sim, ens):
+        """Headline value and source for the method in use; the other model is shown beside it. Falls back to the simulation if one is missing."""
+        m = METHODS[tp]
+        if m == 'ensemble' and ens is not None: return ens, 'statistical'
+        if m == 'avg_sim_ens' and ens is not None and sim is not None: return (sim + ens) / 2, 'average'
+        if sim is not None: return sim, 'sandbox'
+        return ens, 'statistical'
+    if tp in ('CEC', 'Trades') and sb:
+        rows, srcs = [], []
+        for z, c in sorted(sb.items(), key=lambda kv: int(kv[0])):
+            st = stat.get(int(z), {}).get('cutoff')
+            if tp == 'Trades' and st is None: st = r1(float(T[T.type == tp].crs.iloc[-1]) + SLOPE * math.log(int(z) / float(T[T.type == tp].itas.iloc[-1])))
+            v, src = pick(c, st); srcs.append(src)
+            rows.append(dict(size=int(z), cutoff=r1(v), low=int(math.floor(v - half)), high=int(math.ceil(v + half)), sandbox=c, statistical=st))
+        return dict(date=dk, rows=rows, source=max(set(srcs), key=srcs.count))
     if tp == 'French' and stat:
-        rows = []
+        rows, srcs = [], []
         for z, r in sorted(stat.items()):
             sv = sb.get(str(z)) if sb else None
-            c = (r['cutoff'] + sv) / 2 if sv is not None else r['cutoff']
+            c, src = pick(sv, r['cutoff']); srcs.append(src)
             rows.append(dict(size=z, cutoff=r1(c), low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=sv, statistical=r['cutoff']))
-        return dict(date=NR.get(tp, {}).get('date'), rows=rows, source='average' if sb else 'statistical')
+        return dict(date=NR.get(tp, {}).get('date'), rows=rows, source=max(set(srcs), key=srcs.count))
     sub = T[T.type == tp]
     if not len(sub): return dict(date=None, rows=[], source='none')
     last_c, last_z = float(sub.crs.iloc[-1]), float(sub.itas.iloc[-1])
@@ -304,10 +317,6 @@ def _type_forecast(tp):
         return dict(date=date, rows=[dict(size=z, cutoff=r1(c), low=int(math.floor(c - half)), high=int(math.ceil(c + half)),
                                          statistical=r1(st) if st is not None else None,
                                          sandbox=sb.get(str(z)) if sb and dk == date else None)], source='mean_last3')
-    if tp == 'Trades' and sb:
-        rows = [dict(size=int(z), cutoff=r1(c), low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=c,
-                     statistical=r1(last_c + SLOPE * math.log(int(z) / last_z))) for z, c in sorted(sb.items(), key=lambda kv: int(kv[0]))]
-        return dict(date=dk, rows=rows, source='sandbox')
     # small categories: last cutoff moved for size (pooled best); the simulation beside it
     s26 = sub[sub.date >= '2026-01-01']; typ = int(s26.itas.median()) if len(s26) else int(last_z)
     sizes = sorted({int(last_z), typ, 250, 500, 1000, 1500, 2000, 3000} if tp not in ('Physicians', 'Military') else {int(last_z)})

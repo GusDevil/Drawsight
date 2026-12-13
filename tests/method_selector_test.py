@@ -44,10 +44,16 @@ class SelectorTest(unittest.TestCase):
         self.assertEqual([e['kind'] for e in ev], ['rolled_back'])
         self.assertIsNotNone(st['types']['PNP']['cooldown_after_round'])
 
-    def test_other_categories_untouched(self):
-        m, _, ev = ms.evaluate({'types': {'CEC': {'rows': rows(10, 20, 5)}}}, {'CEC': 'simulation'}, {}, 't')
-        self.assertEqual(m, {'CEC': 'simulation'})
+    def test_unrouted_categories_untouched(self):
+        m, _, ev = ms.evaluate({'types': {'Healthcare': {'rows': rows(10, 20, 5)}}}, {'Healthcare': 'avg_sim_ens'}, {}, 't')
+        self.assertEqual(m, {'Healthcare': 'avg_sim_ens'})
         self.assertEqual(ev, [])
+
+    def test_model_based_categories_can_switch(self):
+        r = [dict(x, simulation=x['mean_last3'], ensemble=x['last_size_adj']) for x in rows(10, 20, 5)]
+        m, st, ev = ms.evaluate({'types': {'CEC': {'rows': r}}}, {'CEC': 'simulation'}, {}, 't')
+        self.assertEqual([e['kind'] for e in ev], ['candidate'])
+        self.assertEqual(st['types']['CEC']['candidate']['method'], 'ensemble')
 
 
 if __name__ == '__main__':
