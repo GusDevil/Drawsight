@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "observations": [
+    {
+      "as_of": "2026-12-06",
+      "counts": [
+        7097,
+        16290,
+        45586,
+        9817,
+        9932,
+        10270,
+        11329,
+        11828,
+        12932,
+        14302,
+        15352,
+        12618,
+        11233,
+        46437,
+        779
+      ],
+      "snapshot_sha256": "e0b6d3acc84fa4903f4e36d67a521a1fa453d5cad56e72ec744b9f217628d949",
+      "observed_at": "2026-12-13T12:57:41.577764+00:00",
+      "archive_run_id": "49112335134",
+      "archive_attempt": "1",
+      "archive_manifest_sha256": "ff2c30dff26d01369ec21ccabbe3adc7c755aabec54b16d2e4b08253d49ccb3a"
+    }
+  ]
+}
