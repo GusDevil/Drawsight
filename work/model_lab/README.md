@@ -119,7 +119,7 @@ the current UTC day, generation is explicitly deferred to avoid using a same-day
 site update and trigger its alert. `publish_candidate` restores the verified archive and writes only the experimental
 cutoff and range by category and size. It checks the complete baseline forecast hash and values before publishing;
 the site hides comparisons when the forecast generation timestamp no longer matches. It does not publish private source
-files or the candidate's internal fingerprints. Challenger results are not yet automatically scored after each draw.
+files or the candidate's internal fingerprints.
 New site exports include a timezone-aware, sub-minute generation time so the verifier can distinguish an official capture
 and forecast generated within the same minute. It does not relax ordering checks for older minute-precision exports, and
 runner timestamps do not independently prove when an input or forecast was published.
@@ -137,6 +137,15 @@ excluded rounds rather than substituting an older or differently sized forecast.
 and reports accuracy, bias, and available interval coverage by category. It always blocks promotion: the supplied hashes and
 runner timestamps do not independently prove preregistration, and a frozen protocol, validated baseline identity, promotion
 gates and rollback mechanism are still required.
+
+The machine indexes each previously published challenger against its verified private archive, recording when the
+publication was observed. After a successful direct IRCC feed capture, `challenger_record` restores and verifies the
+official observation and the most recent challenger observed before midnight UTC on the draw date. It scores only the
+exact invitation size, explicitly excludes ambiguous or unsupported cases, and updates `site/data/challenger_record.json`.
+Later official corrections update the descriptive results. The lookback explorer can filter these research results,
+which may include different model versions; they are not promotion evidence. If archive verification fails, the workflow
+reports failure without blocking ordinary site updates or overwriting prior scores. Runner timestamps do not independently
+prove publication time, and observations made on the draw date are not eligible.
 
 ## Cross-category transfer conclusion
 

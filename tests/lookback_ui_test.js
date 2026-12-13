@@ -2,12 +2,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-async function render(week) {
+async function render(week, challenger = []) {
   const elements = Object.fromEntries(['#main', '#wk', '#prev', '#next', '#wk-body', '#log',
     '#history-type', '#history-model', '#history-year', '#history-results']
     .map(id => [id, {innerHTML: '', value: '', listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; }}]));
   const window = {DS: {
-    data: async () => ({weeks: [week], logged: []}), esc: String, fmtDate: String,
+    data: async name => name === 'challenger_record' ? {rounds: challenger} : {weeks: [week], logged: []}, esc: String, fmtDate: String,
     fmtRange: (a, b) => `${a}–${b}`, addDays: d => d, pct: p => `${Math.round(p * 100)}%`,
     n0: String, n1: String, typeName: String, adSlot: () => '', simNote: () => '',
     D: d => new Date(d), $: id => elements[id], $$: () => []
@@ -44,5 +44,17 @@ async function render(week) {
   round['#history-model'].listeners.change();
   assert.match(round['#history-results'].innerHTML, /1 saved forecast; 0 at the actual size/);
   assert.match(round['#history-results'].innerHTML, /No comparable saved forecasts/);
+  const scored = await render({monday: '2026-12-07', week_call: null, rounds: [{
+    n: 1, type: 'CEC', date: '2026-12-09', size: 2000, cutoff: 510, models: [], matched: []
+  }]}, [{round: '1', type: 'CEC', date: '2026-12-09', size: 2000, actual: 510, status: 'scored',
+    challenger: 508, challenger_error: -2, challenger_low: 500, challenger_high: 515, challenger_in_range: true}]);
+  assert.match(scored['#wk-body'].innerHTML, /Experimental challenger:<\/b> 508, miss -2/);
+  assert.match(scored['#history-results'].innerHTML, /Experimental challenger \(research\)/);
+  const stale = await render({monday: '2026-12-07', week_call: null, rounds: [{
+    n: 1, type: 'CEC', date: '2026-12-09', size: 2000, cutoff: 511, models: [], matched: []
+  }]}, [{round: '1', type: 'CEC', date: '2026-12-09', size: 2000, actual: 510, status: 'scored',
+    challenger: 508, challenger_error: -2}]);
+  assert.doesNotMatch(stale['#wk-body'].innerHTML, /Experimental challenger:<\/b>/);
+  assert.match(stale['#history-results'].innerHTML, /No comparable saved forecasts/);
   console.log('Completed-week archive rendering passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });
