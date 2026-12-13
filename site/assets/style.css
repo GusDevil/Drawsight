@@ -494,3 +494,5 @@ a.g-res { display: grid; gap: 4px; padding: 12px 8px; margin: 0 -8px; border-rad
 a.g-res:hover, a.g-res:focus-visible { background: color-mix(in srgb, var(--c) 8%, #fff); border-left-color: var(--c); color: inherit; }
 .g-go { font-size: 14px; font-weight: 700; color: var(--you); opacity: .85; margin-top: 2px; }
 a.g-res:hover .g-go { opacity: 1; text-decoration: underline; }
+
+.holiday-note{background:#FFF7E0;border:1px solid #F1D88A;border-radius:var(--r);padding:8px 12px;margin:8px 0;font-size:.9rem}

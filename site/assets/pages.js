@@ -274,6 +274,7 @@
     wks.forEach(wk => (wk.expected || []).forEach(e => {
       const f = e.forecast || {}; const top = mostLikelyRow(f.rows || [], f.typical_size);
       if (!top || !f.date || f.date < today || e.p_now < 0.1) return;
+      const wd = new Date(f.date + 'T12:00:00Z').getUTCDay(); if (wd === 0 || wd === 6) return;
       out.push({e, f, top, date: f.date});
     }));
     return out.sort((a, b) => a.date.localeCompare(b.date) || b.e.p_now - a.e.p_now);
@@ -430,7 +431,8 @@
     const unlikely = wk.expected.filter(e => e.p_now > 0 && e.p_now < 0.05);
     const nextMain = next ? next.expected.filter(e => e.p_now >= 0.10) : [];
     const nextLow = next ? next.expected.filter(e => e.p_now > 0 && e.p_now < 0.10) : [];
-    const nextBlock = next ? `<span id="next-week"></span><h2>${today >= next.monday ? 'Expected draw week' : 'Next expected draw week'}: ${esc(fmtRange(next.monday, next.friday))}</h2>
+    const closedNote = wk => (wk && wk.closed_days && wk.closed_days.length) ? `<p class="holiday-note">🗓 <strong>Holiday schedule:</strong> ${wk.closed_days.map(d => esc(d.day + ' ' + fmtDate(d.date, 'day') + ' (' + d.reason + ')')).join(', ')}. IRCC does not draw on these days, so rounds are pushed earlier in the week or skipped, and chances are lower.</p>` : '';
+    const nextBlock = next ? `<span id="next-week"></span><h2>${today >= next.monday ? 'Expected draw week' : 'Next expected draw week'}: ${esc(fmtRange(next.monday, next.friday))}</h2>${closedNote(next)}
       <p class="muted">Early call${next.call_made_at ? `, saved ${esc(fmtDate(String(next.call_made_at).slice(0, 10), 'y'))}` : ''}. These are estimates, not an IRCC schedule; draws can happen in other weeks.${w.today !== today ? ' The view has not yet been updated today.' : ''}</p>
       <section class="week" aria-label="Next expected draw week, day by day">${weekStrip(Object.assign({happened: [], in_progress: false}, next), today, {minP: 0.10, anyMin: 0.10, context: modelContext})}
         <div class="legend"><span><span class="key f"></span>Forecast, with each model's projection and margin</span></div></section>

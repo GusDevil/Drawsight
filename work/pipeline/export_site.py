@@ -42,6 +42,7 @@ AUTO_NOTE = (' The machine chose this method itself: it beat the previous one in
              'automatically if it then does worse.')
 from size_model import size_probs
 import generated_methods as GM
+import ircc_calendar as IC
 SMALL_RULE = 'Too few rounds to test a method for this category alone. Uses the method that did best across all small categories in walk-forward tests: the last cutoff, moved for the difference in round size (healthcare\'s measured size effect). The pool simulation\'s figure is shown beside it but not used: it missed badly on physicians and senior managers.'
 SMALL_MEAN = 'The mean of the last 3 cutoffs of this category.' + AUTO_NOTE + ' The size-moved last cutoff is shown beside it.'
 def _small(tp): return SMALL_RULE if METHODS[tp] == 'last_size_adj' else SMALL_MEAN
@@ -533,6 +534,16 @@ def our_call(rnd):
     x = x.iloc[0]
     return dict(forecast=r1(x.forecast), low=r1(x.low), high=r1(x.high), size_used=str(x.size_used), error=r1(x.error), in_range=bool(x.in_range),
                 made_at=str(x.made_at), source=str(x.source))
+def calendar_fix(e, mon):
+    # keep forecast dates on an open Mon-Fri day of the right week; weeks with closed days lower the chance of a draw
+    dates = list(T[T.type == e['type']].date)
+    f = e.get('forecast')
+    if f and f.get('date'):
+        d = IC.place_in_week(mon, dates, TODAY)
+        if d: f['date'] = str(d)
+    k = IC.open_share(mon, dates, TODAY)
+    if k < 1:
+        e['p_now'] = round(e['p_now'] * k, 3); e['holiday_factor'] = round(k, 2)
 def build_week(mon, live=True):
     fri = mon + pd.Timedelta(days=4); sun = mon + pd.Timedelta(days=6)
     happened = [x for x in rounds if mon <= pd.Timestamp(x['date']) <= sun]
@@ -552,7 +563,9 @@ def build_week(mon, live=True):
             f = type_forecast(tp) if live else None
             exp.append(dict(type=tp, name=TYPES.get(tp, (tp,))[0], p_before_week=round(p0, 3), p_now=round(p_now, 3), s_later=s_used, forecast=f,
                             margin=MARGIN.get(tp), confidence=TYPES.get(tp, ('', '', '', 'low'))[3], method=TYPES.get(tp, ('', '', ''))[2]))
-    return dict(monday=str(mon.date()), friday=str(fri.date()), grid_week=grid_week(mon), in_progress=in_progress,
+    for e in exp:
+        if TODAY <= fri: calendar_fix(e, mon)
+    return dict(monday=str(mon.date()), friday=str(fri.date()), grid_week=grid_week(mon), in_progress=in_progress, closed_days=IC.week_notes(mon),
                 happened=happened, expected=exp, call_made_at=call['made_at'] if call else None)
 collect_live()
 this_mon = monday(TODAY)
@@ -569,6 +582,10 @@ if WC.get('week_start') and pd.Timestamp(WC['week_start']) > this_mon:
         if e['type'] == 'Healthcare' and hc_next:
             e['forecast'] = dict(date=hc_next[0], rows=hc_by_size(hc_next[0]), source='combined')
             z, ms = models_at('Healthcare', e['forecast'], date_key=hc_next[0]); e['forecast']['models_size'] = z; e['forecast']['models'] = ms
+if nxt:
+    for e in nxt['expected']:
+        calendar_fix(e, nm)
+    nxt['closed_days'] = IC.week_notes(nm)
 dump('week.json', dict(made_at=NOW, today=str(TODAY.date()), this_week=cur, next_week=nxt,
                        note='IRCC does not announce round dates in advance. Rounds listed under "Happened" are confirmed by IRCC. Everything else is a forecast.'))
 
