@@ -1,0 +1,34 @@
+{
+ "current (launch context, all past rounds equal)": {
+  "group": -1.0825338144034642,
+  "exact": -2.2307512735470763
+ },
+ "uniform": {
+  "group": -1.0986122886681096,
+  "exact": -2.197224577336219
+ },
+ "launch context, recent rounds weigh more (half-life 3)": {
+  "group": -1.0262398261375105,
+  "exact": -2.1744572852811235
+ },
+ "launch context, half-life 6": {
+  "group": -1.0358615340822808,
+  "exact": -2.184078993225893
+ },
+ "no context, half-life 3": {
+  "group": -1.1567814142616821,
+  "exact": -2.304998873405294
+ },
+ "healthcare+STEM+trades+education rounds, half-life 1 year": {
+  "group": -1.0280980160133746,
+  "exact": -2.176315475156987
+ },
+ "same, half-life 2 years": {
+  "group": -1.0266501704427144,
+  "exact": -2.174867629586327
+ },
+ "lean towards the last non-launch round's group": {
+  "group": -1.5090859255172768,
+  "exact": -2.657303384660889
+ }
+}

@@ -106,5 +106,10 @@
  "fetch_failures": 0,
  "last_feed_ok": "2026-12-12T19:25",
  "pending_rebuild": false,
- "healthcare_combined_available": true
+ "healthcare_combined_available": true,
+ "method_review": {
+  "at": "2026-12-13T01:04",
+  "flags": [],
+  "ran_ok": true
+ }
 }
