@@ -10,6 +10,7 @@ Ranges = 90% of absolute misses in the 2025-2026 backtests (err90.json).
 CAUTION: before the first post-Nov 3, 2026 round of a type, these are NO-CHANGE baselines (they cannot see the rescore);
 use registry.json (made with the full rescore model, data_ircc/final7.py) for those rounds instead."""
 import sys, os, json, itertools, importlib, numpy as np, pandas as pd
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', 'pipeline')); import ircc_calendar as IC
 B = "/home/claude"; L = f"{B}/ee_model/live"
 CFG = json.load(open(f"{L}/config.json")); ERR = json.load(open(f"{L}/err90.json"))
 T = pd.read_csv(f"{B}/ee_model/data/ircc_rounds.csv", parse_dates=["date", "asof"]).sort_values(["date", "round"])
@@ -39,10 +40,14 @@ def snapshots(since):
     return S
 def next_date(t):
     nd = CFG.get("next_dates", {}).get(t)
-    if nd and pd.Timestamp(nd) > asof: return pd.Timestamp(nd)
+    def on_open_day(d):
+        d = pd.Timestamp(d)
+        while not IC.is_draw_day(d): d += pd.Timedelta(days=1)
+        return d
+    if nd and pd.Timestamp(nd) > asof: return on_open_day(nd)
     prev = D[D.type == t]; g = prev.date.diff().dt.days.dropna().values[-3:]
     d = prev.date.iloc[-1] + pd.Timedelta(days=int(np.median(g)) if len(g) else 14)
-    return max(d, asof + pd.Timedelta(days=1))
+    return on_open_day(max(d, asof + pd.Timedelta(days=1)))
 out = {"as_of": str(asof.date()), "last_round": int(T["round"].max()), "last_round_date": str(T.date.max().date()), "types": {}}
 # ---------------- CEC pool model (poolcore, run in a scratch work dir)
 work = f"{L}/work"; os.makedirs(work, exist_ok=True)

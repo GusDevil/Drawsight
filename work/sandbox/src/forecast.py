@@ -1,9 +1,28 @@
 """Play the next rounds forward from the sandbox's state after the last IRCC round."""
 import os, sys, json, hashlib, numpy as np, pandas as pd
 sys.path.insert(0, '/home/claude/work/sandbox/src'); import run as RN, engine as E
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', 'pipeline')); import ircc_calendar as IC
 SIZES = (1000, 2000, 2500, 3000, 3500, 4000, 4500, 5000)
 FR_MODE = 'fortnight'
 GRID_ANCHOR = '2026-11-23'   # Monday of a draw week; IRCC's 2026 draw weeks fall on a 14-day grid from here (config draw_grid_anchor)
+def _open_day(d, history, today):
+    # IRCC draws Mon-Fri, never on a federal holiday or in the Christmas break. A weekend date moves to the coming week;
+    # the date then goes on the type's usual weekday that week (or the next open day when that day is closed)
+    d = pd.Timestamp(d).normalize()
+    if d.weekday() >= 5: d += pd.Timedelta(days=7 - d.weekday())
+    mon = d - pd.Timedelta(days=d.weekday())
+    p = IC.place_in_week(mon.date(), list(history), today.date())
+    p = pd.Timestamp(p) if p is not None else d
+    while not IC.is_draw_day(p): p += pd.Timedelta(days=1)
+    return p
+def _slot_days(mon, R, OFF):
+    # one open day per round, at its usual weekday; a closed day moves later in the week, else to the last open day
+    openers = [pd.Timestamp(d) for d in IC.open_days(mon.date())]
+    out = []
+    for t in R:
+        want = mon + pd.Timedelta(days=OFF[t]); later = [d for d in openers if d >= want and d not in out]
+        out.append(later[0] if later else (openers[-1] if openers else None))
+    return out
 def schedule_auto(cec=True, today=None):
     """FR_MODE 'auto' (Dec 9 2026, site build): the 'hist' schedule built from the data instead of typed dates.
     French: every 24 days after the last French round (3 rounds). Draw weeks: the next 4 weeks on the 14-day grid that still have a
@@ -21,6 +40,7 @@ def schedule_auto(cec=True, today=None):
     fl = T[T.type == 'French'].date.max(); k = 1
     while sum(1 for e in ev if e[1] == 'French') < 3:
         fd = fl + pd.Timedelta(days=24 * k); k += 1
+        fd = _open_day(fd, T[T.type == 'French'].date, today)
         if fd >= start: ev.append((D(str(fd.date())), 'French', 5000))
     g0 = pd.Timestamp(GRID_ANCHOR); w = g0 + pd.Timedelta(days=14 * max(0, (start - g0).days // 14)); weeks = 0
     while weeks < 4:
@@ -29,12 +49,13 @@ def schedule_auto(cec=True, today=None):
         if fri >= start and 'Healthcare' not in done:
             R = [t for t in ('PNP', 'CEC', 'Physicians', 'HC?') if t not in done and (cec or t != 'CEC')]
             if mon >= start:   # week not started: fixed weekday slots (Mon PNP, Tue CEC, Wed physicians, Thu healthcare)
-                OFF = {'PNP': 0, 'CEC': 1, 'Physicians': 2, 'HC?': 3}; days = [mon + pd.Timedelta(days=OFF[t]) for t in R]
+                OFF = {'PNP': 0, 'CEC': 1, 'Physicians': 2, 'HC?': 3}; days = _slot_days(mon, R, OFF)
             else:            # week under way: the remaining rounds on the next days
-                days = [d for d in pd.date_range(start, fri)]
+                days = [d for d in pd.date_range(start, fri) if IC.is_draw_day(d)]
                 while len(days) < len(R) and len(R) > 2: R.pop(0)
                 if len(days) < len(R): R = ['HC?']
             for t, d in zip(R, days):
+                if d is None: continue
                 ev.append((D(str(d.date())), t, {'PNP': None, 'CEC': 3000, 'Physicians': 250, 'HC?': None}[t]))
             weeks += 1
         w += pd.Timedelta(days=14)

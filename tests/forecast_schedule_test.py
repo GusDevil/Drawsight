@@ -32,9 +32,21 @@ class ForecastScheduleTests(unittest.TestCase):
             {"date": "2026-12-09", "type": "CEC"},
         ], "2026-12-22")
         self.assertTrue(all(date >= "2026-12-22" for date, _, _ in events))
+        # Christmas week has only Tue and Wed open, so PNP and CEC drop out
         self.assertEqual(next((date, kind) for date, kind, _ in events if kind != "French"),
-                         ("2026-12-22", "PNP"))
+                         ("2026-12-22", "Physicians"))
         self.assertNotIn(("2026-12-19", "French", 5000), events)
+
+    def test_dates_avoid_weekends_and_holidays(self):
+        events = self.events([
+            {"date": "2026-11-25", "type": "French"},
+            {"date": "2026-12-09", "type": "CEC"},
+        ], "2026-12-14")
+        dates = [(date, kind) for date, kind, _ in events]
+        self.assertIn(("2026-12-21", "PNP"), dates)
+        self.assertIn(("2026-12-23", "French"), dates)
+        self.assertNotIn("2026-12-24", [date for date, _ in dates])
+        self.assertTrue(all(pd.Timestamp(date).weekday() < 5 for date, _ in dates))
 
     def test_in_progress_week_uses_remaining_day(self):
         events = self.events([
@@ -61,7 +73,7 @@ class ForecastScheduleTests(unittest.TestCase):
             {"date": "2026-12-10", "type": "Healthcare"},
         ], "2026-12-11", cec=False)
         healthcare = [date for date, kind, _ in events if kind == "HC?"]
-        self.assertEqual(healthcare[0], "2026-12-24")
+        self.assertEqual(healthcare[0], "2026-12-23")  # Dec 24 is in the Christmas break
         self.assertFalse(any(kind == "CEC" for _, kind, _ in events))
 
 
