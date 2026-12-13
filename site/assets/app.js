@@ -286,6 +286,14 @@
   document.addEventListener('DOMContentLoaded', () => {
     shell();
     const fn = window.PAGES && window.PAGES[document.body.dataset.page];
-    if (fn) fn().then(() => fillAds()).catch(err => { console.error(err); const m = $('#main'); if (m) m.insertAdjacentHTML('afterbegin', `<div class="alert">Part of this page could not load (${esc(err.message)}). Refresh to try again.</div>`); });
+    if (fn) fn().then(() => fillAds()).catch(err => {
+      console.error(err);
+      const m = $('#main');
+      if (m) {
+        const loading = $('#loading-state', m);
+        if (loading) loading.textContent = 'The latest results and forecasts are temporarily unavailable.';
+        m.insertAdjacentHTML('afterbegin', '<div class="alert">Part of this page could not load. Refresh to try again.</div>');
+      }
+    });
   });
 })();

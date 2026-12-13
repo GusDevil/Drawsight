@@ -6,4 +6,8 @@
 /data/*
   Cache-Control: public, max-age=300, must-revalidate
 /assets/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, no-cache
+/
+  Cache-Control: public, no-cache
+/*.html
+  Cache-Control: public, no-cache

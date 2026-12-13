@@ -35,10 +35,32 @@ jobs:
           let explorerOk = false;
           let poolOk = false;
           const feedFailures = [];
+          const pageFailures = [];
+          const resourceFailures = [];
 
           try {
             const context = await browser.newContext();
             const page = await context.newPage();
+            const pageErrors = [];
+            page.on("pageerror", error => pageErrors.push(error.message));
+            const isSiteResource = url => {
+              const parsed = new URL(url);
+              return parsed.origin === new URL(baseUrl).origin && /^\/(?:data|assets)\//.test(parsed.pathname);
+            };
+            page.on("response", response => {
+              if (isSiteResource(response.url()) && response.status() >= 400) {
+                resourceFailures.push(`${response.status()} ${response.url()}`);
+              }
+            });
+            page.on("requestfailed", request => {
+              const error = request.failure()?.errorText;
+              if (isSiteResource(request.url()) && error !== "net::ERR_ABORTED") {
+                resourceFailures.push(`${error} ${request.url()}`);
+              }
+            });
+            // Simulate a browser with the incompatible old, unversioned script cached.
+            await page.route("**/assets/app.js", route => route.abort());
+            await page.route("**/assets/crs.js", route => route.abort());
             let homepageResponse;
             try {
               homepageResponse = await page.goto(`${baseUrl}/`, {
@@ -64,6 +86,10 @@ jobs:
                 { timeout: 60000 },
               );
               await page.waitForSelector("#draw-week", {state: "attached", timeout: 60000});
+              if (!await page.locator('script[src^="assets/app.js?v="]').count() ||
+                  await page.locator("#main > .alert").count()) {
+                throw new Error("Homepage uses an unversioned script or displays a loading error");
+              }
               console.log(`Homepage browser check passed: ${await page.title()}`);
               homepageOk = true;
             } catch (error) {
@@ -130,8 +156,44 @@ jobs:
               console.log(`Pool browser check failed: ${error.message}`);
             }
 
-            if (!homepageOk || !explorerOk || !poolOk || feedFailures.length) {
-              throw new Error(`Browser smoke check failed: homepage=${homepageOk}; explorer=${explorerOk}; pool=${poolOk}; feeds=${feedFailures.join(", ")}`);
+            const otherPages = [
+              ["/forecasts.html", "#forecast-tabs", async () => {
+                for (const tab of await page.locator("#forecast-tabs [role=tab]").all()) await tab.click();
+              }],
+              ["/calculator.html", "#calc-tabs", async () => {
+                for (const tab of await page.locator("#calc-tabs [role=tab]").all()) await tab.click();
+              }],
+              ["/lookback.html", "#history-results", async () => {
+                await page.locator("#prev").click();
+                await page.locator("#next").click();
+              }],
+              ["/record.html", "#alltests table"],
+              ["/how.html", "#main h1"],
+              ["/about.html", "#main h1"],
+              ["/privacy.html", "#main h1"],
+              ["/terms.html", "#main h1"],
+              ["/changelog.html", "#main h1"],
+            ];
+            for (const [url, selector, interact] of otherPages) {
+              const errorCount = pageErrors.length;
+              try {
+                const response = await page.goto(new URL(url, baseUrl).href, {waitUntil: "domcontentloaded", timeout: 60000});
+                if (!response || !response.ok()) throw new Error(`HTTP ${response?.status()}`);
+                await page.waitForSelector(selector, {timeout: 30000});
+                if (interact) await interact();
+                if (!await page.locator('script[src^="assets/app.js?v="]').count() ||
+                    await page.locator("#main > .alert").count()) {
+                  throw new Error("Unversioned script or visible loading error");
+                }
+                if (pageErrors.length > errorCount) throw new Error(pageErrors.slice(errorCount).join("; "));
+                console.log(`${url} browser check passed`);
+              } catch (error) {
+                pageFailures.push(`${url}: ${error.message}`);
+              }
+            }
+
+            if (!homepageOk || !explorerOk || !poolOk || feedFailures.length || pageFailures.length || pageErrors.length || resourceFailures.length) {
+              throw new Error(`Browser smoke check failed: homepage=${homepageOk}; explorer=${explorerOk}; pool=${poolOk}; feeds=${feedFailures.join(", ")}; pages=${pageFailures.join(", ")}; errors=${pageErrors.join(", ")}; resources=${resourceFailures.join(", ")}`);
             }
           } finally {
             await browser.close();

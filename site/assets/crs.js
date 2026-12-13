@@ -234,11 +234,13 @@
       if (s > base) out.push({label, gain: s - base, total: s, how: how || ''});
     };
     const l1 = (p.lang1 && p.lang1.clb) || [0, 0, 0, 0];
-    l1.forEach((c, i) => {
-      if (c < 10) tryIt(`${ABIL[i]} one level higher (CLB ${c} to ${c + 1})`, q => { q.lang1.clb[i] = c + 1; }, 'Retake the test');
-    });
-    if (Math.min(...l1) < 9) tryIt('CLB 9 in all four abilities', q => { q.lang1.clb = q.lang1.clb.map(c => Math.max(c, 9)); }, 'Retake the test');
-    if (Math.min(...l1) < 10) tryIt('CLB 10 in all four abilities', q => { q.lang1.clb = q.lang1.clb.map(c => Math.max(c, 10)); }, 'Retake the test');
+    if (p.lang1 && p.lang1.clb) {
+      l1.forEach((c, i) => {
+        if (c < 10) tryIt(`${ABIL[i]} one level higher (CLB ${c} to ${c + 1})`, q => { q.lang1.clb[i] = c + 1; }, 'Retake the test');
+      });
+      if (Math.min(...l1) < 9) tryIt('CLB 9 in all four abilities', q => { q.lang1.clb = q.lang1.clb.map(c => Math.max(c, 9)); }, 'Retake the test');
+      if (Math.min(...l1) < 10) tryIt('CLB 10 in all four abilities', q => { q.lang1.clb = q.lang1.clb.map(c => Math.max(c, 10)); }, 'Retake the test');
+    }
     const hasFr = [p.lang1, p.lang2].some(x => x && x.lang === 'fr' && Math.min(...x.clb) >= 7);
     if (!hasFr) {
       tryIt('French at NCLC 7 in all four abilities', q => { q.lang2 = {lang: 'fr', clb: [7, 7, 7, 7]}; }, 'TEF Canada or TCF Canada');

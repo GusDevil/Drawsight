@@ -3,6 +3,12 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 (async () => {
+  for (const file of fs.readdirSync('site').filter(name => name.endsWith('.html'))) {
+    const html = fs.readFileSync(`site/${file}`, 'utf8');
+    for (const [, asset, query] of html.matchAll(/(?:src|href)="(\/?assets\/[^"?]+\.(?:js|css))([^"]*)"/g)) {
+      assert.match(query, /^\?v=[0-9]+$/, `${file} must request a versioned ${asset}`);
+    }
+  }
   const main = {innerHTML: ''};
   const window = {DS: {$: () => main}};
   vm.runInNewContext(fs.readFileSync('site/assets/pages.js', 'utf8'), {window});
