@@ -46,6 +46,15 @@ eq('age 30 single', C.score({spouse: 'none', age: 30, edu: 'none', lang1: {clb: 
 // 14. timeline for owner
 console.log(JSON.stringify(C.timeline(ref, '2026-12-09', 3)));
 console.log(JSON.stringify(C.whatIf(ref, '2026-12-09').slice(0, 8)));
+// An incomplete profile has no first-language test yet.
+for (const lang1 of [null, undefined]) {
+  const suggestions = C.whatIf({spouse: 'none', edu: 'bach', lang1}, '2026-12-09');
+  eq(`what-if without first language (${lang1})`, suggestions.some(x => x.label === 'Provincial nomination'), true);
+  eq(`no retest suggested without a test (${lang1})`, suggestions.some(x => x.how === 'Retake the test'), false);
+}
+eq('what-if still suggests retesting when a test exists',
+  C.whatIf({spouse: 'none', edu: 'bach', lang1: {lang: 'en', clb: [8, 8, 8, 8]}}, '2026-12-09')
+    .some(x => x.how === 'Retake the test'), true);
 // 15. Python reference: random profiles vs recon/crs.py (written to tests/py_ref.json)
 const fs = require('fs');
 if (fs.existsSync(__dirname + '/py_ref.json')) {
