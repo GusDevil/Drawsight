@@ -286,6 +286,33 @@
     const rows = (e.forecast && e.forecast.rows) || []; if (y == null || !rows.length) return null;
     return rows.some(r => r.p_size != null) ? pInvitedRound(y, rows) : pInvited(y, mostLikelyRow(rows, e.forecast.typical_size));
   }
+  // plain-language read of the situation: what it means, what to do next
+  function verdictHtml(y, cands) {
+    const profiled = cands.some(c => eligibleFor(c.e.type) !== null);
+    const steps = `<div class="next-steps"><span class="hero-label">What you can do now</span>
+        <a href="calculator.html">See what would raise my score</a><a href="forecasts.html">Look at categories I may qualify for</a><a href="explore.html">See how cutoffs have moved</a></div>`;
+    if (!profiled) {
+      const top = cands.slice().sort((a, b) => (chanceIfRuns(b.e, y) || 0) - (chanceIfRuns(a.e, y) || 0))[0];
+      return `<div class="verdict calm" role="status"><b>Here is how ${y} compares.</b><p>${top ? `By score alone, the best match coming up is the ${esc(typeName(top.e.type))} draw on ${esc(fmtDate(top.date, 'day'))} (cutoff near ${n0(top.top.cutoff)}). ` : ''}Whether you can be invited also depends on your category, so check which draws fit your profile first. It takes about two minutes.</p>${steps}</div>`;
+    }
+    const opts = cands.map(c => ({c, p: eligibleFor(c.e.type) === false ? null : chanceIfRuns(c.e, y)})).filter(o => o.p != null);
+    if (!opts.length) return `<div class="verdict calm"><b>Not sure which draws fit you yet.</b> <span>Answer a few questions and we will show only the draws you can actually be invited in.</span> <a href="calculator.html">Check my eligibility</a></div>`;
+    const best = opts.slice().sort((a, b) => b.p - a.p || a.c.date.localeCompare(b.c.date))[0]; const gap = Math.round(best.c.top.cutoff - y);
+    const when = `${typeName(best.c.e.type)} draw on ${fmtDate(best.c.date, 'day')}`;
+    let tone, head, body;
+    if (best.p >= 0.8) { tone = 'good'; head = 'Good news: you are in a strong spot.'; body = `If the ${esc(when)} runs, your ${y} is above the cutoff we expect (about ${n0(best.c.top.cutoff)}). We can't promise a draw happens, so keep your profile current.`; }
+    else if (best.p >= 0.3) { tone = 'close'; head = 'It is close, and that is okay.'; body = `For ${esc(when)}, we expect a cutoff near ${n0(best.c.top.cutoff)}. You are ${gap > 0 ? gap + ' points under' : 'near'} it. Cutoffs move a few points from draw to draw, so it could go either way.`; }
+    else { tone = 'wait'; head = 'Probably not this week, and that is normal.'; body = `The closest fit is ${esc(when)}, with a cutoff near ${n0(best.c.top.cutoff)}${gap > 0 ? ` (${gap} points above you)` : ''}. Most people wait through several draws. Cutoffs rise and fall, and different categories open different doors.`; }
+    return `<div class="verdict ${tone}" role="status"><b>${head}</b><p>${body}</p>
+      <p class="small muted">This is our estimate, not an IRCC decision. We update it after every draw.</p>
+      ${steps}</div>`;
+  }
+  const guideHtml = `<details class="guide"><summary>New to Express Entry? Plain-English guide</summary>
+    <dl><dt>CRS score</dt><dd>The points IRCC gives your profile. Higher is better.</dd>
+    <dt>Cutoff</dt><dd>The lowest score invited in a draw. If yours is at or above it, you get an invitation (ITA).</dd>
+    <dt>Round or draw</dt><dd>One batch of invitations. IRCC runs several types, such as all programs, CEC, French, or healthcare.</dd>
+    <dt>"Chance"</dt><dd>How likely a draw is to run and to invite your score, based on past draws. It is a guide, not a promise.</dd></dl></details>`;
+
   function heroHtml(w, today, recent, rounds) {
     const y = you(); const cands = nextDrawCandidates(w, today); const nx = cands[0];
     const nextCard = nx ? `<div class="hero-next"><span class="hero-label">Next likely draw</span>
@@ -309,12 +336,40 @@
         <form class="hero-score" id="hero-score"><label for="hero-crs">Your CRS score</label>
           <div class="hero-row"><input id="hero-crs" type="number" inputmode="numeric" min="0" max="1200" placeholder="e.g. 491" ${y != null ? `value="${y}"` : ''}><button class="btn primary" type="submit">Show my chances</button></div>
           <span class="small muted">Saved only on this device. Don't know it? <a href="calculator.html">Calculate your score</a>.</span></form>
-        ${chances ? `<div class="hero-chances"><span class="hero-label dark">Your chance if each round runs</span><ul>${chances}</ul><a class="small" href="#draw-week">See every category →</a></div>` : '<p class="lede">Enter your score to see your chance in every expected draw, with the cutoff we expect.</p>'}
+        ${y != null ? verdictHtml(y, cands) : ''}
+        ${chances ? `<div class="hero-chances"><span class="hero-label dark">Your chance if each round runs</span><ul>${chances}</ul><a class="small" href="#draw-week">See every category →</a></div>` : '<p class="lede">Waiting is stressful. Enter your score and we will tell you, in plain words, where you stand and what to do next. Nothing is sent anywhere.</p>'}
+        ${guideHtml}
       </div>
       <div class="hero-side">${nextCard}${lastCard}</div>
     </section>
     <div class="ticker" aria-label="Recent IRCC rounds"><span class="hero-label dark">Latest rounds</span>${ticker}</div>
     <p class="small muted">Forecasts are estimates, not facts or IRCC announcements, and not immigration advice. Data as of ${esc(String(w.made_at).replace('T', ' '))} Toronto time.</p>`;
+  }
+
+  // ---------- WHAT THE DATA SAYS: stats, chart and table for one category, with the visitor's score marked ----------
+  function median(a) { const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length ? (b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2) : null; }
+  function dataPanel(rounds, type, y, today) {
+    const from = addDays(today, -365).toString().slice(0, 10);
+    const rs = rounds.filter(r => r.type === type && r.cutoff != null && r.date >= from).sort((a, b) => a.date.localeCompare(b.date));
+    if (!rs.length) return '<p class="muted">No draws of this type in the last 12 months.</p>';
+    const cuts = rs.map(r => r.cutoff), med = median(cuts), sizes = rs.map(r => r.size).filter(Boolean);
+    const above = y != null ? rs.filter(r => y >= r.cutoff).length : null;
+    const stat = (v, l) => `<div class="stat"><b class="num">${v}</b><small>${l}</small></div>`;
+    const rows = rs.slice(-8).reverse().map(r => `<tr><td>${esc(fmtDate(r.date, 'y'))}</td><td class="num">${n0(r.size)}</td><td class="num">${n0(r.cutoff)}</td>${y != null ? `<td class="num ${y >= r.cutoff ? 'ok' : 'bad'}">${y >= r.cutoff ? '+' : '−'}${Math.abs(y - r.cutoff)}</td>` : ''}</tr>`).join('');
+    return `<div class="stats">${stat(rs.length, 'draws in 12 months')}${stat(n0(med), 'median cutoff')}${stat(`${n0(Math.min(...cuts))}–${n0(Math.max(...cuts))}`, 'cutoff range')}${stat(n0(median(sizes)), 'typical invitations')}${above != null ? stat(`${above} of ${rs.length}`, `draws your ${y} would have cleared`) : ''}</div>
+      ${lineChart([{name: typeName(type) + ' cutoff', color: 'var(--ink)', points: rs.map(r => ({x: r.date, y: r.cutoff}))}], {h: 220, label: 'Cutoff of each ' + typeName(type) + ' draw over the last 12 months', hline: y != null ? y : undefined, yExtra: y != null ? [y] : [], hlineLabel: y != null ? 'Your ' + y : undefined})}
+      <div class="table-wrap"><table class="data"><caption class="sr-only">Latest ${esc(typeName(type))} draws</caption><thead><tr><th>Date</th><th>Invited</th><th>Cutoff</th>${y != null ? '<th>You vs cutoff</th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  function dataSection(rounds, y, today, startType) {
+    const from = addDays(today, -365).toString().slice(0, 10), cnt = {};
+    rounds.forEach(r => { if (r.date >= from && r.cutoff != null) cnt[r.type] = (cnt[r.type] || 0) + 1; });
+    const types = Object.keys(cnt).filter(t => cnt[t] >= 2).sort((a, b) => cnt[b] - cnt[a]);
+    const cur = types.includes(startType) ? startType : types[0];
+    return `<section class="data-section" aria-labelledby="data-h"><h2 id="data-h">What the data says</h2>
+      <p class="muted">${n0(rounds.length)} real IRCC draws analysed since 2015. Pick a category to see how its cutoffs have behaved${y != null ? ` against your ${y}` : ''}.</p>
+      <div class="chips" role="tablist" aria-label="Category">${types.map(t => `<button type="button" role="tab" class="pill" data-t="${esc(t)}" aria-selected="${t === cur}">${esc(typeName(t))} <small>${cnt[t]}</small></button>`).join('')}</div>
+      <div id="data-panel" role="tabpanel">${cur ? dataPanel(rounds, cur, y, today) : ''}</div>
+      <p class="explore-more">Want more? <a href="explore.html">Filter every draw since 2015</a> · <a href="forecasts.html">See forecasts by size</a> · <a href="record.html">Check how accurate we have been</a></p></section>`;
   }
 
   // ---------- HOME ----------
@@ -351,12 +406,16 @@
     main.innerHTML = `
       <div class="wrap">
         ${heroHtml(w, today, recent, rounds)}
-        <nav class="journeys" aria-label="Find what you need">
-          <a href="#draw-week"><b>${ended ? 'What could happen next?' : 'What happened this week?'}</b><span>Results and forecasts</span></a>
-          <a href="forecasts.html"><b>What could happen next?</b><span>Explore by category</span></a>
-          <a href="pool.html"><b>Where do I stand?</b><span>Explore the pool</span></a>
-          <a href="record.html"><b>How accurate are forecasts?</b><span>See the track record</span></a>
-        </nav>
+        ${dataSection(rounds, you(), today, (nextDrawCandidates(w, today)[0] || {e: {}}).e.type)}
+        <nav class="journeys goals" aria-labelledby="goals-h"><h2 id="goals-h">What are you looking for?</h2>
+          <div class="goal-grid">
+            <a href="#draw-week"><i aria-hidden="true">📅</i><b>${ended ? 'What could happen next?' : 'What happened this week?'}</b><span>This week's draws and forecasts</span></a>
+            <a href="forecasts.html"><i aria-hidden="true">🎯</i><b>My category</b><span>Forecasts for every draw type and size</span></a>
+            <a href="calculator.html"><i aria-hidden="true">🧮</i><b>Raise my score</b><span>Score yourself and see what helps most</span></a>
+            <a href="pool.html"><i aria-hidden="true">👥</i><b>Where do I stand?</b><span>Compare with everyone in the pool</span></a>
+            <a href="explore.html"><i aria-hidden="true">📈</i><b>See the history</b><span>Every draw since 2015, filterable</span></a>
+            <a href="record.html"><i aria-hidden="true">✅</i><b>Can I trust this?</b><span>Our forecasts, scored in public</span></a>
+          </div></nav>
         <div id="draw-week"></div>
         ${ended ? nextBlock : ''}
         ${!ended ? `<h2>Express Entry rounds this week</h2>
@@ -395,6 +454,12 @@
           <div class="panel"><h3 style="margin-top:0">Look back at any week</h3><p>Pick a past week and compare saved forecasts with IRCC's results. Retrospective backtests are labelled separately.</p><a class="btn" href="lookback.html">Look back</a></div>
         </div>
       </div>`;
+    const sel = $('.data-section .pill[aria-selected="true"]', main);
+    if (sel && sel.parentNode && sel.parentNode.scrollTo) sel.parentNode.scrollTo({left: Math.max(0, sel.offsetLeft - 16)});
+    $$('.data-section .pill', main).forEach(b => b.addEventListener('click', () => {
+      $$('.data-section .pill', main).forEach(x => x.setAttribute('aria-selected', x === b));
+      $('#data-panel', main).innerHTML = dataPanel(rounds, b.dataset.t, you(), today);
+    }));
     const hs = $('#hero-score', main);
     if (hs && hs.addEventListener) hs.addEventListener('submit', ev => {
       ev.preventDefault(); const v = Math.round(+$('#hero-crs', main).value);

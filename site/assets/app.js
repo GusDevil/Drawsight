@@ -180,6 +180,27 @@
       menuButton.setAttribute('aria-expanded', 'false');
       menuButton.focus();
     });
+    // "Where next?" on every page: suggestions depend on what the visitor is doing
+    const NEXT = {
+      home: ['forecasts', 'calculator', 'record'], forecasts: ['calculator', 'explore', 'record'], calculator: ['forecasts', 'pool', 'explore'],
+      explore: ['forecasts', 'pool', 'lookback'], lookback: ['record', 'explore', 'forecasts'], pool: ['calculator', 'forecasts', 'explore'],
+      record: ['how', 'forecasts', 'lookback'], how: ['record', 'forecasts', 'calculator'], changelog: ['how', 'record', 'forecasts'], static: ['index', 'forecasts', 'calculator']
+    };
+    const CARDS = {
+      index: ['index.html', 'Back to this week', 'Today\'s draws and your chances'],
+      forecasts: ['forecasts.html', 'Forecast my category', 'Cutoffs by draw type and round size'],
+      calculator: ['calculator.html', 'Raise my score', 'See which changes add the most points'],
+      explore: ['explore.html', 'Explore every draw', 'Filter 10 years of results'],
+      lookback: ['lookback.html', 'Look back at a week', 'Compare past forecasts with what happened'],
+      pool: ['pool.html', 'Where do I stand?', 'Compare yourself with the whole pool'],
+      record: ['record.html', 'Can I trust this?', 'Our forecasts, scored in public'],
+      how: ['how.html', 'How it works', 'The method, in plain words']
+    };
+    const picks = (NEXT[page] || NEXT.static).map(k => CARDS[k]).filter(Boolean);
+    const next = document.createElement('section');
+    next.className = 'wrap where-next'; next.setAttribute('aria-labelledby', 'wn-h');
+    next.innerHTML = `<h2 id="wn-h">Where to next?</h2><div class="goal-grid">${picks.map(([h, t, d]) => `<a href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}</div>`;
+    const mainEl = document.querySelector('main'); if (mainEl) mainEl.after(next);
     const f = document.createElement('footer');
     f.innerHTML = `<div class="wrap"><div class="cols"><div class="disclaimer"><p><b>${esc(SITE.name)}</b> is an independent project. It is not affiliated with Immigration, Refugees and Citizenship Canada (IRCC) or the Government of Canada.
       Forecasts are estimates from statistical models and can be wrong. They are not immigration or legal advice. Official round results are published by IRCC on canada.ca.</p></div>
