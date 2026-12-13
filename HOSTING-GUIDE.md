@@ -30,10 +30,11 @@ Check: on github.com, your repository shows the `site` and `work` folders and `.
 1. Create a free account at dash.cloudflare.com.
 2. Go to **Workers & Pages > Create application > Workers > Import a repository**. Authorise GitHub and pick `drawsight`.
 3. Configure the repository root as the project root and use `npx wrangler deploy` as the deploy command. Leave the build command empty.
-   The checked-in `wrangler.jsonc` configures the Worker, serves static files from `./site`, and routes `/geo` through the Worker.
+   The checked-in `wrangler.jsonc` routes every request through the Worker before serving assets. The Worker limits public data files and removes internal diagnostics from forecast responses. Do not serve `site/` directly or disable `run_worker_first`: its source files include private operational data. Keep the GitHub repository and preview access restricted.
 4. Deploy. Subsequent commits to the connected branch publish automatically.
 
 Check: open the Worker URL and confirm the site loads. Also open `/geo`; it should return JSON with the visitor's country and region (or `null` values), not a 404.
+Confirm `/data/machine.json` returns 404 and `/data/forecasts.json` does not expose model parameters. Keep internal diagnostics in the private repository and Actions logs, not in public assets. This boundary cannot recall data already downloaded or cached by third parties.
 
 ## 3. Turn on the machine (10 minutes)
 
