@@ -372,14 +372,24 @@
   }
 
   // ---------- AT A GLANCE: the three things people open the site for, visible on first load ----------
+  const TYPE_COLORS = {PNP: '#7C3AED', CEC: '#2554E8', French: '#E11D74', Healthcare: '#0A8F6A', STEM: '#EA7A00', Trades: '#B45309', Education: '#0891B2', Physicians: '#DC2626', SeniorManagers: '#475569', Transport: '#65A30D', Military: '#334155'};
+  const typeColor = t => TYPE_COLORS[t] || '#2554E8';
   function glanceHtml(w, today, rounds, recent) {
     const wk = w.this_week, y = you(), cands = nextDrawCandidates(w, today);
     const done = (wk.happened || []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n);
     const list = done.length ? done : (rounds || []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n).slice(0, 4);
-    const res = list.slice(0, 5).map(r => { const o = r.ours; return `<li><span>${esc(typeName(r.type))}<small class="muted">${esc(fmtDate(r.date))} · ${n0(r.size)} invited</small></span><span class="num"><b>${n0(r.cutoff)}</b>${o && o.error != null ? `<small class="${Math.abs(o.error) <= 5 ? 'ok' : 'bad'}">${Math.abs(o.error) <= 5 ? 'we were close' : (o.error > 0 ? 'we were ' + Math.round(o.error) + ' high' : 'we were ' + Math.round(-o.error) + ' low')}</small>` : ''}</span></li>`; }).join('');
-    const fc = cands.slice(0, 5).map(c => `<li><span>${esc(typeName(c.e.type))}<small class="muted">${esc(fmtDate(c.date, 'day'))} · ${pct(c.e.p_now)} chance it runs</small></span><span class="num"><b>${n0(c.top.cutoff)}</b><small class="muted">likely cutoff</small></span></li>`).join('');
+    const res = list.slice(0, 5).map(r => { const o = r.ours; const hit = o && o.error != null && Math.abs(o.error) <= 5, inr = o && o.low != null && r.cutoff >= o.low && r.cutoff <= o.high;
+      let bar = '';
+      if (o && o.low != null && o.high != null) {
+        const lo = Math.min(o.low, r.cutoff) - 6, hi = Math.max(o.high, r.cutoff) + 6, X = v => ((v - lo) / (hi - lo) * 100).toFixed(1);
+        bar = `<span class="gbar" role="img" aria-label="Forecast range ${n0(o.low)} to ${n0(o.high)}, forecast ${n0(o.forecast)}, actual ${n0(r.cutoff)}"><i class="gb-range" style="left:${X(o.low)}%;width:${X(o.high) - X(o.low)}%"></i><i class="gb-fc" style="left:${X(o.forecast)}%"></i><i class="gb-act ${hit ? 'hit' : inr ? 'near' : 'miss'}" style="left:${X(r.cutoff)}%"></i></span>`;
+      }
+      return `<li class="g-res" style="--c:${typeColor(r.type)}"><span class="g-top"><span class="g-name"><i class="dot"></i>${esc(typeName(r.type))}</span>${o && o.error != null ? `<span class="badge ${hit ? 'hit' : inr ? 'near' : 'miss'}">${hit ? 'Close' : inr ? 'In range' : 'Missed'}</span>` : '<span class="badge none">No forecast</span>'}</span>
+        <span class="g-meta muted">${esc(fmtDate(r.date))} · ${n0(r.size)} invited</span>
+        <span class="g-nums"><span><small>IRCC cutoff</small><b class="num">${n0(r.cutoff)}</b></span>${o && o.forecast != null ? `<span><small>Our forecast</small><b class="num">${n0(o.forecast)}</b></span><span><small>Range</small><b class="num">${n0(o.low)}–${n0(o.high)}</b></span>` : ''}</span>${bar}</li>`; }).join('');
+    const fc = cands.slice(0, 5).map(c => `<li class="g-res" style="--c:${typeColor(c.e.type)}"><span><span class="g-name"><i class="dot"></i>${esc(typeName(c.e.type))}</span><small class="muted">${esc(fmtDate(c.date, 'day'))} · ${pct(c.e.p_now)} chance it runs</small></span><span class="num"><b>${n0(c.top.cutoff)}</b><small class="muted">likely cutoff</small></span></li>`).join('');
     return `<section class="glance" aria-label="At a glance">
-      <article class="g-card"><h2>${done.length ? 'Last draw week' : 'Latest draws'}</h2><p class="small muted">${done.length ? esc(fmtRange(wk.monday, wk.friday)) : 'Most recent IRCC rounds'}</p><ul class="g-list">${res || '<li>No draws yet this week.</li>'}</ul><a class="g-link" href="record.html">See how we did →</a></article>
+      <article class="g-card"><h2>${done.length ? 'Last draw week' : 'Latest draws'}</h2><p class="small muted">${done.length ? esc(fmtRange(wk.monday, wk.friday)) : 'Most recent IRCC rounds'}</p><ul class="g-list g-results">${res || '<li>No draws yet this week.</li>'}</ul><a class="g-link" href="record.html">See how we did →</a></article>
       <article class="g-card"><h2>Forecasts</h2><p class="small muted">Next likely draws and the cutoff we expect</p><ul class="g-list">${fc || '<li>No draw forecast yet.</li>'}</ul><a class="g-link" href="forecasts.html">All categories and sizes →</a></article>
       <article class="g-card g-calc"><h2>CRS calculator</h2><p class="small muted">${y != null ? `Your saved score is <b>${y}</b>.` : 'Find your score in a few minutes.'}</p><ul class="g-list"><li><span>Score your profile with IRCC's current points grid</span></li><li><span>See what would raise it most</span></li><li><span>Check which draws you can be invited in</span></li></ul><a class="btn primary" href="calculator.html">${y != null ? 'Update my score' : 'Calculate my score'}</a></article>
     </section>
