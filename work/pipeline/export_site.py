@@ -527,7 +527,7 @@ dump('meta.json', dict(updated=NOW, today=str(TODAY.date()), last_round=dict(n=l
                        fetch_failures=int(state.get('fetch_failures', 0)), feed_fail_since=state.get('feed_fail_since'), last_feed_ok=state.get('last_feed_ok')))
 output_files = sorted(glob.glob(f'{OUT}/*.json'))
 if '--week-only' in sys.argv:
-    output_files = [path for path in output_files if os.path.basename(path) in ('week.json', 'wayback.json')]
+    output_files = [path for path in output_files if os.path.basename(path) in ('week.json', 'wayback.json', 'scorecard.json')]
 for path in output_files:
     with open(path, encoding='utf-8') as handle:
         json.load(handle)

@@ -87,6 +87,13 @@ if 'WARNING' in out or not ok:
     changelog('guard', 'New IRCC data held back', 'The band counts in IRCC\'s feed did not add up, so the new round was not used. It will be retried on the next run.')
     save_state(); exported, _ = run('export', PY + [f'{P}/export_site.py', SITE], cwd=P); sys.exit(0 if exported else 1)
 new_rounds = re.findall(r'^\s*(\d+)\s', out, re.M) if 'NO NEW ROUNDS' not in out else []
+direct_feed_fresh = not provided_rounds and feed_ok and not watcher_fallback
+if direct_feed_fresh:
+    scored, _ = run('score', PY + ['score.py'])
+    if not scored:
+        st['pending_rebuild'] = True
+        save_state()
+        sys.exit(1)
 if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild')):
     if feed_back or review:
         save_state()
@@ -112,7 +119,9 @@ fresh = T[T['round'] > int(st.get('last_round_seen', last['round']))]
 
 # ---- 2. learn ----
 if len(fresh):
-    run('score', PY + ['score.py']); run('learn_cec', PY + ['learn_cec.py']); run('calibrate', PY + ['calibrate.py'])
+    if not direct_feed_fresh:
+        run('score', PY + ['score.py', '--skip-weekcalls'])
+    run('learn_cec', PY + ['learn_cec.py']); run('calibrate', PY + ['calibrate.py'])
 # ---- 3. calendar for the main model (same rules as the simulation's calendar) ----
 try:
     sys.path.insert(0, f'{SBX}/src'); import forecast as FC, engine as E
