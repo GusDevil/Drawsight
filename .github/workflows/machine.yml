@@ -17,10 +17,15 @@ on:
         default: 'check'
         type: choice
         options: [check, refresh, force, review]
+      snapshot_followup:
+        description: 'Internal snapshot follow-up check'
+        default: false
+        type: boolean
 concurrency:
   group: machine
   cancel-in-progress: false
 permissions:
+  actions: write
   contents: write
   issues: write
 jobs:
@@ -147,6 +152,9 @@ jobs:
             --receipt "$RUNNER_TEMP/official-evidence-receipt.json" \
             --run-id "${{ github.run_id }}" --attempt "${{ github.run_attempt }}" \
             --ledger work/pipeline/pool_observations.json
+          if [ -n "$(git status --porcelain -- work/pipeline/pool_observations.json)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Score archived challengers against official rounds
         id: challenger_score
         if: always() && steps.machine.outcome == 'success' && steps.evidence_archive.outcome == 'success' && steps.candidate_index.outcome == 'success'
@@ -226,6 +234,7 @@ jobs:
             --receipt "$RUNNER_TEMP/candidate-receipt.json" \
             --forecasts site/data/forecasts.json --output site/data/challenger.json
       - name: Save results
+        id: save_results
         if: always() && steps.machine.outcome == 'success' && steps.evidence_archive.outcome == 'success'
         run: |
           git config user.name "machine"
@@ -235,6 +244,11 @@ jobs:
           git commit -q -m "Machine run $(date -u +%Y-%m-%dT%H:%MZ)"
           # a watcher may have pushed a new round while this run worked: put this run's results on top, then push
           for i in 1 2 3; do git pull -q --rebase --autostash origin main && git push -q && exit 0; sleep 5; done; exit 1
+      - name: Schedule snapshot follow-up
+        if: always() && github.ref == 'refs/heads/main' && github.event.inputs.snapshot_followup != 'true' && steps.pool_observation.outputs.changed == 'true' && steps.save_results.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run machine.yml --repo "${{ github.repository }}" --ref main -f mode=check -f snapshot_followup=true
       - name: Report frozen forecast archival failure
         if: always() && steps.prospective.outputs.ready == 'true' && steps.frozen_forecast_archive.outcome != 'success'
         run: |

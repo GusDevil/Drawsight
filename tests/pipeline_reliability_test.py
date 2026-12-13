@@ -120,9 +120,10 @@ class PipelineTests(unittest.TestCase):
         for name in ("accuracy_log.csv",):
             (self.work / "ee_model/live" / name).unlink(missing_ok=True)
 
-    def execute(self, failed=None, feed=None, real_combine=False, simulation_outputs=False):
+    def execute(self, failed=None, feed=None, real_combine=False, simulation_outputs=False, corrupt_snapshot_output=False):
         calls = []
         self.commands = []
+        self.simulation_snapshots = []
         real_run = subprocess.run
 
         def fake_run(cmd, **kwargs):
@@ -138,6 +139,7 @@ class PipelineTests(unittest.TestCase):
                 name = "score.py"
             if "src/run_fc.py" in cmd:
                 name = "run_fc.py"
+                self.simulation_snapshots.append(os.environ.get("DRAWSIGHT_LIVE_POOL_SNAPSHOT"))
             if "src/category_bt.py" in cmd:
                 name = "category_bt.py"
             calls.append(name)
@@ -154,7 +156,14 @@ class PipelineTests(unittest.TestCase):
                     for pile in json.loads(cmd[5]):
                         for scenario in ("cec", "nocec"):
                             path = self.work / "sandbox/data" / f"{cmd[2]}_s{seed}_p{pile}_{scenario}.json"
-                            path.write_text(json.dumps({"by_date": {"2099-01-01": {}}}))
+                            output = {"by_date": {"2099-01-01": {}}}
+                            live = os.environ.get("DRAWSIGHT_LIVE_POOL_SNAPSHOT")
+                            if live:
+                                output["live_pool_snapshot_sha256"] = hashlib.sha256(json.dumps(
+                                    json.loads(live), sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+                                if corrupt_snapshot_output and seed == 7 and scenario == "cec":
+                                    output["live_pool_snapshot_sha256"] = "0" * 64
+                            path.write_text(json.dumps(output))
             if name == "category_review.py" and not code:
                 (self.work / "pipeline/category_review_latest.json").write_text(json.dumps({"flags": []}))
             text = "NO NEW ROUNDS" if name == "ingest.py" else "ok"
@@ -286,6 +295,63 @@ class PipelineTests(unittest.TestCase):
         self.assertFalse(state["healthcare_combined_available"])
         self.assertTrue(state["pending_rebuild"])
 
+    def test_revised_archived_snapshot_rebuilds_and_is_used_only_by_simulation(self):
+        state_path = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_path.read_text())
+        state["pending_rebuild"] = False
+        state_path.write_text(json.dumps(state))
+        ledger_path = self.work / "pipeline/pool_observations.json"
+        ledger = json.loads(ledger_path.read_text())
+        snapshot = ledger["observations"][-1]
+        snapshot["counts"][0] += 1
+        payload = {"as_of": snapshot["as_of"], "counts": snapshot["counts"]}
+        snapshot["snapshot_sha256"] = hashlib.sha256(
+            json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        ledger_path.write_text(json.dumps(ledger))
+
+        state, calls = self.execute(simulation_outputs=True)
+
+        self.assertEqual(calls.count("run_fc.py"), 4)
+        self.assertTrue(all(json.loads(value) == payload for value in self.simulation_snapshots))
+        standing = json.loads((self.work / "sandbox/data/standing.json").read_text())
+        self.assertEqual(standing["pool_observation_sha256"], snapshot["snapshot_sha256"])
+        self.assertFalse(state["pending_rebuild"])
+
+    def test_failed_snapshot_rebuild_keeps_previous_standing(self):
+        ledger_path = self.work / "pipeline/pool_observations.json"
+        ledger = json.loads(ledger_path.read_text())
+        snapshot = ledger["observations"][-1]
+        snapshot["counts"][0] += 1
+        snapshot["snapshot_sha256"] = hashlib.sha256(json.dumps(
+            {"as_of": snapshot["as_of"], "counts": snapshot["counts"]},
+            sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        ledger_path.write_text(json.dumps(ledger))
+        standing_path = self.work / "sandbox/data/standing.json"
+        before = standing_path.read_text()
+
+        state, calls = self.execute(failed="run_fc.py")
+
+        self.assertIn("run_fc.py", calls)
+        self.assertEqual(standing_path.read_text(), before)
+        self.assertTrue(state["pending_rebuild"])
+
+    def test_snapshot_rebuild_rejects_outputs_with_wrong_input_identity(self):
+        ledger_path = self.work / "pipeline/pool_observations.json"
+        ledger = json.loads(ledger_path.read_text())
+        snapshot = ledger["observations"][-1]
+        snapshot["counts"][0] += 1
+        snapshot["snapshot_sha256"] = hashlib.sha256(json.dumps(
+            {"as_of": snapshot["as_of"], "counts": snapshot["counts"]},
+            sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        ledger_path.write_text(json.dumps(ledger))
+        standing_path = self.work / "sandbox/data/standing.json"
+        before = standing_path.read_text()
+
+        state, _ = self.execute(simulation_outputs=True, corrupt_snapshot_output=True)
+
+        self.assertEqual(standing_path.read_text(), before)
+        self.assertTrue(state["pending_rebuild"])
+
     def test_failed_export_is_reviewed_and_retried(self):
         state, calls = self.execute("export_site.py")
         self.assertEqual(self.exit_code, 1)
@@ -349,6 +415,36 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(forecasts["types"]["Healthcare"]["next"]["rows"], [])
         self.assertTrue(forecasts["types"]["PNP"]["next"]["rows"])
         self.assertEqual(meta["status"], "review")
+
+    def test_export_shows_verified_revised_pool_without_internal_evidence(self):
+        ledger_path = self.work / "pipeline/pool_observations.json"
+        ledger = json.loads(ledger_path.read_text())
+        snapshot = ledger["observations"][-1]
+        snapshot["counts"][0] += 10
+        snapshot["snapshot_sha256"] = hashlib.sha256(json.dumps(
+            {"as_of": snapshot["as_of"], "counts": snapshot["counts"]},
+            sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        ledger_path.write_text(json.dumps(ledger))
+        site = self.work / "site"
+        result = subprocess.run(
+            [sys.executable, str(self.work / "pipeline/export_site.py"), str(site), "--today", "2026-12-13"],
+            env={**os.environ, "EE_WORK": str(WORK)}, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        pool = json.loads((site / "data/pool.json").read_text())
+        self.assertEqual(pool["latest"]["bands"]["0-300"], snapshot["counts"][0])
+        self.assertEqual(pool["latest"]["total"], sum(snapshot["counts"]))
+        self.assertIsNone(pool["latest"]["round"])
+        self.assertEqual(pool["series"][-1]["0-300"], snapshot["counts"][0])
+        self.assertNotIn("archive", json.dumps(pool))
+        self.assertNotIn("observed_at", json.dumps(pool))
+        earlier = subprocess.run(
+            [sys.executable, str(self.work / "pipeline/export_site.py"), str(site), "--today", "2026-12-12"],
+            env={**os.environ, "EE_WORK": str(WORK)}, capture_output=True, text=True,
+        )
+        self.assertEqual(earlier.returncode, 0, earlier.stderr)
+        prior_pool = json.loads((site / "data/pool.json").read_text())
+        self.assertNotEqual(prior_pool["latest"]["bands"]["0-300"], snapshot["counts"][0])
 
     def test_incomplete_export_does_not_replace_existing_site_data(self):
         site = self.work / "site"

@@ -24,6 +24,7 @@ class CategoryReviewTests(unittest.TestCase):
             pipeline = root / "pipeline"
             pipeline.mkdir()
             shutil.copy(ROOT / "work/pipeline/export_site.py", pipeline)
+            shutil.copy(ROOT / "work/pipeline/live_pool_snapshot.py", pipeline)
             methods = json.loads((ROOT / "work/pipeline/category_methods.json").read_text())
             methods["CEC"] = "mean_last3"
             (pipeline / "category_methods.json").write_text(json.dumps(methods))
