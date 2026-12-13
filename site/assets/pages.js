@@ -131,9 +131,8 @@
       (a.live_mae == null ? 0 : a.live_mae - b.live_mae));
   }
   P.rankedForecastModels = rankedForecastModels;
-  function modelConfidence(m, context) {
-    return m.live_mae == null ? (context && context.scorecard ? 'Confidence not established: insufficient comparable live results' : 'Confidence not established: live comparison unavailable')
-      : `Confidence: limited live evidence; ${n1(m.live_mae)} point average miss over ${n0(m.live_n)} comparable rounds`;
+  function modelConfidence(m) {
+    return m.live_mae == null ? '' : `Confidence: limited live evidence; ${n1(m.live_mae)} point average miss over ${n0(m.live_n)} comparable rounds`;
   }
   function modelMargin(m) {
     if (m.margin != null) return '±' + n1(m.margin);
@@ -145,7 +144,7 @@
     if (!ms.length) return '';
     return `<div class="mtable"><div class="mhead"><span>Model, at ${n0(f.models_size || (mostLikelyRow(f.rows || [], f.typical_size) || {}).size)} invited</span><span>Cutoff</span><span>Margin</span></div>` + ms.map(m => `<div class="mline${m.headline ? ' head' : ''}">
       <span class="mname">${esc(m.family)}${m.headline ? ' <span class="muted" style="font-weight:400">(headline)</span>' : ''}</span><span class="mval num">${m.value == null ? '—' : n1(m.value)}</span><span class="mmarg num">${esc(modelMargin(m))}</span>
-      <span class="hint">${esc(modelConfidence(m, context))}${m.basis ? `; margin from ${esc(m.basis)}` : ''}${m.note ? `; ${esc(m.note)}` : ''}</span></div>`).join('') + `<div class="hint" style="margin-top:2px">Ranked by average absolute miss on the same live rounds and actual invitation sizes; at least three comparable rounds are needed. Unranked models follow. Results may include earlier model versions. Margins use historical errors or assumptions, not guaranteed coverage.</div></div>`;
+      <span class="hint">${esc([modelConfidence(m), m.basis ? `margin from ${m.basis}` : '', m.note || ''].filter(Boolean).join('; '))}</span></div>`).join('') + `<div class="hint" style="margin-top:2px">Ranked by average absolute miss on the same live rounds and actual invitation sizes; at least three comparable rounds are needed. Unranked models follow. Results may include earlier model versions. Margins use historical errors or assumptions, not guaranteed coverage.</div></div>`;
   }
   P.modelTable = modelTable;
   function modelsBeside(e, context) { return modelTable(e.forecast, e.type, context); }
@@ -237,7 +236,7 @@
     return `<div class="ticket forecast"><div class="t-type">${esc(typeName(e.type))}?</div>
       <div class="t-cut num">${top ? n0(top.cutoff) : '—'}</div>
       <div class="t-sub num">${pct(e.p_now)} chance${top ? `, likely ${top.low}–${top.high}` : ''}${f.models_size ? `<br>at ${n0(f.models_size)} invited` : ''}</div>
-      ${ms.map(m => `<div class="t-vs num">${esc(SHORT[m.family] || m.family)} ${m.value == null ? 'unavailable' : n1(m.value)}; margin ${esc(modelMargin(m))}<br>${esc(modelConfidence(m, context))}${m.note ? `<br>${esc(m.note)}` : ''}</div>`).join('')}</div>`;
+      ${ms.map(m => `<div class="t-vs num">${esc(SHORT[m.family] || m.family)} ${m.value == null ? 'unavailable' : n1(m.value)}; margin ${esc(modelMargin(m))}${modelConfidence(m) ? `<br>${esc(modelConfidence(m))}` : ''}${m.note ? `<br>${esc(m.note)}` : ''}</div>`).join('')}</div>`;
   }
   function confirmedTicket(x) {
     return `<div class="ticket confirmed"><div class="t-type">${esc(typeName(x.type))}</div><div class="t-cut num">${x.cutoff}</div><div class="t-sub num">#${x.n}, ${n0(x.size)} invited</div>
