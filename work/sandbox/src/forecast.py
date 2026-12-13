@@ -104,7 +104,7 @@ def one(prm, seed, cec=True):
             # Dec 9 2026 (site build): record what the sandbox expects for CEC / French / PNP rounds before running them
             dk = str((E.D0 + pd.Timedelta(days=d)).date())
             if kind in ('CEC', 'French'):
-                zs = (1500, 2000, 2500, 3000, 4000, 5000, 6000) if kind == 'CEC' else (2000, 3000, 4000, 5000, 6000, 7000)
+                zs = (1500, 2000, 2500, 3000, 4000, 5000, 6000, 7000, 8000) if kind == 'CEC' else (2000, 3000, 4000, 5000, 6000, 7000, 8000)
                 out.setdefault('other', {})[dk + '_' + kind] = dict(kind=kind, by_size={str(z): P.predict(d, kind, z) for z in zs}, run_size=size)
             if kind == 'PNP':
                 ix = P.ids(); k = int(P.nominated[ix].sum()); size = max(1, int(k * 0.95))

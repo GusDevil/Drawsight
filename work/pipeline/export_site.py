@@ -41,17 +41,26 @@ if set(METHODS) != set(DEFAULT_METHODS) or any(
 AUTO_NOTE = (' The machine chose this method itself: it beat the previous one in walk-forward tests and a live trial, and it switches back '
              'automatically if it then does worse.')
 from size_model import size_probs
+import generated_methods as GM
 SMALL_RULE = 'Too few rounds to test a method for this category alone. Uses the method that did best across all small categories in walk-forward tests: the last cutoff, moved for the difference in round size (healthcare\'s measured size effect). The pool simulation\'s figure is shown beside it but not used: it missed badly on physicians and senior managers.'
 SMALL_MEAN = 'The mean of the last 3 cutoffs of this category.' + AUTO_NOTE + ' The size-moved last cutoff is shown beside it.'
 def _small(tp): return SMALL_RULE if METHODS[tp] == 'last_size_adj' else SMALL_MEAN
+def _pnp_text():
+    swing = ' PNP cutoffs include the 600 nomination points and swing widely.'
+    if METHODS['PNP'] == 'mean_last3':
+        return 'Mean of the last 3 PNP cutoffs. It beat every other method in walk-forward tests in both 2025 and 2026.' + swing
+    if METHODS['PNP'] == 'last_size_adj':
+        return 'The last PNP cutoff, moved for the difference in round size.' + AUTO_NOTE + swing
+    return _auto('PNP', '') + swing
 def _auto(tp, text):
     names = {'simulation': 'the pool simulation', 'ensemble': 'the statistical ensemble', 'avg_sim_ens': 'the average of the pool simulation and the statistical ensemble'}
-    return text if METHODS[tp] == DEFAULT_METHODS[tp] else f'Uses {names.get(METHODS[tp], METHODS[tp])}.' + AUTO_NOTE
+    name = names.get(METHODS[tp]) or f'the generated method "{METHODS[tp]}"'
+    return text if METHODS[tp] == DEFAULT_METHODS[tp] else f'Uses {name}.' + AUTO_NOTE
 TYPES = {  # id: (name, kind, how we forecast it, confidence, chosen method in category_tests)
-    'Healthcare': ('Healthcare and social services', 'category', 'Two models side by side and averaged: the pool simulation and an equation fitted to IRCC\'s healthcare rounds. Averaging two models beat either alone in walk-forward tests.', 'high', METHODS['Healthcare']),
+    'Healthcare': ('Healthcare and social services', 'category', _auto('Healthcare', 'Two models side by side and averaged: the pool simulation and an equation fitted to IRCC\'s healthcare rounds. Averaging two models beat either alone in walk-forward tests.'), 'high', METHODS['Healthcare']),
     'CEC': ('Canadian Experience Class', 'program', _auto('CEC', 'The pool simulation. Best of every method tested on 30 CEC rounds since April 2025 (average miss 1.6 points; the statistical ensemble 2.8).'), 'high', METHODS['CEC']),
     'French': ('French-language proficiency', 'category', _auto('French', 'Average of the pool simulation and the statistical ensemble. The average beat each model alone on 18 French rounds, in 2025 and in 2026.'), 'medium', METHODS['French']),
-    'PNP': ('Provincial Nominee Program', 'program', ('Mean of the last 3 PNP cutoffs. It beat every other method in walk-forward tests in both 2025 and 2026. PNP cutoffs include the 600 nomination points and swing widely.' if METHODS['PNP'] == 'mean_last3' else 'The last PNP cutoff, moved for the difference in round size.' + AUTO_NOTE + ' PNP cutoffs include the 600 nomination points and swing widely.'), 'medium', METHODS['PNP']),
+    'PNP': ('Provincial Nominee Program', 'program', _pnp_text(), 'medium', METHODS['PNP']),
     'Trades': ('Trades', 'category', _auto('Trades', 'The pool simulation: best of the methods tested on IRCC\'s 3 trades rounds since April 2025. Three rounds is a small test, so the range is wide.'), 'low', METHODS['Trades']),
     'Physicians': ('Physicians with Canadian work experience', 'category', _small('Physicians'), 'low', METHODS['Physicians']),
     'SeniorManagers': ('Senior managers with Canadian work experience', 'category', _small('SeniorManagers'), 'low', METHODS['SeniorManagers']),
@@ -91,13 +100,22 @@ def margin(tp):
     """Margin of error of the method this type uses, from the walk-forward tests (category_tests.json): 80% of misses were within p80."""
     m = TYPES[tp][4]
     if not m: return dict(p80=None, mae=None, n=0, within5=None)
+    if m in GM.names():
+        rows = sorted(CT['types'].get(tp, {}).get('rows', []), key=lambda r: (r['date'], r['round']))
+        errs = [abs(p - r['actual']) for r, p in GM.nested_pairs(rows, m)]
+        strict = (CT['types'].get(tp, {}).get('methods', {}).get('ensemble') or {}).get('p80')
+        if len(errs) >= 3:
+            p80 = float(np.percentile(errs, 80))
+            return dict(p80=max(p80, strict) if strict else p80, mae=float(np.mean(errs)), n=len(errs), within5=float(np.mean([e <= 5 for e in errs])),
+                        basis='nested walk-forward of this generated method, at least the strict ensemble range')
+        return dict(p80=strict, mae=None, n=len(errs), within5=None, basis='too few rounds to test this method: the strict ensemble range')
     own = CT['types'].get(tp, {}).get('methods', {}).get(m)
     pooled = CT.get('pooled_small', {}).get(m)
     if tp in SMALL_TYPES or not own or own['n'] < 3:
         if pooled: return dict(p80=pooled['p80'], mae=pooled['mae'], n=pooled['n'], within5=None, basis='pooled across small categories')
     if tp == 'Trades' and own and pooled_ls():
         return dict(p80=max(own['p80'], pooled_ls()['p80']), mae=own['mae'], n=own['n'], within5=own.get('within5'), basis='own rounds, widened to the small-category range')
-    if tp == 'Healthcare':
+    if tp == 'Healthcare' and m == 'avg_sim_ens':
         strict = CT['types'].get(tp, {}).get('methods', {}).get('ensemble') or own
         return dict(p80=max(own['p80'], strict['p80']), mae=own['mae'], n=own['n'], within5=own.get('within5'), basis='two-model average; range at least the strict walk-forward one')
     if m in ('simulation', 'avg_sim_ens'):
@@ -213,7 +231,7 @@ def models_at(tp, f, date_key=None):
         t = f.get('typical_size') or 3000; top = min(rows, key=lambda r: abs(math.log(r['size'] / t)))
     src = f.get('source'); out = []
     head_fam = {'combined': 'Two-model average', 'average': 'Two-model average', 'sandbox': 'Pool simulation', 'last_size_adj': 'Size-moved last cutoff',
-                'mean_last3': 'Mean of last 3', 'statistical': 'Statistical model'}.get(src, 'Headline')
+                'mean_last3': 'Mean of last 3', 'statistical': 'Statistical model', 'generated': 'Generated method'}.get(src, 'Headline')
     stat_fam = 'Size-moved last cutoff' if (src in ('last_size_adj', 'sandbox') or (src == 'mean_last3' and tp in SMALL_TYPES)) and tp not in ('CEC', 'French') else 'Statistical model'
     hm, hb, hl = margin_for(tp, head_fam, stated=(top['high'] - top['low']) / 2 if top.get('high') is not None else None)
     out.append(dict(family=head_fam, value=top['cutoff'], margin=hm, basis=hb, live=hl, headline=True))
@@ -245,6 +263,7 @@ def models_at(tp, f, date_key=None):
         'Statistical model': 'next_round',
         'Size-moved last cutoff': 'last_size_adj (site headline)' if src == 'last_size_adj' else 'size-moved last cutoff',
         'Mean of last 3': 'mean_last3 (site headline)',
+        'Generated method': f'{METHODS[tp]} (site headline)',
         'Two-model average': 'combined (site headline)' if tp == 'Healthcare' else 'average (site headline)',
         'Experimental equal-weight blend': 'experimental equal-weight blend (display only)',
     }
@@ -255,7 +274,7 @@ def models_at(tp, f, date_key=None):
 MAX_SIZE = 8000
 EXTRA_SIZES = (4000, 5000, 6000, 7000, 8000)
 def extend_sizes(f):
-    """Add rows up to MAX_SIZE beyond the model's grid by extending the last two sizes' straight line on log size (marked interpolated)."""
+    """Fallback only: the models now list sizes up to MAX_SIZE; if a run still lacks them, extend the last two sizes' straight line on log size (marked interpolated)."""
     rows = [r for r in f.get('rows', []) if r.get('size')]
     if len(rows) < 2: return
     rows.sort(key=lambda r: r['size']); a, b = rows[-2], rows[-1]
@@ -266,14 +285,41 @@ def extend_sizes(f):
         c = ext('cutoff'); half = (b['high'] - b['low']) / 2
         f['rows'].append(dict(size=z, cutoff=c, low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=ext('sandbox'),
                               statistical=ext('statistical'), interpolated=True, extrapolated=True))
+def _shift(r, v):
+    d = v - r['cutoff']; r['cutoff'] = r1(v); r['low'] = int(math.floor(r['low'] + d)); r['high'] = int(math.ceil(r['high'] + d))
+def apply_method(tp, f):
+    """Healthcare's non-default methods and every generated method: replace the headline cutoff row by row; rows lacking an input keep their value."""
+    m = METHODS[tp]; rows = f.get('rows') or []
+    if not rows: return
+    if tp == 'Healthcare' and m in ('simulation', 'ensemble'):
+        key = 'sandbox' if m == 'simulation' else 'statistical'
+        done = 0
+        for r in rows:
+            if isinstance(r.get(key), (int, float)): _shift(r, r[key]); done += 1
+        if done: f['source'] = 'sandbox' if m == 'simulation' else 'statistical'
+        return
+    if m not in GM.names(): return
+    hist = sorted(CT['types'].get(tp, {}).get('rows', []), key=lambda r: (r['date'], r['round']))
+    sub = T[T.type == tp]
+    if not hist or not len(sub): return
+    last_c, last_z, mean3 = float(sub.crs.iloc[-1]), float(sub.itas.iloc[-1]), float(sub.crs.tail(3).mean())
+    done = 0
+    for r in rows:
+        base = {'repeat_last': last_c, 'mean_last3': mean3, 'last_size_adj': last_c + SLOPE * math.log(r['size'] / last_z)}
+        if isinstance(r.get('sandbox'), (int, float)): base['simulation'] = r['sandbox']
+        if isinstance(r.get('statistical'), (int, float)): base['ensemble'] = r['statistical']
+        v = GM.predict(m, hist, base)
+        if v is not None and math.isfinite(v): _shift(r, v); done += 1
+    if done: f['source'] = 'generated'
 def type_forecast(tp):
     f = _type_forecast(tp)
+    if f and f.get('rows'): apply_method(tp, f)
     if f and f.get('rows') and not any(r.get('p_size') is not None for r in f['rows']):
         # headline size = the typical size of this type's 2026 rounds (the median), else its last round's size
         sub = T[T.type == tp]; s26 = sub[sub.date >= '2026-01-01']
         typ = int(s26.itas.median()) if len(s26) else (int(sub.itas.iloc[-1]) if len(sub) else None)
         if typ: f['typical_size'] = typ
-    if f and tp in ('CEC', 'French', 'Trades'): extend_sizes(f)
+    if f and tp in ('CEC', 'French'): extend_sizes(f)
     if f and len(f.get('rows') or []) > 1 and not any(r.get('p_size') is not None for r in f['rows']):
         # IRCC picks the size: give every listed size a chance from this type's own recent rounds (Healthcare has its own model)
         probs = size_probs(list(T[T.type == tp].itas), [r['size'] for r in f['rows']])
@@ -325,7 +371,7 @@ def _type_forecast(tp):
     sub = T[T.type == tp]
     if not len(sub): return dict(date=None, rows=[], source='none')
     last_c, last_z = float(sub.crs.iloc[-1]), float(sub.itas.iloc[-1])
-    if tp == 'PNP' and METHODS['PNP'] == 'mean_last3':
+    if tp == 'PNP' and METHODS['PNP'] not in ('last_size_adj',):
         c = float(sub.crs.tail(3).mean()); z = int(sub.itas.tail(4).median())
         st = NR.get(tp, {}).get('forecast')   # the statistical model beside it (its PNP forecast does not depend on size)
         date = NR.get(tp, {}).get('date')
@@ -460,7 +506,9 @@ def margin_for(tp, family, stated=None):
     """Projected margin of one model: its typical miss in walk-forward tests (simulation-based ones never narrower than the strict test),
     or its own stated range, and never narrower than its typical live miss since the Nov 3 rule change. Returns (margin, basis, live misses)."""
     m = FAM_METHOD.get(family); base, basis = None, ''
-    if m:
+    if family == 'Generated method':
+        base, basis = MARGIN[tp].get('p80'), 'typical miss in tests'
+    elif m:
         own = p80_of(tp, m)
         if tp in SMALL_TYPES or own is None or (CT['types'].get(tp, {}).get('methods', {}).get(m, {}).get('n', 0) < 3):
             own = (CT.get('pooled_small', {}).get(m) or {}).get('p80', own)

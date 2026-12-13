@@ -49,6 +49,17 @@ class SelectorTest(unittest.TestCase):
         self.assertEqual(m, {'Healthcare': 'avg_sim_ens'})
         self.assertEqual(ev, [])
 
+    def test_generated_method_must_clear_the_higher_bar(self):
+        base = rows(12, 20, 20)
+        r = [dict(x, simulation=520, ensemble=520, last_size_adj=520, repeat_last=520, **{'median_all': 505}) for x in base]
+        self.assertGreater(ms.GENERATED_GAIN, ms.MIN_GAIN)
+        self.assertEqual(ms._gain('median_all'), ms.GENERATED_GAIN)
+        self.assertEqual(ms._gain('ensemble'), ms.MIN_GAIN)
+        self.assertEqual(ms._trial('median_all'), ms.GENERATED_TRIAL_ROUNDS)
+        self.assertTrue(ms.passes_bar(r, 'simulation', 'median_all'))
+        close = [dict(x, median_all=519) for x in r]
+        self.assertFalse(ms.passes_bar(close, 'simulation', 'median_all'))
+
     def test_model_based_categories_can_switch(self):
         r = [dict(x, simulation=x['mean_last3'], ensemble=x['last_size_adj']) for x in rows(10, 20, 5)]
         m, st, ev = ms.evaluate({'types': {'CEC': {'rows': r}}}, {'CEC': 'simulation'}, {}, 't')

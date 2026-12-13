@@ -17,6 +17,8 @@ import os
 import statistics
 from collections import Counter
 
+import generated_methods as GM
+
 HISTORY_ONLY = ('mean_last3', 'last_size_adj')
 MODEL_BASED = ('simulation', 'ensemble', 'avg_sim_ens')
 # Methods each category may switch between. History-only methods use just earlier rounds, so rounds after a candidate appears are
@@ -24,10 +26,18 @@ MODEL_BASED = ('simulation', 'ensemble', 'avg_sim_ens')
 # bar, trial and automatic rollback apply and the rollback is what protects against that weakness.
 ROUTABLE_BY_TYPE = {t: HISTORY_ONLY for t in ('PNP', 'Physicians', 'SeniorManagers', 'STEM', 'Education', 'Transport', 'Military')}
 ROUTABLE_BY_TYPE.update({t: MODEL_BASED for t in ('CEC', 'French', 'Trades')})
+ROUTABLE_BY_TYPE['Healthcare'] = MODEL_BASED
+# Generated methods (blends, bias fixes, recency, median of all) are nested walk-forward: each round's value uses only earlier rounds.
+GENERATED_TYPES = ('CEC', 'French', 'Healthcare', 'PNP')
+for _t in GENERATED_TYPES:
+    ROUTABLE_BY_TYPE[_t] = tuple(ROUTABLE_BY_TYPE[_t]) + tuple(GM.names())
 MIN_PAIRED = 8
 MIN_YEARS = 2
 MIN_GAIN = 0.10
 TRIAL_ROUNDS = 3
+# many generated candidates are searched, so they must clear a higher bar and a longer live trial
+GENERATED_GAIN = 0.15
+GENERATED_TRIAL_ROUNDS = 4
 ROLLBACK_CHECK = 3
 PROBATION_ROUNDS = 6
 COOLDOWN_ROUNDS = 3
@@ -54,6 +64,14 @@ def _mae(rows, method):
     return statistics.mean(abs(r[method] - r['actual']) for r in rows)
 
 
+def _gain(method):
+    return GENERATED_GAIN if method in GM.names() else MIN_GAIN
+
+
+def _trial(method):
+    return GENERATED_TRIAL_ROUNDS if method in GM.names() else TRIAL_ROUNDS
+
+
 def passes_bar(paired, incumbent, challenger):
     """Strict retrospective bar. paired: unambiguous rows holding both methods."""
     if len(paired) < MIN_PAIRED:
@@ -61,7 +79,7 @@ def passes_bar(paired, incumbent, challenger):
     years = sorted({r['date'][:4] for r in paired})
     if len(years) < MIN_YEARS:
         return False
-    keep = 1 - MIN_GAIN
+    keep = 1 - _gain(challenger)
     if not _mae(paired, challenger) < _mae(paired, incumbent) * keep:
         return False
     return all(_mae(a, challenger) < _mae(a, incumbent) * keep
@@ -85,7 +103,12 @@ def evaluate(tests, methods, state, now):
         if current not in routable or not result or not result.get('rows'):
             continue
         s = state['types'].setdefault(tp, {})
-        rows = sorted(_unambiguous(result['rows']), key=lambda r: (r['date'], r['round']))
+        all_rows = [dict(r) for r in sorted(result['rows'], key=lambda r: (r['date'], r['round']))]
+        if tp in GENERATED_TYPES:
+            for name in GM.names():
+                for r, p in GM.nested_pairs(all_rows, name):
+                    r[name] = float(p)
+        rows = sorted(_unambiguous(all_rows), key=lambda r: (r['date'], r['round']))
         if not rows:
             continue
         latest = max(r['round'] for r in rows)
@@ -126,14 +149,14 @@ def evaluate(tests, methods, state, now):
                 cand = None
             else:
                 post = [r for r in paired if r['round'] > cand['since_round']]
-                if len(post) >= TRIAL_ROUNDS:
+                if len(post) >= _trial(cand['method']):
                     if _mae(post, cand['method']) < _mae(post, current):
                         methods[tp] = cand['method']
                         s['probation'] = {'method': cand['method'], 'previous': current, 'since_round': latest, 'at': now}
                         s['candidate'] = None
                         events.append({'kind': 'promoted', 'category': tp, 'from': current, 'to': cand['method'],
                                        'text': f'{tp}: switched from "{current}" to "{cand["method"]}". It beat the old method by at least '
-                                               f'{MIN_GAIN:.0%} overall and in every year ({_summary(paired, current, cand["method"])["challenger_mae"]} vs '
+                                               f'{_gain(cand["method"]):.0%} overall and in every year ({_summary(paired, current, cand["method"])["challenger_mae"]} vs '
                                                f'{_summary(paired, current, cand["method"])["incumbent_mae"]} average miss on {len(paired)} rounds) and '
                                                f'stayed ahead on {len(post)} later rounds ({_mae(post, cand["method"]):.1f} vs {_mae(post, current):.1f}). '
                                                'It reverts automatically if it then does worse.'})
@@ -159,7 +182,7 @@ def evaluate(tests, methods, state, now):
             events.append({'kind': 'candidate', 'category': tp, 'method': method,
                            'text': f'{tp}: "{method}" beats "{current}" by the strict bar ({s["candidate"]["challenger_mae"]} vs '
                                    f'{s["candidate"]["incumbent_mae"]} average miss on {len(paired)} rounds). It now needs to stay ahead '
-                                   f'for {TRIAL_ROUNDS} more rounds before the machine switches.'})
+                                   f'for {_trial(method)} more rounds before the machine switches.'})
     return methods, state, events
 
 
