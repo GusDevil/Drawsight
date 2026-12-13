@@ -344,15 +344,12 @@
     } else lastCard = '<div class="hero-next hero-last"><span class="hero-label">Last draw</span><strong>No rounds yet</strong></div>';
     const ticker = (rounds || []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n).slice(0, 6)
       .map(r => `<a class="chip" href="explore.html"><b>${esc(typeName(r.type))}</b> <span class="num">${n0(r.cutoff)}</span> <small>${esc(fmtDate(r.date))}</small></a>`).join('');
-    return `<section class="hero" aria-label="Your chances">
-      <div class="hero-main"><p class="eyebrow">Independent Express Entry insights</p>
-        <h1>Will your score get an invitation?</h1>
-        <form class="hero-score" id="hero-score"><label for="hero-crs">Your CRS score</label>
-          <div class="hero-row"><input id="hero-crs" type="number" inputmode="numeric" min="0" max="1200" placeholder="e.g. 491" ${y != null ? `value="${y}"` : ''}><button class="btn primary" type="submit">Show my chances</button></div>
-          <span class="small muted">Saved only on this device. Don't know it? <a href="calculator.html">Calculate your score</a>.</span></form>
-        ${y != null ? verdictHtml(y, cands) : ''}
-        ${chances ? `<div class="hero-chances"><span class="hero-label dark">Your chance if each round runs</span><ul>${chances}</ul><a class="small" href="#draw-week">See every category →</a></div>` : '<p class="lede">Enter your score for a plain-words read on where you stand. Nothing is sent anywhere.</p>'}
-      </div>
+    const mine = y != null ? `<div class="hero-main"><p class="eyebrow">Your result</p>
+        ${verdictHtml(y, cands)}
+        ${chances ? `<div class="hero-chances"><span class="hero-label dark">Your chance if each round runs</span><ul>${chances}</ul><a class="small" href="#draw-week">See every category →</a></div>` : ''}
+      </div>` : '';
+    return `<section class="hero${y != null ? '' : ' solo'}" aria-label="Latest draws">
+      ${mine}
       <div class="hero-side">${nextCard}${lastCard}</div>
     </section>
     <div class="ticker" aria-label="Recent IRCC rounds"><span class="hero-label dark">Latest rounds</span>${ticker}</div>
@@ -399,7 +396,13 @@
     }).join('');
     return `<section class="glance" aria-label="At a glance">
       <article class="g-card"><h2>Forecasts</h2><p class="small muted">Next likely draws: cutoff, range and the models behind it</p><ul class="g-list g-results">${fc || '<li>No draw forecast yet.</li>'}</ul><a class="g-link" href="forecasts.html">All categories and sizes →</a></article>
-      <article class="g-card g-calc"><h2>CRS calculator</h2><p class="small muted">${y != null ? `Your saved score is <b>${y}</b>.` : 'Find your score in a few minutes.'}</p><ul class="g-list"><li><span>Score your profile with IRCC's current points grid</span></li><li><span>See what would raise it most</span></li><li><span>Check which draws you can be invited in</span></li></ul><a class="btn primary" href="calculator.html">${y != null ? 'Update my score' : 'Calculate my score'}</a></article>
+      <article class="g-card g-calc">
+        <section class="g-part" aria-labelledby="g-score-h"><h2 id="g-score-h">Will your score get an invitation?</h2>
+          <form class="hero-score" id="hero-score"><label for="hero-crs">Your CRS score</label>
+            <div class="hero-row"><input id="hero-crs" type="number" inputmode="numeric" min="0" max="1200" placeholder="e.g. 491" ${y != null ? `value="${y}"` : ''}><button class="btn primary" type="submit">Show my chances</button></div>
+            <span class="small muted">Saved only on this device.${y == null ? ' Enter it for a plain-words read on where you stand.' : ''}</span></form></section>
+        <section class="g-part g-part-calc" aria-labelledby="g-calc-h"><h2 id="g-calc-h">CRS calculator</h2><p class="small muted">${y != null ? `Your saved score is <b>${y}</b>.` : 'Find your score in a few minutes.'}</p><ul class="g-list"><li><span>Score your profile with IRCC's current points grid</span></li><li><span>See what would raise it most</span></li><li><span>Check which draws you can be invited in</span></li></ul><a class="btn primary" href="calculator.html">${y != null ? 'Update my score' : 'Calculate my score'}</a></section>
+      </article>
     </section>
     <p class="small muted">Forecasts are estimates, not facts or IRCC announcements, and not immigration advice. Data as of ${esc(String(w.made_at).replace('T', ' '))} Toronto time.</p>`;
   }

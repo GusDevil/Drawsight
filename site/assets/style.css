@@ -513,3 +513,14 @@ a.g-res:hover .g-go { opacity: 1; text-decoration: underline; }
 }
 @media (max-width: 860px) { .hero { grid-template-columns: minmax(0, 1fr); } .hero-side { min-width: 0; } }
 #main { overflow-x: clip; }
+
+/* Hero: the two draw tabs lead; the score form lives in the calculator tab */
+.hero.solo { grid-template-columns: minmax(0, 1fr); }
+.hero.solo .hero-side { max-width: 760px; }
+.g-calc .hero-score { margin: 6px 0 4px; }
+.g-calc .hero-row input { max-width: none; min-height: 48px; font-size: 22px; }
+.g-calc .hero-row .btn { min-height: 48px; font-size: 16px; flex: 1 1 100%; }
+.g-part { display: block; }
+.g-part-calc { margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--line); }
+.g-part h2 { font-size: 19px; }
+@media (max-width: 860px) { .hero.solo { padding-top: 12px; } }
