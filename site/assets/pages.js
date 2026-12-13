@@ -135,6 +135,11 @@
       const all = x.models || [];
       if (best.some(m => m.family === 'Pool simulation')) hasSim = true;
       const id = (opts.id || 'sb') + i;
+      const experimental = (opts.challenger || []).find(r => String(r.round) === String(x.n) && r.date === x.date &&
+        r.type === x.type && r.size === x.size && r.actual === x.cutoff);
+      const experimentalLine = experimental ? experimental.status === 'scored'
+        ? `<p class="small"><b>Experimental challenger:</b> ${n1(experimental.challenger)}, miss ${experimental.challenger_error > 0 ? '+' : ''}${n1(experimental.challenger_error)}${experimental.challenger_low != null ? `, estimated range ${n1(experimental.challenger_low)}–${n1(experimental.challenger_high)}` : ''}. Saved before the draw date.</p>`
+        : `<p class="small muted">Experimental challenger not scored: ${esc(experimental.reason)}.</p>` : '';
       const lines = best.length ? best.map(m => `<div class="mline"><span class="mname">${esc(m.family === 'Main model (headline at the time)' ? 'Main model' : m.family)}</span>
           <span class="mval num">${n1(m.value)}</span><span class="mmarg num">${m.margin != null ? '±' + n1(m.margin) : ''}</span><span class="mmiss num ${m.in_margin === false ? 'bad' : m.in_margin ? 'ok' : ''}">${m.error > 0 ? '+' : ''}${n1(m.error)}</span>
           <span class="hint">at ${n0(x.size)} invited${esc(howTxt(m.how))}; saved ${esc(fmtDate(String(m.made_at).slice(0, 10)))}${m.baseline ? '; a no-change baseline: the model warned before the round that it could not see the Nov 3 rule change' : ''}${m.margin != null ? `; margin from ${esc(m.margin_basis)}` : ''}</span></div>`).join('')
@@ -142,7 +147,7 @@
       return `<div class="vsrow"><div><b>#${x.n} ${esc(typeName(x.type))}</b><div class="hint">${esc(fmtDate(x.date, 'day'))}${opts.year ? ', ' + D(x.date).getUTCFullYear() : ''}, ${n0(x.size)} invited</div></div>
         <div class="vsact"><span class="muted small">IRCC actual</span><div class="act-num num">${x.cutoff}</div></div>
         <div>${lines ? `<div class="mhead"><span>Best models, saved before the round</span><span>Cutoff</span><span>Margin</span><span>Miss</span></div>${lines}` : '<span class="muted small">No forecast was saved before this round.</span>'}
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${all.length ? `<button class="btn quiet small-btn" data-toggle="${id}" aria-expanded="false" aria-controls="${id}">All ${all.length} saved forecasts</button>` : ''}<a class="btn quiet small-btn" href="forecasts.html?type=${esc(x.type)}">All ${esc(typeName(x.type))} projections</a></div>
+          ${experimentalLine}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${all.length ? `<button class="btn quiet small-btn" data-toggle="${id}" aria-expanded="false" aria-controls="${id}">All ${all.length} saved forecasts</button>` : ''}<a class="btn quiet small-btn" href="forecasts.html?type=${esc(x.type)}">All ${esc(typeName(x.type))} projections</a></div>
           ${all.length ? `<div id="${id}" hidden class="small" style="margin-top:6px"><div class="tbl"><table><thead><tr><th>Model</th><th>Saved</th><th class="r">For size</th><th class="r">Cutoff</th><th class="r">Saved margin</th><th class="r">Miss</th></tr></thead><tbody>${all.map(m => `<tr><td>${esc(m.family === 'Other saved model' ? m.label : m.family)}</td><td>${esc(String(m.made_at).replace('T', ' '))}</td><td class="r num">${m.size_used === 'any' ? 'any' : n0(+m.size_used)}</td><td class="r num">${n1(m.forecast)}</td><td class="r num">${m.margin != null ? '±' + n1(m.margin) : 'not saved'}</td><td class="r num">${m.error > 0 ? '+' : ''}${n1(m.error)}</td></tr>`).join('')}</tbody></table></div><p class="hint">Each source's latest forecast saved before the round, at its saved size; the miss may reflect a different invitation size.</p></div>` : ''}</div></div>`;
     }).join('');
     return `<div class="vs-list">${rows}</div><p class="small muted">Each model's cutoff is shown at IRCC's actual round size. Where a model only saved other sizes, its value is extended along its own size curve. Margins use historical misses or model assumptions; future coverage is not guaranteed. Miss = model minus IRCC's cutoff.</p>${hasSim ? simNote(true) : ''}`;
@@ -194,6 +199,8 @@
   // ---------- HOME ----------
   P.home = async function () {
     const [w, fc] = await Promise.all([data('week'), data('forecasts')]);
+    const challengerRecord = await data('challenger_record').catch(() => null);
+    const challenger = challengerRecord && Array.isArray(challengerRecord.rounds) ? challengerRecord.rounds : [];
     const sc = await data('scorecard').catch(() => null);
     const wk = w.this_week, today = w.today, y = you();
     const rounds = await data('rounds');
@@ -211,6 +218,7 @@
           <div><p class="eyebrow">Independent Express Entry insights</p>
             <h1>Understand the draws. Explore what comes next.</h1>
             <p class="lede">See confirmed IRCC results, explore the pool and compare our forecasts with what actually happened.</p>
+            <p class="small muted">Forecasts are estimates, not facts or IRCC announcements. The simulation creates fictional candidate profiles using published pool data and assumptions to explore possible outcomes; they are not actual IRCC records.</p>
             <div class="home-actions"><a class="btn primary" href="calculator.html">Calculate my CRS score</a><a class="btn" href="explore.html">Explore past draws</a></div>
           </div>
           <div class="home-latest"><span class="home-latest-label">Latest confirmed round</span>
@@ -246,9 +254,9 @@
         ${simNote(true)}
         ${unlikely.length ? `<p class="small muted" style="margin-top:10px">Less likely this week (under 5% each): ${unlikely.map(e => `${esc(typeName(e.type))} ${pct(e.p_now)}`).join(', ')}. <a href="forecasts.html">Their forecasts</a></p>` : ''}
 
-        ${wk.happened.length ? `<h2>This week: our forecasts against IRCC's results</h2>${sideBySide(wk.happened, {id: 'wk'})}` : ''}
+        ${wk.happened.length ? `<h2>This week: our forecasts against IRCC's results</h2>${sideBySide(wk.happened, {id: 'wk', challenger})}` : ''}
 
-        ${recent.length ? `<h2>Recent rounds: forecast against actual</h2><p class="muted">Every round since our live record started (Oct 28, 2026), newest first. <a href="record.html">Full track record</a></p>${sideBySide(recent, {year: true, id: 'rc'})}` : ''}
+        ${recent.length ? `<h2>Recent rounds: forecast against actual</h2><p class="muted">Every round since our live record started (Oct 28, 2026), newest first. <a href="record.html">Full track record</a></p>${sideBySide(recent, {year: true, id: 'rc', challenger})}` : ''}
 
         ${adSlot('home')}
 
@@ -287,6 +295,7 @@
     const main = $('#main');
     main.innerHTML = `<div class="wrap"><h1>Forecasts for every round type</h1>
       <p class="lede">The next round's cutoff for each program and category, by round size, with the chance of a round in the next draw week. Pick a type.</p>
+      <p class="small muted">Forecasts are estimates, not facts or IRCC announcements. The simulation creates fictional candidate profiles using published pool data and assumptions to explore possible outcomes; they are not actual IRCC records.</p>
       <div class="steps" id="forecast-tabs" role="tablist" aria-label="Round type" aria-orientation="horizontal">${types.map(t => `<button type="button" role="tab" id="forecast-tab-${t}" aria-controls="forecast-panel" aria-selected="${t === initial}" tabindex="${t === initial ? 0 : -1}" data-t="${t}">${esc(typeName(t))}</button>`).join('')}</div>
       <section id="forecast-panel" role="tabpanel" tabindex="0" aria-labelledby="forecast-tab-${initial}"><div id="fc-body"></div></section>${adSlot('forecasts')}</div>`;
     const draw = t => {
@@ -309,7 +318,7 @@
         ${comparison ? `<p>At <b>${n0(top.size)}</b> invitations, the current forecast is <b>${n1(top.cutoff)}</b> and this experimental alternative is <b>${n1(comparison.cutoff)}</b>${comparison.low != null && comparison.high != null ? ` (estimated range ${n1(comparison.low)}–${n1(comparison.high)})` : ' (no estimated range available)'}.</p>
         <p class="small muted">Generated ${esc(fmtDate(String(shadow.generated_at).slice(0, 10), 'y'))} at ${esc(String(shadow.generated_at).slice(11, 16))} UTC and paired with the archived current forecast. It uses prior cutoffs and does not adjust its estimate for draw size. Its future accuracy and range coverage are unverified.</p>`
         : '<p class="small muted">No matching current challenger is available for this category. Older or unmatched comparisons are not shown.</p>'}
-        <p class="small muted">Research comparison only—not an IRCC announcement, a replacement forecast, or immigration advice. Results are not yet automatically scored after each draw.</p></section>`;
+        <p class="small muted">This is an experimental estimate, not a fact or an IRCC announcement. It uses previous cutoffs to explore a possible outcome; actual results may differ. It is not immigration advice.</p></section>`;
       if (rows.length) {
         html += `<h3>By round size</h3><div class="tbl"><table><thead><tr><th>Size</th>${rows[0].p_size != null ? '<th class="r">Chance of this size</th>' : ''}<th class="r">Cutoff</th><th class="r">Estimated range</th>${y ? '<th class="r">Your chance</th>' : ''}</tr></thead><tbody>${rows.map(r => `<tr><td class="num">${n0(r.size)}</td>${r.p_size != null ? `<td class="r num">${pct(r.p_size)}</td>` : ''}<td class="r num"><b>${n1(r.cutoff)}</b></td><td class="r num">${r.low}–${r.high}</td>${y ? `<td class="r num">${pct(pInvited(y, r))}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
         html += sizeExplorer('fc-' + t, rows, x.name, t);
@@ -348,6 +357,8 @@
   // ---------- LOOK BACK ----------
   P.lookback = async function () {
     const wb = await data('wayback');
+    const challengerRecord = await data('challenger_record').catch(() => null);
+    const challenger = challengerRecord && Array.isArray(challengerRecord.rounds) ? challengerRecord.rounds : [];
     const weeks = wb.weeks.slice().reverse();
     const sel = new URLSearchParams(location.search).get('week') || weeks[0].monday;
     const main = $('#main');
@@ -374,7 +385,7 @@
           const lv = r.live, bt = r.backtest; const miss = lv ? lv.error : bt ? bt.error : null;
           return `<tr><td>#${r.n}</td><td>${esc(fmtDate(r.date, 'day'))}</td><td>${esc(typeName(r.type))}</td><td class="r num">${n0(r.size)}</td><td class="r num"><b>${r.cutoff}</b></td><td class="r num">${lv ? `${n1(lv.forecast)} <span class="muted">(${n0(lv.low)}–${n0(lv.high)})</span>` : '<span class="muted">none</span>'}</td><td class="r num">${bt ? n1(bt.forecast) : '<span class="muted">none</span>'}</td><td class="r num">${miss != null ? (miss > 0 ? '+' : '') + n1(miss) : ''}</td></tr>`;
         }).join('') + `</tbody></table></div><p class="small muted">Miss = forecast minus actual (live call when there is one, otherwise backtest). Positive means we said higher than IRCC's cutoff.</p>`;
-      if (w.rounds.length) h += `<h3>Saved model comparisons</h3>${sideBySide(w.rounds, {id: 'archive'})}`;
+      if (w.rounds.length) h += `<h3>Saved model comparisons</h3>${sideBySide(w.rounds, {id: 'archive', challenger})}`;
       $('#wk-body').innerHTML = h;
       wireToggles($('#wk-body'));
       $('#wk').value = m; history.replaceState(null, '', '?week=' + m);
@@ -383,9 +394,15 @@
     $('#prev').addEventListener('click', () => { const i = weeks.findIndex(x => x.monday === $('#wk').value); if (i < weeks.length - 1) draw(weeks[i + 1].monday); });
     $('#next').addEventListener('click', () => { const i = weeks.findIndex(x => x.monday === $('#wk').value); if (i > 0) draw(weeks[i - 1].monday); });
     draw(weeks.some(x => x.monday === sel) ? sel : weeks[0].monday);
-    const records = weeks.flatMap(w => w.rounds.flatMap(r => (r.models || [])
-      .filter(m => Number.isFinite(m.forecast) && Number.isFinite(m.error))
-      .map(m => ({round: r, model: m, exact: m.size_used === 'any' || Number(m.size_used) === r.size}))))
+    const records = weeks.flatMap(w => w.rounds.flatMap(r => {
+      const saved = (r.models || []).filter(m => Number.isFinite(m.forecast) && Number.isFinite(m.error))
+        .map(m => ({round: r, model: m, exact: m.size_used === 'any' || Number(m.size_used) === r.size}));
+      const c = challenger.find(x => x.status === 'scored' && String(x.round) === String(r.n) && x.date === r.date &&
+        x.type === r.type && x.size === r.size && x.actual === r.cutoff);
+      if (c) saved.push({round: r, exact: true, model: {source: 'Experimental challenger (research)', size_used: String(c.size),
+        forecast: c.challenger, error: c.challenger_error, in_range: c.challenger_in_range}});
+      return saved;
+    }))
       .sort((a, b) => b.round.date.localeCompare(a.round.date) || b.round.n - a.round.n);
     const typeSelect = $('#history-type'), modelSelect = $('#history-model'), yearSelect = $('#history-year');
     const addOptions = (select, values, label) => {
@@ -408,7 +425,7 @@
           <section class="panel"><b>Inside saved range</b><div class="num">${covered.length ? `${n0(covered.filter(x => x.model.in_range).length)} of ${n0(covered.length)}` : 'No saved ranges'}</div></section>
         </div>` : '<p>No comparable saved forecasts for these filters.</p>'}
         ${selected.length ? `<div class="tbl"><table><thead><tr><th>Round</th><th>Category</th><th>Model</th><th class="r">Actual size</th><th class="r">Saved size</th><th class="r">Forecast</th><th class="r">Actual</th><th class="r">Saved margin</th><th class="r">Miss</th></tr></thead><tbody>${selected.map(({round: r, model: m, exact}) => `<tr><td>#${n0(r.n)}<br><span class="small muted">${esc(fmtDate(r.date, 'y'))}</span></td><td>${esc(typeName(r.type))}</td><td>${esc(m.source)}</td><td class="r num">${n0(r.size)}</td><td class="r num">${m.size_used === 'any' ? 'any' : esc(m.size_used)}${exact ? '' : ' *'}</td><td class="r num">${n1(m.forecast)}</td><td class="r num">${n1(r.cutoff)}</td><td class="r num">${m.margin != null ? '±' + n1(m.margin) : 'not saved'}</td><td class="r num">${m.error > 0 ? '+' : ''}${n1(m.error)}</td></tr>`).join('')}</tbody></table></div>` : ''}
-        <p class="small muted">* Different invitation size: excluded from summary statistics. Miss = forecast minus actual. Figures count saved forecasts, not unique rounds; small samples do not establish future accuracy.</p>`;
+        <p class="small muted">* Different invitation size: excluded from summary statistics. Miss = forecast minus actual. Experimental challenger results may combine different versions and are descriptive only. Figures count saved forecasts, not unique rounds; small samples do not establish future accuracy.</p>`;
     };
     [typeSelect, modelSelect, yearSelect].forEach(el => el.addEventListener('change', drawHistory));
     drawHistory();
