@@ -387,6 +387,9 @@
   const typeColor = t => TYPE_COLORS[t] || '#2554E8';
   function glanceHtml(w, today, rounds, recent, context) {
     const y = you(), cands = nextDrawCandidates(w, today);
+    const fcTypes = (context && context.forecasts && context.forecasts.types) || {};
+    const catOrder = ['PNP', 'CEC', 'French', 'Healthcare', 'Physicians', 'SeniorManagers', 'STEM', 'Trades', 'Education', 'Transport', 'Military'];
+    const catTypes = [...new Set(cands.map(c => c.e.type).concat(catOrder))].filter(t => fcTypes[t] && fcTypes[t].next && (fcTypes[t].next.rows || []).length);
     const fc = cands.slice(0, 4).map(c => {
       const ms = rankedForecastModels(c.e.forecast, c.e.type, context).slice(0, 3);
       const lines = ms.length ? `<div class="g-models"><div class="gm-head gm4"><span>Model</span><span>Cutoff</span><span>Margin</span><span>Range</span></div>${ms.map(m => `<div class="gm-line gm4"><span>${esc(m.family)}</span><span class="num">${m.value == null ? '—' : n1(m.value)}</span><span class="num">${m.margin != null ? '±' + n1(m.margin) : '—'}</span><span class="num">${m.margin != null && m.value != null ? n0(m.value - m.margin) + '–' + n0(m.value + m.margin) : (m.low != null ? n0(m.low) + '–' + n0(m.high) : '—')}</span></div>`).join('')}</div>` : '';
@@ -398,9 +401,11 @@
       <article class="g-card"><h2>Forecasts</h2><p class="small muted">Next likely draws: cutoff, range and the models behind it</p><ul class="g-list g-results">${fc || '<li>No draw forecast yet.</li>'}</ul><a class="g-link" href="forecasts.html">All categories and sizes →</a></article>
       <article class="g-card g-calc">
         <section class="g-part" aria-labelledby="g-score-h"><h2 id="g-score-h">Will your score get an invitation?</h2>
-          <form class="hero-score" id="hero-score"><label for="hero-crs">Your CRS score</label>
-            <div class="hero-row"><input id="hero-crs" type="number" inputmode="numeric" min="0" max="1200" placeholder="e.g. 491" ${y != null ? `value="${y}"` : ''}><button class="btn primary" type="submit">Show my chances</button></div>
-            <span class="small muted">Saved only on this device.${y == null ? ' Enter it for a plain-words read on where you stand.' : ''}</span></form></section>
+          <form class="hero-score" id="hero-score"><span class="g-step" id="g-cat-l">1. Pick a category</span>
+            <div class="g-cats" role="group" aria-labelledby="g-cat-l">${catTypes.map((t, i) => `<button type="button" class="pill" data-t="${esc(t)}" aria-pressed="${i === 0}">${esc(typeName(t).replace(/ \(.*\)/, ""))}</button>`).join('')}</div>
+            <label for="hero-crs" class="g-step">2. Your CRS score</label>
+            <div class="hero-row"><input id="hero-crs" type="number" inputmode="numeric" min="0" max="1200" placeholder="e.g. 491" ${y != null ? `value="${y}"` : ''}><button class="btn primary" type="submit">Calculate</button></div>
+            <span class="small muted">Saved only on this device. You will get your answer and that category's full forecast.</span></form></section>
         <section class="g-part g-part-calc" aria-labelledby="g-calc-h"><h2 id="g-calc-h">CRS calculator</h2><p class="small muted">${y != null ? `Your saved score is <b>${y}</b>.` : 'Find your score in a few minutes.'}</p><ul class="g-list"><li><span>Score your profile with IRCC's current points grid</span></li><li><span>See what would raise it most</span></li><li><span>Check which draws you can be invited in</span></li></ul><a class="btn primary" href="calculator.html">${y != null ? 'Update my score' : 'Calculate my score'}</a></section>
       </article>
     </section>
@@ -499,12 +504,16 @@
       $$('.data-section .pill', main).forEach(x => x.setAttribute('aria-selected', x === b));
       $('#data-panel', main).innerHTML = dataPanel(rounds, b.dataset.t, you(), today);
     }));
+    $$('.g-cats .pill', main).forEach(b => b.addEventListener('click', () => {
+      $$('.g-cats .pill', main).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
     const hs = $('#hero-score', main);
     if (hs && hs.addEventListener) hs.addEventListener('submit', ev => {
       ev.preventDefault(); const v = Math.round(+$('#hero-crs', main).value);
       if (!(v > 0 && v <= 1200)) { $('#hero-crs', main).focus(); return; }
       if (!(store.get('score', null) || {}).total) store.set('quick_score', v); else store.set('score', Object.assign({}, store.get('score', {}), {total: v}));
-      P.home();
+      const pick = $$('.g-cats .pill', main).find(x => x.getAttribute('aria-pressed') === 'true');
+      location.href = 'forecasts.html?type=' + encodeURIComponent(pick ? pick.dataset.t : 'CEC') + '&answer=1#your-answer';
     });
     wireToggles(main);
     const rowsById = {};
@@ -525,8 +534,18 @@
     const types = order.filter(t => fc.types[t]);
     const sel = new URLSearchParams(location.search).get('type') || (youCats() && youCats()[0]) || 'Healthcare';
     const initial = types.includes(sel) ? sel : 'Healthcare';
+    const ansY = new URLSearchParams(location.search).get('answer') ? y0 : null, ax = fc.types[initial], arows = (ax && ax.next && ax.next.rows) || [], atop = mostLikelyRow(arows, ax && ax.next && ax.next.typical_size);
+    let answerHtml = '';
+    if (ansY != null && atop) {
+      const ap = arows.some(r => r.p_size != null) ? pInvitedRound(ansY, arows) : pInvited(ansY, atop), gap = Math.round(ansY - atop.cutoff);
+      const tone = ap >= 0.8 ? 'good' : ap >= 0.3 ? 'close' : 'wait', el = eligibleFor(initial);
+      answerHtml = `<div class="verdict ${tone}" id="your-answer" role="status"><b>Your answer for ${esc(ax.name)}: about ${pct(ap)} chance if the next round runs</b>
+        <p>With a CRS of ${ansY} and a likely cutoff near ${n0(atop.cutoff)} (${atop.low}–${atop.high}) at ${n0(atop.size)} invitations, you are ${gap >= 0 ? gap + ' points above' : -gap + ' points below'} it.${ax.p_next_draw_week != null ? ` The chance a round of this type runs in the next draw week is ${pct(ax.p_next_draw_week)}.` : ''}${el === false ? ' Your saved profile does not look eligible for this category, so check the rules first.' : ''}</p>
+        <p class="small muted">Our estimate, not an IRCC decision. The full forecast by round size is below.</p></div>`;
+    }
     const main = $('#main');
     main.innerHTML = `<div class="wrap"><h1>Forecasts for every round type</h1>
+      ${answerHtml}
       <p class="lede">The next round's cutoff for each program and category, by round size, with the chance of a round in the next draw week. Pick a type.</p>
       <p class="small muted">Forecasts are estimates, not facts or IRCC announcements. The simulation creates fictional candidate profiles using published pool data and assumptions to explore possible outcomes; they are not actual IRCC records.</p>
       <div class="steps" id="forecast-tabs" role="tablist" aria-label="Round type" aria-orientation="horizontal">${types.map(t => `<button type="button" role="tab" id="forecast-tab-${t}" aria-controls="forecast-panel" aria-selected="${t === initial}" tabindex="${t === initial ? 0 : -1}" data-t="${t}">${esc(typeName(t))}</button>`).join('')}</div>

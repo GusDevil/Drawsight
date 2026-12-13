@@ -524,3 +524,8 @@ a.g-res:hover .g-go { opacity: 1; text-decoration: underline; }
 .g-part-calc { margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--line); }
 .g-part h2 { font-size: 19px; }
 @media (max-width: 860px) { .hero.solo { padding-top: 12px; } }
+
+.g-step { display: block; font-weight: 700; font-size: 14px; margin: 8px 0 6px; }
+.g-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.g-cats .pill { min-height: 38px; font-size: 14px; }
+.g-cats .pill[aria-pressed="true"] { background: var(--you); border-color: var(--you); color: #fff; }
