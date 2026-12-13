@@ -1,0 +1,51 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+(async () => {
+  const source = fs.readFileSync('worker/index.js');
+  const worker = (await import('data:text/javascript;base64,' + source.toString('base64'))).default;
+  const assets = {async fetch(request) {
+    const path = new URL(request.url).pathname;
+    try { return new Response(fs.readFileSync('site' + path)); }
+    catch (error) {
+      if (error.code === 'ENOENT') return new Response('Not found', {status: 404});
+      throw error;
+    }
+  }};
+  const get = path => worker.fetch(new Request('https://example.test' + path), {ASSETS: assets});
+  for (const path of ['/data/machine.json', '/data/%6dachine.json', '/%64ata/machine.json',
+    '/data//machine.json', '/data/unknown.json']) {
+    assert.equal((await get(path)).status, 404, path);
+  }
+  const forecasts = await (await get('/data/forecasts.json')).json();
+  assert.ok(forecasts.types.Healthcare.next.rows.length);
+  assert.ok(forecasts.healthcare.by_week.length);
+  assert.equal(forecasts.healthcare.level_model, undefined);
+  assert.equal(forecasts.healthcare.kappa, undefined);
+  assert.equal(forecasts.healthcare.by_week[0].main, undefined);
+  assert.equal(forecasts.week_call, undefined);
+  assert.equal(forecasts.types.Healthcare.method, undefined);
+  assert.equal((await (await get('/data/wayback.json')).json()).logged, undefined);
+  const scorecard = await (await get('/data/scorecard.json')).json();
+  assert.equal(scorecard.calibration, undefined);
+  const models = Object.values(scorecard.models_by_round).flat();
+  assert.ok(models.length);
+  assert.ok(models.every(model => /^Saved model [0-9a-f]{16}$/.test(model.source)));
+  assert.doesNotMatch(JSON.stringify(scorecard.models_by_round), /calib\.py|final7\.py|cecscan/);
+  const week = await (await get('/data/week.json')).json();
+  assert.ok(week.this_week.monday);
+  assert.equal(week.this_week.expected[0].s_later, undefined);
+  for (const data of [forecasts, scorecard, week, await (await get('/data/wayback.json')).json()]) {
+    assert.doesNotMatch(JSON.stringify(data), /(?:bt3\/iter3_timing|hc_dist\/hc_bands3|nov22\/calib)\.py/);
+  }
+  const head = await worker.fetch(new Request('https://example.test/data/forecasts.json', {method: 'HEAD'}), {ASSETS: assets});
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), '');
+  const broken = {fetch: async () => new Response('{bad')};
+  const saved = console.error;
+  console.error = () => {};
+  try {
+    assert.equal((await worker.fetch(new Request('https://example.test/data/forecasts.json'), {ASSETS: broken})).status, 502);
+  } finally { console.error = saved; }
+  console.log('Public data boundary passed');
+})().catch(error => { console.error(error); process.exitCode = 1; });

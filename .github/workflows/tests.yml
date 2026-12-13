@@ -56,6 +56,8 @@ jobs:
         run: node tests/home_week_ui_test.js
       - name: Run customer-facing content tests
         run: node tests/public_content_test.js
+      - name: Run public data boundary tests
+        run: node tests/public_data_boundary_test.js
       - name: Run completed-week archive display tests
         run: node tests/lookback_ui_test.js
       - name: Run draw explorer tests

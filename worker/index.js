@@ -1,7 +1,62 @@
-// DrawSight's Worker: serves the static site from ./site, plus one tiny endpoint.
-// /geo tells the page the visitor's country and province/state (from Cloudflare's own lookup of the connecting address),
-// so ads can start non-personalised in Quebec (Law 25) and go through Google's consent screen in Europe.
-// Nothing is stored or logged by this code; the answer is not cached.
+const PUBLIC_DATA = new Set([
+  'categories_2026.json', 'challenger.json', 'challenger_record.json', 'forecasts.json',
+  'highwage_2026.json', 'meta.json', 'noc_2021.json', 'pool.json', 'rounds.json',
+  'scorecard.json', 'wayback.json', 'week.json',
+]);
+
+async function anonymizeSources(data) {
+  const entries = [], ids = new Map();
+  function collect(value) {
+    if (!value || typeof value !== 'object') return;
+    if (typeof value.source === 'string' && value.source) {
+      entries.push([value, value.source]);
+      if (!ids.has(value.source)) {
+        ids.set(value.source, crypto.subtle.digest('SHA-256', new TextEncoder().encode(value.source)));
+      }
+    }
+    if (typeof value.label === 'string' && typeof value.family === 'string') value.label = value.family;
+    for (const child of Object.values(value)) collect(child);
+  }
+  collect(data);
+  const hashes = new Map(await Promise.all([...ids].map(async ([name, digest]) => {
+    const bytes = new Uint8Array(await digest);
+    return [name, 'Saved model ' + Array.from(bytes.slice(0, 8), b => b.toString(16).padStart(2, '0')).join('')];
+  })));
+  for (const [object, source] of entries) object.source = hashes.get(source);
+}
+
+async function publicData(name, data) {
+  if (name === 'forecasts.json') {
+    const hc = data.healthcare;
+    if (hc) {
+      const fields = ['date', 'main_date', 'cut3500', 'cut3500_best', 'cut3500_worst',
+        'p491', 'p491_best', 'p491_worst'];
+      data.healthcare = {by_week: (hc.by_week || []).map(row =>
+        Object.fromEntries(fields.filter(key => key in row).map(key => [key, row[key]]))),
+      p_round_in_week: hc.p_round_in_week};
+    }
+    delete data.week_call;
+    for (const entry of Object.values(data.types || {})) delete entry.method;
+  } else if (name === 'wayback.json') {
+    delete data.logged;
+  } else if (name === 'scorecard.json') {
+    delete data.calibration;
+  } else if (name === 'meta.json') {
+    data.review = data.review && data.review.length ? ['Some forecasts are under review.'] : [];
+  } else if (name === 'week.json') {
+    for (const week of [data.this_week, data.next_week]) {
+      for (const entry of (week && week.expected) || []) {
+        delete entry.method;
+        delete entry.s_later;
+      }
+    }
+  }
+  if (['forecasts.json', 'week.json', 'wayback.json', 'scorecard.json'].includes(name)) {
+    await anonymizeSources(data);
+  }
+  return data;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -11,9 +66,29 @@ export default {
         headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store' },
       });
     }
-    if (url.pathname === '/meta.json') {
-      url.pathname = '/data/meta.json';
-      return env.ASSETS.fetch(new Request(url, request));
+    let path;
+    try { path = decodeURIComponent(url.pathname); }
+    catch { return new Response('Invalid path', {status: 400}); }
+    path = path.replace(/\/+/g, '/');
+    if (path === '/meta.json') path = '/data/meta.json';
+    if (path.startsWith('/data/')) {
+      const name = path.slice('/data/'.length);
+      if (!PUBLIC_DATA.has(name)) return new Response('Not found', {status: 404});
+      if (!['forecasts.json', 'wayback.json', 'scorecard.json', 'meta.json', 'week.json'].includes(name)) {
+        return env.ASSETS.fetch(request);
+      }
+      url.pathname = '/data/' + name;
+      const response = await env.ASSETS.fetch(new Request(url, {method: 'GET', headers: request.headers}));
+      if (!response.ok) return response;
+      try {
+        const body = JSON.stringify(await publicData(name, await response.json()));
+        return new Response(request.method === 'HEAD' ? null : body, {
+          headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'},
+        });
+      } catch (error) {
+        console.error('Public data could not be prepared', name, error);
+        return new Response('Data temporarily unavailable', {status: 502, headers: {'cache-control': 'no-store'}});
+      }
     }
     return env.ASSETS.fetch(request);
   },
