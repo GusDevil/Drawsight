@@ -33,6 +33,7 @@ jobs:
           const browser = await chromium.launch({ headless: true });
           let homepageOk = false;
           let explorerOk = false;
+          let poolOk = false;
           const feedFailures = [];
 
           try {
@@ -113,8 +114,24 @@ jobs:
               console.log(`Draw explorer browser check failed: ${error.message}`);
             }
 
-            if (!homepageOk || !explorerOk || feedFailures.length) {
-              throw new Error(`Browser smoke check failed: homepage=${homepageOk}; explorer=${explorerOk}; feeds=${feedFailures.join(", ")}`);
+            try {
+              await page.goto(`${baseUrl}/pool.html`, { waitUntil: "domcontentloaded", timeout: 60000 });
+              await page.getByRole("heading", { name: "The Express Entry pool" }).waitFor({ timeout: 60000 });
+              const lede = await page.locator("#main .lede").innerText();
+              const poolResponse = await context.request.get(new URL("/data/pool.json", baseUrl).href, {timeout: 30000});
+              if (!poolResponse.ok()) throw new Error(`Pool data returned HTTP ${poolResponse.status()}`);
+              const pool = await poolResponse.json();
+              const counts = Object.values(pool.latest?.bands || {});
+              poolOk = /candidates as of/i.test(lede) && !/published with round/i.test(lede) &&
+                counts.length === 15 && counts.every(n => Number.isInteger(n) && n >= 0) &&
+                counts.reduce((total, n) => total + n, 0) === pool.latest.total;
+              console.log(`Pool browser check: ${poolOk ? "passed" : "failed"}`);
+            } catch (error) {
+              console.log(`Pool browser check failed: ${error.message}`);
+            }
+
+            if (!homepageOk || !explorerOk || !poolOk || feedFailures.length) {
+              throw new Error(`Browser smoke check failed: homepage=${homepageOk}; explorer=${explorerOk}; pool=${poolOk}; feeds=${feedFailures.join(", ")}`);
             }
           } finally {
             await browser.close();
