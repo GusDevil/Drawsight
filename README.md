@@ -10,7 +10,7 @@
 - `.github/workflows/machine.yml`: runs the machine on GitHub's servers (hourly on weekdays, nightly refresh).
   Successful direct-feed checks score completed weeks, including weeks without draws, after Sunday ends in Toronto.
   Watcher-only or supplied-round inputs do not establish that a week was empty. When later rounds change an outcome,
-  scores are recalculated using the previously saved probabilities. No-change checks refresh the week
+  scores are recalculated using the previously saved probabilities. Ordinary no-change checks refresh the week
   view, scorecard and completed-week archive without replacing the forecast export.
   When a new Toronto week begins, the first check rebuilds the pool simulations with a schedule starting
   no earlier than the current day; existing standing simulations are retained if the rebuild fails.
