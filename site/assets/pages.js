@@ -324,11 +324,24 @@
       : `<div class="hero-next"><span class="hero-label">Next likely draw</span><strong>No draw forecast yet</strong><span class="small">Check back after IRCC's next announcement.</span></div>`;
     const chances = y != null ? cands.slice(0, 5).map(c => { const p = chanceIfRuns(c.e, y); const el = eligibleFor(c.e.type);
       return `<li><span>${esc(typeName(c.e.type))} <small class="muted">${esc(fmtDate(c.date, 'day'))}</small></span><span class="num">${el === false ? '<span class="muted">not eligible</span>' : pct(p)}</span></li>`; }).join('') : '';
-    const last = recent[0]; const o = last && last.ours;
-    const lastCard = last ? `<div class="hero-card"><span class="hero-label">Latest result vs our forecast</span>
-        <strong>${esc(typeName(last.type))} #${n0(last.n)}</strong><span class="small muted">${esc(fmtDate(last.date, 'y'))} · ${n0(last.size)} invited</span>
-        <div class="home-stats dark"><div><b class="num">${last.cutoff}</b><small>IRCC cutoff</small></div>${o ? `<div><b class="num">${n1(o.forecast)}</b><small>our forecast</small></div><div><b class="num ${Math.abs(o.error) <= 5 ? 'ok' : 'bad'}">${o.error > 0 ? '+' : ''}${n1(o.error)}</b><small>${Math.abs(o.error) <= 5 ? 'within 5 points' : 'missed'}</small></div>` : '<div><small>No forecast was saved</small></div>'}</div>
-        <a href="record.html">See the full track record →</a></div>` : '';
+    const latest = (rounds || []).slice().sort((x, y) => y.date.localeCompare(x.date) || y.n - x.n)[0];
+    const last = recent[0] && (!latest || recent[0].n >= latest.n) ? recent[0] : latest;
+    let lastCard;
+    if (last) {
+      const lead = (last.matched || [])[0], o = last.ours;
+      const fv = lead ? lead.value : (o ? o.forecast : null);
+      const lo = lead && lead.margin != null ? lead.value - lead.margin : (o && o.low != null ? o.low : null);
+      const hi = lead && lead.margin != null ? lead.value + lead.margin : (o && o.high != null ? o.high : null);
+      const miss = fv != null ? last.cutoff - fv : null, inr = lo != null && last.cutoff >= lo && last.cutoff <= hi;
+      const dow = new Date(last.date + 'T12:00:00Z').getUTCDay(), mon = addDays(last.date, -((dow + 6) % 7));
+      const same = (w.this_week.happened || []).filter(r => r.n !== last.n && r.date >= mon && r.date <= addDays(mon, 6));
+      lastCard = `<div class="hero-next hero-last"><span class="hero-label">Last draw</span>
+        <strong>${esc(typeName(last.type))}</strong><span class="hero-when">${esc(fmtDate(last.date, 'day'))} · ${n0(last.size)} invited</span>
+        <div class="home-stats"><div><b class="num">${n0(last.cutoff)}</b><small>IRCC cutoff</small></div>${fv != null ? `<div><b class="num">${n1(fv)}</b><small>our forecast${lo != null ? ` (${n0(lo)}–${n0(hi)})` : ''}</small></div>` : ''}</div>
+        ${miss != null ? `<span class="hero-miss ${inr || Math.abs(miss) <= 5 ? 'good' : 'bad'}">${inr ? 'Inside our range' : 'Outside our range'} · ${miss > 0 ? '+' : ''}${n1(miss)} vs forecast</span>` : '<span class="small">No forecast was saved for this round.</span>'}
+        ${same.length ? `<span class="small">Also that week: ${same.map(r => `${esc(typeName(r.type))} ${n0(r.cutoff)}`).join(', ')}</span>` : ''}
+        <span class="small"><a href="lookback.html?week=${esc(mon)}">See that week's draws</a> · <a href="lookback.html">All past draws</a></span></div>`;
+    } else lastCard = '<div class="hero-next hero-last"><span class="hero-label">Last draw</span><strong>No rounds yet</strong></div>';
     const ticker = (rounds || []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n).slice(0, 6)
       .map(r => `<a class="chip" href="explore.html"><b>${esc(typeName(r.type))}</b> <span class="num">${n0(r.cutoff)}</span> <small>${esc(fmtDate(r.date))}</small></a>`).join('');
     return `<section class="hero" aria-label="Your chances">
@@ -376,24 +389,7 @@
   const TYPE_COLORS = {PNP: '#7C3AED', CEC: '#2554E8', French: '#E11D74', Healthcare: '#0A8F6A', STEM: '#EA7A00', Trades: '#B45309', Education: '#0891B2', Physicians: '#DC2626', SeniorManagers: '#475569', Transport: '#65A30D', Military: '#334155'};
   const typeColor = t => TYPE_COLORS[t] || '#2554E8';
   function glanceHtml(w, today, rounds, recent, context) {
-    const wk = w.this_week, y = you(), cands = nextDrawCandidates(w, today);
-    const done = (wk.happened || []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n);
-    const rng = m => m.margin != null ? `${n0(m.value - m.margin)}–${n0(m.value + m.margin)}` : (m.low != null && m.high != null ? `${n0(m.low)}–${n0(m.high)}` : '');
-    const res = done.slice(0, 5).map(r => {
-      const ms = (r.matched || []).slice(0, 3);
-      const lead = ms[0] || (r.ours ? {family: 'Main model', value: r.ours.forecast, low: r.ours.low, high: r.ours.high, error: r.ours.error, margin: r.ours.low != null ? (r.ours.high - r.ours.low) / 2 : null} : null);
-      const lo = lead && rng(lead) ? (lead.margin != null ? lead.value - lead.margin : lead.low) : null, hi = lead && rng(lead) ? (lead.margin != null ? lead.value + lead.margin : lead.high) : null;
-      const inr = lo != null && r.cutoff >= lo && r.cutoff <= hi, hit = lead && lead.error != null && Math.abs(lead.error) <= 5;
-      let bar = '';
-      if (lo != null) {
-        const a0 = Math.min(lo, r.cutoff) - 6, a1 = Math.max(hi, r.cutoff) + 6, X = v => ((v - a0) / (a1 - a0) * 100).toFixed(1);
-        bar = `<span class="gbar" role="img" aria-label="Forecast range ${n0(lo)} to ${n0(hi)}, forecast ${n0(lead.value)}, actual ${n0(r.cutoff)}"><i class="gb-range" style="left:${X(lo)}%;width:${X(hi) - X(lo)}%"></i><i class="gb-fc" style="left:${X(lead.value)}%"></i><i class="gb-act ${hit ? 'hit' : inr ? 'near' : 'miss'}" style="left:${X(r.cutoff)}%"></i></span>`;
-      }
-      const lines = ms.length ? `<div class="g-models"><div class="gm-head"><span>Model</span><span>Cutoff</span><span>Margin</span><span>Range</span><span>Miss</span></div>${ms.map(m => `<div class="gm-line${m.in_margin === false ? ' out' : ''}"><span>${esc(SHORT[m.family] || m.family)}</span><span class="num">${n1(m.value)}</span><span class="num">${m.margin != null ? '±' + n1(m.margin) : '—'}</span><span class="num">${rng(m) || '—'}</span><span class="num ${m.in_margin === false ? 'bad' : m.in_margin ? 'ok' : ''}">${m.error > 0 ? '+' : ''}${n1(m.error)}</span></div>`).join('')}</div>` : '';
-      return `<li class="g-item"><a class="g-res" href="lookback.html?week=${esc(wk.monday)}" aria-label="Past draws for the week of ${esc(fmtDate(wk.monday, 'day'))}, including ${esc(typeName(r.type))}" style="--c:${typeColor(r.type)}"><span class="g-top"><span class="g-name"><i class="dot"></i>#${n0(r.n)} ${esc(typeName(r.type))}</span>${lead ? `<span class="badge ${hit ? 'hit' : inr ? 'near' : 'miss'}">${hit ? 'Close' : inr ? 'In range' : 'Missed'}</span>` : '<span class="badge none">No forecast</span>'}</span>
-        <span class="g-meta muted">${esc(fmtDate(r.date, 'day'))} · ${n0(r.size)} invited</span>
-        <span class="g-nums"><span><small>IRCC actual</small><b class="num">${n0(r.cutoff)}</b></span>${lead ? `<span><small>Our forecast</small><b class="num">${n1(lead.value)}</b></span><span><small>Range</small><b class="num">${rng(lead) || '—'}</b></span>` : ''}</span>${bar}${lines}<span class="g-go">See past draws →</span></a></li>`;
-    }).join('');
+    const y = you(), cands = nextDrawCandidates(w, today);
     const fc = cands.slice(0, 4).map(c => {
       const ms = rankedForecastModels(c.e.forecast, c.e.type, context).slice(0, 3);
       const lines = ms.length ? `<div class="g-models"><div class="gm-head gm4"><span>Model</span><span>Cutoff</span><span>Margin</span><span>Range</span></div>${ms.map(m => `<div class="gm-line gm4"><span>${esc(m.family)}</span><span class="num">${m.value == null ? '—' : n1(m.value)}</span><span class="num">${m.margin != null ? '±' + n1(m.margin) : '—'}</span><span class="num">${m.margin != null && m.value != null ? n0(m.value - m.margin) + '–' + n0(m.value + m.margin) : (m.low != null ? n0(m.low) + '–' + n0(m.high) : '—')}</span></div>`).join('')}</div>` : '';
@@ -402,7 +398,6 @@
         <span class="g-nums"><span><small>Likely cutoff</small><b class="num">${n0(c.top.cutoff)}</b></span><span><small>Range</small><b class="num">${c.top.low}–${c.top.high}</b></span>${y != null ? `<span><small>Your ${y}</small><b class="num">${eligibleFor(c.e.type) === false ? 'n/a' : pct(chanceIfRuns(c.e, y))}</b></span>` : ''}</span>${lines}<span class="g-go">Open ${esc(typeName(c.e.type))} →</span></a></li>`;
     }).join('');
     return `<section class="glance" aria-label="At a glance">
-      <article class="g-card"><h2>${done.length ? 'Last draw week' : 'Latest draws'}</h2><p class="small muted">${esc(fmtRange(wk.monday, wk.friday))}: IRCC's result against our forecast, with each model's margin and range</p><ul class="g-list g-results">${res || '<li>No draws yet this week.</li>'}</ul><a class="g-link" href="lookback.html">Browse past draws →</a></article>
       <article class="g-card"><h2>Forecasts</h2><p class="small muted">Next likely draws: cutoff, range and the models behind it</p><ul class="g-list g-results">${fc || '<li>No draw forecast yet.</li>'}</ul><a class="g-link" href="forecasts.html">All categories and sizes →</a></article>
       <article class="g-card g-calc"><h2>CRS calculator</h2><p class="small muted">${y != null ? `Your saved score is <b>${y}</b>.` : 'Find your score in a few minutes.'}</p><ul class="g-list"><li><span>Score your profile with IRCC's current points grid</span></li><li><span>See what would raise it most</span></li><li><span>Check which draws you can be invited in</span></li></ul><a class="btn primary" href="calculator.html">${y != null ? 'Update my score' : 'Calculate my score'}</a></article>
     </section>

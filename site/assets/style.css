@@ -394,7 +394,7 @@ table.data td.ok { color: var(--confirmed); font-weight: 700; } table.data td.ba
 @media (max-width: 760px) { .where-next .goal-grid { grid-template-columns: 1fr; } }
 
 /* At a glance: three cards, swipeable on phones */
-.glance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 8px 0 12px; }
+.glance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 8px 0 12px; }
 .g-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(15,35,71,.06), 0 4px 14px rgba(15,35,71,.05); display: flex; flex-direction: column; }
 .g-card h2 { margin: 0 0 2px; font-size: 20px; }
 .g-list { list-style: none; margin: 8px 0; padding: 0; flex: 1; }
@@ -411,7 +411,7 @@ table.data td.ok { color: var(--confirmed); font-weight: 700; } table.data td.ba
   .glance { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 8px -16px 12px; padding: 4px 16px 10px; -webkit-overflow-scrolling: touch; }
   .g-card { flex: 0 0 86%; scroll-snap-align: center; }
 }
-@media (max-width: 860px) { .hero-side, .ticker { display: none; } .hero { padding-bottom: 0; } }
+@media (max-width: 860px) { .hero { padding-bottom: 0; } }
 
 /* Last draw: forecast against actual */
 .g-results .g-res { display: grid; gap: 4px; padding: 12px 0; }
@@ -436,9 +436,8 @@ table.data td.ok { color: var(--confirmed); font-weight: 700; } table.data td.ba
 
 /* Colour accents per card */
 .g-card { border-top: 4px solid var(--you); }
-.g-card:nth-child(1) { border-top-color: var(--confirmed); }
-.g-card:nth-child(2) { border-top-color: var(--forecast-fill); }
-.g-card:nth-child(3) { border-top-color: var(--you); }
+.g-card:nth-child(1) { border-top-color: var(--forecast-fill); }
+.g-card:nth-child(2) { border-top-color: var(--you); }
 .glance .g-card h2::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; background: currentColor; opacity: .0; }
 .g-list .g-res > span:first-child .g-name { color: var(--ink); }
 
@@ -474,7 +473,7 @@ table.data td.ok { color: var(--confirmed); font-weight: 700; } table.data td.ba
 .jump a:hover { border-color: var(--you); color: var(--you); transform: translateY(-1px); }
 html { scroll-behavior: smooth; scroll-padding-top: 64px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-@media (max-width: 860px) { .hero-side { display: grid; } .hero-side .hero-card { display: none; } .ticker { display: none; } }
+@media (max-width: 860px) { .ticker { display: none; } }
 
 /* Model lines inside the cards */
 .g-models { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 6px; font-size: 13.5px; }
@@ -496,3 +495,21 @@ a.g-res:hover, a.g-res:focus-visible { background: color-mix(in srgb, var(--c) 8
 a.g-res:hover .g-go { opacity: 1; text-decoration: underline; }
 
 .holiday-note{background:#FFF7E0;border:1px solid #F1D88A;border-radius:var(--r);padding:8px 12px;margin:8px 0;font-size:.9rem}
+
+/* Hero tabs: next likely draw and last draw side by side (swipe on phones) */
+.hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+.hero-side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.hero-next.hero-last { background: linear-gradient(145deg, #0F2347, #0B6B66); box-shadow: 0 8px 24px rgba(11,107,102,.28); align-content: start; }
+.hero-next.hero-last .hero-label { color: #9fe3d6; }
+.hero-next .home-stats { gap: 18px; flex-wrap: wrap; }
+.hero-next .home-stats b { font-size: 28px; }
+.hero-miss { display: inline-block; justify-self: start; margin-top: 4px; padding: 4px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; background: rgba(255,255,255,.14); }
+.hero-miss.good::before { content: "✓ "; color: #7ee2b8; } .hero-miss.bad::before { content: "! "; color: #ffd37a; }
+@media (max-width: 860px) {
+  .hero-side { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 -16px; padding: 4px 16px 10px; -webkit-overflow-scrolling: touch; }
+  .hero-side .hero-next { flex: 0 0 84%; scroll-snap-align: center; }
+  .hero-next strong { font-size: 21px; }
+  .hero-next .home-stats b { font-size: 26px; }
+}
+@media (max-width: 860px) { .hero { grid-template-columns: minmax(0, 1fr); } .hero-side { min-width: 0; } }
+#main { overflow-x: clip; }
