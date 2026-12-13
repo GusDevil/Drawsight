@@ -3,7 +3,7 @@
   'use strict';
   const {simNote, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvitedRound, pInvited, typeName, confLabel, DAYS, $, $$, wireTabs} = window.DS;
   const P = window.PAGES = window.PAGES || {};
-  const you = () => { const s = store.get('score', null); return s && s.total ? s.total : null; };
+  const you = () => { const s = store.get('score', null); if (s && s.total) return s.total; const q = store.get('quick_score', null); return q > 0 ? q : null; };
   const youCats = () => store.get('cats', null);
   // can the saved profile be invited in this round type? null = no profile saved
   const eligibleFor = t => {
@@ -267,6 +267,56 @@
       ${anyDay.length ? `<p class="small" style="margin:14px 0 6px"><b>Also possible on any ${wk.in_progress ? 'remaining ' : ''}day:</b></p><div class="any-day">${anyDay.map(e => forecastTicket(e, opts.context)).join('')}</div>` : ''}`;
   }
 
+  // ---------- HOME HERO: the answer people come for (will I be invited, when, at what cutoff) ----------
+  function nextDrawCandidates(w, today) {
+    const wks = [w.this_week, w.next_week].filter(Boolean);
+    const out = [];
+    wks.forEach(wk => (wk.expected || []).forEach(e => {
+      const f = e.forecast || {}; const top = mostLikelyRow(f.rows || [], f.typical_size);
+      if (!top || !f.date || f.date < today || e.p_now < 0.1) return;
+      out.push({e, f, top, date: f.date});
+    }));
+    return out.sort((a, b) => a.date.localeCompare(b.date) || b.e.p_now - a.e.p_now);
+  }
+  function countdown(date, today) {
+    const d = Math.round((D(date) - D(today)) / 86400000);
+    return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`;
+  }
+  function chanceIfRuns(e, y) {
+    const rows = (e.forecast && e.forecast.rows) || []; if (y == null || !rows.length) return null;
+    return rows.some(r => r.p_size != null) ? pInvitedRound(y, rows) : pInvited(y, mostLikelyRow(rows, e.forecast.typical_size));
+  }
+  function heroHtml(w, today, recent, rounds) {
+    const y = you(); const cands = nextDrawCandidates(w, today); const nx = cands[0];
+    const nextCard = nx ? `<div class="hero-next"><span class="hero-label">Next likely draw</span>
+        <strong>${esc(typeName(nx.e.type))}</strong><span class="hero-when">${esc(fmtDate(nx.date, 'day'))} · ${esc(countdown(nx.date, today))}</span>
+        <div class="home-stats"><div><b class="num">${n0(nx.top.cutoff)}</b><small>likely cutoff (${nx.top.low}–${nx.top.high})</small></div><div><b class="num">${pct(nx.e.p_now)}</b><small>chance it runs</small></div></div>
+        <span class="small">Most likely size ${n0(nx.top.size)}. <a href="forecasts.html?type=${esc(nx.e.type)}">Explore every size</a></span>
+        ${y != null ? `<span class="hero-you">Your ${y}: <b>${pct(chanceIfRuns(nx.e, y))}</b> chance if it runs</span>` : ''}</div>`
+      : `<div class="hero-next"><span class="hero-label">Next likely draw</span><strong>No draw forecast yet</strong><span class="small">Check back after IRCC's next announcement.</span></div>`;
+    const chances = y != null ? cands.slice(0, 5).map(c => { const p = chanceIfRuns(c.e, y); const el = eligibleFor(c.e.type);
+      return `<li><span>${esc(typeName(c.e.type))} <small class="muted">${esc(fmtDate(c.date, 'day'))}</small></span><span class="num">${el === false ? '<span class="muted">not eligible</span>' : pct(p)}</span></li>`; }).join('') : '';
+    const last = recent[0]; const o = last && last.ours;
+    const lastCard = last ? `<div class="hero-card"><span class="hero-label">Latest result vs our forecast</span>
+        <strong>${esc(typeName(last.type))} #${n0(last.n)}</strong><span class="small muted">${esc(fmtDate(last.date, 'y'))} · ${n0(last.size)} invited</span>
+        <div class="home-stats dark"><div><b class="num">${last.cutoff}</b><small>IRCC cutoff</small></div>${o ? `<div><b class="num">${n1(o.forecast)}</b><small>our forecast</small></div><div><b class="num ${Math.abs(o.error) <= 5 ? 'ok' : 'bad'}">${o.error > 0 ? '+' : ''}${n1(o.error)}</b><small>${Math.abs(o.error) <= 5 ? 'within 5 points' : 'missed'}</small></div>` : '<div><small>No forecast was saved</small></div>'}</div>
+        <a href="record.html">See the full track record →</a></div>` : '';
+    const ticker = (rounds || []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n).slice(0, 6)
+      .map(r => `<a class="chip" href="explore.html"><b>${esc(typeName(r.type))}</b> <span class="num">${n0(r.cutoff)}</span> <small>${esc(fmtDate(r.date))}</small></a>`).join('');
+    return `<section class="hero" aria-label="Your chances">
+      <div class="hero-main"><p class="eyebrow">Independent Express Entry insights</p>
+        <h1>Will your score get an invitation?</h1>
+        <form class="hero-score" id="hero-score"><label for="hero-crs">Your CRS score</label>
+          <div class="hero-row"><input id="hero-crs" type="number" inputmode="numeric" min="0" max="1200" placeholder="e.g. 491" ${y != null ? `value="${y}"` : ''}><button class="btn primary" type="submit">Show my chances</button></div>
+          <span class="small muted">Saved only on this device. Don't know it? <a href="calculator.html">Calculate your score</a>.</span></form>
+        ${chances ? `<div class="hero-chances"><span class="hero-label dark">Your chance if each round runs</span><ul>${chances}</ul><a class="small" href="#draw-week">See every category →</a></div>` : '<p class="lede">Enter your score to see your chance in every expected draw, with the cutoff we expect.</p>'}
+      </div>
+      <div class="hero-side">${nextCard}${lastCard}</div>
+    </section>
+    <div class="ticker" aria-label="Recent IRCC rounds"><span class="hero-label dark">Latest rounds</span>${ticker}</div>
+    <p class="small muted">Forecasts are estimates, not facts or IRCC announcements, and not immigration advice. Data as of ${esc(String(w.made_at).replace('T', ' '))} Toronto time.</p>`;
+  }
+
   // ---------- HOME ----------
   P.home = async function () {
     const [w, fc] = await Promise.all([data('week'), data('forecasts')]);
@@ -300,18 +350,7 @@
     const main = $('#main');
     main.innerHTML = `
       <div class="wrap">
-        <div class="home-intro">
-          <div><p class="eyebrow">Independent Express Entry insights</p>
-            <h1>Understand the draws. Explore what comes next.</h1>
-            <p class="lede">See confirmed IRCC results, explore the pool and compare our forecasts with what actually happened.</p>
-            <p class="small muted">Forecasts are estimates, not facts or IRCC announcements. The simulation creates fictional candidate profiles using published pool data and assumptions to explore possible outcomes; they are not actual IRCC records.</p>
-            <div class="home-actions"><a class="btn primary" href="calculator.html">Calculate my CRS score</a><a class="btn" href="explore.html">Explore past draws</a></div>
-          </div>
-          <div class="home-latest"><span class="home-latest-label">Latest confirmed round</span>
-            ${rounds.length ? (() => { const r = rounds.reduce((a, b) => b.date > a.date || (b.date === a.date && b.n > a.n) ? b : a); return `<strong>${esc(typeName(r.type))}</strong><span>${esc(fmtDate(r.date, 'y'))} · Round #${n0(r.n)}</span><div class="home-stats"><div><b class="num">${n0(r.cutoff)}</b><small>CRS cutoff</small></div><div><b class="num">${n0(r.size)}</b><small>invitations</small></div></div>`; })() : '<span>Round data is unavailable.</span>'}
-            <a href="explore.html">Explore confirmed results →</a>
-          </div>
-        </div>
+        ${heroHtml(w, today, recent, rounds)}
         <nav class="journeys" aria-label="Find what you need">
           <a href="#draw-week"><b>${ended ? 'What could happen next?' : 'What happened this week?'}</b><span>Results and forecasts</span></a>
           <a href="forecasts.html"><b>What could happen next?</b><span>Explore by category</span></a>
@@ -356,6 +395,13 @@
           <div class="panel"><h3 style="margin-top:0">Look back at any week</h3><p>Pick a past week and compare saved forecasts with IRCC's results. Retrospective backtests are labelled separately.</p><a class="btn" href="lookback.html">Look back</a></div>
         </div>
       </div>`;
+    const hs = $('#hero-score', main);
+    if (hs && hs.addEventListener) hs.addEventListener('submit', ev => {
+      ev.preventDefault(); const v = Math.round(+$('#hero-crs', main).value);
+      if (!(v > 0 && v <= 1200)) { $('#hero-crs', main).focus(); return; }
+      if (!(store.get('score', null) || {}).total) store.set('quick_score', v); else store.set('score', Object.assign({}, store.get('score', {}), {total: v}));
+      P.home();
+    });
     wireToggles(main);
     const rowsById = {};
     rest.forEach((e, i) => { rowsById['x' + i] = (e.forecast && e.forecast.rows) || []; });
