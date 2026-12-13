@@ -1,14 +1,15 @@
 {
- "A": "r4581817A",
- "B": "r4581817B",
- "worst": "r4581817worst",
- "best": "r4581817best",
+ "A": "r45820261213002542163740A",
+ "B": "r45820261213002542163740B",
+ "worst": "r45820261213002542163740worst",
+ "best": "r45820261213002542163740best",
  "w_hist": 1.0,
- "note": "Set automatically 2026-12-09T18:30 after round #458.",
+ "note": "Set automatically 2026-12-12T19:55 after round #458.",
  "previous": {
-  "A": "site1A",
-  "B": "site1B",
-  "worst": "site1W",
-  "best": "site1X"
- }
+  "A": "r4581817A",
+  "B": "r4581817B",
+  "worst": "r4581817worst",
+  "best": "r4581817best"
+ },
+ "schedule_as_of": "2026-12-12"
 }

@@ -77,28 +77,28 @@
    "post_rescore_rounds_seen": true
   },
   "Healthcare": {
-   "date": "2026-12-13",
+   "date": "2026-12-24",
    "by_size": {
     "2500": {
-     "forecast": 488.2,
-     "low": 479,
-     "high": 498,
-     "seq": 489,
-     "adaptive": 481.5
+     "forecast": 490.1,
+     "low": 481,
+     "high": 500,
+     "seq": 492,
+     "adaptive": 482.2
     },
     "3500": {
-     "forecast": 480.5,
-     "low": 471,
-     "high": 490,
-     "seq": 479,
-     "adaptive": 476.0
+     "forecast": 482.3,
+     "low": 473,
+     "high": 492,
+     "seq": 482,
+     "adaptive": 476.7
     },
     "4000": {
-     "forecast": 477.1,
-     "low": 468,
-     "high": 487,
-     "seq": 475,
-     "adaptive": 473.3
+     "forecast": 479.0,
+     "low": 469,
+     "high": 488,
+     "seq": 478,
+     "adaptive": 474.0
     }
    },
    "bias_applied": 3.0,
