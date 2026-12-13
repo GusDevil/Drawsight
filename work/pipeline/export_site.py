@@ -168,8 +168,32 @@ def nr_by_size(tp, extra_center=None):
 
 def next_sandbox(tp):
     ks = sorted(k for k in SBO if k.endswith('_' + tp)); return (ks[0][:10], SBO[ks[0]]) if ks else (None, None)
+
+def add_experimental_blend(tp, f):
+    source = f.get('source')
+    if source in ('combined', 'average') or not f.get('date'):
+        return
+    if source == 'sandbox':
+        components = ('sandbox', 'statistical')
+    elif source == 'mean_last3':
+        components = ('cutoff', 'statistical')
+    elif source == 'last_size_adj':
+        components = ('cutoff', 'sandbox')
+    else:
+        return
+    if tp in ('CEC', 'PNP') and NR.get(tp, {}).get('date') != f['date']:
+        return
+    for row in f.get('rows', []):
+        values = [row.get(k) for k in components]
+        if all(isinstance(v, (int, float)) and math.isfinite(v) for v in values):
+            row['experimental_blend'] = r1(sum(values) / len(values))
+    if any('experimental_blend' in row for row in f.get('rows', [])):
+        rescore_date = pd.Timestamp(CFG.get('rescore_date', '2026-11-03'))
+        f['blend_baseline'] = bool(NR.get(tp, {}).get('warning')) if tp in ('CEC', 'PNP') else False
+        f['blend_baseline'] = f['blend_baseline'] or not bool(((T.type == tp) & (T.date >= rescore_date)).any())
+
 def models_at(tp, f, date_key=None):
-    """Up to 4 models side by side at the headline size (most likely size, else typical size), each with its projected margin."""
+    """Available models at the headline size (most likely size, else typical size)."""
     rows = f.get('rows') or []
     if not rows: return None, []
     if any(r.get('p_size') is not None for r in rows): top = max(rows, key=lambda r: r.get('p_size') or 0)
@@ -188,11 +212,33 @@ def models_at(tp, f, date_key=None):
         hcm = H.get('by_size', {}).get(str(top['size']))   # its stated range at this size (the latest run states ranges for its own date; later dates move the centre, not the width)
         st = (hcm['high'] - hcm['low']) / 2 if hcm else None
         out.append(dict(family='Equation model', value=top['main'], margin=r1(st) if st else mm, basis='its stated range' if st else mb, live=ml))
-    if top.get('statistical') is not None and top.get('statistical') != top['cutoff']:
+    if top.get('statistical') is not None:
         fam = 'Size-moved last cutoff' if src in ('last_size_adj', 'sandbox') and tp not in ('CEC', 'French') else 'Statistical model'
-        mm, mb, ml = margin_for(tp, fam)
-        out.append(dict(family=fam, value=top['statistical'], margin=mm, basis=mb, live=ml))
-    return top['size'], out[:4]
+        if fam != head_fam:
+            mm, mb, ml = margin_for(tp, fam)
+            out.append(dict(family=fam, value=top['statistical'], margin=mm, basis=mb, live=ml))
+    if top.get('experimental_blend') is not None:
+        out.append(dict(family='Experimental equal-weight blend', value=top['experimental_blend'], margin=None,
+                        note='Equal-weight average of two standard models; excludes the experimental challenger. '
+                             + ('A no-change baseline; ' if f.get('blend_baseline') else '')
+                             + 'future accuracy and range are unverified.'))
+    for key, fam in (('sandbox', 'Pool simulation'),
+                     ('statistical', 'Size-moved last cutoff' if src in ('last_size_adj', 'sandbox') and tp not in ('CEC', 'French') else 'Statistical model'),
+                     ('experimental_blend', 'Experimental equal-weight blend')):
+        if fam != head_fam and not any(m['family'] == fam for m in out) and any(r.get(key) is not None for r in rows):
+            out.append(dict(family=fam, value=None, margin=None, note='Not available at this invitation size.'))
+    sources = {
+        'Pool simulation': 'pool simulation (site headline)' if src == 'sandbox' else 'pool simulation',
+        'Statistical model': 'next_round',
+        'Size-moved last cutoff': 'last_size_adj (site headline)' if src == 'last_size_adj' else 'size-moved last cutoff',
+        'Mean of last 3': 'mean_last3 (site headline)',
+        'Two-model average': 'combined (site headline)' if tp == 'Healthcare' else 'average (site headline)',
+        'Experimental equal-weight blend': 'experimental equal-weight blend (display only)',
+    }
+    for model in out:
+        if model['value'] is not None and model['family'] in sources:
+            model['source'] = sources[model['family']]
+    return top['size'], out
 def type_forecast(tp):
     f = _type_forecast(tp)
     if f and f.get('rows') and not any(r.get('p_size') is not None for r in f['rows']):
@@ -201,6 +247,7 @@ def type_forecast(tp):
         typ = int(s26.itas.median()) if len(s26) else (int(sub.itas.iloc[-1]) if len(sub) else None)
         if typ: f['typical_size'] = typ
     if f and f.get('rows'):
+        add_experimental_blend(tp, f)
         z, ms = models_at(tp, f); f['models_size'] = z; f['models'] = ms
         # the headline's band uses the same margin as its line in the table (one number, one meaning)
         hm = ms[0]['margin'] if ms else None
@@ -213,7 +260,12 @@ def _type_forecast(tp):
     if tp == 'Healthcare':
         dates = SC.get('dates', sorted(SC.get('final', {})))
         d0 = dates[0] if dates and SC.get('final') else None
-        return dict(date=d0, rows=hc_by_size(d0) if d0 else [], source='combined')
+        rows = hc_by_size(d0) if d0 else []
+        if d0 and NR.get(tp, {}).get('date') == d0:
+            stat = {r['size']: r['cutoff'] for r in nr_by_size(tp)}
+            for row in rows:
+                row['statistical'] = stat.get(row['size'])
+        return dict(date=d0, rows=rows, source='combined')
     dk, sb = next_sandbox(tp); stat = {r['size']: r for r in nr_by_size(tp)}
     if tp == 'CEC' and sb:
         rows = [dict(size=int(z), cutoff=c, low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=c,
@@ -232,8 +284,10 @@ def _type_forecast(tp):
     if tp == 'PNP':
         c = float(sub.crs.tail(3).mean()); z = int(sub.itas.tail(4).median())
         st = NR.get(tp, {}).get('forecast')   # the statistical model beside it (its PNP forecast does not depend on size)
-        return dict(date=NR.get(tp, {}).get('date'), rows=[dict(size=z, cutoff=r1(c), low=int(math.floor(c - half)), high=int(math.ceil(c + half)),
-                                                                statistical=r1(st) if st is not None else None)], source='mean_last3')
+        date = NR.get(tp, {}).get('date')
+        return dict(date=date, rows=[dict(size=z, cutoff=r1(c), low=int(math.floor(c - half)), high=int(math.ceil(c + half)),
+                                         statistical=r1(st) if st is not None else None,
+                                         sandbox=sb.get(str(z)) if sb and dk == date else None)], source='mean_last3')
     if tp == 'Trades' and sb:
         rows = [dict(size=int(z), cutoff=r1(c), low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=c,
                      statistical=r1(last_c + SLOPE * math.log(int(z) / last_z))) for z, c in sorted(sb.items(), key=lambda kv: int(kv[0]))]
@@ -263,6 +317,7 @@ def later_share(tp, wd_today):
     return float(((g > wd_today).sum() + 0.5 * (g == wd_today).sum()) / max(len(g), 1))
 def family(src, primary):
     sl = str(src).lower()
+    if sl == 'experimental equal-weight blend (display only)': return 'Experimental equal-weight blend'
     if 'pool simulation' in sl: return 'Pool simulation'
     if sl.startswith('average'): return 'Two-model average'
     if sl.startswith('last_size_adj') or sl.startswith('size-moved last cutoff'): return 'Size-moved last cutoff'
@@ -273,7 +328,7 @@ def family(src, primary):
     if sl.startswith('next_round') or sl == 'statistical': return 'Statistical model'
     if primary: return 'Main model (headline at the time)'
     return 'Other saved model'
-FAM_ORDER = ['Pool simulation', 'Headline (two models combined)', 'Two-model average', 'Headline', 'Main model (headline at the time)', 'Equation model', 'Statistical model', 'Size-moved last cutoff', 'Mean of last 3', 'Other saved model']
+FAM_ORDER = ['Pool simulation', 'Headline (two models combined)', 'Two-model average', 'Headline', 'Main model (headline at the time)', 'Equation model', 'Statistical model', 'Size-moved last cutoff', 'Mean of last 3', 'Experimental equal-weight blend', 'Other saved model']
 def models_for(n):
     if not len(acc_all): return []
     x = acc_all[(acc_all['round'] == n) & acc_all.forecast.notna()]

@@ -67,16 +67,88 @@
     const t = typical || 3000;
     return rows.reduce((a, b) => Math.abs(Math.log(b.size / t)) < Math.abs(Math.log(a.size / t)) ? b : a);
   }
-  // the best 3-4 models side by side at the headline size, each with its projected margin; after the round the same models are scored
-  function modelTable(f, typeId) {
-    const ms = (f && f.models) || [];
+  function rankedForecastModels(f, typeId, context) {
+    context = context || {};
+    const models = (f && Array.isArray(f.models) ? f.models : []).filter(m => m && typeof m === 'object').map(m => Object.assign({}, m));
+    const published = context.forecasts && context.forecasts.types && context.forecasts.types[typeId];
+    const reference = published && published.next;
+    const shadow = context.challenger;
+    const size = f && (f.models_size || (mostLikelyRow(f.rows || [], f.typical_size) || {}).size);
+    const currentRow = f && (f.rows || []).find(r => r.size === size);
+    const referenceRow = reference && (reference.rows || []).find(r => r.size === size);
+    const sameForecast = reference && f.date === reference.date && currentRow && referenceRow &&
+      currentRow.cutoff === referenceRow.cutoff;
+    const candidates = shadow && shadow.schema_version === 1 && context.forecasts &&
+      shadow.site_generated_at === context.forecasts.generated_at_utc && sameForecast &&
+      shadow.categories && shadow.categories[typeId];
+    const alternative = Array.isArray(candidates) && candidates.find(r => r && r.size === size);
+    if (alternative && Number.isFinite(alternative.cutoff)) {
+      models.push({family: 'Experimental challenger', challenger: true, value: alternative.cutoff, margin: null,
+        low: alternative.low, high: alternative.high, note: 'Experimental; future accuracy and range coverage are unverified.'});
+    } else if (Array.isArray(candidates) && candidates.some(r => r && Number.isFinite(r.cutoff))) {
+      models.push({family: 'Experimental challenger', value: null, margin: null, note: 'Not available at this invitation size.'});
+    }
+
+    const sc = context.scorecard;
+    const evidence = new Map();
+    if (sc && Array.isArray(sc.live) && sc.models_by_round) {
+      for (const model of models) {
+        const byRound = new Map();
+        if (model.source || model.challenger) for (const round of sc.live) {
+          if (!round || round.type !== typeId || !/^\d{4}-\d{2}-\d{2}$/.test(round.date) || !Number.isFinite(round.size)) continue;
+          if (model.challenger) {
+            const records = context.challengerRecord && context.challengerRecord.rounds;
+            const match = Array.isArray(records) && records.find(r => r && r.status === 'scored' &&
+              String(r.round) === String(round.round) && r.type === round.type && r.date === round.date &&
+              r.size === round.size && r.actual === round.actual && Number.isFinite(r.challenger_error) &&
+              /^\d{4}-\d{2}-\d{2}(?:T|$)/.test(r.generated_at) && r.generated_at.slice(0, 10) < round.date);
+            if (match) byRound.set(String(round.round), Math.abs(match.challenger_error));
+            continue;
+          }
+          const entries = sc.models_by_round[String(round.round)];
+          const matches = (Array.isArray(entries) ? entries : []).filter(m =>
+            m && m.source === model.source && !m.baseline && /^\d{4}-\d{2}-\d{2}(?:T|$)/.test(m.made_at) &&
+            String(m.made_at).slice(0, 10) < round.date &&
+            (m.size_used === 'any' || Number(m.size_used) === round.size) && Number.isFinite(m.error));
+          if (matches.length) {
+            matches.sort((a, b) => String(b.made_at).localeCompare(String(a.made_at)));
+            byRound.set(String(round.round), Math.abs(matches[0].error));
+          }
+        }
+        evidence.set(model, byRound);
+      }
+    }
+    const eligible = models.filter(m => evidence.has(m) && evidence.get(m).size >= 3);
+    const common = eligible.length >= 2 ? [...evidence.get(eligible[0]).keys()]
+      .filter(round => eligible.every(m => evidence.get(m).has(round))) : [];
+    if (common.length >= 3) {
+      for (const m of eligible) {
+        m.live_n = common.length;
+        m.live_mae = common.reduce((sum, round) => sum + evidence.get(m).get(round), 0) / common.length;
+      }
+    }
+    return models.sort((a, b) => (a.live_mae == null) - (b.live_mae == null) ||
+      (a.live_mae == null ? 0 : a.live_mae - b.live_mae));
+  }
+  P.rankedForecastModels = rankedForecastModels;
+  function modelConfidence(m, context) {
+    return m.live_mae == null ? (context && context.scorecard ? 'Confidence not established: insufficient comparable live results' : 'Confidence not established: live comparison unavailable')
+      : `Confidence: limited live evidence; ${n1(m.live_mae)} point average miss over ${n0(m.live_n)} comparable rounds`;
+  }
+  function modelMargin(m) {
+    if (m.margin != null) return '±' + n1(m.margin);
+    if (m.low != null && m.high != null) return `${n1(m.low)}–${n1(m.high)} range`;
+    return 'not available';
+  }
+  function modelTable(f, typeId, context) {
+    const ms = rankedForecastModels(f, typeId, context);
     if (!ms.length) return '';
-    return `<div class="mtable"><div class="mhead"><span>Model, at ${n0(f.models_size)} invited</span><span>Cutoff</span><span>Margin</span><span></span></div>` + ms.map(m => `<div class="mline${m.headline ? ' head' : ''}">
-      <span class="mname">${esc(m.family)}${m.headline ? ' <span class="muted" style="font-weight:400">(headline)</span>' : ''}</span><span class="mval num">${n1(m.value)}</span><span class="mmarg num">${m.margin != null ? '±' + n1(m.margin) : ''}</span><span></span>
-      ${(() => { const bits = []; if (m.basis && m.basis !== 'typical miss in tests') bits.push(`margin from ${esc(m.basis)}`); if (m.live && m.live.length) bits.push(`live misses since Nov 3: ${m.live.map(v => n1(v)).join(', ')}`); if (m.note) bits.push(esc(m.note)); return bits.length ? `<span class="hint">${bits.join('; ')}</span>` : ''; })()}</div>`).join('') + `<div class="hint" style="margin-top:2px">Margins use historical errors or model assumptions; future coverage is not guaranteed.</div></div>`;
+    return `<div class="mtable"><div class="mhead"><span>Model, at ${n0(f.models_size || (mostLikelyRow(f.rows || [], f.typical_size) || {}).size)} invited</span><span>Cutoff</span><span>Margin</span></div>` + ms.map(m => `<div class="mline${m.headline ? ' head' : ''}">
+      <span class="mname">${esc(m.family)}${m.headline ? ' <span class="muted" style="font-weight:400">(headline)</span>' : ''}</span><span class="mval num">${m.value == null ? '—' : n1(m.value)}</span><span class="mmarg num">${esc(modelMargin(m))}</span>
+      <span class="hint">${esc(modelConfidence(m, context))}${m.basis ? `; margin from ${esc(m.basis)}` : ''}${m.note ? `; ${esc(m.note)}` : ''}</span></div>`).join('') + `<div class="hint" style="margin-top:2px">Ranked by average absolute miss on the same live rounds and actual invitation sizes; at least three comparable rounds are needed. Unranked models follow. Results may include earlier model versions. Margins use historical errors or assumptions, not guaranteed coverage.</div></div>`;
   }
   P.modelTable = modelTable;
-  function modelsBeside(e, top) { return modelTable(e.forecast, e.type); }
+  function modelsBeside(e, context) { return modelTable(e.forecast, e.type, context); }
   // cutoff adjuster: slide a cutoff, see the chance IRCC's cutoff lands at or below it (averaged over likely round sizes)
   function adjuster(id, rows, top) {
     const lo = Math.floor((top.low - 15) / 5) * 5, hi = Math.ceil((top.high + 15) / 5) * 5;
@@ -101,7 +173,7 @@
     });
   }
   P.adjuster = adjuster; P.wireAdjusters = wireAdjusters;
-  function forecastRow(e, week, hc, idx, chanceLabel = 'this week') {
+  function forecastRow(e, week, hc, idx, chanceLabel = 'this week', context) {
     const rows = (e.forecast && e.forecast.rows) || [];
     const top = mostLikelyRow(rows, e.forecast && e.forecast.typical_size); const el = eligibleFor(e.type); const y = el === false ? null : you();
     const pY = y && rows.length ? (rows.some(r => r.p_size != null) ? pInvitedRound(y, rows) : pInvited(y, top)) : null;
@@ -109,7 +181,7 @@
     return `<div class="row reveal">
       <div class="name">${esc(typeName(e.type))}<small>${top ? (top.p_size != null ? `Most likely size ${n0(top.size)}` : `Typical size ${n0(top.size)}`) : 'No cutoff forecast'}</small></div>
       <div><div class="chance num">${pct(e.p_now)}<small>chance ${esc(chanceLabel)}${week && week.in_progress && e.p_before_week !== e.p_now ? `, was ${pct(e.p_before_week)}` : ''}</small></div><div class="meter"><i style="width:${Math.round(e.p_now * 100)}%"></i></div></div>
-      <div class="ruler-cell">${top ? `<div class="small"><b class="num">Most likely ${n1(top.cutoff)}</b> <span class="muted num">likely range ${top.low}–${top.high}</span>${pY != null ? `<br><span style="color:var(--you)">Your chance if it runs: <b>${pct(pY)}</b></span>` : el === false ? `<br><span class="muted">Your profile doesn't look eligible for this round type.</span>` : ''}</div>${modelsBeside(e, top)}<div class="ruler" data-ruler="${id}" ${y != null ? `data-you="${y}"` : ''}>${ruler(top, y)}</div>${adjuster(id, rows, top)}` : '<span class="muted small">No cutoff forecast is currently available.</span>'}</div>
+      <div class="ruler-cell">${top ? `<div class="small"><b class="num">Most likely ${n1(top.cutoff)}</b> <span class="muted num">likely range ${top.low}–${top.high}</span>${pY != null ? `<br><span style="color:var(--you)">Your chance if it runs: <b>${pct(pY)}</b></span>` : el === false ? `<br><span class="muted">Your profile doesn't look eligible for this round type.</span>` : ''}</div>${modelsBeside(e, context)}<div class="ruler" data-ruler="${id}" ${y != null ? `data-you="${y}"` : ''}>${ruler(top, y)}</div>${adjuster(id, rows, top)}` : '<span class="muted small">No cutoff forecast is currently available.</span>'}</div>
       <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><span class="conf ${esc(e.confidence)}">${esc(confLabel(e.confidence))}</span>
         <button class="btn quiet" aria-expanded="false" aria-controls="${id}" data-toggle="${id}">How we got this</button></div>
     </div><div class="detail" id="${id}" hidden>${explainType(e, week, {hc})}${rows.length > 1 ? sizeExplorer(id, rows, typeName(e.type), e.type) : ''}</div>`;
@@ -158,14 +230,14 @@
   const SHORT = {'Two-model average': 'Average', 'Pool simulation': 'Simulation', 'Equation model': 'Equation', 'Statistical model': 'Statistical',
     'Size-moved last cutoff': 'Last cutoff, size-moved', 'Mean of last 3': 'Mean of last 3', 'Main model (headline at the time)': 'Main model',
     'Headline (two models combined)': 'Average', 'Headline': 'Headline'};
-  function forecastTicket(e) {
+  function forecastTicket(e, context) {
     const f = e.forecast || {}; const rows = f.rows || [];
     const top = mostLikelyRow(rows, f.typical_size);
-    const ms = (f.models || []).filter(m => !(m.note || '').startsWith('not used'));
+    const ms = rankedForecastModels(f, e.type, context);
     return `<div class="ticket forecast"><div class="t-type">${esc(typeName(e.type))}?</div>
       <div class="t-cut num">${top ? n0(top.cutoff) : '—'}</div>
       <div class="t-sub num">${pct(e.p_now)} chance${top ? `, likely ${top.low}–${top.high}` : ''}${f.models_size ? `<br>at ${n0(f.models_size)} invited` : ''}</div>
-      ${ms.map(m => `<div class="t-vs num">${esc(SHORT[m.family] || m.family)} ${n1(m.value)}${m.margin != null ? ` ±${n1(m.margin)}` : ''}</div>`).join('')}</div>`;
+      ${ms.map(m => `<div class="t-vs num">${esc(SHORT[m.family] || m.family)} ${m.value == null ? 'unavailable' : n1(m.value)}; margin ${esc(modelMargin(m))}<br>${esc(modelConfidence(m, context))}${m.note ? `<br>${esc(m.note)}` : ''}</div>`).join('')}</div>`;
   }
   function confirmedTicket(x) {
     return `<div class="ticket confirmed"><div class="t-type">${esc(typeName(x.type))}</div><div class="t-cut num">${x.cutoff}</div><div class="t-sub num">#${x.n}, ${n0(x.size)} invited</div>
@@ -187,21 +259,24 @@
     const minP = opts.minP || 0.05;
     const strip = days.map(d => {
       const conf = (wk.happened || []).filter(x => x.date === d).map(confirmedTicket).join('');
-      const fc_ = wk.expected.filter(e => dayOf(e) === d && e.p_now >= minP).map(forecastTicket).join('');
+      const fc_ = wk.expected.filter(e => dayOf(e) === d && e.p_now >= minP).map(e => forecastTicket(e, opts.context)).join('');
       const cls = d === today ? 'today' : d < today ? 'past' : '';
       return `<div class="day ${cls}"><div class="day-name"><b>${DAYS[D(d).getUTCDay()]}</b><span>${fmtDate(d)}</span></div>${conf}${fc_}${!conf && !fc_ ? `<div class="small muted" style="margin-top:8px">${d < today ? 'No round' : ''}</div>` : ''}</div>`;
     }).join('');
     const anyDay = wk.expected.filter(e => !dayOf(e) && e.p_now >= (opts.anyMin || 0.1));
     return `<div class="days">${strip}</div>
-      ${anyDay.length ? `<p class="small" style="margin:14px 0 6px"><b>Also possible on any ${wk.in_progress ? 'remaining ' : ''}day:</b></p><div class="any-day">${anyDay.map(forecastTicket).join('')}</div>` : ''}`;
+      ${anyDay.length ? `<p class="small" style="margin:14px 0 6px"><b>Also possible on any ${wk.in_progress ? 'remaining ' : ''}day:</b></p><div class="any-day">${anyDay.map(e => forecastTicket(e, opts.context)).join('')}</div>` : ''}`;
   }
 
   // ---------- HOME ----------
   P.home = async function () {
     const [w, fc] = await Promise.all([data('week'), data('forecasts')]);
-    const challengerRecord = await data('challenger_record').catch(() => null);
-    const challenger = challengerRecord && Array.isArray(challengerRecord.rounds) ? challengerRecord.rounds : [];
+    const [challengerRecord, challenger] = await Promise.all([
+      data('challenger_record').catch(() => null), data('challenger').catch(() => null)
+    ]);
+    const challengerRounds = challengerRecord && Array.isArray(challengerRecord.rounds) ? challengerRecord.rounds : [];
     const sc = await data('scorecard').catch(() => null);
+    const modelContext = {forecasts: fc, challenger, challengerRecord, scorecard: sc};
     const dateParts = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit'})
       .formatToParts(new Date()).reduce((out, part) => { out[part.type] = part.value; return out; }, {});
     const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
@@ -217,10 +292,10 @@
     const nextLow = next ? next.expected.filter(e => e.p_now > 0 && e.p_now < 0.10) : [];
     const nextBlock = next ? `<h2>${today >= next.monday ? 'Expected draw week' : 'Next expected draw week'}: ${esc(fmtRange(next.monday, next.friday))}</h2>
       <p class="muted">Early call${next.call_made_at ? `, saved ${esc(fmtDate(String(next.call_made_at).slice(0, 10), 'y'))}` : ''}. These are estimates, not an IRCC schedule; draws can happen in other weeks.${w.today !== today ? ' The view has not yet been updated today.' : ''}</p>
-      <section class="week" aria-label="Next expected draw week, day by day">${weekStrip(Object.assign({happened: [], in_progress: false}, next), today, {minP: 0.10, anyMin: 0.10})}
+      <section class="week" aria-label="Next expected draw week, day by day">${weekStrip(Object.assign({happened: [], in_progress: false}, next), today, {minP: 0.10, anyMin: 0.10, context: modelContext})}
         <div class="legend"><span><span class="key f"></span>Forecast, with each model's projection and margin</span></div></section>
       <h3>Details for the expected week</h3>
-      <div class="rows" id="next">${nextMain.map((e, i) => forecastRow(e, null, fc.healthcare, 'n' + i, 'in this expected week')).join('')}</div>
+      <div class="rows" id="next">${nextMain.map((e, i) => forecastRow(e, null, fc.healthcare, 'n' + i, 'in this expected week', modelContext)).join('')}</div>
       ${nextLow.length ? `<p class="small muted" style="margin-top:10px">Less likely that week (under 10% each): ${nextLow.map(e => `${esc(typeName(e.type))} ${pct(e.p_now)}`).join(', ')}.</p>` : ''}`
       : '<h2>Next expected draw week</h2><p class="muted">An upcoming week forecast is not currently available.</p>';
     const main = $('#main');
@@ -257,20 +332,20 @@
           : `<div><b>Where do you stand?</b><div class="small muted">Work out your CRS score with the Nov 2026 rules and see which programs and categories you qualify for. Every forecast on this page then shows your chance.</div></div><a class="btn primary" href="calculator.html">Calculate my score and eligibility</a>`}</div>
         <section class="week" aria-label="This week, day by day">
           <div class="week-head"><h2>${wk.in_progress ? 'This draw week' : 'Next draw week'}</h2><span class="small muted">Chances saved before the week: ${esc(wk.call_made_at ? fmtDate(wk.call_made_at.slice(0, 10), 'y') : 'none')}${wk.in_progress ? ', adjusted for days passed' : ''}. View updated ${esc(String(w.made_at).replace('T', ' '))} Toronto time; within-day timing is approximate.</span></div>
-          ${weekStrip(wk, today)}
+          ${weekStrip(wk, today, {context: modelContext})}
           <div class="legend"><span><span class="key c"></span>Confirmed by IRCC</span><span><span class="key f"></span>Forecast</span>${y ? '<span><span class="key y"></span>Your score</span>' : ''}</div>
           <p class="small muted" style="margin-top:8px">${esc(w.note)}</p>
         </section>
 
         <h2>Still possible this week</h2>
         <p class="muted">Chance of at least one round of each type before the week ends, and the cutoff if it runs. Open <b>How we got this</b> for the numbers behind each line.</p>
-        <div class="rows" id="exp">${rest.map((e, i) => forecastRow(e, wk, fc.healthcare, i)).join('') || '<p>No more rounds expected this week.</p>'}</div>
+        <div class="rows" id="exp">${rest.map((e, i) => forecastRow(e, wk, fc.healthcare, i, 'this week', modelContext)).join('') || '<p>No more rounds expected this week.</p>'}</div>
         ${simNote(true)}
         ${unlikely.length ? `<p class="small muted" style="margin-top:10px">Less likely this week (under 5% each): ${unlikely.map(e => `${esc(typeName(e.type))} ${pct(e.p_now)}`).join(', ')}. <a href="forecasts.html">Their forecasts</a></p>` : ''}` : ''}
 
-        ${wk.happened.length ? `<h2>${ended ? 'Previous forecast week' : 'This week'}: our forecasts against IRCC's results</h2>${sideBySide(wk.happened, {id: 'wk', challenger})}` : ''}
+        ${wk.happened.length ? `<h2>${ended ? 'Previous forecast week' : 'This week'}: our forecasts against IRCC's results</h2>${sideBySide(wk.happened, {id: 'wk', challenger: challengerRounds})}` : ''}
 
-        ${recent.length ? `<h2>Recent rounds: forecast against actual</h2><p class="muted">Every round since our live record started (Oct 28, 2026), newest first. <a href="record.html">Full track record</a></p>${sideBySide(recent, {year: true, id: 'rc', challenger})}` : ''}
+        ${recent.length ? `<h2>Recent rounds: forecast against actual</h2><p class="muted">Every round since our live record started (Oct 28, 2026), newest first. <a href="record.html">Full track record</a></p>${sideBySide(recent, {year: true, id: 'rc', challenger: challengerRounds})}` : ''}
 
         ${adSlot('home')}
 
@@ -295,7 +370,8 @@
 
   // ---------- FORECASTS (every type) ----------
   P.forecasts = async function () {
-    const [fc, shadow] = await Promise.all([data('forecasts'), data('challenger').catch(() => null)]); const y0 = you();
+    const [fc, shadow, sc, challengerRecord] = await Promise.all([data('forecasts'), data('challenger').catch(() => null), data('scorecard').catch(() => null), data('challenger_record').catch(() => null)]); const y0 = you();
+    const modelContext = {forecasts: fc, challenger: shadow, challengerRecord, scorecard: sc};
     const order = ['Healthcare', 'CEC', 'French', 'PNP', 'Physicians', 'SeniorManagers', 'STEM', 'Trades', 'Education', 'Transport', 'Researchers', 'Military', 'FSW', 'FST', 'General', 'Agriculture'];
     const types = order.filter(t => fc.types[t]);
     const sel = new URLSearchParams(location.search).get('type') || (youCats() && youCats()[0]) || 'Healthcare';
@@ -317,7 +393,7 @@
         ${x.last ? `<p>Last round: <b>#${x.last.n}</b> on ${esc(fmtDate(x.last.date, 'y'))}, ${n0(x.last.size)} invited, cutoff <b>${x.last.cutoff}</b>. Rounds in 2026: ${x.rounds_2026}.</p>` : '<p>No round of this type yet.</p>'}
         ${x.p_next_draw_week != null ? `<p>Chance of a round in the next draw week: <b>${pct(x.p_next_draw_week)}</b>.</p>` : ''}
         ${x.next && x.next.models && x.next.models[0] && x.next.models[0].margin != null ? `<p>Projected margin of the headline: <b>±${n1(x.next.models[0].margin)}</b> points (${esc(x.next.models[0].basis)}). Each model's margin is checked when IRCC publishes the round, and the newest misses feed the next margins.</p>` : ''}
-        </div><div class="panel">${top ? `<div class="muted small">Next round${x.next.date ? `, around ${esc(fmtDate(x.next.date, 'y'))}` : ''}, at ${n0(top.size)}</div><div class="score-big num" style="font-size:52px">${n1(top.cutoff)}</div><div class="small muted num">likely ${top.low}–${top.high}</div><div class="ruler" data-ruler="fcadj" ${y != null ? `data-you="${y}"` : ''}>${ruler(top, y)}</div>${modelTable(x.next, t)}${adjuster('fcadj', rows, top)}` : '<p class="muted">No cutoff forecast for this type.</p>'}</div></div>`;
+        </div><div class="panel">${top ? `<div class="muted small">Next round${x.next.date ? `, around ${esc(fmtDate(x.next.date, 'y'))}` : ''}, at ${n0(top.size)}</div><div class="score-big num" style="font-size:52px">${n1(top.cutoff)}</div><div class="small muted num">likely ${top.low}–${top.high}</div><div class="ruler" data-ruler="fcadj" ${y != null ? `data-you="${y}"` : ''}>${ruler(top, y)}</div>${modelTable(x.next, t, modelContext)}${adjuster('fcadj', rows, top)}` : '<p class="muted">No cutoff forecast for this type.</p>'}</div></div>`;
       const currentShadow = shadow && shadow.schema_version === 1 && shadow.site_generated_at === fc.generated_at_utc;
       const alternatives = currentShadow && shadow.categories && shadow.categories[t];
       const comparison = top && Array.isArray(alternatives) ? alternatives.find(r => r.size === top.size) : null;

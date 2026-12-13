@@ -416,6 +416,75 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(forecasts["types"]["PNP"]["next"]["rows"])
         self.assertEqual(meta["status"], "review")
 
+    def test_export_adds_only_date_matched_experimental_blends(self):
+        site = self.work / "site"
+        result = subprocess.run(
+            [sys.executable, str(self.work / "pipeline/export_site.py"), str(site), "--today", "2026-12-13"],
+            env={**os.environ, "EE_WORK": str(WORK)}, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        forecasts = json.loads((site / "data/forecasts.json").read_text())
+        cec = forecasts["types"]["CEC"]["next"]
+        rows = [r for r in cec["rows"] if r.get("experimental_blend") is not None]
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertAlmostEqual(row["experimental_blend"],
+                                   (row["sandbox"] + row["statistical"]) / 2, delta=0.1)
+        self.assertEqual(cec["source"], "sandbox")
+        self.assertTrue(any(m["family"] == "Experimental equal-weight blend" and m["margin"] is None
+                            for m in cec["models"]))
+        french = forecasts["types"]["French"]["next"]
+        self.assertFalse(any("experimental_blend" in r for r in french["rows"]))
+
+    def test_blend_requires_matching_date_and_both_components(self):
+        site = self.work / "site"
+        with mock.patch.dict(os.environ, {"EE_WORK": str(WORK)}), \
+             mock.patch.object(sys, "argv", ["export_site.py", str(site), "--today", "2026-12-13"]), \
+             contextlib.redirect_stdout(io.StringIO()):
+            module = runpy.run_path(str(self.work / "pipeline/export_site.py"))
+        blend = module["add_experimental_blend"]
+        row = lambda **values: {"date": "2027-01-01", "source": "sandbox", "rows": [values]}
+        with mock.patch.dict(module["NR"], {"CEC": {"date": "2027-01-02"}}):
+            mismatch = row(sandbox=500, statistical=510)
+            blend("CEC", mismatch)
+            self.assertNotIn("experimental_blend", mismatch["rows"][0])
+        with mock.patch.dict(module["NR"], {"CEC": {"date": "2027-01-01", "warning": "baseline"}}):
+            missing = row(sandbox=500)
+            blend("CEC", missing)
+            self.assertNotIn("experimental_blend", missing["rows"][0])
+            valid = row(sandbox=500, statistical=510)
+            blend("CEC", valid)
+            self.assertEqual(valid["rows"][0]["experimental_blend"], 505)
+            self.assertTrue(valid["blend_baseline"])
+            existing = {"date": "2027-01-01", "source": "average", "rows": [{"cutoff": 505}]}
+            blend("CEC", existing)
+            self.assertNotIn("experimental_blend", existing["rows"][0])
+
+    def test_experimental_blend_is_saved_without_replacing_the_headline(self):
+        live = self.work / "ee_model/live"
+        (live / "hc_latest.json").write_text("{}")
+        site = self.work / "site/data"
+        site.mkdir(parents=True)
+        (site / "forecasts.json").write_text(json.dumps({"types": {"CEC": {"next": {
+            "date": "2026-12-22", "source": "sandbox", "blend_baseline": False,
+            "models": [{"family": "Pool simulation", "margin": 4}],
+            "rows": [{"size": 2000, "cutoff": 540, "low": 536, "high": 544,
+                      "sandbox": 540, "statistical": 530, "experimental_blend": 535}]
+        }}}}))
+        result = subprocess.run(
+            [sys.executable, str(self.work / "pipeline/prereg_models.py")],
+            env={**os.environ, "EE_WORK": str(self.work), "SITE_DIR": str(site.parent)},
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        saved = [json.loads(line) for line in (live / "forecast_history.jsonl").read_text().splitlines()]
+        self.assertEqual(sum(bool(entry.get("primary")) for entry in saved), 1)
+        blend = next(entry for entry in saved if entry["source"] == "experimental equal-weight blend (display only)")
+        self.assertNotIn("primary", blend)
+        self.assertTrue(blend["display_only"])
+        self.assertEqual(blend["by_size"], {"2000": 535})
+        self.assertFalse(blend["baseline_only"])
+
     def test_export_shows_verified_revised_pool_without_internal_evidence(self):
         ledger_path = self.work / "pipeline/pool_observations.json"
         ledger = json.loads(ledger_path.read_text())
@@ -616,6 +685,17 @@ class CompletedWeekScoreTests(unittest.TestCase):
         self.score("--skip-weekcalls")
         self.assertFalse((self.live / "weekcall_log.csv").exists())
         self.assertNotIn("weekcalls_scored", json.loads((self.live / "state.json").read_text()))
+
+    def test_display_only_forecast_cannot_become_headline_fallback(self):
+        (self.live / "state.json").write_text('{"last_scored_round":0}')
+        (self.live / "forecast_history.jsonl").write_text(json.dumps({
+            "type": "CEC", "made_at": "2098-12-01", "source": "experimental",
+            "display_only": True, "by_size": {"100": 501}
+        }) + "\n")
+        self.score("--skip-weekcalls")
+        self.assertNotIn("forecast", pd.read_csv(self.live / "accuracy_log.csv").columns)
+        saved = pd.read_csv(self.live / "accuracy_all.csv")
+        self.assertEqual(saved.iloc[0]["forecast"], 501)
 
     def test_late_round_corrects_outcome_without_replacing_saved_probability(self):
         self.score()

@@ -262,6 +262,7 @@ details summary { cursor: pointer; }
 .ruler { max-width: 460px; }
 
 .mtable { margin: 8px 0 4px; max-width: 520px; }
+.mtable .mhead, .mtable .mline { grid-template-columns: minmax(0, 1fr) 56px 102px; }
 .mline.head .mval { color: var(--forecast); }
 .mline:not(.head) .mval { color: var(--ink-2); font-size: 16px; }
 

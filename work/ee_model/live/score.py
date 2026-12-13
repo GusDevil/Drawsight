@@ -59,7 +59,7 @@ for ROUND in T[T["round"] > st["last_scored_round"]].itertuples():
     r = ROUND
     row = dict(round=int(r.round), date=str(r.date.date()), type=r.type, size=int(r.itas), actual=int(r.crs))
     C = candidates(r.type, r.date)
-    prim = [h for h in C if h.get("primary")] or [h for h in C if not h.get("baseline_only", False)]
+    prim = [h for h in C if h.get("primary")] or [h for h in C if not h.get("baseline_only", False) and not h.get("display_only", False)]
     if prim:
         h = max(prim, key=made); v = value(h, r); e = v["forecast"] - r.crs
         row.update(forecast=v["forecast"], low=v["low"], high=v["high"], size_used=v["size_used"], error=round(e, 1), within5=bool(abs(e) <= 5),
