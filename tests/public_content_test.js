@@ -16,5 +16,15 @@ const vm = require('node:vm');
   assert.match(main.innerHTML, /past results/i);
   assert.doesNotMatch(main.innerHTML, /changelog|machine/i);
   assert.doesNotMatch(fs.readFileSync('site/assets/app.js', 'utf8'), /href="changelog\.html"/);
+  const pool = {latest: {total: 120, asof: '2026-12-06', round: null, bands: {'0-300': 120}},
+    bands: ['0-300'], series: []};
+  const poolWindow = {DS: {
+    $: () => main, data: async () => pool, store: {get: () => null}, esc: String,
+    fmtDate: String, n0: String, barsChart: () => '', lineChart: () => '',
+  }};
+  vm.runInNewContext(fs.readFileSync('site/assets/pages.js', 'utf8'), {window: poolWindow});
+  await poolWindow.PAGES.pool();
+  assert.match(main.innerHTML, /120<\/b> candidates as of/);
+  assert.doesNotMatch(main.innerHTML, /round #null|published with round/i);
   console.log('Customer-facing explanations passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });

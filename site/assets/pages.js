@@ -448,7 +448,7 @@
     }
     const main = $('#main');
     main.innerHTML = `<div class="wrap"><h1>The Express Entry pool</h1>
-      <p class="lede">IRCC publishes how many candidates are in each score band with every round. Latest: <b>${n0(L.total)}</b> candidates as of ${esc(fmtDate(L.asof, 'y'))} (published with round #${L.round}).</p>
+      <p class="lede">IRCC publishes how many candidates are in each score band. Latest: <b>${n0(L.total)}</b> candidates as of ${esc(fmtDate(L.asof, 'y'))}.</p>
       ${y ? `<div class="note">About <b>${n0(above)}</b> candidates had a higher score than your ${y} on ${esc(fmtDate(L.asof, 'y'))}, across all programs and categories. A category round only counts candidates in that category, so your place in a category line is much better than this. Within a 10-point band, candidates are assumed spread evenly.</div>` : ''}
       <h2>Candidates by score band</h2>${barsChart(order.map(b => ({label: b, value: L.bands[b], highlight: y && bandOf(y) === b})), {label: 'Candidates by CRS band', labelW: 80})}
       <h2>How the top of the pool has changed</h2><p class="muted">Candidates at 501 and above, 451 to 500, and 401 to 450, at each IRCC snapshot since 2023.</p>

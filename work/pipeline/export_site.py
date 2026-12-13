@@ -5,6 +5,8 @@ import sys, os, json, glob, math, datetime, tempfile, numpy as np, pandas as pd
 
 W = os.environ.get('EE_WORK', '/home/claude/work')
 L = f'{W}/ee_model/live'; SB = f'{W}/sandbox/data'; PIPE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, PIPE)
+from live_pool_snapshot import FIELDS as SNAPSHOT_FIELDS, select as select_live_pool_snapshot
 SITE = sys.argv[1] if len(sys.argv) > 1 else f'{W}/site'
 os.makedirs(SITE, exist_ok=True)
 stage = tempfile.TemporaryDirectory(prefix='.data-stage-', dir=SITE)
@@ -505,8 +507,15 @@ lastpool = pool_rounds[-1]
 series = [dict(date=x['asof'] or x['date'], total=x['pool_total'], **{b: x['pool'][b] for _, b in BANDS}) for x in pool_rounds if x['date'] >= '2023-01-01']
 dedup = {}
 for s in series: dedup[s['date']] = s
+snapshot = select_live_pool_snapshot(f'{PIPE}/pool_observations.json', f'{W}/ee_model/data/ircc_rounds.csv',
+                                     require_round_order=False)
+if snapshot and pd.Timestamp(snapshot['observed_at']).tz_convert('America/Toronto').date() <= TODAY.date():
+    values = dict(zip(SNAPSHOT_FIELDS, snapshot['counts']))
+    bands = {name: values[field] for field, name in BANDS}
+    lastpool = dict(asof=snapshot['as_of'], n=None, pool=bands, pool_total=sum(snapshot['counts']))
+    dedup[snapshot['as_of']] = dict(date=snapshot['as_of'], total=lastpool['pool_total'], **bands)
 dump('pool.json', dict(latest=dict(asof=lastpool.get('asof'), round=lastpool['n'], bands=lastpool['pool'], total=lastpool['pool_total']),
-                       bands=[b for _, b in BANDS], series=list(dedup.values())))
+                       bands=[b for _, b in BANDS], series=[dedup[day] for day in sorted(dedup)]))
 
 # ---------------- machine (self-learning state) ----------------
 state = machine_state

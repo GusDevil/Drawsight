@@ -14,6 +14,8 @@ The machine updates existing calibration and rule-effect parameters; weight prop
 import subprocess, json, os, sys, shutil, datetime, glob, re
 from zoneinfo import ZoneInfo
 W = os.environ.get('EE_WORK', '/home/claude/work'); L = f'{W}/ee_model/live'; SBX = f'{W}/sandbox'; P = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, P)
+from live_pool_snapshot import select as select_live_pool_snapshot
 SITE = sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else os.environ.get('SITE_DIR', f'{W}/site')
 NOW = lambda: datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
 ST_F = f'{P}/machine_state.json'
@@ -103,6 +105,9 @@ today = datetime.datetime.now(ZoneInfo('America/Toronto')).date()
 os.environ['DRAWSIGHT_SCHEDULE_AS_OF'] = today.isoformat()
 standing = jl(f'{SBX}/data/standing.json', {}) or {}
 schedule_stale = standing_schedule_stale(standing, today)
+live_snapshot = select_live_pool_snapshot(f'{P}/pool_observations.json', f'{W}/ee_model/data/ircc_rounds.csv')
+snapshot_hash = live_snapshot['snapshot_sha256'] if live_snapshot else None
+snapshot_pending = standing.get('pool_observation_sha256') != snapshot_hash
 direct_feed_fresh = not provided_rounds and feed_ok and not watcher_fallback
 if direct_feed_fresh:
     scored, _ = run('score', PY + ['score.py'])
@@ -110,7 +115,7 @@ if direct_feed_fresh:
         st['pending_rebuild'] = True
         save_state()
         sys.exit(1)
-if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild') or schedule_stale):
+if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild') or schedule_stale or snapshot_pending):
     if feed_back or review:
         save_state()
         if review:
@@ -163,7 +168,7 @@ for f in standing_files:
     if standing_dates:
         break
 simulation_expired = not any(pd.Timestamp(d).normalize() >= pd.Timestamp(today) for d in standing_dates)
-simulation_needed = bool(len(fresh) or '--force' in sys.argv or simulation_expired or schedule_stale)
+simulation_needed = bool(len(fresh) or '--force' in sys.argv or simulation_expired or schedule_stale or snapshot_pending)
 simulation_ok = not (simulation_needed and '--no-sandbox' in sys.argv)
 if not simulation_ok:
     review.append('Required simulation skipped: healthcare combination unavailable')
@@ -173,15 +178,32 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
     ok_all = True; new_st = dict(jl(f'{SBX}/data/standing.json', {}))
     for k, (cf, piles) in cfgs.items():
         extra = open(f'{SBX}/data/{cf}').read()
-        ok, _ = run(f'simulation {k}', [sys.executable, 'src/run_fc.py', f'{pre}{k}', extra, str(os.cpu_count() or 2), piles, '[7, 11]', 'auto'], cwd=SBX, timeout=5400)
+        previous_snapshot_env = os.environ.pop('DRAWSIGHT_LIVE_POOL_SNAPSHOT', None)
+        if live_snapshot:
+            os.environ['DRAWSIGHT_LIVE_POOL_SNAPSHOT'] = json.dumps(
+                {'as_of': live_snapshot['as_of'], 'counts': live_snapshot['counts']})
+        try:
+            ok, _ = run(f'simulation {k}', [sys.executable, 'src/run_fc.py', f'{pre}{k}', extra, str(os.cpu_count() or 2), piles, '[7, 11]', 'auto'], cwd=SBX, timeout=5400)
+        finally:
+            os.environ.pop('DRAWSIGHT_LIVE_POOL_SNAPSHOT', None)
+            if previous_snapshot_env is not None:
+                os.environ['DRAWSIGHT_LIVE_POOL_SNAPSHOT'] = previous_snapshot_env
         files = glob.glob(f'{SBX}/data/{pre}{k}_s*_p*_*.json'); need = 4 * len(json.loads(piles))
-        good = [f for f in files if (jl(f) or {}).get('by_date')]
+        good = []
+        for f in files:
+            result = jl(f) or {}
+            if result.get('by_date') and (not snapshot_hash or result.get('live_pool_snapshot_sha256') == snapshot_hash):
+                good.append(f)
         if not ok or len(good) < need: ok_all = False
         else: new_st[k] = f'{pre}{k}'
     if ok_all:
         old_st = jl(f'{SBX}/data/standing.json', {})
         new_st['note'] = f'Set automatically {NOW()} after round #{int(last["round"])}.'; new_st.pop('alt', None); new_st['w_hist'] = 1.0
         new_st['schedule_as_of'] = today.isoformat()
+        if snapshot_hash:
+            new_st['pool_observation_sha256'] = snapshot_hash
+        else:
+            new_st.pop('pool_observation_sha256', None)
         new_st['previous'] = {k: old_st.get(k) for k in ('A', 'B', 'worst', 'best')}
         json.dump(new_st, open(f'{SBX}/data/standing.json', 'w'), indent=1)
         # keep the standing runs and the ones before them; delete older automatic runs (r<round><time><setup>_*) to keep the repo small

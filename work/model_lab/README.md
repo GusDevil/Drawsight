@@ -16,8 +16,13 @@ IRCC fact.
 After a direct IRCC response is archived, the machine restores and verifies the archive before recording the latest pool
 snapshot in `work/pipeline/pool_observations.json`. New dates and revisions retain their first observed time and archive
 identity; unchanged observations do not create duplicate entries. Conflicting or invalid latest snapshots fail explicitly.
-The as-of date is not a publication time. This ledger is private evidence only: it does not update model inputs, lock forecasts,
-or authorize promotion.
+After saving a newer or revised observation, the machine schedules a follow-up check to rebuild the forward simulation. It is replayed at its as-of
+date only for current simulations, not written into historical round data or historical backtests. If a round happened on that
+date, the ordering is unknown and the observation is held back. An unchanged snapshot already represented in round data does
+not trigger a rebuild. Follow-ups do not recursively schedule further follow-ups; any subsequently observed revision is picked
+up by the next regular check. The as-of date is not a publication time. This mechanism does not lock forecasts or authorize promotion.
+Public pool exports can show verified revised counts without exposing archive identifiers or attributing a revision to a
+particular round. A same-day ordering conflict blocks the machine run until a later unambiguous snapshot is available.
 
 ## Kickoff evidence (repository snapshot)
 

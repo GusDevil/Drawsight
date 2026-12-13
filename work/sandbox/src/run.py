@@ -4,7 +4,7 @@ sys.path.insert(0, '/home/claude/work/sandbox/src')
 import engine as E
 PRM = dict(recreate=0.6, exit_rate=0.10, retest_rate=0.15, nom_rate=30.0, nom_in_boost=2.0, learn_inflow=0.4, learn_curve=0.6, learn_nom=0.5,
            offer_cec=0.049, offer_abroad=0.019, win=30, win_strength=0.5)
-def load_events(start, end='2026-12-31'):
+def load_events(start, end='2026-12-31', live_snapshot=None):
     """Snapshots become usable only when IRCC publishes them, i.e. with the first round that carries them.
     For each round: advance -> PREDICT (only earlier-published snapshots used) -> reconcile any snapshot published with this round
     (it describes the pool before this round) -> learn the real cutoff -> invite."""
@@ -20,10 +20,21 @@ def load_events(start, end='2026-12-31'):
             if snap is not None: ev.append((E.day(x.date), 'snap_only', snap, None))
             continue
         ev.append((E.day(x.date), 'round', snap, (x.type, int(x.itas), int(x.crs), int(x['round']))))
+    if live_snapshot is not None:
+        day = E.day(live_snapshot['as_of'])
+        if not ev or day <= ev[0][0] or day > E.day(end):
+            raise ValueError('Live pool snapshot is outside the replay window')
+        if any(d == day and kind == 'round' for d, kind, _, _ in ev):
+            raise ValueError('Pool snapshot and round on the same day have unknown order')
+        ev = [(d, kind, None if d >= day else snap, payload)
+              for d, kind, snap, payload in ev if not (d >= day and kind == 'snap_only')]
+        ev.append((day, 'snap_only', np.array(live_snapshot['counts'], float), 'live_pool_snapshot'))
+        ev.sort(key=lambda event: event[0])
     return ev
-def run(prm=PRM, start='2025-04-13', end=None, seed=7, score_from='2025-07-01', verbose=True, stop_before=None, hooks=None):
+def run(prm=PRM, start='2025-04-13', end=None, seed=7, score_from='2025-07-01', verbose=True, stop_before=None, hooks=None,
+        live_snapshot=None):
     rng = np.random.default_rng(seed); lib = E.Library(w=prm.get('lib_w')); P = E.Pool(lib, dict(prm), rng)
-    ev = load_events(start, end or '2100-01-01'); snaps, rounds = [], []; t0 = time.time()   # Dec 8: replay every published round (was fixed at Nov 26)
+    ev = load_events(start, end or '2100-01-01', live_snapshot=live_snapshot); snaps, rounds = [], []; t0 = time.time()   # Dec 8: replay every published round (was fixed at Nov 26)
     d0, _, snap0, rd0 = ev[0]; assert snap0 is not None
     t = d0
     for bi in range(E.NB - 1): P.enter_band(bi, int(snap0[bi]), t, t - 365)
@@ -47,6 +58,8 @@ def run(prm=PRM, start='2025-04-13', end=None, seed=7, score_from='2025-07-01', 
             pred = None
         if snap is not None and not first:
             sp, corr = P.snapshot(d, snap, t_prev); t_prev = d
+            if kind == 'snap_only' and payload == 'live_pool_snapshot' and not np.array_equal(P.bands(d), snap):
+                raise ValueError('Live pool snapshot did not reconcile to all observed bands')
             snaps.append(dict(day=d, pred=sp.tolist(), actual=snap.tolist(), corr=corr.tolist()))
         if kind == 'round':
             typ, n, c, rid = payload
