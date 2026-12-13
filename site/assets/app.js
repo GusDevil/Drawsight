@@ -162,6 +162,13 @@
       <nav class="main" id="nav" aria-label="Main">${NAV.map(([h, t]) => `<a href="${h}"${h === here || (here === '' && h === 'index.html') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div></div>
       <div class="status-bar" role="status"><div class="wrap" id="statusbar">Loading the latest data…</div></div>`;
     document.body.prepend(header);
+    const TABS = [['index.html', 'Home', 'M3 11l9-8 9 8v10h-6v-6H9v6H3z'], ['forecasts.html', 'Forecasts', 'M4 20V10m6 10V4m6 16v-7m5 7H2'], ['calculator.html', 'My score', 'M12 3a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-7 8-7s8 3 8 7'], ['record.html', 'Record', 'M5 13l4 4L19 7']];
+    const tabs = document.createElement('nav');
+    tabs.className = 'tabbar'; tabs.setAttribute('aria-label', 'Quick links');
+    tabs.innerHTML = TABS.map(([h, t, d]) => `<a href="${h}"${h === here || (here === '' && h === 'index.html') ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${t}</span></a>`).join('') +
+      '<button type="button" class="tab-more" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>More</span></button>';
+    document.body.appendChild(tabs);
+    $('.tab-more', tabs).addEventListener('click', () => { const b = $('.menu-btn'); b.click(); window.scrollTo({top: 0, behavior: 'smooth'}); });
     const menuButton = $('.menu-btn'), nav = $('#nav');
     menuButton.addEventListener('click', () => {
       const open = nav.classList.toggle('open');
