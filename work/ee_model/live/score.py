@@ -1,5 +1,5 @@
 """Score every round not yet scored against forecasts made BEFORE it (forecast_history.jsonl).
-Usage: python3 score.py
+Usage: python3 score.py [--skip-weekcalls]
 
 Which forecast counts (the "primary" one, written to accuracy_log.csv):
   1. the latest entry for that type marked "primary": true, made before the round; otherwise
@@ -14,8 +14,11 @@ Scenario entries ("cec_first"/"no_cec" instead of "by_size", healthcare only): t
 (cec_first = a post-Nov 3 CEC round ran after the forecast was made and before the healthcare round).
 Healthcare entries with "p491" are also scored as a probability (Brier) for "a CRS of 491 was invited" (cutoff <= 490; 491 = half).
 Week calls in the standard format (type "weekcall", "week_start", "probs") are scored with a Brier score once the week is over.
+Only score weekly outcomes after checking the direct official feed; use --skip-weekcalls otherwise.
 """
-import json, os, numpy as np, pandas as pd
+import datetime, json, os, sys
+from zoneinfo import ZoneInfo
+import numpy as np, pandas as pd
 B = os.environ.get("EE_BASE", "/home/claude"); L = f"{B}/ee_model/live"
 T = pd.read_csv(f"{B}/ee_model/data/ircc_rounds.csv", parse_dates=["date"]).sort_values(["date", "round"])
 H = [json.loads(l) for l in open(f"{L}/forecast_history.jsonl") if l.strip()]
@@ -26,6 +29,8 @@ LOG, ALL, PLOG, WLOG = (f"{L}/{f}" for f in ("accuracy_log.csv", "accuracy_all.c
 def read(p): return pd.read_csv(p) if os.path.exists(p) else pd.DataFrame()
 
 def made(h): return pd.Timestamp(h["made_at"])
+def week_has_ended(end, now):
+    return now.astimezone(ZoneInfo("America/Toronto")).date() > end.date()
 def norm(v, level):
     """-> dict(forecast, low, high, level, p491) from any accepted format"""
     if not isinstance(v, dict): return dict(forecast=float(v), low=np.nan, high=np.nan, level=np.nan, p491=np.nan)
@@ -74,25 +79,45 @@ for ROUND in T[T["round"] > st["last_scored_round"]].itertuples():
             outcome = 1.0 if r.crs <= 490 else 0.5 if r.crs == 491 else 0.0
             prows.append(dict(round=int(r.round), source=src, made_at=h["made_at"], size_used=v["size_used"], p491=v["p491"], outcome=outcome, brier=round((v["p491"] - outcome) ** 2, 4)))
     rows.append(row); print("SCORED", row)
-# ---- week calls (standard format): score once the week is over and the data reach past it
+# ---- week calls: preserve saved probabilities, but revise outcomes if later rounds arrive
 weeks = []
 latest_call = {}
-for h in H:   # the call that counts = the latest one made before its week began
-    if h["type"] == "weekcall" and made(h) < pd.Timestamp(h["week_start"]):
-        if h["week_start"] not in latest_call or made(h) >= made(latest_call[h["week_start"]]): latest_call[h["week_start"]] = h
+if "--skip-weekcalls" not in sys.argv:
+    for h in H:   # the call that counts = the latest one made before its week began
+        if h["type"] == "weekcall" and made(h) < pd.Timestamp(h["week_start"]):
+            if h["week_start"] not in latest_call or made(h) >= made(latest_call[h["week_start"]]): latest_call[h["week_start"]] = h
+now = datetime.datetime.now(datetime.timezone.utc)
+existing_weeks = read(WLOG)
 for h in latest_call.values():
-    if h["week_start"] in st.get("weekcalls_scored", []): continue
     ws = pd.Timestamp(h["week_start"]); we = ws + pd.Timedelta(days=6)
-    if T.date.max() <= we and pd.Timestamp.today().normalize() <= we: continue
+    if not week_has_ended(we, now): continue
+    week_start = h["week_start"]
+    if week_start in st.get("weekcalls_scored", []):
+        if existing_weeks.empty or "week_start" not in existing_weeks:
+            raise ValueError(f"Missing saved scores for week {week_start}")
+        saved = existing_weeks[existing_weeks.week_start.astype(str) == week_start].to_dict("records")
+        if not saved:
+            raise ValueError(f"Missing saved scores for week {week_start}")
+    else:
+        saved = [dict(week_start=week_start, made_at=h["made_at"], type=k, p=p) for k, p in h["probs"].items()]
+        if not saved:
+            raise ValueError(f"No saved probabilities for week {week_start}")
+        st.setdefault("weekcalls_scored", []).append(week_start)
     ran = set(T[(T.date >= ws) & (T.date <= we)].type)
-    listed = [k for k in h["probs"] if k != "any_other_category"]
-    for k, p in h["probs"].items():
+    listed = [row["type"] for row in saved if row["type"] != "any_other_category"]
+    for row in saved:
+        k, p = row["type"], float(row["p"])
         y = float(bool(ran - set(listed) - {"PNP", "CEC", "French"})) if k == "any_other_category" else float(k in ran)
-        weeks.append(dict(week_start=h["week_start"], made_at=h["made_at"], type=k, p=p, happened=y, brier=round((p - y) ** 2, 4)))
-    st.setdefault("weekcalls_scored", []).append(h["week_start"]); print("WEEK CALL SCORED", h["week_start"], sorted(ran))
+        row.update(happened=y, brier=round((p - y) ** 2, 4))
+        weeks.append(row)
+    print("WEEK CALL SCORED", week_start, sorted(ran))
 def append(p, new):
     if new: d = pd.concat([read(p), pd.DataFrame(new)]); d.to_csv(p, index=False)
-append(LOG, rows); append(ALL, allrows); append(PLOG, prows); append(WLOG, weeks)
+append(LOG, rows); append(ALL, allrows); append(PLOG, prows)
+if weeks:
+    updated = {row["week_start"] for row in weeks}
+    old = existing_weeks[~existing_weeks.week_start.astype(str).isin(updated)] if len(existing_weeks) else existing_weeks
+    pd.concat([old, pd.DataFrame(weeks)]).to_csv(WLOG, index=False)
 if rows: st["last_scored_round"] = int(max(r["round"] for r in rows))
 json.dump(st, open(f"{L}/state.json", "w"), indent=1)
 log = read(LOG)

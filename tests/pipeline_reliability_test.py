@@ -1,4 +1,5 @@
 import contextlib
+import datetime
 import glob
 import io
 import json
@@ -120,9 +121,11 @@ class PipelineTests(unittest.TestCase):
 
     def execute(self, failed=None, feed=None, real_combine=False):
         calls = []
+        self.commands = []
         real_run = subprocess.run
 
         def fake_run(cmd, **kwargs):
+            self.commands.append(cmd)
             name = Path(cmd[-1]).name if cmd[-1].endswith(".py") else ""
             if "export_site.py" in " ".join(cmd):
                 name = "export_site.py"
@@ -130,6 +133,8 @@ class PipelineTests(unittest.TestCase):
                 name = "fetch_ircc.py"
             if "ingest.py" in cmd:
                 name = "ingest.py"
+            if "score.py" in cmd:
+                name = "score.py"
             if "src/run_fc.py" in cmd:
                 name = "run_fc.py"
             if "src/category_bt.py" in cmd:
@@ -375,12 +380,14 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn("2026-12-21", weeks)
         forecast = site / "data/forecasts.json"
         original = forecast.read_bytes()
+        (site / "data/scorecard.json").write_text('{"stale":true}')
         result = subprocess.run(
             [sys.executable, str(work / "pipeline/export_site.py"), str(site), "--today", "2026-12-29", "--week-only"],
             env={**os.environ, "EE_WORK": str(work)}, capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(forecast.read_bytes(), original)
+        self.assertIn("weekcalls", json.loads((site / "data/scorecard.json").read_text()))
         weeks = {w["monday"]: w for w in json.loads((site / "data/wayback.json").read_text())["weeks"]}
         self.assertIn("2026-12-21", weeks)
 
@@ -392,6 +399,110 @@ class PipelineTests(unittest.TestCase):
         state, calls = self.execute()
         self.assertEqual(calls.count("export_site.py"), 1)
         self.assertNotIn("prereg_models.py", calls)
+
+    def test_direct_feed_scores_on_no_new_round(self):
+        state_file = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_file.read_text())
+        state.update(pending_rebuild=False, status="ok", review=[])
+        state_file.write_text(json.dumps(state))
+        _, calls = self.execute(feed="direct")
+        self.assertEqual(calls.count("score.py"), 1)
+        self.assertLess(calls.index("score.py"), calls.index("export_site.py"))
+        score = next(cmd for cmd in self.commands if "score.py" in cmd)
+        self.assertNotIn("--skip-weekcalls", score)
+
+    def test_watcher_rounds_cannot_score_empty_weeks(self):
+        state_file = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_file.read_text())
+        state["last_round_seen"] = 457
+        state_file.write_text(json.dumps(state))
+        self.execute(feed="watcher")
+        score = next(cmd for cmd in self.commands if "score.py" in cmd)
+        self.assertIn("--skip-weekcalls", score)
+
+    def test_failed_direct_feed_scoring_stops_publication(self):
+        state, calls = self.execute(failed="score.py", feed="direct")
+        self.assertEqual(self.exit_code, 1)
+        self.assertTrue(state["pending_rebuild"])
+        self.assertNotIn("export_site.py", calls)
+
+
+class CompletedWeekScoreTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.base = Path(self.temp.name)
+        self.live = self.base / "ee_model/live"
+        self.live.mkdir(parents=True)
+        (self.base / "ee_model/data").mkdir()
+        today = pd.Timestamp.now(tz="America/Toronto").normalize().tz_localize(None)
+        self.current = today - pd.Timedelta(days=today.weekday())
+        self.previous = self.current - pd.Timedelta(days=7)
+        (self.base / "ee_model/data/ircc_rounds.csv").write_text(
+            "round,date,type,itas,crs\n1,2099-01-01,CEC,100,500\n"
+        )
+        (self.live / "config.json").write_text("{}")
+        (self.live / "state.json").write_text('{"last_scored_round":1}')
+        history = [
+            {"type": "weekcall", "week_start": str(self.previous.date()),
+             "made_at": str(self.previous - pd.Timedelta(days=2)), "probs": {"CEC": 0.3}},
+            {"type": "weekcall", "week_start": str(self.previous.date()),
+             "made_at": str(self.previous - pd.Timedelta(hours=1)), "probs": {"CEC": 0.4}},
+            {"type": "weekcall", "week_start": str(self.previous.date()),
+             "made_at": str(self.previous + pd.Timedelta(hours=1)), "probs": {"CEC": 0.9}},
+            {"type": "weekcall", "week_start": str(self.current.date()),
+             "made_at": str(self.current - pd.Timedelta(hours=1)), "probs": {"CEC": 0.6}},
+        ]
+        (self.live / "forecast_history.jsonl").write_text(
+            "".join(json.dumps(item) + "\n" for item in history)
+        )
+
+    def score(self, *args):
+        with mock.patch.dict(os.environ, {"EE_BASE": str(self.base)}), \
+             mock.patch.object(sys, "argv", ["score.py", *args]), \
+             contextlib.redirect_stdout(io.StringIO()):
+            return runpy.run_path(str(WORK / "ee_model/live/score.py"), run_name="__main__")
+
+    def test_completed_empty_week_is_scored_once_using_latest_preweek_call(self):
+        functions = self.score()
+        self.score()
+        rows = pd.read_csv(self.live / "weekcall_log.csv")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows.iloc[0]["week_start"], str(self.previous.date()))
+        self.assertEqual(rows.iloc[0]["p"], 0.4)
+        self.assertEqual(rows.iloc[0]["happened"], 0)
+        self.assertEqual(rows.iloc[0]["brier"], 0.16)
+        ended = functions["week_has_ended"]
+        end = pd.Timestamp("2026-12-13")
+        self.assertFalse(ended(end, datetime.datetime(2026, 12, 14, 4, 59, tzinfo=datetime.timezone.utc)))
+        self.assertTrue(ended(end, datetime.datetime(2026, 12, 14, 5, 0, tzinfo=datetime.timezone.utc)))
+
+    def test_skip_weekcalls_preserves_unscored_week(self):
+        self.score("--skip-weekcalls")
+        self.assertFalse((self.live / "weekcall_log.csv").exists())
+        self.assertNotIn("weekcalls_scored", json.loads((self.live / "state.json").read_text()))
+
+    def test_late_round_corrects_outcome_without_replacing_saved_probability(self):
+        self.score()
+        history = self.live / "forecast_history.jsonl"
+        with history.open("a") as out:
+            out.write(json.dumps({"type": "weekcall", "week_start": str(self.previous.date()),
+                                  "made_at": str(self.previous - pd.Timedelta(minutes=1)),
+                                  "probs": {"CEC": 0.8}}) + "\n")
+        with (self.base / "ee_model/data/ircc_rounds.csv").open("a") as out:
+            out.write(f"2,{(self.previous + pd.Timedelta(days=2)).date()},CEC,100,500\n")
+        self.score()
+        rows = pd.read_csv(self.live / "weekcall_log.csv")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows.iloc[0]["p"], 0.4)
+        self.assertEqual(rows.iloc[0]["happened"], 1)
+        self.assertEqual(rows.iloc[0]["brier"], 0.36)
+
+    def test_missing_saved_score_does_not_replace_frozen_probability(self):
+        self.score()
+        (self.live / "weekcall_log.csv").unlink()
+        with self.assertRaisesRegex(ValueError, "Missing saved scores"):
+            self.score()
 
 
 class FeedFallbackTests(unittest.TestCase):
