@@ -36,11 +36,17 @@ const fs = require('node:fs');
   assert.doesNotMatch(JSON.stringify(scorecard.models_by_round), /calib\.py|final7\.py|cecscan/);
   const week = await (await get('/data/week.json')).json();
   assert.ok(week.this_week.monday);
-  assert.equal(week.this_week.expected[0].s_later, undefined);
+  for (const entry of [...(week.this_week.expected || []), ...(week.next_week?.expected || [])]) {
+    assert.equal(entry.s_later, undefined);
+    assert.equal(entry.method, undefined);
+  }
   const synthetic = {
     '/data/forecasts.json': {types: {CEC: {next: {models: [{source: 'private identity'}]}}}},
     '/data/scorecard.json': {models_by_round: {'1': [{source: 'private identity'}]}},
-    '/data/week.json': {this_week: {expected: [{forecast: {models: [{source: 'private identity'}]}}]}},
+    '/data/week.json': {
+      this_week: {expected: [{method: 'private method', s_later: 0.5, forecast: {models: [{source: 'private identity'}]}}]},
+      next_week: {expected: [{method: 'private method', s_later: 0.5}]},
+    },
   };
   const fixtureAssets = {fetch: async request => new Response(JSON.stringify(synthetic[new URL(request.url).pathname]))};
   const fixture = async path => (await worker.fetch(new Request('https://example.test' + path), {ASSETS: fixtureAssets})).json();
@@ -49,6 +55,10 @@ const fs = require('node:fs');
   assert.match(id, /^Saved model [0-9a-f]{16}$/);
   assert.equal(id, s.models_by_round['1'][0].source);
   assert.equal(id, w.this_week.expected[0].forecast.models[0].source);
+  for (const entry of [w.this_week.expected[0], w.next_week.expected[0]]) {
+    assert.equal(entry.method, undefined);
+    assert.equal(entry.s_later, undefined);
+  }
   for (const data of [forecasts, scorecard, week, await (await get('/data/wayback.json')).json()]) {
     assert.doesNotMatch(JSON.stringify(data), /(?:bt3\/iter3_timing|hc_dist\/hc_bands3|nov22\/calib)\.py/);
   }

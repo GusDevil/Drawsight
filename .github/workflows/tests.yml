@@ -10,6 +10,7 @@ on:
     paths:
       - '.github/workflows/**'
       - 'requirements.txt'
+      - 'wrangler.jsonc'
       - 'tests/**'
       - 'work/**/*.py'
       - 'work/**/*.json'
@@ -24,6 +25,7 @@ on:
     paths:
       - '.github/workflows/**'
       - 'requirements.txt'
+      - 'wrangler.jsonc'
       - 'tests/**'
       - 'work/**/*.py'
       - 'work/**/*.json'
