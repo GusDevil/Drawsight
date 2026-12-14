@@ -57,4 +57,8 @@ assert.equal(keydown(first, 'End'), true);
 assert.equal(second.getAttribute('aria-selected'), 'true');
 assert.equal(keydown(second, 'ArrowDown'), false);
 
+const line = window.DS.lineChart([{name: 'Cutoff', color: '#000', points: [{x: '2026-01-01', y: 500}]}], {label: 'Cutoff history'});
+assert.match(line, /class="chart-scroll" role="region" aria-label="Cutoff history, scroll horizontally for details" tabindex="0"/);
+assert.match(window.DS.barsChart([{label: '501+', value: 10}], {label: 'Pool bands'}), /class="chart-scroll" role="region"/);
+assert.match(window.DS.lineChart([{points: []}]), /No data/);
 console.log('Accessible tab keyboard behavior passed');

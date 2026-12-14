@@ -135,17 +135,17 @@
       body += s.points.map(p => `<circle cx="${X(D(p.x).getTime())}" cy="${Y(p.y)}" r="${s.r || 3}" fill="${s.hollow ? '#fff' : s.color}" stroke="${s.color}" stroke-width="${s.hollow ? 2 : 0}"><title>${esc(fmtDate(p.x, 'y'))}: ${esc(p.label || p.y)}</title></circle>`).join('');
     }
     if (opts.hline != null) body += `<line x1="${m.l}" x2="${w - m.r}" y1="${Y(opts.hline)}" y2="${Y(opts.hline)}" stroke="var(--you)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${w - m.r}" y="${Y(opts.hline) - 5}" text-anchor="end" style="fill:var(--you);font-weight:700">${esc(opts.hlineLabel || '')}</text>`;
-    const leg = series.filter(s => s.name).map(s => `<span><span class="key" style="background:${s.hollow ? '#fff' : s.color};border:2px solid ${s.color}"></span>${esc(s.name)}</span>`).join('');
-    return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(opts.label || 'chart')}">${g}${body}</svg>${leg ? `<div class="legend">${leg}</div>` : ''}`;
+    const leg = series.filter(s => s.name).map(s => `<span><span class="key" style="background:${s.hollow || s.dash ? 'transparent' : s.color};border:2px ${s.dash ? 'dashed' : 'solid'} ${s.color}"></span>${esc(s.name)}</span>`).join('');
+    return `<div class="chart-scroll" role="region" aria-label="${esc(opts.label || 'Chart')}, scroll horizontally for details" tabindex="0"><svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(opts.label || 'chart')}">${g}${body}</svg></div>${leg ? `<div class="legend">${leg}</div>` : ''}`;
   }
   function barsChart(items, opts) {
     // items: [{label, value, highlight}]
     opts = opts || {}; const w = opts.w || 760, rowH = 24, h = items.length * rowH + 8, lw = opts.labelW || 90;
     const mx = Math.max(...items.map(i => i.value), 1);
-    return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(opts.label || 'bar chart')}">` + items.map((it, i) => {
+    return `<div class="chart-scroll" role="region" aria-label="${esc(opts.label || 'Bar chart')}, scroll horizontally for details" tabindex="0"><svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(opts.label || 'bar chart')}">` + items.map((it, i) => {
       const bw = (w - lw - 80) * it.value / mx;
       return `<text x="${lw - 8}" y="${i * rowH + 17}" text-anchor="end">${esc(it.label)}</text><rect x="${lw}" y="${i * rowH + 5}" width="${Math.max(1, bw)}" height="15" rx="2" fill="${it.highlight ? 'var(--you)' : 'var(--ink)'}" opacity="${it.highlight ? 1 : .8}"/><text x="${lw + bw + 6}" y="${i * rowH + 17}">${esc(it.text || n0(it.value))}</text>`;
-    }).join('') + '</svg>';
+    }).join('') + '</svg></div>';
   }
 
   // ---------- layout ----------
@@ -166,18 +166,24 @@
     const tabs = document.createElement('nav');
     tabs.className = 'tabbar'; tabs.setAttribute('aria-label', 'Quick links');
     tabs.innerHTML = TABS.map(([h, t, d]) => `<a href="${h}"${h === here || (here === '' && h === 'index.html') ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${t}</span></a>`).join('') +
-      '<button type="button" class="tab-more" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>More</span></button>';
+      '<button type="button" class="tab-more" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>More</span></button>';
     document.body.appendChild(tabs);
-    $('.tab-more', tabs).addEventListener('click', () => { const b = $('.menu-btn'); b.click(); window.scrollTo({top: 0, behavior: 'smooth'}); });
-    const menuButton = $('.menu-btn'), nav = $('#nav');
+    const menuButton = $('.menu-btn'), nav = $('#nav'), moreButton = $('.tab-more', tabs);
+    moreButton.addEventListener('click', () => {
+      menuButton.click();
+      menuButton.focus();
+      window.scrollTo({top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    });
     menuButton.addEventListener('click', () => {
       const open = nav.classList.toggle('open');
       menuButton.setAttribute('aria-expanded', open);
+      moreButton.setAttribute('aria-expanded', open);
     });
     header.addEventListener('keydown', e => {
       if (e.key !== 'Escape' || !nav.classList.contains('open')) return;
       nav.classList.remove('open');
       menuButton.setAttribute('aria-expanded', 'false');
+      moreButton.setAttribute('aria-expanded', 'false');
       menuButton.focus();
     });
     // "Where next?" on every page: suggestions depend on what the visitor is doing
@@ -204,7 +210,7 @@
     const f = document.createElement('footer');
     f.innerHTML = `<div class="wrap"><div class="cols"><div class="disclaimer"><p><b>${esc(SITE.name)}</b> is an independent project. It is not affiliated with Immigration, Refugees and Citizenship Canada (IRCC) or the Government of Canada.
       Forecasts are estimates from statistical models and can be wrong. They are not immigration or legal advice. Official round results are published by IRCC on canada.ca.</p></div>
-      <div><a href="about.html">About</a><br><a href="how.html">How it works</a><br><a href="privacy.html">Privacy and cookies</a><br><a href="#" id="ad-choices">Ad choices</a><br><a href="terms.html">Terms</a></div></div></div>`;
+      <nav class="footer-links" aria-label="About and policies"><b>About and policies</b><a href="about.html">About</a><a href="how.html">How it works</a><a href="privacy.html">Privacy and cookies</a><a href="#" id="ad-choices">Ad choices</a><a href="terms.html">Terms</a></nav></div></div>`;
     document.body.append(f);
     $('#ad-choices', f).addEventListener('click', adChoices);
     data('meta').then(m => {
@@ -296,7 +302,7 @@
     }
     if (rows.length) {
       h += `<h4>Forecast cutoff by round size</h4><p>IRCC picks the size, so we forecast every likely size.${rows[0].p_size != null ? ' The chance of each size comes from IRCC\'s own past rounds of this type.' : ''}</p>
-        <div class="tbl"><table><thead><tr><th>Round size</th>${rows[0].p_size != null ? '<th class="r">Chance of this size</th>' : ''}<th class="r">Cutoff</th><th class="r">Estimated range</th>${rows.some(r => r.main != null) ? '<th class="r">Equation model</th>' : ''}${rows.some(r => r.sandbox != null) ? '<th class="r">Pool simulation</th>' : ''}${rows.some(r => r.statistical != null && r.sandbox != null) ? '<th class="r">Statistical model</th>' : ''}</tr></thead><tbody>` +
+        <div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Round size</th>${rows[0].p_size != null ? '<th class="r">Chance of this size</th>' : ''}<th class="r">Cutoff</th><th class="r">Estimated range</th>${rows.some(r => r.main != null) ? '<th class="r">Equation model</th>' : ''}${rows.some(r => r.sandbox != null) ? '<th class="r">Pool simulation</th>' : ''}${rows.some(r => r.statistical != null && r.sandbox != null) ? '<th class="r">Statistical model</th>' : ''}</tr></thead><tbody>` +
         rows.map(r => `<tr><td class="num">${n0(r.size)}${r.extrapolated ? ' <span class="muted small">(extended beyond the model)</span>' : r.interpolated ? ' <span class="muted small">(in between)</span>' : ''}</td>${r.p_size != null ? `<td class="r num">${pct(r.p_size)}</td>` : ''}<td class="r num"><b>${n1(r.cutoff)}</b></td><td class="r num">${r.low}–${r.high}</td>${rows.some(x => x.main != null) ? `<td class="r num">${r.main != null ? n1(r.main) : ''}</td>` : ''}${rows.some(x => x.sandbox != null) ? `<td class="r num">${r.sandbox != null ? n1(r.sandbox) : ''}</td>` : ''}${rows.some(x => x.statistical != null && x.sandbox != null) ? `<td class="r num">${r.statistical != null ? n1(r.statistical) : ''}</td>` : ''}</tr>`).join('') + `</tbody></table></div>`;
     }
     const hm = f.models && f.models[0];

@@ -50,7 +50,7 @@
         .sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n);
       $('#draw-count').textContent = `${list.length} matching round${list.length === 1 ? '' : 's'}.`;
       $('#draw-results').innerHTML = `<div class="explorer-summary">${cards}</div><h2>Matching rounds</h2>
-        ${list.length ? `<div class="tbl"><table><thead><tr><th>Round</th><th>Date</th><th>Category</th><th class="r">Invitations</th><th class="r">Cutoff</th></tr></thead><tbody>${list.map(r => `<tr><td>#${n0(r.n)}</td><td>${esc(fmtDate(r.date, 'y'))}</td><td>${esc(typeName(r.type))}</td><td class="r num">${r.size == null ? '—' : n0(r.size)}</td><td class="r num">${r.cutoff == null ? '—' : n0(r.cutoff)}</td></tr>`).join('')}</tbody></table></div>` : '<p>No matching rounds were found.</p>'}`;
+        ${list.length ? `<div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Round</th><th>Date</th><th>Category</th><th class="r">Invitations</th><th class="r">Cutoff</th></tr></thead><tbody>${list.map(r => `<tr><td>#${n0(r.n)}</td><td>${esc(fmtDate(r.date, 'y'))}</td><td>${esc(typeName(r.type))}</td><td class="r num">${r.size == null ? '—' : n0(r.size)}</td><td class="r num">${r.cutoff == null ? '—' : n0(r.cutoff)}</td></tr>`).join('')}</tbody></table></div>` : '<p>No matching rounds were found.</p>'}`;
     };
     [first, second, year].forEach(el => el.addEventListener('change', draw));
     draw();
