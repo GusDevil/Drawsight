@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-async function render(now, nextWeek) {
+async function render(now, nextWeek, happened = [{n: 1, date: '2026-12-09', type: 'CEC', size: 2000, cutoff: 510}]) {
   class Clock extends Date {
     constructor(...args) { super(...(args.length ? args : [now])); }
   }
@@ -10,7 +10,7 @@ async function render(now, nextWeek) {
   const week = {
     today: '2026-12-11', made_at: '2026-12-11T22:00', note: 'Forecast',
     this_week: {monday: '2026-12-07', friday: '2026-12-11', in_progress: true,
-      expected: [], happened: [{n: 1, date: '2026-12-09', type: 'CEC', size: 2000, cutoff: 510}]},
+      expected: [], happened},
     next_week: nextWeek
   };
   const addDays = (d, n) => {
@@ -33,6 +33,11 @@ async function render(now, nextWeek) {
     expected: [{type: 'CEC', p_now: 0.3, confidence: 'low'}]};
   const friday = await render('2026-12-12T04:59:00Z', next);
   assert.ok(friday.indexOf('Express Entry rounds this week') < friday.indexOf('Next expected draw week:'));
+  assert.match(friday, /<h1>Draws, forecasts and your CRS score<\/h1>/);
+  for (const id of ['forecast-overview', 'hero-score', 'draw-week', 'last-results', 'next-week', 'data-h']) {
+    assert.match(friday, new RegExp(`href="#${id}"`));
+    assert.match(friday, new RegExp(`id="${id}"`));
+  }
   const saturday = await render('2026-12-12T05:01:00Z', next);
   assert.ok(saturday.indexOf('Next expected draw week:') < saturday.indexOf('Previous forecast week:'));
   assert.doesNotMatch(saturday, /Still possible this week/);
@@ -41,6 +46,9 @@ async function render(now, nextWeek) {
   const unavailable = await render('2026-12-26T17:00:00Z', next);
   assert.match(unavailable, /An upcoming week forecast is not currently available/);
   assert.doesNotMatch(unavailable, /Next expected draw week: 2026-12-21/);
+  assert.doesNotMatch(unavailable, /href="#next-week"/);
+  const noResults = await render('2026-12-12T04:59:00Z', next, []);
+  assert.doesNotMatch(noResults, /href="#last-results"/);
   const staleCurrent = await render('2026-12-21T17:00:00Z', next);
   assert.match(staleCurrent, /<h2>Expected draw week: 2026-12-21/);
   assert.match(staleCurrent, /view has not yet been updated today/i);
