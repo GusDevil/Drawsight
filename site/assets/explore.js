@@ -36,7 +36,9 @@
       <p class="small muted">Source: published IRCC round data, refreshed by DrawSight. Invitation totals sum the displayed rounds; average cutoff is an unweighted mean of their reported cutoffs. The latest result is for the selected period, not necessarily the most recent round overall. <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations.html">Check official IRCC results</a>.</p>
       <p><a class="btn" href="forecasts.html">Explore forecasts</a> <a class="btn" href="lookback.html">Compare past forecasts</a></p></div>`;
     const first = $('#draw-type'), second = $('#compare-type'), year = $('#draw-year');
-    if (types.includes('CEC')) first.value = 'CEC';
+    const requestedType = new URLSearchParams(location.search).get('type');
+    if (types.includes(requestedType)) first.value = requestedType;
+    else if (types.includes('CEC')) first.value = 'CEC';
     const draw = () => {
       const selectedTypes = [...new Set([first.value, second.value].filter(Boolean))];
       const summaries = selectedTypes.map(t => ({type: t, ...summarize(rounds, t, year.value)}));

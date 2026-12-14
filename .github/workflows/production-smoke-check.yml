@@ -176,6 +176,13 @@ jobs:
               ["/privacy.html", "#main h1"],
               ["/terms.html", "#main h1"],
               ["/changelog.html", "#main h1"],
+              ...["cec", "french", "pnp", "healthcare"].map(category =>
+                [`/${category}-draws.html`, "#category-results tbody tr", async () => {
+                  const raw = await context.request.get(new URL(`/${category}-draws.html`, baseUrl).href, {timeout: 30000});
+                  if (!raw.ok() || !/<tbody><tr><td>#\d+<\/td>/.test(await raw.text())) {
+                    throw new Error("Missing crawlable confirmed draw results");
+                  }
+                }]),
             ];
             for (const [url, selector, interact] of otherPages) {
               const errorCount = pageErrors.length;
