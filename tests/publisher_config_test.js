@@ -6,7 +6,7 @@ const test = require('node:test');
 const root = path.join(__dirname, '..', 'site');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('publisher ID is consistent across ads.txt, settings and content-page snippets', () => {
+test('publisher ID is consistent and content pages leave advertising to the delayed loader', () => {
   const settings = read('assets/app.js');
   const client = settings.match(/adsenseClient:\s*'(ca-pub-\d+)'/)?.[1];
   assert.ok(client, 'missing publisher ID in site settings');
@@ -15,9 +15,8 @@ test('publisher ID is consistent across ads.txt, settings and content-page snipp
   for (const file of fs.readdirSync(root).filter(name => name.endsWith('.html') && name !== '404.html')) {
     const html = read(file);
     assert.ok(html.includes(`name="google-adsense-account" content="${client}"`), `${file}: account meta differs`);
-    const pause = html.indexOf('pauseAdRequests = 1');
-    const script = html.indexOf(`pagead/js/adsbygoogle.js?client=${client}`);
-    assert.ok(pause >= 0 && script > pause, `${file}: missing paused AdSense snippet`);
+    assert.ok(html.includes('pauseAdRequests = 1'), `${file}: missing paused AdSense queue`);
+    assert.doesNotMatch(html, /<script[^>]+src="https:\/\/pagead2\.googlesyndication\.com/, `${file}: eagerly loads advertising`);
   }
 });
 

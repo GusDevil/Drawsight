@@ -7,6 +7,8 @@
   Cache-Control: public, max-age=300, must-revalidate
 /assets/*
   Cache-Control: public, no-cache
+/assets/fonts/*
+  Cache-Control: public, max-age=2592000
 /
   Cache-Control: public, no-cache
 /*.html

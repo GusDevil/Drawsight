@@ -22,7 +22,7 @@ async function render(now, nextWeek, happened = [{n: 1, date: '2026-12-09', type
   const window = {DS: {data, store: {get: () => null}, esc: String, fmtDate: String,
     fmtRange: (a, b) => `${a}–${b}`, addDays, pct: String, n0: String, n1: String,
     typeName: String, confLabel: String, explainType: () => '', adSlot: () => '', simNote: () => '', D: d => new Date(d + 'T00:00:00Z'),
-    DAYS: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], $: () => main, $$: () => []}};
+    DAYS: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], $: selector => selector === '#main' ? main : null, $$: () => []}};
   vm.runInNewContext(fs.readFileSync('site/assets/pages.js', 'utf8'), {window, Date: Clock, Intl});
   await window.PAGES.home();
   return main.innerHTML;

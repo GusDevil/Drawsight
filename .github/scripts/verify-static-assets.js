@@ -12,6 +12,8 @@ const assets = [
   "assets/pages.js",
   "assets/explore.js",
   "assets/style.css",
+  "assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2",
+  "assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2",
 ];
 
 function matchesCloudflareInjection(expected, actual) {
