@@ -1,4 +1,5 @@
 import hashlib
+import http.client
 import json
 import tempfile
 import unittest
@@ -164,6 +165,54 @@ class SourceMonitorTests(unittest.TestCase):
                      b'<html><title>Access Denied</title><a href="/en/search/ati"></a></html>'):
             with self.assertRaises(ValueError):
                 validate_content(source, data)
+
+    def test_ati_datastore_requires_the_expected_bilingual_published_record(self):
+        source = {"format": "canada_ati_datastore"}
+        payload = {
+            "success": True,
+            "result": {
+                "resource_id": "19383ca2-b01a-487d-88f7-e1ffbc7d39c2",
+                "fields": [{"id": name} for name in
+                           ("year", "month", "request_number", "summary_en", "summary_fr")],
+                "records": [{
+                    "year": 2026, "month": 12, "request_number": "A-2026-001",
+                    "summary_en": "Published summary", "summary_fr": "Sommaire publié",
+                }],
+            },
+        }
+        validate_content(source, json.dumps(payload).encode())
+        for mutate in (
+            lambda value: value.update(success=False),
+            lambda value: value["result"].update(resource_id="wrong"),
+            lambda value: value["result"].update(records=[]),
+            lambda value: value["result"]["records"][0].update(summary_fr=""),
+        ):
+            invalid = json.loads(json.dumps(payload))
+            mutate(invalid)
+            with self.assertRaises(ValueError):
+                validate_content(source, json.dumps(invalid).encode())
+
+    def test_fetch_retries_transient_connection_reset(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b"<html><title>ATI</title></html>"
+        opener = mock.MagicMock()
+        opener.open.side_effect = [http.client.RemoteDisconnected("connection reset"), response]
+        url = "https://open.canada.ca/en/search/ati"
+        with mock.patch("urllib.request.build_opener", return_value=opener), \
+             mock.patch("work.model_lab.source_monitor.time.sleep") as sleep:
+            self.assertEqual(fetch(url), b"<html><title>ATI</title></html>")
+        self.assertEqual(opener.open.call_count, 2)
+        sleep.assert_called_once_with(0.5)
+
+    def test_fetch_stops_after_bounded_transient_connection_retries(self):
+        opener = mock.MagicMock()
+        opener.open.side_effect = http.client.RemoteDisconnected("connection reset")
+        with mock.patch("urllib.request.build_opener", return_value=opener), \
+             mock.patch("work.model_lab.source_monitor.time.sleep") as sleep:
+            with self.assertRaises(http.client.RemoteDisconnected):
+                fetch("https://open.canada.ca/en/search/ati")
+        self.assertEqual(opener.open.call_count, 3)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [0.5, 1.0])
 
     def test_statcan_metadata_requires_successful_wds_response(self):
         source = {"format": "statcan_wds_metadata"}

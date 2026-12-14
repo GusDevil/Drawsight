@@ -7,6 +7,7 @@ import io
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -170,22 +171,10 @@ SOURCES = (
         "format": "ircc_candidates_catalog",
     },
     {
-        "id": "canada_ati_index",
-        "topic": "completed access-to-information requests search index, first page only",
-        "url": "https://open.canada.ca/en/search/ati",
-        "format": "canada_ati_index",
-    },
-    {
-        "id": "canada_ati_index_fr",
-        "topic": "French completed access-to-information requests search index, first page only",
-        "url": "https://open.canada.ca/fr/search/ati",
-        "format": "canada_ati_index",
-    },
-    {
-        "id": "canada_ati_ircc_index",
-        "topic": "IRCC-filtered completed access-to-information requests search index, first page only",
-        "url": "https://open.canada.ca/en/search/ati?f%5B0%5D=ss_ati_organization_en%3AImmigration%2C%20Refugees%20and%20Citizenship%20Canada",
-        "format": "canada_ati_index",
+        "id": "canada_ati_dataset_latest",
+        "topic": "latest bilingual completed access-to-information summary via the official CKAN datastore",
+        "url": "https://open.canada.ca/data/api/3/action/datastore_search?resource_id=19383ca2-b01a-487d-88f7-e1ffbc7d39c2&limit=1&sort=year%20desc%2Cmonth%20desc",
+        "format": "canada_ati_datastore",
     },
     {
         "id": "ircc_completed_ati",
@@ -202,6 +191,7 @@ GAPS = [
     "Full Statistics Canada table archives exceed the configured capture limit; only bounded WDS metadata and aggregate coordinates are captured.",
 ]
 MAX_BYTES = 100_000_000
+FETCH_ATTEMPTS = 3
 
 
 class SameHostRedirect(urllib.request.HTTPRedirectHandler):
@@ -222,7 +212,7 @@ def fetch(url):
     body = None
     headers = {
         "User-Agent": "DrawSight/1.0 (Express Entry forecasts; +https://expressentrydrawsight.com; contact@expressentrydrawsight.com)",
-        "Accept": "application/json" if parsed.path.endswith(".json") or parsed.path.endswith("/getCubeMetadata") or "getDataFromCubePidCoord" in parsed.path else "*/*",
+        "Accept": "application/json" if parsed.path.endswith((".json", "/datastore_search", "/getCubeMetadata")) or "getDataFromCubePidCoord" in parsed.path else "*/*",
     }
     if parsed.path.endswith("/getCubeMetadata"):
         product_ids = urllib.parse.parse_qs(parsed.query).get("productId", [])
@@ -249,8 +239,17 @@ def fetch(url):
         }]).encode()
         headers["Content-Type"] = "application/json"
     request = urllib.request.Request(url, data=body, headers=headers)
-    with urllib.request.build_opener(SameHostRedirect()).open(request, timeout=20) as response:
-        data = response.read(MAX_BYTES + 1)
+    for attempt in range(FETCH_ATTEMPTS):
+        try:
+            with urllib.request.build_opener(SameHostRedirect()).open(request, timeout=20) as response:
+                data = response.read(MAX_BYTES + 1)
+            break
+        except urllib.error.HTTPError:
+            raise
+        except (urllib.error.URLError, TimeoutError, OSError):
+            if attempt == FETCH_ATTEMPTS - 1:
+                raise
+            time.sleep(0.5 * (2 ** attempt))
     if len(data) > MAX_BYTES:
         raise ValueError("Source response exceeds size limit")
     return data
@@ -342,6 +341,32 @@ def validate_content(source, data):
         if (not isinstance(payload, dict) or payload.get("success") is not True or not isinstance(result, dict)
                 or result.get("id") != "593e9165-c6ce-4f9b-b519-03d315f92cd4"):
             raise ValueError("Invalid candidate dataset catalog response")
+    elif source["format"] == "canada_ati_datastore":
+        try:
+            payload = json.loads(data.decode("utf-8-sig"))
+        except (UnicodeError, json.JSONDecodeError) as exc:
+            raise ValueError("Invalid ATI datastore response") from exc
+        result = payload.get("result") if isinstance(payload, dict) else None
+        fields = result.get("fields") if isinstance(result, dict) else None
+        records = result.get("records") if isinstance(result, dict) else None
+        field_names = {field.get("id") for field in fields if isinstance(field, dict)} if isinstance(fields, list) else set()
+        required_fields = {"year", "month", "request_number", "summary_en", "summary_fr"}
+        if (not isinstance(payload, dict) or payload.get("success") is not True or not isinstance(result, dict)
+                or result.get("resource_id") != "19383ca2-b01a-487d-88f7-e1ffbc7d39c2"
+                or not required_fields.issubset(field_names) or not isinstance(records, list) or not records):
+            raise ValueError("ATI datastore response is missing the expected published resource")
+        latest = records[0]
+        if not isinstance(latest, dict):
+            raise ValueError("Invalid latest ATI datastore record")
+        try:
+            year, month = int(latest["year"]), int(latest["month"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError("Latest ATI datastore record has an invalid year or month") from exc
+        if not 2011 <= year <= date.today().year or not 1 <= month <= 12:
+            raise ValueError("Latest ATI datastore record has an invalid year or month")
+        if not all(isinstance(latest.get(key), str) and latest[key].strip()
+                   for key in ("request_number", "summary_en", "summary_fr")):
+            raise ValueError("Latest ATI datastore record is missing bilingual summary content")
     elif source["format"] in ("html", "canada_ati_index"):
         text = data.decode("utf-8-sig").lower()
         if "<html" not in text or "<title" not in text:
