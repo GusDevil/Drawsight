@@ -72,7 +72,12 @@ def run(prm=PRM, start='2025-04-13', end=None, seed=7, score_from='2025-07-01', 
 def scores(rounds, snaps, score_from='2025-07-01'):
     t0 = E.day(score_from); R = pd.DataFrame(rounds); R = R[R.day >= t0]
     R['err'] = R.pred - R.actual; out = {}
-    for k, g in R.groupby('kind'): out[k] = dict(n=len(g), mae=round(float(g.err.abs().mean()), 1), bias=round(float(g.err.mean()), 1), within5=round(float((g.err.abs() <= 5).mean()), 2))
+    for k, g in R.groupby('kind'):
+        out[k] = dict(n=len(g), mae=round(float(g.err.abs().mean()), 1),
+                      bias=round(float(g.err.mean()), 1), within5=round(float((g.err.abs() <= 5).mean()), 2),
+                      exact_count=int((g.err.abs() == 0).sum()),
+                      within1_count=int((g.err.abs() <= 1).sum()),
+                      within1=round(float((g.err.abs() <= 1).mean()), 2))
     S = [s for s in snaps if s['day'] >= t0]
     pe = np.array([np.array(s['pred'][:-1]) for s in S]); ac = np.array([np.array(s['actual'][:-1]) for s in S])
     out['snap_band_mape'] = [round(float(x), 3) for x in np.mean(np.abs(pe - ac) / np.maximum(ac, 1), 0)]

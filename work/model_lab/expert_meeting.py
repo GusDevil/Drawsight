@@ -118,11 +118,17 @@ def summarize(predictions, start):
             "last_mae": statistics.mean(abs(r["experts"]["last"] - r["actual_cutoff"]) for r in group),
             "committee_mae": statistics.mean(abs(r["committee"] - r["actual_cutoff"]) for r in group),
             "committee_bias": statistics.mean(r["committee"] - r["actual_cutoff"] for r in group),
+            "within_one": {
+                "last": sum(abs(r["experts"]["last"] - r["actual_cutoff"]) <= 1 for r in group),
+                "committee": sum(abs(r["committee"] - r["actual_cutoff"]) <= 1 for r in group),
+            },
             "experts": {
                 name: {
                     "n": len(available),
                     "mae": statistics.mean(abs(r["experts"][name] - r["actual_cutoff"]) for r in available)
                            if available else None,
+                    "within_one": sum(abs(r["experts"][name] - r["actual_cutoff"]) <= 1
+                                      for r in available),
                 }
                 for name in EXPERTS
                 for available in [[r for r in group if r["experts"][name] is not None]]
@@ -151,6 +157,7 @@ def run(path):
             "Training uses strictly earlier dates; archived revision and publication timestamps were not independently verified.",
             "Committee parameters and expert formulas are research assumptions, not guaranteed optimal or calibrated.",
             "Model comparisons are exploratory and missing experts have different sample sizes.",
+            "Within-one counts use unrounded research predictions, not necessarily published forecast rounding.",
             "Synthetic-pool results are excluded because their full historical inputs were not proven point-in-time safe.",
             "Data ends at the latest locally recorded draw; later completeness is unverified.",
         ],

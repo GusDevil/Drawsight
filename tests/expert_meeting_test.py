@@ -2,7 +2,7 @@ import copy
 import unittest
 from datetime import date, timedelta
 
-from work.model_lab.expert_meeting import evaluate, model_forecasts, weights_for
+from work.model_lab.expert_meeting import evaluate, model_forecasts, summarize, weights_for
 
 
 def draws():
@@ -51,6 +51,22 @@ class ExpertMeetingTests(unittest.TestCase):
         self.assertEqual(len(predictions), 19)
         with self.assertRaisesRegex(ValueError, "publication order is unknown"):
             evaluate(rows + [dict(rows[-1], **{"round": "other"})])
+
+    def test_one_point_counts_include_boundary_and_missing_experts(self):
+        rows = [
+            {"date": "2026-01-01", "type": "CEC", "actual_cutoff": 500,
+             "experts": {"last": 501, "median4": 502, "flow": None, "level": None},
+             "committee": 499},
+            {"date": "2026-01-02", "type": "CEC", "actual_cutoff": 500,
+             "experts": {"last": 502, "median4": 500, "flow": 500.5, "level": None},
+             "committee": 501.01},
+        ]
+        summary = summarize(rows, "2026-01-01")["by_type"]["CEC"]
+        self.assertEqual(summary["n"], 2)
+        self.assertEqual(summary["within_one"], {"last": 1, "committee": 1})
+        self.assertEqual(summary["experts"]["flow"]["n"], 1)
+        self.assertEqual(summary["experts"]["flow"]["within_one"], 1)
+        self.assertEqual(summary["experts"]["level"]["n"], 0)
 
 
 if __name__ == "__main__":

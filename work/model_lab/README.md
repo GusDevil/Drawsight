@@ -211,6 +211,39 @@ occupation, and candidate eligibility are not observable in the aggregate pool t
 high-score profile generation important diagnostics, but does not prove PNP is the sole cause. PNP should be modeled and
 validated separately from category-based rounds.
 
+### One-point historical analogue experiment
+
+`python -m work.model_lab.analogue_walk_forward --output /path/to/analogue-report.json`
+compares a research-only historical analogue with the previous-cutoff baseline, by category,
+including exact, within-one and within-five counts. It uses earlier same-category transitions
+and does not use the target draw's invitation count. It is not a synthetic-pool forecast.
+On the explored 2026 sample it reached 14/68 within one point versus 13/68 for the baseline;
+both reached 4/57 in 2025. These small, retrospective differences are not evidence of a
+reliable improvement. Category and date are supplied, publication vintages are unverified,
+and the period has already been examined. A point-in-time audit and untouched future
+evaluation are required before considering any production change.
+
+The recurring draw and expert-committee research reports also include within-one cutoff
+counts overall and by category. Divide by the accompanying sample size; individual experts
+may have smaller samples. Committee counts use unrounded research estimates, which may
+differ from published integer forecasts.
+
+`python -m work.model_lab.hybrid_category_walk_forward --sandbox-report /path/to/seed-7.json
+--output /path/to/hybrid-report.json` explores per-category selection among history, analogue,
+committee and a regularized hybrid using the previous-size sandbox forecast. Challengers are
+selected only when at least five paired earlier same-category predictions include more
+within-one hits and no greater mean absolute error than the previous-cutoff baseline.
+The report validates local outcomes, prior sizes and the input history hash; it does not
+independently validate the saved sandbox forecasts or their later-tuned inputs. The gate and
+models are exploratory, not a held-out result or a production routing change.
+
+On the explored 2026 history, the selector reached 14–15/68 within one point across three
+sandbox seeds versus 13/68 for the previous-cutoff baseline; French was 2/13 versus 1/13.
+PNP ranged from 0–1/23 and its average error worsened in one seed. Rare categories generally
+stayed on the baseline, and Military used history only because the sandbox excludes it.
+Category and date are supplied, these periods have been examined repeatedly, and the seeds
+are not independent draw outcomes. These results do not establish prospective improvement.
+
 ## Validation ladder
 
 1. **Data integrity:** reconcile every round and available pool snapshot; assert no duplicate rounds, impossible dates, invalid
