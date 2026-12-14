@@ -166,6 +166,32 @@ class SourceMonitorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_content(source, data)
 
+    def test_ati_datastore_requires_the_expected_bilingual_published_record(self):
+        source = {"format": "canada_ati_datastore"}
+        payload = {
+            "success": True,
+            "result": {
+                "resource_id": "19383ca2-b01a-487d-88f7-e1ffbc7d39c2",
+                "fields": [{"id": name} for name in
+                           ("year", "month", "request_number", "summary_en", "summary_fr")],
+                "records": [{
+                    "year": 2026, "month": 12, "request_number": "A-2026-001",
+                    "summary_en": "Published summary", "summary_fr": "Sommaire publié",
+                }],
+            },
+        }
+        validate_content(source, json.dumps(payload).encode())
+        for mutate in (
+            lambda value: value.update(success=False),
+            lambda value: value["result"].update(resource_id="wrong"),
+            lambda value: value["result"].update(records=[]),
+            lambda value: value["result"]["records"][0].update(summary_fr=""),
+        ):
+            invalid = json.loads(json.dumps(payload))
+            mutate(invalid)
+            with self.assertRaises(ValueError):
+                validate_content(source, json.dumps(invalid).encode())
+
     def test_fetch_retries_transient_connection_reset(self):
         response = mock.MagicMock()
         response.__enter__.return_value.read.return_value = b"<html><title>ATI</title></html>"
