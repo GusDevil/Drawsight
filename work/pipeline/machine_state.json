@@ -1,14 +1,14 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2026-12-13T15:25",
- "last_run": "2026-12-13T15:25",
+ "last_check": "2026-12-14T13:07",
+ "last_run": "2026-12-14T13:07",
  "last_round_seen": 458,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
-   "seconds": 3,
+   "seconds": 1,
    "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 10227f908bdc0b8881c7609f17bd2eb97f36a32fc22ecfb69e0a9d3faabb20e1\n"
   },
   {
@@ -21,12 +21,12 @@
    "step": "score",
    "status": "ok",
    "seconds": 0,
-   "tail": "LIVE ACCURACY: 0/3 within 5 (0%); excluding PNP 0/2 (0%); inside stated range 3/3\n"
+   "tail": "WEEK CALL SCORED 2026-12-07 ['CEC', 'PNP']\nLIVE ACCURACY: 0/3 within 5 (0%); excluding PNP 0/2 (0%); inside stated range 3/3\nWEEK CALLS: 12 probabilities scored, mean Brier 0.049 (always-50% would score 0.250)\n"
   },
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 28,
+   "seconds": 30,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
@@ -39,30 +39,30 @@
    "step": "hc_model",
    "status": "ok",
    "seconds": 1,
-   "tail": "draw_week\": 0.109,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.236,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.11,\n   \"2027-01-07\": 0.154,\n   \"2027-01-21\": 0.123,\n   \"2027-02-04\": 0.099,\n   \"2027-02-18\": 0.08,\n   \"2027-03-04\": 0.066,\n   \"later\": 0.368\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
+   "tail": "draw_week\": 0.108,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.234,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.11,\n   \"2027-01-07\": 0.154,\n   \"2027-01-21\": 0.123,\n   \"2027-02-04\": 0.099,\n   \"2027-02-18\": 0.08,\n   \"2027-03-04\": 0.066,\n   \"later\": 0.368\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
   },
   {
    "step": "simulation A",
    "status": "ok",
-   "seconds": 830,
+   "seconds": 394,
    "tail": ""
   },
   {
    "step": "simulation B",
    "status": "ok",
-   "seconds": 835,
+   "seconds": 397,
    "tail": ""
   },
   {
    "step": "simulation worst",
    "status": "ok",
-   "seconds": 416,
+   "seconds": 197,
    "tail": ""
   },
   {
    "step": "simulation best",
    "status": "ok",
-   "seconds": 416,
+   "seconds": 199,
    "tail": ""
   },
   {
@@ -75,19 +75,19 @@
    "step": "combine",
    "status": "ok",
    "seconds": 0,
-   "tail": "468) pcf 0.764\n2027-01-07 | main 491 0.341 | A 494.3 0.178 | B 496.4 0.09 | FINAL 3500 493.2 (490.1, 499.9) P491 0.238 (0.013, 0.408) pcf 0.764\n2027-01-21 | main 493 0.266 | A 496.3 0.09 | B 499.4 0.012 | FINAL 3500 495.4 (492.2, 502.3) P491 0.159 (0.01, 0.266) pcf 0.764\n2027-02-04 | main 495 0.208 | A 498.0 0.011 | B 501.7 0.01 | FINAL 3500 497.4 (494.4, 504.7) P491 0.109 (0.01, 0.208) pcf 0.764\n"
+   "tail": "468) pcf 0.764\n2027-01-07 | main 491 0.338 | A 494.3 0.178 | B 496.4 0.09 | FINAL 3500 493.2 (490.1, 499.9) P491 0.236 (0.013, 0.408) pcf 0.764\n2027-01-21 | main 493 0.264 | A 496.3 0.09 | B 499.4 0.012 | FINAL 3500 495.4 (492.2, 502.3) P491 0.158 (0.01, 0.264) pcf 0.764\n2027-02-04 | main 495 0.205 | A 498.0 0.011 | B 501.7 0.01 | FINAL 3500 497.4 (494.4, 504.7) P491 0.108 (0.01, 0.205) pcf 0.764\n"
   },
   {
    "step": "export",
    "status": "ok",
    "seconds": 0,
-   "tail": "export ok: /home/runner/work/Drawsight/Drawsight/site/data | week 2026-12-07 happened ['PNP', 'CEC'] expected [('French', 0.0), ('Healthcare', 0.0), ('SeniorManagers', 0.0), ('Physicians', 0.0), ('Transport', 0.0), ('Trades', 0.0)]\n"
+   "tail": "export ok: /home/runner/work/Drawsight/Drawsight/site/data | week 2026-12-14 happened [] expected []\n"
   },
   {
    "step": "export",
    "status": "ok",
    "seconds": 0,
-   "tail": "export ok: /home/runner/work/Drawsight/Drawsight/site/data | week 2026-12-07 happened ['PNP', 'CEC'] expected [('French', 0.0), ('Healthcare', 0.0), ('SeniorManagers', 0.0), ('Physicians', 0.0), ('Transport', 0.0), ('Trades', 0.0)]\n"
+   "tail": "export ok: /home/runner/work/Drawsight/Drawsight/site/data | week 2026-12-14 happened [] expected []\n"
   },
   {
    "step": "preregister",
@@ -104,7 +104,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-13T14:42",
+ "last_feed_ok": "2026-12-14T12:47",
  "pending_rebuild": false,
  "healthcare_combined_available": true,
  "method_review": {
