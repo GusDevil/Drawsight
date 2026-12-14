@@ -20,6 +20,8 @@
   not independently verified publication times, and a forecast made after a draw cannot be scored against that draw.
   The look-back accuracy explorer filters saved calls by category, source and year. Its summary excludes calls
   saved at a different invitation size; it counts forecasts rather than distinct rounds and excludes backtests.
+- `.github/workflows/machine-fallback.yml`: after the scheduled research cycle actually runs, dispatches one
+  additional machine check. This is a GitHub Actions event-driven fallback, not an independent scheduler or an uptime guarantee.
 - `.github/workflows/production-smoke-check.yml`: daily and manual read-only checks of the public site, published forecast health,
   selected static assets against the checked-out commit, and representative encoded and normalized paths for internal
   data and filtered forecast, week, history, scorecard, and metadata files. The HTML comparison permits a recognized Cloudflare challenge
