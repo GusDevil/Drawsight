@@ -233,13 +233,17 @@ jobs:
           python -m work.model_lab.publish_candidate \
             --receipt "$RUNNER_TEMP/candidate-receipt.json" \
             --forecasts site/data/forecasts.json --output site/data/challenger.json
+      - name: Refresh crawlable category results
+        id: category_results
+        if: always() && steps.machine.outcome == 'success' && steps.evidence_archive.outcome == 'success'
+        run: python3 tools/generate_category_pages.py --rounds site/data/rounds.json --site site
       - name: Save results
         id: save_results
-        if: always() && steps.machine.outcome == 'success' && steps.evidence_archive.outcome == 'success'
+        if: always() && steps.machine.outcome == 'success' && steps.evidence_archive.outcome == 'success' && steps.category_results.outcome == 'success'
         run: |
           git config user.name "machine"
           git config user.email "machine@users.noreply.github.com"
-          git add -A site/data work/ee_model work/hist work/pipeline work/sandbox/data work/bt3 work/nov22
+          git add -A site/data site/*-draws.html work/ee_model work/hist work/pipeline work/sandbox/data work/bt3 work/nov22
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           git commit -q -m "Machine run $(date -u +%Y-%m-%dT%H:%MZ)"
           # a watcher may have pushed a new round while this run worked: put this run's results on top, then push

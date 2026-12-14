@@ -490,6 +490,14 @@
         ${!ended && next ? nextBlock : ''}
 
         ${dataSection(rounds, you(), today, (nextDrawCandidates(w, today)[0] || {e: {}}).e.type)}
+        <section class="where-next" aria-labelledby="category-guides-h"><h2 id="category-guides-h">Explore draws by category</h2>
+          <p class="muted">See recent confirmed results and learn how to read forecasts for each type.</p>
+          <div class="goal-grid">
+            <a href="cec-draws.html"><b>Canadian Experience Class</b><span>CEC draw results and forecasts</span></a>
+            <a href="french-draws.html"><b>French-language proficiency</b><span>French-language draw results and forecasts</span></a>
+            <a href="pnp-draws.html"><b>Provincial Nominee Program</b><span>PNP draw results and forecasts</span></a>
+            <a href="healthcare-draws.html"><b>Healthcare and social services</b><span>Healthcare draw results and forecasts</span></a>
+          </div></section>
         <nav class="journeys goals" aria-labelledby="goals-h"><h2 id="goals-h">What are you looking for?</h2>
           <div class="goal-grid">
             <a href="#draw-week"><i aria-hidden="true">📅</i><b>${ended ? 'What could happen next?' : 'What happened this week?'}</b><span>This week's draws and forecasts</span></a>

@@ -9,6 +9,36 @@ const vm = require('node:vm');
       assert.match(query, /^\?v=[0-9]+$/, `${file} must request a versioned ${asset}`);
     }
   }
+  const sitemap = fs.readFileSync('site/sitemap.xml', 'utf8');
+  const homepage = fs.readFileSync('site/index.html', 'utf8');
+  const titles = new Set(), descriptions = new Set();
+  for (const [file, type] of [
+    ['cec-draws.html', 'CEC'], ['french-draws.html', 'French'],
+    ['pnp-draws.html', 'PNP'], ['healthcare-draws.html', 'Healthcare']
+  ]) {
+    const html = fs.readFileSync(`site/${file}`, 'utf8');
+    const canonical = `https://expressentrydrawsight.com/${file}`;
+    assert.ok(homepage.includes(`href="${file}"`), `${file}: missing crawlable homepage link`);
+    assert.ok(sitemap.includes(`<loc>${canonical}</loc>`), `${file}: missing sitemap entry`);
+    assert.ok(html.includes(`rel="canonical" href="${canonical}"`), `${file}: incorrect canonical`);
+    assert.ok(html.includes(`data-category="${type}"`));
+    assert.ok(html.includes(`href="explore.html?type=${type}"`));
+    assert.ok(html.includes(`href="forecasts.html?type=${type}"`));
+    assert.match(html, /id="category-results"/);
+    assert.match(html, /<tbody><tr><td>#\d+<\/td>/, `${file}: draw results should be crawlable in HTML`);
+    assert.match(html, /canada\.ca\/en\/immigration-refugees-citizenship/);
+    const schema = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+    assert.ok(schema, `${file}: missing structured data`);
+    const graph = JSON.parse(schema);
+    assert.ok(graph['@graph'].some(item => item['@type'] === 'WebPage'));
+    assert.ok(graph['@graph'].some(item => item['@type'] === 'BreadcrumbList'));
+    assert.match(html, /<nav aria-label="Breadcrumb"><a href="\/">Home<\/a>/);
+    titles.add(html.match(/<title>([^<]+)<\/title>/)[1]);
+    descriptions.add(html.match(/<meta name="description" content="([^"]+)">/)[1]);
+  }
+  assert.equal(titles.size, 4);
+  assert.equal(descriptions.size, 4);
+  assert.equal(JSON.parse(homepage.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@type'], 'WebSite');
   const css = fs.readFileSync('site/assets/style.css', 'utf8');
   const colour = name => {
     const match = css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'));

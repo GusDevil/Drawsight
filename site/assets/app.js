@@ -190,7 +190,8 @@
     const NEXT = {
       home: ['forecasts', 'calculator', 'record'], forecasts: ['calculator', 'explore', 'record'], calculator: ['forecasts', 'pool', 'explore'],
       explore: ['forecasts', 'pool', 'lookback'], lookback: ['record', 'explore', 'forecasts'], pool: ['calculator', 'forecasts', 'explore'],
-      record: ['how', 'forecasts', 'lookback'], how: ['record', 'forecasts', 'calculator'], changelog: ['how', 'record', 'forecasts'], static: ['index', 'forecasts', 'calculator']
+      record: ['how', 'forecasts', 'lookback'], how: ['record', 'forecasts', 'calculator'], category: ['forecasts', 'explore', 'calculator'],
+      changelog: ['how', 'record', 'forecasts'], static: ['index', 'forecasts', 'calculator']
     };
     const CARDS = {
       index: ['index.html', 'Back to this week', 'Today\'s draws and your chances'],
