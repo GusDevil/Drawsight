@@ -7,6 +7,7 @@ import io
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -202,6 +203,7 @@ GAPS = [
     "Full Statistics Canada table archives exceed the configured capture limit; only bounded WDS metadata and aggregate coordinates are captured.",
 ]
 MAX_BYTES = 100_000_000
+FETCH_ATTEMPTS = 3
 
 
 class SameHostRedirect(urllib.request.HTTPRedirectHandler):
@@ -249,8 +251,17 @@ def fetch(url):
         }]).encode()
         headers["Content-Type"] = "application/json"
     request = urllib.request.Request(url, data=body, headers=headers)
-    with urllib.request.build_opener(SameHostRedirect()).open(request, timeout=20) as response:
-        data = response.read(MAX_BYTES + 1)
+    for attempt in range(FETCH_ATTEMPTS):
+        try:
+            with urllib.request.build_opener(SameHostRedirect()).open(request, timeout=20) as response:
+                data = response.read(MAX_BYTES + 1)
+            break
+        except urllib.error.HTTPError:
+            raise
+        except (urllib.error.URLError, TimeoutError, OSError):
+            if attempt == FETCH_ATTEMPTS - 1:
+                raise
+            time.sleep(0.5 * (2 ** attempt))
     if len(data) > MAX_BYTES:
         raise ValueError("Source response exceeds size limit")
     return data
