@@ -264,7 +264,7 @@ if prev.get('final') and cur.get('final'):
 if len(fresh):
     acc = pd.read_csv(f'{L}/accuracy_log.csv') if os.path.exists(f'{L}/accuracy_log.csv') else pd.DataFrame()
     for _, r in fresh.iterrows():
-        x = acc[acc['round'] == r['round']] if len(acc) else acc
+        x = acc[acc['round'] == r['round']] if len(acc) and 'round' in acc.columns else acc.iloc[0:0]
         call = f" Our saved call: {x.iloc[0].forecast:.1f} (range {x.iloc[0].low:.0f}-{x.iloc[0].high:.0f}), miss {x.iloc[0].error:+.1f}." if len(x) and pd.notna(x.iloc[0].get('forecast')) else ' No saved call to score.'
         changelog('data', f'Round #{int(r["round"])} added: {r["type"]}, {pd.Timestamp(r["date"]).date()}', f'{int(r["itas"]):,} invited, cutoff {int(r["crs"])}.{call}')
     k = (jl(f'{L}/hc_latest.json', {}) or {}).get('rule_effect_scale_kappa', {}).get('mean')

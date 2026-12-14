@@ -1,9 +1,16 @@
+import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'work', 'pipeline'))
 import method_selector as ms
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def rows(n, inc_err, cha_err, start=1):
@@ -21,6 +28,23 @@ def tests_for(r):
 
 
 class SelectorTest(unittest.TestCase):
+    def test_isolated_cli_imports_generated_methods_from_its_own_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            pipeline = Path(temp)
+            for name in ("method_selector.py", "generated_methods.py"):
+                shutil.copy(ROOT / "work" / "pipeline" / name, pipeline / name)
+            (pipeline / "category_tests.json").write_text(json.dumps({"types": {}}), encoding="utf-8")
+            (pipeline / "category_methods.json").write_text("{}", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-I", str(pipeline / "method_selector.py")],
+                cwd=pipeline,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("METHOD SELECTOR: 0 events", result.stdout)
+
     def test_bar_needs_enough_clear_rounds(self):
         self.assertFalse(ms.passes_bar(rows(7, 20, 5), 'mean_last3', 'last_size_adj'))
         self.assertFalse(ms.passes_bar(rows(10, 20, 19), 'mean_last3', 'last_size_adj'))

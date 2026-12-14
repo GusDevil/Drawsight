@@ -15,8 +15,10 @@ import json
 import math
 import os
 import statistics
+import sys
 from collections import Counter
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generated_methods as GM
 
 HISTORY_ONLY = ('mean_last3', 'last_size_adj')

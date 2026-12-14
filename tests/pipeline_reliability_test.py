@@ -131,11 +131,17 @@ class PipelineTests(unittest.TestCase):
         shutil.copy(WORK / "hist/ee_rounds_all.csv", self.work / "hist")
         shutil.copy(WORK / "ee_model/live/config.json", self.work / "ee_model/live")
         today = pd.Timestamp.now(tz="America/Toronto").date().isoformat()
-        (self.work / "sandbox/data/standing.json").write_text(json.dumps({"A": "test", "schedule_as_of": today}))
+        standing = json.loads((WORK / "sandbox/data/standing.json").read_text())
+        (self.work / "sandbox/data/standing.json").write_text(json.dumps({
+            "A": "test",
+            "schedule_as_of": today,
+            "pool_observation_sha256": standing.get("pool_observation_sha256"),
+        }))
         (self.work / "sandbox/data/test_s7_p0_cec.json").write_text(json.dumps({"by_date": {"2099-01-01": {}}}))
         for name in ("config_AF9.json", "config_BF9.json", "config_corner_worst9.json", "config_corner_best9.json"):
             (self.work / "sandbox/data" / name).write_text("{}")
-        state = {"last_round_seen": 458, "pending_rebuild": True, "status": "review", "review": ["old failure"]}
+        latest_round = int(pd.read_csv(WORK / "ee_model/data/ircc_rounds.csv")["round"].max())
+        state = {"last_round_seen": latest_round, "pending_rebuild": True, "status": "review", "review": ["old failure"]}
         (self.work / "pipeline/machine_state.json").write_text(json.dumps(state))
         for name in ("accuracy_log.csv",):
             (self.work / "ee_model/live" / name).unlink(missing_ok=True)
@@ -322,7 +328,10 @@ class PipelineTests(unittest.TestCase):
         state_path.write_text(json.dumps(state))
         ledger_path = self.work / "pipeline/pool_observations.json"
         ledger = json.loads(ledger_path.read_text())
-        snapshot = ledger["observations"][-1]
+        snapshot = next(
+            item for item in reversed(ledger["observations"])
+            if item["as_of"] <= "2026-12-13"
+        )
         snapshot["counts"][0] += 1
         payload = {"as_of": snapshot["as_of"], "counts": snapshot["counts"]}
         snapshot["snapshot_sha256"] = hashlib.sha256(
@@ -508,7 +517,10 @@ class PipelineTests(unittest.TestCase):
     def test_export_shows_verified_revised_pool_without_internal_evidence(self):
         ledger_path = self.work / "pipeline/pool_observations.json"
         ledger = json.loads(ledger_path.read_text())
-        snapshot = ledger["observations"][-1]
+        snapshot = next(
+            item for item in reversed(ledger["observations"])
+            if item["as_of"] <= "2026-12-13"
+        )
         snapshot["counts"][0] += 10
         snapshot["snapshot_sha256"] = hashlib.sha256(json.dumps(
             {"as_of": snapshot["as_of"], "counts": snapshot["counts"]},
@@ -516,7 +528,7 @@ class PipelineTests(unittest.TestCase):
         ledger_path.write_text(json.dumps(ledger))
         site = self.work / "site"
         result = subprocess.run(
-            [sys.executable, str(self.work / "pipeline/export_site.py"), str(site), "--today", "2026-12-13"],
+            [sys.executable, str(self.work / "pipeline/export_site.py"), str(site), "--today", "2026-12-14"],
             env={**os.environ, "EE_WORK": str(WORK)}, capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -553,6 +565,10 @@ class PipelineTests(unittest.TestCase):
         for directory in ("ee_model", "sandbox/data", "bt25"):
             shutil.copytree(WORK / directory, work / directory)
         shutil.copytree(WORK / "pipeline", work / "pipeline")
+        rounds_path = work / "ee_model/data/ircc_rounds.csv"
+        rounds = pd.read_csv(rounds_path)
+        rounds = rounds[rounds["date"].astype(str) != "2026-12-14"]
+        rounds.to_csv(rounds_path, index=False)
         history = work / "ee_model/live/forecast_history.jsonl"
         calls = [
             {"type": "weekcall", "week_start": "2026-12-14", "made_at": "2026-12-13T21:00", "probs": {"CEC": 0.4}},
