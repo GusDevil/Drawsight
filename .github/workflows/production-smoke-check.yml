@@ -47,8 +47,11 @@ jobs:
               const parsed = new URL(url);
               return parsed.origin === new URL(baseUrl).origin && /^\/(?:data|assets)\//.test(parsed.pathname);
             };
+            const isExpectedOptionalNotFound = (url, status) =>
+              status === 404 && new URL(url).pathname === "/data/challenger.json";
             page.on("response", response => {
-              if (isSiteResource(response.url()) && response.status() >= 400) {
+              if (isSiteResource(response.url()) && response.status() >= 400 &&
+                  !isExpectedOptionalNotFound(response.url(), response.status())) {
                 resourceFailures.push(`${response.status()} ${response.url()}`);
               }
             });
