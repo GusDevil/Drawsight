@@ -416,19 +416,17 @@
 
   // ---------- HOME ----------
   P.home = async function () {
-    const [w, fc] = await Promise.all([data('week'), data('forecasts')]);
-    const [challengerRecord, challenger] = await Promise.all([
-      data('challenger_record').catch(() => null), data('challenger').catch(() => null)
+    const [w, fc, challengerRecord, challenger, sc, rounds] = await Promise.all([
+      data('week'), data('forecasts'), data('challenger_record').catch(() => null),
+      data('challenger').catch(() => null), data('scorecard').catch(() => null), data('rounds')
     ]);
     const challengerRounds = challengerRecord && Array.isArray(challengerRecord.rounds) ? challengerRecord.rounds : [];
-    const sc = await data('scorecard').catch(() => null);
     const modelContext = {forecasts: fc, challenger, challengerRecord, scorecard: sc};
     const dateParts = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit'})
       .formatToParts(new Date()).reduce((out, part) => { out[part.type] = part.value; return out; }, {});
     const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
     const wk = w.this_week, ended = today > wk.friday, y = you();
     const next = w.next_week && w.next_week.friday >= today ? w.next_week : null;
-    const rounds = await data('rounds');
     const recent = sc ? sc.live.filter(r => r.date >= '2026-10-28').map(r => ({n: r.round, date: r.date, type: r.type, size: r.size, cutoff: r.actual,
       models: (sc.models_by_round || {})[String(r.round)] || [], matched: (sc.matched_by_round || {})[String(r.round)] || [],
       ours: r.forecast != null ? {forecast: r.forecast, low: r.low, high: r.high, size_used: r.size_used, error: r.error, in_range: r.in_range === true || r.in_range === 'True', made_at: r.made_at} : null})).reverse() : [];
@@ -446,14 +444,14 @@
       ${nextLow.length ? `<p class="small muted" style="margin-top:10px">Less likely that week (under 10% each): ${nextLow.map(e => `${esc(typeName(e.type))} ${pct(e.p_now)}`).join(', ')}.</p>` : ''}`
       : '<h2>Next expected draw week</h2><p class="muted">An upcoming week forecast is not currently available.</p>';
     const main = $('#main');
-    main.innerHTML = `
-      <div class="wrap">
+    const intro = `
         <div class="home-heading">
           <p class="eyebrow">Independent Express Entry insights</p>
           <h1>Draws, forecasts and your CRS score</h1>
           <p class="lede">Follow confirmed IRCC results, explore estimated cutoffs and see where your score stands.</p>
         </div>
-        ${heroHtml(w, today, recent, rounds)}
+        ${heroHtml(w, today, recent, rounds)}`;
+    const live = `
         <nav class="jump" aria-label="Jump to"><a href="#forecast-overview">Forecasts</a><a href="#hero-score">Check your score</a><a href="#draw-week">Draw week</a>${wk.happened.length ? '<a href="#last-results">Last draw results</a>' : ''}${next ? '<a href="#next-week">Next week</a>' : ''}<a href="#data-h">Explore the data</a></nav>
         ${glanceHtml(w, today, rounds, recent, modelContext)}
         <div id="draw-week"></div>
@@ -511,8 +509,18 @@
         <div class="split">
           <div class="panel"><h3 style="margin-top:0">Your score and eligibility</h3><p>Score your profile with IRCC's current points grid, see how it changes on future dates, what would raise it most, and which programs and categories you qualify for.</p><a class="btn primary" href="calculator.html">Open the calculator</a></div>
           <div class="panel"><h3 style="margin-top:0">Look back at any week</h3><p>Pick a past week and compare saved forecasts with IRCC's results. Retrospective backtests are labelled separately.</p><a class="btn" href="lookback.html">Look back</a></div>
-        </div>
-      </div>`;
+        </div>`;
+    const prerendered = $('#home-intro', main), liveRoot = $('#home-live', main);
+    if (prerendered && liveRoot) {
+      if (y != null || prerendered.dataset.madeAt !== w.made_at || prerendered.dataset.today !== today) {
+        prerendered.innerHTML = intro;
+        prerendered.dataset.madeAt = w.made_at;
+        prerendered.dataset.today = today;
+      }
+      liveRoot.innerHTML = live;
+    } else {
+      main.innerHTML = `<div class="wrap"><div id="home-intro" data-made-at="${esc(w.made_at)}" data-today="${esc(today)}">${intro}</div><div id="home-live">${live}</div></div>`;
+    }
     const sel = $('.data-section .pill[aria-selected="true"]', main);
     if (sel && sel.parentNode && sel.parentNode.scrollTo) sel.parentNode.scrollTo({left: Math.max(0, sel.offsetLeft - 16)});
     $$('.data-section .pill', main).forEach(b => b.addEventListener('click', () => {

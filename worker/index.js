@@ -74,6 +74,13 @@ export default {
     if (path.startsWith('/data/')) {
       const name = path.slice('/data/'.length);
       if (!PUBLIC_DATA.has(name)) return new Response('Not found', {status: 404});
+      if (name === 'challenger.json') {
+        const response = await env.ASSETS.fetch(request);
+        // A challenger is optional and is removed when a new forecast supersedes it.
+        return response.status === 404
+          ? new Response(null, {status: 204, headers: {'cache-control': 'public, max-age=60'}})
+          : response;
+      }
       if (!['forecasts.json', 'wayback.json', 'scorecard.json', 'meta.json', 'week.json'].includes(name)) {
         return env.ASSETS.fetch(request);
       }

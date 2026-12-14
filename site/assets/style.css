@@ -1,7 +1,19 @@
 /* Draw forecast site. One typeface (Atkinson Hyperlegible: built for legibility, many readers use English as a second language).
    Visual rule: solid = confirmed by IRCC, dotted outline + ochre = forecast. Nothing else uses those two treatments. */
-@import url('https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/400.css');
-@import url('https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/700.css');
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2');
+}
 
 :root {
   --ink: #0F2347;
@@ -72,6 +84,7 @@ section { margin-bottom: 8px; }
 .home-heading { padding-top: 6px; }
 .home-heading .eyebrow { margin-bottom: 6px; }
 .home-heading .lede { margin-bottom: 0; }
+#home-live { min-height: 100vh; }
 .eyebrow { color: var(--ink-2); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .home-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .home-latest { display: grid; gap: 5px; background: var(--ink); color: #fff; padding: 22px; border-radius: 12px; }
@@ -225,10 +238,10 @@ input[type=checkbox], input[type=radio] { width: auto; margin-right: 8px; accent
 /* ads: always labelled, never inside forecast content */
 .ad { margin: 36px 0; text-align: center; }
 .ad .ad-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-.ad .ad-box { min-height: 100px; display: flex; align-items: center; justify-content: center; border: 1px dashed #C9CED8; border-radius: var(--r); color: #9AA3B2; font-size: 13px; }
+.ad .ad-box { min-height: 280px; border: 1px dashed #C9CED8; border-radius: var(--r); }
+.ad ins.adsbygoogle { display: block; min-height: 280px; contain: layout paint; }
+@media (max-width: 640px) { .ad .ad-box, .ad ins.adsbygoogle { min-height: 320px; } }
 .ad.live .ad-box { border: 0; }
-.ad.wait { display: none; }
-.ad.wait:has(ins[data-ad-status="filled"]) { display: block; }
 
 /* consent */
 .consent { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 640px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; box-shadow: 0 6px 24px rgba(19,35,63,.18); z-index: 40; font-size: 15px; }

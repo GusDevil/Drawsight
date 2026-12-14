@@ -7,7 +7,7 @@
     tagline: 'Express Entry forecasts, scored in public',
     domain: 'expressentrydrawsight.com',     // set with tools/set_domain.py
     contact: 'contact@expressentrydrawsight.com',   // forwards to your inbox with Cloudflare Email Routing (see HOSTING-GUIDE.md)
-    adsenseClient: 'ca-pub-5928139543583447', // Must match the content-page snippets and ads.txt.
+    adsenseClient: 'ca-pub-5928139543583447', // Must match the content-page account metadata and ads.txt.
     adSlots: {home: '', forecasts: '', calculator: '', lookback: ''}
   };
   window.SITE = SITE;
@@ -27,7 +27,11 @@
   const addDays = (s, k) => { const d = D(s); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); };
   const cache = {};
   async function data(name) {
-    if (!cache[name]) cache[name] = fetch('data/' + name + '.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(name + ' ' + r.status); return r.json(); });
+    if (!cache[name]) cache[name] = fetch('data/' + name + '.json', {cache: 'no-cache'}).then(r => {
+      if (name === 'challenger' && r.status === 204) return null;
+      if (!r.ok) throw new Error(name + ' ' + r.status);
+      return r.json();
+    });
     return cache[name];
   }
   const store = {
@@ -151,17 +155,28 @@
   // ---------- layout ----------
   const NAV = [['index.html', 'This week'], ['forecasts.html', 'Forecasts'], ['calculator.html', 'CRS & eligibility'], ['explore.html', 'Draw explorer'], ['lookback.html', 'Look back'],
                ['pool.html', 'The pool'], ['record.html', 'Track record'], ['how.html', 'How it works']];
-  function shell(meta) {
-    const page = document.body.dataset.page;
-    const here = (location.pathname.split('/').pop() || 'index.html');
+  function statusHtml(m) {
+    const rev = (m.review || []).length ? '<span class="flag">Some forecasts are under review.</span>' : '';
+    return `<span class="indep">Independent. Not IRCC or the Government of Canada.</span><span>Latest IRCC round: <b>#${m.last_round.n}</b> ${esc(typeName(m.last_round.type))}, ${fmtDate(m.last_round.date, 'y')}, cutoff <b>${m.last_round.cutoff}</b></span><span>Model updated ${esc(fmtDate(m.updated.slice(0, 10)))} at ${esc(m.updated.slice(11, 16))} ET</span>${rev}${(m.fetch_failures || 0) >= 2 && m.feed_fail_since ? `<span>IRCC's data feed hasn't answered since ${esc(fmtDate(m.feed_fail_since.slice(0, 10)))} at ${esc(m.feed_fail_since.slice(11, 16))} ET. We keep checking every hour; a round IRCC published since then may not show yet.</span>` : ''}`;
+  }
+  function headerHtml(here, meta) {
     const logo = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="6" fill="none" stroke="#fff" stroke-width="2"/><line x1="7" y1="22" x2="25" y2="22" stroke="#fff" stroke-width="2"/><line x1="11" y1="22" x2="11" y2="18" stroke="#fff" stroke-width="2"/><line x1="16" y1="22" x2="16" y2="10" stroke="#F2C14E" stroke-width="3"/><line x1="21" y1="22" x2="21" y2="18" stroke="#fff" stroke-width="2"/></svg>`;
-    const header = document.createElement('header');
-    header.innerHTML = `<a class="skip" href="#main">Skip to content</a>
+    return `<a class="skip" href="#main">Skip to content</a>
       <div class="top"><div class="wrap"><a class="brand" href="index.html">${logo}<span>${esc(SITE.name)}<small class="brand-tag">${esc(SITE.tagline)}</small></span></a>
       <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
       <nav class="main" id="nav" aria-label="Main">${NAV.map(([h, t]) => `<a href="${h}"${h === here || (here === '' && h === 'index.html') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div></div>
-      <div class="status-bar" role="status"><div class="wrap" id="statusbar">Loading the latest data…</div></div>`;
-    document.body.prepend(header);
+      <div class="status-bar" role="status"><div class="wrap" id="statusbar">${meta ? statusHtml(meta) : 'Loading the latest data…'}</div></div>`;
+  }
+  function shell() {
+    const page = document.body.dataset.page;
+    const here = (location.pathname.split('/').pop() || 'index.html');
+    let header = $('#site-header');
+    if (!header) {
+      header = document.createElement('header');
+      header.id = 'site-header';
+      header.innerHTML = headerHtml(here);
+      document.body.prepend(header);
+    }
     const TABS = [['index.html', 'Home', 'M3 11l9-8 9 8v10h-6v-6H9v6H3z'], ['forecasts.html', 'Forecasts', 'M4 20V10m6 10V4m6 16v-7m5 7H2'], ['calculator.html', 'My score', 'M12 3a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-7 8-7s8 3 8 7'], ['record.html', 'Record', 'M5 13l4 4L19 7']];
     const tabs = document.createElement('nav');
     tabs.className = 'tabbar'; tabs.setAttribute('aria-label', 'Quick links');
@@ -215,21 +230,21 @@
     document.body.append(f);
     $('#ad-choices', f).addEventListener('click', adChoices);
     data('meta').then(m => {
-      const rev = (m.review || []).length ? '<span class="flag">Some forecasts are under review.</span>' : '';
-      $('#statusbar').innerHTML = `<span class="indep">Independent. Not IRCC or the Government of Canada.</span><span>Latest IRCC round: <b>#${m.last_round.n}</b> ${esc(typeName(m.last_round.type))}, ${fmtDate(m.last_round.date, 'y')}, cutoff <b>${m.last_round.cutoff}</b></span><span>Model updated ${esc(fmtDate(m.updated.slice(0, 10)))} at ${esc(m.updated.slice(11, 16))} ET</span>${rev}${(m.fetch_failures || 0) >= 2 && m.feed_fail_since ? `<span>IRCC's data feed hasn't answered since ${esc(fmtDate(m.feed_fail_since.slice(0, 10)))} at ${esc(m.feed_fail_since.slice(11, 16))} ET. We keep checking every hour; a round IRCC published since then may not show yet.</span>` : ''}`;
+      $('#statusbar').innerHTML = statusHtml(m);
     }).catch(() => { $('#statusbar').textContent = 'Could not load the latest data. Refresh the page to try again.'; });
     startAds();
   }
 
   // ---------- ads ----------
-  // Content pages load the AdSense script with ad requests paused.
+  // Load advertising after paint and the location decision, with requests paused until then.
   //   most of Canada and elsewhere: personalised by default (notice + one-tap opt-out, as the OPC's opt-out guidance describes)
   //   Quebec, or location unknown: non-personalised until the visitor opts in (Law 25, s. 8.1: profiling off by default)
   //   EEA, UK, Switzerland: a configured Google-certified consent screen must decide
   // A visitor's own choice ("Ad choices" in the footer) always wins and is remembered on this device.
   const CMP_COUNTRIES = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' '));
   function adSlot(name) {
-    return `<aside class="ad${SITE.adsenseClient ? ' wait' : ''}" aria-label="Advertisement" data-slot="${esc(name)}"><div class="ad-label">Advertisement</div><div class="ad-box">${SITE.adsenseClient ? '' : 'Ad space'}</div></aside>`;
+    if (!SITE.adsenseClient || !SITE.adSlots[name]) return '';
+    return `<aside class="ad" aria-label="Advertisement" data-slot="${esc(name)}"><div class="ad-label">Advertisement</div><div class="ad-box"></div></aside>`;
   }
   async function visitorPlace() {
     const c = store.get('geo', null);
@@ -248,6 +263,39 @@
     return 'personalised';
   }
   let adState = null;
+  let adScriptRequested = false;
+  function loadAds() {
+    if (adScriptRequested || !adState) return;
+    adScriptRequested = true;
+    const q = window.adsbygoogle = window.adsbygoogle || [];
+    q.pauseAdRequests = 0;
+    const script = document.createElement('script');
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(SITE.adsenseClient);
+    script.addEventListener('load', fillAds);
+    script.addEventListener('error', () => console.warn('Advertising could not load; page content is unaffected.'));
+    document.head.appendChild(script);
+    fillAds();
+  }
+  function scheduleAds() {
+    const afterPaint = () => window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      let idle, timer;
+      const start = () => {
+        window.removeEventListener('pointerdown', start);
+        window.removeEventListener('keydown', start);
+        if (idle != null) window.cancelIdleCallback(idle);
+        if (timer != null) window.clearTimeout(timer);
+        loadAds();
+      };
+      window.addEventListener('pointerdown', start, {once: true, passive: true});
+      window.addEventListener('keydown', start, {once: true});
+      if (window.requestIdleCallback) idle = window.requestIdleCallback(start, {timeout: 2000});
+      else timer = window.setTimeout(start, 1000);
+    }));
+    if (document.readyState === 'complete') afterPaint();
+    else window.addEventListener('load', afterPaint, {once: true});
+  }
   async function startAds() {
     if (!SITE.adsenseClient) return;
     const g = await visitorPlace(); const def = adDefault(g); const choice = store.get('adchoice', null);
@@ -255,12 +303,11 @@
     adState = {mode, def, choice, g};
     const q = window.adsbygoogle = window.adsbygoogle || [];
     if (mode === 'npa') q.requestNonPersonalizedAds = 1; else if (mode === 'personalised') q.requestNonPersonalizedAds = 0;
-    q.pauseAdRequests = 0;
-    fillAds();
+    scheduleAds();
     if (mode !== 'cmp' && !choice) adNotice(mode, true);
   }
   function fillAds() {
-    if (!SITE.adsenseClient || !adState) return;
+    if (!SITE.adsenseClient || !adState || !adScriptRequested) return;
     const q = window.adsbygoogle = window.adsbygoogle || [];
     $$('.ad:not(.live)').forEach(a => {
       const slot = SITE.adSlots[a.dataset.slot] || '';
@@ -317,7 +364,7 @@
     const t = `<b>About the pool simulation.</b> This model uses fictional profiles based on published data and assumptions, not IRCC's real candidate records. Some inputs are dated or incomplete. Matching published score bands does not verify individual profiles, and future results may differ.`;
     return short ? `<details class="small muted" style="margin-top:8px"><summary>What is the pool simulation?</summary><p style="margin-top:6px">${t.replace('<b>About the pool simulation.</b> ', '')}</p></details>` : `<div class="note">${t}</div>`;
   }
-  window.DS = {simNote, SITE, $, $$, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvited, pInvitedRound, typeName, confLabel, Phi, DAYS, MON, wireTabs};
+  window.DS = {simNote, SITE, $, $$, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvited, pInvitedRound, typeName, confLabel, Phi, DAYS, MON, wireTabs, headerHtml};
   document.addEventListener('DOMContentLoaded', () => {
     shell();
     const fn = window.PAGES && window.PAGES[document.body.dataset.page];

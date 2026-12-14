@@ -87,8 +87,9 @@ assume a page design or a search ranking will increase traffic.
 ## 6. Apply for Google AdSense (20 minutes now, then days to weeks of waiting)
 
 The checked-in publisher ID is `pub-5928139543583447`; it appears in `site/ads.txt`, the content-page
-AdSense snippets and `SITE.adsenseClient`. These files do not establish account ownership, site approval,
-or whether Google is serving ads. Content pages release paused ad requests after the location check;
+account metadata and `SITE.adsenseClient`. These files do not establish account ownership, site approval,
+or whether Google is serving ads. Content pages load the script after the first paint, at browser idle
+or the first interaction, and release paused ad requests only after the location check;
 empty manual slot IDs do not disable account-configured Auto ads.
 
 1. In AdSense, verify that this publisher ID belongs to the intended account, the domain is added, and its
@@ -131,6 +132,22 @@ Immigration ads attract unlicensed "consultants". In AdSense > **Brand safety > 
   Mediavine (from $5,000 a year in ad revenue).
 
 ## 8. Keeping it reliable
+
+The homepage header and first-screen draw summary are prerendered by
+`node tools/prerender_home.js site`. This uses the same Worker-filtered public JSON as browsers;
+never embed the unfiltered model files into HTML. The machine regenerates this summary and the
+category tables before publishing, and refuses to publish if either generator fails.
+After changing the homepage renderer, regenerate `site/index.html` and run `node tests/performance_test.js`.
+The browser preserves the first screen when its date/data revision matches, then loads interactive
+sections below it. A saved score or newer data still updates the summary.
+
+Atkinson Hyperlegible's Latin font files and OFL license are in `site/assets/fonts/`; they are not
+loaded from an external CSS service. Rename the font files and update CSS/preloads when replacing
+them, because fonts have a 30-day cache lifetime.
+Configured manual ad slots reserve space before filling (280px desktop / 320px small screens).
+Account-configured Auto ads control their own placements: these reservations cannot guarantee their
+layout stability, and a Lighthouse target is not a guarantee of field Core Web Vitals.
+An absent optional `/data/challenger.json` returns HTTP 204; other asset/server errors are not hidden.
 
 - **Weekly, 2 minutes**: open the site, the Actions tab (green ticks), and the Issues tab (nothing open).
 - **When IRCC changes rules or category lists**: the forecasts for affected types become less reliable until re-tested.

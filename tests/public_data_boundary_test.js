@@ -65,6 +65,16 @@ const fs = require('node:fs');
   const head = await worker.fetch(new Request('https://example.test/data/forecasts.json', {method: 'HEAD'}), {ASSETS: assets});
   assert.equal(head.status, 200);
   assert.equal(await head.text(), '');
+  const challengerRequest = new Request('https://example.test/data/challenger.json');
+  const missingChallenger = await worker.fetch(challengerRequest, {
+    ASSETS: {fetch: async () => new Response('Not found', {status: 404})}
+  });
+  assert.equal(missingChallenger.status, 204);
+  assert.equal(await missingChallenger.text(), '');
+  const brokenChallenger = await worker.fetch(challengerRequest, {
+    ASSETS: {fetch: async () => new Response('Unavailable', {status: 503})}
+  });
+  assert.equal(brokenChallenger.status, 503);
   const broken = {fetch: async () => new Response('{bad')};
   const saved = console.error;
   console.error = () => {};

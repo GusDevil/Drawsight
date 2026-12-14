@@ -16,6 +16,7 @@ on:
       - 'work/**/*.py'
       - 'work/**/*.json'
       - 'tools/**/*.py'
+      - 'tools/**/*.js'
       - 'site/data/**'
       - 'site/_headers'
       - 'site/**/*.html'
@@ -33,6 +34,7 @@ on:
       - 'work/**/*.py'
       - 'work/**/*.json'
       - 'tools/**/*.py'
+      - 'tools/**/*.js'
       - 'site/data/**'
       - 'site/_headers'
       - 'site/**/*.html'
@@ -85,3 +87,5 @@ jobs:
         run: node tests/production_assets_test.js
       - name: Run publisher configuration tests
         run: node tests/publisher_config_test.js
+      - name: Run first-paint and ad-loading tests
+        run: node tests/performance_test.js
