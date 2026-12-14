@@ -1,13 +1,39 @@
 import hashlib
+import importlib.util
+import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from work.model_lab.pool_replay import observe_snapshots, prepare_isolated_copy
+import pandas as pd
+
+from work.model_lab.pool_replay import ROOT, observe_snapshots, prepare_isolated_copy
 
 
 class PoolReplayTests(unittest.TestCase):
+    def test_sandbox_scores_exact_and_one_point_hits_by_category(self):
+        engine = types.ModuleType("engine")
+        engine.day = lambda value: int(pd.Timestamp(value).year) - 2025
+        spec = importlib.util.spec_from_file_location("sandbox_run_test", ROOT / "work/sandbox/src/run.py")
+        runner = importlib.util.module_from_spec(spec)
+        rounds = [
+            {"day": 1, "kind": "French", "pred": 500, "actual": 500},
+            {"day": 2, "kind": "French", "pred": 501, "actual": 500},
+            {"day": 3, "kind": "French", "pred": 498, "actual": 500},
+            {"day": 4, "kind": "CEC", "pred": 501, "actual": 500},
+        ]
+        snaps = [{"day": 1, "pred": [10, 0], "actual": [10, 0]}]
+        with patch.dict(sys.modules, {"engine": engine}), patch.object(sys, "path", list(sys.path)):
+            spec.loader.exec_module(runner)
+            result, _ = runner.scores(rounds, snaps)
+        self.assertEqual(result["French"]["n"], 3)
+        self.assertEqual(result["French"]["exact_count"], 1)
+        self.assertEqual(result["French"]["within1_count"], 2)
+        self.assertEqual(result["French"]["within1"], 0.67)
+        self.assertEqual(result["CEC"]["within1_count"], 1)
+
     def test_isolated_copy_preserves_inputs_and_rewrites_only_sources(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir) / "repo"

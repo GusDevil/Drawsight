@@ -2,7 +2,7 @@ import copy
 import unittest
 from datetime import date, timedelta
 
-from work.model_lab.walk_forward_draws import calibrated_radius, walk_forward
+from work.model_lab.walk_forward_draws import calibrated_radius, metric, walk_forward
 
 
 def draws():
@@ -38,6 +38,14 @@ class WalkForwardDrawTests(unittest.TestCase):
     def test_interval_unavailable_for_small_sample(self):
         self.assertIsNone(calibrated_radius(list(range(9))))
         self.assertEqual(calibrated_radius(list(range(10))), 8)
+
+    def test_cutoff_metrics_include_one_point_hits(self):
+        predictions, _ = walk_forward(draws())
+        summary = metric(predictions, "cutoff")
+        self.assertEqual(summary["n"], 19)
+        self.assertEqual(summary["within_one"]["last"], 19)
+        self.assertEqual(summary["within_one"]["candidates"]["last"], 19)
+        self.assertNotIn("within_one", metric(predictions, "size"))
 
     def test_same_day_same_type_fails_closed(self):
         rows = draws()

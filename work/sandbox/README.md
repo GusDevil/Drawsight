@@ -17,6 +17,13 @@ NOC 2011, in-Canada or abroad, profile date, expiry, nomination, job offer). Sco
 - Rounds: every IRCC round replayed with its real size. Before each round the sandbox PREDICTS the cutoff from its own state,
   then learns the real cutoff (relabels blocks at the same score: stream, French, occupation) and invites the top N
   (CRS, then profile date). Exits: expiry (recreate 0.6), withdrawals 10%/yr, retests 15%/yr, PNP nominations at a learned rate.
+- Replay summaries include exact and within-one cutoff counts by category. Because these replays use each actual draw size,
+  they are retrospective diagnostics, not pre-draw forecasts; the sandbox settings and inputs also include later-tuned data.
+- For past-size scenarios, run `python -m work.model_lab.sandbox_blind_walk_forward --seeds 3 7 11 --output-dir /path/to/new-results`
+  from the repository root. It compares previous-size, median-three and mean-three assumptions on the same simulated states.
+  The separate known-size diagnostic uses the actual target size. Category and date are supplied, settings and priors use
+  later data, release timing and policy assumptions remain unverified, and seeds are not independent historical draws.
+  The replay uses the captured round history and excludes Military; it is not a validated production forecast.
 
 ## Dec 2 2026 changes (evidence in data/)
 1. Post-Nov-3 placement fix: blocks added to fill a band, and relabelled blocks, are given a template that lands on the

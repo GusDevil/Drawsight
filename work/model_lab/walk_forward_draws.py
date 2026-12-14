@@ -120,7 +120,7 @@ def metric(rows, field):
         return None
     eligible = [r[field] for r in rows]
     intervals = [v for v in eligible if v["interval"] is not None]
-    return {
+    result = {
         "n": len(eligible),
         "last_mae": statistics.mean(abs(v["last"] - v["actual"]) for v in eligible),
         "candidate_mae": {
@@ -138,6 +138,16 @@ def metric(rows, field):
             statistics.mean(v["interval"][1] - v["interval"][0] for v in intervals) if intervals else None
         ),
     }
+    if field == "cutoff":
+        result["within_one"] = {
+            "last": sum(abs(v["last"] - v["actual"]) <= 1 for v in eligible),
+            "adaptive": sum(abs(v["adaptive"] - v["actual"]) <= 1 for v in eligible),
+            "candidates": {
+                method: sum(abs(v["candidates"][method] - v["actual"]) <= 1 for v in eligible)
+                for method in METHODS
+            },
+        }
+    return result
 
 
 def summarize(predictions, start):
