@@ -25,6 +25,31 @@
       "archive_run_id": "49112335134",
       "archive_attempt": "1",
       "archive_manifest_sha256": "ff2c30dff26d01369ec21ccabbe3adc7c755aabec54b16d2e4b08253d49ccb3a"
+    },
+    {
+      "as_of": "2026-12-13",
+      "counts": [
+        7042,
+        16253,
+        45479,
+        9977,
+        10100,
+        10415,
+        11422,
+        11861,
+        13022,
+        14353,
+        15459,
+        12741,
+        11333,
+        44212,
+        589
+      ],
+      "snapshot_sha256": "69fa5d2cb7bd23a84ae335140c2a15a28ed06afe5f487b3b6914928e26a26bf4",
+      "observed_at": "2026-12-14T19:34:54.129809+00:00",
+      "archive_run_id": "49374171590",
+      "archive_attempt": "1",
+      "archive_manifest_sha256": "64e682f92583ea761bad80a9cd5138206fb584c1761bad8e182cb1567231fe22"
     }
   ]
 }

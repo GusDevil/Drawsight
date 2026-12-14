@@ -1,74 +1,74 @@
 {
  "as_of": "2026-12-14",
- "last_round": 458,
- "last_round_date": "2026-12-09",
+ "last_round": 459,
+ "last_round_date": "2026-12-14",
  "types": {
   "CEC": {
    "date": "2026-12-22",
    "by_size": {
     "2000": {
-     "forecast": 532.2,
-     "low": 527,
-     "high": 537,
-     "pool": 526,
+     "forecast": 544.7,
+     "low": 540,
+     "high": 550,
+     "pool": 551,
      "simple_avg": 538.3,
-     "snapshot": "2026-12-06"
+     "snapshot": "2026-12-13"
     },
     "2500": {
-     "forecast": 529.7,
-     "low": 525,
-     "high": 535,
-     "pool": 524,
+     "forecast": 542.7,
+     "low": 538,
+     "high": 548,
+     "pool": 550,
      "simple_avg": 535.4,
-     "snapshot": "2026-12-06"
+     "snapshot": "2026-12-13"
     },
     "3000": {
-     "forecast": 527.8,
-     "low": 523,
-     "high": 533,
-     "pool": 523,
+     "forecast": 540.8,
+     "low": 536,
+     "high": 546,
+     "pool": 549,
      "simple_avg": 532.6,
-     "snapshot": "2026-12-06"
+     "snapshot": "2026-12-13"
     },
     "4000": {
-     "forecast": 523.4,
-     "low": 519,
-     "high": 528,
-     "pool": 520,
+     "forecast": 537.4,
+     "low": 533,
+     "high": 542,
+     "pool": 548,
      "simple_avg": 526.8,
-     "snapshot": "2026-12-06"
+     "snapshot": "2026-12-13"
     },
     "5000": {
-     "forecast": 520.0,
-     "low": 515,
-     "high": 525,
-     "pool": 519,
+     "forecast": 533.5,
+     "low": 529,
+     "high": 538,
+     "pool": 546,
      "simple_avg": 521.1,
-     "snapshot": "2026-12-06"
+     "snapshot": "2026-12-13"
     },
     "6000": {
-     "forecast": 517.2,
-     "low": 512,
-     "high": 522,
-     "pool": 519,
+     "forecast": 530.2,
+     "low": 525,
+     "high": 535,
+     "pool": 545,
      "simple_avg": 515.4,
-     "snapshot": "2026-12-06"
+     "snapshot": "2026-12-13"
     },
     "7000": {
-     "forecast": 513.8,
-     "low": 509,
-     "high": 519,
-     "pool": 518,
+     "forecast": 526.8,
+     "low": 522,
+     "high": 532,
+     "pool": 544,
      "simple_avg": 509.6,
-     "snapshot": "2026-12-06"
+     "snapshot": "2026-12-13"
     },
     "8000": {
-     "forecast": 510.4,
-     "low": 506,
-     "high": 515,
-     "pool": 517,
+     "forecast": 522.9,
+     "low": 518,
+     "high": 528,
+     "pool": 542,
      "simple_avg": 503.9,
-     "snapshot": "2026-12-06"
+     "snapshot": "2026-12-13"
     }
    },
    "live_bias": null,
@@ -165,12 +165,12 @@
    "post_rescore_rounds_seen": true
   },
   "Military": {
-   "last_date": "2026-07-23",
-   "forecast": 368.0,
-   "low": 312,
-   "high": 424,
+   "last_date": "2026-12-14",
+   "forecast": 367.0,
+   "low": 311,
+   "high": 423,
    "method": "repeat last",
-   "post_rescore_rounds_seen": false
+   "post_rescore_rounds_seen": true
   },
   "Physicians": {
    "last_date": "2026-09-03",

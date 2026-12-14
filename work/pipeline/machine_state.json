@@ -1,69 +1,113 @@
 {
- "status": "ok",
- "review": [],
- "last_check": "2026-12-14T13:07",
- "last_run": "2026-12-14T13:07",
+ "status": "review",
+ "review": [
+  "method selector step failed; see machine run log"
+ ],
+ "last_check": "2026-12-14T14:56",
+ "last_run": "2026-12-14T14:56",
  "last_round_seen": 458,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
    "seconds": 1,
-   "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 10227f908bdc0b8881c7609f17bd2eb97f36a32fc22ecfb69e0a9d3faabb20e1\n"
+   "tail": "FEED OK via canada.ca: 1 new\nOFFICIAL CAPTURE OK: 5c62e5ae99d4ca8237aa7abbcb502cbecaad4c58bfba3c1e8cb5fc9f74039570\n"
   },
   {
    "step": "ingest",
    "status": "ok",
    "seconds": 0,
-   "tail": "NO NEW ROUNDS\n"
+   "tail": "NEW ROUND #459 2026-12-14 Military (Skilled Military Recruits, 2026-Version 1) size 2 cutoff 367 | pool as of 2026-12-13\n"
   },
   {
    "step": "score",
    "status": "ok",
    "seconds": 0,
-   "tail": "WEEK CALL SCORED 2026-12-07 ['CEC', 'PNP']\nLIVE ACCURACY: 0/3 within 5 (0%); excluding PNP 0/2 (0%); inside stated range 3/3\nWEEK CALLS: 12 probabilities scored, mean Brier 0.049 (always-50% would score 0.250)\n"
+   "tail": ", 'low': 340.0, 'high': 396.0, 'size_used': '4', 'error': 1.0, 'within5': True, 'in_range': True, 'source': 'last_size_adj (site headline)', 'made_at': '2026-12-13T15:25', 'scenario': ''}\nWEEK CALL SCORED 2026-12-07 ['CEC', 'PNP']\nLIVE ACCURACY: 1/4 within 5 (25%); excluding PNP 1/3 (33%); inside stated range 4/4\nWEEK CALLS: 12 probabilities scored, mean Brier 0.049 (always-50% would score 0.250)\n"
+  },
+  {
+   "step": "learn_cec",
+   "status": "ok",
+   "seconds": 0,
+   "tail": "CEC LEARNING: already done {'round': 458, 'date': '2026-12-09', 'size': 6000, 'actual': 550, 'predicted': 546.9, 'pre_change_cec_cutoff': 519.0, 'form': 1.111, 'kappa_prior_mean': 1.056, 'forecast_made_at': '2026-12-01T19:40', 'note': 'half of the CEC surprise transferred to healthcare (assumption)'}\n"
+  },
+  {
+   "step": "calibrate",
+   "status": "ok",
+   "seconds": 0,
+   "tail": "0,\n   \"nominal\": 0.9,\n   \"rms_z\": 0.03,\n   \"factor\": 0.943\n  },\n  \"_all\": {\n   \"n\": 2,\n   \"coverage\": 1.0,\n   \"nominal\": 0.85,\n   \"rms_z\": 0.04,\n   \"factor\": 0.895\n  }\n },\n \"PNP\": {\n  \"next_round\": {\n   \"n\": 1,\n   \"coverage\": 1.0,\n   \"nominal\": 0.9,\n   \"rms_z\": 1.44,\n   \"factor\": 1.057\n  },\n  \"_all\": {\n   \"n\": 1,\n   \"coverage\": 1.0,\n   \"nominal\": 0.9,\n   \"rms_z\": 1.44,\n   \"factor\": 1.057\n  }\n }\n}\n"
   },
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 30,
+   "seconds": 22,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
    "step": "week_call",
    "status": "ok",
    "seconds": 1,
-   "tail": "0.036,\n  \"SeniorManagers\": 0.236,\n  \"Transport\": 0.041,\n  \"Military\": 0.036,\n  \"any_other_category\": 0.01\n },\n \"method\": \"smoothed share of draw weeks by draw-weeks-since-last (2025-26, 2026 double weight); Healthcare = half that + half days-since-last lognormal hazard (bt3/iter3_timing.py)\",\n \"healthcare_parts\": {\n  \"week_model\": 0.339,\n  \"days_since_hazard\": 0.212,\n  \"days_since_last\": 108\n }\n}\n"
+   "tail": "0.034,\n  \"SeniorManagers\": 0.213,\n  \"Transport\": 0.034,\n  \"Military\": 0.048,\n  \"any_other_category\": 0.01\n },\n \"method\": \"smoothed share of draw weeks by draw-weeks-since-last (2025-26, 2026 double weight); Healthcare = half that + half days-since-last lognormal hazard (bt3/iter3_timing.py)\",\n \"healthcare_parts\": {\n  \"week_model\": 0.313,\n  \"days_since_hazard\": 0.203,\n  \"days_since_last\": 108\n }\n}\n"
   },
   {
    "step": "hc_model",
    "status": "ok",
    "seconds": 1,
-   "tail": "draw_week\": 0.108,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.234,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.11,\n   \"2027-01-07\": 0.154,\n   \"2027-01-21\": 0.123,\n   \"2027-02-04\": 0.099,\n   \"2027-02-18\": 0.08,\n   \"2027-03-04\": 0.066,\n   \"later\": 0.368\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
+   "tail": "draw_week\": 0.101,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.233,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.103,\n   \"2027-01-07\": 0.155,\n   \"2027-01-21\": 0.124,\n   \"2027-02-04\": 0.1,\n   \"2027-02-18\": 0.081,\n   \"2027-03-04\": 0.066,\n   \"later\": 0.371\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
   },
   {
    "step": "simulation A",
    "status": "ok",
-   "seconds": 394,
+   "seconds": 360,
    "tail": ""
   },
   {
    "step": "simulation B",
    "status": "ok",
-   "seconds": 397,
+   "seconds": 365,
    "tail": ""
   },
   {
    "step": "simulation worst",
    "status": "ok",
-   "seconds": 197,
+   "seconds": 183,
    "tail": ""
   },
   {
    "step": "simulation best",
    "status": "ok",
-   "seconds": 199,
+   "seconds": 180,
    "tail": ""
+  },
+  {
+   "step": "replay s7",
+   "status": "ok",
+   "seconds": 98,
+   "tail": "rounds 116\n"
+  },
+  {
+   "step": "replay s11",
+   "status": "ok",
+   "seconds": 97,
+   "tail": "rounds 116\n"
+  },
+  {
+   "step": "method tests",
+   "status": "ok",
+   "seconds": 0,
+   "tail": " {'n': 12, 'mae': 28.4, 'p80': 51.2}, 'mean_last3': {'n': 6, 'mae': 37.8, 'p80': 61.0}, 'median_last4': {'n': 4, 'mae': 45.0, 'p80': 55.9}, 'last_size_adj': {'n': 12, 'mae': 21.9, 'p80': 27.3}, 'ensemble': {'n': 10, 'mae': 28.3, 'p80': 42.8}, 'simulation': {'n': 14, 'mae': 77.3, 'p80': 135.6}, 'avg_sim_ens': {'n': 10, 'mae': 39.1, 'p80': 53.5}, 'avg_sim_size': {'n': 11, 'mae': 33.7, 'p80': 33.5}}\n"
+  },
+  {
+   "step": "category review",
+   "status": "ok",
+   "seconds": 0,
+   "tail": "CATEGORY REVIEW: 11 compared, 5 not compared; 0 retrospective flags\n"
+  },
+  {
+   "step": "method selector",
+   "status": "failed",
+   "seconds": 0,
+   "tail": "Traceback (most recent call last):\n  File \"/home/runner/work/Drawsight/Drawsight/work/pipeline/method_selector.py\", line 20, in <module>\n    import generated_methods as GM\nModuleNotFoundError: No module named 'generated_methods'\n"
   },
   {
    "step": "learn_weights",
@@ -75,25 +119,13 @@
    "step": "combine",
    "status": "ok",
    "seconds": 0,
-   "tail": "468) pcf 0.764\n2027-01-07 | main 491 0.338 | A 494.3 0.178 | B 496.4 0.09 | FINAL 3500 493.2 (490.1, 499.9) P491 0.236 (0.013, 0.408) pcf 0.764\n2027-01-21 | main 493 0.264 | A 496.3 0.09 | B 499.4 0.012 | FINAL 3500 495.4 (492.2, 502.3) P491 0.158 (0.01, 0.264) pcf 0.764\n2027-02-04 | main 495 0.205 | A 498.0 0.011 | B 501.7 0.01 | FINAL 3500 497.4 (494.4, 504.7) P491 0.108 (0.01, 0.205) pcf 0.764\n"
+   "tail": " 0.468) pcf 0.685\n2027-01-07 | main 491 0.338 | A 496.2 0.082 | B 500.3 0.013 | FINAL 3500 494.6 (491, 501.9) P491 0.193 (0.009, 0.388) pcf 0.685\n2027-01-21 | main 493 0.264 | A 498.4 0.047 | B 503.6 0.009 | FINAL 3500 497.0 (493, 504.7) P491 0.146 (0.009, 0.264) pcf 0.685\n2027-02-04 | main 495 0.205 | A 499.9 0.011 | B 506.1 0.002 | FINAL 3500 499.0 (495, 507.0) P491 0.106 (0.0, 0.205) pcf 0.685\n"
   },
   {
    "step": "export",
    "status": "ok",
    "seconds": 0,
-   "tail": "export ok: /home/runner/work/Drawsight/Drawsight/site/data | week 2026-12-14 happened [] expected []\n"
-  },
-  {
-   "step": "export",
-   "status": "ok",
-   "seconds": 0,
-   "tail": "export ok: /home/runner/work/Drawsight/Drawsight/site/data | week 2026-12-14 happened [] expected []\n"
-  },
-  {
-   "step": "preregister",
-   "status": "ok",
-   "seconds": 0,
-   "tail": "'STEM', 'experimental equal-weight blend (display only)'), ('Education', 'last_size_adj (site headline)'), ('Education', 'pool simulation'), ('Education', 'experimental equal-weight blend (display only)'), ('Transport', 'last_size_adj (site headline)'), ('Transport', 'pool simulation'), ('Transport', 'experimental equal-weight blend (display only)'), ('Military', 'last_size_adj (site headline)')]\n"
+   "tail": "export ok: /home/runner/work/Drawsight/Drawsight/site/data | week 2026-12-14 happened ['Military'] expected []\n"
   }
  ],
  "weights": {
@@ -104,8 +136,8 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-14T12:47",
- "pending_rebuild": false,
+ "last_feed_ok": "2026-12-14T14:34",
+ "pending_rebuild": true,
  "healthcare_combined_available": true,
  "method_review": {
   "at": "2026-12-13T01:04",

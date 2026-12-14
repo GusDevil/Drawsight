@@ -276,19 +276,19 @@
    "p_win_tie_at_491": 0.77
   }
  },
- "p_healthcare_next_draw_week": 0.276,
+ "p_healthcare_next_draw_week": 0.258,
  "week_start": "2026-12-21",
- "p491_invited_next_draw_week": 0.108,
+ "p491_invited_next_draw_week": 0.101,
  "next_healthcare_round": {
-  "p491_invited": 0.234,
+  "p491_invited": 0.233,
   "p_round_in_week": {
-   "2026-12-24": 0.11,
-   "2027-01-07": 0.154,
-   "2027-01-21": 0.123,
-   "2027-02-04": 0.099,
-   "2027-02-18": 0.08,
+   "2026-12-24": 0.103,
+   "2027-01-07": 0.155,
+   "2027-01-21": 0.124,
+   "2027-02-04": 0.1,
+   "2027-02-18": 0.081,
    "2027-03-04": 0.066,
-   "later": 0.368
+   "later": 0.371
   },
   "note": "chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date"
  }

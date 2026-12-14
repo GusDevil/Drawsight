@@ -7,3 +7,5 @@ round,date,type,size,actual,source,made_at,primary,baseline,size_used,scenario,f
 458,2026-12-09,CEC,6000,550,"CEC official (structural 70/30 blend), transcribed from the 2026-11-24T10:25 wee",2026-11-24T10:25,True,False,4000,,553.0,543.0,563.0,0.8,3.0,True
 458,2026-12-09,CEC,6000,550,CEC combined (Dec 1 audit): mean of structural (Nov 24) and flow-anchored refit ,2026-12-01T19:40,True,False,4000,,556.0,546.0,566.0,0.8,6.0,True
 458,2026-12-09,CEC,6000,550,"pool simulation (CEC size scan; saved in sandbox/data/cecscan, files time-stamped Dec 9 08:43-08:49, before the round was published; added to this record Dec 9 18:45)",2026-12-09T08:49,False,False,6000,,551.0,,,,1.0,
+459,2026-12-14,Military,2,367,next_round,2026-12-13,False,False,any,,368.0,312.0,424.0,0.9,1.0,True
+459,2026-12-14,Military,2,367,last_size_adj (site headline),2026-12-13T15:25,True,False,4,,368.0,340.0,396.0,0.8,1.0,True

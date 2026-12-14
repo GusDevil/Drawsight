@@ -1,5 +1,5 @@
 {
- "made_at": "2026-12-13T01:03",
+ "made_at": "2026-12-14T14:56",
  "window_from": "2025-04-13",
  "types": {
   "CEC": {
@@ -1272,12 +1272,35 @@
    ]
   },
   "Military": {
-   "n_rounds": 1,
-   "methods": {},
-   "common_n": 0,
-   "common_mae": {},
+   "n_rounds": 2,
+   "methods": {
+    "repeat_last": {
+     "n": 1,
+     "mae": 1.0,
+     "within5": 1.0,
+     "bias": 1.0,
+     "p80": 1.0
+    },
+    "last_size_adj": {
+     "n": 1,
+     "mae": 11.9,
+     "within5": 0.0,
+     "bias": 11.9,
+     "p80": 11.9
+    }
+   },
+   "common_n": 1,
+   "common_mae": {
+    "repeat_last": 1.0,
+    "last_size_adj": 11.9
+   },
    "best": null,
-   "by_year": {},
+   "by_year": {
+    "2026": {
+     "repeat_last": 1.0,
+     "last_size_adj": 11.9
+    }
+   },
    "rows": [
     {
      "round": 430,
@@ -1285,6 +1308,15 @@
      "type": "Military",
      "size": 4,
      "actual": 368
+    },
+    {
+     "round": 459,
+     "date": "2026-12-14",
+     "type": "Military",
+     "size": 2,
+     "actual": 367,
+     "repeat_last": 368.0,
+     "last_size_adj": 378.9
     }
    ]
   },
@@ -2517,9 +2549,9 @@
  "note": "Test every forecasting method on every round type, walk-forward, the same way healthcare was tested, and pick each type's method.",
  "pooled_small": {
   "repeat_last": {
-   "n": 11,
-   "mae": 30.9,
-   "p80": 54.0
+   "n": 12,
+   "mae": 28.4,
+   "p80": 51.2
   },
   "mean_last3": {
    "n": 6,
@@ -2532,9 +2564,9 @@
    "p80": 55.9
   },
   "last_size_adj": {
-   "n": 11,
-   "mae": 22.8,
-   "p80": 27.6
+   "n": 12,
+   "mae": 21.9,
+   "p80": 27.3
   },
   "ensemble": {
    "n": 10,

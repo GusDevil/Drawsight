@@ -43,6 +43,29 @@
    "factor": 2.0
   }
  },
+ "Military": {
+  "last_size_adj (site headline)": {
+   "n": 1,
+   "coverage": 1.0,
+   "nominal": 0.8,
+   "rms_z": 0.05,
+   "factor": 0.943
+  },
+  "next_round": {
+   "n": 1,
+   "coverage": 1.0,
+   "nominal": 0.9,
+   "rms_z": 0.03,
+   "factor": 0.943
+  },
+  "_all": {
+   "n": 2,
+   "coverage": 1.0,
+   "nominal": 0.85,
+   "rms_z": 0.04,
+   "factor": 0.895
+  }
+ },
  "PNP": {
   "next_round": {
    "n": 1,

@@ -2,23 +2,23 @@
  "as_of": "2026-12-14",
  "week_start": "2026-12-21",
  "probs": {
-  "PNP": 0.97,
-  "CEC": 0.764,
-  "French": 0.611,
-  "Healthcare": 0.276,
-  "Physicians": 0.214,
-  "STEM": 0.034,
-  "Trades": 0.03,
-  "Education": 0.036,
-  "SeniorManagers": 0.236,
-  "Transport": 0.041,
-  "Military": 0.036,
+  "PNP": 0.952,
+  "CEC": 0.685,
+  "French": 0.517,
+  "Healthcare": 0.258,
+  "Physicians": 0.196,
+  "STEM": 0.033,
+  "Trades": 0.027,
+  "Education": 0.034,
+  "SeniorManagers": 0.213,
+  "Transport": 0.034,
+  "Military": 0.048,
   "any_other_category": 0.01
  },
  "method": "smoothed share of draw weeks by draw-weeks-since-last (2025-26, 2026 double weight); Healthcare = half that + half days-since-last lognormal hazard (bt3/iter3_timing.py)",
  "healthcare_parts": {
-  "week_model": 0.339,
-  "days_since_hazard": 0.212,
+  "week_model": 0.313,
+  "days_since_hazard": 0.203,
   "days_since_last": 108
  }
 }
