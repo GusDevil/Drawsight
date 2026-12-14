@@ -21,7 +21,8 @@
   The look-back accuracy explorer filters saved calls by category, source and year. Its summary excludes calls
   saved at a different invitation size; it counts forecasts rather than distinct rounds and excludes backtests.
 - `.github/workflows/production-smoke-check.yml`: daily and manual read-only checks of the public site, published forecast health,
-  and selected static assets against the checked-out commit. The HTML comparison permits a recognized Cloudflare challenge
+  selected static assets against the checked-out commit, and representative encoded and normalized paths for internal
+  data and filtered forecast, week, history, scorecard, and metadata files. The HTML comparison permits a recognized Cloudflare challenge
   script inserted before `</body>`; a match does not establish the running Worker version.
 - `HOSTING-GUIDE.md`: how to put it online, AdSense, taxes, upkeep.
 - `tools/set_domain.py`: change the domain and contact email everywhere in one command.

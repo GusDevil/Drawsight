@@ -255,14 +255,19 @@ jobs:
             process.exitCode = 1;
           });
           JS
+      - name: Check production data path boundary
+        id: boundary
+        continue-on-error: true
+        run: node .github/scripts/verify-public-data-boundary.js "$SITE_URL"
       - name: Require all production checks to pass
         if: always()
         env:
           HOMEPAGE_RESULT: ${{ steps.homepage.outcome }}
           PUBLISHED_RESULT: ${{ steps.published.outcome }}
           ASSETS_RESULT: ${{ steps.assets.outcome }}
+          BOUNDARY_RESULT: ${{ steps.boundary.outcome }}
         run: |
-          if [ "$HOMEPAGE_RESULT" != "success" ] || [ "$PUBLISHED_RESULT" != "success" ] || [ "$ASSETS_RESULT" != "success" ]; then
-            echo "Production checks failed: homepage=$HOMEPAGE_RESULT published=$PUBLISHED_RESULT assets=$ASSETS_RESULT"
+          if [ "$HOMEPAGE_RESULT" != "success" ] || [ "$PUBLISHED_RESULT" != "success" ] || [ "$ASSETS_RESULT" != "success" ] || [ "$BOUNDARY_RESULT" != "success" ]; then
+            echo "Production checks failed: homepage=$HOMEPAGE_RESULT published=$PUBLISHED_RESULT assets=$ASSETS_RESULT boundary=$BOUNDARY_RESULT"
             exit 1
           fi
