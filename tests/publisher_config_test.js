@@ -57,19 +57,11 @@ test('static landing and information pages expose navigation and contact', () =>
   }
 });
 
-test('support links use the same Stripe checkout and preserve suggested CAD amounts', () => {
-  const homepage = read('index.html');
-  const section = homepage.match(/<section class="support-card"[\s\S]*?<\/section>/)?.[0];
-  assert.ok(section);
-  assert.ok(homepage.indexOf('<!-- HOME_INTRO_END -->') < homepage.indexOf(section));
-  assert.ok(homepage.indexOf(section) < homepage.indexOf('<div id="home-live">'));
-  const checkout = read('assets/app.js').match(/supportUrl:\s*'([^']+)'/)?.[1];
-  assert.ok(checkout);
-  const links = [...section.matchAll(/href="([^"]+)"/g)].map(match => new URL(match[1]));
-  assert.deepEqual(links.map(url => url.searchParams.get('prefilled_amount')), ['500', '1000', '1500', '2000', null]);
-  for (const link of links) assert.equal(link.origin + link.pathname, checkout);
-  assert.match(section, /entirely optional/);
-  assert.match(read('privacy.html'), /Stripe's privacy policy/);
+test('the site no longer offers contribution checkout', () => {
+  for (const file of fs.readdirSync(root).filter(name => name.endsWith('.html'))) {
+    assert.doesNotMatch(read(file), /buy\.stripe\.com|support-card/i, file);
+  }
+  assert.doesNotMatch(read('assets/app.js'), /buy\.stripe\.com|supportUrl|Support DrawSight/i);
 });
 
 test('interactive pages provide meaningful fallback content', () => {

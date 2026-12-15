@@ -7,7 +7,6 @@
     tagline: 'Independent Express Entry insights',
     domain: 'expressentrydrawsight.com',     // set with tools/set_domain.py
     contact: 'contact@expressentrydrawsight.com',   // forwards to your inbox with Cloudflare Email Routing (see HOSTING-GUIDE.md)
-    supportUrl: 'https://buy.stripe.com/28E4gs4tueNW90R6i8fYY00',
     adsenseClient: 'ca-pub-5928139543583447', // Must match the content-page account metadata and ads.txt.
     adSlots: {home: '', forecasts: '', calculator: '', lookback: ''}
   };
@@ -227,7 +226,7 @@
     const f = document.createElement('footer');
     f.innerHTML = `<div class="wrap"><div class="cols"><div class="disclaimer"><a class="footer-brand" href="index.html"><img src="assets/brand-mark.svg?v=202612150030" width="40" height="40" alt="" loading="lazy"><span><strong>${esc(SITE.name)}</strong><small>${esc(SITE.tagline)}</small></span></a><p><b>${esc(SITE.name)}</b> is an independent project. It is not affiliated with Immigration, Refugees and Citizenship Canada (IRCC) or the Government of Canada.
       Forecasts are estimates from statistical models and can be wrong. They are not immigration or legal advice. Official round results are published by IRCC on canada.ca.</p></div>
-      <nav class="footer-links" aria-label="About and policies"><b>About and policies</b><a href="about.html">About</a><a href="how.html">How it works</a><a href="${esc(SITE.supportUrl)}">Support DrawSight</a><a href="privacy.html">Privacy and cookies</a><a href="#" id="ad-choices">Ad choices</a><a href="terms.html">Terms</a></nav></div></div>`;
+      <nav class="footer-links" aria-label="About and policies"><b>About and policies</b><a href="about.html">About</a><a href="how.html">How it works</a><a href="privacy.html">Privacy and cookies</a><a href="#" id="ad-choices">Ad choices</a><a href="terms.html">Terms</a></nav></div></div>`;
     document.body.append(f);
     $('#ad-choices', f).addEventListener('click', adChoices);
     data('meta').then(m => {

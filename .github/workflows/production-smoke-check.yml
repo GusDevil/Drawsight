@@ -110,18 +110,8 @@ jobs:
               );
               await page.waitForSelector("#draw-week", {state: "attached", timeout: 60000});
               await checkBrand();
-              const support = page.locator(".support-card a");
-              const supportUrl = "https://buy.stripe.com/28E4gs4tueNW90R6i8fYY00";
-              const expectedAmounts = ["500", "1000", "1500", "2000", null];
-              if (await support.count() !== expectedAmounts.length) throw new Error("Missing support links");
-              for (let i = 0; i < expectedAmounts.length; i++) {
-                const url = new URL(await support.nth(i).getAttribute("href"));
-                if (url.origin + url.pathname !== supportUrl || url.searchParams.get("prefilled_amount") !== expectedAmounts[i]) {
-                  throw new Error("Incorrect support checkout link");
-                }
-              }
-              if (await page.locator("footer a", {hasText: "Support DrawSight"}).getAttribute("href") !== supportUrl) {
-                throw new Error("Missing footer support link");
+              if (await page.locator('.support-card, a[href*="buy.stripe.com"]').count()) {
+                throw new Error("Contribution checkout is still present");
               }
               const html = await (await context.request.get(`${baseUrl}/`)).text();
               if (!html.includes('id="home-intro"') || !html.includes('id="site-header"') ||
