@@ -33,7 +33,7 @@ test('prerender contains real first-screen content and uses the public Worker fi
     await fs.writeFile(metaPath, JSON.stringify(meta));
     const now = new Date(meta.today + 'T17:00:00Z');
     const {intro, header} = await renderHomepage(site, now);
-    assert.match(intro, /<h1>Draws, forecasts and your CRS score<\/h1>/);
+    assert.match(intro, /<h1>Express Entry draws, forecasts and your CRS score<\/h1>/);
     assert.match(intro, /class="hero/);
     assert.match(header, new RegExp(`#${meta.last_round.n}`));
     assert.match(header, /Some forecasts are under review/);

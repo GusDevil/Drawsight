@@ -447,7 +447,7 @@
     const intro = `
         <div class="home-heading">
           <p class="eyebrow">Independent Express Entry insights</p>
-          <h1>Draws, forecasts and your CRS score</h1>
+          <h1>Express Entry draws, forecasts and your CRS score</h1>
           <p class="lede">Follow confirmed IRCC results, explore estimated cutoffs and see where your score stands.</p>
         </div>
         ${heroHtml(w, today, recent, rounds)}`;

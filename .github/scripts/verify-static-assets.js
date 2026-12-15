@@ -5,6 +5,8 @@ const assets = [
   "index.html",
   "about.html",
   "explore.html",
+  "robots.txt",
+  "sitemap.xml",
   "draws.xml",
   "manifest.webmanifest",
   "ads.txt",

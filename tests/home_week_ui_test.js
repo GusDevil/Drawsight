@@ -33,7 +33,7 @@ async function render(now, nextWeek, happened = [{n: 1, date: '2026-12-09', type
     expected: [{type: 'CEC', p_now: 0.3, confidence: 'low'}]};
   const friday = await render('2026-12-12T04:59:00Z', next);
   assert.ok(friday.indexOf('Express Entry rounds this week') < friday.indexOf('Next expected draw week:'));
-  assert.match(friday, /<h1>Draws, forecasts and your CRS score<\/h1>/);
+  assert.match(friday, /<h1>Express Entry draws, forecasts and your CRS score<\/h1>/);
   for (const id of ['forecast-overview', 'hero-score', 'draw-week', 'last-results', 'next-week', 'data-h']) {
     assert.match(friday, new RegExp(`href="#${id}"`));
     assert.match(friday, new RegExp(`id="${id}"`));
