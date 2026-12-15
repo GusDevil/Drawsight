@@ -37,6 +37,11 @@ test('prerender contains real first-screen content and uses the public Worker fi
     assert.match(intro, /class="hero/);
     assert.match(header, new RegExp(`#${meta.last_round.n}`));
     assert.match(header, /Some forecasts are under review/);
+    assert.match(header, /Independent Express Entry insights/);
+    const favicon = await fs.readFile(path.join(root, 'site/favicon.svg'), 'utf8');
+    const iconContents = favicon.match(/<svg[^>]*>([\s\S]*)<\/svg>/)?.[1];
+    assert.ok(iconContents);
+    assert.ok(header.includes(iconContents), 'prerendered header and favicon must use the same mark');
     assert.doesNotMatch(header + intro, /PRIVATE_REVIEW_SENTINEL|method_id|level_model|kappa|<script/);
     await updateHomepage(site, now);
     assert.equal(await updateHomepage(site, now), false);

@@ -4,7 +4,7 @@
   'use strict';
   const SITE = {
     name: 'DrawSight',
-    tagline: 'Express Entry forecasts, scored in public',
+    tagline: 'Independent Express Entry insights',
     domain: 'expressentrydrawsight.com',     // set with tools/set_domain.py
     contact: 'contact@expressentrydrawsight.com',   // forwards to your inbox with Cloudflare Email Routing (see HOSTING-GUIDE.md)
     adsenseClient: 'ca-pub-5928139543583447', // Must match the content-page account metadata and ads.txt.
@@ -160,7 +160,7 @@
     return `<span class="indep">Independent. Not IRCC or the Government of Canada.</span><span>Latest IRCC round: <b>#${m.last_round.n}</b> ${esc(typeName(m.last_round.type))}, ${fmtDate(m.last_round.date, 'y')}, cutoff <b>${m.last_round.cutoff}</b></span><span>Model updated ${esc(fmtDate(m.updated.slice(0, 10)))} at ${esc(m.updated.slice(11, 16))} ET</span>${rev}${(m.fetch_failures || 0) >= 2 && m.feed_fail_since ? `<span>IRCC's data feed hasn't answered since ${esc(fmtDate(m.feed_fail_since.slice(0, 10)))} at ${esc(m.feed_fail_since.slice(11, 16))} ET. We keep checking every hour; a round IRCC published since then may not show yet.</span>` : ''}`;
   }
   function headerHtml(here, meta) {
-    const logo = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="6" fill="none" stroke="#fff" stroke-width="2"/><line x1="7" y1="22" x2="25" y2="22" stroke="#fff" stroke-width="2"/><line x1="11" y1="22" x2="11" y2="18" stroke="#fff" stroke-width="2"/><line x1="16" y1="22" x2="16" y2="10" stroke="#F2C14E" stroke-width="3"/><line x1="21" y1="22" x2="21" y2="18" stroke="#fff" stroke-width="2"/></svg>`;
+    const logo = `<svg viewBox="0 0 128 128" aria-hidden="true"><rect x="4" y="4" width="120" height="120" rx="30" fill="#0F2347"/><path d="M40 33h22c21 0 34 12 34 31S83 95 62 95H40Z" fill="none" stroke="#FFFEFB" stroke-width="9" stroke-linejoin="round"/><circle cx="68" cy="64" r="8" fill="#F2C878"/></svg>`;
     return `<a class="skip" href="#main">Skip to content</a>
       <div class="top"><div class="wrap"><a class="brand" href="index.html">${logo}<span>${esc(SITE.name)}<small class="brand-tag">${esc(SITE.tagline)}</small></span></a>
       <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
