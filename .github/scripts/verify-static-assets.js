@@ -10,6 +10,8 @@ const assets = [
   "favicon.ico",
   "apple-touch-icon.png",
   "apple-touch-icon-precomposed.png",
+  "assets/brand-mark.svg",
+  "assets/social-preview.png",
   "assets/app.js",
   "assets/calc.js",
   "assets/crs.js",

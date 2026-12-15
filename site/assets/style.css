@@ -50,7 +50,7 @@ a:hover { color: var(--you); }
 .top { background: linear-gradient(135deg, #0F2347 0%, #1B3555 100%); color: #fff; }
 .top .wrap { display: flex; align-items: center; gap: 20px; min-height: 60px; flex-wrap: wrap; }
 .brand { color: #fff; text-decoration: none; font-weight: 700; font-size: 19px; display: flex; align-items: center; gap: 10px; }
-.brand svg { width: 36px; height: 36px; flex: none; }
+.brand svg, .brand img { width: 36px; height: 36px; flex: none; }
 .brand:hover { color: #fff; }
 nav.main { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
 nav.main a { color: #C9D3E6; text-decoration: none; padding: 8px 10px; min-height: 44px; display: inline-flex; align-items: center; border-radius: var(--r); font-size: 15px; }
@@ -251,6 +251,11 @@ input[type=checkbox], input[type=radio] { width: auto; margin-right: 8px; accent
 footer { background: #EBEEE9; border-top: 1px solid var(--line); padding: 30px 0 40px; font-size: 14.5px; color: var(--muted); }
 footer .cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr); gap: 28px; }
 footer a { color: var(--muted); }
+.footer-brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 16px; text-decoration: none; }
+.footer-brand img { width: 40px; height: 40px; flex: none; }
+.footer-brand span { display: flex; flex-direction: column; line-height: 1.2; }
+.footer-brand strong { color: var(--ink); font-size: 19px; }
+.footer-brand small { font-size: 13px; }
 footer .footer-links { display: grid; gap: 6px; align-content: start; }
 footer .footer-links b { color: var(--ink); }
 .disclaimer { max-width: 80ch; }
@@ -319,7 +324,7 @@ details summary { cursor: pointer; }
 @media (max-width: 520px) {
   .top .wrap { gap: 12px; }
   .brand { gap: 7px; }
-  .brand svg { width: 32px; height: 32px; }
+  .brand svg, .brand img { width: 32px; height: 32px; }
   .brand-tag { font-size: 11px; }
 }
 

@@ -58,6 +58,15 @@ jobs:
               const parsed = new URL(url);
               return parsed.origin === new URL(baseUrl).origin && /^\/(?:data|assets)\//.test(parsed.pathname);
             };
+            const checkBrand = async () => {
+              const header = page.locator("#site-header .brand");
+              const footer = page.locator("footer .footer-brand");
+              if (!await header.isVisible() || !await footer.isVisible() ||
+                  !/Independent Express Entry insights/.test(await header.innerText()) ||
+                  !await footer.locator('img[src^="assets/brand-mark.svg"]').count()) {
+                throw new Error("Missing shared branding");
+              }
+            };
             page.on("response", response => {
               if (isSiteResource(response.url()) && response.status() >= 400) {
                 resourceFailures.push(`${response.status()} ${response.url()}`);
@@ -100,6 +109,7 @@ jobs:
                 { timeout: 60000 },
               );
               await page.waitForSelector("#draw-week", {state: "attached", timeout: 60000});
+              await checkBrand();
               const html = await (await context.request.get(`${baseUrl}/`)).text();
               if (!html.includes('id="home-intro"') || !html.includes('id="site-header"') ||
                   !/class="hero/.test(html) || /<script[^>]+src="https:\/\/pagead2\.googlesyndication\.com/.test(html)) {
@@ -161,6 +171,7 @@ jobs:
             try {
               await page.goto(`${baseUrl}/explore.html`, { waitUntil: "domcontentloaded", timeout: 60000 });
               await page.waitForSelector("#compare-type", { timeout: 60000 });
+              await checkBrand();
               await page.selectOption("#compare-type", "PNP");
               explorerOk = await page.locator(".explorer-summary section").count() === 2 &&
                 await page.locator("#draw-results tbody tr").count() > 0;
@@ -172,6 +183,7 @@ jobs:
             try {
               await page.goto(`${baseUrl}/pool.html`, { waitUntil: "domcontentloaded", timeout: 60000 });
               await page.getByRole("heading", { name: "The Express Entry pool" }).waitFor({ timeout: 60000 });
+              await checkBrand();
               const lede = await page.locator("#main .lede").innerText();
               const poolResponse = await context.request.get(new URL("/data/pool.json", baseUrl).href, {timeout: 30000});
               if (!poolResponse.ok()) throw new Error(`Pool data returned HTTP ${poolResponse.status()}`);
@@ -216,6 +228,7 @@ jobs:
                 const response = await page.goto(new URL(url, baseUrl).href, {waitUntil: "domcontentloaded", timeout: 60000});
                 if (!response || !response.ok()) throw new Error(`HTTP ${response?.status()}`);
                 await page.waitForSelector(selector, {timeout: 30000});
+                await checkBrand();
                 if (interact) await interact();
                 if (!await page.locator('script[src^="assets/app.js?v="]').count() ||
                     await page.locator("#main > .alert").count()) {
