@@ -38,6 +38,10 @@ test('prerender contains real first-screen content and uses the public Worker fi
     assert.match(header, new RegExp(`#${meta.last_round.n}`));
     assert.match(header, /Some forecasts are under review/);
     assert.match(header, /Independent Express Entry insights/);
+    const brandMark = await fs.readFile(path.join(root, 'site/assets/brand-mark.svg'), 'utf8');
+    const brandContents = brandMark.match(/<svg[^>]*>([\s\S]*)<\/svg>/)?.[1];
+    assert.ok(brandContents);
+    assert.ok(header.includes(brandContents), 'prerendered header and standalone brand mark must match');
     const favicon = await fs.readFile(path.join(root, 'site/favicon.svg'), 'utf8');
     const markOutline = favicon.match(/<path[^>]+\/>/)?.[0];
     assert.ok(markOutline);

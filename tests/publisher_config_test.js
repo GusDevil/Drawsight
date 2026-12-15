@@ -25,6 +25,24 @@ test('error page does not load advertising or shared ad initialization', () => {
   assert.doesNotMatch(html, /adsbygoogle|pagead2|\/assets\/app\.js/i);
   assert.match(html, /href="\/"/);
   assert.match(html, /href="\/privacy\.html"/);
+  assert.match(html, /src="\/assets\/brand-mark\.svg\?/);
+});
+
+test('content pages share a valid branded social preview', () => {
+  const png = fs.readFileSync(path.join(root, 'assets/social-preview.png'));
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  const width = png.readUInt32BE(16), height = png.readUInt32BE(20);
+  for (const file of fs.readdirSync(root).filter(name => name.endsWith('.html') && name !== '404.html')) {
+    const html = read(file);
+    const image = html.match(/<meta property="og:image" content="([^"]+)">/g) || [];
+    assert.equal(image.length, 1, `${file}: expected one social image`);
+    const url = new URL(image[0].match(/content="([^"]+)"/)[1]);
+    assert.equal(url.pathname, '/assets/social-preview.png');
+    assert.match(html, new RegExp(`<meta property="og:image:width" content="${width}">`));
+    assert.match(html, new RegExp(`<meta property="og:image:height" content="${height}">`));
+    assert.match(html, /<meta property="og:image:alt" content="[^"]+">/);
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
+  }
 });
 
 test('static landing and information pages expose navigation and contact', () => {

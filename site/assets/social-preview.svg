@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <style>
+    @font-face { font-family: Atkinson; font-weight: 400; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2'); }
+    @font-face { font-family: Atkinson; font-weight: 700; src: url('fonts/atkinson-hyperlegible-latin-700-normal.woff2'); }
+    text { font-family: Atkinson, sans-serif; }
+  </style>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0F2347"/><stop offset="1" stop-color="#1B3A5A"/></linearGradient>
+    <linearGradient id="badge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#263F61"/><stop offset="1" stop-color="#0F2347"/></linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#background)"/>
+  <rect x="70" y="70" width="1060" height="490" rx="26" fill="none" stroke="#71859A" stroke-opacity=".35" stroke-width="2"/>
+  <g transform="translate(118 119) scale(.8)">
+    <rect x="3" y="3" width="122" height="122" rx="31" fill="url(#badge)"/>
+    <rect x="4" y="4" width="120" height="120" rx="30" fill="none" stroke="#8DA4BC" stroke-opacity=".38" stroke-width="2"/>
+    <path d="M37 30h25c22 0 38 13 38 34S84 98 62 98H37Z" fill="none" stroke="#FFFEFB" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M48 64c5-7.5 11-11 20-11s15 3.5 20 11c-5 7.5-11 11-20 11s-15-3.5-20-11Z" fill="#FFFEFB"/>
+    <circle cx="68" cy="64" r="7.5" fill="#C49541"/><circle cx="68" cy="64" r="4.25" fill="#0F2347"/><circle cx="65.8" cy="61.7" r="1.5" fill="#FFFEFB"/>
+  </g>
+  <text x="238" y="181" font-size="52" font-weight="700" fill="#FFFEFB">Draw<tspan fill="#8ED6C4">Sight</tspan></text>
+  <text x="119" y="314" font-size="49" font-weight="700" fill="#FFFEFB">Independent Express Entry insights.</text>
+  <text x="120" y="372" font-size="26" fill="#D6E0EB">Confirmed draw results, forecasts and CRS tools.</text>
+  <path d="M120 461h48" stroke="#F2C878" stroke-width="5" stroke-linecap="round"/>
+  <text x="187" y="469" font-size="21" fill="#C9D3E6">Independent project · Not affiliated with IRCC</text>
+</svg>

@@ -36,6 +36,8 @@ Check: on github.com, your repository shows the `site` and `work` folders and `.
 Check: open the Worker URL and confirm the site loads. Also open `/geo`; it should return JSON with the visitor's country and region (or `null` values), not a 404.
 Confirm `/data/machine.json` returns 404 and `/data/forecasts.json` does not expose model parameters. Keep internal diagnostics in the private repository and Actions logs, not in public assets. This boundary cannot recall data already downloaded or cached by third parties.
 
+The shared brand mark is `site/assets/brand-mark.svg`; its inline header version must stay in sync. The social card is `site/assets/social-preview.png`, with editable artwork in `social-preview.svg`. Re-export the PNG when changing the artwork and update the image version in page metadata; social platforms may cache old previews.
+
 ## 3. Turn on the machine (10 minutes)
 
 1. On github.com, open your repository > **Settings > Actions > General**.
