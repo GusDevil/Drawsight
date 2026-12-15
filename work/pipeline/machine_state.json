@@ -1,8 +1,8 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2026-12-15T01:41",
- "last_run": "2026-12-15T01:41",
+ "last_check": "2026-12-15T06:10",
+ "last_run": "2026-12-15T06:10",
  "last_round_seen": 459,
  "steps": [
   {
@@ -50,25 +50,25 @@
   {
    "step": "simulation A",
    "status": "ok",
-   "seconds": 324,
+   "seconds": 338,
    "tail": ""
   },
   {
    "step": "simulation B",
    "status": "ok",
-   "seconds": 324,
+   "seconds": 341,
    "tail": ""
   },
   {
    "step": "simulation worst",
    "status": "ok",
-   "seconds": 165,
+   "seconds": 170,
    "tail": ""
   },
   {
    "step": "simulation best",
    "status": "ok",
-   "seconds": 164,
+   "seconds": 171,
    "tail": ""
   },
   {
@@ -81,7 +81,7 @@
    "step": "combine",
    "status": "ok",
    "seconds": 0,
-   "tail": " 0.468) pcf 0.685\n2027-01-07 | main 491 0.339 | A 496.2 0.082 | B 500.3 0.013 | FINAL 3500 494.6 (491, 501.9) P491 0.193 (0.009, 0.388) pcf 0.685\n2027-01-21 | main 493 0.266 | A 498.4 0.047 | B 503.6 0.009 | FINAL 3500 497.0 (493, 504.7) P491 0.147 (0.009, 0.266) pcf 0.685\n2027-02-04 | main 495 0.205 | A 499.9 0.011 | B 506.1 0.002 | FINAL 3500 499.0 (495, 507.0) P491 0.106 (0.0, 0.205) pcf 0.685\n"
+   "tail": " 0.468) pcf 0.685\n2027-01-07 | main 491 0.339 | A 495.4 0.116 | B 499.8 0.013 | FINAL 3500 494.3 (491, 501.4) P491 0.202 (0.009, 0.388) pcf 0.685\n2027-01-21 | main 493 0.266 | A 497.5 0.082 | B 503.3 0.009 | FINAL 3500 496.7 (493, 504.7) P491 0.156 (0.009, 0.266) pcf 0.685\n2027-02-04 | main 495 0.205 | A 499.4 0.011 | B 506.0 0.004 | FINAL 3500 498.9 (495, 507.0) P491 0.106 (0.0, 0.205) pcf 0.685\n"
   },
   {
    "step": "export",
@@ -110,7 +110,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-15T01:24",
+ "last_feed_ok": "2026-12-15T05:52",
  "pending_rebuild": false,
  "healthcare_combined_available": true,
  "method_review": {
