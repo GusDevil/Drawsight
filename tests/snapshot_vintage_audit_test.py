@@ -2,7 +2,7 @@ import hashlib
 import json
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 
 from work.model_lab.rebuild_pool_walkforward import BANDS
@@ -18,6 +18,38 @@ def feed(count=10):
 
 
 class SnapshotVintageAuditTests(unittest.TestCase):
+    def test_reports_distinct_missing_vintage_evidence_without_claiming_unavailability(self):
+        local = [{"asof": date(2026, 1, 1), "bands": tuple([10] * len(BANDS))}]
+        prediction = [{"target_asof": "2026-01-03", "input_asof": "2026-01-01"}]
+        def observed(at, count):
+            return {"observed_at": at, "snapshots": {"2026-01-01": tuple([count] * len(BANDS))},
+                    "sha256": "a" * 64, "observation": "archive.json"}
+        cases = [
+            ([], "no_observation"),
+            ([observed(datetime(2026, 1, 2, tzinfo=timezone.utc), 11)], "prior_version_differs"),
+            ([observed(datetime(2026, 1, 3, tzinfo=timezone.utc), 10)], "matching_version_observed_later"),
+            ([observed(datetime(2026, 1, 3, tzinfo=timezone.utc), 11)], "only_different_versions_observed"),
+            ([observed(datetime(2026, 1, 2, tzinfo=timezone.utc), 10)], "verified_before_target"),
+        ]
+        for observations, status in cases:
+            with self.subTest(status=status):
+                result = evaluate(prediction, local, observations)[0]["inputs"][0]
+                self.assertEqual(result["evidence_status"], status)
+                self.assertEqual(result["archived_before_target"], status == "verified_before_target")
+        # A local timestamp before the as-of date can already be the as-of date in UTC.
+        result = evaluate(prediction, local, [
+            observed(datetime(2025, 12, 31, 20, tzinfo=timezone(-timedelta(hours=5))), 10)
+        ])[0]["inputs"][0]
+        self.assertEqual(result["evidence_status"], "verified_before_target")
+        previous = observed(datetime(2026, 1, 1, 10, tzinfo=timezone.utc), 10)
+        revision = observed(datetime(2026, 1, 2, 10, tzinfo=timezone.utc), 11)
+        result = evaluate(prediction, local, [previous, revision])[0]["inputs"][0]
+        self.assertEqual(result["evidence_status"], "prior_version_differs")
+        self.assertFalse(result["archived_before_target"])
+        revision["observed_at"] = previous["observed_at"]
+        result = evaluate(prediction, local, [previous, revision])[0]["inputs"][0]
+        self.assertFalse(result["archived_before_target"])
+
     def test_only_matching_archive_before_target_supports_input(self):
         data = feed()
         with tempfile.TemporaryDirectory() as temp:

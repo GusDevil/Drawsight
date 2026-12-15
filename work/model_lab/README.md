@@ -150,7 +150,9 @@ file is a JSON list of `{"path": "/path/to/candidate.json", "sha256": "..."}` en
 It uses the latest report before midnight UTC on each draw date. New reports may score a size-independent forecast or
 interpolate between saved sizes under their frozen policy; it never extrapolates or substitutes an older report. Older
 archives without a policy remain exact-size-only. Scored records identify the basis and interpolation endpoints. It rejects
-mixed challenger code versions and reports accuracy, bias, interval coverage and mean interval width by category. The
+mixed challenger code versions and reports paired ±1 and ±5 counts, head-to-head wins and ties,
+accuracy, bias, interval coverage and mean interval width by category. These counts use unrounded
+errors and do not change the frozen promotion gate. The
 `log_interpolate_within_grid_v1` policy uses the linear fraction between log invitation counts for the saved point
 forecasts and range bounds; it does not assert that the original model produced that exact intermediate value. It always
 blocks promotion: the supplied hashes and runner timestamps do not independently prove preregistration, and a frozen
@@ -248,6 +250,17 @@ PNP ranged from 0–1/23 and its average error worsened in one seed. Rare catego
 stayed on the baseline, and Military used history only because the sandbox excludes it.
 Category and date are supplied, these periods have been examined repeatedly, and the seeds
 are not independent draw outcomes. These results do not establish prospective improvement.
+
+### PNP-specific size-history experiment
+
+The recurring research cycle runs `python -m work.model_lab.pnp_walk_forward --output
+/path/to/pnp-report.json`. It compares the previous PNP cutoff and mean of the last three
+against a shrinkage-regression candidate using only earlier PNP size changes and cutoff
+transitions. The target category and date are supplied, but its size and cutoff are not inputs.
+On the explored history, the candidate reached 0/24 within one point in 2025 and 0/23 in
+2026; its MAE was 42.8 and 33.3, versus 41.3 and 32.1 for the previous cutoff. These
+retrospective results do not justify promotion. They are conditional, use unverified vintages,
+and future paired evidence is needed.
 
 ## Validation ladder
 
@@ -792,8 +805,11 @@ The `snapshot_vintage` stage checks whether each pool-band forecast input matche
 official feed before midnight UTC on the target date. Missing evidence degrades the cycle; it is
 not proof that the data was unavailable. The observation time relies on the local clock, is not
 a signed timestamp or proof of first publication, and only checks input bands, not all training
-data vintages. Existing archives did not record observation times, so none of the 53 evaluated
-historical targets currently has this support. Future checks can collect it prospectively.
+data vintages. Inputs are classified by whether the latest prior capture matches, differs, was
+captured only later, or was not observed. Later prior revisions and conflicting simultaneous
+captures prevent an earlier matching version from being treated as verified. In the Dec 15
+audit, no target had all inputs verified: 107 input instances matched only the later capture.
+Future checks can collect evidence prospectively.
 The pool-band report also breaks down unreconciled MAE and signed bias by score band.
 
 For a separate secondary comparison, clone `https://github.com/amithkk/express-entry-flat.git`

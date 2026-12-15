@@ -171,6 +171,13 @@ def score(reports, official, observed_at, start):
         intervals = [row["challenger_in_range"] for row in group if row["challenger_in_range"] is not None]
         summary[kind] = {
             "paired_rounds": len(group),
+            "baseline_within_one": sum(abs(row["baseline_error"]) <= 1 for row in group),
+            "challenger_within_one": sum(abs(row["challenger_error"]) <= 1 for row in group),
+            "baseline_within_five": sum(abs(row["baseline_error"]) <= 5 for row in group),
+            "challenger_within_five": sum(abs(row["challenger_error"]) <= 5 for row in group),
+            "challenger_better": sum(abs(row["challenger_error"]) < abs(row["baseline_error"]) for row in group),
+            "baseline_better": sum(abs(row["baseline_error"]) < abs(row["challenger_error"]) for row in group),
+            "equal_absolute_error": sum(abs(row["baseline_error"]) == abs(row["challenger_error"]) for row in group),
             "baseline_mae": statistics.mean(abs(row["baseline_error"]) for row in group) if group else None,
             "challenger_mae": statistics.mean(abs(row["challenger_error"]) for row in group) if group else None,
             "baseline_bias": statistics.mean(row["baseline_error"] for row in group) if group else None,

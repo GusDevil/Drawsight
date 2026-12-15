@@ -33,7 +33,7 @@ CODE_FILES = (
     "work/model_lab/walk_forward_draws.py", "work/model_lab/expert_meeting.py",
     "work/model_lab/pool_band_walk_forward.py", "work/model_lab/collaborative_walk_forward.py",
     "work/model_lab/research_references.py", "work/model_lab/research_advancement.py",
-    "work/model_lab/category_reliability.py", "work/model_lab/size_challenger.py",
+    "work/model_lab/category_reliability.py", "work/model_lab/size_challenger.py", "work/model_lab/pnp_walk_forward.py",
     "work/model_lab/snapshot_vintage_audit.py", "work/model_lab/third_party_vintage_audit.py",
     "work/model_lab/integration_audit.py",
     "work/model_lab/synthetic_evidence.py",
@@ -402,6 +402,7 @@ def run_cycle(rounds, output_root, source_state, offline=False, confirmed_throug
         ("draws", "work.model_lab.walk_forward_draws"),
         ("history_experts", "work.model_lab.expert_meeting"),
         ("pool_bands", "work.model_lab.pool_band_walk_forward"),
+        ("pnp_walk_forward", "work.model_lab.pnp_walk_forward"),
     ]
     reports = {}
     for name, module in benchmarks:

@@ -31,6 +31,20 @@ class ProspectiveScoreTests(unittest.TestCase):
         self.assertEqual(result["summary"]["CEC"]["baseline_mae"], 3)
         self.assertEqual(result["summary"]["CEC"]["challenger_mae"], 2)
         self.assertEqual(result["summary"]["CEC"]["challenger_interval_coverage"], 1)
+        summary = result["summary"]["CEC"]
+        self.assertEqual((summary["baseline_within_one"], summary["challenger_within_one"]), (0, 0))
+        self.assertEqual((summary["baseline_within_five"], summary["challenger_within_five"]), (1, 1))
+        self.assertEqual((summary["challenger_better"], summary["baseline_better"], summary["equal_absolute_error"]), (1, 0, 0))
+
+    def test_within_one_and_paired_ties_include_boundaries(self):
+        result = score([self.report], [{**self.outcome, "drawCRS": "496"}], self.observed, self.start)
+        summary = result["summary"]["CEC"]
+        self.assertEqual((summary["baseline_within_one"], summary["challenger_within_one"]), (0, 1))
+        tied = copy.deepcopy(self.report)
+        tied["categories"]["CEC"]["by_size"][0]["challenger"] = 494
+        summary = score([tied], [{**self.outcome, "drawCRS": "497"}], self.observed, self.start)["summary"]["CEC"]
+        self.assertEqual(summary["equal_absolute_error"], 1)
+        self.assertEqual(summary["challenger_better"], 0)
 
     def test_does_not_use_same_day_or_fall_back_to_older_size(self):
         older = copy.deepcopy(self.report)

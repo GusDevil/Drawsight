@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+from collections import Counter
 from datetime import date, datetime, time, timezone
 from pathlib import Path
 
@@ -76,12 +77,28 @@ def evaluate(predictions, snapshots, observations):
                 raise ValueError(f"Missing local snapshot {day}")
             if date.fromisoformat(day) >= cutoff.date():
                 raise ValueError(f"Snapshot {day} is not before target {row['target_asof']}")
-            matches = [item for item in observations
-                       if date.fromisoformat(day) <= item["observed_at"].date()
-                       and item["observed_at"] < cutoff and item["snapshots"].get(day) == local[day]]
-            first = min(matches, key=lambda item: item["observed_at"]) if matches else None
+            relevant = [item for item in observations
+                        if item["observed_at"].astimezone(timezone.utc).date() >= date.fromisoformat(day)
+                        and day in item["snapshots"]]
+            prior = [item for item in relevant if item["observed_at"] < cutoff]
+            latest_time = max((item["observed_at"] for item in prior), default=None)
+            latest = [item for item in prior if item["observed_at"] == latest_time]
+            matches = [item for item in prior if item["snapshots"][day] == local[day]]
+            first = (min(matches, key=lambda item: item["observed_at"])
+                     if matches and all(item["snapshots"][day] == local[day] for item in latest) else None)
+            if first:
+                status = "verified_before_target"
+            elif prior:
+                status = "prior_version_differs"
+            elif any(item["snapshots"][day] == local[day] for item in relevant):
+                status = "matching_version_observed_later"
+            elif relevant:
+                status = "only_different_versions_observed"
+            else:
+                status = "no_observation"
             inputs.append({
                 "as_of": day, "archived_before_target": first is not None,
+                "evidence_status": status,
                 "observed_at": first["observed_at"].isoformat() if first else None,
                 "source_sha256": first["sha256"] if first else None,
                 "observation": first["observation"] if first else None,
@@ -99,16 +116,19 @@ def run(pool_path, rounds, state_dir):
         raise ValueError("Pool report uses different draw history")
     observations, invalid = collect_observations(state_dir)
     results = evaluate(pool["predictions"], load_snapshots(rounds), observations)
+    evidence_statuses = Counter(item["evidence_status"] for result in results for item in result["inputs"])
     return {
         "input_sha256": history_hash, "pool_report_sha256": hashlib.sha256(pool_path.read_bytes()).hexdigest(),
         "observations_checked": len(observations), "invalid_or_incomplete_feed_rows": invalid,
         "targets_checked": len(results),
         "targets_with_all_inputs_archived": sum(r["all_input_snapshots_archived"] for r in results),
+        "input_evidence_status_counts": dict(sorted(evidence_statuses.items())),
         "results": results,
         "limitations": [
             "A local observation time and byte hash are not a cryptographic timestamp or proof of first publication.",
             "This checks input snapshot counts only, not the vintages of training outcomes or other forecast inputs.",
             "Only captures from configured official feeds are accepted; missing archive evidence is not proof of unavailability.",
+            "A later conflicting pre-target observation supersedes an earlier matching version; conflicting simultaneous versions are not verified.",
             "Pre-target means strictly before midnight UTC on the target date, a conservative time proxy.",
         ],
     }
