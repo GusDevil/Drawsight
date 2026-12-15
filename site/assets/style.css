@@ -65,6 +65,7 @@ nav.main a[aria-current="page"] { color: #fff; background: rgba(255,255,255,.14)
 }
 .status-bar { background: var(--ink-2); color: #DDE4F0; font-size: 14px; }
 .status-bar .wrap { display: flex; gap: 18px; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+body:not([data-page="home"]) .status-bar .wrap { min-height: 56px; align-content: start; }
 .status-bar b { color: #fff; font-weight: 700; }
 .status-bar .flag { color: #FFD7D3; }
 
@@ -386,6 +387,7 @@ details summary { cursor: pointer; }
   h2 { font-size: 21px; margin-top: 30px; }
   .top .wrap { min-height: 54px; gap: 10px; }
   .status-bar .wrap { display: grid; gap: 2px; }
+  body:not([data-page="home"]) .status-bar .wrap { min-height: 108px; }
   .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(15,35,71,.1); padding-bottom: env(safe-area-inset-bottom); }
   .tabbar a, .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; padding: 6px 2px; font: inherit; font-size: 12px; color: var(--muted); background: none; border: 0; text-decoration: none; cursor: pointer; }
   .tabbar svg { width: 24px; height: 24px; }

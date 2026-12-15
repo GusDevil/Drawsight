@@ -36,7 +36,8 @@ async function renderHomepage(site, now = new Date()) {
   const meta = await (await publicFetch('data/meta.json')).json();
   return {
     intro: intro.replace(/[ \t]+$/gm, ''),
-    header: `<header id="site-header">${window.DS.headerHtml('index.html', meta)}</header>`
+    header: `<header id="site-header">${window.DS.headerHtml('index.html', meta)}</header>`,
+    headerForPage: here => `<header id="site-header">${window.DS.headerHtml(here)}</header>`
   };
 }
 
@@ -49,12 +50,31 @@ function replaceSection(html, name, content) {
 }
 
 async function updateHomepage(site, now) {
-  const {intro, header} = await renderHomepage(site, now);
+  const {intro, header, headerForPage} = await renderHomepage(site, now);
   const filename = path.join(site, 'index.html');
   const original = await fs.readFile(filename, 'utf8');
   const updated = replaceSection(replaceSection(original, 'HOME_HEADER', header), 'HOME_INTRO', intro);
-  if (updated !== original) await fs.writeFile(filename, updated);
-  return updated !== original;
+  let changed = updated !== original;
+  if (changed) await fs.writeFile(filename, updated);
+  for (const name of await fs.readdir(site)) {
+    if (!name.endsWith('.html') || name === 'index.html' || name === '404.html') continue;
+    const pagePath = path.join(site, name);
+    const page = await fs.readFile(pagePath, 'utf8');
+    const content = headerForPage(name);
+    let result;
+    if (page.includes('<!-- SHARED_HEADER_START -->')) {
+      result = replaceSection(page, 'SHARED_HEADER', content);
+    } else {
+      const body = page.match(/<body\b[^>]*>/g);
+      if (!body || body.length !== 1) throw new Error(`${name} needs exactly one body tag`);
+      result = page.replace(body[0], `${body[0]}\n<!-- SHARED_HEADER_START -->\n${content}\n<!-- SHARED_HEADER_END -->`);
+    }
+    if (result !== page) {
+      await fs.writeFile(pagePath, result);
+      changed = true;
+    }
+  }
+  return changed;
 }
 
 module.exports = {renderHomepage, updateHomepage, replaceSection};

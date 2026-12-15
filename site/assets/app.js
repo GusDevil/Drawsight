@@ -165,7 +165,7 @@
       <div class="top"><div class="wrap"><a class="brand" href="index.html">${logo}<span class="brand-text"><span class="brand-wordmark">Draw<strong class="brand-sight">Sight</strong></span><small class="brand-tag">${esc(SITE.tagline)}</small></span></a>
       <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
       <nav class="main" id="nav" aria-label="Main">${NAV.map(([h, t]) => `<a href="${h}"${h === here || (here === '' && h === 'index.html') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div></div>
-      <div class="status-bar" role="status"><div class="wrap" id="statusbar">${meta ? statusHtml(meta) : 'Loading the latest data…'}</div></div>`;
+      <div class="status-bar" role="status"><div class="wrap" id="statusbar">${meta ? statusHtml(meta) : '<span class="indep">Independent. Not IRCC or the Government of Canada.</span><span>Latest data loads when JavaScript is enabled.</span>'}</div></div>`;
   }
   function nextCards(page, category) {
     const NEXT = {

@@ -27,6 +27,7 @@ test('prerender contains real first-screen content and uses the public Worker fi
   try {
     await fs.cp(path.join(root, 'site/data'), path.join(site, 'data'), {recursive: true});
     await fs.copyFile(path.join(root, 'site/index.html'), path.join(site, 'index.html'));
+    await fs.copyFile(path.join(root, 'site/forecasts.html'), path.join(site, 'forecasts.html'));
     const metaPath = path.join(site, 'data/meta.json');
     const meta = JSON.parse(await fs.readFile(metaPath, 'utf8'));
     meta.review = ['PRIVATE_REVIEW_SENTINEL'];
@@ -58,12 +59,28 @@ test('prerender contains real first-screen content and uses the public Worker fi
     await updateHomepage(site, now);
     assert.equal(await updateHomepage(site, now), false);
     const html = await fs.readFile(path.join(site, 'index.html'), 'utf8');
+    const forecastPage = await fs.readFile(path.join(site, 'forecasts.html'), 'utf8');
     assert.equal((html.match(/id="site-header"/g) || []).length, 1);
     assert.equal((html.match(/id="home-intro"/g) || []).length, 1);
     assert.match(html, /id="home-live"/);
+    assert.equal((forecastPage.match(/id="site-header"/g) || []).length, 1);
+    assert.match(forecastPage, /href="forecasts.html" aria-current="page"/);
+    assert.match(forecastPage, /Independent\. Not IRCC or the Government of Canada/);
+    assert.doesNotMatch(forecastPage, /PRIVATE_REVIEW_SENTINEL/);
     assert.throws(() => replaceSection('no markers', 'HOME_INTRO', intro), /marker pair/);
   } finally {
     await fs.rm(site, {recursive: true});
+  }
+});
+
+test('shared navigation is prerendered consistently on every content page', async () => {
+  const site = path.join(root, 'site');
+  const {headerForPage} = await renderHomepage(site);
+  for (const name of await fs.readdir(site)) {
+    if (!name.endsWith('.html') || name === 'index.html' || name === '404.html') continue;
+    const html = await fs.readFile(path.join(site, name), 'utf8');
+    assert.ok(html.includes(headerForPage(name)), `stale shared header in ${name}`);
+    assert.equal((html.match(/id="site-header"/g) || []).length, 1, name);
   }
 });
 
