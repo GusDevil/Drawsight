@@ -19,6 +19,9 @@ on:
       - 'tools/**/*.js'
       - 'site/data/**'
       - 'site/_headers'
+      - 'site/draws.xml'
+      - 'site/manifest.webmanifest'
+      - 'site/assets/app-icon-*.png'
       - 'site/**/*.html'
       - 'site/**/*.js'
       - 'site/**/*.css'
@@ -37,6 +40,9 @@ on:
       - 'tools/**/*.js'
       - 'site/data/**'
       - 'site/_headers'
+      - 'site/draws.xml'
+      - 'site/manifest.webmanifest'
+      - 'site/assets/app-icon-*.png'
       - 'site/**/*.html'
       - 'site/**/*.js'
       - 'site/**/*.css'
@@ -87,5 +93,9 @@ jobs:
         run: node tests/production_assets_test.js
       - name: Run publisher configuration tests
         run: node tests/publisher_config_test.js
+      - name: Run sharing tests
+        run: node tests/share_test.js
+      - name: Run installable web app tests
+        run: node tests/installable_test.js
       - name: Run first-paint and ad-loading tests
         run: node tests/performance_test.js

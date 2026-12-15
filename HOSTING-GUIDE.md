@@ -38,6 +38,10 @@ Confirm `/data/machine.json` returns 404 and `/data/forecasts.json` does not exp
 
 The shared brand mark is `site/assets/brand-mark.svg`; its inline header version must stay in sync. The social card is `site/assets/social-preview.png`, with editable artwork in `social-preview.svg`. Re-export the PNG when changing the artwork and update the image version in page metadata; social platforms may cache old previews.
 
+The confirmed-rounds RSS feed is `site/draws.xml`. The machine regenerates it from `site/data/rounds.json` when publishing; run `python3 tools/generate_draw_feed.py` after manually changing the published rounds. Visitors need an RSS reader, and update timing depends on that reader. This feed is not an email or push notification service.
+
+The homepage links to `site/manifest.webmanifest` for installation on supported browsers. Installation controls vary by browser; there is no offline cache or push service. The PNG app icons are rendered from `site/assets/brand-mark.svg`.
+
 ## 3. Turn on the machine (10 minutes)
 
 1. On github.com, open your repository > **Settings > Actions > General**.

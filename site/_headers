@@ -5,6 +5,8 @@
   X-Frame-Options: SAMEORIGIN
 /data/*
   Cache-Control: public, max-age=300, must-revalidate
+/draws.xml
+  Cache-Control: public, no-cache
 /assets/*
   Cache-Control: public, no-cache
 /assets/fonts/*
