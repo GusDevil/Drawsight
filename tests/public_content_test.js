@@ -16,6 +16,12 @@ const vm = require('node:vm');
   assert.match(cutoffGuide, /tie-breaking/i);
   assert.match(cutoffGuide, /canada\.ca\/en\/immigration-refugees-citizenship/);
   assert.match(cutoffGuide, /not IRCC announcements/i);
+  const processGuide = fs.readFileSync('site/express-entry-process.html', 'utf8');
+  assert.ok(homepage.includes('href="express-entry-process.html"'), 'missing crawlable process guide link');
+  assert.match(processGuide, /deadline shown there/i);
+  assert.match(processGuide, /cannot confirm whether you were invited/i);
+  assert.match(processGuide, /submit-profile\.html/);
+  assert.match(processGuide, /apply-permanent-residence\.html/);
   const titles = new Set(), descriptions = new Set();
   for (const [file, type] of [
     ['cec-draws.html', 'CEC'], ['french-draws.html', 'French'],

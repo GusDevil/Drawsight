@@ -6,6 +6,7 @@ const assets = [
   "about.html",
   "explore.html",
   "crs-cutoff-guide.html",
+  "express-entry-process.html",
   "stem-draws.html",
   "trade-draws.html",
   "robots.txt",
