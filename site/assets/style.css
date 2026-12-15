@@ -312,7 +312,8 @@ details summary { cursor: pointer; }
 
 .noc-list li .btn { justify-self: start; }
 
-.brand span { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-sight { color: #8ED6C4; }
 .brand-tag { font-size: 12.5px; font-weight: 400; color: #C9D3E6; }
 .status-bar .indep { color: #fff; font-weight: 700; }
 @media (max-width: 520px) {
