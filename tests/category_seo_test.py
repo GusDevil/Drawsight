@@ -12,7 +12,8 @@ class CategorySeoGenerationTests(unittest.TestCase):
             site = Path(directory)
             for filename, _ in CATEGORIES.values():
                 (site / filename).write_text(
-                    f"<main><div id=\"category-results\">{START}loading{END}</div></main>",
+                    f"<main><p>Guide for {filename}</p><div id=\"category-results\">{START}loading{END}</div>"
+                    f"<p>Next steps for {filename}</p></main>",
                     encoding="utf-8",
                 )
             rounds = [
@@ -49,6 +50,10 @@ class CategorySeoGenerationTests(unittest.TestCase):
             self.assertIn("#52</td>", (site / "healthcare-draws.html").read_text(encoding="utf-8"))
             self.assertIn("#53</td>", (site / "stem-draws.html").read_text(encoding="utf-8"))
             self.assertIn("#54</td>", (site / "trade-draws.html").read_text(encoding="utf-8"))
+            for filename, _ in CATEGORIES.values():
+                content = (site / filename).read_text(encoding="utf-8")
+                self.assertIn(f"Guide for {filename}", content)
+                self.assertIn(f"Next steps for {filename}", content)
             self.assertEqual(update_pages(rounds_path, site), [])
 
     def test_rejects_malformed_round_and_missing_markers(self):

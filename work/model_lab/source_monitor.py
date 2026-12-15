@@ -38,6 +38,36 @@ SOURCES = (
         "format": "html",
     },
     {
+        "id": "ircc_category_selection",
+        "topic": "Express Entry category eligibility and occupation lists",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations/category-based-selection.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_cec_requirements",
+        "topic": "Canadian Experience Class program rules",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/canadian-experience-class.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_fst_requirements",
+        "topic": "Federal Skilled Trades program rules",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/federal-skilled-trades.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_language_tests",
+        "topic": "Express Entry language test requirements",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_pnp_express_entry",
+        "topic": "Express Entry provincial nominations",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/provincial-nominees/express-entry.html",
+        "format": "html",
+    },
+    {
         "id": "ircc_pnp_overview",
         "topic": "provincial nominee program overview",
         "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/provincial-nominees/works.html",
