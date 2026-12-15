@@ -8,7 +8,7 @@ const fs = require('node:fs');
   assert.notEqual(testConfig.name, config.name);
   assert.equal(testConfig.main, config.main);
   assert.deepEqual(testConfig.assets, config.assets);
-  assert.equal(testConfig.workers_dev, false);
+  assert.equal(testConfig.workers_dev, true);
   assert.equal(testConfig.preview_urls, false);
   assert.equal(testConfig.routes, undefined);
   assert.equal(testConfig.vars?.PAYMENTS_ENABLED, undefined);

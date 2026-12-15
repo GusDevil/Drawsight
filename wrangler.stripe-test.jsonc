@@ -3,7 +3,7 @@
   "name": "drawsight-stripe-test",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
-  "workers_dev": false,
+  "workers_dev": true,
   "preview_urls": false,
   "assets": {
     "directory": "./site",
