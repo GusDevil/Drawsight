@@ -1,12 +1,12 @@
-"""Weekly method search ("innovation"): generate new forecasting methods and test them honestly against the method in use.
+"""Weekly method search ("innovation"): generate methods and compare them retrospectively against the method in use.
 Generated families (each one's settings are chosen ONLY from rounds before the round it forecasts = nested walk-forward, so no method is
-tuned on the data it is scored on):
+tuned on the data it is scored on, although the base forecasts may be reconstructed and use actual draw sizes):
   blend(a, b)        weighted average of two existing methods; weight 0..1 chosen on earlier rounds
   bias_fix(a)        method a minus its average miss on earlier rounds
   recency(k)         mean of the last k cutoffs of the same type; k (2..6) chosen on earlier rounds
   median_all         median of every available method's call
 A generated method is flagged only if it beats the method in use in EVERY year by 5% or more, on the same rounds. A flag is
-informational: the method selector (method_selector.py) decides whether to switch, after its own trial. Reads pipeline/category_tests.json rows. Writes pipeline/innovate.json.
+informational: automatic method switching is paused pending frozen pre-draw paired evidence. Reads pipeline/category_tests.json rows. Writes pipeline/innovate.json.
 Usage: python3 innovate.py"""
 import json, os, itertools, math, numpy as np, pandas as pd
 P = os.path.dirname(os.path.abspath(__file__))

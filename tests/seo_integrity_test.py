@@ -2,6 +2,7 @@ import json
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
 
@@ -15,9 +16,15 @@ class PageMetadata(HTMLParser):
         self.schema = []
         self.meta = []
         self.canonicals = []
+        self.links = []
+        self.ids = set()
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
+        if attrs.get("id"):
+            self.ids.add(attrs["id"])
+        if tag == "a" and attrs.get("href"):
+            self.links.append(attrs["href"])
         if tag == "title":
             self.titles += 1
             self.in_title = True
@@ -43,6 +50,26 @@ class PageMetadata(HTMLParser):
 
 
 class SeoIntegrityTest(unittest.TestCase):
+    def test_static_internal_links_resolve(self):
+        site = Path("site")
+        pages = {}
+        for path in site.glob("*.html"):
+            page = PageMetadata()
+            page.feed(path.read_text(encoding="utf-8"))
+            pages[path.name] = page
+        for name, page in pages.items():
+            for href in page.links:
+                url = urlsplit(href)
+                if url.scheme or url.netloc:
+                    continue
+                target = unquote(url.path).lstrip("/") or name
+                if target.endswith("/"):
+                    target += "index.html"
+                if target.endswith(".html"):
+                    self.assertTrue((site / target).is_file(), f"{name}: broken link {href}")
+                    if url.fragment and target in pages:
+                        self.assertIn(unquote(url.fragment), pages[target].ids, f"{name}: broken link {href}")
+
     def test_sitemap_and_indexable_page_metadata_are_consistent(self):
         site = Path("site")
         base = "https://expressentrydrawsight.com/"

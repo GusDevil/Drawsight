@@ -50,7 +50,7 @@ class SelectorTest(unittest.TestCase):
         self.assertFalse(ms.passes_bar(rows(10, 20, 19), 'mean_last3', 'last_size_adj'))
         self.assertTrue(ms.passes_bar(rows(10, 20, 5), 'mean_last3', 'last_size_adj'))
 
-    def test_candidate_then_trial_then_promotion_then_rollback(self):
+    def test_reconstructed_trial_never_promotes_or_rolls_back(self):
         methods = {'PNP': 'mean_last3', 'CEC': 'simulation'}
         r = rows(10, 20, 5)
         m, st, ev = ms.evaluate(tests_for(r), methods, {}, 't')
@@ -59,14 +59,16 @@ class SelectorTest(unittest.TestCase):
         r += rows(3, 20, 5, start=11)
         r = [dict(x, date=f'2026-12-{i + 1:02d}') if x['round'] > 10 else x for i, x in enumerate(r)]
         m, st, ev = ms.evaluate(tests_for(r), m, st, 't')
-        self.assertEqual(m['PNP'], 'last_size_adj')
-        self.assertEqual([e['kind'] for e in ev], ['promoted'])
-        self.assertEqual(methods['PNP'], 'mean_last3')
-        worse = [dict(x, round=100 + i, date=f'2027-01-{i + 1:02d}', last_size_adj=540, mean_last3=505) for i, x in enumerate(rows(3, 0, 0))]
-        m, st, ev = ms.evaluate(tests_for(r + worse), m, st, 't')
         self.assertEqual(m['PNP'], 'mean_last3')
-        self.assertEqual([e['kind'] for e in ev], ['rolled_back'])
-        self.assertIsNotNone(st['types']['PNP']['cooldown_after_round'])
+        self.assertEqual(ev, [])
+        self.assertEqual(methods['PNP'], 'mean_last3')
+        st['types']['PNP']['probation'] = {'method': 'last_size_adj', 'previous': 'mean_last3', 'since_round': 10}
+        probation = dict(st['types']['PNP']['probation'])
+        worse = [dict(x, round=100 + i, date=f'2027-01-{i + 1:02d}', last_size_adj=540, mean_last3=505) for i, x in enumerate(rows(3, 0, 0))]
+        m, st, ev = ms.evaluate(tests_for(r + worse), {'PNP': 'last_size_adj'}, st, 't')
+        self.assertEqual(m['PNP'], 'last_size_adj')
+        self.assertEqual(ev, [])
+        self.assertEqual(st['types']['PNP']['probation'], probation)
 
     def test_unrouted_categories_untouched(self):
         m, _, ev = ms.evaluate({'types': {'Healthcare': {'rows': rows(10, 20, 5)}}}, {'Healthcare': 'avg_sim_ens'}, {}, 't')
@@ -79,12 +81,11 @@ class SelectorTest(unittest.TestCase):
         self.assertGreater(ms.GENERATED_GAIN, ms.MIN_GAIN)
         self.assertEqual(ms._gain('median_all'), ms.GENERATED_GAIN)
         self.assertEqual(ms._gain('ensemble'), ms.MIN_GAIN)
-        self.assertEqual(ms._trial('median_all'), ms.GENERATED_TRIAL_ROUNDS)
         self.assertTrue(ms.passes_bar(r, 'simulation', 'median_all'))
         close = [dict(x, median_all=519) for x in r]
         self.assertFalse(ms.passes_bar(close, 'simulation', 'median_all'))
 
-    def test_model_based_categories_can_switch(self):
+    def test_model_based_categories_can_be_candidates(self):
         r = [dict(x, simulation=x['mean_last3'], ensemble=x['last_size_adj']) for x in rows(10, 20, 5)]
         m, st, ev = ms.evaluate({'types': {'CEC': {'rows': r}}}, {'CEC': 'simulation'}, {}, 't')
         self.assertEqual([e['kind'] for e in ev], ['candidate'])

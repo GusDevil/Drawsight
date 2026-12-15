@@ -25,8 +25,7 @@ def r1(x): return None if x is None or (isinstance(x, float) and math.isnan(x)) 
 CT = json.load(open(f'{PIPE}/category_tests.json')) if os.path.exists(f'{PIPE}/category_tests.json') else {'types': {}, 'pooled_small': {}}
 METHODS = json.load(open(f'{PIPE}/category_methods.json'))
 # The forecast routing below is implemented per method; registry changes alone cannot switch a category to a method it cannot route.
-# Only the categories and methods in method_selector.ROUTABLE_BY_TYPE can change
-# (the machine's method_selector.py makes those changes after a strict bar, a live trial and probation).
+# Registry entries must be supported by the forecast router; automatic switching is paused.
 DEFAULT_METHODS = {
     'Healthcare': 'avg_sim_ens', 'CEC': 'simulation', 'French': 'avg_sim_ens',
     'PNP': 'mean_last3', 'Trades': 'simulation', 'Physicians': 'last_size_adj',
@@ -38,8 +37,7 @@ from method_selector import ROUTABLE_BY_TYPE
 if set(METHODS) != set(DEFAULT_METHODS) or any(
         METHODS[t] != DEFAULT_METHODS[t] and METHODS[t] not in ROUTABLE_BY_TYPE.get(t, ()) for t in DEFAULT_METHODS):
     raise ValueError('Category method registry does not match implemented forecast routing')
-AUTO_NOTE = (' The machine chose this method itself: it beat the previous one in walk-forward tests and a live trial, and it switches back '
-             'automatically if it then does worse.')
+AUTO_NOTE = (' Method comparisons are retrospective and do not establish future accuracy; automatic method switching is paused.')
 from size_model import size_probs
 import generated_methods as GM
 import ircc_calendar as IC

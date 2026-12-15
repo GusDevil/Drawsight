@@ -1,14 +1,8 @@
-"""Automatic method switching for PNP, the small categories (history-only methods) and CEC, French and Trades (model-based methods).
+"""Find retrospective category-method candidates without automatically switching methods.
 
-The machine may switch a category between the methods listed in ROUTABLE_BY_TYPE. Every switch must pass, in order:
-  1. Strict bar: on at least MIN_PAIRED unambiguous paired rounds spanning at least MIN_YEARS years, the challenger's average miss
-     is at least MIN_GAIN lower than the method in use overall AND in every year.
-  2. Live trial: the first time a challenger passes it becomes a candidate and records the latest round seen. These methods use only
-     earlier rounds, so rounds after that point are true out-of-sample. After TRIAL_ROUNDS such rounds the candidate must still pass
-     the bar and have a lower average miss than the method in use on those rounds.
-  3. Probation: after a switch the previous method keeps being scored. After ROLLBACK_CHECK rounds, if the new method misses more
-     than the previous one, the switch is reverted. After PROBATION_ROUNDS rounds without a rollback the switch is confirmed.
-After a rollback the category waits COOLDOWN_ROUNDS rounds. Every event is returned for the changelog and a GitHub issue.
+The comparison uses actual round sizes and some reconstructed model forecasts; it is not a prospective live trial.
+Automatic promotion and rollback are paused until separately frozen, pre-draw paired forecasts can support them.
+Candidates must beat the incumbent on at least MIN_PAIRED unambiguous rounds across MIN_YEARS and in every year.
 Reads category_tests.json, category_methods.json and method_state.json; writes category_methods.json, method_state.json and, when
 something happened, method_events_latest.json. Usage: python3 method_selector.py"""
 import json
@@ -23,9 +17,7 @@ import generated_methods as GM
 
 HISTORY_ONLY = ('mean_last3', 'last_size_adj')
 MODEL_BASED = ('simulation', 'ensemble', 'avg_sim_ens')
-# Methods each category may switch between. History-only methods use just earlier rounds, so rounds after a candidate appears are
-# out-of-sample. Model-based methods are re-run on each new round, so their test rows are a weaker (mixed-vintage) guide; the same
-# bar, trial and automatic rollback apply and the rollback is what protects against that weakness.
+# Routable methods can be compared retrospectively; routing does not authorize automatic promotion.
 ROUTABLE_BY_TYPE = {t: HISTORY_ONLY for t in ('PNP', 'Physicians', 'SeniorManagers', 'STEM', 'Education', 'Transport', 'Military')}
 ROUTABLE_BY_TYPE.update({t: MODEL_BASED for t in ('CEC', 'French', 'Trades')})
 ROUTABLE_BY_TYPE['Healthcare'] = MODEL_BASED
@@ -36,13 +28,8 @@ for _t in GENERATED_TYPES:
 MIN_PAIRED = 8
 MIN_YEARS = 2
 MIN_GAIN = 0.10
-TRIAL_ROUNDS = 3
-# many generated candidates are searched, so they must clear a higher bar and a longer live trial
+# Many generated candidates are searched, so they must clear a higher retrospective bar.
 GENERATED_GAIN = 0.15
-GENERATED_TRIAL_ROUNDS = 4
-ROLLBACK_CHECK = 3
-PROBATION_ROUNDS = 6
-COOLDOWN_ROUNDS = 3
 
 
 def _clean(rows, *fields):
@@ -68,10 +55,6 @@ def _mae(rows, method):
 
 def _gain(method):
     return GENERATED_GAIN if method in GM.names() else MIN_GAIN
-
-
-def _trial(method):
-    return GENERATED_TRIAL_ROUNDS if method in GM.names() else TRIAL_ROUNDS
 
 
 def passes_bar(paired, incumbent, challenger):
@@ -115,30 +98,9 @@ def evaluate(tests, methods, state, now):
             continue
         latest = max(r['round'] for r in rows)
 
-        prob = s.get('probation')
-        if prob:
-            post = _clean([r for r in rows if r['round'] > prob['since_round']], 'actual', prob['method'], prob['previous'])
-            if len(post) >= ROLLBACK_CHECK and _mae(post, prob['method']) > _mae(post, prob['previous']):
-                methods[tp] = prob['previous']
-                s['probation'] = None
-                s['cooldown_after_round'] = latest
-                s['candidate'] = None
-                events.append({'kind': 'rolled_back', 'category': tp, 'from': prob['method'], 'to': prob['previous'],
-                               'text': f'{tp}: switched back from "{prob["method"]}" to "{prob["previous"]}" because the new method missed more '
-                                       f'({_mae(post, prob["method"]):.1f} vs {_mae(post, prob["previous"]):.1f} on {len(post)} rounds since the switch).'})
-            elif len(post) >= PROBATION_ROUNDS:
-                s['probation'] = None
-                events.append({'kind': 'confirmed', 'category': tp, 'to': prob['method'],
-                               'text': f'{tp}: "{prob["method"]}" kept after {len(post)} rounds on probation '
-                                       f'({_mae(post, prob["method"]):.1f} vs {_mae(post, prob["previous"]):.1f} for the previous method).'})
+        # Preserve any existing probation for review; reconstructed results cannot decide a rollback.
+        if s.get('probation'):
             continue
-
-        after = s.get('cooldown_after_round')
-        if after is not None:
-            if len([r for r in rows if r['round'] > after]) < COOLDOWN_ROUNDS:
-                continue
-            s['cooldown_after_round'] = None
-
         cand = s.get('candidate')
         if cand and cand['method'] == current:
             cand = s['candidate'] = None
@@ -150,23 +112,6 @@ def evaluate(tests, methods, state, now):
                                'text': f'{tp}: candidate "{cand["method"]}" no longer beats "{current}" by the strict bar and was dropped.'})
                 cand = None
             else:
-                post = [r for r in paired if r['round'] > cand['since_round']]
-                if len(post) >= _trial(cand['method']):
-                    if _mae(post, cand['method']) < _mae(post, current):
-                        methods[tp] = cand['method']
-                        s['probation'] = {'method': cand['method'], 'previous': current, 'since_round': latest, 'at': now}
-                        s['candidate'] = None
-                        events.append({'kind': 'promoted', 'category': tp, 'from': current, 'to': cand['method'],
-                                       'text': f'{tp}: switched from "{current}" to "{cand["method"]}". It beat the old method by at least '
-                                               f'{_gain(cand["method"]):.0%} overall and in every year ({_summary(paired, current, cand["method"])["challenger_mae"]} vs '
-                                               f'{_summary(paired, current, cand["method"])["incumbent_mae"]} average miss on {len(paired)} rounds) and '
-                                               f'stayed ahead on {len(post)} later rounds ({_mae(post, cand["method"]):.1f} vs {_mae(post, current):.1f}). '
-                                               'It reverts automatically if it then does worse.'})
-                    else:
-                        s['candidate'] = None
-                        events.append({'kind': 'candidate_dropped', 'category': tp, 'method': cand['method'],
-                                       'text': f'{tp}: candidate "{cand["method"]}" did not stay ahead of "{current}" on the {len(post)} live trial rounds and was dropped.'})
-                    continue
                 continue
 
         best = None
@@ -183,8 +128,8 @@ def evaluate(tests, methods, state, now):
             s['candidate'] = {'method': method, 'since_round': latest, 'at': now, **_summary(paired, current, method)}
             events.append({'kind': 'candidate', 'category': tp, 'method': method,
                            'text': f'{tp}: "{method}" beats "{current}" by the strict bar ({s["candidate"]["challenger_mae"]} vs '
-                                   f'{s["candidate"]["incumbent_mae"]} average miss on {len(paired)} rounds). It now needs to stay ahead '
-                                   f'for {_trial(method)} more rounds before the machine switches.'})
+                                   f'{s["candidate"]["incumbent_mae"]} average miss on {len(paired)} retrospective rounds). '
+                                   'No automatic switch: frozen pre-draw paired evidence is required.'})
     return methods, state, events
 
 

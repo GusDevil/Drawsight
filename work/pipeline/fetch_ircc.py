@@ -1,12 +1,12 @@
 """Get IRCC's newest rounds and write the ones the model doesn't have yet, in ingest.py's pipe format.
 Usage: python3 fetch_ircc.py <out.txt>    Exit code 0 = ok (file may be empty), 3 = no source answered (nothing written).
 Two sources:
-  1. canada.ca directly, once, identifying ourselves plainly. It often refuses requests from cloud servers such as GitHub's.
+  1. canada.ca directly, with bounded retries for transient failures, identifying ourselves plainly.
   2. work/feed/watcher_rounds.txt: the owner's Express Entry watchers (Claude scheduled tasks, every 30 minutes on weekdays) read IRCC's
      feed the permitted way, and when they find a new round they add its line here (same pipe format) and push it, which starts
      this machine. ingest.py checks every line the same way (IRCC's band counts must add up), whichever source it came from.
 canada.ca is used when it answers. The watchers' file can provide new rows, but it does not prove that IRCC's feed is current."""
-import importlib.util, json, os, sys, urllib.request
+import importlib.util, json, os, sys, time, urllib.error, urllib.request
 import pandas as pd
 URL = 'https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json'   # English: ingest.py reads the English round names
 UA = 'DrawSight/1.0 (Express Entry forecasts; +https://expressentrydrawsight.com; contact@expressentrydrawsight.com)'
@@ -18,7 +18,19 @@ base = lambda n: str(n).strip().rstrip('ab')
 
 def from_ircc():
     req = urllib.request.Request(URL, headers={'User-Agent': UA, 'Accept': 'application/json'})
-    with urllib.request.urlopen(req, timeout=20) as response:
+    for attempt in range(3):
+        try:
+            response = urllib.request.urlopen(req, timeout=20)
+            break
+        except urllib.error.HTTPError as error:
+            if attempt == 2 or (error.code != 429 and error.code < 500):
+                raise
+        except (OSError, TimeoutError):
+            if attempt == 2:
+                raise
+        print(f'IRCC feed temporarily unavailable; retrying ({attempt + 1}/2)', file=sys.stderr)
+        time.sleep(2 ** attempt)
+    with response as response:
         if response.geturl() != URL:
             raise ValueError('IRCC feed redirected to a different URL')
         raw = response.read(5_000_001)

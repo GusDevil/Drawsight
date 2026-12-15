@@ -1,6 +1,6 @@
 """Generated forecasting methods shared by the weekly search (innovate.py), the method selector and the site export.
-Each generated method is a function of the base methods' calls for a round and of the type's earlier rounds only (nested walk-forward),
-so its test results are honest and the site can compute the same method for the next round."""
+Each generated method uses base-method calls and earlier rounds only. Base calls can be reconstructed and may use actual round
+sizes, so nested selection alone does not make the overall comparison prospective."""
 import itertools
 import numpy as np
 BASE = ['simulation', 'ensemble', 'last_size_adj', 'mean_last3', 'repeat_last']

@@ -316,7 +316,7 @@ jobs:
 
           $FLAGS
 
-          The machine does not switch methods on this flag alone: method_selector.py switches only after its own stricter bar and live trial, and tells you with a separate notice. This list is a retrospective result for information. These results are not prospective promotion evidence; review the paired data and promotion safeguards before considering a change." || true
+          Automatic method switching is paused. This list is retrospective and is not prospective promotion evidence; review frozen pre-draw paired forecasts before considering a change." || true
           fi
       - name: Fail when machine state is not healthy
         if: always() && steps.machine.outcome != 'skipped'

@@ -770,6 +770,27 @@ class CompletedWeekScoreTests(unittest.TestCase):
 
 
 class FeedFallbackTests(unittest.TestCase):
+    def test_transient_feed_error_is_retried_before_fallback(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            (work / "ee_model/data").mkdir(parents=True)
+            shutil.copy(WORK / "ee_model/data/ircc_rounds.csv", work / "ee_model/data")
+            response = mock.MagicMock()
+            response.__enter__.return_value.geturl.return_value = (
+                "https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json"
+            )
+            response.__enter__.return_value.read.return_value = json.dumps({
+                "rounds": [{"drawNumber": str(n)} for n in range(1000, 1101)]
+            }).encode()
+            with mock.patch.dict(os.environ, {"EE_WORK": str(work), "IRCC_EVIDENCE_DIR": ""}), \
+                 mock.patch.object(sys, "argv", ["fetch_ircc.py", str(work / "out.txt")]), \
+                 mock.patch("urllib.request.urlopen", side_effect=[OSError("temporary"), response]) as fetch, \
+                 mock.patch("time.sleep") as sleep, contextlib.redirect_stdout(io.StringIO()) as text:
+                runpy.run_path(str(WORK / "pipeline/fetch_ircc.py"), run_name="__main__")
+            self.assertEqual(fetch.call_count, 2)
+            sleep.assert_called_once_with(1)
+            self.assertIn("FEED OK via canada.ca", text.getvalue())
+
     def test_redirected_or_oversized_feed_is_not_captured(self):
         official = "https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json"
         for final_url, raw, message in (
@@ -838,11 +859,13 @@ class FeedFallbackTests(unittest.TestCase):
             args = ["fetch_ircc.py", str(output)]
             with mock.patch.dict(os.environ, {"EE_WORK": str(work)}), \
                  mock.patch.object(sys, "argv", args), \
-                 mock.patch("urllib.request.urlopen", side_effect=OSError("unavailable")), \
+                 mock.patch("urllib.request.urlopen", side_effect=OSError("unavailable")) as fetch, \
+                 mock.patch("time.sleep"), \
                  contextlib.redirect_stdout(io.StringIO()) as text:
                 with self.assertRaises(SystemExit) as result:
                     runpy.run_path(str(WORK / "pipeline/fetch_ircc.py"), run_name="__main__")
             self.assertEqual(result.exception.code, 3)
+            self.assertEqual(fetch.call_count, 3)
             self.assertIn("freshness is unknown", text.getvalue())
             self.assertFalse(output.exists())
 
@@ -858,9 +881,11 @@ class FeedFallbackTests(unittest.TestCase):
             with mock.patch.dict(os.environ, {"EE_WORK": str(work)}), \
                  mock.patch.object(sys, "argv", ["fetch_ircc.py", str(output)]), \
                  mock.patch("urllib.request.urlopen", side_effect=OSError("unavailable")), \
+                 mock.patch("time.sleep"), \
                  contextlib.redirect_stdout(io.StringIO()) as text:
                 runpy.run_path(str(WORK / "pipeline/fetch_ircc.py"), run_name="__main__")
             self.assertIn("WATCHER FALLBACK:", text.getvalue())
+            self.assertTrue(text.getvalue().startswith("WATCHER FALLBACK:"))
             self.assertEqual(output.read_text(), line + "\n")
 
 
