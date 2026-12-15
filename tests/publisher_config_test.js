@@ -57,6 +57,19 @@ test('static landing and information pages expose navigation and contact', () =>
   }
 });
 
+test('support links use the same Stripe checkout and preserve suggested CAD amounts', () => {
+  const homepage = read('index.html');
+  const section = homepage.match(/<section class="support-card"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section);
+  const checkout = read('assets/app.js').match(/supportUrl:\s*'([^']+)'/)?.[1];
+  assert.ok(checkout);
+  const links = [...section.matchAll(/href="([^"]+)"/g)].map(match => new URL(match[1]));
+  assert.deepEqual(links.map(url => url.searchParams.get('prefilled_amount')), ['500', '1000', '1500', '2000', null]);
+  for (const link of links) assert.equal(link.origin + link.pathname, checkout);
+  assert.match(section, /entirely optional/);
+  assert.match(read('privacy.html'), /Stripe's privacy policy/);
+});
+
 test('interactive pages provide meaningful fallback content', () => {
   for (const file of ['calculator.html', 'forecasts.html', 'lookback.html', 'pool.html', 'record.html']) {
     const html = read(file);
