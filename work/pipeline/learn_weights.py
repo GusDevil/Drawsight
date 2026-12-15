@@ -2,7 +2,9 @@
 weight_main = inverse-MSE share of the equation model vs the pool simulation on scored post-Nov 3 healthcare rounds, shrunk toward
 50/50 with 4 pseudo-rounds (2 rounds cannot move it past ~70/30). Writes a proposal, not production weights.
 Usage: python3 learn_weights.py"""
-import json, os, math, pandas as pd, numpy as np
+import json, os, sys, math, pandas as pd, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from scoring_comparability import comparable_forecasts
 W = os.environ.get('EE_WORK', '/home/claude/work'); L = f'{W}/ee_model/live'; P = os.path.dirname(os.path.abspath(__file__))
 approved = json.load(open(f'{P}/approved_model_weights.json'))
 hc = approved['Healthcare']
@@ -16,6 +18,9 @@ w = dict(main=0.5, sandbox=0.5, n_scored=0, note='50/50 until post-Nov 3 healthc
 if os.path.exists(f'{L}/accuracy_all.csv'):
     a = pd.read_csv(f'{L}/accuracy_all.csv')
     a = a[(a.type == 'Healthcare') & (pd.to_datetime(a.date) >= '2026-11-03') & a.error.notna()]
+    a = comparable_forecasts(a)
+    if a.duplicated(['round', 'source']).any():
+        raise ValueError('Duplicate source forecast for the same round')
     m = a[a.source == 'hc_model'].set_index('round').error; s = a[a.source == 'pool simulation'].set_index('round').error
     both = m.index.intersection(s.index)
     if len(both):

@@ -144,7 +144,7 @@ for g in ("small", "mid", "large"):
 group_p = {g: round(gw[g] / gt, 3) for g in gw}
 
 # ---------------- predictive simulation
-cal = CAL.get("Healthcare", {}).get("hc_model", CAL.get("Healthcare", {}).get("_all", {})).get("factor", 1.0)
+cal = CAL.get("Healthcare", {}).get("hc_model", {}).get("factor", 1.0)
 N = 40000
 sig = sigma * cal * np.sqrt(max(n_pre - 4, 1) / rng.chisquare(max(n_pre - 4, 1), N))
 kap = rng.normal(kappa_m, kappa_sd, N)

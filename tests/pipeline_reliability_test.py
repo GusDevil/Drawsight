@@ -297,11 +297,22 @@ class PipelineTests(unittest.TestCase):
 
     def test_guardrail_failure_blocks_preregistration(self):
         (self.work / "ee_model/live/accuracy_log.csv").write_text(
-            "type,forecast,in_range\nHealthcare,500,False\nHealthcare,501,False\n"
+            "type,forecast,in_range,size,size_used,scenario\n"
+            "Healthcare,500,False,1000,1000,\nHealthcare,501,False,1000,1000,\n"
         )
         state, calls = self.execute()
         self.assertTrue(any("outside the stated range" in item for item in state["review"]))
         self.assertNotIn("prereg_models.py", calls)
+
+    def test_guardrail_ignores_different_size_and_hindsight_calls(self):
+        (self.work / "ee_model/live/accuracy_log.csv").write_text(
+            "type,forecast,in_range,size,size_used,scenario\n"
+            "Healthcare,500,False,2000,1000,\n"
+            "Healthcare,501,False,1000,1000,cec_first\n"
+        )
+        state, calls = self.execute()
+        self.assertFalse(any("outside the stated range" in item for item in state["review"]))
+        self.assertIn("prereg_models.py", calls)
 
     def test_failed_preregistration_sets_retry_and_reexports_review(self):
         state, calls = self.execute("prereg_models.py")
@@ -322,6 +333,14 @@ class PipelineTests(unittest.TestCase):
     def test_failed_model_blocks_combination(self):
         state, calls = self.execute("hc_model.py")
         self.assertNotIn("combine_auto.py", calls)
+        self.assertFalse(state["healthcare_combined_available"])
+        self.assertTrue(state["pending_rebuild"])
+
+    def test_failed_calibration_blocks_combination_and_registration(self):
+        state, calls = self.execute("calibrate.py")
+        self.assertIn("calibrate.py", calls)
+        self.assertNotIn("combine_auto.py", calls)
+        self.assertNotIn("prereg_models.py", calls)
         self.assertFalse(state["healthcare_combined_available"])
         self.assertTrue(state["pending_rebuild"])
 
@@ -906,32 +925,36 @@ class WeightApprovalTests(unittest.TestCase):
             work = Path(temp)
             (work / "pipeline").mkdir()
             (work / "ee_model/live").mkdir(parents=True)
-            for name in ("learn_weights.py", "approved_model_weights.json", "machine_state.json"):
+            for name in ("learn_weights.py", "scoring_comparability.py", "approved_model_weights.json", "machine_state.json"):
                 shutil.copy(WORK / "pipeline" / name, work / "pipeline")
             state_path = work / "pipeline/machine_state.json"
             original = state_path.read_bytes()
             (work / "ee_model/live/accuracy_all.csv").write_text(
-                "type,date,error,source,round\n"
-                "Healthcare,2026-11-20,1,hc_model,1\n"
-                "Healthcare,2026-11-20,20,pool simulation,1\n"
+                "type,date,error,source,round,size,size_used,scenario\n"
+                "Healthcare,2026-11-20,1,hc_model,1,1000,1000,\n"
+                "Healthcare,2026-11-20,20,pool simulation,1,1000,1000,\n"
+                "Healthcare,2026-11-21,1,hc_model,2,2000,1000,\n"
+                "Healthcare,2026-11-21,20,pool simulation,2,2000,2000,\n"
             )
-            result = subprocess.run([sys.executable, str(work / "pipeline/learn_weights.py")],
+            result = subprocess.run([sys.executable, "-I", str(work / "pipeline/learn_weights.py")],
                                     env={**os.environ, "EE_WORK": str(work)}, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             proposal = json.loads((work / "pipeline/model_weight_proposal.json").read_text())
             self.assertTrue(proposal["verification_required"])
             self.assertNotEqual(proposal["approved"]["main"], proposal["proposed"]["main"])
+            self.assertEqual(proposal["proposed"]["n_scored"], 1)
             self.assertEqual(state_path.read_bytes(), original)
 
     def test_invalid_approved_weights_fail_closed(self):
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)
             (work / "pipeline").mkdir()
-            shutil.copy(WORK / "pipeline/learn_weights.py", work / "pipeline")
+            for name in ("learn_weights.py", "scoring_comparability.py"):
+                shutil.copy(WORK / "pipeline" / name, work / "pipeline")
             (work / "pipeline/approved_model_weights.json").write_text(
                 '{"Healthcare":{"main":0.8,"sandbox":0.8}}'
             )
-            result = subprocess.run([sys.executable, str(work / "pipeline/learn_weights.py")],
+            result = subprocess.run([sys.executable, "-I", str(work / "pipeline/learn_weights.py")],
                                     env={**os.environ, "EE_WORK": str(work)}, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("must sum to 1", result.stderr)

@@ -16,7 +16,7 @@ class ProspectivePreregistrationTests(unittest.TestCase):
     def setUp(self):
         self.protocol = {
             "schema_version": 1,
-            "repository": "Drawsight/Drawsight",
+            "repository": "GusDevil/Drawsight",
             "evaluation_id": "cec-forward-test-2027",
             "category": "CEC",
             "window_start": "2027-01-01",
@@ -46,7 +46,7 @@ class ProspectivePreregistrationTests(unittest.TestCase):
             "merge_commit_sha": self.merge_sha,
             "user": {"login": "author"},
             "head": {"sha": self.head_sha},
-            "base": {"repo": {"full_name": "Drawsight/Drawsight"}, "ref": "main"},
+            "base": {"repo": {"full_name": "GusDevil/Drawsight"}, "ref": "main"},
         }
         self.reviews = [[{
             "state": "APPROVED", "commit_id": self.head_sha, "submitted_at": "2026-12-19T12:00:00Z",
@@ -64,10 +64,10 @@ class ProspectivePreregistrationTests(unittest.TestCase):
             if "/contents/" in endpoint:
                 if "/contents/docs/model-evaluations/" in endpoint:
                     body = self.protocol_bytes if content is None else content
-                elif endpoint.startswith("repos/Drawsight/Drawsight/contents/work/model_lab/prospective_score.py?"):
+                elif endpoint.startswith("repos/GusDevil/Drawsight/contents/work/model_lab/prospective_score.py?"):
                     body = Path(prospective_score.__file__).read_bytes()
                 elif endpoint.startswith(
-                        "repos/Drawsight/Drawsight/contents/work/model_lab/prospective_preregistration.py?"):
+                        "repos/GusDevil/Drawsight/contents/work/model_lab/prospective_preregistration.py?"):
                     body = Path(prospective_preregistration.__file__).read_bytes()
                 else:
                     raise AssertionError(endpoint)

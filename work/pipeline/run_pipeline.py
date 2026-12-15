@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 W = os.environ.get('EE_WORK', '/home/claude/work'); L = f'{W}/ee_model/live'; SBX = f'{W}/sandbox'; P = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, P)
 from live_pool_snapshot import select as select_live_pool_snapshot
+from scoring_comparability import comparable_forecasts
 SITE = sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else os.environ.get('SITE_DIR', f'{W}/site')
 NOW = lambda: datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
 ST_F = f'{P}/machine_state.json'
@@ -147,7 +148,8 @@ fresh = T[T['round'] > int(st.get('last_round_seen', last['round']))]
 if len(fresh):
     if not direct_feed_fresh:
         run('score', PY + ['score.py', '--skip-weekcalls'])
-    run('learn_cec', PY + ['learn_cec.py']); run('calibrate', PY + ['calibrate.py'])
+    run('learn_cec', PY + ['learn_cec.py'])
+run('calibrate', PY + ['calibrate.py'])
 # ---- 3. calendar for the main model (same rules as the simulation's calendar) ----
 try:
     sys.path.insert(0, f'{SBX}/src'); import forecast as FC, engine as E
@@ -245,7 +247,7 @@ if weights_ok:
     st['weights'] = json.load(open(f'{P}/approved_model_weights.json'))
     save_state()
 failed_steps = {s['step'] for s in steps if s['status'] == 'failed'}
-combine_ready = simulation_ok and not failed_steps.intersection({'calendar', 'week_call', 'hc_model', 'learn_weights'})
+combine_ready = simulation_ok and not failed_steps.intersection({'calendar', 'week_call', 'calibrate', 'hc_model', 'learn_weights'})
 combined = run('combine', [sys.executable, 'src/combine_auto.py'], cwd=SBX)[0] if combine_ready else False
 if not combine_ready:
     review.append('Healthcare combination unavailable because an input step failed')
@@ -255,7 +257,9 @@ save_state()
 exported, _ = run('export', PY + [f'{P}/export_site.py', SITE], cwd=P)
 # ---- 7. guardrails G3, G4 ----
 if os.path.exists(f'{L}/accuracy_log.csv'):
-    a = pd.read_csv(f'{L}/accuracy_log.csv').dropna(subset=['forecast'])
+    a = pd.read_csv(f'{L}/accuracy_log.csv').dropna(subset=['forecast', 'in_range'])
+    if len(a):
+        a = comparable_forecasts(a)
     for tp, g in a.groupby('type'):
         g = g.tail(3)
         if len(g) >= 2 and (~g.in_range.astype(bool)).sum() >= 2: review.append(f'{tp}: 2 of the last 3 calls outside the stated range')

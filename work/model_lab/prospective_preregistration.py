@@ -14,7 +14,7 @@ from pathlib import Path
 from work.model_lab import prospective_score
 
 
-REPOSITORY = "Drawsight/Drawsight"
+REPOSITORY = "GusDevil/Drawsight"
 FINGERPRINT_KEYS = {"candidate", "walk_forward_draws", "typemap"}
 MIN_WINDOW_DAYS = 365
 MIN_PAIRED_ROUNDS = 30

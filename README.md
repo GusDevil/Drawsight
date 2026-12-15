@@ -26,6 +26,8 @@
   selected static assets against the checked-out commit, and representative encoded and normalized paths for internal
   data and filtered forecast, week, history, scorecard, and metadata files. The HTML comparison permits a recognized Cloudflare challenge
   script inserted before `</body>`; a match does not establish the running Worker version.
+  Published machine and last successful direct-feed timestamps must both be within 36 hours, with no reported feed failures.
+  This GitHub-hosted check is separate from the machine job, but it is not an independent external uptime monitor.
 - `HOSTING-GUIDE.md`: how to put it online, AdSense, taxes, upkeep.
 - `tools/set_domain.py`: change the domain and contact email everywhere in one command.
 - Domain: expressentrydrawsight.com (contact@expressentrydrawsight.com).
@@ -47,6 +49,14 @@ retrospective tests use the actual round size and do not provide prospective pro
 review, not automatic promotion. The registry records the configured method IDs; editing it does not switch
 the forecasting implementation. The new-round report is `work/pipeline/category_review_latest.json`.
 Failed review steps fail the workflow rather than being reported as a successful comparison.
+
+Live range calibration, recent-error bias adjustments and healthcare weight proposals use only
+forecasts at the actual invitation size (or recorded as size-independent). Scenario-specific
+forecasts selected after observing subsequent events are excluded. Calibration is source-specific:
+several forecasts for the same round are not pooled as independent evidence, and healthcare does
+not borrow a calibration factor from other sources. Recent-error adjustments use the same
+`next_round` source rather than combining errors from different primary models. These filters do not establish prospective
+accuracy or authorize automatic model changes.
 
 The manually triggered Research source check preserves verified observation reports and captured
 official-source bytes in a private S3-compatible bucket as well as an expiring Actions artifact.

@@ -11,6 +11,7 @@ CAUTION: before the first post-Nov 3, 2026 round of a type, these are NO-CHANGE 
 use registry.json (made with the full rescore model, data_ircc/final7.py) for those rounds instead."""
 import sys, os, json, itertools, importlib, numpy as np, pandas as pd
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', 'pipeline')); import ircc_calendar as IC
+from scoring_comparability import recent_source_bias
 B = "/home/claude"; L = f"{B}/ee_model/live"
 CFG = json.load(open(f"{L}/config.json")); ERR = json.load(open(f"{L}/err90.json"))
 T = pd.read_csv(f"{B}/ee_model/data/ircc_rounds.csv", parse_dates=["date", "asof"]).sort_values(["date", "round"])
@@ -22,14 +23,12 @@ exec(open(f"{B}/bt/improve_cat.py").read().split("MODELS = {")[0].replace('D = p
 naive, flow, level, med4 = ns["naive"], ns["flow"], ns["level"], ns["med4"]
 def avg3(prev, g, n):
     v = [f(prev, g, n) for f in (level, flow, naive)]; v = [x for x in v if x is not None]; return float(np.mean(v))
-# live bias learned from scored live forecasts (walk-forward): mean error of the last 6, if >= 3
-LOG = f"{L}/accuracy_log.csv"
-live = pd.read_csv(LOG) if os.path.exists(LOG) else pd.DataFrame(columns=["type", "error"])
+# Source-specific live bias: mean comparable error of the last 6 rounds, if >= 3.
+LOG = f"{L}/accuracy_all.csv"
+live = pd.read_csv(LOG) if os.path.exists(LOG) else pd.DataFrame(columns=["type", "error", "source", "round"])
 if "error" not in live.columns: live["error"] = np.nan  # rows with no pre-round forecast (e.g. unforecast PNP) carry no error
-live = live[live.error.notna()]
 def live_bias(t):
-    e = live[live.type == t].error.astype(float).values[-6:]
-    return float(np.mean(e)) if len(e) >= 3 else None
+    return recent_source_bias(live, t, "next_round")
 BANDS = [("0-300", 0, 300, "dd17"), ("301-350", 301, 350, "dd16"), ("351-400", 351, 400, "dd15"), ("401-410", 401, 410, "dd14"), ("411-420", 411, 420, "dd13"),
          ("421-430", 421, 430, "dd12"), ("431-440", 431, 440, "dd11"), ("441-450", 441, 450, "dd10"), ("451-460", 451, 460, "dd8"), ("461-470", 461, 470, "dd7"),
          ("471-480", 471, 480, "dd6"), ("481-490", 481, 490, "dd5"), ("491-500", 491, 500, "dd4"), ("501-600", 501, 600, "dd2"), ("601-1200", 601, 1200, "dd1")]

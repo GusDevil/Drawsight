@@ -287,35 +287,7 @@ jobs:
       - name: Check published freshness and forecasts
         id: published
         continue-on-error: true
-        run: |
-          python3 - <<'PY'
-          import json
-          import os
-          from datetime import datetime, timedelta
-          from pathlib import Path
-          from zoneinfo import ZoneInfo
-
-          temp = Path(os.environ["RUNNER_TEMP"])
-          missing = [name for name in ("meta.json", "forecasts.json") if not (temp / name).is_file()]
-          if missing:
-              raise SystemExit(f"Cannot validate published health; browser fetch failed for: {', '.join(missing)}")
-          meta = json.loads((temp / "meta.json").read_text(encoding="utf-8"))
-          if meta.get("status") != "ok":
-              raise SystemExit(f"Published data is not healthy: {meta.get('status')!r}")
-          last_run = datetime.fromisoformat(meta["last_check"])
-          toronto = ZoneInfo("America/Toronto")
-          if last_run.tzinfo is None:
-              last_run = last_run.replace(tzinfo=toronto)
-          age = datetime.now(toronto) - last_run.astimezone(toronto)
-          if age > timedelta(hours=36) or age < -timedelta(minutes=10):
-              raise SystemExit(f"Published machine run is stale or future-dated: age={age}")
-          forecasts = json.loads((temp / "forecasts.json").read_text(encoding="utf-8"))
-          healthcare = forecasts.get("healthcare", {}).get("by_week", [])
-          rows = forecasts.get("types", {}).get("Healthcare", {}).get("next", {}).get("rows", [])
-          if not healthcare or not rows:
-              raise SystemExit("Published healthcare forecasts are empty")
-          print(f"Production health OK; {len(healthcare)} healthcare weeks and {len(rows)} rows published")
-          PY
+        run: python3 .github/scripts/check_published_health.py "$RUNNER_TEMP"
       - name: Compare deployed static assets with this commit
         id: assets
         continue-on-error: true
