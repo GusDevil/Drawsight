@@ -85,7 +85,7 @@ section { margin-bottom: 8px; }
 .home-heading .eyebrow { margin-bottom: 6px; }
 .home-heading .lede { margin-bottom: 0; }
 #home-live { min-height: 100vh; }
-.support-card { margin: 40px 0 0; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 14px rgba(15,35,71,.05); }
+.support-card { margin: 24px 0 32px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 14px rgba(15,35,71,.05); }
 .support-card h2 { margin: 0 0 10px; }
 .support-card p:last-child { margin-bottom: 0; }
 .support-amounts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }

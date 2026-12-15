@@ -61,6 +61,8 @@ test('support links use the same Stripe checkout and preserve suggested CAD amou
   const homepage = read('index.html');
   const section = homepage.match(/<section class="support-card"[\s\S]*?<\/section>/)?.[0];
   assert.ok(section);
+  assert.ok(homepage.indexOf('<!-- HOME_INTRO_END -->') < homepage.indexOf(section));
+  assert.ok(homepage.indexOf(section) < homepage.indexOf('<div id="home-live">'));
   const checkout = read('assets/app.js').match(/supportUrl:\s*'([^']+)'/)?.[1];
   assert.ok(checkout);
   const links = [...section.matchAll(/href="([^"]+)"/g)].map(match => new URL(match[1]));
