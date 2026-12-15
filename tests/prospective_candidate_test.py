@@ -40,8 +40,21 @@ class ProspectiveCandidateTests(unittest.TestCase):
         self.assertEqual(cec["by_size"][0]["baseline"], 520)
         self.assertEqual(cec["by_size"][1]["baseline"], 510)
         self.assertEqual(cec["calibration_rounds"], 11)
+        self.assertEqual(cec["size_policy"], "log_interpolate_within_grid_v1")
         self.assertIsNotNone(cec["by_size"][0]["challenger_low"])
         self.assertIn("Unknown", result["excluded"])
+
+    def test_only_verified_mean_of_past_cutoffs_is_size_independent(self):
+        site = copy.deepcopy(self.site)
+        site["types"]["CEC"]["next"] = {
+            "source": "mean_last3",
+            "rows": [{"size": 2000, "cutoff": 510, "low": 500, "high": 520}],
+        }
+        result = predict(self.rounds, site, self.now)
+        self.assertEqual(result["categories"]["CEC"]["size_policy"], "mean_last3_size_independent_v1")
+        site["types"]["CEC"]["next"]["rows"][0]["cutoff"] = 509
+        result = predict(self.rounds, site, self.now)
+        self.assertEqual(result["categories"]["CEC"]["size_policy"], "log_interpolate_within_grid_v1")
 
     def test_same_day_and_future_rounds_are_rejected(self):
         for day in (self.now.date(), self.now.date() + timedelta(days=1)):

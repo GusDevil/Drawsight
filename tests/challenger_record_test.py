@@ -61,6 +61,17 @@ class ChallengerRecordTests(unittest.TestCase):
         self.assertTrue(all(r["status"] == "excluded" for r in self.result([self.outcome, second])))
         self.assertEqual(self.result([{**self.outcome, "drawCRS": "500"}])[0]["challenger_error"], -5)
 
+    def test_public_record_labels_interpolation_and_keeps_bounds(self):
+        category = self.candidate["categories"]["CEC"]
+        category["size_policy"] = "log_interpolate_within_grid_v1"
+        category["by_size"].append({**category["by_size"][0], "size": 8000,
+                                    "baseline": 480, "baseline_low": 470, "baseline_high": 490})
+        row = self.result([{**self.outcome, "drawSize": "4,000"}])[0]
+        self.assertEqual(row["status"], "scored")
+        self.assertEqual(row["size_basis"], "interpolated")
+        self.assertEqual(row["size_bounds"], [2000, 8000])
+        self.assertEqual(row["challenger_low"], 485)
+
     def test_rejects_mismatched_public_values_and_index_timing(self):
         public = copy.deepcopy(self.public)
         public["categories"]["CEC"][0]["cutoff"] = 400

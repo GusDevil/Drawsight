@@ -72,9 +72,9 @@ jobs:
             --source-state "$RUNNER_TEMP/official-source-evidence"
           code=$?
           set -e
-          # exit 2 means some official sources were unavailable; the gap stays in the report and nothing is promoted
+          # Exit 2 means research evidence is incomplete; the report explains the gap and nothing is promoted.
           if [ "$code" -eq 2 ]; then
-            echo "::warning::Research cycle incomplete: some official sources were unavailable (recorded as an evidence gap)."
+            echo "::warning::Research cycle incomplete: see the preserved report for evidence gaps."
             exit 0
           fi
           exit "$code"

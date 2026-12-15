@@ -109,7 +109,9 @@ feature needs an auditable source and an ablation test; a proposed blend needs t
 
 `prospective_candidate` creates a research-only next-round challenger from a restored machine forecast archive and its linked
 official-source archive. It verifies both manifests and files, reconciles every training round with the official feed, rejects
-same-day outcomes, and pairs the candidate with the site's recorded forecast at each listed size. The challenger adapts among
+same-day outcomes, and pairs the candidate with the site's recorded forecast at each listed size. New candidate archives also
+freeze a size-matching policy: log-size interpolation strictly between saved sizes, or a size-independent baseline only when
+the recorded `mean_last3` forecast is verified against the earlier cutoff history. The challenger adapts among
 simple past-cutoff methods; it does not use a future round's actual date or size, so its cutoff is the same at every size. Its
 interval uses past adaptive residuals and may be absent when data are scarce.
 
@@ -145,16 +147,19 @@ the bucket. Restore with `--kind manual --run-id RUN --attempt ATTEMPT --restore
 `prospective_score` can compare restored candidate reports with a later restored official-source archive. Its `--reports`
 file is a JSON list of `{"path": "/path/to/candidate.json", "sha256": "..."}` entries. Supply
 `--source-dir DIR --source-manifest-sha256 HASH --run-id RUN --attempt ATTEMPT --start YYYY-MM-DD --output NEW_FILE`.
-It uses the latest report before midnight UTC on each draw date, scores only an exact listed invitation size, and reports
-excluded rounds rather than substituting an older or differently sized forecast. It rejects mixed challenger code versions
-and reports accuracy, bias, and available interval coverage by category. It always blocks promotion: the supplied hashes and
-runner timestamps do not independently prove preregistration, and a frozen protocol, validated baseline identity, promotion
-gates and rollback mechanism are still required.
+It uses the latest report before midnight UTC on each draw date. New reports may score a size-independent forecast or
+interpolate between saved sizes under their frozen policy; it never extrapolates or substitutes an older report. Older
+archives without a policy remain exact-size-only. Scored records identify the basis and interpolation endpoints. It rejects
+mixed challenger code versions and reports accuracy, bias, interval coverage and mean interval width by category. The
+`log_interpolate_within_grid_v1` policy uses the linear fraction between log invitation counts for the saved point
+forecasts and range bounds; it does not assert that the original model produced that exact intermediate value. It always
+blocks promotion: the supplied hashes and runner timestamps do not independently prove preregistration, and a frozen
+protocol, validated baseline identity, promotion gates and rollback mechanism are still required.
 
 The machine indexes each previously published challenger against its verified private archive, recording when the
 publication was observed. After a successful direct IRCC feed capture, `challenger_record` restores and verifies the
-official observation and the most recent challenger observed before midnight UTC on the draw date. It scores only the
-exact invitation size, explicitly excludes ambiguous or unsupported cases, and updates `site/data/challenger_record.json`.
+official observation and the most recent challenger observed before midnight UTC on the draw date. It follows that
+archive's size policy, explicitly excludes ambiguous or unsupported cases, and updates `site/data/challenger_record.json`.
 Later official corrections update the descriptive results. The lookback explorer can filter these research results,
 which may include different model versions; they are not promotion evidence. If archive verification fails, the workflow
 reports failure without blocking ordinary site updates or overwriting prior scores. Runner timestamps do not independently
@@ -1052,7 +1057,10 @@ merged into this repository before the window, with a final-commit approval from
 than the PR author; the verifier retrieves the merged bytes and reviews from GitHub and checks
 their SHA-256 against the local file. It pins the production source revision and all candidate
 code fingerprints, plus the exact scorer and gate source hashes at a pinned repository revision.
-The scorer also rejects a category whose archived baseline revision changes.
+The scorer also rejects a category whose archived baseline revision changes. Because the archived revision is the
+entire repository commit, routine machine data commits can change it even when model code is unchanged; such runs cannot
+currently be combined under one frozen baseline protocol. Do not treat this limitation as evidence of a model change or
+relax the identity check without a separately verified model-and-configuration identity.
 The protocol records `evaluation_id`, `category`, inclusive `window_start`/`window_end`,
 `baseline` (`id` and `revision`), `candidate` (`model_id` and `code_sha256`), `evaluation_code`
 (`revision`, `scorer_sha256`, and `gate_sha256`), and the four threshold fields below.

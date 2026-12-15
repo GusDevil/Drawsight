@@ -51,6 +51,12 @@ async function render(week, challenger = []) {
     challenger: 508, challenger_error: -2, challenger_low: 500, challenger_high: 515, challenger_in_range: true}]);
   assert.match(scored['#wk-body'].innerHTML, /Experimental challenger:<\/b> 508, miss -2/);
   assert.match(scored['#history-results'].innerHTML, /Experimental challenger \(research\)/);
+  const interpolated = await render({monday: '2026-12-07', week_call: null, rounds: [{
+    n: 1, type: 'CEC', date: '2026-12-09', size: 2000, cutoff: 510, models: [], matched: []
+  }]}, [{round: '1', type: 'CEC', date: '2026-12-09', size: 2000, actual: 510, status: 'scored',
+    challenger: 508, challenger_error: -2, size_basis: 'interpolated'}]);
+  assert.match(interpolated['#wk-body'].innerHTML, /estimated between saved sizes/);
+  assert.match(interpolated['#history-results'].innerHTML, /2000 \(interpolated\)/);
   const stale = await render({monday: '2026-12-07', week_call: null, rounds: [{
     n: 1, type: 'CEC', date: '2026-12-09', size: 2000, cutoff: 511, models: [], matched: []
   }]}, [{round: '1', type: 'CEC', date: '2026-12-09', size: 2000, actual: 510, status: 'scored',

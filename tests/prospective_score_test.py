@@ -46,6 +46,48 @@ class ProspectiveScoreTests(unittest.TestCase):
         result = score([older, latest, same_day], [self.outcome], self.observed, self.start)
         self.assertIn("does not include this category", result["excluded"][0]["reason"])
 
+    def test_interpolates_only_inside_predeclared_grid_and_reports_widths(self):
+        report = copy.deepcopy(self.report)
+        category = report["categories"]["CEC"]
+        category["size_policy"] = "log_interpolate_within_grid_v1"
+        category["by_size"].append({"size": 8000, "baseline": 480, "baseline_low": 460,
+                                    "baseline_high": 500, "challenger": 495,
+                                    "challenger_low": 485, "challenger_high": 505})
+        outcome = {**self.outcome, "drawSize": "4,000"}
+        result = score([report], [outcome], self.observed, self.start)
+        row = result["scored"][0]
+        self.assertEqual(row["size_basis"], "interpolated")
+        self.assertEqual(row["size_bounds"], [2000, 8000])
+        self.assertEqual(row["baseline"], 490)
+        self.assertEqual(result["summary"]["CEC"]["baseline_mean_interval_width"], 30)
+        self.assertEqual(result["summary"]["CEC"]["challenger_mean_interval_width"], 20)
+        for size in ("1,999", "8,001"):
+            result = score([report], [{**outcome, "drawSize": size}], self.observed, self.start)
+            self.assertEqual(result["scored"], [])
+        del category["size_policy"]
+        self.assertEqual(score([report], [outcome], self.observed, self.start)["scored"], [])
+
+    def test_size_independent_policy_and_invalid_claims(self):
+        report = copy.deepcopy(self.report)
+        category = report["categories"]["CEC"]
+        category["size_policy"] = "mean_last3_size_independent_v1"
+        category["baseline_source"] = "mean_last3"
+        result = score([report], [{**self.outcome, "drawSize": "7,000"}], self.observed, self.start)
+        self.assertEqual(result["scored"][0]["size_basis"], "size_independent")
+        category["baseline_source"] = "sandbox"
+        with self.assertRaisesRegex(ValueError, "size-independent"):
+            score([report], [self.outcome], self.observed, self.start)
+
+    def test_interpolation_does_not_invent_missing_challenger_interval(self):
+        report = copy.deepcopy(self.report)
+        category = report["categories"]["CEC"]
+        category["size_policy"] = "log_interpolate_within_grid_v1"
+        category["by_size"].append({**category["by_size"][0], "size": 8000,
+                                    "challenger_low": None, "challenger_high": None})
+        result = score([report], [{**self.outcome, "drawSize": "4,000"}], self.observed, self.start)
+        self.assertIsNone(result["scored"][0]["challenger_in_range"])
+        self.assertIsNone(result["summary"]["CEC"]["challenger_mean_interval_width"])
+
     def test_excludes_ambiguous_same_day_category_rounds(self):
         second = {**self.outcome, "drawNumber": "101"}
         result = score([self.report], [self.outcome, second], self.observed, self.start)

@@ -203,8 +203,17 @@ def predict(rounds, site, generated_at):
                           "baseline_low": low, "baseline_high": high,
                           "challenger_low": max(0, cutoff - radius) if radius is not None else None,
                           "challenger_high": cutoff + radius if radius is not None else None})
+        # A mean of past cutoffs does not depend on the future invitation count.
+        size_policy = "log_interpolate_within_grid_v1"
+        if next_round.get("source") == "mean_last3":
+            expected = round(statistics.mean(row["cutoff"] for row in history[kind][-3:]), 1)
+            fields = ("baseline", "baseline_low", "baseline_high")
+            if (all(abs(pair["baseline"] - expected) < 0.051 for pair in sizes) and
+                    all(all(pair[field] == sizes[0][field] for field in fields) for pair in sizes)):
+                size_policy = "mean_last3_size_independent_v1"
         paired[kind] = {
             "baseline_source": next_round.get("source"),
+            "size_policy": size_policy,
             "challenger_method": selected,
             "prior_comparisons": len(errors),
             "calibration_rounds": len(residuals),
@@ -221,6 +230,7 @@ def predict(rounds, site, generated_at):
         "limitations": [
             "Research only; this output does not authorize promotion.",
             "The challenger predicts the next category cutoff without using its actual date or invitation size.",
+            "Size comparisons use the frozen category policy: exact, size-independent, or log interpolation within saved sizes; never extrapolation.",
             "Intervals use earlier adaptive residuals and do not guarantee coverage.",
             "Input hashes and runner times do not independently authenticate input vintages or preregistration time.",
         ],

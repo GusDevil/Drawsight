@@ -30,6 +30,59 @@ def timestamp(value):
     return result.astimezone(timezone.utc)
 
 
+def paired_at_size(candidate, size):
+    pairs = candidate.get("by_size")
+    if not isinstance(pairs, list):
+        raise ValueError("Invalid paired forecast table")
+    fields = ("baseline", "challenger", "baseline_low", "baseline_high")
+    seen = set()
+    for pair in pairs:
+        if not isinstance(pair, dict):
+            raise ValueError("Invalid paired forecast row")
+        n = pair.get("size")
+        if isinstance(n, bool) or not isinstance(n, int) or n <= 0 or n in seen:
+            raise ValueError("Invalid or duplicate paired forecast size")
+        seen.add(n)
+        for field in fields:
+            value = pair.get(field)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                raise ValueError(f"Invalid paired forecast field {field}")
+        if not pair["baseline_low"] <= pair["baseline"] <= pair["baseline_high"]:
+            raise ValueError("Invalid baseline interval")
+        lo, hi = pair.get("challenger_low"), pair.get("challenger_high")
+        if (lo is None) != (hi is None):
+            raise ValueError("Incomplete challenger interval")
+        if lo is not None and (any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
+                                   for v in (lo, hi)) or not lo <= pair["challenger"] <= hi):
+            raise ValueError("Invalid challenger interval")
+    policy = candidate.get("size_policy")
+    if policy not in (None, "mean_last3_size_independent_v1", "log_interpolate_within_grid_v1"):
+        raise ValueError("Unknown paired forecast size policy")
+    if policy == "mean_last3_size_independent_v1":
+        if candidate.get("baseline_source") != "mean_last3" or not pairs:
+            raise ValueError("Invalid size-independent forecast")
+        keys = fields + ("challenger_low", "challenger_high")
+        if any(any(pair.get(key) != pairs[0].get(key) for key in keys) for pair in pairs):
+            raise ValueError("Inconsistent size-independent forecast")
+    exact = next((pair for pair in pairs if pair["size"] == size), None)
+    if exact:
+        return exact, "exact", None
+    if policy is None:
+        return None, None, None
+    if policy == "mean_last3_size_independent_v1":
+        return pairs[0], "size_independent", None
+    ordered = sorted(pairs, key=lambda pair: pair["size"])
+    for left, right in zip(ordered, ordered[1:]):
+        if left["size"] < size < right["size"]:
+            fraction = math.log(size / left["size"]) / math.log(right["size"] / left["size"])
+            result = {"size": size}
+            for field in fields + ("challenger_low", "challenger_high"):
+                a, b = left.get(field), right.get(field)
+                result[field] = None if a is None or b is None else a + fraction * (b - a)
+            return result, "interpolated", [left["size"], right["size"]]
+    return None, None, None
+
+
 def score(reports, official, observed_at, start):
     if observed_at.tzinfo is None or observed_at.utcoffset() is None:
         raise ValueError("Official observation time must include a timezone")
@@ -90,32 +143,18 @@ def score(reports, official, observed_at, start):
         candidate = report["categories"][row["type"]]
         if not isinstance(candidate.get("baseline_source"), str) or not candidate["baseline_source"]:
             raise ValueError("Invalid baseline model source")
-        pairs = candidate.get("by_size")
-        if not isinstance(pairs, list):
-            raise ValueError("Invalid paired forecast table")
-        sizes = [item.get("size") for item in pairs]
-        if len(set(sizes)) != len(sizes):
-            raise ValueError("Duplicate paired forecast size")
-        pair = next((item for item in pairs if item["size"] == row["size"]), None)
+        pair, size_basis, size_bounds = paired_at_size(candidate, row["size"])
         if pair is None:
             excluded.append({**base, "reason": "latest paired report does not include the actual size"})
             continue
-        for field in ("baseline", "challenger", "baseline_low", "baseline_high"):
-            value = pair.get(field)
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-                raise ValueError(f"Invalid paired forecast field {field}")
-        if not pair["baseline_low"] <= pair["baseline"] <= pair["baseline_high"]:
-            raise ValueError("Invalid baseline interval")
         lo, hi = pair.get("challenger_low"), pair.get("challenger_high")
-        if (lo is None) != (hi is None):
-            raise ValueError("Incomplete challenger interval")
-        if lo is not None and (any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
-                                   for v in (lo, hi)) or not lo <= pair["challenger"] <= hi):
-            raise ValueError("Invalid challenger interval")
         scored.append({
             **base, "generated_at": report["generated_at"], "baseline_source": candidate["baseline_source"],
             "candidate_code_sha256": report["code_sha256"], "baseline_revision": report["forecast_archive"]["source_revision"],
             "baseline": pair["baseline"], "challenger": pair["challenger"],
+            "size_basis": size_basis, "size_bounds": size_bounds,
+            "baseline_low": pair["baseline_low"], "baseline_high": pair["baseline_high"],
+            "challenger_low": lo, "challenger_high": hi,
             "baseline_error": pair["baseline"] - row["actual"],
             "challenger_error": pair["challenger"] - row["actual"],
             "baseline_in_range": pair["baseline_low"] <= row["actual"] <= pair["baseline_high"],
@@ -137,8 +176,11 @@ def score(reports, official, observed_at, start):
             "baseline_bias": statistics.mean(row["baseline_error"] for row in group) if group else None,
             "challenger_bias": statistics.mean(row["challenger_error"] for row in group) if group else None,
             "baseline_interval_coverage": statistics.mean(row["baseline_in_range"] for row in group) if group else None,
+            "baseline_mean_interval_width": statistics.mean(row["baseline_high"] - row["baseline_low"] for row in group) if group else None,
             "challenger_interval_count": len(intervals),
             "challenger_interval_coverage": statistics.mean(intervals) if intervals else None,
+            "challenger_mean_interval_width": statistics.mean(row["challenger_high"] - row["challenger_low"]
+                for row in group if row["challenger_low"] is not None) if intervals else None,
             "excluded_rounds": sum(row["type"] == kind for row in excluded),
         }
     return {
@@ -149,6 +191,7 @@ def score(reports, official, observed_at, start):
             "The supplied report hashes and local timestamps are not independent proof of preregistration.",
             "The promotion gate requires an independently reviewed, time-anchored protocol and frozen candidate and baseline identities.",
             "This descriptive report does not establish a statistically reliable improvement or authorize promotion.",
+            "Interpolated values estimate the forecast between saved sizes; no out-of-grid extrapolation is scored.",
         ],
     }
 

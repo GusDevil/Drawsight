@@ -131,11 +131,11 @@ def score_rounds(index, official, observed, load):
                     raise ValueError("Official round was not scored or excluded")
                 results.append({**base, "status": "excluded", "reason": excluded["reason"]})
                 continue
-            pair = next(item for item in candidate["categories"][base["type"]]["by_size"] if item["size"] == base["size"])
             results.append({**base, "status": "scored", "generated_at": match["generated_at"],
                             "baseline": match["baseline"], "baseline_error": match["baseline_error"],
                             "challenger": match["challenger"], "challenger_error": match["challenger_error"],
-                            "challenger_low": pair.get("challenger_low"), "challenger_high": pair.get("challenger_high"),
+                            "size_basis": match["size_basis"], "size_bounds": match["size_bounds"],
+                            "challenger_low": match["challenger_low"], "challenger_high": match["challenger_high"],
                             "challenger_in_range": match["challenger_in_range"]})
     return {"schema_version": 1, "first_forecast_at": entries[0][1]["generated_at"], "rounds": results}
 
