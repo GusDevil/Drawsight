@@ -427,6 +427,8 @@ def models_for(n):
                         size_used=str(r.size_used), forecast=r1(r.forecast), low=r1(r.low) if pd.notna(r.low) else None, high=r1(r.high) if pd.notna(r.high) else None,
                         margin=r1(SAVED_MARGIN.get((r.source, str(r.made_at), r.type))),
                         error=r1(r.error), in_range=(None if pd.isna(r.get('in_range')) else str(r.get('in_range')) in ('True', 'true', '1')), primary=prim,
+                        conditional_scenario=(None if 'scenario' not in acc_all.columns else
+                                              bool(pd.notna(r.scenario) and str(r.scenario).strip())),
                         baseline=str(r.get('baseline')) in ('True', 'true', '1')))
     prim = [m for m in out if m['family'] == 'Main model (headline at the time)']
     if len(prim) > 1:
@@ -469,6 +471,7 @@ def matched(rnd):
     z, act, tp = rnd['size'], rnd['cutoff'], rnd['type']
     out = {}
     for m in models_for(rnd['n']):
+        if m['conditional_scenario'] is not False: continue
         fam = m['family']
         if fam == 'Other saved model' or fam in out: continue
         bs = FH.get((m['source'], m['made_at'], tp)) or next((v for (src, mt, ty), v in FH.items() if ty == tp and mt == m['made_at'] and str(src).startswith(m['source'].strip()[:60])), None)
@@ -483,14 +486,14 @@ def matched(rnd):
         elif fam == 'Statistical model': marg = p80_of(tp, 'ensemble') or marg; basis = 'typical miss in tests'
         else: basis = 'its stated range' if marg else ''
         out[fam] = dict(family=fam, value=r1(r['value']), how=r['how'], margin=r1(marg) if marg else None, margin_basis=basis, made_at=m['made_at'], label=m['label'],
-                        error=r1(r['value'] - act), in_margin=(abs(r['value'] - act) <= marg) if marg else None)
+                        error=r1(r['value'] - act), in_margin=(abs(r['value'] - act) <= marg) if marg else None, conditional_scenario=False)
         if m.get('baseline'): out[fam]['baseline'] = True   # the model itself warned before the round: no-change baseline, blind to the Nov 3 rules
     sim, main = out.get('Pool simulation'), out.get('Main model (headline at the time)') or out.get('Headline (two models combined)') or out.get('Equation model')
     if sim and main and 'Headline (two models combined)' not in out:
         v = (sim['value'] + main['value']) / 2; mg = max(p80_of(tp, 'avg_sim_ens') or 0, p80_of(tp, 'ensemble') or 0) or None   # never narrower than the strict test
         out['Two-model average'] = dict(family='Two-model average', value=r1(v), how='exact' if sim['how'] == main['how'] == 'exact' else 'from the two above', margin=r1(mg) if mg else None,
                                         margin_basis='typical miss in tests' if mg else '', made_at=max(sim['made_at'], main['made_at']), label='average of the two models',
-                                        error=r1(v - act), in_margin=(abs(v - act) <= mg) if mg else None)
+                                        error=r1(v - act), in_margin=(abs(v - act) <= mg) if mg else None, conditional_scenario=False)
     order = ['Pool simulation', 'Headline (two models combined)', 'Main model (headline at the time)', 'Two-model average', 'Equation model', 'Statistical model', 'Size-moved last cutoff', 'Mean of last 3']
     return [out[k] for k in order if k in out][:4]
 FAM_METHOD = {'Pool simulation': 'simulation', 'Statistical model': 'ensemble', 'Two-model average': 'avg_sim_ens', 'Size-moved last cutoff': 'last_size_adj',
@@ -530,8 +533,9 @@ def our_call(rnd):
     x = acc_log[acc_log['round'] == rnd['n']]
     if not len(x) or pd.isna(x.iloc[0].get('forecast')): return None
     x = x.iloc[0]
+    if 'scenario' not in acc_log.columns or (pd.notna(x.scenario) and str(x.scenario).strip()): return None
     return dict(forecast=r1(x.forecast), low=r1(x.low), high=r1(x.high), size_used=str(x.size_used), error=r1(x.error), in_range=bool(x.in_range),
-                made_at=str(x.made_at), source=str(x.source))
+                made_at=str(x.made_at), source=str(x.source), conditional_scenario=False)
 def calendar_fix(e, mon):
     # keep forecast dates on an open Mon-Fri day of the right week; weeks with closed days lower the chance of a draw
     dates = list(T[T.type == e['type']].date)

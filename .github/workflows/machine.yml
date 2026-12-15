@@ -296,11 +296,11 @@ jobs:
           AT=$(python3 -c "import json;print(json.load(open('work/pipeline/method_events_latest.json')).get('at',''))")
           if [ -n "$TEXT" ]; then
             gh label create improvement --color 0E6B5C --force >/dev/null 2>&1 || true
-            gh issue create --label improvement --title "Forecast method switched ($AT)" --body "The machine changed a forecast method by itself, after the strict bar, a live trial and probation:
+            gh issue create --label improvement --title "Forecast method change recorded ($AT)" --body "A method event was recorded:
 
           $TEXT
 
-          This is a notice; no action is needed. A switch reverts automatically if the new method then does worse." || true
+          Automatic promotion and rollback are paused. Investigate this event and verify the active configuration; this notice does not establish that a change was approved or can be automatically reverted." || true
           fi
       - name: Alert if the weekly re-test found a better method
         if: always()

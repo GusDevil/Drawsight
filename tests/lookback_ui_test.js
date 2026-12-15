@@ -29,22 +29,39 @@ async function render(week, challenger = []) {
   const round = await render({monday: '2026-12-07', week_call: null, rounds: [{
     n: 1, type: 'CEC', date: '2026-12-09', size: 2000, cutoff: 510,
     models: [
-      {family: 'Headline', source: 'first', made_at: '2026-12-08T10:00', size_used: '2000',
+      {family: 'Headline', source: 'first', made_at: '2026-12-08T10:00', size_used: '2000', conditional_scenario: false,
         forecast: 512, margin: 4, error: 2, in_range: true},
-      {family: 'Other saved model', source: 'second', made_at: '2026-12-08T10:00', size_used: '1000',
+      {family: 'Other saved model', source: 'second', made_at: '2026-12-08T10:00', size_used: '1000', conditional_scenario: false,
         forecast: 530, error: 20, in_range: false}
     ], matched: []
   }]});
   assert.match(round['#wk-body'].innerHTML, /All 2 saved forecasts/);
   assert.match(round['#wk-body'].innerHTML, /±4/);
   assert.match(round['#wk-body'].innerHTML, /\+2/);
-  assert.match(round['#history-results'].innerHTML, /2 saved forecasts; 1 at the actual size/);
+  assert.match(round['#history-results'].innerHTML, /2 saved forecasts; 1 comparable at the actual size/);
   assert.match(round['#history-results'].innerHTML, /Average absolute miss<\/b><div class="num">2 points/);
   assert.match(round['#history-results'].innerHTML, /1 of 1/);
   round['#history-model'].value = 'second';
   round['#history-model'].listeners.change();
-  assert.match(round['#history-results'].innerHTML, /1 saved forecast; 0 at the actual size/);
+  assert.match(round['#history-results'].innerHTML, /1 saved forecast; 0 comparable at the actual size/);
   assert.match(round['#history-results'].innerHTML, /No comparable saved forecasts/);
+  const conditional = await render({monday: '2026-12-07', week_call: null, rounds: [{
+    n: 1, type: 'CEC', date: '2026-12-09', size: 2000, cutoff: 510, matched: [], models: [
+      {family: 'Model', source: 'conditional', made_at: '2026-12-08', size_used: '2000',
+        conditional_scenario: true, forecast: 510, error: 0, in_range: true}
+    ]
+  }]});
+  assert.match(conditional['#history-results'].innerHTML, /scenario selected using later events/);
+  assert.match(conditional['#history-results'].innerHTML, /No comparable saved forecasts/);
+  const legacy = await render({monday: '2026-12-07', week_call: null, rounds: [{
+    n: 1, type: 'CEC', date: '2026-12-09', size: 2000, cutoff: 510,
+    matched: [{family: 'Headline', value: 510, made_at: '2026-12-08'}],
+    models: [{family: 'Headline', source: 'old', made_at: '2026-12-08',
+      size_used: '2000', forecast: 510, error: 0}]
+  }]});
+  assert.match(legacy['#history-results'].innerHTML, /scenario status unknown/);
+  assert.match(legacy['#history-results'].innerHTML, /No comparable saved forecasts/);
+  assert.doesNotMatch(legacy['#wk-body'].innerHTML, /Best models, saved before the round/);
   const scored = await render({monday: '2026-12-07', week_call: null, rounds: [{
     n: 1, type: 'CEC', date: '2026-12-09', size: 2000, cutoff: 510, models: [], matched: []
   }]}, [{round: '1', type: 'CEC', date: '2026-12-09', size: 2000, actual: 510, status: 'scored',

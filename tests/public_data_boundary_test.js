@@ -42,7 +42,7 @@ const fs = require('node:fs');
   }
   const synthetic = {
     '/data/forecasts.json': {types: {CEC: {next: {models: [{source: 'private identity'}]}}}},
-    '/data/scorecard.json': {models_by_round: {'1': [{source: 'private identity'}]}},
+    '/data/scorecard.json': {models_by_round: {'1': [{source: 'private identity', conditional_scenario: true}]}},
     '/data/week.json': {
       this_week: {expected: [{method: 'private method', s_later: 0.5, forecast: {models: [{source: 'private identity'}]}}]},
       next_week: {expected: [{method: 'private method', s_later: 0.5}]},
@@ -54,6 +54,7 @@ const fs = require('node:fs');
   const id = f.types.CEC.next.models[0].source;
   assert.match(id, /^Saved model [0-9a-f]{16}$/);
   assert.equal(id, s.models_by_round['1'][0].source);
+  assert.equal(s.models_by_round['1'][0].conditional_scenario, true);
   assert.equal(id, w.this_week.expected[0].forecast.models[0].source);
   for (const entry of [w.this_week.expected[0], w.next_week.expected[0]]) {
     assert.equal(entry.method, undefined);

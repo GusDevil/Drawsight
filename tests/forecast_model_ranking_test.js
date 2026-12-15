@@ -16,8 +16,8 @@ for (let n = 1; n <= 3; n++) {
   const date = `2026-12-0${n + 1}`;
   scorecard.live.push({round: n, type: 'CEC', date, size: 2000, actual: 500});
   scorecard.models_by_round[n] = [
-    {source: 'a', made_at: '2026-12-01', size_used: '2000', error: n + 4},
-    {source: 'b', made_at: '2026-12-01', size_used: 'any', error: n}
+    {source: 'a', made_at: '2026-12-01', size_used: '2000', error: n + 4, conditional_scenario: false},
+    {source: 'b', made_at: '2026-12-01', size_used: 'any', error: n, conditional_scenario: false}
   ];
 }
 let ranked = rank(forecast, 'CEC', {scorecard});
@@ -30,7 +30,9 @@ assert.equal(models[0].live_mae, undefined);
 for (const invalid of [
   {made_at: '2026-12-04T10:00'},
   {size_used: '1000'},
-  {baseline: true}
+  {baseline: true},
+  {conditional_scenario: true},
+  {conditional_scenario: null}
 ]) {
   const altered = structuredClone(scorecard);
   Object.assign(altered.models_by_round[3][1], invalid);

@@ -107,7 +107,7 @@
           }
           const entries = sc.models_by_round[String(round.round)];
           const matches = (Array.isArray(entries) ? entries : []).filter(m =>
-            m && m.source === model.source && !m.baseline && /^\d{4}-\d{2}-\d{2}(?:T|$)/.test(m.made_at) &&
+            m && m.source === model.source && !m.baseline && m.conditional_scenario === false && /^\d{4}-\d{2}-\d{2}(?:T|$)/.test(m.made_at) &&
             String(m.made_at).slice(0, 10) < round.date &&
             (m.size_used === 'any' || Number(m.size_used) === round.size) && Number.isFinite(m.error));
           if (matches.length) {
@@ -202,7 +202,7 @@
     let hasSim = false;
     const howTxt = h => h === 'exact' ? '' : h === 'extended' ? ' (extended to this size)' : h === 'interpolated' ? ' (between its saved sizes)' : ' (from the two above)';
     const rows = list.map((x, i) => {
-      const best = x.matched || [];
+      const best = (x.matched || []).filter(m => m.conditional_scenario === false);
       const all = x.models || [];
       if (best.some(m => m.family === 'Pool simulation')) hasSim = true;
       const id = (opts.id || 'sb') + i;
@@ -214,12 +214,12 @@
       const lines = best.length ? best.map(m => `<div class="mline"><span class="mname">${esc(m.family === 'Main model (headline at the time)' ? 'Main model' : m.family)}</span>
           <span class="mval num">${n1(m.value)}</span><span class="mmarg num">${m.margin != null ? '±' + n1(m.margin) : ''}</span><span class="mmiss num ${m.in_margin === false ? 'bad' : m.in_margin ? 'ok' : ''}">${m.error > 0 ? '+' : ''}${n1(m.error)}</span>
           <span class="hint">at ${n0(x.size)} invited${esc(howTxt(m.how))}; saved ${esc(fmtDate(String(m.made_at).slice(0, 10)))}${m.baseline ? '; a no-change baseline: the model warned before the round that it could not see the Nov 3 rule change' : ''}${m.margin != null ? `; margin from ${esc(m.margin_basis)}` : ''}</span></div>`).join('')
-        : (x.ours ? `<div class="mline"><span class="mname">Main model</span><span class="mval num">${n1(x.ours.forecast)}</span><span class="mmarg num">${x.ours.low != null ? '±' + n1((x.ours.high - x.ours.low) / 2) : ''}</span><span class="mmiss num">${x.ours.error > 0 ? '+' : ''}${n1(x.ours.error)}</span><span class="hint">saved ${esc(fmtDate(String(x.ours.made_at).slice(0, 10)))}${x.ours.size_used && x.ours.size_used !== 'any' && String(x.ours.size_used) !== String(x.size) ? `; forecast for ${n0(+x.ours.size_used)} invited` : ''}</span></div>` : '');
+        : (x.ours && x.ours.conditional_scenario === false ? `<div class="mline"><span class="mname">Main model</span><span class="mval num">${n1(x.ours.forecast)}</span><span class="mmarg num">${x.ours.low != null ? '±' + n1((x.ours.high - x.ours.low) / 2) : ''}</span><span class="mmiss num">${x.ours.error > 0 ? '+' : ''}${n1(x.ours.error)}</span><span class="hint">saved ${esc(fmtDate(String(x.ours.made_at).slice(0, 10)))}${x.ours.size_used && x.ours.size_used !== 'any' && String(x.ours.size_used) !== String(x.size) ? `; forecast for ${n0(+x.ours.size_used)} invited` : ''}</span></div>` : '');
       return `<div class="vsrow"><div><b>#${x.n} ${esc(typeName(x.type))}</b><div class="hint">${esc(fmtDate(x.date, 'day'))}${opts.year ? ', ' + D(x.date).getUTCFullYear() : ''}, ${n0(x.size)} invited</div></div>
         <div class="vsact"><span class="muted small">IRCC actual</span><div class="act-num num">${x.cutoff}</div></div>
-        <div>${lines ? `<div class="mhead"><span>Best models, saved before the round</span><span>Cutoff</span><span>Margin</span><span>Miss</span></div>${lines}` : '<span class="muted small">No forecast was saved before this round.</span>'}
+        <div>${lines ? `<div class="mhead"><span>Best models, saved before the round</span><span>Cutoff</span><span>Margin</span><span>Miss</span></div>${lines}` : '<span class="muted small">No comparable forecast available for this round.</span>'}
           ${experimentalLine}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${all.length ? `<button class="btn quiet small-btn" data-toggle="${id}" aria-expanded="false" aria-controls="${id}">All ${all.length} saved forecasts</button>` : ''}<a class="btn quiet small-btn" href="forecasts.html?type=${esc(x.type)}">All ${esc(typeName(x.type))} projections</a></div>
-          ${all.length ? `<div id="${id}" hidden class="small" style="margin-top:6px"><div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Model</th><th>Saved</th><th class="r">For size</th><th class="r">Cutoff</th><th class="r">Saved margin</th><th class="r">Miss</th></tr></thead><tbody>${all.map(m => `<tr><td>${esc(m.family === 'Other saved model' ? m.label : m.family)}</td><td>${esc(String(m.made_at).replace('T', ' '))}</td><td class="r num">${m.size_used === 'any' ? 'any' : n0(+m.size_used)}</td><td class="r num">${n1(m.forecast)}</td><td class="r num">${m.margin != null ? '±' + n1(m.margin) : 'not saved'}</td><td class="r num">${m.error > 0 ? '+' : ''}${n1(m.error)}</td></tr>`).join('')}</tbody></table></div><p class="hint">Each source's latest forecast saved before the round, at its saved size; the miss may reflect a different invitation size.</p></div>` : ''}</div></div>`;
+          ${all.length ? `<div id="${id}" hidden class="small" style="margin-top:6px"><div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Model</th><th>Saved</th><th class="r">For size</th><th class="r">Cutoff</th><th class="r">Saved margin</th><th class="r">Miss</th></tr></thead><tbody>${all.map(m => `<tr><td>${esc(m.family === 'Other saved model' ? m.label : m.family)}${m.conditional_scenario === true ? ' (scenario selected using later events)' : m.conditional_scenario == null ? ' (scenario status unknown)' : ''}</td><td>${esc(String(m.made_at).replace('T', ' '))}</td><td class="r num">${m.size_used === 'any' ? 'any' : n0(+m.size_used)}</td><td class="r num">${n1(m.forecast)}</td><td class="r num">${m.margin != null ? '±' + n1(m.margin) : 'not saved'}</td><td class="r num">${m.error > 0 ? '+' : ''}${n1(m.error)}</td></tr>`).join('')}</tbody></table></div><p class="hint">Each source's latest forecast saved before the round, at its saved size; the miss may reflect a different invitation size.</p></div>` : ''}</div></div>`;
     }).join('');
     return `<div class="vs-list">${rows}</div><p class="small muted">Each model's cutoff is shown at IRCC's actual round size. Where a model only saved other sizes, its value is extended along its own size curve. Margins use historical misses or model assumptions; future coverage is not guaranteed. Miss = model minus IRCC's cutoff.</p>${hasSim ? simNote(true) : ''}`;
   }
@@ -240,7 +240,7 @@
   }
   function confirmedTicket(x) {
     return `<div class="ticket confirmed"><div class="t-type">${esc(typeName(x.type))}</div><div class="t-cut num">${x.cutoff}</div><div class="t-sub num">#${x.n}, ${n0(x.size)} invited</div>
-      ${(x.matched || []).map(m => `<div class="t-vs num">${esc(SHORT[m.family] || m.family)}${m.baseline ? ' (no-change baseline)' : ''} ${n1(m.value)}${m.margin != null ? ` ±${n1(m.margin)}` : ''}, miss ${m.error > 0 ? '+' : ''}${n1(m.error)}${m.in_margin === true ? ' ✓' : m.in_margin === false ? ' ✗' : ''}</div>`).join('')}</div>`;
+      ${(x.matched || []).filter(m => m.conditional_scenario === false).map(m => `<div class="t-vs num">${esc(SHORT[m.family] || m.family)}${m.baseline ? ' (no-change baseline)' : ''} ${n1(m.value)}${m.margin != null ? ` ±${n1(m.margin)}` : ''}, miss ${m.error > 0 ? '+' : ''}${n1(m.error)}${m.in_margin === true ? ' ✓' : m.in_margin === false ? ' ✗' : ''}</div>`).join('')}</div>`;
   }
   // one Monday-to-Friday strip; forecasts go on their likely day when the calendar gives one, the rest are listed under it
   function weekStrip(wk, today, opts) {
@@ -328,7 +328,7 @@
     const last = recent[0] && (!latest || recent[0].n >= latest.n) ? recent[0] : latest;
     let lastCard;
     if (last) {
-      const lead = (last.matched || [])[0], o = last.ours;
+      const lead = (last.matched || []).find(m => m.conditional_scenario === false), o = last.ours && last.ours.conditional_scenario === false ? last.ours : null;
       const fv = lead ? lead.value : (o ? o.forecast : null);
       const lo = lead && lead.margin != null ? lead.value - lead.margin : (o && o.low != null ? o.low : null);
       const hi = lead && lead.margin != null ? lead.value + lead.margin : (o && o.high != null ? o.high : null);
@@ -671,10 +671,11 @@
     draw(weeks.some(x => x.monday === sel) ? sel : weeks[0].monday);
     const records = weeks.flatMap(w => w.rounds.flatMap(r => {
       const saved = (r.models || []).filter(m => Number.isFinite(m.forecast) && Number.isFinite(m.error))
-        .map(m => ({round: r, model: m, exact: m.size_used === 'any' || Number(m.size_used) === r.size}));
+        .map(m => ({round: r, model: m, exact: m.size_used === 'any' || Number(m.size_used) === r.size,
+          comparable: m.conditional_scenario === false && (m.size_used === 'any' || Number(m.size_used) === r.size)}));
       const c = challenger.find(x => x.status === 'scored' && String(x.round) === String(r.n) && x.date === r.date &&
         x.type === r.type && x.size === r.size && x.actual === r.cutoff);
-      if (c) saved.push({round: r, exact: true, model: {source: 'Experimental challenger (research)', size_used: c.size_basis === 'size_independent' ? 'any' : String(c.size), size_basis: c.size_basis,
+      if (c) saved.push({round: r, exact: true, comparable: true, model: {source: 'Experimental challenger (research)', size_used: c.size_basis === 'size_independent' ? 'any' : String(c.size), size_basis: c.size_basis,
         forecast: c.challenger, error: c.challenger_error, in_range: c.challenger_in_range}});
       return saved;
     }))
@@ -690,17 +691,17 @@
       const selected = records.filter(x => (!typeSelect.value || x.round.type === typeSelect.value) &&
         (!modelSelect.value || x.model.source === modelSelect.value) &&
         (!yearSelect.value || x.round.date.slice(0, 4) === yearSelect.value));
-      const comparable = selected.filter(x => x.exact);
+      const comparable = selected.filter(x => x.comparable);
       const covered = comparable.filter(x => typeof x.model.in_range === 'boolean');
       const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
-      $('#history-results').innerHTML = `<p role="status">${n0(selected.length)} saved forecast${selected.length === 1 ? '' : 's'}; ${n0(comparable.length)} at the actual size, interpolated, or size-independent.</p>
+      $('#history-results').innerHTML = `<p role="status">${n0(selected.length)} saved forecast${selected.length === 1 ? '' : 's'}; ${n0(comparable.length)} comparable at the actual size, interpolated, or size-independent.</p>
         ${comparable.length ? `<div class="explorer-summary">
           <section class="panel"><b>Average absolute miss</b><div class="num">${n1(mean(comparable.map(x => Math.abs(x.model.error))))} points</div></section>
           <section class="panel"><b>Average signed miss</b><div class="num">${n1(mean(comparable.map(x => x.model.error)))} points</div></section>
           <section class="panel"><b>Inside saved range</b><div class="num">${covered.length ? `${n0(covered.filter(x => x.model.in_range).length)} of ${n0(covered.length)}` : 'No saved ranges'}</div></section>
         </div>` : '<p>No comparable saved forecasts for these filters.</p>'}
-        ${selected.length ? `<div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Round</th><th>Category</th><th>Model</th><th class="r">Actual size</th><th class="r">Saved size</th><th class="r">Forecast</th><th class="r">Actual</th><th class="r">Saved margin</th><th class="r">Miss</th></tr></thead><tbody>${selected.map(({round: r, model: m, exact}) => `<tr><td>#${n0(r.n)}<br><span class="small muted">${esc(fmtDate(r.date, 'y'))}</span></td><td>${esc(typeName(r.type))}</td><td>${esc(m.source)}</td><td class="r num">${n0(r.size)}</td><td class="r num">${m.size_used === 'any' ? 'any' : esc(m.size_used)}${m.size_basis === 'interpolated' ? ' (interpolated)' : ''}${exact ? '' : ' *'}</td><td class="r num">${n1(m.forecast)}</td><td class="r num">${n1(r.cutoff)}</td><td class="r num">${m.margin != null ? '±' + n1(m.margin) : 'not saved'}</td><td class="r num">${m.error > 0 ? '+' : ''}${n1(m.error)}</td></tr>`).join('')}</tbody></table></div>` : ''}
-        <p class="small muted">* Different invitation size: excluded from summary statistics. Miss = forecast minus actual. Experimental challenger results may combine different versions and are descriptive only. Figures count saved forecasts, not unique rounds; small samples do not establish future accuracy.</p>`;
+        ${selected.length ? `<div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Round</th><th>Category</th><th>Model</th><th class="r">Actual size</th><th class="r">Saved size</th><th class="r">Forecast</th><th class="r">Actual</th><th class="r">Saved margin</th><th class="r">Miss</th></tr></thead><tbody>${selected.map(({round: r, model: m, comparable}) => `<tr><td>#${n0(r.n)}<br><span class="small muted">${esc(fmtDate(r.date, 'y'))}</span></td><td>${esc(typeName(r.type))}</td><td>${esc(m.source)}${m.conditional_scenario === true ? ' (scenario selected using later events)' : m.conditional_scenario == null && m.source !== 'Experimental challenger (research)' ? ' (scenario status unknown)' : ''}</td><td class="r num">${n0(r.size)}</td><td class="r num">${m.size_used === 'any' ? 'any' : esc(m.size_used)}${m.size_basis === 'interpolated' ? ' (interpolated)' : ''}${comparable ? '' : ' *'}</td><td class="r num">${n1(m.forecast)}</td><td class="r num">${n1(r.cutoff)}</td><td class="r num">${m.margin != null ? '±' + n1(m.margin) : 'not saved'}</td><td class="r num">${m.error > 0 ? '+' : ''}${n1(m.error)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+        <p class="small muted">* Different size or scenario selected using later events (or unknown): excluded from summary statistics. Miss = forecast minus actual. Experimental challenger results may combine different versions and are descriptive only. Figures count saved forecasts, not unique rounds; small samples do not establish future accuracy.</p>`;
     };
     [typeSelect, modelSelect, yearSelect].forEach(el => el.addEventListener('change', drawHistory));
     drawHistory();

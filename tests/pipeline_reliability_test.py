@@ -497,6 +497,24 @@ class PipelineTests(unittest.TestCase):
         french = forecasts["types"]["French"]["next"]
         self.assertFalse(any("experimental_blend" in r for r in french["rows"]))
 
+    def test_export_labels_scenarios_selected_using_later_events(self):
+        site = self.work / "site"
+        with mock.patch.dict(os.environ, {"EE_WORK": str(WORK)}), \
+             mock.patch.object(sys, "argv", ["export_site.py", str(site), "--today", "2026-12-13"]), \
+             contextlib.redirect_stdout(io.StringIO()):
+            module = runpy.run_path(str(self.work / "pipeline/export_site.py"))
+        scores = module["acc_all"]
+        rows = scores["round"] == 458
+        scores["scenario"] = scores["scenario"].astype(object)
+        scores.loc[rows, "scenario"] = "cec_first"
+        models = module["models_for"](458)
+        self.assertTrue(models)
+        self.assertTrue(all(model["conditional_scenario"] is True for model in models))
+        self.assertEqual(module["matched"](module["RB"][458]), [])
+        scores.drop(columns=["scenario"], inplace=True)
+        self.assertTrue(all(model["conditional_scenario"] is None for model in module["models_for"](458)))
+        self.assertEqual(module["matched"](module["RB"][458]), [])
+
     def test_blend_requires_matching_date_and_both_components(self):
         site = self.work / "site"
         with mock.patch.dict(os.environ, {"EE_WORK": str(WORK)}), \
@@ -917,6 +935,13 @@ class MachineWorkflowTests(unittest.TestCase):
         alert_step = workflow[alert:]
         self.assertIn("if: always()", alert_step)
         self.assertIn('"${{ job.status }}" != "success"', alert_step)
+
+    def test_method_event_notice_does_not_claim_automatic_rollback(self):
+        workflow = (ROOT / ".github/workflows/machine.yml").read_text()
+        notice = workflow.split("- name: Alert if the machine switched a forecast method", 1)[1]
+        notice = notice.split("- name: Alert if the weekly re-test", 1)[0]
+        self.assertIn("Automatic promotion and rollback are paused", notice)
+        self.assertNotIn("reverts automatically", notice)
 
 
 class WeightApprovalTests(unittest.TestCase):

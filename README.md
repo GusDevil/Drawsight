@@ -57,6 +57,8 @@ several forecasts for the same round are not pooled as independent evidence, and
 not borrow a calibration factor from other sources. Recent-error adjustments use the same
 `next_round` source rather than combining errors from different primary models. These filters do not establish prospective
 accuracy or authorize automatic model changes.
+The public record labels scenario results selected using later events and excludes them, and
+records with unknown scenario status, from matched summaries and live model rankings.
 
 The manually triggered Research source check preserves verified observation reports and captured
 official-source bytes in a private S3-compatible bucket as well as an expiring Actions artifact.
@@ -90,6 +92,8 @@ To restore, use `python -m work.model_lab.frozen_forecast_archive --run-id RUN -
 --restore-dir /path/to/new-directory --manifest-sha256 HASH`, with the same bucket environment
 variables and the manifest hash from the corresponding machine commit or run log. Restoration verifies the manifest
 and every file before creating the destination; this hash is not an independent signed timestamp.
+Before preparing a research challenger, the machine also restores and verifies both the frozen forecast
+and its linked official-source archive from private storage; restoration failure is reported by the workflow.
 
 For a new machine archive, use the `official_evidence_manifest_sha256` from its verified forecast manifest
 to restore source evidence: `python -m work.model_lab.s3_evidence_archive --kind machine --run-id RUN
