@@ -1,14 +1,14 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2026-12-15T00:45",
- "last_run": "2026-12-15T00:45",
+ "last_check": "2026-12-15T01:11",
+ "last_run": "2026-12-15T01:11",
  "last_round_seen": 459,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
-   "seconds": 3,
+   "seconds": 1,
    "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 5c62e5ae99d4ca8237aa7abbcb502cbecaad4c58bfba3c1e8cb5fc9f74039570\n"
   },
   {
@@ -22,6 +22,12 @@
    "status": "ok",
    "seconds": 0,
    "tail": "WEEK CALL SCORED 2026-12-07 ['CEC', 'PNP']\nLIVE ACCURACY: 1/4 within 5 (25%); excluding PNP 1/3 (33%); inside stated range 4/4\nWEEK CALLS: 12 probabilities scored, mean Brier 0.049 (always-50% would score 0.250)\n"
+  },
+  {
+   "step": "calibrate",
+   "status": "ok",
+   "seconds": 0,
+   "tail": " {\n  \"Nov 22 refit (nov22/calib.py + hc_post2.py)\": {\n   \"n\": 1,\n   \"coverage\": 1.0,\n   \"nominal\": 0.9,\n   \"rms_z\": 0.0,\n   \"factor\": 0.943\n  }\n },\n \"Military\": {\n  \"next_round\": {\n   \"n\": 1,\n   \"coverage\": 1.0,\n   \"nominal\": 0.9,\n   \"rms_z\": 0.03,\n   \"factor\": 0.943\n  }\n },\n \"PNP\": {\n  \"next_round\": {\n   \"n\": 1,\n   \"coverage\": 1.0,\n   \"nominal\": 0.9,\n   \"rms_z\": 1.44,\n   \"factor\": 1.057\n  }\n }\n}\n"
   },
   {
    "step": "next_round",
@@ -38,8 +44,32 @@
   {
    "step": "hc_model",
    "status": "ok",
-   "seconds": 1,
+   "seconds": 0,
    "tail": "draw_week\": 0.102,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.234,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.103,\n   \"2027-01-07\": 0.155,\n   \"2027-01-21\": 0.124,\n   \"2027-02-04\": 0.1,\n   \"2027-02-18\": 0.081,\n   \"2027-03-04\": 0.066,\n   \"later\": 0.371\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
+  },
+  {
+   "step": "simulation A",
+   "status": "ok",
+   "seconds": 254,
+   "tail": ""
+  },
+  {
+   "step": "simulation B",
+   "status": "ok",
+   "seconds": 254,
+   "tail": ""
+  },
+  {
+   "step": "simulation worst",
+   "status": "ok",
+   "seconds": 135,
+   "tail": ""
+  },
+  {
+   "step": "simulation best",
+   "status": "ok",
+   "seconds": 132,
+   "tail": ""
   },
   {
    "step": "learn_weights",
@@ -80,7 +110,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-15T00:44",
+ "last_feed_ok": "2026-12-15T00:58",
  "pending_rebuild": false,
  "healthcare_combined_available": true,
  "method_review": {
