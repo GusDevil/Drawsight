@@ -1,6 +1,9 @@
 {
-  "status": "deferred",
-  "reason": "The latest round is on or after the current UTC day.",
-  "run_id": "49397743291",
-  "attempt": "1"
+  "status": "archived",
+  "run_id": "49469375917",
+  "attempt": "1",
+  "prefix": "prospective-candidate-evidence/machine/49469375917-1/",
+  "manifest_sha256": "06604a66040919794bdb60b3ee5afd0e329412521d88a6bbdd1002dd1203e6a0",
+  "candidate_sha256": "7183ba3b0961252a1a18c6daab312ef9566c64df704495882f68de3fba5dc9a4",
+  "categories": 11
 }
