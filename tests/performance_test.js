@@ -35,6 +35,8 @@ test('prerender contains real first-screen content and uses the public Worker fi
     const {intro, header} = await renderHomepage(site, now);
     assert.match(intro, /<h1>Express Entry draws, forecasts and your CRS score<\/h1>/);
     assert.match(intro, /class="hero/);
+    assert.match(intro, /Next likely draw · forecast/);
+    assert.match(intro, /class="hero-next hero-last"/);
     assert.match(header, new RegExp(`#${meta.last_round.n}`));
     assert.match(header, /Some forecasts are under review/);
     assert.match(header, /Independent Express Entry insights/);

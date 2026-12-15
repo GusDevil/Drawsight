@@ -383,6 +383,8 @@
       console.error(err);
       const m = $('#main');
       if (m) {
+        const homeLive = $('#home-live', m);
+        if (homeLive) homeLive.classList.add('load-failed');
         const loading = $('#loading-state', m);
         if (loading) loading.textContent = 'The latest results and forecasts are temporarily unavailable.';
         m.insertAdjacentHTML('afterbegin', '<div class="alert">Part of this page could not load. Refresh to try again.</div>');

@@ -69,6 +69,9 @@ nav.main a[aria-current="page"] { color: #fff; background: rgba(255,255,255,.14)
 .status-bar .flag { color: #FFD7D3; }
 
 main { padding: 28px 0 40px; }
+body[data-page="forecasts"] main,
+body[data-page="calculator"] main,
+body[data-page="explore"] main { min-height: calc(100vh - 160px); }
 h1 { font-size: clamp(28px, 4.2vw, 40px); line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.01em; }
 #main > .wrap > h1 { padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
 h2 { font-size: 24px; line-height: 1.25; margin: 40px 0 10px; }
@@ -85,6 +88,7 @@ section { margin-bottom: 8px; }
 .home-heading .eyebrow { margin-bottom: 6px; }
 .home-heading .lede { margin-bottom: 0; }
 #home-live { min-height: 100vh; }
+#home-live:has(#draw-week), #home-live.load-failed { min-height: 0; }
 .share-site { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .share-site .btn[hidden] { display: none; }
 .share-site .btn { min-height: 44px; }

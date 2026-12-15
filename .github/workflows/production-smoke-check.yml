@@ -110,6 +110,10 @@ jobs:
               );
               await page.waitForSelector("#draw-week", {state: "attached", timeout: 60000});
               await checkBrand();
+              if (await page.locator("#home-intro .hero-side .hero-next:visible").count() !== 2 ||
+                  await page.locator(".glance .g-card:visible").count() !== 2) {
+                throw new Error("Homepage summary cards are missing or hidden");
+              }
               if (await page.locator('.support-card, a[href*="buy.stripe.com"]').count()) {
                 throw new Error("Contribution checkout is still present");
               }
@@ -123,6 +127,9 @@ jobs:
                 const noScriptPage = await noScriptContext.newPage();
                 await noScriptPage.goto(`${baseUrl}/`, {waitUntil: "load", timeout: 60000});
                 await noScriptPage.locator("#home-intro .hero").waitFor({state: "visible"});
+                if (await noScriptPage.locator("#home-intro .hero-side .hero-next:visible").count() !== 2) {
+                  throw new Error("Prerendered homepage summary cards are missing or hidden");
+                }
                 console.log("Prerendered homepage visible without JavaScript");
               } finally {
                 await noScriptContext.close();
