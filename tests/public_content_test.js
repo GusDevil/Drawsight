@@ -103,6 +103,21 @@ const vm = require('node:vm');
   await poolWindow.PAGES.pool();
   assert.match(main.innerHTML, /120<\/b> candidates as of/);
   assert.doesNotMatch(main.innerHTML, /round #null|published with round/i);
+  pool.bands = ['0-300', '301-350', '351-400'];
+  pool.latest.bands = {'0-300': 120, '301-350': 40, '351-400': 20};
+  pool.latest.total = 180;
+  for (const [score, expected] of [
+    [325, /Between <b>20 and 60<\/b> candidates/],
+    [350, /<b>20<\/b> candidates/],
+    [200, /Between <b>60 and 180<\/b> candidates/],
+    [401, /<b>0<\/b> candidates/],
+  ]) {
+    poolWindow.DS.store.get = key => key === 'quick_score' ? score : null;
+    await poolWindow.PAGES.pool();
+    assert.match(main.innerHTML, expected);
+    assert.match(main.innerHTML, /not the distribution within each band/);
+    assert.doesNotMatch(main.innerHTML, /spread evenly|much better/);
+  }
 
   const control = {addEventListener() {}};
   const calcWindow = {

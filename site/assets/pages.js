@@ -712,14 +712,18 @@
     const pool = await data('pool'); const y = you();
     const L = pool.latest; const order = pool.bands.slice().reverse();
     const bandOf = s => { for (const b of pool.bands) { const [a, c] = b.split('-').map(Number); if (s >= a && s <= c) return b; } return null; };
-    let above = null;
+    let aboveMin = 0, aboveMax = 0;
     if (y) {
-      above = 0; for (const b of pool.bands) { const [a, c] = b.split('-').map(Number); if (a > y) above += L.bands[b]; else if (c >= y) above += L.bands[b] * (c - y) / (c - a + 1); }
+      for (const b of pool.bands) {
+        const [a, c] = b.split('-').map(Number);
+        if (a > y) aboveMin += L.bands[b];
+        if (c > y) aboveMax += L.bands[b];
+      }
     }
     const main = $('#main');
     main.innerHTML = `<div class="wrap"><h1>The Express Entry pool</h1>
       <p class="lede">IRCC publishes how many candidates are in each score band. Latest: <b>${n0(L.total)}</b> candidates as of ${esc(fmtDate(L.asof, 'y'))}.</p>
-      ${y ? `<div class="note">About <b>${n0(above)}</b> candidates had a higher score than your ${y} on ${esc(fmtDate(L.asof, 'y'))}, across all programs and categories. A category round only counts candidates in that category, so your place in a category line is much better than this. Within a 10-point band, candidates are assumed spread evenly.</div>` : ''}
+      ${y ? `<div class="note">${aboveMin === aboveMax ? `<b>${n0(aboveMin)}</b>` : `Between <b>${n0(aboveMin)} and ${n0(aboveMax)}</b>`} candidates had a higher score than your ${y} on ${esc(fmtDate(L.asof, 'y'))}, across all programs and categories. IRCC publishes totals by score band, not the distribution within each band; candidates tied at your score cannot be counted separately. Category eligibility and tie-breaking are not shown here.</div>` : ''}
       <h2>Candidates by score band</h2>${barsChart(order.map(b => ({label: b, value: L.bands[b], highlight: y && bandOf(y) === b})), {label: 'Candidates by CRS band', labelW: 80})}
       <h2>How the top of the pool has changed</h2><p class="muted">Candidates at 501 and above, 451 to 500, and 401 to 450, at each IRCC snapshot since 2023.</p>
       ${lineChart([
