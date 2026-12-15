@@ -61,4 +61,13 @@ const line = window.DS.lineChart([{name: 'Cutoff', color: '#000', points: [{x: '
 assert.match(line, /class="chart-scroll" role="region" aria-label="Cutoff history, scroll horizontally for details" tabindex="0"/);
 assert.match(window.DS.barsChart([{label: '501+', value: 10}], {label: 'Pool bands'}), /class="chart-scroll" role="region"/);
 assert.match(window.DS.lineChart([{points: []}]), /No data/);
+for (const category of ['CEC', 'French', 'PNP', 'Healthcare', 'STEM', 'Trades']) {
+  const cards = window.DS.nextCards('category', category);
+  assert.equal(cards[0][0], `forecasts.html?type=${category}`);
+  assert.equal(cards[1][0], `explore.html?type=${category}`);
+}
+assert.equal(window.DS.nextCards('category', 'CEC&score=999')[0][0], 'forecasts.html');
+assert.equal(window.DS.nextCards('calculator')[0][0], 'express-entry-process.html');
+assert.equal(window.DS.nextCards('process-guide')[0][0], 'calculator.html');
+assert.equal(window.DS.nextCards('cutoff-guide')[0][0], 'explore.html');
 console.log('Accessible tab keyboard behavior passed');

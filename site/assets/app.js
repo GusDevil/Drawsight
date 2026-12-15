@@ -167,6 +167,33 @@
       <nav class="main" id="nav" aria-label="Main">${NAV.map(([h, t]) => `<a href="${h}"${h === here || (here === '' && h === 'index.html') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div></div>
       <div class="status-bar" role="status"><div class="wrap" id="statusbar">${meta ? statusHtml(meta) : 'Loading the latest data…'}</div></div>`;
   }
+  function nextCards(page, category) {
+    const NEXT = {
+      home: ['forecasts', 'calculator', 'record'], forecasts: ['calculator', 'cutoffs', 'record'], calculator: ['process', 'forecasts', 'pool'],
+      explore: ['cutoffs', 'forecasts', 'lookback'], lookback: ['record', 'explore', 'forecasts'], pool: ['cutoffs', 'calculator', 'forecasts'],
+      record: ['how', 'forecasts', 'lookback'], how: ['record', 'forecasts', 'calculator'], category: ['forecasts', 'explore', 'cutoffs'],
+      'cutoff-guide': ['explore', 'forecasts', 'process'], 'process-guide': ['calculator', 'explore', 'cutoffs'],
+      changelog: ['how', 'record', 'forecasts'], static: ['index', 'forecasts', 'calculator']
+    };
+    const CARDS = {
+      index: ['index.html', 'Back to this week', 'Today\'s draws and your chances'],
+      forecasts: ['forecasts.html', 'Forecast my category', 'Cutoffs by draw type and round size'],
+      calculator: ['calculator.html', 'Explore my score', 'Estimate your CRS and explore eligibility'],
+      explore: ['explore.html', 'Explore every draw', 'Filter results by category and year'],
+      lookback: ['lookback.html', 'Look back at a week', 'Compare past forecasts with what happened'],
+      pool: ['pool.html', 'Where do I stand?', 'Compare with published pool score bands'],
+      record: ['record.html', 'Can I trust this?', 'Our forecasts, scored in public'],
+      how: ['how.html', 'How it works', 'The method, in plain words'],
+      cutoffs: ['crs-cutoff-guide.html', 'Understand CRS cutoffs', 'Read draw results and tie-breaking'],
+      process: ['express-entry-process.html', 'Profile to application', 'Learn the next steps with IRCC']
+    };
+    const selected = (NEXT[page] || NEXT.static).map(k => CARDS[k]);
+    if (page === 'category' && ['CEC', 'French', 'PNP', 'Healthcare', 'STEM', 'Trades'].includes(category)) {
+      selected[0] = [`forecasts.html?type=${encodeURIComponent(category)}`, `${typeName(category)} forecasts`, 'Explore estimates by invitation size'];
+      selected[1] = [`explore.html?type=${encodeURIComponent(category)}`, `${typeName(category)} results`, 'Explore the confirmed draw history'];
+    }
+    return selected;
+  }
   function shell() {
     const page = document.body.dataset.page;
     const here = (location.pathname.split('/').pop() || 'index.html');
@@ -202,26 +229,10 @@
       menuButton.focus();
     });
     // "Where next?" on every page: suggestions depend on what the visitor is doing
-    const NEXT = {
-      home: ['forecasts', 'calculator', 'record'], forecasts: ['calculator', 'explore', 'record'], calculator: ['forecasts', 'pool', 'explore'],
-      explore: ['forecasts', 'pool', 'lookback'], lookback: ['record', 'explore', 'forecasts'], pool: ['calculator', 'forecasts', 'explore'],
-      record: ['how', 'forecasts', 'lookback'], how: ['record', 'forecasts', 'calculator'], category: ['forecasts', 'explore', 'calculator'],
-      changelog: ['how', 'record', 'forecasts'], static: ['index', 'forecasts', 'calculator']
-    };
-    const CARDS = {
-      index: ['index.html', 'Back to this week', 'Today\'s draws and your chances'],
-      forecasts: ['forecasts.html', 'Forecast my category', 'Cutoffs by draw type and round size'],
-      calculator: ['calculator.html', 'Raise my score', 'See which changes add the most points'],
-      explore: ['explore.html', 'Explore every draw', 'Filter 10 years of results'],
-      lookback: ['lookback.html', 'Look back at a week', 'Compare past forecasts with what happened'],
-      pool: ['pool.html', 'Where do I stand?', 'Compare yourself with the whole pool'],
-      record: ['record.html', 'Can I trust this?', 'Our forecasts, scored in public'],
-      how: ['how.html', 'How it works', 'The method, in plain words']
-    };
-    const picks = (NEXT[page] || NEXT.static).map(k => CARDS[k]).filter(Boolean);
+    const picks = nextCards(page, document.body.dataset.category);
     const next = document.createElement('section');
     next.className = 'wrap where-next'; next.setAttribute('aria-labelledby', 'wn-h');
-    next.innerHTML = `<h2 id="wn-h">Where to next?</h2><div class="goal-grid">${picks.map(([h, t, d]) => `<a href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}</div>`;
+    next.innerHTML = `<h2 id="wn-h">Where to next?</h2><div class="goal-grid">${picks.map(([h, t, d]) => `<a href="${esc(h)}"><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join('')}</div>`;
     const mainEl = document.querySelector('main'); if (mainEl) mainEl.after(next);
     const f = document.createElement('footer');
     f.innerHTML = `<div class="wrap"><div class="cols"><div class="disclaimer"><a class="footer-brand" href="index.html"><img src="assets/brand-mark.svg?v=202612150440" width="40" height="40" alt="" loading="lazy"><span><strong>${esc(SITE.name)}</strong><small>${esc(SITE.tagline)}</small></span></a><p><b>${esc(SITE.name)}</b> is an independent project. It is not affiliated with Immigration, Refugees and Citizenship Canada (IRCC) or the Government of Canada.
@@ -364,7 +375,7 @@
     const t = `<b>About the pool simulation.</b> This model uses fictional profiles based on published data and assumptions, not IRCC's real candidate records. Some inputs are dated or incomplete. Matching published score bands does not verify individual profiles, and future results may differ.`;
     return short ? `<details class="small muted" style="margin-top:8px"><summary>What is the pool simulation?</summary><p style="margin-top:6px">${t.replace('<b>About the pool simulation.</b> ', '')}</p></details>` : `<div class="note">${t}</div>`;
   }
-  window.DS = {simNote, SITE, $, $$, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvited, pInvitedRound, typeName, confLabel, Phi, DAYS, MON, wireTabs, headerHtml};
+  window.DS = {simNote, SITE, $, $$, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvited, pInvitedRound, typeName, confLabel, Phi, DAYS, MON, wireTabs, headerHtml, nextCards};
   document.addEventListener('DOMContentLoaded', () => {
     shell();
     const fn = window.PAGES && window.PAGES[document.body.dataset.page];
