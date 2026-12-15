@@ -384,9 +384,12 @@ class Pool:
         # PNP nominations between snapshots (rate learned at snapshots)
         lam = p['nom_rate'] * dt
         if lam > 0: self.nominate(r.poisson(lam), t1)
-    def nominate(self, k, t):
+    def nominate(self, k, t, to_high_band_only=False):
         ix = self.ids(); ix = ix[~self.nominated[ix]]; fz = getattr(self, 'frozen', set())
         if fz: ix = ix[~np.isin(ix, list(fz))]
+        if to_high_band_only and len(ix):
+            scores = self.score(t, ix)
+            ix = ix[(scores <= BHI[-2]) & (scores + self.potential_nomination_gain(ix) > BHI[-2])]
         if k <= 0 or not len(ix): return
         s = self.score(t, ix); w = np.exp(self.nom_beta * (s - 450) / 100.0) * np.where(self.incan[ix], self.p['nom_in_boost'], 1.0)
         pick = self.rng.choice(ix, min(k, len(ix)), replace=False, p=w / w.sum())
@@ -412,11 +415,13 @@ class Pool:
             lg = np.log(self.s_fr / (1 - self.s_fr)) + lf; self.s_fr = np.clip(1 / (1 + np.exp(-lg)), 0.005, 0.9)
             if not hasattr(self, 'frband_log'): self.frband_log = []
             self.frband_log.append((t, self._frF.copy(), r.copy())); self._frF = np.zeros(NB)
-        # nominees (601+): nominate or drop to match
+        # A 601+ score does not by itself establish nomination status.
         d = int(actual[-1] - pred[-1])
-        if d > 0: self.nominate(d, t)
+        if d > 0: self.nominate(d, t, to_high_band_only=True)
         elif d < 0:
-            ix = self.ids(); nm = ix[self.nominated[ix]]; self.alive[self.rng.choice(nm, min(-d, len(nm)), replace=False)] = False
+            ix = self.ids(); high = ix[self.score(t, ix) > BHI[-2]]
+            if getattr(self, 'frozen', None): high = high[~np.isin(high, list(self.frozen))]
+            self.alive[self.rng.choice(high, min(-d, len(high)), replace=False)] = False
         if t_prev is not None and t > t_prev:
             self.p['nom_rate'] = 0.6 * self.p['nom_rate'] + 0.4 * max(0.0, (self.p['nom_rate'] * (t - t_prev) + d) / (t - t_prev))
         s = self.score(t); b = band_of(s); ix = self.ids(); corr = np.zeros(NB)

@@ -1,6 +1,6 @@
 """Template library: millions of candidate profiles (attributes + exact CRS). New sandbox blocks are drawn from it,
-conditioned on their CRS band and class (in Canada / abroad x French / not). Priors are broad on purpose: the score
-distribution is fixed by IRCC's snapshots; the class mix by score is learned from rounds."""
+conditioned on their CRS band and class (in Canada / abroad x French / not). IRCC snapshots constrain band totals,
+not the unknown distribution within each band. Profile attributes and the class mix remain modeled."""
 import numpy as np, sys
 sys.path.insert(0, '/home/claude/work/recon'); from crs import crs
 EP_IN = [.02, .10, .18, .25, .25, .18, .02]; EP_AB = [.01, .04, .08, .40, .12, .30, .05]

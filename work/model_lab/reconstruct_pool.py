@@ -41,8 +41,7 @@ def worker(work, output, seed, end, lmi_challenger=False):
     config["occ_recon"] = str(work / "sandbox/data/occ_targets_oct19_cat2.json")
     config.pop("occ_delta", None)
     params = {**runner.PRM, **FINAL, **config}
-    if lmi_challenger:
-        params["cap_nomination_additional"] = True
+    params["cap_nomination_additional"] = bool(lmi_challenger)
     table = pd.read_csv(work / "ee_model/data/ircc_rounds.csv", parse_dates=["date", "asof"])
     table = table[(table.date >= "2025-04-13") & (table.date <= end)].sort_values(["date", "round"])
     seen = set()

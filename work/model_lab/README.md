@@ -614,7 +614,9 @@ remain estimates; this is not an official individual CRS calculator. Existing le
 
 The challenger also caps additional factors at 600 when a synthetic candidate has a nomination; it updates the simulator's
 nomination-dependent relabeling and cutoff-reconciliation calculations to use the actual incremental nomination gain.
-The cap is opt-in for this research run; the legacy simulator's default remains unchanged.
+The cap is enabled in the production replay defaults as a scoring correction. The explicitly named legacy
+reconstruction still disables it for comparison with the earlier scenario. The simulator's November
+labour-market and offer assumptions remain unverified and are not corrected by this cap.
 
 Run the retrospective corrected-scoring scenario separately with:
 `python -m work.model_lab.reconstruct_pool --seed 7 --end 2026-12-12 --lmi-challenger --output-dir work/model_lab/reconstruction_lmi_capped`.
@@ -637,9 +639,17 @@ Round 457's retrospective implied PNP cutoffs were 781, 805 and 796 against 688,
 All six December 6/12 exports were checked for internal score and work-or-offer arithmetic, not factual accuracy.
 
 The legacy CRS implementation adds 600 nomination points on top of Canadian education, French and sibling additional points,
-rather than respecting the 600-point additional-factor cap. The earlier uncapped challenger does not fix that defect: in its
+rather than respecting the 600-point additional-factor cap. The production replay now applies that cap for
+nominees' modeled education, French and sibling additional points. IRCC describes a maximum of
+[600 additional points](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/eligibility/criteria-comprehensive-ranking-system/.html).
+This correction does not validate the modeled November policy or hidden profile attributes. The earlier uncapped challenger does not fix that defect: in its
 December 6 seed-7 export, 365 of 608 synthetic nominees have another positive additional factor. Use the separately
 generated capped challenger for analyses involving nominees; neither scenario makes the synthetic attributes factual.
+
+Snapshot reconciliation now selects people by their actual simulated score when reducing the 601+ band,
+and only nominates lower-band people who would move into it when increasing that band. This avoids
+assuming that everyone scoring 601+ is nominated. Reconciliation imposes published aggregate counts;
+it does not establish individual scores or eligibility, and can still fail if suitable candidates are unavailable.
 
 The capped challenger in `reconstruction_lmi_capped/` produces December 12 synthetic populations of 231,544, 231,498 and
 231,645 for seeds 3, 7 and 11. All three are forced to the December 6 published total of 235,802; their pre-correction mean

@@ -3,7 +3,7 @@ import json, numpy as np, pandas as pd, json, sys, time
 sys.path.insert(0, '/home/claude/work/sandbox/src')
 import engine as E
 PRM = dict(recreate=0.6, exit_rate=0.10, retest_rate=0.15, nom_rate=30.0, nom_in_boost=2.0, learn_inflow=0.4, learn_curve=0.6, learn_nom=0.5,
-           offer_cec=0.049, offer_abroad=0.019, win=30, win_strength=0.5)
+           offer_cec=0.049, offer_abroad=0.019, win=30, win_strength=0.5, cap_nomination_additional=True)
 def load_events(start, end='2026-12-31', live_snapshot=None):
     """Snapshots become usable only when IRCC publishes them, i.e. with the first round that carries them.
     For each round: advance -> PREDICT (only earlier-published snapshots used) -> reconcile any snapshot published with this round

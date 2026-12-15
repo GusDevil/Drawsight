@@ -20,6 +20,10 @@ class NominationCapTests(unittest.TestCase):
                 spec = importlib.util.spec_from_file_location("nomination_test_engine", work / "sandbox/src/engine.py")
                 engine = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(engine)
+                run_spec = importlib.util.spec_from_file_location("nomination_test_run", work / "sandbox/src/run.py")
+                runner = importlib.util.module_from_spec(run_spec)
+                run_spec.loader.exec_module(runner)
+                self.assertTrue(runner.PRM["cap_nomination_additional"])
                 pool = engine.Pool.__new__(engine.Pool)
                 pool.p = {}
                 pool.nominated = np.array([False, True])
@@ -67,6 +71,54 @@ class NominationCapTests(unittest.TestCase):
                 self.assertEqual(result["on"], 1)
                 self.assertEqual(result["created"], 0)
                 self.assertTrue(pool.nominated[0])
+
+    def test_snapshot_reconciles_high_scores_not_nomination_status(self):
+        with tempfile.TemporaryDirectory() as temp_dir, patch.dict(sys.modules):
+            root = Path(temp_dir)
+            prepare_isolated_copy(ROOT, root)
+            work = root / "work"
+            with patch.object(sys, "path", [str(work / "sandbox/src"), *sys.path]):
+                spec = importlib.util.spec_from_file_location("high_band_test_engine", work / "sandbox/src/engine.py")
+                engine = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(engine)
+
+                def make_pool(nominated):
+                    pool = engine.Pool.__new__(engine.Pool)
+                    pool.n = 2
+                    pool.alive = np.ones(2, dtype=bool)
+                    pool.nominated = np.array(nominated, dtype=bool)
+                    pool.incan = np.zeros(2, dtype=bool)
+                    pool.p = {"nom_in_boost": 1.0}
+                    pool.nom_beta = 0.0
+                    pool.rng = np.random.default_rng(7)
+                    pool._apply_pending = lambda day: None
+                    pool.potential_nomination_gain = lambda ids: np.full(len(ids), 600)
+                    base = np.array([650, 400])
+                    pool.score = lambda day, ids=None: (base + pool.nominated * 600)[pool.ids() if ids is None else ids]
+                    pool.enter_band = lambda *args, **kwargs: self.fail("unexpected lower-band correction")
+                    return pool
+
+                pool = make_pool([False, True])
+                pool.score = lambda day, ids=None: np.array([650, 400])[pool.ids() if ids is None else ids]
+                actual = np.zeros(engine.NB)
+                actual[engine.band_of(400)] = 1
+                pool.snapshot(0, actual, None)
+                np.testing.assert_array_equal(pool.alive, [False, True])
+                np.testing.assert_array_equal(pool.bands(0), actual)
+
+                pool = make_pool([False, True])
+                pool.score = lambda day, ids=None: np.array([650, 400])[pool.ids() if ids is None else ids]
+                pool.frozen = {0}
+                pool.snapshot(0, actual, None)
+                np.testing.assert_array_equal(pool.alive, [True, True])
+                self.assertEqual(pool.bands(0)[-1], 1)
+
+                pool = make_pool([False, False])
+                actual = np.zeros(engine.NB)
+                actual[-1] = 2
+                pool.snapshot(0, actual, None)
+                np.testing.assert_array_equal(pool.nominated, [False, True])
+                np.testing.assert_array_equal(pool.bands(0), actual)
 
 
 if __name__ == "__main__":
