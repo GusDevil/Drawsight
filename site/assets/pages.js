@@ -495,6 +495,8 @@
             <a href="french-draws.html"><b>French-language proficiency</b><span>French-language draw results and forecasts</span></a>
             <a href="pnp-draws.html"><b>Provincial Nominee Program</b><span>PNP draw results and forecasts</span></a>
             <a href="healthcare-draws.html"><b>Healthcare and social services</b><span>Healthcare draw results and forecasts</span></a>
+            <a href="stem-draws.html"><b>STEM occupations</b><span>STEM draw results and forecasts</span></a>
+            <a href="trade-draws.html"><b>Trade occupations</b><span>Trade draw results and forecasts</span></a>
           </div></section>
         <nav class="journeys goals" aria-labelledby="goals-h"><h2 id="goals-h">What are you looking for?</h2>
           <div class="goal-grid">

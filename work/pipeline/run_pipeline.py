@@ -11,7 +11,7 @@ Guardrails (any of them puts the site in "under review"):
   G4 the healthcare headline moving more than 8 points without a new healthcare round is flagged.
 Failed steps are flagged and retried; an unavailable healthcare combination is not exported or pre-registered.
 The machine updates existing calibration and rule-effect parameters; weight proposals are not yet automatically promoted."""
-import subprocess, json, os, sys, shutil, datetime, glob, re
+import subprocess, json, os, sys, shutil, datetime, glob, re, csv
 from zoneinfo import ZoneInfo
 W = os.environ.get('EE_WORK', '/home/claude/work'); L = f'{W}/ee_model/live'; SBX = f'{W}/sandbox'; P = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, P)
@@ -100,6 +100,11 @@ if 'WARNING' in out or not ok:
     review.append('IRCC data did not add up: new round not used'); st['status'] = 'review'; st['review'] = review
     changelog('guard', 'New IRCC data held back', 'The band counts in IRCC\'s feed did not add up, so the new round was not used. It will be retried on the next run.')
     save_state(); exported, _ = run('export', PY + [f'{P}/export_site.py', SITE], cwd=P); sys.exit(0 if exported else 1)
+with open(f'{W}/ee_model/data/ircc_rounds.csv', newline='', encoding='utf-8') as rounds_file:
+    unmapped = [row for row in csv.DictReader(rounds_file) if row['type'].startswith('Other:')]
+if unmapped:
+    examples = ', '.join(f"#{row['round']} ({row['name']})" for row in unmapped[-3:])
+    review.append(f'Unrecognized IRCC round type requires mapping and forecast review: {examples}')
 new_rounds = re.findall(r'^\s*(\d+)\s', out, re.M) if 'NO NEW ROUNDS' not in out else []
 today = datetime.datetime.now(ZoneInfo('America/Toronto')).date()
 os.environ['DRAWSIGHT_SCHEDULE_AS_OF'] = today.isoformat()

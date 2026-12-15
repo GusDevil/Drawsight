@@ -232,6 +232,19 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("category_review.py", calls)
         self.assertGreater(calls.index("category_review.py"), calls.index("category_tests.py"))
 
+    def test_unmapped_round_remains_under_review_on_later_runs(self):
+        path = self.work / "ee_model/data/ircc_rounds.csv"
+        rounds = pd.read_csv(path)
+        rounds.loc[rounds.index[-1], "type"] = "Other:New category"
+        rounds.loc[rounds.index[-1], "name"] = "New category"
+        rounds.to_csv(path, index=False)
+        for _ in range(2):
+            state, calls = self.execute(simulation_outputs=True)
+            self.assertEqual(state["status"], "review")
+            self.assertTrue(any("Unrecognized IRCC round type" in item and "New category" in item
+                                for item in state["review"]))
+            self.assertNotIn("prereg_models.py", calls)
+
     def test_failed_replay_skips_category_review(self):
         state_file = self.work / "pipeline/machine_state.json"
         state = json.loads(state_file.read_text())

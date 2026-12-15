@@ -41,7 +41,9 @@ assert.equal(rounds[0].n, 1);
   const recentRounds = [
     ...Array.from({length: 6}, (_, i) => ({n: i + 1, date: `2026-01-0${i + 1}`, type: 'CEC', size: 100, cutoff: 500, privateField: 'SECRET'})),
     {n: 7, date: '2026-02-01', type: 'PNP', size: 200, cutoff: 700},
-    {n: 8, date: '2026-01-06', type: 'CEC', size: null, cutoff: null}
+    {n: 8, date: '2026-01-06', type: 'CEC', size: null, cutoff: null},
+    {n: 9, date: '2026-02-02', type: 'STEM', size: 300, cutoff: 510},
+    {n: 10, date: '2026-02-03', type: 'Trades', size: 400, cutoff: 520}
   ];
   let response = recentRounds;
   const categoryWindow = {DS: {
@@ -55,6 +57,11 @@ assert.equal(rounds[0].n, 1);
   assert.ok(container.innerHTML.indexOf('#6') < container.innerHTML.indexOf('#5'));
   assert.match(container.innerHTML, /—/);
   assert.doesNotMatch(container.innerHTML, /#1<\/td>|#7<\/td>|SECRET/);
+  for (const [type, number] of [['STEM', 9], ['Trades', 10]]) {
+    document.body.dataset.category = type;
+    await categoryWindow.PAGES.category();
+    assert.match(container.innerHTML, new RegExp(`#${number}<\\/td>`));
+  }
   document.body.dataset.category = 'French';
   await categoryWindow.PAGES.category();
   assert.match(container.innerHTML, /No confirmed draws/);

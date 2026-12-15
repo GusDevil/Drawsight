@@ -14,7 +14,8 @@ const vm = require('node:vm');
   const titles = new Set(), descriptions = new Set();
   for (const [file, type] of [
     ['cec-draws.html', 'CEC'], ['french-draws.html', 'French'],
-    ['pnp-draws.html', 'PNP'], ['healthcare-draws.html', 'Healthcare']
+    ['pnp-draws.html', 'PNP'], ['healthcare-draws.html', 'Healthcare'],
+    ['stem-draws.html', 'STEM'], ['trade-draws.html', 'Trades']
   ]) {
     const html = fs.readFileSync(`site/${file}`, 'utf8');
     const canonical = `https://expressentrydrawsight.com/${file}`;
@@ -36,8 +37,8 @@ const vm = require('node:vm');
     titles.add(html.match(/<title>([^<]+)<\/title>/)[1]);
     descriptions.add(html.match(/<meta name="description" content="([^"]+)">/)[1]);
   }
-  assert.equal(titles.size, 4);
-  assert.equal(descriptions.size, 4);
+  assert.equal(titles.size, 6);
+  assert.equal(descriptions.size, 6);
   assert.equal(JSON.parse(homepage.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@type'], 'WebSite');
   const css = fs.readFileSync('site/assets/style.css', 'utf8');
   const colour = name => {

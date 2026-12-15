@@ -3,7 +3,7 @@
   'use strict';
   const {data, esc, fmtDate, n0, $} = window.DS;
   const P = window.PAGES = window.PAGES || {};
-  const categories = new Set(['CEC', 'French', 'PNP', 'Healthcare']);
+  const categories = new Set(['CEC', 'French', 'PNP', 'Healthcare', 'STEM', 'Trades']);
 
   P.category = async function () {
     const type = document.body.dataset.category;

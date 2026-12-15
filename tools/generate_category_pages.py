@@ -13,6 +13,8 @@ CATEGORIES = {
     "French": ("french-draws.html", "French-language"),
     "PNP": ("pnp-draws.html", "Provincial Nominee Program"),
     "Healthcare": ("healthcare-draws.html", "Healthcare and social services"),
+    "STEM": ("stem-draws.html", "STEM"),
+    "Trades": ("trade-draws.html", "Trade occupations"),
 }
 START = "<!-- CATEGORY_RESULTS_START -->"
 END = "<!-- CATEGORY_RESULTS_END -->"

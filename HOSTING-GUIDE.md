@@ -59,6 +59,8 @@ If anything goes wrong (IRCC data doesn't add up, a simulation fails, misses gro
 **issue** in your repository titled "Machine needs a look". GitHub emails you. The site keeps showing the last good forecasts and
 marks them "under review". Bring the issue to Claude and fix it together.
 
+An unrecognized IRCC round type is retained as an `Other:` result and keeps the machine under review until it is classified and reviewed. It is not automatically given a forecast. A known category with no recorded rounds also cannot be validated from its own history.
+
 GitHub's free plan includes 2,000 minutes a month for private repositories; this machine uses roughly 800 to 1,200.
 Check usage at github.com > Settings (your account) > Billing.
 

@@ -27,12 +27,14 @@ class CategorySeoGenerationTests(unittest.TestCase):
                 {"n": 50, "date": "2026-03-01", "type": "French", "size": 100, "cutoff": 400},
                 {"n": 51, "date": "2026-03-02", "type": "PNP", "size": 200, "cutoff": 650},
                 {"n": 52, "date": "2026-03-03", "type": "Healthcare", "size": 300, "cutoff": 450},
+                {"n": 53, "date": "2026-03-04", "type": "STEM", "size": 400, "cutoff": 480},
+                {"n": 54, "date": "2026-03-05", "type": "Trades", "size": 500, "cutoff": 490},
             ]
             rounds_path = site / "rounds.json"
             rounds_path.write_text(json.dumps(rounds), encoding="utf-8")
 
             changed = update_pages(rounds_path, site)
-            self.assertEqual(len(changed), 4)
+            self.assertEqual(len(changed), 6)
             cec = (site / "cec-draws.html").read_text(encoding="utf-8")
             self.assertEqual(cec.count("<tr>"), 6)
             self.assertIn("#9</td>", cec)
@@ -45,6 +47,8 @@ class CategorySeoGenerationTests(unittest.TestCase):
             self.assertIn("#50</td>", (site / "french-draws.html").read_text(encoding="utf-8"))
             self.assertIn("#51</td>", (site / "pnp-draws.html").read_text(encoding="utf-8"))
             self.assertIn("#52</td>", (site / "healthcare-draws.html").read_text(encoding="utf-8"))
+            self.assertIn("#53</td>", (site / "stem-draws.html").read_text(encoding="utf-8"))
+            self.assertIn("#54</td>", (site / "trade-draws.html").read_text(encoding="utf-8"))
             self.assertEqual(update_pages(rounds_path, site), [])
 
     def test_rejects_malformed_round_and_missing_markers(self):
