@@ -1,0 +1,86 @@
+name: Production performance audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Measure representative production pages
+        env:
+          SITE_URL: https://expressentrydrawsight.com
+        run: |
+          npm install --prefix "$RUNNER_TEMP/perf-deps" --no-audit --no-fund playwright
+          "$RUNNER_TEMP/perf-deps/node_modules/.bin/playwright" install --with-deps chromium
+          PLAYWRIGHT_DIR="$RUNNER_TEMP/perf-deps/node_modules/playwright" node <<'JS'
+          (async () => {
+            const { chromium } = require(process.env.PLAYWRIGHT_DIR);
+            const browser = await chromium.launch({headless: true});
+            const paths = ["/", "/forecasts.html", "/calculator.html", "/explore.html",
+              "/cec-draws.html", "/french-draws.html", "/pnp-draws.html",
+              "/healthcare-draws.html", "/stem-draws.html", "/trade-draws.html"];
+            const profiles = [
+              {name: "desktop", viewport: {width: 1440, height: 900}, mobile: false},
+              {name: "mobile", viewport: {width: 390, height: 844}, mobile: true},
+            ];
+            let failed = false;
+            try {
+              for (const profile of profiles) {
+                for (const path of paths) {
+                  const context = await browser.newContext({viewport: profile.viewport});
+                  try {
+                    const page = await context.newPage();
+                    const cdp = await context.newCDPSession(page);
+                    if (profile.mobile) {
+                      await cdp.send("Emulation.setCPUThrottlingRate", {rate: 4});
+                      await cdp.send("Network.enable");
+                      await cdp.send("Network.emulateNetworkConditions", {
+                        offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 93750,
+                      });
+                    }
+                    await page.addInitScript(() => {
+                      window.auditVitals = {lcp: null, cls: 0};
+                      new PerformanceObserver(list => {
+                        for (const entry of list.getEntries()) window.auditVitals.lcp = entry.startTime;
+                      }).observe({type: "largest-contentful-paint", buffered: true});
+                      new PerformanceObserver(list => {
+                        for (const entry of list.getEntries()) {
+                          if (!entry.hadRecentInput) window.auditVitals.cls += entry.value;
+                        }
+                      }).observe({type: "layout-shift", buffered: true});
+                    });
+                    const response = await page.goto(new URL(path, process.env.SITE_URL).href,
+                      {waitUntil: "domcontentloaded", timeout: 60000});
+                    if (!response || !response.ok()) throw new Error(`HTTP ${response?.status()}`);
+                    await page.locator("main h1").waitFor({state: "visible", timeout: 30000});
+                    await page.waitForTimeout(3000);
+                    const metrics = await page.evaluate(() => {
+                      const nav = performance.getEntriesByType("navigation")[0];
+                      return {
+                        ttfbMs: Math.round(nav.responseStart),
+                        domContentLoadedMs: Math.round(nav.domContentLoadedEventEnd),
+                        lcpMs: window.auditVitals.lcp == null ? null : Math.round(window.auditVitals.lcp),
+                        cls: Number(window.auditVitals.cls.toFixed(4)),
+                        observedMs: Math.round(performance.now()),
+                      };
+                    });
+                    console.log(JSON.stringify({profile: profile.name, path, ...metrics}));
+                  } catch (error) {
+                    failed = true;
+                    console.error(`${profile.name} ${path}: ${error.message}`);
+                  } finally {
+                    await context.close();
+                  }
+                }
+              }
+            } finally {
+              await browser.close();
+            }
+            if (failed) process.exitCode = 1;
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          JS
