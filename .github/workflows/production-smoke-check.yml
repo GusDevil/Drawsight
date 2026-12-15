@@ -134,6 +134,28 @@ jobs:
               } finally {
                 await noScriptContext.close();
               }
+              const mobileContext = await browser.newContext({viewport: {width: 375, height: 667}});
+              try {
+                const mobile = await mobileContext.newPage();
+                for (const savedScore of [false, true]) {
+                  if (savedScore) await mobile.evaluate(() => localStorage.setItem("ds_quick_score", "470"));
+                  await mobile.goto(`${baseUrl}/`, {waitUntil: "domcontentloaded", timeout: 60000});
+                  await mobile.waitForSelector("#draw-week", {state: "attached", timeout: 60000});
+                  await mobile.waitForFunction(() => !document.querySelector("#statusbar")?.textContent.includes("Loading the latest data"), null, {timeout: 60000});
+                  const visible = await mobile.evaluate(() => {
+                    const card = document.querySelector("#home-intro .hero-next:not(.hero-last)");
+                    const keyFigures = card?.querySelector(".home-stats") || card;
+                    const tabs = document.querySelector(".tabbar");
+                    if (!card || !keyFigures || !tabs) return false;
+                    return card.getBoundingClientRect().top >= 0 &&
+                      keyFigures.getBoundingClientRect().bottom <= tabs.getBoundingClientRect().top;
+                  });
+                  if (!visible) throw new Error(`Next-draw forecast is below the first mobile screen (saved score: ${savedScore})`);
+                }
+                console.log("Next-draw forecast visible above mobile navigation with and without a saved score");
+              } finally {
+                await mobileContext.close();
+              }
               console.log(`Homepage observed browser timings (not field CWV): ${JSON.stringify(await page.evaluate(() => window.drawsightVitals))}`);
               if (!await page.locator('script[src^="assets/app.js?v="]').count() ||
                   await page.locator("#main > .alert").count()) {

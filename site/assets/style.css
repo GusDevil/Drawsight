@@ -577,6 +577,17 @@ a.g-res:hover .g-go { opacity: 1; text-decoration: underline; }
 .g-part-calc { margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--line); }
 .g-part h2 { font-size: 19px; }
 @media (max-width: 860px) { .hero.solo { padding-top: 12px; } }
+@media (max-width: 760px) {
+  body[data-page="home"] .status-bar { font-size: 13px; line-height: 1.3; }
+  .home-heading { padding-top: 0; }
+  .home-heading .eyebrow { display: none; }
+  .home-heading h1 { font-size: 22px; line-height: 1.15; margin-bottom: 4px; }
+  .home-heading .lede { font-size: 14px; line-height: 1.3; }
+  #home-intro .hero { padding-top: 10px; }
+  #home-intro .hero-side { order: -1; }
+  #home-intro .hero-next { padding: 14px; gap: 3px; }
+  #home-intro .hero-next .home-stats { margin-top: 4px; }
+}
 
 .g-step { display: block; font-weight: 700; font-size: 14px; margin: 8px 0 6px; }
 .g-cats { display: flex; flex-wrap: wrap; gap: 6px; }
