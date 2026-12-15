@@ -42,7 +42,7 @@ test('prerender contains real first-screen content and uses the public Worker fi
     const brandContents = brandMark.match(/<svg[^>]*>([\s\S]*)<\/svg>/)?.[1];
     assert.ok(brandContents);
     assert.ok(header.includes(brandContents), 'prerendered header and standalone brand mark must match');
-    const lashes = brandMark.match(/<path d="M55 57[^>]+\/>/)?.[0];
+    const lashes = brandMark.match(/<path d="M76 56[^>]+\/>/)?.[0];
     assert.ok(lashes, 'brand eye must include eyelashes');
     const socialArtwork = await fs.readFile(path.join(root, 'site/assets/social-preview.svg'), 'utf8');
     assert.ok(socialArtwork.includes(lashes), 'social artwork must use the same eyelashes');
@@ -50,7 +50,7 @@ test('prerender contains real first-screen content and uses the public Worker fi
     const markOutline = favicon.match(/<path[^>]+\/>/)?.[0];
     assert.ok(markOutline);
     assert.ok(header.includes(markOutline), 'prerendered header and favicon must share the same mark outline');
-    assert.match(header, /M48 64c5-7\.5 11-11/);
+    assert.match(header, /M48 64c6-6 12-9/);
     assert.match(header, /Draw<strong class="brand-sight">Sight<\/strong>/);
     assert.doesNotMatch(header + intro, /PRIVATE_REVIEW_SENTINEL|method_id|level_model|kappa|<script/);
     await updateHomepage(site, now);
