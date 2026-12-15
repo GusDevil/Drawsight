@@ -7,7 +7,7 @@
   "assets": {
     "directory": "./site",
     "binding": "ASSETS",
-    "run_worker_first": ["/geo", "/meta.json", "/data/*"],
+    "run_worker_first": ["/geo", "/meta.json", "/data/*", "/api/*"],
     "not_found_handling": "404-page"
   },
   "routes": [

@@ -30,13 +30,15 @@ Check: on github.com, your repository shows the `site` and `work` folders and `.
 1. Create a free account at dash.cloudflare.com.
 2. Go to **Workers & Pages > Create application > Workers > Import a repository**. Authorise GitHub and pick `drawsight`.
 3. Configure the repository root as the project root and use `npx wrangler deploy` as the deploy command. Leave the build command empty.
-   The checked-in `wrangler.jsonc` runs the Worker first only for `/geo`, `/meta.json`, and `/data/*`. This keeps the public-data allowlist and filtering in front of data files while allowing ordinary static assets to be served directly. Do not broaden `run_worker_first` to `true` or serve data files directly. Keep the GitHub repository and preview access restricted.
+   The checked-in `wrangler.jsonc` runs the Worker first only for `/geo`, `/meta.json`, `/data/*`, and `/api/*`. This keeps the public-data allowlist and filtering in front of data files, routes payment API requests through the Worker, and allows ordinary static assets to be served directly. Do not broaden `run_worker_first` to `true` or serve data files directly. Keep the GitHub repository and preview access restricted.
 4. Deploy. Subsequent commits to the connected branch publish automatically.
 
 Check: open the Worker URL and confirm the site loads. Also open `/geo`; it should return JSON with the visitor's country and region (or `null` values), not a 404.
 Confirm `/data/machine.json` returns 404 and `/data/forecasts.json` does not expose model parameters. Keep internal diagnostics in the private repository and Actions logs, not in public assets. This boundary cannot recall data already downloaded or cached by third parties.
 
 The shared brand mark is `site/assets/brand-mark.svg`; its inline header version must stay in sync. The social card is `site/assets/social-preview.png`, with editable artwork in `social-preview.svg`. Re-export the PNG when changing the artwork and update the image version in page metadata; social platforms may cache old previews.
+
+The optional embedded Stripe Elements form is test-mode only and stays disabled unless the Worker variable `PAYMENTS_ENABLED` is exactly `true`. Before enabling even test payments, configure the Worker's test `STRIPE_SECRET_KEY` as a secret, the test `STRIPE_PUBLISHABLE_KEY` as a variable, and a Cloudflare rate-limiting rule for `/api/create-support-intent`. Never put Stripe secret keys in GitHub files, browser code, or chat. Keep payments disabled until test checkout and the Stripe return flow have been verified; the existing Stripe-hosted contribution link remains available as a fallback.
 
 ## 3. Turn on the machine (10 minutes)
 

@@ -87,5 +87,7 @@ jobs:
         run: node tests/production_assets_test.js
       - name: Run publisher configuration tests
         run: node tests/publisher_config_test.js
+      - name: Run Stripe support payment tests
+        run: node tests/stripe_support_test.js
       - name: Run first-paint and ad-loading tests
         run: node tests/performance_test.js

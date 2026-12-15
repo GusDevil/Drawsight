@@ -57,18 +57,23 @@ test('static landing and information pages expose navigation and contact', () =>
   }
 });
 
-test('support links use the same Stripe checkout and preserve suggested CAD amounts', () => {
+test('support form provides editable CAD amounts and a hosted Stripe fallback', () => {
   const homepage = read('index.html');
   const section = homepage.match(/<section class="support-card"[\s\S]*?<\/section>/)?.[0];
   assert.ok(section);
   assert.ok(homepage.indexOf('<!-- HOME_INTRO_END -->') < homepage.indexOf(section));
   assert.ok(homepage.indexOf(section) < homepage.indexOf('<div id="home-live">'));
-  const checkout = read('assets/app.js').match(/supportUrl:\s*'([^']+)'/)?.[1];
-  assert.ok(checkout);
-  const links = [...section.matchAll(/href="([^"]+)"/g)].map(match => new URL(match[1]));
-  assert.deepEqual(links.map(url => url.searchParams.get('prefilled_amount')), ['500', '1000', '1500', '2000', null]);
-  for (const link of links) assert.equal(link.origin + link.pathname, checkout);
+  assert.deepEqual([...section.matchAll(/class="btn support-amount[^"]*"[^>]+data-amount="(\d+)"/g)].map(match => match[1]),
+    ['500', '1000', '1500', '2000']);
+  assert.match(section, /id="support-custom-amount" type="number" min="1" max="1000" step="0\.01"/);
+  assert.match(section, /id="support-payment-element"/);
+  assert.match(section, /https:\/\/buy\.stripe\.com\/28E4gs4tueNW90R6i8fYY00\?prefilled_amount=1000/);
   assert.match(section, /entirely optional/);
+  assert.match(homepage, /assets\/support\.js\?/);
+  const supportScript = read('assets/support.js');
+  assert.match(supportScript, /amounts\.forEach\(button => \{ button\.disabled = true; \}\)/);
+  assert.match(supportScript, /custom\.disabled = true/);
+  assert.doesNotMatch(supportScript, /pk_(?:test|live)_[A-Za-z0-9]+/);
   assert.match(read('privacy.html'), /Stripe's privacy policy/);
 });
 

@@ -3,6 +3,113 @@ const PUBLIC_DATA = new Set([
   'highwage_2026.json', 'meta.json', 'noc_2021.json', 'pool.json', 'rounds.json',
   'scorecard.json', 'wayback.json', 'week.json',
 ]);
+const STRIPE_API = 'https://api.stripe.com/v1/payment_intents';
+const SUPPORT_MIN_CENTS = 100;
+const SUPPORT_MAX_CENTS = 100000;
+
+function jsonResponse(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+    },
+  });
+}
+
+async function createSupportIntent(request, env) {
+  if (request.method !== 'POST') {
+    return new Response(null, {status: 405, headers: {allow: 'POST', 'cache-control': 'no-store'}});
+  }
+  const origin = request.headers.get('origin');
+  if (!origin || origin !== new URL(request.url).origin) return new Response('Forbidden', {status: 403});
+  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
+    return jsonResponse({error: 'Unsupported content type'}, 415);
+  }
+  if (env.PAYMENTS_ENABLED !== 'true' || !env.STRIPE_SECRET_KEY || !env.STRIPE_PUBLISHABLE_KEY) {
+    return jsonResponse({error: 'Online card payments are temporarily unavailable. Use Stripe hosted checkout instead.'}, 503);
+  }
+  if (!env.STRIPE_SECRET_KEY.startsWith('sk_test_') || !env.STRIPE_PUBLISHABLE_KEY.startsWith('pk_test_')) {
+    return jsonResponse({error: 'Test-mode payment configuration is required.'}, 503);
+  }
+  const length = Number(request.headers.get('content-length') || 0);
+  if (length > 1024) return jsonResponse({error: 'Invalid request'}, 413);
+  let raw = '';
+  try {
+    const reader = request.body?.getReader();
+    if (!reader) return jsonResponse({error: 'Invalid request'}, 400);
+    const decoder = new TextDecoder();
+    let bytes = 0;
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > 1024) {
+        await reader.cancel();
+        return jsonResponse({error: 'Invalid request'}, 413);
+      }
+      raw += decoder.decode(value, {stream: true});
+    }
+    raw += decoder.decode();
+  } catch {
+    return jsonResponse({error: 'Invalid request'}, 400);
+  }
+  let payload;
+  try { payload = JSON.parse(raw); }
+  catch { return jsonResponse({error: 'Invalid request'}, 400); }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload) ||
+      !Number.isSafeInteger(payload.amount) || payload.amount < SUPPORT_MIN_CENTS || payload.amount > SUPPORT_MAX_CENTS) {
+    return jsonResponse({error: 'Choose an amount from $1 to $1,000 CAD.'}, 400);
+  }
+
+  const body = new URLSearchParams({
+    amount: String(payload.amount),
+    currency: 'cad',
+    'automatic_payment_methods[enabled]': 'true',
+    description: 'Optional support for DrawSight',
+    'metadata[purpose]': 'project_support',
+  });
+  let response;
+  try {
+    response = await fetch(STRIPE_API, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
+        'content-type': 'application/x-www-form-urlencoded',
+      },
+      body,
+    });
+  } catch {
+    return jsonResponse({error: 'Payment service is unavailable. Please try hosted checkout.'}, 502);
+  }
+  if (!response.ok) {
+    console.error('Stripe could not create a support payment intent', response.status);
+    return jsonResponse({error: 'Payment service could not start checkout. Please use hosted checkout.'}, 502);
+  }
+  let intent;
+  try { intent = await response.json(); }
+  catch { return jsonResponse({error: 'Payment service returned an invalid response.'}, 502); }
+  if (typeof intent.client_secret !== 'string' || typeof intent.id !== 'string') {
+    console.error('Stripe returned an incomplete support payment intent');
+    return jsonResponse({error: 'Payment service returned an invalid response.'}, 502);
+  }
+  return jsonResponse({
+    clientSecret: intent.client_secret,
+    publishableKey: env.STRIPE_PUBLISHABLE_KEY,
+  });
+}
+
+function supportConfig(request, env) {
+  if (request.method !== 'GET') {
+    return new Response(null, {status: 405, headers: {allow: 'GET', 'cache-control': 'no-store'}});
+  }
+  if (env.PAYMENTS_ENABLED !== 'true' || !env.STRIPE_SECRET_KEY?.startsWith('sk_test_') ||
+      !env.STRIPE_PUBLISHABLE_KEY?.startsWith('pk_test_')) {
+    return jsonResponse({error: 'Test-mode payments are not enabled.'}, 503);
+  }
+  return jsonResponse({publishableKey: env.STRIPE_PUBLISHABLE_KEY});
+}
 
 async function anonymizeSources(data) {
   const entries = [], ids = new Map();
@@ -60,6 +167,8 @@ async function publicData(name, data) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/create-support-intent') return createSupportIntent(request, env);
+    if (url.pathname === '/api/support-config') return supportConfig(request, env);
     if (url.pathname === '/geo') {
       const cf = request.cf || {};
       return new Response(JSON.stringify({ country: cf.country || null, region: cf.regionCode || null }), {
