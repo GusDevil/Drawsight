@@ -49,6 +49,33 @@ class CombineTests(unittest.TestCase):
             capture_output=True, text=True,
         )
 
+    def test_combination_uses_every_configured_seed_and_requires_complete_results(self):
+        baseline = self.combine()
+        self.assertEqual(baseline.returncode, 0, baseline.stderr)
+        output = self.work / "sandbox/data/scenarios_final_current.json"
+        original = json.loads(output.read_text())
+        standing_path = self.work / "sandbox/data/standing.json"
+        standing = json.loads(standing_path.read_text())
+        for key in ("A", "B", "worst", "best"):
+            for path in (self.work / "sandbox/data").glob(f"{standing[key]}_s7_p*.json"):
+                result = json.loads(path.read_text())
+                if key == "A":
+                    for date in result["by_date"].values():
+                        date["3500"]["cutoff"] += 9
+                path.with_name(path.name.replace("_s7_", "_s13_")).write_text(json.dumps(result))
+        standing["seeds"] = [7, 11, 13]
+        standing_path.write_text(json.dumps(standing))
+        expanded = self.combine()
+        self.assertEqual(expanded.returncode, 0, expanded.stderr)
+        new = json.loads(output.read_text())
+        day = new["dates"][0]
+        self.assertGreater(new["A_F"][day]["cut"]["3500"], original["A_F"][day]["cut"]["3500"])
+        missing = next((self.work / "sandbox/data").glob(f"{standing['A']}_s13_p*.json"))
+        missing.unlink()
+        failed = self.combine()
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertEqual(json.loads(output.read_text()), new)
+
     def test_expired_sandbox_date_is_removed_without_losing_future_dates(self):
         path = self.work / "ee_model/live/hc_latest.json"
         model = json.loads(path.read_text())
@@ -146,7 +173,7 @@ class PipelineTests(unittest.TestCase):
         for name in ("accuracy_log.csv",):
             (self.work / "ee_model/live" / name).unlink(missing_ok=True)
 
-    def execute(self, failed=None, feed=None, real_combine=False, simulation_outputs=False, corrupt_snapshot_output=False):
+    def execute(self, failed=None, feed=None, real_combine=False, simulation_outputs=False, corrupt_snapshot_output=False, omit_seed=None):
         calls = []
         self.commands = []
         self.simulation_snapshots = []
@@ -179,6 +206,8 @@ class PipelineTests(unittest.TestCase):
             code = 1 if name == failed or (name == "fetch_ircc.py" and feed == "failed") else 0
             if name == "run_fc.py" and not code and simulation_outputs:
                 for seed in json.loads(cmd[6]):
+                    if seed == omit_seed:
+                        continue
                     for pile in json.loads(cmd[5]):
                         for scenario in ("cec", "nocec"):
                             path = self.work / "sandbox/data" / f"{cmd[2]}_s{seed}_p{pile}_{scenario}.json"
@@ -223,6 +252,24 @@ class PipelineTests(unittest.TestCase):
                     raise
         return json.loads((self.work / "pipeline/machine_state.json").read_text()), calls
 
+    def test_seed_configuration_triggers_rebuild_and_requires_all_results(self):
+        settings = self.work / "pipeline/simulation_settings.json"
+        settings.write_text(json.dumps({"seeds": [7, 11, 13]}))
+        standing_path = self.work / "sandbox/data/standing.json"
+        before = standing_path.read_text()
+        state, calls = self.execute(feed="direct", simulation_outputs=True, omit_seed=13)
+        self.assertIn("run_fc.py", calls)
+        self.assertEqual(standing_path.read_text(), before)
+        self.assertEqual(state["status"], "review")
+        state, calls = self.execute(feed="direct", simulation_outputs=True)
+        self.assertEqual(state["status"], "ok")
+        self.assertEqual(json.loads(standing_path.read_text())["seeds"], [7, 11, 13])
+        commands = [cmd for cmd in self.commands if "src/run_fc.py" in cmd]
+        self.assertEqual(len(commands), 4)
+        self.assertTrue(all(json.loads(cmd[6]) == [7, 11, 13] for cmd in commands))
+        replays = [cmd[-1] for cmd in self.commands if "src/category_bt.py" in cmd]
+        self.assertEqual(replays, ["7", "11", "13"])
+
     def test_new_round_runs_review_after_replays_and_method_tests(self):
         state_file = self.work / "pipeline/machine_state.json"
         state = json.loads(state_file.read_text())
@@ -251,10 +298,15 @@ class PipelineTests(unittest.TestCase):
         state["last_round_seen"] = 457
         state_file.write_text(json.dumps(state))
         state, calls = self.execute("category_bt.py")
-        self.assertIn("category_tests.py", calls)
+        self.assertNotIn("category_tests.py", calls)
         self.assertNotIn("category_review.py", calls)
         self.assertTrue(state["pending_rebuild"])
         self.assertEqual(state["status"], "review")
+        state["last_round_seen"] = int(pd.read_csv(self.work / "ee_model/data/ircc_rounds.csv")["round"].max())
+        state_file.write_text(json.dumps(state))
+        state, calls = self.execute(simulation_outputs=True)
+        self.assertIn("category_tests.py", calls)
+        self.assertIn("category_review.py", calls)
 
     def test_failed_combine_is_reviewed_and_not_preregistered(self):
         state, calls = self.execute("combine_auto.py")

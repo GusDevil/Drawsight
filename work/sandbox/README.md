@@ -25,6 +25,12 @@ NOC 2011, in-Canada or abroad, profile date, expiry, nomination, job offer). Sco
   later data, release timing and policy assumptions remain unverified, and seeds are not independent historical draws.
   The replay uses the captured round history and excludes Military; it is not a validated production forecast.
 
+The production machine's seed list is in `work/pipeline/simulation_settings.json`; `[7, 11]` is the
+current default, not a maximum. Any nonempty list of distinct non-negative integer seeds is accepted.
+Changing it triggers a rebuild, and the combiner requires and uses every configured seed for every
+scenario before replacing the standing results. More seeds increase runtime and cost; workflow and
+step timeouts still apply. More simulations reduce Monte Carlo noise, not bias or historical-data gaps.
+
 ## Dec 2 2026 changes (evidence in data/)
 1. Post-Nov-3 placement fix: blocks added to fill a band, and relabelled blocks, are given a template that lands on the
    target score after the new points (_settle). Ordinary inflow is the same stream as before Nov 3 and now also gets the points.

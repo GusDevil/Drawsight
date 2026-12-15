@@ -21,6 +21,9 @@ SITE = sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else os.en
 NOW = lambda: datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
 ST_F = f'{P}/machine_state.json'
 st = json.load(open(ST_F)) if os.path.exists(ST_F) else {}
+replay_retry = any(s.get('status') == 'failed' and
+                   (s.get('step', '').startswith('replay s') or s.get('step') == 'method tests')
+                   for s in st.get('steps', []))
 if any(s.get('status') == 'failed' and s.get('step') != 'fetch' for s in st.get('steps', [])):
     st['pending_rebuild'] = True
 if any(s.get('status') == 'failed' and s.get('step') == 'combine' for s in st.get('steps', [])):
@@ -110,6 +113,13 @@ new_rounds = re.findall(r'^\s*(\d+)\s', out, re.M) if 'NO NEW ROUNDS' not in out
 today = datetime.datetime.now(ZoneInfo('America/Toronto')).date()
 os.environ['DRAWSIGHT_SCHEDULE_AS_OF'] = today.isoformat()
 standing = jl(f'{SBX}/data/standing.json', {}) or {}
+with open(f'{P}/simulation_settings.json', encoding='utf-8') as settings_file:
+    simulation_seeds = json.load(settings_file)['seeds']
+if (not isinstance(simulation_seeds, list) or not simulation_seeds
+        or any(type(seed) is not int or seed < 0 for seed in simulation_seeds)
+        or len(set(simulation_seeds)) != len(simulation_seeds)):
+    raise ValueError('Simulation seeds must be a nonempty list of unique non-negative integers')
+seeds_changed = standing.get('seeds', [7, 11]) != simulation_seeds
 schedule_stale = standing_schedule_stale(standing, today)
 live_snapshot = select_live_pool_snapshot(f'{P}/pool_observations.json', f'{W}/ee_model/data/ircc_rounds.csv')
 snapshot_hash = live_snapshot['snapshot_sha256'] if live_snapshot else None
@@ -121,7 +131,7 @@ if direct_feed_fresh:
         st['pending_rebuild'] = True
         save_state()
         sys.exit(1)
-if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild') or schedule_stale or snapshot_pending):
+if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild') or schedule_stale or snapshot_pending or seeds_changed):
     if feed_back or review:
         save_state()
         if review:
@@ -175,7 +185,7 @@ for f in standing_files:
     if standing_dates:
         break
 simulation_expired = not any(pd.Timestamp(d).normalize() >= pd.Timestamp(today) for d in standing_dates)
-simulation_needed = bool(len(fresh) or '--force' in sys.argv or simulation_expired or schedule_stale or snapshot_pending)
+simulation_needed = bool(len(fresh) or '--force' in sys.argv or simulation_expired or schedule_stale or snapshot_pending or seeds_changed)
 simulation_ok = not (simulation_needed and '--no-sandbox' in sys.argv)
 if not simulation_ok:
     review.append('Required simulation skipped: healthcare combination unavailable')
@@ -190,23 +200,25 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
             os.environ['DRAWSIGHT_LIVE_POOL_SNAPSHOT'] = json.dumps(
                 {'as_of': live_snapshot['as_of'], 'counts': live_snapshot['counts']})
         try:
-            ok, _ = run(f'simulation {k}', [sys.executable, 'src/run_fc.py', f'{pre}{k}', extra, str(os.cpu_count() or 2), piles, '[7, 11]', 'auto'], cwd=SBX, timeout=5400)
+            ok, _ = run(f'simulation {k}', [sys.executable, 'src/run_fc.py', f'{pre}{k}', extra, str(os.cpu_count() or 2), piles, json.dumps(simulation_seeds), 'auto'], cwd=SBX, timeout=5400)
         finally:
             os.environ.pop('DRAWSIGHT_LIVE_POOL_SNAPSHOT', None)
             if previous_snapshot_env is not None:
                 os.environ['DRAWSIGHT_LIVE_POOL_SNAPSHOT'] = previous_snapshot_env
-        files = glob.glob(f'{SBX}/data/{pre}{k}_s*_p*_*.json'); need = 4 * len(json.loads(piles))
+        files = [f'{SBX}/data/{pre}{k}_s{seed}_p{pile}_{scenario}.json'
+                 for seed in simulation_seeds for pile in json.loads(piles) for scenario in ('cec', 'nocec')]
         good = []
         for f in files:
             result = jl(f) or {}
             if result.get('by_date') and (not snapshot_hash or result.get('live_pool_snapshot_sha256') == snapshot_hash):
                 good.append(f)
-        if not ok or len(good) < need: ok_all = False
+        if not ok or len(good) != len(files): ok_all = False
         else: new_st[k] = f'{pre}{k}'
     if ok_all:
         old_st = jl(f'{SBX}/data/standing.json', {})
         new_st['note'] = f'Set automatically {NOW()} after round #{int(last["round"])}.'; new_st.pop('alt', None); new_st['w_hist'] = 1.0
         new_st['schedule_as_of'] = today.isoformat()
+        new_st['seeds'] = simulation_seeds
         if snapshot_hash:
             new_st['pool_observation_sha256'] = snapshot_hash
         else:
@@ -223,11 +235,11 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
         review.append('Simulation run incomplete: previous runs kept')
 if os.path.exists(f'{P}/method_events_latest.json'): os.remove(f'{P}/method_events_latest.json')
 # ---- 5b. method tests with the new round (every type; margins learn from the newest misses) ----
-if len(fresh):
-    replay7_ok, _ = run('replay s7', [sys.executable, 'src/category_bt.py', '7'], cwd=SBX, timeout=1800)
-    replay11_ok, _ = run('replay s11', [sys.executable, 'src/category_bt.py', '11'], cwd=SBX, timeout=1800)
-    tests_ok, _ = run('method tests', PY + [f'{P}/category_tests.py'], cwd=P)
-    if replay7_ok and replay11_ok and tests_ok:
+if len(fresh) or seeds_changed or replay_retry:
+    replay_results = [run(f'replay s{seed}', [sys.executable, 'src/category_bt.py', str(seed)], cwd=SBX, timeout=1800)[0]
+                      for seed in simulation_seeds]
+    tests_ok = run('method tests', PY + [f'{P}/category_tests.py'], cwd=P)[0] if all(replay_results) else False
+    if tests_ok:
         category_ok, _ = run('category review', PY + [f'{P}/category_review.py'], cwd=P)
         if category_ok:
             with open(f'{P}/category_review_latest.json', encoding='utf-8') as f:

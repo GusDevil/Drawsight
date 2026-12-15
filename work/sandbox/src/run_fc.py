@@ -1,4 +1,4 @@
-"""Forecast runs for a configuration: 3 pile assumptions x 2 seeds x (CEC round first or not). Output data/<prefix>_s<seed>_p<pile>_<cec>.json"""
+"""Forecast runs for each configured seed, pile assumption, and CEC scenario."""
 import sys, json, subprocess, itertools
 from concurrent.futures import ThreadPoolExecutor
 from final_bt import FINAL

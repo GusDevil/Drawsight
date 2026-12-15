@@ -9,7 +9,7 @@ Rule for the sandbox's two variants (CEC round in each future draw week or not):
 now means "a post-Nov 3 CEC round has run", = 1 since round #458; the week-call chance is the closer match to what the variants simulate.)
 Main model date for each non-expired sandbox date = the nearest by_week date (within 4 days).
 Writes data/scenarios_final_current.json and data/scenarios_final_auto_<stamp>.json. Usage: python3 combine_auto.py [--v18]"""
-import json, glob, re, sys, datetime, os, numpy as np, pandas as pd
+import json, sys, datetime, os, numpy as np, pandas as pd
 W = os.environ.get('EE_WORK', '/home/claude/work')
 D = f'{W}/sandbox/data/'; L = f'{W}/ee_model/live/'
 ST = json.load(open(D + 'standing.json'))
@@ -18,15 +18,25 @@ WC = json.load(open(L + 'weekcall_latest.json'))
 T = pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv', parse_dates=['date'])
 SP = {int(k): v for k, v in H['size_probs'].items()}; SZ = ['2500', '3000', '3500', '4000']
 W_HIST = float(ST.get('w_hist', 1.0))
-def load(fc):
-    rx = re.compile(re.escape(fc) + r'_s(\d+)_p([\d.]+)_(\w+)\.json'); out = []
-    for f in glob.glob(D + f'{fc}_*.json'):
-        m = rx.search(f)
-        if m and m.group(1) in ('7', '11'):
-            try: out.append(dict(pile=m.group(2), cec=m.group(3) == 'cec', o=json.load(open(f))))
-            except Exception: pass
+SEEDS = ST.get('seeds', [7, 11])
+if (not isinstance(SEEDS, list) or not SEEDS
+        or any(type(seed) is not int or seed < 0 for seed in SEEDS)
+        or len(set(SEEDS)) != len(SEEDS)):
+    raise ValueError('Standing simulation seeds must be a nonempty list of unique non-negative integers')
+def load(fc, piles):
+    out = []
+    for seed in SEEDS:
+        for pile in piles:
+            for scenario in ('cec', 'nocec'):
+                path = D + f'{fc}_s{seed}_p{pile}_{scenario}.json'
+                with open(path, encoding='utf-8') as file:
+                    result = json.load(file)
+                if not result.get('by_date'):
+                    raise ValueError(f'No forecasts in simulation output: {path}')
+                out.append(dict(pile=pile, cec=scenario == 'cec', o=result))
     return out
-RUNS = {k: load(ST[k]) for k in ('A', 'B', 'worst', 'best')}
+PILES = {'A': ('0', '0.17'), 'B': ('0', '0.17'), 'worst': ('0',), 'best': ('0.17',)}
+RUNS = {k: load(ST[k], PILES[k]) for k in PILES}
 as_of = pd.Timestamp(H['as_of']).normalize()
 DATES = sorted(d for d in RUNS['A'][0]['o']['by_date'] if pd.Timestamp(d) >= as_of)
 if not DATES:
@@ -79,7 +89,7 @@ for d in DATES:
 alt = ST.get('alt', {})
 for nm in ('A', 'B'):
     main_s = stats(RUNS[nm], ('0', '0.17'), 1, 1)
-    alt_s = stats(load(alt[nm]), ('0', '0.17'), 1, 1) if alt.get(nm) else main_s
+    alt_s = stats(load(alt[nm], PILES[nm]), ('0', '0.17'), 1, 1) if alt.get(nm) else main_s
     out[nm + '_F'] = mix(main_s, alt_s, W_HIST); out[nm + '_F_hist_only'] = main_s
 out['corner_worst'] = stats(RUNS['worst'], ('0',), 2, 2); out['corner_best'] = stats(RUNS['best'], ('0.17',), 0, 0)
 out['pcf'] = {d: pcf(d) for d in DATES}

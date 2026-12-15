@@ -1,6 +1,6 @@
 """Weekly self-review (Saturdays): re-test every method choice against its challengers with all rounds IRCC has published so far.
 1. Healthcare: level equation (bt3/iter1_level.py), round size (iter2_size.py), timing (iter3_timing.py), after rebuilding the features.
-2. Every round type: the pool simulation re-replays every round (sandbox/src/category_bt.py, 2 seeds), then pipeline/category_tests.py.
+2. Every round type: the pool simulation re-replays every round for the configured seeds, then pipeline/category_tests.py.
 Rule (the same since Dec 1, 2026): a challenger is flagged only if it beats the method in use on BOTH tests (two walk-forward scores
 for healthcare; both years for the round types) by a real margin (5% for errors, 0.01 for log scores, 1% for Brier/log loss).
 Flags open a GitHub issue ("Method improvement found"). Nothing is switched automatically: a method change is a code change, and the
@@ -46,10 +46,15 @@ if cur:
         if k != ADOPTED['timing'] and v['brier'] < cur['brier'] * 0.99 and v['logloss'] < cur['logloss'] * 0.99:
             flags.append(f'Healthcare timing: "{k}" beats the method in use (Brier {v["brier"]:.4f} vs {cur["brier"]:.4f}, log loss {v["logloss"]:.4f} vs {cur["logloss"]:.4f})')
 # every round type
-ok7 = run([sys.executable, 'src/category_bt.py', '7'], f'{W}/sandbox'); ok11 = run([sys.executable, 'src/category_bt.py', '11'], f'{W}/sandbox')
+with open(f'{P}/simulation_settings.json', encoding='utf-8') as file:
+    seeds = json.load(file)['seeds']
+if (not isinstance(seeds, list) or not seeds or any(type(seed) is not int or seed < 0 for seed in seeds)
+        or len(set(seeds)) != len(seeds)):
+    raise ValueError('Simulation seeds must be a nonempty list of unique non-negative integers')
+replay_results = [run([sys.executable, 'src/category_bt.py', str(seed)], f'{W}/sandbox') for seed in seeds]
 category_review = {"status": "unavailable", "checked": [], "skipped": [],
                    "reason": "Category replay or method tests did not complete."}
-if ok7 and ok11 and run([sys.executable, 'category_tests.py'], P):
+if all(replay_results) and run([sys.executable, 'category_tests.py'], P):
     try:
         with open(f'{P}/category_tests.json', encoding='utf-8') as f:
             CT = json.load(f)

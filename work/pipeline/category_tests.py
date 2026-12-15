@@ -5,20 +5,38 @@ Candidates (each uses only rounds published before the one it forecasts, and IRC
   median_last4       median of the last 4
   last_size_adj      last cutoff, moved for the size difference with healthcare's measured size effect (-15.7 points per doubling x ln2)
   ensemble           the validated statistical ensemble (bt25 walk-forward files; CEC, French, PNP, healthcare only)
-  simulation         the pool simulation's one-step call (data/catbt_s7/s11.json; softer test, see category_bt.py)
+  simulation         the configured pool simulation replays (softer test, see category_bt.py)
 Rounds scored: Apr 13 2025 to now (the simulation's replay window). Rule: the method with the lowest average miss on the rounds where
 every candidate has a call. Types with fewer than 3 such rounds: no choice is possible; the site says so and uses the simulation if it
 exists (it models the Nov 3 rule change; the simple rules cannot), with a margin pooled across all small categories.
 Writes pipeline/category_tests.json. Usage: python3 category_tests.py"""
-import json, os, glob, math, numpy as np, pandas as pd
-W = '/home/claude/work'; P = os.path.dirname(os.path.abspath(__file__))
+import json, os, math, numpy as np, pandas as pd
+W = os.environ.get('EE_WORK', '/home/claude/work'); P = os.path.dirname(os.path.abspath(__file__))
 T = pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv', parse_dates=['date']).sort_values(['date', 'round']).reset_index(drop=True)
 START = pd.Timestamp('2025-04-13')
 SLOPE = -15.658          # healthcare equation's size coefficient (points per unit of ln size)
 sim = {}
-for f in glob.glob(f'{W}/sandbox/data/catbt_s*.json'):
-    for r in json.load(open(f)):
-        if r.get('round') is not None and r.get('pred') is not None and r.get('actual') is not None: sim.setdefault(int(r['round']), []).append(r['pred'])
+with open(f'{P}/simulation_settings.json', encoding='utf-8') as file:
+    seeds = json.load(file)['seeds']
+if (not isinstance(seeds, list) or not seeds or any(type(seed) is not int or seed < 0 for seed in seeds)
+        or len(set(seeds)) != len(seeds)):
+    raise ValueError('Simulation seeds must be a nonempty list of unique non-negative integers')
+identities = None
+for seed in seeds:
+    with open(f'{W}/sandbox/data/catbt_s{seed}.json', encoding='utf-8') as file:
+        rows_for_seed = json.load(file)
+    current = {}
+    for r in rows_for_seed:
+        if r.get('round') is None or r.get('pred') is None or r.get('actual') is None:
+            raise ValueError(f'Incomplete category replay for seed {seed}')
+        number = int(r['round'])
+        if number in current:
+            raise ValueError(f'Duplicate round in category replay for seed {seed}')
+        current[number] = (r['date'], r['kind'], r['size'], r['actual'])
+        sim.setdefault(number, []).append(r['pred'])
+    if not current or (identities is not None and current != identities):
+        raise ValueError(f'Category replay outcomes differ for seed {seed}')
+    identities = current
 sim = {k: float(np.mean(v)) + 1 for k, v in sim.items()}     # +1: the simulation's standing bias correction
 ens = {}
 for f in (f'{W}/bt25/bt2025_withdata.csv', f'{W}/bt25/bt2026_withdata.csv'):

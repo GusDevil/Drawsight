@@ -18,6 +18,50 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CategoryReviewTests(unittest.TestCase):
+    def test_category_results_use_only_complete_configured_replays(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            for directory in ("pipeline", "sandbox/data", "ee_model/data", "bt25"):
+                (work / directory).mkdir(parents=True)
+            shutil.copy(ROOT / "work/pipeline/category_tests.py", work / "pipeline")
+            shutil.copy(ROOT / "work/ee_model/data/ircc_rounds.csv", work / "ee_model/data")
+            for filename in ("bt2025_withdata.csv", "bt2026_withdata.csv"):
+                shutil.copy(ROOT / "work/bt25" / filename, work / "bt25")
+            for seed in (7, 11):
+                shutil.copy(ROOT / f"work/sandbox/data/catbt_s{seed}.json", work / "sandbox/data")
+            settings = work / "pipeline/simulation_settings.json"
+            settings.write_text(json.dumps({"seeds": [7, 11]}))
+            command = [sys.executable, "-I", str(work / "pipeline/category_tests.py")]
+            env = dict(os.environ, EE_WORK=str(work))
+            baseline = subprocess.run(command, env=env, capture_output=True, text=True)
+            self.assertEqual(baseline.returncode, 0, baseline.stderr)
+            report_path = work / "pipeline/category_tests.json"
+            before = json.loads(report_path.read_text())
+            replay = json.loads((work / "sandbox/data/catbt_s7.json").read_text())
+            for row in replay:
+                row["pred"] += 15
+            (work / "sandbox/data/catbt_s13.json").write_text(json.dumps(replay))
+            (work / "sandbox/data/catbt_s99.json").write_text(json.dumps(replay))
+            settings.write_text(json.dumps({"seeds": [7, 11, 13]}))
+            expanded = subprocess.run(command, env=env, capture_output=True, text=True)
+            self.assertEqual(expanded.returncode, 0, expanded.stderr)
+            after = json.loads(report_path.read_text())
+            category = next(iter(after["types"]))
+            original_row = next(row for row in before["types"][category]["rows"] if "simulation" in row)
+            new_row = next(row for row in after["types"][category]["rows"] if row["round"] == original_row["round"])
+            predictions = [
+                next(row["pred"] for row in json.loads((work / f"sandbox/data/catbt_s{seed}.json").read_text())
+                     if row["round"] == original_row["round"])
+                for seed in (7, 11, 13)
+            ]
+            self.assertEqual(new_row["simulation"], round(sum(predictions) / 3 + 1, 1))
+            self.assertNotEqual(new_row["simulation"], original_row["simulation"])
+            saved = report_path.read_text()
+            (work / "sandbox/data/catbt_s13.json").unlink()
+            failed = subprocess.run(command, env=env, capture_output=True, text=True)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertEqual(report_path.read_text(), saved)
+
     def test_registry_change_cannot_claim_a_model_switch_without_routing_change(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -95,7 +139,7 @@ class CategoryReviewTests(unittest.TestCase):
             pipeline, bt3, sandbox = work / "pipeline", work / "bt3", work / "sandbox"
             for path in (pipeline, bt3, sandbox / "data"):
                 path.mkdir(parents=True)
-            for name in ("self_review.py", "category_review.py", "category_methods.json"):
+            for name in ("self_review.py", "category_review.py", "category_methods.json", "simulation_settings.json"):
                 shutil.copy(ROOT / "work/pipeline" / name, pipeline / name)
             (sandbox / "data/config_AF9.json").write_text("{}")
             (pipeline / "category_tests.json").write_text(json.dumps({"types": {}}))
