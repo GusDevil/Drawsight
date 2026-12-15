@@ -489,7 +489,7 @@
 
         ${dataSection(rounds, you(), today, (nextDrawCandidates(w, today)[0] || {e: {}}).e.type)}
         <section class="where-next" aria-labelledby="category-guides-h"><h2 id="category-guides-h">Explore draws by category</h2>
-          <p class="muted">See recent confirmed results and learn how to read forecasts for each type.</p>
+          <p class="muted">See recent confirmed results and learn how to read forecasts for each type. New to cutoffs? <a href="crs-cutoff-guide.html">Read the CRS cutoff guide</a>.</p>
           <div class="goal-grid">
             <a href="cec-draws.html"><b>Canadian Experience Class</b><span>CEC draw results and forecasts</span></a>
             <a href="french-draws.html"><b>French-language proficiency</b><span>French-language draw results and forecasts</span></a>

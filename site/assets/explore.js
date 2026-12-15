@@ -34,7 +34,7 @@
       <p id="draw-count" class="small muted" role="status"></p><div id="draw-results"></div>
       <div class="note"><b>Why might results differ?</b> IRCC chooses who is eligible and how many invitations to issue for each round. Categories, pool composition, policy and timing can change; a comparison alone cannot identify the cause of a cutoff or predict the next one.</div>
       <p class="small muted">Source: published IRCC round data, refreshed by DrawSight. Invitation totals sum the displayed rounds; average cutoff is an unweighted mean of their reported cutoffs. The latest result is for the selected period, not necessarily the most recent round overall. <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations.html">Check official IRCC results</a>.</p>
-      <p><a class="btn" href="forecasts.html">Explore forecasts</a> <a class="btn" href="lookback.html">Compare past forecasts</a></p></div>`;
+      <p><a class="btn" href="forecasts.html">Explore forecasts</a> <a class="btn" href="lookback.html">Compare past forecasts</a> <a class="btn" href="crs-cutoff-guide.html">Understand CRS cutoffs</a></p></div>`;
     const first = $('#draw-type'), second = $('#compare-type'), year = $('#draw-year');
     const requestedType = new URLSearchParams(location.search).get('type');
     if (types.includes(requestedType)) first.value = requestedType;

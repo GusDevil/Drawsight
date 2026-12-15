@@ -11,6 +11,11 @@ const vm = require('node:vm');
   }
   const sitemap = fs.readFileSync('site/sitemap.xml', 'utf8');
   const homepage = fs.readFileSync('site/index.html', 'utf8');
+  const cutoffGuide = fs.readFileSync('site/crs-cutoff-guide.html', 'utf8');
+  assert.ok(homepage.includes('href="crs-cutoff-guide.html"'), 'missing crawlable cutoff guide link');
+  assert.match(cutoffGuide, /tie-breaking/i);
+  assert.match(cutoffGuide, /canada\.ca\/en\/immigration-refugees-citizenship/);
+  assert.match(cutoffGuide, /not IRCC announcements/i);
   const titles = new Set(), descriptions = new Set();
   for (const [file, type] of [
     ['cec-draws.html', 'CEC'], ['french-draws.html', 'French'],
