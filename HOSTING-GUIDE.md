@@ -40,6 +40,14 @@ The shared brand mark is `site/assets/brand-mark.svg`; its inline header version
 
 The optional embedded Stripe Elements form is test-mode only and stays disabled unless the Worker variable `PAYMENTS_ENABLED` is exactly `true`. Before enabling even test payments, configure the Worker's test `STRIPE_SECRET_KEY` as a secret, the test `STRIPE_PUBLISHABLE_KEY` as a variable, and a Cloudflare rate-limiting rule for `/api/create-support-intent`. Never put Stripe secret keys in GitHub files, browser code, or chat. Keep payments disabled until test checkout and the Stripe return flow have been verified; the existing Stripe-hosted contribution link remains available as a fallback.
 
+### Isolated Stripe test Worker
+
+The Stripe test branch includes `wrangler.stripe-test.jsonc`, a separate Worker configuration with no production routes, workers.dev endpoint, or preview URLs. With Cloudflare access and Wrangler configured, deploy it using `npx wrangler deploy --config wrangler.stripe-test.jsonc`. Do not use the normal production deploy command for testing. The initial test Worker has no public hostname.
+
+Before attaching a test hostname, protect it with a Cloudflare Access application and configure rate limiting for that hostname and `/api/create-support-intent`. Confirm unauthorised visitors cannot access it. In the **drawsight-stripe-test** Worker only, add `STRIPE_SECRET_KEY` as a secret and `STRIPE_PUBLISHABLE_KEY` as a variable, both from the same Stripe test account. Set `PAYMENTS_ENABLED` to `true` only after the hostname is protected and rate limiting is active. The production Worker must not receive these test settings.
+
+Test a successful and declined card payment, amount selection, errors and the redirect return flow using Stripe test cards. The hosted-checkout fallback points to the **live** Payment Link; do not complete a real payment during test runs. Check Cloudflare deployment settings before redeploying so the test bindings are not accidentally removed. Do not merge this test-only checkout into production or enable live payments until separately reviewed.
+
 ## 3. Turn on the machine (10 minutes)
 
 1. On github.com, open your repository > **Settings > Actions > General**.

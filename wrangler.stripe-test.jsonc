@@ -1,0 +1,14 @@
+{
+  // Isolated Stripe test Worker. Add a protected test hostname separately.
+  "name": "drawsight-stripe-test",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/geo", "/meta.json", "/data/*", "/api/*"],
+    "not_found_handling": "404-page"
+  }
+}

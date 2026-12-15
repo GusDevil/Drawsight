@@ -4,6 +4,14 @@ const fs = require('node:fs');
 (async () => {
   const config = JSON.parse(fs.readFileSync('wrangler.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, ''));
   assert.deepEqual(config.assets.run_worker_first, ['/geo', '/meta.json', '/data/*', '/api/*']);
+  const testConfig = JSON.parse(fs.readFileSync('wrangler.stripe-test.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+  assert.notEqual(testConfig.name, config.name);
+  assert.equal(testConfig.main, config.main);
+  assert.deepEqual(testConfig.assets, config.assets);
+  assert.equal(testConfig.workers_dev, false);
+  assert.equal(testConfig.preview_urls, false);
+  assert.equal(testConfig.routes, undefined);
+  assert.equal(testConfig.vars?.PAYMENTS_ENABLED, undefined);
   const source = fs.readFileSync('worker/index.js');
   const worker = (await import('data:text/javascript;base64,' + source.toString('base64'))).default;
   const assets = {async fetch(request) {
