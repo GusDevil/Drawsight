@@ -14,6 +14,9 @@
   view, scorecard and completed-week archive without replacing the forecast export.
   When a new Toronto week begins, the first check rebuilds the pool simulations with a schedule starting
   no earlier than the current day; existing standing simulations are retained if the rebuild fails.
+  Forward simulation workers omit unsupported CEC and French comparison sizes and fail if a
+  scheduled draw or healthcare scenario exceeds their simulated eligible pool. The machine retains
+  the previous standing runs and marks a failed rebuild for review.
   The calendar conditions chances on the day, not measured intraday publication times. Completed weeks include
   weeks with a pre-week call even when no round is recorded; late data can change the displayed outcomes.
   A pool-snapshot-triggered immutable weekly forecast lock is not yet implemented. Snapshot dates are as-of dates,
@@ -60,6 +63,9 @@ accuracy or authorize automatic model changes.
 The public record labels scenario results selected using later events and excludes them, and
 records with unknown scenario status, from matched summaries and live model rankings.
 French sandbox and statistical forecasts are averaged only when their forecast dates match.
+The French headline falls back to the statistical model if its size grid lacks a complete
+sandbox comparison. A sandbox size is shown only when every standing run supplies it; older
+standing runs may not record eligible counts, so their feasibility cannot be verified.
 CEC and Trades statistical comparisons are likewise omitted when their dates differ from the
 sandbox forecast; Trades can still show its size-adjusted historical baseline.
 

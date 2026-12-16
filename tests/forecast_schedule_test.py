@@ -1,5 +1,6 @@
 import os
 import runpy
+import subprocess
 import sys
 import types
 import unittest
@@ -18,7 +19,40 @@ class ForecastScheduleTests(unittest.TestCase):
         engine.day = lambda value: value
         with mock.patch.dict(sys.modules, {"engine": engine, "run": types.ModuleType("run")}), \
              mock.patch.object(sys, "path", sys.path.copy()):
-            self.schedule = runpy.run_path(str(ROOT / "work/sandbox/src/forecast.py"))["schedule_auto"]
+            module = runpy.run_path(str(ROOT / "work/sandbox/src/forecast.py"))
+        self.schedule = module["schedule_auto"]
+        self.supported_cutoff = module["supported_cutoff"]
+        self.supported_scenarios = module["supported_scenarios"]
+
+    def test_forecast_does_not_return_a_cutoff_for_an_undersized_pool(self):
+        pool = mock.Mock()
+        pool.predict.return_value = 500
+        self.assertEqual(self.supported_cutoff(pool, 1, "CEC", 100, 100), 500)
+        with self.assertRaisesRegex(ValueError, "requested 101 invitations.*100"):
+            self.supported_cutoff(pool, 1, "CEC", 101, 100)
+        with self.assertRaisesRegex(ValueError, "only 0 simulated"):
+            self.supported_cutoff(pool, 1, "PNP", 1, 0)
+        pool.predict.assert_called_once_with(1, "CEC", 100)
+
+    def test_scenario_grid_omits_infeasible_sizes_but_requires_scheduled_draw(self):
+        pool = mock.Mock()
+        pool.predict.side_effect = lambda day, kind, size: size
+        result = self.supported_scenarios(pool, 1, "French", 2000, [1000, 2000, 3000], 2500)
+        self.assertEqual(result, {"1000": 1000, "2000": 2000})
+        with self.assertRaisesRegex(ValueError, "requested 3000 invitations"):
+            self.supported_scenarios(pool, 1, "French", 3000, [1000, 2000], 2500)
+
+    def test_worker_failures_fail_the_simulation_batch(self):
+        final = types.ModuleType("final_bt")
+        final.FINAL = {}
+        with mock.patch.dict(sys.modules, {"final_bt": final}), \
+             mock.patch.object(sys, "argv", ["run_fc.py", "test", "{}", "1", "[0]", "[7]"]), \
+             mock.patch("builtins.open", mock.mock_open()), \
+             mock.patch("subprocess.run", side_effect=subprocess.CalledProcessError(
+                 1, "forecast", stderr="insufficient eligible candidates")) as run:
+            with self.assertRaisesRegex(RuntimeError, "insufficient eligible candidates"):
+                runpy.run_path(str(ROOT / "work/sandbox/src/run_fc.py"))
+        self.assertTrue(run.call_args.kwargs["check"])
 
     def events(self, rows, today, cec=True):
         frame = pd.DataFrame(rows)

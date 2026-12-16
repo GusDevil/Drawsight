@@ -139,13 +139,15 @@ CAL = jload(f'{L}/calibration.json', {}); CFG = jload(f'{L}/config.json', {})
 STAND = jload(f'{SB}/standing.json', {})
 def sandbox_other():
     """CEC / French / PNP cutoffs the sandbox expects in its future schedule (runs of the standing setups A and B)."""
-    out = {}
+    out = {}; runs = 0
     for key in ('A', 'B'):
         for f in glob.glob(f"{SB}/{STAND.get(key, 'none')}_s*_p*_cec.json"):
+            runs += 1
             o = jload(f, {})
             for k, v in (o.get('other') or {}).items():
                 for z, c in v['by_size'].items(): out.setdefault(k, {}).setdefault(z, []).append(c)
-    return {k: {z: r1(np.mean(c) + 1) for z, c in v.items()} for k, v in out.items()}   # +1: the sandbox's measured bias on recent rounds
+    return {k: {z: r1(np.mean(c) + 1) for z, c in v.items() if len(c) == runs}
+            for k, v in out.items()}   # +1: the sandbox's measured bias on recent rounds
 SBO = sandbox_other()
 HIST_SIZES = {t: int(T[(T.type == t) & (T.date >= '2026-01-01')].itas.median()) for t in TYPES if ((T.type == t) & (T.date >= '2026-01-01')).any()}
 
@@ -365,10 +367,11 @@ def _type_forecast(tp):
     if tp == 'French' and stat:
         stat_date = NR.get(tp, {}).get('date')
         sb = SBO.get(f'{stat_date}_{tp}') if stat_date else None
+        complete = sb is not None and all(str(z) in sb for z in stat)
         rows, srcs = [], []
         for z, r in sorted(stat.items()):
             sv = sb.get(str(z)) if sb else None
-            c, src = pick(sv, r['cutoff']); srcs.append(src)
+            c, src = pick(sv if complete else None, r['cutoff']); srcs.append(src)
             rows.append(dict(size=z, cutoff=r1(c), low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=sv, statistical=r['cutoff']))
         return dict(date=NR.get(tp, {}).get('date'), rows=rows, source=max(set(srcs), key=srcs.count))
     sub = T[T.type == tp]

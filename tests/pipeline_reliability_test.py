@@ -622,6 +622,28 @@ class PipelineTests(unittest.TestCase):
             french = make("French")
             self.assertEqual(french["source"], "average")
             self.assertEqual(french["rows"][0]["cutoff"], 560)
+            stat["by_size"]["3000"] = {"forecast": 490}
+            french = make("French")
+            self.assertEqual(french["source"], "statistical")
+            self.assertEqual([row["cutoff"] for row in french["rows"]], [500, 490])
+            self.assertEqual(french["rows"][0]["sandbox"], 620)
+
+    def test_sandbox_comparison_requires_every_standing_run(self):
+        site = self.work / "site"
+        with mock.patch.dict(os.environ, {"EE_WORK": str(WORK)}), \
+             mock.patch.object(sys, "argv", ["export_site.py", str(site), "--today", "2026-12-13"]), \
+             contextlib.redirect_stdout(io.StringIO()):
+            module = runpy.run_path(str(self.work / "pipeline/export_site.py"))
+        other = module["sandbox_other"]
+        namespace = other.__globals__
+        files = {
+            "a": {"other": {"2027-01-01_French": {"by_size": {"2000": 500, "6000": 450}}}},
+            "b": {"other": {"2027-01-01_French": {"by_size": {"2000": 510}}}},
+        }
+        with mock.patch.dict(namespace["STAND"], {"A": "setup_a", "B": "setup_b"}), \
+             mock.patch.object(namespace["glob"], "glob", side_effect=[["a"], ["b"]]), \
+             mock.patch.dict(namespace, {"jload": lambda path, default: files[path]}):
+            self.assertEqual(other(), {"2027-01-01_French": {"2000": 506}})
 
     def test_experimental_blend_is_saved_without_replacing_the_headline(self):
         live = self.work / "ee_model/live"

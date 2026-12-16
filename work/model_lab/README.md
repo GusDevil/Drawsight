@@ -252,7 +252,9 @@ an infeasible previous-size scenario. Replay summaries compare all methods on ro
 every scenario, including the realized size, fits; excluded counts are reported overall and
 by category. Because this summary filter uses the realized size, it is diagnostic and may
 select a biased subset. Raw replay rows retain the legacy values for diagnosis; check their
-requested sizes against `eligible_count`. These guards do not change production forecasts.
+requested sizes against `eligible_count`. Separately, forward production simulation workers
+omit unsupported CEC and French comparison sizes and fail if a scheduled draw or healthcare
+scenario exceeds their eligible pool.
 
 Before this feasibility guard, on the explored 2026 history, the selector reached 14–15/68 within one point across three
 sandbox seeds versus 13/68 for the previous-cutoff baseline; French was 2/13 versus 1/13.
