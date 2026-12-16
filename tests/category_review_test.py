@@ -69,6 +69,7 @@ class CategoryReviewTests(unittest.TestCase):
             pipeline.mkdir()
             shutil.copy(ROOT / "work/pipeline/export_site.py", pipeline)
             shutil.copy(ROOT / "work/pipeline/live_pool_snapshot.py", pipeline)
+            shutil.copy(ROOT / "work/pipeline/simulation_capacity.py", pipeline)
             shutil.copy(ROOT / "work/pipeline/method_selector.py", pipeline)
             shutil.copy(ROOT / "work/pipeline/size_model.py", pipeline)
             shutil.copy(ROOT / "work/pipeline/ircc_calendar.py", pipeline)

@@ -12,6 +12,8 @@ Writes data/scenarios_final_current.json and data/scenarios_final_auto_<stamp>.j
 import json, sys, datetime, os, numpy as np, pandas as pd
 W = os.environ.get('EE_WORK', '/home/claude/work')
 D = f'{W}/sandbox/data/'; L = f'{W}/ee_model/live/'
+sys.path.insert(0, f'{W}/pipeline')
+from simulation_capacity import validate_healthcare
 ST = json.load(open(D + 'standing.json'))
 H = json.load(open(L + 'hc_latest.json'))
 WC = json.load(open(L + 'weekcall_latest.json'))
@@ -31,8 +33,10 @@ def load(fc, piles):
                 path = D + f'{fc}_s{seed}_p{pile}_{scenario}.json'
                 with open(path, encoding='utf-8') as file:
                     result = json.load(file)
-                if not result.get('by_date'):
-                    raise ValueError(f'No forecasts in simulation output: {path}')
+                try:
+                    validate_healthcare(result)
+                except ValueError as error:
+                    raise ValueError(f'Invalid simulation output {path}: {error}') from error
                 out.append(dict(pile=pile, cec=scenario == 'cec', o=result))
     return out
 PILES = {'A': ('0', '0.17'), 'B': ('0', '0.17'), 'worst': ('0',), 'best': ('0.17',)}

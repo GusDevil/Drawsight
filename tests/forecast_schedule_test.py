@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import numpy as np
 import pandas as pd
 
 
@@ -23,6 +24,7 @@ class ForecastScheduleTests(unittest.TestCase):
         self.schedule = module["schedule_auto"]
         self.supported_cutoff = module["supported_cutoff"]
         self.supported_scenarios = module["supported_scenarios"]
+        self.forecast_one = module["one"]
 
     def test_forecast_does_not_return_a_cutoff_for_an_undersized_pool(self):
         pool = mock.Mock()
@@ -41,6 +43,26 @@ class ForecastScheduleTests(unittest.TestCase):
         self.assertEqual(result, {"1000": 1000, "2000": 2000})
         with self.assertRaisesRegex(ValueError, "requested 3000 invitations"):
             self.supported_scenarios(pool, 1, "French", 3000, [1000, 2000], 2500)
+
+    def test_healthcare_records_eligible_count_at_forecast_time(self):
+        pool = mock.Mock()
+        pool._t_last = 0
+        pool.add_person.return_value = 1
+        pool.ids.return_value = np.arange(5001)
+        scores = np.full(5001, 500)
+        pool.score.side_effect = lambda day, ids, parts=False: (
+            (scores, scores) if parts else np.array([500])
+        )
+        pool.eligible.return_value = np.ones(5001, dtype=bool)
+        pool.rank_of.return_value = (1, scores)
+        pool.predict.return_value = 500
+        namespace = self.forecast_one.__globals__
+        engine = types.SimpleNamespace(day=lambda _: 0, D0=pd.Timestamp("2026-01-01"))
+        with mock.patch.dict(namespace, {"E": engine, "RN": types.SimpleNamespace(run=lambda *a, **k: (pool, None, None)),
+                                         "schedule": lambda _: [(1, "HC?", None)]}), \
+             mock.patch.object(pd, "read_csv", return_value=pd.DataFrame({"date": ["2026-01-01"]})):
+            result = self.forecast_one({}, 7)
+        self.assertEqual(result["by_date"]["2026-01-02"]["n_eligible"], 5001)
 
     def test_worker_failures_fail_the_simulation_batch(self):
         final = types.ModuleType("final_bt")

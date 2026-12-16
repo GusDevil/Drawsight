@@ -2,7 +2,7 @@
 import os, sys, json, hashlib, numpy as np, pandas as pd
 sys.path.insert(0, '/home/claude/work/sandbox/src'); import run as RN, engine as E
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', 'pipeline')); import ircc_calendar as IC
-SIZES = (1000, 2000, 2500, 3000, 3500, 4000, 4500, 5000)
+from simulation_capacity import SIZES
 FR_MODE = 'fortnight'
 GRID_ANCHOR = '2026-11-23'   # Monday of a draw week; IRCC's 2026 draw weeks fall on a 14-day grid from here (config draw_grid_anchor)
 def supported_cutoff(pool, day, kind, size, eligible):
@@ -122,6 +122,7 @@ def one(prm, seed, cec=True):
             for z in SIZES:
                 pos, sc = P.rank_of(d, 'Healthcare', ref); cut = supported_cutoff(P, d, 'Healthcare', z, len(sc))
                 res[str(z)] = dict(cutoff=cut, invited=bool(pos is not None and pos <= z), rank=pos)
+            res['n_eligible'] = len(sc)
             res['ref_score'] = int(P.score(d, np.array([ref]))[0])
             res['hc_above_491'] = int((sc > 491).sum()); res['hc_at_491'] = int((sc == 491).sum())
             res['n_eq'] = {str(x): int((sc == x).sum()) for x in range(480, 501)}; res['n_gt500'] = int((sc > 500).sum())

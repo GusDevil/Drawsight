@@ -1,12 +1,13 @@
 """Build the website's data files from the machine's current state. Usage: python3 export_site.py <site_dir> [--today YYYY-MM-DD] [--week-only]
 Reads only files the models already produce; writes <site_dir>/data/*.json. Never edits model files.
 Every number the site shows comes from here, so the pages never compute forecasts themselves (they only filter and display)."""
-import sys, os, json, glob, math, datetime, tempfile, numpy as np, pandas as pd
+import sys, os, json, glob, math, datetime, tempfile, itertools, numpy as np, pandas as pd
 
 W = os.environ.get('EE_WORK', '/home/claude/work')
 L = f'{W}/ee_model/live'; SB = f'{W}/sandbox/data'; PIPE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, PIPE)
 from live_pool_snapshot import FIELDS as SNAPSHOT_FIELDS, select as select_live_pool_snapshot
+from simulation_capacity import validate_standing
 SITE = sys.argv[1] if len(sys.argv) > 1 else f'{W}/site'
 os.makedirs(SITE, exist_ok=True)
 stage = tempfile.TemporaryDirectory(prefix='.data-stage-', dir=SITE)
@@ -134,18 +135,40 @@ machine_state = jload(f'{PIPE}/machine_state.json', {})
 if not machine_state.get('healthcare_combined_available', True):
     SC = {}
 elif SC:
-    SC['dates'] = [d for d in SC.get('dates', sorted(SC.get('final', {}))) if pd.Timestamp(d) >= TODAY]
+    try:
+        validate_standing(SC.get('standing'), SB)
+    except ValueError as error:
+        print(f'Skipping unverified healthcare combination: {error}', file=sys.stderr)
+        SC = {}
+    else:
+        SC['dates'] = [d for d in SC.get('dates', sorted(SC.get('final', {}))) if pd.Timestamp(d) >= TODAY]
 CAL = jload(f'{L}/calibration.json', {}); CFG = jload(f'{L}/config.json', {})
 STAND = jload(f'{SB}/standing.json', {})
 def sandbox_other():
     """CEC / French / PNP cutoffs the sandbox expects in its future schedule (runs of the standing setups A and B)."""
     out = {}; runs = 0
-    for key in ('A', 'B'):
-        for f in glob.glob(f"{SB}/{STAND.get(key, 'none')}_s*_p*_cec.json"):
-            runs += 1
-            o = jload(f, {})
-            for k, v in (o.get('other') or {}).items():
-                for z, c in v['by_size'].items(): out.setdefault(k, {}).setdefault(z, []).append(c)
+    seeds = STAND.get('seeds', [7, 11])
+    if (not isinstance(seeds, list) or not seeds
+            or any(type(seed) is not int or seed < 0 for seed in seeds)
+            or len(set(seeds)) != len(seeds)):
+        raise ValueError('Standing simulation seeds must be a nonempty list of unique non-negative integers')
+    for key, seed, pile in itertools.product(('A', 'B'), seeds, ('0', '0.17')):
+        f = f"{SB}/{STAND.get(key, 'none')}_s{seed}_p{pile}_cec.json"
+        runs += 1
+        o = jload(f)
+        if not isinstance(o, dict):
+            print(f'Skipping missing or invalid standing simulation {f}', file=sys.stderr)
+            continue
+        for k, v in (o.get('other') or {}).items():
+            eligible = v.get('n_eligible')
+            if type(eligible) is not int or eligible < 0:
+                print(f'Skipping {k} in {f}: eligible count is missing or invalid', file=sys.stderr)
+                continue
+            for z, c in v['by_size'].items():
+                if int(z) > eligible:
+                    print(f'Skipping {k} size {z} in {f}: exceeds {eligible} eligible candidates', file=sys.stderr)
+                    continue
+                out.setdefault(k, {}).setdefault(z, []).append(c)
     return {k: {z: r1(np.mean(c) + 1) for z, c in v.items() if len(c) == runs}
             for k, v in out.items()}   # +1: the sandbox's measured bias on recent rounds
 SBO = sandbox_other()

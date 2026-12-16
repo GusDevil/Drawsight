@@ -17,6 +17,8 @@ from unittest import mock
 
 import pandas as pd
 
+from work.pipeline.simulation_capacity import SIZES
+
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "work"
@@ -36,11 +38,15 @@ class CombineTests(unittest.TestCase):
             paths = glob.glob(str(WORK / "sandbox/data" / (standing[key] + "_*.json")))
             self.assertTrue(paths, f"no current simulation files for {key}: {standing[key]}")
             for path in paths:
-                shutil.copy(path, self.work / "sandbox/data")
+                result = json.loads(Path(path).read_text())
+                for scenario in result.get("by_date", {}).values():
+                    scenario["n_eligible"] = 10000
+                (self.work / "sandbox/data" / Path(path).name).write_text(json.dumps(result))
         for name in ("hc_latest.json", "weekcall_latest.json"):
             shutil.copy(WORK / "ee_model/live" / name, self.work / "ee_model/live")
         shutil.copy(WORK / "ee_model/data/ircc_rounds.csv", self.work / "ee_model/data")
         shutil.copy(WORK / "pipeline/machine_state.json", self.work / "pipeline")
+        shutil.copy(WORK / "pipeline/simulation_capacity.py", self.work / "pipeline")
 
     def combine(self):
         return subprocess.run(
@@ -75,6 +81,28 @@ class CombineTests(unittest.TestCase):
         failed = self.combine()
         self.assertNotEqual(failed.returncode, 0)
         self.assertEqual(json.loads(output.read_text()), new)
+
+    def test_combination_rejects_missing_or_insufficient_eligibility(self):
+        baseline = self.combine()
+        self.assertEqual(baseline.returncode, 0, baseline.stderr)
+        output = self.work / "sandbox/data/scenarios_final_current.json"
+        original = output.read_text()
+        standing = json.loads((self.work / "sandbox/data/standing.json").read_text())
+        path = next((self.work / "sandbox/data").glob(f"{standing['A']}_s7_p0_cec.json"))
+        result = json.loads(path.read_text())
+        scenario = next(iter(result["by_date"].values()))
+        scenario.pop("n_eligible")
+        path.write_text(json.dumps(result))
+        failed = self.combine()
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("eligible count", failed.stderr)
+        self.assertEqual(output.read_text(), original)
+        scenario["n_eligible"] = 4999
+        path.write_text(json.dumps(result))
+        failed = self.combine()
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("exceeds", failed.stderr)
+        self.assertEqual(output.read_text(), original)
 
     def test_expired_sandbox_date_is_removed_without_losing_future_dates(self):
         path = self.work / "ee_model/live/hc_latest.json"
@@ -160,11 +188,16 @@ class PipelineTests(unittest.TestCase):
         today = pd.Timestamp.now(tz="America/Toronto").date().isoformat()
         standing = json.loads((WORK / "sandbox/data/standing.json").read_text())
         (self.work / "sandbox/data/standing.json").write_text(json.dumps({
-            "A": "test",
+            "A": "test", "B": "test", "best": "test", "worst": "test",
             "schedule_as_of": today,
             "pool_observation_sha256": standing.get("pool_observation_sha256"),
         }))
-        (self.work / "sandbox/data/test_s7_p0_cec.json").write_text(json.dumps({"by_date": {"2099-01-01": {}}}))
+        scenario = {"n_eligible": 10000, **{str(size): {} for size in SIZES}}
+        for seed in (7, 11):
+            for pile in ("0", "0.17"):
+                for name in ("cec", "nocec"):
+                    (self.work / "sandbox/data" / f"test_s{seed}_p{pile}_{name}.json").write_text(
+                        json.dumps({"by_date": {"2099-01-01": scenario}}))
         for name in ("config_AF9.json", "config_BF9.json", "config_corner_worst9.json", "config_corner_best9.json"):
             (self.work / "sandbox/data" / name).write_text("{}")
         latest_round = int(pd.read_csv(WORK / "ee_model/data/ircc_rounds.csv")["round"].max())
@@ -211,7 +244,9 @@ class PipelineTests(unittest.TestCase):
                     for pile in json.loads(cmd[5]):
                         for scenario in ("cec", "nocec"):
                             path = self.work / "sandbox/data" / f"{cmd[2]}_s{seed}_p{pile}_{scenario}.json"
-                            output = {"by_date": {"2099-01-01": {}}}
+                            output = {"by_date": {"2099-01-01": {
+                                "n_eligible": 10000, **{str(size): {} for size in SIZES},
+                            }}}
                             live = os.environ.get("DRAWSIGHT_LIVE_POOL_SNAPSHOT")
                             if live:
                                 output["live_pool_snapshot_sha256"] = hashlib.sha256(json.dumps(
@@ -325,7 +360,10 @@ class PipelineTests(unittest.TestCase):
         (data / "standing.json").write_text(json.dumps(standing))
         for key in ("A", "B", "worst", "best"):
             for path in glob.glob(str(WORK / "sandbox/data" / (standing[key] + "_*.json"))):
-                shutil.copy(path, data)
+                result = json.loads(Path(path).read_text())
+                for scenario in result.get("by_date", {}).values():
+                    scenario["n_eligible"] = 10000
+                (data / Path(path).name).write_text(json.dumps(result))
         live = self.work / "ee_model/live"
         for name in ("hc_latest.json", "weekcall_latest.json"):
             shutil.copy(WORK / "ee_model/live" / name, live)
@@ -530,10 +568,27 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(meta["status"], "review")
 
     def test_export_adds_only_date_matched_experimental_blends(self):
+        work = Path(self.temp.name) / "export-work"
+        work.mkdir()
+        for directory in ("ee_model", "bt25"):
+            (work / directory).symlink_to(WORK / directory, target_is_directory=True)
+        data = work / "sandbox/data"
+        data.mkdir(parents=True)
+        for name in ("standing.json", "scenarios_final_current.json"):
+            shutil.copy(WORK / "sandbox/data" / name, data)
+        standing = json.loads((data / "standing.json").read_text())
+        for key in ("A", "B", "worst", "best"):
+            for path in (WORK / "sandbox/data").glob(f"{standing[key]}_s*_p*_*.json"):
+                result = json.loads(path.read_text())
+                for scenario in result.get("by_date", {}).values():
+                    scenario["n_eligible"] = 10000
+                for scenario in result.get("other", {}).values():
+                    scenario["n_eligible"] = 10000
+                (data / path.name).write_text(json.dumps(result))
         site = self.work / "site"
         result = subprocess.run(
             [sys.executable, str(self.work / "pipeline/export_site.py"), str(site), "--today", "2026-12-13"],
-            env={**os.environ, "EE_WORK": str(WORK)}, capture_output=True, text=True,
+            env={**os.environ, "EE_WORK": str(work)}, capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         forecasts = json.loads((site / "data/forecasts.json").read_text())
@@ -549,6 +604,19 @@ class PipelineTests(unittest.TestCase):
                             for m in cec["models"]))
         french = forecasts["types"]["French"]["next"]
         self.assertFalse(any("experimental_blend" in r for r in french["rows"]))
+        path = next(data.glob(f"{standing['A']}_s7_p0_cec.json"))
+        simulation = json.loads(path.read_text())
+        next(iter(simulation["by_date"].values())).pop("n_eligible")
+        path.write_text(json.dumps(simulation))
+        result = subprocess.run(
+            [sys.executable, str(self.work / "pipeline/export_site.py"), str(site), "--today", "2026-12-13"],
+            env={**os.environ, "EE_WORK": str(work)}, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Skipping unverified healthcare combination", result.stderr)
+        forecasts = json.loads((site / "data/forecasts.json").read_text())
+        self.assertEqual(forecasts["types"]["Healthcare"]["next"]["rows"], [])
+        self.assertTrue(forecasts["types"]["CEC"]["next"]["rows"])
 
     def test_export_labels_scenarios_selected_using_later_events(self):
         site = self.work / "site"
@@ -637,13 +705,29 @@ class PipelineTests(unittest.TestCase):
         other = module["sandbox_other"]
         namespace = other.__globals__
         files = {
-            "a": {"other": {"2027-01-01_French": {"by_size": {"2000": 500, "6000": 450}}}},
-            "b": {"other": {"2027-01-01_French": {"by_size": {"2000": 510}}}},
+            f"setup_{setup}_s7_p{pile}_cec.json": {"other": {"2027-01-01_French": {
+                "n_eligible": 5000 if setup == "a" else 7000,
+                "by_size": {"2000": 500 if setup == "a" else 510, "6000": 450},
+            }}}
+            for setup in ("a", "b") for pile in ("0", "0.17")
         }
-        with mock.patch.dict(namespace["STAND"], {"A": "setup_a", "B": "setup_b"}), \
-             mock.patch.object(namespace["glob"], "glob", side_effect=[["a"], ["b"]]), \
-             mock.patch.dict(namespace, {"jload": lambda path, default: files[path]}):
+        load = lambda path, default=None: files.get(Path(path).name, default)
+        with mock.patch.dict(namespace["STAND"], {"A": "setup_a", "B": "setup_b", "seeds": [7]}), \
+             mock.patch.dict(namespace, {"jload": load}), \
+             contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(other(), {"2027-01-01_French": {"2000": 506}})
+        files["setup_a_s7_p0_cec.json"]["other"]["2027-01-01_French"].pop("n_eligible")
+        with mock.patch.dict(namespace["STAND"], {"A": "setup_a", "B": "setup_b", "seeds": [7]}), \
+             mock.patch.dict(namespace, {"jload": load}), \
+             contextlib.redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(other(), {"2027-01-01_French": {}})
+            self.assertIn("eligible count is missing or invalid", errors.getvalue())
+        del files["setup_a_s7_p0_cec.json"]
+        with mock.patch.dict(namespace["STAND"], {"A": "setup_a", "B": "setup_b", "seeds": [7]}), \
+             mock.patch.dict(namespace, {"jload": load}), \
+             contextlib.redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(other(), {"2027-01-01_French": {}})
+            self.assertIn("missing or invalid standing simulation", errors.getvalue())
 
     def test_experimental_blend_is_saved_without_replacing_the_headline(self):
         live = self.work / "ee_model/live"
@@ -779,6 +863,20 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("run_fc.py", calls)
         self.assertTrue(state["pending_rebuild"])
         self.assertNotIn("prereg_models.py", calls)
+
+    def test_unverified_capacity_rebuilds_without_new_round(self):
+        state_file = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_file.read_text())
+        state.update(pending_rebuild=False, status="ok", review=[])
+        state_file.write_text(json.dumps(state))
+        path = self.work / "sandbox/data/test_s7_p0_cec.json"
+        result = json.loads(path.read_text())
+        result["by_date"]["2099-01-01"].pop("n_eligible")
+        path.write_text(json.dumps(result))
+        state, calls = self.execute(feed="direct", simulation_outputs=True)
+        self.assertIn("run_fc.py", calls)
+        self.assertFalse(state["pending_rebuild"])
+        self.assertNotEqual(json.loads((self.work / "sandbox/data/standing.json").read_text())["A"], "test")
 
     def test_successful_rollover_records_schedule_date(self):
         state_file = self.work / "pipeline/machine_state.json"

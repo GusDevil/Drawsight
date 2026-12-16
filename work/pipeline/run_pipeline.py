@@ -17,6 +17,7 @@ W = os.environ.get('EE_WORK', '/home/claude/work'); L = f'{W}/ee_model/live'; SB
 sys.path.insert(0, P)
 from live_pool_snapshot import select as select_live_pool_snapshot
 from scoring_comparability import comparable_forecasts
+from simulation_capacity import validate_healthcare, validate_standing
 SITE = sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else os.environ.get('SITE_DIR', f'{W}/site')
 NOW = lambda: datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
 ST_F = f'{P}/machine_state.json'
@@ -121,6 +122,12 @@ if (not isinstance(simulation_seeds, list) or not simulation_seeds
     raise ValueError('Simulation seeds must be a nonempty list of unique non-negative integers')
 seeds_changed = standing.get('seeds', [7, 11]) != simulation_seeds
 schedule_stale = standing_schedule_stale(standing, today)
+try:
+    validate_standing(standing, f'{SBX}/data')
+    capacity_stale = False
+except ValueError as error:
+    print(f'Standing simulations require a capacity-verified rebuild: {error}')
+    capacity_stale = True
 live_snapshot = select_live_pool_snapshot(f'{P}/pool_observations.json', f'{W}/ee_model/data/ircc_rounds.csv')
 snapshot_hash = live_snapshot['snapshot_sha256'] if live_snapshot else None
 snapshot_pending = standing.get('pool_observation_sha256') != snapshot_hash
@@ -131,7 +138,7 @@ if direct_feed_fresh:
         st['pending_rebuild'] = True
         save_state()
         sys.exit(1)
-if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild') or schedule_stale or snapshot_pending or seeds_changed):
+if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild') or schedule_stale or snapshot_pending or seeds_changed or capacity_stale):
     if feed_back or review:
         save_state()
         if review:
@@ -185,7 +192,7 @@ for f in standing_files:
     if standing_dates:
         break
 simulation_expired = not any(pd.Timestamp(d).normalize() >= pd.Timestamp(today) for d in standing_dates)
-simulation_needed = bool(len(fresh) or '--force' in sys.argv or simulation_expired or schedule_stale or snapshot_pending or seeds_changed)
+simulation_needed = bool(len(fresh) or '--force' in sys.argv or simulation_expired or schedule_stale or snapshot_pending or seeds_changed or capacity_stale)
 simulation_ok = not (simulation_needed and '--no-sandbox' in sys.argv)
 if not simulation_ok:
     review.append('Required simulation skipped: healthcare combination unavailable')
@@ -210,7 +217,12 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
         good = []
         for f in files:
             result = jl(f) or {}
-            if result.get('by_date') and (not snapshot_hash or result.get('live_pool_snapshot_sha256') == snapshot_hash):
+            try:
+                validate_healthcare(result)
+            except ValueError as error:
+                print(f'Invalid simulation output {f}: {error}')
+                continue
+            if not snapshot_hash or result.get('live_pool_snapshot_sha256') == snapshot_hash:
                 good.append(f)
         if not ok or len(good) != len(files): ok_all = False
         else: new_st[k] = f'{pre}{k}'
