@@ -980,6 +980,9 @@ Monte Carlo standard-error target is met, without a built-in maximum number of s
 uses the larger of the absolute and relative tolerances for each nonzero score band and category
 proxy. Existing compatible cycle seeds can be supplied with `--bootstrap-from`; output records
 per-metric mean, sample deviation and MCSE. Zero-observed groups are flagged, not proven absent.
+If any metric is zero in every seed, the run stops once nonzero metrics meet the target but reports
+`sampled_mcse_target_met_with_unresolved_zeros`, not an unqualified precision success.
+If all metrics are zero it records `all_metrics_unobserved` and fails rather than reporting precision success.
 The targets are computational stopping criteria, not accuracy guarantees. Seed variation covers
 only random sampling under one set of model assumptions; it cannot measure uncertainty from
 missing data, incorrect policy interpretations, or model misspecification. Repeated MCSE checks do

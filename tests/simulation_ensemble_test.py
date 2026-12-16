@@ -10,10 +10,13 @@ class SimulationEnsembleTests(unittest.TestCase):
     def test_seed_precision_is_not_model_accuracy(self):
         samples = [{"total": 1000, "rare": 0} for _ in range(5)]
         result = summarize(samples, absolute=10, relative=0.01, minimum=5)
-        self.assertEqual(result["status"], "sampled_mcse_target_met")
+        self.assertEqual(result["status"], "sampled_mcse_target_met_with_unresolved_zeros")
         self.assertEqual(result["metrics"]["total"]["mcse"], 0)
         self.assertEqual(result["zero_in_all_seeds"], ["rare"])
         self.assertTrue(any("factual accuracy" in warning for warning in result["limitations"]))
+        self.assertEqual(summarize([{"total": 1000}] * 5, 10, 0.01, 5)["status"],
+                         "sampled_mcse_target_met")
+        self.assertEqual(summarize([{"rare": 0}] * 5, 10, 0.01, 5)["status"], "all_metrics_unobserved")
 
     def test_unstable_or_insufficient_seeds_keep_sampling(self):
         self.assertEqual(summarize([{"n": 1}, {"n": 100}], 1, None, 5)["status"], "insufficient_seeds")

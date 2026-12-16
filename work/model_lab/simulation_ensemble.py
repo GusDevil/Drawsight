@@ -56,8 +56,10 @@ def summarize(vectors, absolute, relative, minimum):
         status = "threshold_not_specified"
     elif n < minimum:
         status = "insufficient_seeds"
+    elif len(zero_metrics) == len(metrics):
+        status = "all_metrics_unobserved"
     elif all(row["mcse"] <= row["tolerance"] for row in metrics.values() if not row["zero_in_all_seeds"]):
-        status = "sampled_mcse_target_met"
+        status = "sampled_mcse_target_met_with_unresolved_zeros" if zero_metrics else "sampled_mcse_target_met"
     else:
         status = "continue_sampling"
     return {
@@ -199,7 +201,9 @@ def main():
             (folder / "ensemble.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n",
                                                   encoding="utf-8")
             print(f"{result['seed_count']} seeds: {result['status']}", flush=True)
-            if result["status"] == "sampled_mcse_target_met":
+            if result["status"] == "all_metrics_unobserved":
+                raise RuntimeError("All ensemble metrics are unobserved; precision cannot be assessed")
+            if result["status"] in ("sampled_mcse_target_met", "sampled_mcse_target_met_with_unresolved_zeros"):
                 break
         used = {json.loads(path.read_text(encoding="utf-8"))["seed"] for path in paths}
         seed = args.start_seed
