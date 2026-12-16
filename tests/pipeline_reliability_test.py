@@ -194,6 +194,10 @@ class PipelineTests(unittest.TestCase):
         }))
         scenario = {"n_eligible": 10000, **{str(size): {} for size in SIZES}}
         for seed in (7, 11):
+            (self.work / "sandbox/data" / f"catbt_s{seed}.json").write_text(json.dumps([
+                {"round": 1, "date": "2026-01-01", "kind": "CEC", "size": 100,
+                 "actual": 500, "pred": 500, "n_eligible": 100}
+            ]))
             for pile in ("0", "0.17"):
                 for name in ("cec", "nocec"):
                     (self.work / "sandbox/data" / f"test_s{seed}_p{pile}_{name}.json").write_text(
@@ -335,6 +339,8 @@ class PipelineTests(unittest.TestCase):
         state, calls = self.execute("category_bt.py")
         self.assertNotIn("category_tests.py", calls)
         self.assertNotIn("category_review.py", calls)
+        self.assertNotIn("export_site.py", calls)
+        self.assertEqual(self.exit_code, 1)
         self.assertTrue(state["pending_rebuild"])
         self.assertEqual(state["status"], "review")
         state["last_round_seen"] = int(pd.read_csv(self.work / "ee_model/data/ircc_rounds.csv")["round"].max())
@@ -898,6 +904,19 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("run_fc.py", calls)
         self.assertFalse(state["pending_rebuild"])
         self.assertNotEqual(json.loads((self.work / "sandbox/data/standing.json").read_text())["A"], "test")
+
+    def test_legacy_category_replay_rebuilds_without_new_round(self):
+        state_file = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_file.read_text())
+        state.update(pending_rebuild=False, status="ok", review=[])
+        state_file.write_text(json.dumps(state))
+        path = self.work / "sandbox/data/catbt_s7.json"
+        replay = json.loads(path.read_text())
+        replay[0].pop("n_eligible")
+        path.write_text(json.dumps(replay))
+        state, calls = self.execute(feed="direct")
+        self.assertIn("category_bt.py", calls)
+        self.assertIn("category_tests.py", calls)
 
     def test_successful_rollover_records_schedule_date(self):
         state_file = self.work / "pipeline/machine_state.json"

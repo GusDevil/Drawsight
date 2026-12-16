@@ -10,8 +10,10 @@ Rounds scored: Apr 13 2025 to now (the simulation's replay window). Rule: the me
 every candidate has a call. Types with fewer than 3 such rounds: no choice is possible; the site says so and uses the simulation if it
 exists (it models the Nov 3 rule change; the simple rules cannot), with a margin pooled across all small categories.
 Writes pipeline/category_tests.json. Usage: python3 category_tests.py"""
-import json, os, math, numpy as np, pandas as pd
+import json, os, sys, math, numpy as np, pandas as pd
 W = os.environ.get('EE_WORK', '/home/claude/work'); P = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, P)
+from category_replay import load_replays
 T = pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv', parse_dates=['date']).sort_values(['date', 'round']).reset_index(drop=True)
 START = pd.Timestamp('2025-04-13')
 SLOPE = -15.658          # healthcare equation's size coefficient (points per unit of ln size)
@@ -21,22 +23,7 @@ with open(f'{P}/simulation_settings.json', encoding='utf-8') as file:
 if (not isinstance(seeds, list) or not seeds or any(type(seed) is not int or seed < 0 for seed in seeds)
         or len(set(seeds)) != len(seeds)):
     raise ValueError('Simulation seeds must be a nonempty list of unique non-negative integers')
-identities = None
-for seed in seeds:
-    with open(f'{W}/sandbox/data/catbt_s{seed}.json', encoding='utf-8') as file:
-        rows_for_seed = json.load(file)
-    current = {}
-    for r in rows_for_seed:
-        if r.get('round') is None or r.get('pred') is None or r.get('actual') is None:
-            raise ValueError(f'Incomplete category replay for seed {seed}')
-        number = int(r['round'])
-        if number in current:
-            raise ValueError(f'Duplicate round in category replay for seed {seed}')
-        current[number] = (r['date'], r['kind'], r['size'], r['actual'])
-        sim.setdefault(number, []).append(r['pred'])
-    if not current or (identities is not None and current != identities):
-        raise ValueError(f'Category replay outcomes differ for seed {seed}')
-    identities = current
+sim, excluded = load_replays(f'{W}/sandbox/data', seeds)
 sim = {k: float(np.mean(v)) + 1 for k, v in sim.items()}     # +1: the simulation's standing bias correction
 ens = {}
 for f in (f'{W}/bt25/bt2025_withdata.csv', f'{W}/bt25/bt2026_withdata.csv'):
@@ -60,7 +47,9 @@ for i, r in T.iterrows():
 R = pd.DataFrame(rows)
 METHODS = ['repeat_last', 'mean_last3', 'median_last4', 'last_size_adj', 'ensemble', 'simulation', 'avg_sim_ens', 'avg_sim_size']
 SMALL = ['STEM', 'Trades', 'Education', 'Transport', 'Physicians', 'SeniorManagers', 'Military', 'Agriculture']
-out = dict(made_at=pd.Timestamp.now().strftime('%Y-%m-%dT%H:%M'), window_from=str(START.date()), types={}, note=__doc__.split('\n')[0])
+out = dict(made_at=pd.Timestamp.now().strftime('%Y-%m-%dT%H:%M'), window_from=str(START.date()), types={},
+           excluded_infeasible_simulation_rounds=sorted(excluded),
+           note=__doc__.split('\n')[0] + ' Simulation rows requiring more eligible candidates than any seed had are excluded; this realized-size subset can be biased.')
 pooled = {m: [] for m in METHODS}
 for tp, g in R.groupby('type'):
     have = [m for m in METHODS if m in g and g[m].notna().any()]

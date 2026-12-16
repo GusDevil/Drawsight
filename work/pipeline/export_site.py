@@ -42,7 +42,7 @@ AUTO_NOTE = (' Method comparisons are retrospective and do not establish future 
 from size_model import size_probs
 import generated_methods as GM
 import ircc_calendar as IC
-SMALL_RULE = 'Too few rounds to test a method for this category alone. Uses the method that did best across all small categories in walk-forward tests: the last cutoff, moved for the difference in round size (healthcare\'s measured size effect). The pool simulation\'s figure is shown beside it but not used: it missed badly on physicians and senior managers.'
+SMALL_RULE = 'Too few rounds to reliably compare methods for this category alone. Uses the last cutoff, moved for the difference in round size using healthcare\'s measured size effect. The pool simulation is shown for comparison when available but is not used in the headline.'
 SMALL_MEAN = 'The mean of the last 3 cutoffs of this category.' + AUTO_NOTE + ' The size-moved last cutoff is shown beside it.'
 def _small(tp): return SMALL_RULE if METHODS[tp] == 'last_size_adj' else SMALL_MEAN
 def _pnp_text():
@@ -57,11 +57,11 @@ def _auto(tp, text):
     name = names.get(METHODS[tp]) or f'the generated method "{METHODS[tp]}"'
     return text if METHODS[tp] == DEFAULT_METHODS[tp] else f'Uses {name}.' + AUTO_NOTE
 TYPES = {  # id: (name, kind, how we forecast it, confidence, chosen method in category_tests)
-    'Healthcare': ('Healthcare and social services', 'category', _auto('Healthcare', 'Two models side by side and averaged: the pool simulation and an equation fitted to IRCC\'s healthcare rounds. Averaging two models beat either alone in walk-forward tests.'), 'high', METHODS['Healthcare']),
-    'CEC': ('Canadian Experience Class', 'program', _auto('CEC', 'The pool simulation. Best of every method tested on 30 CEC rounds since April 2025 (average miss 1.6 points; the statistical ensemble 2.8).'), 'high', METHODS['CEC']),
-    'French': ('French-language proficiency', 'category', _auto('French', 'Average of the pool simulation and the statistical ensemble. The average beat each model alone on 18 French rounds, in 2025 and in 2026.'), 'medium', METHODS['French']),
+    'Healthcare': ('Healthcare and social services', 'category', _auto('Healthcare', 'An average of the pool simulation and an equation fitted to IRCC\'s healthcare rounds. Retrospective comparisons do not guarantee future accuracy.'), 'high', METHODS['Healthcare']),
+    'CEC': ('Canadian Experience Class', 'program', _auto('CEC', 'The pool simulation. Retrospective comparisons depend on the simulated pool and the historical rounds available.'), 'high', METHODS['CEC']),
+    'French': ('French-language proficiency', 'category', _auto('French', 'An average of the pool simulation and the statistical ensemble when both cover the same date and sizes; otherwise the statistical model is used.'), 'medium', METHODS['French']),
     'PNP': ('Provincial Nominee Program', 'program', _pnp_text(), 'medium', METHODS['PNP']),
-    'Trades': ('Trades', 'category', _auto('Trades', 'The pool simulation: best of the methods tested on IRCC\'s 3 trades rounds since April 2025. Three rounds is a small test, so the range is wide.'), 'low', METHODS['Trades']),
+    'Trades': ('Trades', 'category', _auto('Trades', 'The pool simulation when available. Few historical rounds are available for comparison, so the range is wide.'), 'low', METHODS['Trades']),
     'Physicians': ('Physicians with Canadian work experience', 'category', _small('Physicians'), 'low', METHODS['Physicians']),
     'SeniorManagers': ('Senior managers with Canadian work experience', 'category', _small('SeniorManagers'), 'low', METHODS['SeniorManagers']),
     'Researchers': ('Researchers with Canadian work experience', 'category', 'No round yet: nothing to test or repeat.', 'none', METHODS['Researchers']),

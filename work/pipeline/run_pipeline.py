@@ -18,6 +18,7 @@ sys.path.insert(0, P)
 from live_pool_snapshot import select as select_live_pool_snapshot
 from scoring_comparability import comparable_forecasts
 from simulation_capacity import validate_healthcare, validate_standing
+from category_replay import load_replays
 SITE = sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else os.environ.get('SITE_DIR', f'{W}/site')
 NOW = lambda: datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
 ST_F = f'{P}/machine_state.json'
@@ -121,6 +122,12 @@ if (not isinstance(simulation_seeds, list) or not simulation_seeds
         or len(set(simulation_seeds)) != len(simulation_seeds)):
     raise ValueError('Simulation seeds must be a nonempty list of unique non-negative integers')
 seeds_changed = standing.get('seeds', [7, 11]) != simulation_seeds
+try:
+    load_replays(f'{SBX}/data', simulation_seeds)
+    replay_stale = False
+except (OSError, ValueError) as error:
+    print(f'Category replays require a capacity-verified rebuild: {error}')
+    replay_stale = True
 schedule_stale = standing_schedule_stale(standing, today)
 try:
     validate_standing(standing, f'{SBX}/data')
@@ -138,7 +145,7 @@ if direct_feed_fresh:
         st['pending_rebuild'] = True
         save_state()
         sys.exit(1)
-if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild') or schedule_stale or snapshot_pending or seeds_changed or capacity_stale):
+if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild') or schedule_stale or snapshot_pending or seeds_changed or capacity_stale or replay_stale):
     if feed_back or review:
         save_state()
         if review:
@@ -247,24 +254,28 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
         review.append('Simulation run incomplete: previous runs kept')
 if os.path.exists(f'{P}/method_events_latest.json'): os.remove(f'{P}/method_events_latest.json')
 # ---- 5b. method tests with the new round (every type; margins learn from the newest misses) ----
-if len(fresh) or seeds_changed or replay_retry:
+if len(fresh) or seeds_changed or replay_retry or replay_stale:
     replay_results = [run(f'replay s{seed}', [sys.executable, 'src/category_bt.py', str(seed)], cwd=SBX, timeout=1800)[0]
                       for seed in simulation_seeds]
     tests_ok = run('method tests', PY + [f'{P}/category_tests.py'], cwd=P)[0] if all(replay_results) else False
-    if tests_ok:
-        category_ok, _ = run('category review', PY + [f'{P}/category_review.py'], cwd=P)
-        if category_ok:
-            with open(f'{P}/category_review_latest.json', encoding='utf-8') as f:
-                category_report = json.load(f)
-            if category_report['flags']:
-                changelog('review', 'Category challengers need review',
-                          'Retrospective comparisons only; automatic method switching is paused pending frozen pre-draw paired evidence. ' + ' | '.join(category_report['flags']))
-        selector_ok, _ = run('method selector', PY + [f'{P}/method_selector.py'], cwd=P)
-        if selector_ok:
-            ev = jl(f'{P}/method_events_latest.json', {}).get('events', [])
-            for e in ev:
-                changelog('method', {'promoted': 'Forecast method switched', 'rolled_back': 'Forecast method switched back',
-                                     'confirmed': 'Switched method confirmed'}.get(e['kind'], 'Method candidate update'), e['text'])
+    if not tests_ok:
+        st.update(status='review', pending_rebuild=True, last_run=NOW())
+        save_state()
+        print('Category replay comparison failed; no forecasts will be published.')
+        sys.exit(1)
+    category_ok, _ = run('category review', PY + [f'{P}/category_review.py'], cwd=P)
+    if category_ok:
+        with open(f'{P}/category_review_latest.json', encoding='utf-8') as f:
+            category_report = json.load(f)
+        if category_report['flags']:
+            changelog('review', 'Category challengers need review',
+                      'Retrospective comparisons only; automatic method switching is paused pending frozen pre-draw paired evidence. ' + ' | '.join(category_report['flags']))
+    selector_ok, _ = run('method selector', PY + [f'{P}/method_selector.py'], cwd=P)
+    if selector_ok:
+        ev = jl(f'{P}/method_events_latest.json', {}).get('events', [])
+        for e in ev:
+            changelog('method', {'promoted': 'Forecast method switched', 'rolled_back': 'Forecast method switched back',
+                                 'confirmed': 'Switched method confirmed'}.get(e['kind'], 'Method candidate update'), e['text'])
 # ---- 6. combine, weights, publish ----
 weights_ok, _ = run('learn_weights', PY + [f'{P}/learn_weights.py'], cwd=P)
 if weights_ok:

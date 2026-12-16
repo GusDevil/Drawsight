@@ -69,6 +69,10 @@ The French headline falls back to the statistical model if its size grid lacks a
 sandbox comparison. A sandbox size is shown only when every standing run supplies it and
 records a sufficient eligible count. Older runs without eligible counts are omitted, with a warning.
 Simulation-dependent headlines are not extrapolated to sizes missing from the supported grid.
+Category replay comparisons omit a simulated cutoff if any configured seed has fewer eligible
+candidates than the realized draw size; that realized-size diagnostic subset can be biased.
+Legacy category replays without eligibility counts trigger a rebuild.
+If the replay or comparison fails, the machine fails the run without publishing new forecasts.
 CEC and Trades statistical comparisons are likewise omitted when their dates differ from the
 sandbox forecast; Trades can still show its size-adjusted historical baseline.
 

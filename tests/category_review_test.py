@@ -24,11 +24,15 @@ class CategoryReviewTests(unittest.TestCase):
             for directory in ("pipeline", "sandbox/data", "ee_model/data", "bt25"):
                 (work / directory).mkdir(parents=True)
             shutil.copy(ROOT / "work/pipeline/category_tests.py", work / "pipeline")
+            shutil.copy(ROOT / "work/pipeline/category_replay.py", work / "pipeline")
             shutil.copy(ROOT / "work/ee_model/data/ircc_rounds.csv", work / "ee_model/data")
             for filename in ("bt2025_withdata.csv", "bt2026_withdata.csv"):
                 shutil.copy(ROOT / "work/bt25" / filename, work / "bt25")
             for seed in (7, 11):
-                shutil.copy(ROOT / f"work/sandbox/data/catbt_s{seed}.json", work / "sandbox/data")
+                replay = json.loads((ROOT / f"work/sandbox/data/catbt_s{seed}.json").read_text())
+                for row in replay:
+                    row["n_eligible"] = 100000
+                (work / f"sandbox/data/catbt_s{seed}.json").write_text(json.dumps(replay))
             settings = work / "pipeline/simulation_settings.json"
             settings.write_text(json.dumps({"seeds": [7, 11]}))
             command = [sys.executable, "-I", str(work / "pipeline/category_tests.py")]
@@ -56,8 +60,20 @@ class CategoryReviewTests(unittest.TestCase):
             ]
             self.assertEqual(new_row["simulation"], round(sum(predictions) / 3 + 1, 1))
             self.assertNotEqual(new_row["simulation"], original_row["simulation"])
+            path = work / "sandbox/data/catbt_s13.json"
+            replay = json.loads(path.read_text())
+            target = next(row for row in replay if row["round"] == original_row["round"])
+            target["n_eligible"] = target["size"] - 1
+            path.write_text(json.dumps(replay))
+            infeasible = subprocess.run(command, env=env, capture_output=True, text=True)
+            self.assertEqual(infeasible.returncode, 0, infeasible.stderr)
+            report = json.loads(report_path.read_text())
+            row = next(row for row in report["types"][category]["rows"] if row["round"] == target["round"])
+            self.assertNotIn("simulation", row)
+            self.assertIn(target["round"], report["excluded_infeasible_simulation_rounds"])
+            target.pop("n_eligible")
+            path.write_text(json.dumps(replay))
             saved = report_path.read_text()
-            (work / "sandbox/data/catbt_s13.json").unlink()
             failed = subprocess.run(command, env=env, capture_output=True, text=True)
             self.assertNotEqual(failed.returncode, 0)
             self.assertEqual(report_path.read_text(), saved)
