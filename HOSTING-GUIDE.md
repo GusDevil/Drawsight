@@ -4,7 +4,7 @@ Total cost: the domain name, a .com at Cloudflare's at-cost price (about US$11 a
 Time: about 1 to 2 hours the first time. Do the steps in order; each one ends with a check.
 
 What runs where:
-- **GitHub** (free, private repository): stores the site and the machine. Its "Actions" check IRCC every 30 minutes on weekdays.
+- **GitHub** (public repository): stores the site and the machine. Its "Actions" check IRCC every 30 minutes on weekdays. Every tracked file and prior public commit is readable without authentication; never commit credentials or private personal data.
 - **Cloudflare Workers** (free): serves the website from `site/` and provides the `/geo` endpoint used to choose the right ad-consent experience. Git deployments publish changes automatically.
 - **Your domain** (paid, yearly): the address people type, and what Google AdSense approves.
 
@@ -30,11 +30,11 @@ Check: on github.com, your repository shows the `site` and `work` folders and `.
 1. Create a free account at dash.cloudflare.com.
 2. Go to **Workers & Pages > Create application > Workers > Import a repository**. Authorise GitHub and pick `drawsight`.
 3. Configure the repository root as the project root and use `npx wrangler deploy` as the deploy command. Leave the build command empty.
-   The checked-in `wrangler.jsonc` runs the Worker first only for `/geo`, `/meta.json`, and `/data/*`. This keeps the public-data allowlist and filtering in front of data files while allowing ordinary static assets to be served directly. Do not broaden `run_worker_first` to `true` or serve data files directly. Keep the GitHub repository and preview access restricted.
+   The checked-in `wrangler.jsonc` runs the Worker first only for `/geo`, `/meta.json`, and `/data/*`. This keeps the public-data allowlist and filtering in front of data files while allowing ordinary static assets to be served directly. Do not broaden `run_worker_first` to `true` or serve data files directly. The machine also applies those data filters before committing the public JSON copies and removes `site/data/machine.json`; Worker filtering alone cannot protect raw GitHub URLs.
 4. Deploy. Subsequent commits to the connected branch publish automatically.
 
 Check: open the Worker URL and confirm the site loads. Also open `/geo`; it should return JSON with the visitor's country and region (or `null` values), not a 404.
-Confirm `/data/machine.json` returns 404 and `/data/forecasts.json` does not expose model parameters. Keep internal diagnostics in the private repository and Actions logs, not in public assets. This boundary cannot recall data already downloaded or cached by third parties.
+Confirm `/data/machine.json` returns 404 and `/data/forecasts.json` does not expose model parameters. Previously published commits and copies cannot be recalled by this filter; treat their contents as already public. The repository itself remains public, so files outside the filtered site-data outputs are not private.
 
 The shared brand mark is `site/assets/brand-mark.svg`; its inline header version must stay in sync. The social card is `site/assets/social-preview.png`, with editable artwork in `social-preview.svg`. Re-export the PNG when changing the artwork and update the image version in page metadata; social platforms may cache old previews.
 

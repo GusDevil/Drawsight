@@ -83,6 +83,8 @@ jobs:
         run: node tests/public_content_test.js
       - name: Run public data boundary tests
         run: node tests/public_data_boundary_test.js
+      - name: Run public data artifact filtering tests
+        run: node tests/public_data_artifact_test.js
       - name: Run production data boundary check tests
         run: node tests/production_data_boundary_test.js
       - name: Run completed-week archive display tests

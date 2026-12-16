@@ -98,6 +98,10 @@ URL, size and content, then retains it as an Actions artifact and archives it un
 `official-source-evidence/machine/<run-id>-<attempt>/`. A capture failure marks the machine run for
 review and prevents forecast pre-registration. The archive step runs before GitHub publishes machine
 results; if archiving captured evidence fails, the workflow does not push those results.
+Detailed machine output is not streamed to public GitHub Actions logs. On pipeline failure, the raw
+run log is uploaded with a SHA-256 read-back check under `machine-failure-logs/<run-id>-<attempt>.log`
+in the same private bucket. Keep the bucket private and set its retention policy separately; prior
+public logs and artifacts cannot be recalled.
 
 When a healthy run pre-registers forecasts, it also archives the forecast history, current proposal,
 approved weights, selected model inputs and published forecasts under
