@@ -81,8 +81,9 @@ const vm = require('node:vm');
   await window.PAGES.changelog();
   assert.match(main.innerHTML, /past results/i);
   assert.doesNotMatch(main.innerHTML, /changelog|machine/i);
+  const alltests = {innerHTML: ''};
   const recordWindow = {DS: {
-    $: selector => selector === '#main' ? main : {innerHTML: ''},
+    $: selector => selector === '#main' ? main : selector === '#alltests' ? alltests : {innerHTML: ''},
     data: async name => name === 'scorecard'
       ? {backtest_summary: {}, live: [], backtest: [], notes: []}
       : {types: {}, pooled_small: {}},
@@ -91,6 +92,7 @@ const vm = require('node:vm');
   vm.runInNewContext(fs.readFileSync('site/assets/pages.js', 'utf8'), {window: recordWindow});
   await recordWindow.PAGES.record();
   assert.match(main.innerHTML, /input vintages have not been independently verified/i);
+  assert.match(alltests.innerHTML, /excluding rounds with too few simulated eligible candidates can bias results/i);
   assert.doesNotMatch(main.innerHTML, /using only the data available then/i);
   assert.doesNotMatch(fs.readFileSync('site/assets/app.js', 'utf8'), /href="changelog\.html"/);
   const pool = {latest: {total: 120, asof: '2026-12-06', round: null, bands: {'0-300': 120}},
