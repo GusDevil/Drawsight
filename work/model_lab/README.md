@@ -989,6 +989,16 @@ missing data, incorrect policy interpretations, or model misspecification. Repea
 not provide a guaranteed sequential confidence interval, and a run may take arbitrarily long or
 exhaust practical resources.
 
+`category_ensemble.py` applies an independently chosen absolute MCSE target to each feasible historical
+category replay cutoff. For example, `python -m work.model_lab.category_ensemble --output-dir
+/tmp/drawsight-category-study --absolute-mcse 5` starts with seed 0 and continues without a built-in seed
+maximum. The output directory must be outside the repository. Compatible interrupted runs resume from
+recorded, checksummed seed files; changed source, inputs, environment or stopping settings fail closed.
+The program records rounds excluded because at least one seed lacked sufficient eligible candidates,
+and flags categories without any remaining rounds. Exclusion can bias the subset; the replays also use
+realized draw sizes and later-tuned settings. This is a research diagnostic, not adaptive production
+allocation or evidence of predictive accuracy. A process or resource limit can interrupt the study.
+
 The December 12 diagnostic used seeds 2, 3, 4, 5, 6, 7 and 11, with the three earlier
 reconstructions bootstrapped from a cycle with matching recorded Python, package versions,
 selected code and input hashes. All 27 reported metrics met the illustrative absolute 50 or
