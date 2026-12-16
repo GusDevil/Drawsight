@@ -3,7 +3,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from work.pipeline.adaptive_simulation import compatible_model_identity, run_adaptive
+from work.pipeline.adaptive_simulation import (
+    compatible_model_identity, precision_outputs_match_standing, run_adaptive,
+    simulation_output_hashes,
+)
 from work.pipeline.simulation_capacity import PILES, SIZES
 
 
@@ -44,6 +47,26 @@ class AdaptiveSimulationTests(unittest.TestCase):
         self.assertFalse(compatible_model_identity(
             {**baseline, "schedule_as_of": "2026-2-16"}, next_day))
         self.assertFalse(compatible_model_identity(baseline, {"schedule_as_of": "2026-12-16"}))
+
+    def test_precision_output_hashes_reject_path_traversal_prefixes(self):
+        prefixes = {model: model for model in PILES}
+        prefixes["A"] = "../outside"
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, "prefix"):
+                simulation_output_hashes(temp, prefixes, [7])
+
+    def test_precision_report_cannot_cover_unhashed_alternate_runs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            prefixes = {model: model.lower() for model in PILES}
+            for model in PILES:
+                self.write_model(directory, prefixes, model, 7)
+            standing = {**prefixes, "seeds": [7], "alt": {"A": "legacy"}}
+            report = {
+                "prefixes": prefixes, "seeds": [7],
+                "simulation_outputs_sha256": simulation_output_hashes(directory, prefixes, [7]),
+            }
+            self.assertFalse(precision_outputs_match_standing(report, standing, directory))
 
     def write_model(self, directory, prefixes, model, seed):
         for pile in PILES[model]:

@@ -30,8 +30,9 @@ It starts with seeds 7 and 11, adds distinct seeds sequentially without a fixed 
 checks each published simulation cutoff against a 1-point sampled MCSE target and each healthcare-at-491
 probability against a 1-percentage-point target, after a minimum of five seeds. The run has a two-hour
 compute budget; incomplete runs keep the prior standing forecasts, record their input identity and
-resume on a later machine run. A changed input, model, configuration, schedule date or target invalidates
-partial work. Zero-in-every-seed probabilities remain explicitly unresolved. Reaching an MCSE target
+resume on a later machine run. Precision reports bind the exact standing simulation output hashes.
+A changed input, model, configuration, schedule date or target invalidates partial work.
+Zero-in-every-seed probabilities remain explicitly unresolved. Reaching an MCSE target
 measures random-seed noise only; it does not establish accuracy, model validity, or represent uncertainty
 from missing data and policy assumptions. Repeated MCSE checks are not a guaranteed sequential confidence
 procedure. Category replay comparisons use the same completed seed set and continue to exclude

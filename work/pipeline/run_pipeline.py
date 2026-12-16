@@ -19,7 +19,10 @@ from live_pool_snapshot import select as select_live_pool_snapshot
 from scoring_comparability import comparable_forecasts
 from simulation_capacity import validate_healthcare, validate_standing
 from category_replay import load_replays
-from adaptive_simulation import compatible_model_identity, input_identity, precision_identity, run_adaptive
+from adaptive_simulation import (
+    compatible_model_identity, input_identity, precision_identity,
+    precision_outputs_match_standing, run_adaptive, simulation_output_hashes,
+)
 from simulation_precision import validate_settings
 SITE = sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else os.environ.get('SITE_DIR', f'{W}/site')
 NOW = lambda: datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
@@ -161,11 +164,13 @@ precision_settings_sha256 = hashlib.sha256(
 ).hexdigest()
 standing_precision = standing.get('simulation_precision', {})
 precision_report = jl(f'{P}/simulation_precision_latest.json', {})
-report_matches_standing = (
+report_file_matches_standing = (
     isinstance(standing_precision, dict)
     and standing_precision.get('report_sha256') == sha256_file(f'{P}/simulation_precision_latest.json')
     if os.path.isfile(f'{P}/simulation_precision_latest.json') else False
 )
+report_matches_standing = report_file_matches_standing and precision_outputs_match_standing(
+    precision_report, standing, f'{SBX}/data')
 schedule_stale = standing_schedule_stale(standing, today)
 try:
     validate_standing(standing, f'{SBX}/data')
@@ -307,6 +312,8 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
         precision_report = dict(outcome['precision'])
         precision_report.update(input_identity=current_identity, prefix=pre)
         if simulation_ok:
+            precision_report['simulation_outputs_sha256'] = simulation_output_hashes(
+                f'{SBX}/data', prefixes, outcome['seeds'])
             report_path = f'{P}/simulation_precision_latest.json'
             with open(report_path, 'w', encoding='utf-8') as report_file:
                 json.dump(precision_report, report_file, indent=1, allow_nan=False)

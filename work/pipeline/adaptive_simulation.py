@@ -191,3 +191,43 @@ def precision_identity(settings, report):
             json.dumps(settings, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
         ).hexdigest(),
     }
+
+
+def simulation_output_hashes(directory, prefixes, seeds):
+    directory = Path(directory)
+    if not isinstance(prefixes, dict) or not isinstance(seeds, list) or not seeds:
+        raise ValueError("Simulation output identity is incomplete")
+    if (any(type(seed) is not int or seed < 0 for seed in seeds)
+            or len(set(seeds)) != len(seeds)):
+        raise ValueError("Simulation output seeds must be unique non-negative integers")
+    for model in ("A", "B", "worst", "best"):
+        prefix = prefixes.get(model)
+        if not isinstance(prefix, str) or not prefix or Path(prefix).name != prefix:
+            raise ValueError(f"Invalid simulation output prefix for {model}")
+    hashes = {}
+    for model in ("A", "B", "worst", "best"):
+        for seed in seeds:
+            for pile in PILES[model]:
+                for scenario in ("cec", "nocec"):
+                    path = directory / f"{prefixes[model]}_s{seed}_p{pile}_{scenario}.json"
+                    if path.is_symlink() or not path.is_file():
+                        raise ValueError(f"Missing simulation output for precision report: {path.name}")
+                    hashes[path.name] = digest(path)
+    return hashes
+
+
+def precision_outputs_match_standing(report, standing, directory):
+    if not isinstance(report, dict) or not isinstance(standing, dict):
+        return False
+    if standing.get("alt"):
+        return False
+    seeds = standing.get("seeds")
+    prefixes = {model: standing.get(model) for model in ("A", "B", "worst", "best")}
+    if report.get("seeds") != seeds or report.get("prefixes") != prefixes:
+        return False
+    try:
+        return report.get("simulation_outputs_sha256") == simulation_output_hashes(
+            directory, prefixes, seeds,
+        )
+    except (OSError, TypeError, ValueError):
+        return False

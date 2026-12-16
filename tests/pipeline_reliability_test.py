@@ -18,7 +18,9 @@ from unittest import mock
 import pandas as pd
 
 from work.pipeline.simulation_capacity import SIZES
-from work.pipeline.adaptive_simulation import INPUTS, input_identity
+from work.pipeline.adaptive_simulation import (
+    INPUTS, input_identity, simulation_output_hashes,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -224,7 +226,13 @@ class PipelineTests(unittest.TestCase):
         today = pd.Timestamp.now(tz="America/Toronto").date().isoformat()
         identity = input_identity(self.work, settings, None, today)
         precision_report = self.work / "pipeline/simulation_precision_latest.json"
-        precision_report.write_text(json.dumps({"input_identity": identity}), encoding="utf-8")
+        prefixes = {kind: "test" for kind in ("A", "B", "worst", "best")}
+        report = {
+            "input_identity": identity, "prefixes": prefixes, "seeds": [7, 11],
+            "simulation_outputs_sha256": simulation_output_hashes(
+                self.work / "sandbox/data", prefixes, [7, 11]),
+        }
+        precision_report.write_text(json.dumps(report), encoding="utf-8")
         precision_sha256 = hashlib.sha256(precision_report.read_bytes()).hexdigest()
         standing_path = self.work / "sandbox/data/standing.json"
         fixture_standing = json.loads(standing_path.read_text())
@@ -360,12 +368,34 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(state["status"], "review")
         state, calls = self.execute(feed="direct", simulation_outputs=True)
         self.assertEqual(state["status"], "ok")
-        self.assertEqual(json.loads(standing_path.read_text())["seeds"], [7, 11, 13, 14, 15])
+        standing = json.loads(standing_path.read_text())
+        self.assertEqual(standing["seeds"], [7, 11, 13, 14, 15])
+        precision = json.loads((self.work / "pipeline/simulation_precision_latest.json").read_text())
+        self.assertEqual(
+            precision["simulation_outputs_sha256"],
+            simulation_output_hashes(
+                self.work / "sandbox/data",
+                {model: standing[model] for model in ("A", "B", "worst", "best")},
+                standing["seeds"],
+            ),
+        )
         commands = [cmd for cmd in self.commands if "src/run_fc.py" in cmd]
         self.assertEqual(len(commands), 20)
         self.assertEqual({json.loads(cmd[6])[0] for cmd in commands}, {7, 11, 13, 14, 15})
         replays = [cmd[-1] for cmd in self.commands if "src/category_bt.py" in cmd]
         self.assertEqual(replays, ["7", "11", "13", "14", "15"])
+
+    def test_changed_standing_output_invalidates_its_precision_report(self):
+        standing_path = self.work / "sandbox/data/standing.json"
+        before = standing_path.read_text()
+        output_path = self.work / "sandbox/data/test_s7_p0_cec.json"
+        output = json.loads(output_path.read_text())
+        output["by_date"]["2099-01-01"]["1000"]["cutoff"] = 499
+        output_path.write_text(json.dumps(output))
+        state, calls = self.execute(feed="direct")
+        self.assertIn("run_fc.py", calls)
+        self.assertEqual(standing_path.read_text(), before)
+        self.assertEqual(state["status"], "review")
 
     def test_new_round_runs_review_after_replays_and_method_tests(self):
         state_file = self.work / "pipeline/machine_state.json"
