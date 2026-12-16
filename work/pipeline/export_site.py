@@ -47,7 +47,7 @@ def _small(tp): return SMALL_RULE if METHODS[tp] == 'last_size_adj' else SMALL_M
 def _pnp_text():
     swing = ' PNP cutoffs include the 600 nomination points and swing widely.'
     if METHODS['PNP'] == 'mean_last3':
-        return 'Mean of the last 3 PNP cutoffs. It beat every other method in walk-forward tests in both 2025 and 2026.' + swing
+        return 'Mean of the last 3 PNP cutoffs. Past comparisons vary by period and do not guarantee future accuracy.' + swing
     if METHODS['PNP'] == 'last_size_adj':
         return 'The last PNP cutoff, moved for the difference in round size.' + AUTO_NOTE + swing
     return _auto('PNP', '') + swing
@@ -235,7 +235,7 @@ def models_at(tp, f, date_key=None):
     hm, hb, hl = margin_for(tp, head_fam, stated=(top['high'] - top['low']) / 2 if top.get('high') is not None else None)
     out.append(dict(family=head_fam, value=top['cutoff'], margin=hm, basis=hb, live=hl, headline=True))
     if top.get('sandbox') is not None and head_fam != 'Pool simulation':
-        mm, mb, ml = margin_for(tp, 'Pool simulation'); note = 'not used: missed badly in tests' if tp in ('Physicians', 'SeniorManagers') else ''
+        mm, mb, ml = margin_for(tp, 'Pool simulation'); note = 'not used: missed badly in tests' if tp in ('PNP', 'Physicians', 'SeniorManagers') else ''
         out.append(dict(family='Pool simulation', value=top['sandbox'], margin=mm, basis=mb, live=ml, note=note))
     if top.get('main') is not None:
         mm, mb, ml = margin_for(tp, 'Equation model', stated=None)

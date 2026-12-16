@@ -537,6 +537,7 @@ class PipelineTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         forecasts = json.loads((site / "data/forecasts.json").read_text())
+        self.assertNotIn("beat every other method", forecasts["types"]["PNP"]["method"])
         cec = forecasts["types"]["CEC"]["next"]
         rows = [r for r in cec["rows"] if r.get("experimental_blend") is not None]
         self.assertTrue(rows)

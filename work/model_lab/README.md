@@ -244,7 +244,17 @@ The report validates local outcomes, prior sizes and the input history hash; it 
 independently validate the saved sandbox forecasts or their later-tuned inputs. The gate and
 models are exploratory, not a held-out result or a production routing change.
 
-On the explored 2026 history, the selector reached 14–15/68 within one point across three
+The sandbox replay records its eligible count at prediction time, before any same-day snapshot
+reconciliation. The simulator otherwise returns the lowest eligible score (or zero) even when
+the requested invitation count exceeds the simulated eligible pool. That value is not a valid
+cutoff. The hybrid rejects reports without eligible counts and does not train or predict from
+an infeasible previous-size scenario. Replay summaries compare all methods on rounds where
+every scenario, including the realized size, fits; excluded counts are reported overall and
+by category. Because this summary filter uses the realized size, it is diagnostic and may
+select a biased subset. Raw replay rows retain the legacy values for diagnosis; check their
+requested sizes against `eligible_count`. These guards do not change production forecasts.
+
+Before this feasibility guard, on the explored 2026 history, the selector reached 14–15/68 within one point across three
 sandbox seeds versus 13/68 for the previous-cutoff baseline; French was 2/13 versus 1/13.
 PNP ranged from 0–1/23 and its average error worsened in one seed. Rare categories generally
 stayed on the baseline, and Military used history only because the sandbox excludes it.
