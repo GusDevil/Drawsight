@@ -1,8 +1,8 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2026-12-15T06:10",
- "last_run": "2026-12-15T06:10",
+ "last_check": "2026-12-15T19:42",
+ "last_run": "2026-12-15T19:42",
  "last_round_seen": 459,
  "steps": [
   {
@@ -32,7 +32,7 @@
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 20,
+   "seconds": 23,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
@@ -46,30 +46,6 @@
    "status": "ok",
    "seconds": 1,
    "tail": "draw_week\": 0.102,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.234,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.103,\n   \"2027-01-07\": 0.155,\n   \"2027-01-21\": 0.124,\n   \"2027-02-04\": 0.1,\n   \"2027-02-18\": 0.081,\n   \"2027-03-04\": 0.066,\n   \"later\": 0.371\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
-  },
-  {
-   "step": "simulation A",
-   "status": "ok",
-   "seconds": 338,
-   "tail": ""
-  },
-  {
-   "step": "simulation B",
-   "status": "ok",
-   "seconds": 341,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst",
-   "status": "ok",
-   "seconds": 170,
-   "tail": ""
-  },
-  {
-   "step": "simulation best",
-   "status": "ok",
-   "seconds": 171,
-   "tail": ""
   },
   {
    "step": "learn_weights",
@@ -110,7 +86,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-15T05:52",
+ "last_feed_ok": "2026-12-15T19:42",
  "pending_rebuild": false,
  "healthcare_combined_available": true,
  "method_review": {
