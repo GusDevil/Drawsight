@@ -2,6 +2,11 @@ name: Tests
 
 on:
   workflow_dispatch:
+    inputs:
+      production_boundary:
+        description: 'Check the live production data-route boundary'
+        default: false
+        type: boolean
   schedule:
     # scheduled runs need no manual approval, unlike runs started by the coding agent's pushes
     - cron: '17 */6 * * *'
@@ -87,6 +92,9 @@ jobs:
         run: node tests/public_data_artifact_test.js
       - name: Run production data boundary check tests
         run: node tests/production_data_boundary_test.js
+      - name: Verify live production data boundary
+        if: github.event_name == 'workflow_dispatch' && inputs.production_boundary
+        run: node .github/scripts/verify-public-data-boundary.js https://expressentrydrawsight.com
       - name: Run completed-week archive display tests
         run: node tests/lookback_ui_test.js
       - name: Run draw explorer tests
