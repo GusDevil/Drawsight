@@ -1,7 +1,7 @@
 {
- "as_of": "2026-12-15",
- "last_round": 459,
- "last_round_date": "2026-12-14",
+ "as_of": "2026-12-16",
+ "last_round": 460,
+ "last_round_date": "2026-12-16",
  "types": {
   "CEC": {
    "date": "2026-12-22",
@@ -75,50 +75,50 @@
    "post_rescore_rounds_seen": true
   },
   "French": {
-   "date": "2026-12-23",
+   "date": "2027-01-13",
    "by_size": {
     "4000": {
-     "forecast": 401.5,
-     "low": 385,
-     "high": 418,
-     "seq": 393,
-     "adaptive": 410.0
+     "forecast": 422.2,
+     "low": 406,
+     "high": 439,
+     "seq": 423,
+     "adaptive": 421.4
     },
     "5000": {
-     "forecast": 395.6,
-     "low": 379,
-     "high": 412,
-     "seq": 386,
-     "adaptive": 405.2
+     "forecast": 415.0,
+     "low": 398,
+     "high": 432,
+     "seq": 414,
+     "adaptive": 416.1
     },
     "6000": {
-     "forecast": 390.2,
-     "low": 374,
-     "high": 407,
-     "seq": 380,
-     "adaptive": 400.4
+     "forecast": 408.9,
+     "low": 392,
+     "high": 426,
+     "seq": 407,
+     "adaptive": 410.7
     },
     "7000": {
-     "forecast": 384.8,
-     "low": 368,
-     "high": 402,
-     "seq": 374,
-     "adaptive": 395.6
+     "forecast": 403.2,
+     "low": 386,
+     "high": 420,
+     "seq": 401,
+     "adaptive": 405.4
     },
     "8000": {
-     "forecast": 379.9,
-     "low": 363,
-     "high": 397,
-     "seq": 369,
-     "adaptive": 390.8
+     "forecast": 398.0,
+     "low": 381,
+     "high": 415,
+     "seq": 396,
+     "adaptive": 400.0
     }
    },
    "bias_applied": -0.0,
    "seq_origin": "2026-11-25",
    "seq_params": {
     "rho": 90,
-    "R": 1600.0,
-    "L": 40
+    "R": 2500.0,
+    "L": 60
    },
    "post_rescore_rounds_seen": true
   },

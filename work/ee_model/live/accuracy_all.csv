@@ -9,3 +9,7 @@ round,date,type,size,actual,source,made_at,primary,baseline,size_used,scenario,f
 458,2026-12-09,CEC,6000,550,"pool simulation (CEC size scan; saved in sandbox/data/cecscan, files time-stamped Dec 9 08:43-08:49, before the round was published; added to this record Dec 9 18:45)",2026-12-09T08:49,False,False,6000,,551.0,,,,1.0,
 459,2026-12-14,Military,2,367,next_round,2026-12-13,False,False,any,,368.0,312.0,424.0,0.9,1.0,True
 459,2026-12-14,Military,2,367,last_size_adj (site headline),2026-12-13T15:25,True,False,4,,368.0,340.0,396.0,0.8,1.0,True
+460,2026-12-16,French,3000,424,rescore model,2026-10-28,False,False,5000,,410.1,398.1,420.7,0.9,-13.9,False
+460,2026-12-16,French,3000,424,next_round,2026-12-15,False,False,4000,,401.5,385.0,418.0,0.9,-22.5,False
+460,2026-12-16,French,3000,424,average (site headline),2026-12-15T19:42,True,False,4000,,400.1,388.0,412.0,0.8,-23.9,False
+460,2026-12-16,French,3000,424,pool simulation,2026-12-15T19:42,False,False,4000,,398.6,,,,-25.4,
