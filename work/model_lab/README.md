@@ -244,7 +244,19 @@ The report validates local outcomes, prior sizes and the input history hash; it 
 independently validate the saved sandbox forecasts or their later-tuned inputs. The gate and
 models are exploratory, not a held-out result or a production routing change.
 
-On the explored 2026 history, the selector reached 14–15/68 within one point across three
+The sandbox replay records its eligible count at prediction time, before any same-day snapshot
+reconciliation. The simulator otherwise returns the lowest eligible score (or zero) even when
+the requested invitation count exceeds the simulated eligible pool. That value is not a valid
+cutoff. The hybrid rejects reports without eligible counts and does not train or predict from
+an infeasible previous-size scenario. Replay summaries compare all methods on rounds where
+every scenario, including the realized size, fits; excluded counts are reported overall and
+by category. Because this summary filter uses the realized size, it is diagnostic and may
+select a biased subset. Raw replay rows retain the legacy values for diagnosis; check their
+requested sizes against `eligible_count`. Separately, forward production simulation workers
+omit unsupported CEC and French comparison sizes and fail if a scheduled draw or healthcare
+scenario exceeds their eligible pool.
+
+Before this feasibility guard, on the explored 2026 history, the selector reached 14–15/68 within one point across three
 sandbox seeds versus 13/68 for the previous-cutoff baseline; French was 2/13 versus 1/13.
 PNP ranged from 0–1/23 and its average error worsened in one seed. Rare categories generally
 stayed on the baseline, and Military used history only because the sandbox excludes it.
@@ -261,6 +273,14 @@ On the explored history, the candidate reached 0/24 within one point in 2025 and
 2026; its MAE was 42.8 and 33.3, versus 41.3 and 32.1 for the previous cutoff. These
 retrospective results do not justify promotion. They are conditional, use unverified vintages,
 and future paired evidence is needed.
+
+The report also tests a research-only selector that chooses a shrinkage/window setting or the
+last-three mean using up to 12 earlier rolling-origin validations. It falls back to the last cutoff
+unless at least eight comparisons show a 5% MAE advantage. On the captured history its 2025 MAE
+was 36.0 (1/24 within one), versus 41.3 for last and 32.8 for mean-three; in 2026 its MAE was
+32.23 (0/23 within one), versus 32.13 for last and 33.09 for mean-three. The grid and thresholds
+were explored retrospectively, the years are not locked holdouts, and source vintages remain
+unverified. This does not justify a production change.
 
 ## Validation ladder
 
@@ -960,11 +980,24 @@ Monte Carlo standard-error target is met, without a built-in maximum number of s
 uses the larger of the absolute and relative tolerances for each nonzero score band and category
 proxy. Existing compatible cycle seeds can be supplied with `--bootstrap-from`; output records
 per-metric mean, sample deviation and MCSE. Zero-observed groups are flagged, not proven absent.
+If any metric is zero in every seed, the run stops once nonzero metrics meet the target but reports
+`sampled_mcse_target_met_with_unresolved_zeros`, not an unqualified precision success.
+If all metrics are zero it records `all_metrics_unobserved` and fails rather than reporting precision success.
 The targets are computational stopping criteria, not accuracy guarantees. Seed variation covers
 only random sampling under one set of model assumptions; it cannot measure uncertainty from
 missing data, incorrect policy interpretations, or model misspecification. Repeated MCSE checks do
 not provide a guaranteed sequential confidence interval, and a run may take arbitrarily long or
 exhaust practical resources.
+
+`category_ensemble.py` applies an independently chosen absolute MCSE target to each feasible historical
+category replay cutoff. For example, `python -m work.model_lab.category_ensemble --output-dir
+/tmp/drawsight-category-study --absolute-mcse 5` starts with seed 0 and continues without a built-in seed
+maximum. The output directory must be outside the repository. Compatible interrupted runs resume from
+recorded, checksummed seed files; changed source, inputs, environment or stopping settings fail closed.
+The program records rounds excluded because at least one seed lacked sufficient eligible candidates,
+and flags categories without any remaining rounds. Exclusion can bias the subset; the replays also use
+realized draw sizes and later-tuned settings. This is a research diagnostic, not adaptive production
+allocation or evidence of predictive accuracy. A process or resource limit can interrupt the study.
 
 The December 12 diagnostic used seeds 2, 3, 4, 5, 6, 7 and 11, with the three earlier
 reconstructions bootstrapped from a cycle with matching recorded Python, package versions,
@@ -1083,6 +1116,8 @@ merged into this repository before the window, with a final-commit approval from
 than the PR author; the verifier retrieves the merged bytes and reviews from GitHub and checks
 their SHA-256 against the local file. It pins the production source revision and all candidate
 code fingerprints, plus the exact scorer and gate source hashes at a pinned repository revision.
+An earlier approval does not count if the same reviewer's latest decisive pre-merge review requests
+changes or is dismissed; equally timed conflicting reviews fail closed.
 The scorer also rejects a category whose archived baseline revision changes. Because the archived revision is the
 entire repository commit, routine machine data commits can change it even when model code is unchanged; such runs cannot
 currently be combined under one frozen baseline protocol. Do not treat this limitation as evidence of a model change or

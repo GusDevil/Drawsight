@@ -42,7 +42,14 @@ def size_assumptions(rounds):
 
 
 def summarize(rows, start):
-    selected = [r for r in rows if r["date"] >= start and r["blind"] is not None]
+    candidates = [r for r in rows if r["date"] >= start and r["blind"] is not None]
+    def sufficient(row):
+        sizes = [row["actual_size"]] + [row["sizes"][f"{name}_size"] for name in ("last", "median3", "mean3")]
+        return row["eligible_count"] >= max(sizes)
+
+    selected = [
+        r for r in candidates if sufficient(r)
+    ]
 
     def metric(group):
         if not group:
@@ -66,6 +73,11 @@ def summarize(rows, start):
         "overall": metric(selected),
         "by_type": {kind: metric([r for r in selected if r["type"] == kind])
                     for kind in sorted({r["type"] for r in selected})},
+        "excluded_insufficient_eligible": len(candidates) - len(selected),
+        "excluded_insufficient_eligible_by_type": {
+            kind: sum(not sufficient(r) for r in candidates if r["type"] == kind)
+            for kind in sorted({r["type"] for r in candidates})
+        },
     }
 
 
@@ -86,13 +98,18 @@ def worker(work, seed, output, nomination_beta):
         key = (target, kind)
         if key in predictions:
             raise ValueError(f"Repeated sandbox prediction for {key}")
+        ids = pool.ids()
+        _, canadian_experience = pool.score(day, ids, parts=True)
+        eligible_count = int(pool.eligible(day, kind, ids, canadian_experience).sum())
         known = original_predict(pool, day, kind, actual_size)
         inputs = assumptions[key]
         blind = None if inputs is None else {
             name: original_predict(pool, day, kind, inputs[f"{name}_size"])
             for name in ("last", "median3", "mean3")
         }
-        predictions[key] = {"known_size": known, "sizes": inputs, "blind": blind}
+        predictions[key] = {
+            "known_size": known, "sizes": inputs, "blind": blind, "eligible_count": eligible_count,
+        }
         return known
 
     config = json.loads((work / "sandbox/data/config_AF9.json").read_text(encoding="utf-8"))
@@ -124,6 +141,12 @@ def worker(work, seed, output, nomination_beta):
         raise ValueError("Sandbox predictions do not match replayed rounds")
     report = {
         "seed": seed, "nomination_beta_override": nomination_beta,
+        "caveats": [
+            "Raw cutoffs are invalid when their requested size exceeds eligible_count.",
+            "Summaries use only rounds where every compared size fits; realized size is used for this "
+            "diagnostic filter and the resulting subset may be biased.",
+            "Settings use later data; these results do not establish prospective accuracy.",
+        ],
         "summaries": {start: summarize(rows, start) for start in ("2025-01-01", "2026-01-01")},
         "rows": rows,
         "snapshots": [
@@ -181,6 +204,9 @@ def main():
             "Policy, eligibility, and the post-November 2026 rescore assumptions are not independently validated.",
             "Earlier outcomes are assimilated; the sandbox excludes Military rounds and uses the captured history.",
             "Different seeds are repeated model simulations, not independent historical draws.",
+            "A cutoff returned when fewer simulated candidates are eligible than requested is not a valid cutoff.",
+            "Summary metrics use only rounds where all compared sizes fit the simulated eligible pool; "
+            "this diagnostic subset uses realized size and may be biased.",
         ],
     }
     (output / "manifest.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")

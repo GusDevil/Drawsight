@@ -27,6 +27,7 @@ def sandbox_for(rows):
         result.append({
             "round": int(row["round"]), "date": day, "type": row["type"],
             "actual_size": row["size"], "actual_cutoff": row["cutoff"], "sizes": prior,
+            "eligible_count": 100000,
             "blind": {name: prior["last_cutoff"] - 1 for name in ("last", "median3", "mean3")},
         })
     return result
@@ -66,6 +67,20 @@ class HybridCategoryWalkForwardTests(unittest.TestCase):
         sandbox = sandbox_for(rows)
         sandbox[0]["sizes"]["last_size"] += 1
         with self.assertRaisesRegex(ValueError, "prior inputs do not match history"):
+            evaluate(rows, sandbox)
+
+    def test_infeasible_sandbox_scenario_is_not_used_for_hybrid(self):
+        rows = draws()
+        sandbox = sandbox_for(rows)
+        sandbox[-1]["eligible_count"] = sandbox[-1]["sizes"]["last_size"]
+        result, _ = evaluate(rows, sandbox)
+        self.assertIsNotNone(result[-1]["forecasts"]["hybrid"])
+        sandbox[-1]["eligible_count"] -= 1
+        result, _ = evaluate(rows, sandbox)
+        self.assertIsNone(result[-1]["forecasts"]["hybrid"])
+        self.assertNotEqual(result[-1]["selected_method"], "hybrid")
+        del sandbox[-1]["eligible_count"]
+        with self.assertRaisesRegex(ValueError, "eligible count"):
             evaluate(rows, sandbox)
 
     def test_summary_counts_one_point_hits(self):

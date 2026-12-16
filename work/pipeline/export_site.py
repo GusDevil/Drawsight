@@ -1,12 +1,13 @@
 """Build the website's data files from the machine's current state. Usage: python3 export_site.py <site_dir> [--today YYYY-MM-DD] [--week-only]
 Reads only files the models already produce; writes <site_dir>/data/*.json. Never edits model files.
 Every number the site shows comes from here, so the pages never compute forecasts themselves (they only filter and display)."""
-import sys, os, json, glob, math, datetime, tempfile, numpy as np, pandas as pd
+import sys, os, json, glob, math, datetime, tempfile, itertools, numpy as np, pandas as pd
 
 W = os.environ.get('EE_WORK', '/home/claude/work')
 L = f'{W}/ee_model/live'; SB = f'{W}/sandbox/data'; PIPE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, PIPE)
 from live_pool_snapshot import FIELDS as SNAPSHOT_FIELDS, select as select_live_pool_snapshot
+from simulation_capacity import validate_standing
 SITE = sys.argv[1] if len(sys.argv) > 1 else f'{W}/site'
 os.makedirs(SITE, exist_ok=True)
 stage = tempfile.TemporaryDirectory(prefix='.data-stage-', dir=SITE)
@@ -41,13 +42,13 @@ AUTO_NOTE = (' Method comparisons are retrospective and do not establish future 
 from size_model import size_probs
 import generated_methods as GM
 import ircc_calendar as IC
-SMALL_RULE = 'Too few rounds to test a method for this category alone. Uses the method that did best across all small categories in walk-forward tests: the last cutoff, moved for the difference in round size (healthcare\'s measured size effect). The pool simulation\'s figure is shown beside it but not used: it missed badly on physicians and senior managers.'
+SMALL_RULE = 'Too few rounds to reliably compare methods for this category alone. Uses the last cutoff, moved for the difference in round size using healthcare\'s measured size effect. The pool simulation is shown for comparison when available but is not used in the headline.'
 SMALL_MEAN = 'The mean of the last 3 cutoffs of this category.' + AUTO_NOTE + ' The size-moved last cutoff is shown beside it.'
 def _small(tp): return SMALL_RULE if METHODS[tp] == 'last_size_adj' else SMALL_MEAN
 def _pnp_text():
     swing = ' PNP cutoffs include the 600 nomination points and swing widely.'
     if METHODS['PNP'] == 'mean_last3':
-        return 'Mean of the last 3 PNP cutoffs. It beat every other method in walk-forward tests in both 2025 and 2026.' + swing
+        return 'Mean of the last 3 PNP cutoffs. Past comparisons vary by period and do not guarantee future accuracy.' + swing
     if METHODS['PNP'] == 'last_size_adj':
         return 'The last PNP cutoff, moved for the difference in round size.' + AUTO_NOTE + swing
     return _auto('PNP', '') + swing
@@ -56,11 +57,11 @@ def _auto(tp, text):
     name = names.get(METHODS[tp]) or f'the generated method "{METHODS[tp]}"'
     return text if METHODS[tp] == DEFAULT_METHODS[tp] else f'Uses {name}.' + AUTO_NOTE
 TYPES = {  # id: (name, kind, how we forecast it, confidence, chosen method in category_tests)
-    'Healthcare': ('Healthcare and social services', 'category', _auto('Healthcare', 'Two models side by side and averaged: the pool simulation and an equation fitted to IRCC\'s healthcare rounds. Averaging two models beat either alone in walk-forward tests.'), 'high', METHODS['Healthcare']),
-    'CEC': ('Canadian Experience Class', 'program', _auto('CEC', 'The pool simulation. Best of every method tested on 30 CEC rounds since April 2025 (average miss 1.6 points; the statistical ensemble 2.8).'), 'high', METHODS['CEC']),
-    'French': ('French-language proficiency', 'category', _auto('French', 'Average of the pool simulation and the statistical ensemble. The average beat each model alone on 18 French rounds, in 2025 and in 2026.'), 'medium', METHODS['French']),
+    'Healthcare': ('Healthcare and social services', 'category', _auto('Healthcare', 'An average of the pool simulation and an equation fitted to IRCC\'s healthcare rounds. Retrospective comparisons do not guarantee future accuracy.'), 'high', METHODS['Healthcare']),
+    'CEC': ('Canadian Experience Class', 'program', _auto('CEC', 'The pool simulation. Retrospective comparisons depend on the simulated pool and the historical rounds available.'), 'high', METHODS['CEC']),
+    'French': ('French-language proficiency', 'category', _auto('French', 'An average of the pool simulation and the statistical ensemble when both cover the same date and sizes; otherwise the statistical model is used.'), 'medium', METHODS['French']),
     'PNP': ('Provincial Nominee Program', 'program', _pnp_text(), 'medium', METHODS['PNP']),
-    'Trades': ('Trades', 'category', _auto('Trades', 'The pool simulation: best of the methods tested on IRCC\'s 3 trades rounds since April 2025. Three rounds is a small test, so the range is wide.'), 'low', METHODS['Trades']),
+    'Trades': ('Trades', 'category', _auto('Trades', 'The pool simulation when available. Few historical rounds are available for comparison, so the range is wide.'), 'low', METHODS['Trades']),
     'Physicians': ('Physicians with Canadian work experience', 'category', _small('Physicians'), 'low', METHODS['Physicians']),
     'SeniorManagers': ('Senior managers with Canadian work experience', 'category', _small('SeniorManagers'), 'low', METHODS['SeniorManagers']),
     'Researchers': ('Researchers with Canadian work experience', 'category', 'No round yet: nothing to test or repeat.', 'none', METHODS['Researchers']),
@@ -134,18 +135,42 @@ machine_state = jload(f'{PIPE}/machine_state.json', {})
 if not machine_state.get('healthcare_combined_available', True):
     SC = {}
 elif SC:
-    SC['dates'] = [d for d in SC.get('dates', sorted(SC.get('final', {}))) if pd.Timestamp(d) >= TODAY]
+    try:
+        validate_standing(SC.get('standing'), SB)
+    except ValueError as error:
+        print(f'Skipping unverified healthcare combination: {error}', file=sys.stderr)
+        SC = {}
+    else:
+        SC['dates'] = [d for d in SC.get('dates', sorted(SC.get('final', {}))) if pd.Timestamp(d) >= TODAY]
 CAL = jload(f'{L}/calibration.json', {}); CFG = jload(f'{L}/config.json', {})
 STAND = jload(f'{SB}/standing.json', {})
 def sandbox_other():
     """CEC / French / PNP cutoffs the sandbox expects in its future schedule (runs of the standing setups A and B)."""
-    out = {}
-    for key in ('A', 'B'):
-        for f in glob.glob(f"{SB}/{STAND.get(key, 'none')}_s*_p*_cec.json"):
-            o = jload(f, {})
-            for k, v in (o.get('other') or {}).items():
-                for z, c in v['by_size'].items(): out.setdefault(k, {}).setdefault(z, []).append(c)
-    return {k: {z: r1(np.mean(c) + 1) for z, c in v.items()} for k, v in out.items()}   # +1: the sandbox's measured bias on recent rounds
+    out = {}; runs = 0
+    seeds = STAND.get('seeds', [7, 11])
+    if (not isinstance(seeds, list) or not seeds
+            or any(type(seed) is not int or seed < 0 for seed in seeds)
+            or len(set(seeds)) != len(seeds)):
+        raise ValueError('Standing simulation seeds must be a nonempty list of unique non-negative integers')
+    for key, seed, pile in itertools.product(('A', 'B'), seeds, ('0', '0.17')):
+        f = f"{SB}/{STAND.get(key, 'none')}_s{seed}_p{pile}_cec.json"
+        runs += 1
+        o = jload(f)
+        if not isinstance(o, dict):
+            print(f'Skipping missing or invalid standing simulation {f}', file=sys.stderr)
+            continue
+        for k, v in (o.get('other') or {}).items():
+            eligible = v.get('n_eligible')
+            if type(eligible) is not int or eligible < 0:
+                print(f'Skipping {k} in {f}: eligible count is missing or invalid', file=sys.stderr)
+                continue
+            for z, c in v['by_size'].items():
+                if int(z) > eligible:
+                    print(f'Skipping {k} size {z} in {f}: exceeds {eligible} eligible candidates', file=sys.stderr)
+                    continue
+                out.setdefault(k, {}).setdefault(z, []).append(c)
+    return {k: {z: r1(np.mean(c) + 1) for z, c in v.items() if len(c) == runs}
+            for k, v in out.items()}   # +1: the sandbox's measured bias on recent rounds
 SBO = sandbox_other()
 HIST_SIZES = {t: int(T[(T.type == t) & (T.date >= '2026-01-01')].itas.median()) for t in TYPES if ((T.type == t) & (T.date >= '2026-01-01')).any()}
 
@@ -235,7 +260,7 @@ def models_at(tp, f, date_key=None):
     hm, hb, hl = margin_for(tp, head_fam, stated=(top['high'] - top['low']) / 2 if top.get('high') is not None else None)
     out.append(dict(family=head_fam, value=top['cutoff'], margin=hm, basis=hb, live=hl, headline=True))
     if top.get('sandbox') is not None and head_fam != 'Pool simulation':
-        mm, mb, ml = margin_for(tp, 'Pool simulation'); note = 'not used: missed badly in tests' if tp in ('Physicians', 'SeniorManagers') else ''
+        mm, mb, ml = margin_for(tp, 'Pool simulation'); note = 'not used: missed badly in tests' if tp in ('PNP', 'Physicians', 'SeniorManagers') else ''
         out.append(dict(family='Pool simulation', value=top['sandbox'], margin=mm, basis=mb, live=ml, note=note))
     if top.get('main') is not None:
         mm, mb, ml = margin_for(tp, 'Equation model', stated=None)
@@ -273,7 +298,8 @@ def models_at(tp, f, date_key=None):
 MAX_SIZE = 8000
 EXTRA_SIZES = (4000, 5000, 6000, 7000, 8000)
 def extend_sizes(f):
-    """Fallback only: the models now list sizes up to MAX_SIZE; if a run still lacks them, extend the last two sizes' straight line on log size (marked interpolated)."""
+    """Extrapolate only headlines that do not depend on simulated pool capacity."""
+    if f.get('source') not in ('statistical', 'last_size_adj', 'mean_last3'): return
     rows = [r for r in f.get('rows', []) if r.get('size')]
     if len(rows) < 2: return
     rows.sort(key=lambda r: r['size']); a, b = rows[-2], rows[-1]
@@ -282,7 +308,7 @@ def extend_sizes(f):
         k = (math.log(z) - math.log(b['size'])) / (math.log(b['size']) - math.log(a['size']))
         ext = lambda key: r1(b[key] + (b[key] - a[key]) * k) if isinstance(a.get(key), (int, float)) and isinstance(b.get(key), (int, float)) else None
         c = ext('cutoff'); half = (b['high'] - b['low']) / 2
-        f['rows'].append(dict(size=z, cutoff=c, low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=ext('sandbox'),
+        f['rows'].append(dict(size=z, cutoff=c, low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=None,
                               statistical=ext('statistical'), interpolated=True, extrapolated=True))
 def _shift(r, v):
     d = v - r['cutoff']; r['cutoff'] = r1(v); r['low'] = int(math.floor(r['low'] + d)); r['high'] = int(math.ceil(r['high'] + d))
@@ -353,6 +379,8 @@ def _type_forecast(tp):
         if sim is not None: return sim, 'sandbox'
         return ens, 'statistical'
     if tp in ('CEC', 'Trades') and sb:
+        if not dk or dk != NR.get(tp, {}).get('date'):
+            stat = {}
         rows, srcs = [], []
         for z, c in sorted(sb.items(), key=lambda kv: int(kv[0])):
             st = stat.get(int(z), {}).get('cutoff')
@@ -361,10 +389,13 @@ def _type_forecast(tp):
             rows.append(dict(size=int(z), cutoff=r1(v), low=int(math.floor(v - half)), high=int(math.ceil(v + half)), sandbox=c, statistical=st))
         return dict(date=dk, rows=rows, source=max(set(srcs), key=srcs.count))
     if tp == 'French' and stat:
+        stat_date = NR.get(tp, {}).get('date')
+        sb = SBO.get(f'{stat_date}_{tp}') if stat_date else None
+        complete = sb is not None and all(str(z) in sb for z in stat)
         rows, srcs = [], []
         for z, r in sorted(stat.items()):
             sv = sb.get(str(z)) if sb else None
-            c, src = pick(sv, r['cutoff']); srcs.append(src)
+            c, src = pick(sv if complete else None, r['cutoff']); srcs.append(src)
             rows.append(dict(size=z, cutoff=r1(c), low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=sv, statistical=r['cutoff']))
         return dict(date=NR.get(tp, {}).get('date'), rows=rows, source=max(set(srcs), key=srcs.count))
     sub = T[T.type == tp]

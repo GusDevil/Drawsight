@@ -37,10 +37,12 @@ class SandboxBlindWalkForwardTests(unittest.TestCase):
     def test_summary_separates_known_size_diagnostic(self):
         rows = [
             {"date": "2026-01-01", "type": "CEC", "actual_cutoff": 500,
-             "known_size": 500, "sizes": {"last_cutoff": 502},
+             "actual_size": 1000, "eligible_count": 1000, "known_size": 500,
+             "sizes": {"last_cutoff": 502, "last_size": 1000, "median3_size": 1000, "mean3_size": 1000},
              "blind": {"last": 501, "median3": 502, "mean3": 498}},
             {"date": "2026-01-02", "type": "CEC", "actual_cutoff": 500,
-             "known_size": 499, "sizes": {"last_cutoff": 500},
+             "actual_size": 1000, "eligible_count": 1000, "known_size": 499,
+             "sizes": {"last_cutoff": 500, "last_size": 1000, "median3_size": 1000, "mean3_size": 1000},
              "blind": {"last": 502, "median3": 500, "mean3": 501}},
         ]
         result = summarize(rows, "2026-01-01")["by_type"]["CEC"]
@@ -49,6 +51,11 @@ class SandboxBlindWalkForwardTests(unittest.TestCase):
         self.assertEqual(result["median3"]["exact"], 1)
         self.assertEqual(result["known_size_diagnostic"]["within_one"], 2)
         self.assertEqual(result["previous_cutoff"]["mae"], 1)
+        rows[1]["eligible_count"] = 999
+        result = summarize(rows, "2026-01-01")
+        self.assertEqual(result["overall"]["n"], 1)
+        self.assertEqual(result["excluded_insufficient_eligible"], 1)
+        self.assertEqual(result["excluded_insufficient_eligible_by_type"]["CEC"], 1)
 
 
 if __name__ == "__main__":

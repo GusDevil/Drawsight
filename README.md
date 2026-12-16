@@ -14,6 +14,16 @@
   view, scorecard and completed-week archive without replacing the forecast export.
   When a new Toronto week begins, the first check rebuilds the pool simulations with a schedule starting
   no earlier than the current day; existing standing simulations are retained if the rebuild fails.
+  Forward simulation workers omit unsupported CEC and French comparison sizes and fail if a
+  scheduled draw or healthcare scenario exceeds their simulated eligible pool. The machine retains
+  the previous standing runs and marks a failed rebuild for review.
+  Pool simulations add seeds until every published cutoff and healthcare-at-491 probability meets its
+  configured sampled-MCSE target, with no fixed seed-count ceiling. Runs are resumable across machine
+  invocations under a two-hour per-run compute budget; the precision record is bound to the exact
+  simulation output hashes. Insufficient precision retains the previous
+  standing forecasts. This controls random-seed noise, not predictive accuracy or model uncertainty.
+  Healthcare combinations require recorded eligible counts for every configured run and size;
+  legacy or incomplete runs trigger a rebuild and are not published as verified combinations.
   The calendar conditions chances on the day, not measured intraday publication times. Completed weeks include
   weeks with a pre-week call even when no round is recorded; late data can change the displayed outcomes.
   A pool-snapshot-triggered immutable weekly forecast lock is not yet implemented. Snapshot dates are as-of dates,
@@ -59,6 +69,17 @@ not borrow a calibration factor from other sources. Recent-error adjustments use
 accuracy or authorize automatic model changes.
 The public record labels scenario results selected using later events and excludes them, and
 records with unknown scenario status, from matched summaries and live model rankings.
+French sandbox and statistical forecasts are averaged only when their forecast dates match.
+The French headline falls back to the statistical model if its size grid lacks a complete
+sandbox comparison. A sandbox size is shown only when every standing run supplies it and
+records a sufficient eligible count. Older runs without eligible counts are omitted, with a warning.
+Simulation-dependent headlines are not extrapolated to sizes missing from the supported grid.
+Category replay comparisons omit a simulated cutoff if any configured seed has fewer eligible
+candidates than the realized draw size; that realized-size diagnostic subset can be biased.
+Legacy category replays without eligibility counts trigger a rebuild.
+If the replay or comparison fails, the machine fails the run without publishing new forecasts.
+CEC and Trades statistical comparisons are likewise omitted when their dates differ from the
+sandbox forecast; Trades can still show its size-adjusted historical baseline.
 
 The manually triggered Research source check preserves verified observation reports and captured
 official-source bytes in a private S3-compatible bucket as well as an expiring Actions artifact.
@@ -79,7 +100,7 @@ review and prevents forecast pre-registration. The archive step runs before GitH
 results; if archiving captured evidence fails, the workflow does not push those results.
 
 When a healthy run pre-registers forecasts, it also archives the forecast history, current proposal,
-approved weights, model inputs and published forecasts under
+approved weights, selected model inputs and published forecasts under
 `prospective-forecast-evidence/machine/<run-id>-<attempt>/`. Each upload uses a create-only condition and is read
 back for SHA-256 verification; `manifest.json` is written last and records the source revision,
 hashes, the matching official-evidence prefix and, when available, that archive's manifest hash.
@@ -88,6 +109,7 @@ in the normal machine commit; earlier receipts remain in Git history. If this se
 and alerts after attempting the normal site update. Retain the manifest and verify the hashes when
 retrieving the files. Runner timestamps and private bucket objects are not independently signed
 proof that a forecast preceded a draw, and the archive does not promote or validate a model.
+It is not a complete archive of every historical model input, policy vintage or simulation setting.
 To restore, use `python -m work.model_lab.frozen_forecast_archive --run-id RUN --attempt ATTEMPT
 --restore-dir /path/to/new-directory --manifest-sha256 HASH`, with the same bucket environment
 variables and the manifest hash from the corresponding machine commit or run log. Restoration verifies the manifest

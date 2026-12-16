@@ -2,9 +2,18 @@
 import os, sys, json, hashlib, numpy as np, pandas as pd
 sys.path.insert(0, '/home/claude/work/sandbox/src'); import run as RN, engine as E
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', 'pipeline')); import ircc_calendar as IC
-SIZES = (1000, 2000, 2500, 3000, 3500, 4000, 4500, 5000)
+from simulation_capacity import SIZES
 FR_MODE = 'fortnight'
 GRID_ANCHOR = '2026-11-23'   # Monday of a draw week; IRCC's 2026 draw weeks fall on a 14-day grid from here (config draw_grid_anchor)
+def supported_cutoff(pool, day, kind, size, eligible):
+    if size > eligible:
+        raise ValueError(f'{kind}: requested {size} invitations but only {eligible} simulated candidates are eligible')
+    return pool.predict(day, kind, size)
+
+def supported_scenarios(pool, day, kind, scheduled_size, sizes, eligible):
+    supported_cutoff(pool, day, kind, scheduled_size, eligible)
+    return {str(size): supported_cutoff(pool, day, kind, size, eligible) for size in sizes if size <= eligible}
+
 def _open_day(d, history, today):
     # IRCC draws Mon-Fri, never on a federal holiday or in the Christmas break. A weekend date moves to the coming week;
     # the date then goes on the type's usual weekday that week (or the next open day when that day is closed)
@@ -97,7 +106,8 @@ def one(prm, seed, cec=True):
         if d <= t_last: continue      # already happened and replayed from IRCC's data (compare with the last IRCC round, not the moving t)
         P.advance(t, d); t = d
         if kind == 'PNP':
-            ix = P.ids(); k = int(P.nominated[ix].sum()); P.round(d, 'PNP', max(1, int(k * 0.95)))
+            ix = P.ids(); k = int(P.nominated[ix].sum()); size = max(1, int(k * 0.95))
+            supported_cutoff(P, d, 'PNP', size, k); P.round(d, 'PNP', size)
         elif kind == 'HC?':
             # Dec 9 2026 (site build): what the simulation expects for every small category in this draw week, before healthcare runs
             dk = str((E.D0 + pd.Timedelta(days=d)).date())
@@ -105,13 +115,14 @@ def one(prm, seed, cec=True):
                 try:
                     ix = P.ids(); sc_, cdn_ = P.score(d, ix, parts=True); k = int(P.eligible(d, ck, ix, cdn_).sum())
                     zs = [z for z in (100, 250, 500, 1000, 1500, 2000, 3000) if z <= k]
-                    out.setdefault('other', {})[dk + '_' + ck] = dict(kind=ck, by_size={str(z): P.predict(d, ck, z) for z in zs}, n_eligible=k)
+                    out.setdefault('other', {})[dk + '_' + ck] = dict(kind=ck, by_size={str(z): supported_cutoff(P, d, ck, z, k) for z in zs}, n_eligible=k)
                 except Exception as ex:
                     out.setdefault('other_err', {})[ck] = str(ex)[:200]
             res = {}
             for z in SIZES:
-                pos, sc = P.rank_of(d, 'Healthcare', ref); cut = P.predict(d, 'Healthcare', z)
+                pos, sc = P.rank_of(d, 'Healthcare', ref); cut = supported_cutoff(P, d, 'Healthcare', z, len(sc))
                 res[str(z)] = dict(cutoff=cut, invited=bool(pos is not None and pos <= z), rank=pos)
+            res['n_eligible'] = len(sc)
             res['ref_score'] = int(P.score(d, np.array([ref]))[0])
             res['hc_above_491'] = int((sc > 491).sum()); res['hc_at_491'] = int((sc == 491).sum())
             res['n_eq'] = {str(x): int((sc == x).sum()) for x in range(480, 501)}; res['n_gt500'] = int((sc > 500).sum())
@@ -119,17 +130,18 @@ def one(prm, seed, cec=True):
         elif kind == 'Physicians':
             ix = P.ids(); sc_, cdn_ = P.score(d, ix, parts=True); k = int(P.eligible(d, 'Physicians', ix, cdn_).sum())
             out.setdefault('phys_k', {})[str((E.D0 + pd.Timedelta(days=d)).date())] = k   # Dec 9: eligible physicians invited (IRCC: ~265, 215-315 this week)
-            if k: out.setdefault('other', {})[str((E.D0 + pd.Timedelta(days=d)).date()) + '_Physicians'] = dict(kind='Physicians', by_size={str(k): P.predict(d, 'Physicians', k)}, n_eligible=k)
+            if k: out.setdefault('other', {})[str((E.D0 + pd.Timedelta(days=d)).date()) + '_Physicians'] = dict(kind='Physicians', by_size={str(k): supported_cutoff(P, d, 'Physicians', k, k)}, n_eligible=k)
             if k: P.round(d, 'Physicians', k)
         else:
             # Dec 9 2026 (site build): record what the sandbox expects for CEC / French / PNP rounds before running them
             dk = str((E.D0 + pd.Timedelta(days=d)).date())
             if kind in ('CEC', 'French'):
+                ix = P.ids(); _, cdn_ = P.score(d, ix, parts=True); k = int(P.eligible(d, kind, ix, cdn_).sum())
                 zs = (1500, 2000, 2500, 3000, 4000, 5000, 6000, 7000, 8000) if kind == 'CEC' else (2000, 3000, 4000, 5000, 6000, 7000, 8000)
-                out.setdefault('other', {})[dk + '_' + kind] = dict(kind=kind, by_size={str(z): P.predict(d, kind, z) for z in zs}, run_size=size)
+                out.setdefault('other', {})[dk + '_' + kind] = dict(kind=kind, by_size=supported_scenarios(P, d, kind, size, zs, k), run_size=size, n_eligible=k)
             if kind == 'PNP':
                 ix = P.ids(); k = int(P.nominated[ix].sum()); size = max(1, int(k * 0.95))
-                out.setdefault('other', {})[dk + '_PNP'] = dict(kind='PNP', by_size={str(size): P.predict(d, 'PNP', size)}, run_size=size)
+                out.setdefault('other', {})[dk + '_PNP'] = dict(kind='PNP', by_size={str(size): supported_cutoff(P, d, 'PNP', size, k)}, run_size=size)
                 P.round(d, 'PNP', size); continue
             P.round(d, kind, size)
     return out

@@ -11,6 +11,6 @@ cfg = json.load(open('/home/claude/work/sandbox/data/config_AF9.json'))
 prm = dict(RN.PRM); prm.update(FINAL); prm.update(cfg); prm['pile_share'] = 0
 P, snaps, rounds = RN.run(prm, seed=seed, verbose=False)
 out = [dict(round=int(r['round']) if r.get('round') is not None else None, date=str((E.D0 + pd.Timedelta(days=int(r['day']))).date()), kind=r['kind'],
-            size=int(r['size']), pred=r['pred'], actual=r['actual']) for r in rounds]
+            size=int(r['size']), pred=r['pred'], actual=r['actual'], n_eligible=int(r['n_elig'])) for r in rounds]
 json.dump(out, open(f'/home/claude/work/sandbox/data/catbt_s{seed}.json', 'w'))
 print('rounds', len(out))

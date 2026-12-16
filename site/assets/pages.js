@@ -608,7 +608,7 @@
         html += `<h3>Past forecast comparisons</h3><p>Average miss in points on ${tests.common_n} past ${esc(x.name)} round${tests.common_n === 1 ? '' : 's'} where every method made a call. Lower is better. These are retrospective tests, not live forecasts; some settings used later data.</p>
           <div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Method</th><th class="r">All</th>${yrs.map(y => `<th class="r">${y}</th>`).join('')}</tr></thead><tbody>${ms.map(m => `<tr${m === x.method_id ? ' class="you"' : ''}><td>${esc(NM[m] || m)}${m === x.method_id ? ' <b>(used)</b>' : ''}</td><td class="r num">${n1(tests.common_mae[m])}</td>${yrs.map(y => `<td class="r num">${tests.by_year[y][m] != null ? n1(tests.by_year[y][m]) : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
           ${tests.common_n < 3 ? '<p class="small" style="color:var(--forecast)">Fewer than 3 rounds: too few to reliably compare methods for this category.</p>' : ''}
-          <p class="small muted">The simulation's calls are a softer test than the others: its settings were tuned on IRCC data up to Dec 6, 2026.</p>`;
+          <p class="small muted">Simulation tests use the actual round size and settings tuned using later data. Excluding rounds where the simulated eligible pool is too small can bias comparisons.</p>`;
       }
       if (isHC && fc.healthcare && fc.healthcare.by_week && fc.healthcare.by_week.length) {
         const bw = fc.healthcare.by_week;
@@ -760,7 +760,7 @@
     const ms = Object.keys(NM);
     const ts = Object.entries(fc.types).filter(([t, x]) => x.tests && x.tests.n_rounds);
     $('#alltests').innerHTML = `<div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Type</th><th class="r">Rounds</th>${ms.map(m => `<th class="r">${esc(NM[m])}</th>`).join('')}</tr></thead><tbody>${ts.map(([t, x]) => `<tr><td>${esc(typeName(t))}</td><td class="r num">${x.tests.n_rounds}</td>${ms.map(m => { const v = (x.tests.common_mae || {})[m] != null && x.tests.common_n >= 3 ? x.tests.common_mae[m] : (x.tests.methods && x.tests.methods[m] ? x.tests.methods[m].mae : null); return `<td class="r num"${m === x.method_id ? ' style="background:#EEF2FE;font-weight:700"' : ''}>${v != null ? n1(v) : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
-      <p class="small muted">Types with 3 or more rounds: average miss on the rounds where every method made a call. Smaller types: each method's own average miss, too few rounds to choose with; they use the method that did best across all small categories pooled (last cutoff moved for size: average miss ${n1(((fc.pooled_small || {}).last_size_adj || {}).mae)} on ${((fc.pooled_small || {}).last_size_adj || {}).n} rounds). The simulation's figures are a softer test: its settings were tuned on data up to Dec 6, 2026.</p>`;
+      <p class="small muted">When enough comparable rounds are available, results use the rounds shared by the compared methods; otherwise each method uses its own available rounds. Small categories have too few rounds for reliable comparisons. Simulation tests use actual round sizes and settings tuned using later data; excluding rounds with too few simulated eligible candidates can bias results.</p>`;
   };
 
   // ---------- HOW IT WORKS ----------

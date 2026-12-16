@@ -70,6 +70,9 @@ def evaluate(rounds, sandbox_rows):
             str(row["round"]), row["actual_size"], row["actual_cutoff"]
         ) != (truth["round"], truth["size"], truth["cutoff"]):
             raise ValueError(f"Sandbox outcome does not match history: {identity}")
+        count = row.get("eligible_count")
+        if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+            raise ValueError(f"Invalid or missing sandbox eligible count: {identity}")
         expected = assumptions[identity]
         if expected is None:
             if row["sizes"] is not None or row["blind"] is not None:
@@ -104,7 +107,8 @@ def evaluate(rounds, sandbox_rows):
             baseline = prior["last_cutoff"]
             sandbox_row = sandbox.get(identity)
             features = None
-            if sandbox_row is not None and sandbox_row["blind"] is not None:
+            if (sandbox_row is not None and sandbox_row["blind"] is not None
+                    and sandbox_row["eligible_count"] >= prior["last_size"]):
                 gap = (day - date.fromisoformat(prior["previous_date"])).days
                 features = [baseline, sandbox_row["blind"]["last"] - baseline,
                             math.log1p(prior["last_size"]), math.log1p(gap)]
@@ -184,6 +188,7 @@ def run(rounds_path, sandbox_path):
             "Category and date are supplied; actual current invitation size and cutoff are not forecast inputs.",
             "Sandbox predictions are saved inputs, not independently validated by this selector.",
             "Sandbox settings and priors use later data; publication dates, revisions, and policy assumptions are unverified.",
+            "The hybrid abstains when the prior-size scenario exceeds the simulated eligible count.",
             "Counts use unrounded research predictions; seeds are not independent historical draws.",
             "Different expert histories and small category samples do not establish prospective accuracy.",
         ],
