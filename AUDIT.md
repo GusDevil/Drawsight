@@ -5,7 +5,7 @@ Status: IN = running on the site and in the machine; PART = included with a limi
 ## Data
 | Item | Status | Notes |
 |---|---|---|
-| IRCC rounds feed (every round since 2015, sizes, cutoffs, 18 score bands) | IN | Fetched hourly on weekdays; band sums checked before use (guard G1, tested with a corrupted record). |
+| IRCC rounds feed (every round since 2015, sizes, cutoffs, 18 score bands) | IN | Fetched every 30 minutes on weekdays; band sums checked before use (guard G1, tested with a corrupted record). |
 | IRCC Oct 19, 2026 occupation × program × score table (custom request) | IN | Drives the simulation's whole-pool reset (28 groups, all categories). Refreshing it needs a new IRCC release: manual by nature. |
 | IRCC Sep 8 table, open data (invitees by score, program, age, education) | IN | Used in the simulation's calibration files (template weights, nominations, French ability by stream). |
 | 2026 category occupation lists, high-wage list, CRS grid, language charts | IN | Checked on canada.ca Dec 9, 2026; calculator tested on 3,000 random profiles + 24 hand checks. |

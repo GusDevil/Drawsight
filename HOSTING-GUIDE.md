@@ -4,7 +4,7 @@ Total cost: the domain name, a .com at Cloudflare's at-cost price (about US$11 a
 Time: about 1 to 2 hours the first time. Do the steps in order; each one ends with a check.
 
 What runs where:
-- **GitHub** (free, private repository): stores the site and the machine. Its "Actions" run the machine every hour on weekdays.
+- **GitHub** (free, private repository): stores the site and the machine. Its "Actions" check IRCC every 30 minutes on weekdays.
 - **Cloudflare Workers** (free): serves the website from `site/` and provides the `/geo` endpoint used to choose the right ad-consent experience. Git deployments publish changes automatically.
 - **Your domain** (paid, yearly): the address people type, and what Google AdSense approves.
 
@@ -52,8 +52,8 @@ The homepage links to `site/manifest.webmanifest` for installation on supported 
 4. Wait about 2 minutes. The run should be green.
 
 Check: the repository has a new commit named "Machine run …", and a minute later the site's status bar shows the new update time.
-From now on it runs by itself: every hour from 8:07 to 22:07 Toronto time on weekdays it checks IRCC, and every night at 23:41 it refreshes.
-When IRCC publishes a round, the next hourly run scores our forecast, learns, runs the simulation (~40 minutes) and republishes.
+From now on it runs by itself: every 30 minutes from 8:00 to 18:30 and 19:00 to 22:30 Toronto standard time on weekdays it checks IRCC (one hour later during daylight time), and every night at 23:41 it refreshes. GitHub may delay scheduled starts. A watcher-file push triggers a check immediately, though it waits behind any machine run already in progress.
+When IRCC publishes a round, the next successful check validates it and starts learning and reforecasting. Public outputs update after that run finishes (typically about 40 minutes); if a rebuild fails, the last good forecast is retained.
 
 If anything goes wrong (IRCC data doesn't add up, a simulation fails, misses grow beyond the stated ranges), the machine opens an
 **issue** in your repository titled "Machine needs a look". GitHub emails you. The site keeps showing the last good forecasts and

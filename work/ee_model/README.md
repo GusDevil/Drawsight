@@ -442,7 +442,7 @@ Dec 2, 2026 (owner: "use the reviewer"):
   late 2026 or Q1 2027 (2026 list: Feb 18).
 
 ## Self-improvement run (weekly, Saturdays; scheduled task "Express Entry model self-improvement")
-Purpose: keep re-testing the model on every new round and adopt only changes that earn it. The hourly watcher already does the
+Purpose: keep re-testing the model on every new round and adopt only changes that earn it. The scheduled machine check already does the
 per-round learning (score.py, learn_cec.py kappa prior, calibrate.py, hc_model kappa update). This run re-tests the METHODS.
 Rule (fixed, Dec 1-2, 2026): a change is adopted only if it beats the current method on BOTH walk-forward scores of its test, using
 only data published before each round. Decide on evidence only: report the direction (cutoff up / down), never use it as a reason.
