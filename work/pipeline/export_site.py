@@ -298,7 +298,8 @@ def models_at(tp, f, date_key=None):
 MAX_SIZE = 8000
 EXTRA_SIZES = (4000, 5000, 6000, 7000, 8000)
 def extend_sizes(f):
-    """Fallback only: the models now list sizes up to MAX_SIZE; if a run still lacks them, extend the last two sizes' straight line on log size (marked interpolated)."""
+    """Extrapolate only headlines that do not depend on simulated pool capacity."""
+    if f.get('source') not in ('statistical', 'last_size_adj', 'mean_last3'): return
     rows = [r for r in f.get('rows', []) if r.get('size')]
     if len(rows) < 2: return
     rows.sort(key=lambda r: r['size']); a, b = rows[-2], rows[-1]
@@ -307,7 +308,7 @@ def extend_sizes(f):
         k = (math.log(z) - math.log(b['size'])) / (math.log(b['size']) - math.log(a['size']))
         ext = lambda key: r1(b[key] + (b[key] - a[key]) * k) if isinstance(a.get(key), (int, float)) and isinstance(b.get(key), (int, float)) else None
         c = ext('cutoff'); half = (b['high'] - b['low']) / 2
-        f['rows'].append(dict(size=z, cutoff=c, low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=ext('sandbox'),
+        f['rows'].append(dict(size=z, cutoff=c, low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=None,
                               statistical=ext('statistical'), interpolated=True, extrapolated=True))
 def _shift(r, v):
     d = v - r['cutoff']; r['cutoff'] = r1(v); r['low'] = int(math.floor(r['low'] + d)); r['high'] = int(math.ceil(r['high'] + d))

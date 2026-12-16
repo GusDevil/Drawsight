@@ -68,6 +68,7 @@ French sandbox and statistical forecasts are averaged only when their forecast d
 The French headline falls back to the statistical model if its size grid lacks a complete
 sandbox comparison. A sandbox size is shown only when every standing run supplies it and
 records a sufficient eligible count. Older runs without eligible counts are omitted, with a warning.
+Simulation-dependent headlines are not extrapolated to sizes missing from the supported grid.
 CEC and Trades statistical comparisons are likewise omitted when their dates differ from the
 sandbox forecast; Trades can still show its size-adjusted historical baseline.
 

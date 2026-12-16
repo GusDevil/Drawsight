@@ -696,6 +696,27 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual([row["cutoff"] for row in french["rows"]], [500, 490])
             self.assertEqual(french["rows"][0]["sandbox"], 620)
 
+    def test_extrapolation_never_recreates_unsupported_simulation_sizes(self):
+        site = self.work / "site"
+        with mock.patch.dict(os.environ, {"EE_WORK": str(WORK)}), \
+             mock.patch.object(sys, "argv", ["export_site.py", str(site), "--today", "2026-12-13"]), \
+             contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            module = runpy.run_path(str(self.work / "pipeline/export_site.py"))
+        extend = module["extend_sizes"]
+        rows = [
+            {"size": 2000, "cutoff": 510, "low": 500, "high": 520, "sandbox": 508, "statistical": 510},
+            {"size": 3000, "cutoff": 500, "low": 490, "high": 510, "sandbox": 498, "statistical": 500},
+        ]
+        for source in ("sandbox", "average", "generated"):
+            result = {"source": source, "rows": [dict(row) for row in rows]}
+            extend(result)
+            self.assertEqual(len(result["rows"]), 2)
+        result = {"source": "statistical", "rows": [dict(row) for row in rows]}
+        extend(result)
+        extra = result["rows"][2:]
+        self.assertTrue(extra)
+        self.assertTrue(all(row["sandbox"] is None and row["extrapolated"] for row in extra))
+
     def test_sandbox_comparison_requires_every_standing_run(self):
         site = self.work / "site"
         with mock.patch.dict(os.environ, {"EE_WORK": str(WORK)}), \
