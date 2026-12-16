@@ -353,6 +353,8 @@ def _type_forecast(tp):
         if sim is not None: return sim, 'sandbox'
         return ens, 'statistical'
     if tp in ('CEC', 'Trades') and sb:
+        if not dk or dk != NR.get(tp, {}).get('date'):
+            stat = {}
         rows, srcs = [], []
         for z, c in sorted(sb.items(), key=lambda kv: int(kv[0])):
             st = stat.get(int(z), {}).get('cutoff')
@@ -361,6 +363,8 @@ def _type_forecast(tp):
             rows.append(dict(size=int(z), cutoff=r1(v), low=int(math.floor(v - half)), high=int(math.ceil(v + half)), sandbox=c, statistical=st))
         return dict(date=dk, rows=rows, source=max(set(srcs), key=srcs.count))
     if tp == 'French' and stat:
+        stat_date = NR.get(tp, {}).get('date')
+        sb = SBO.get(f'{stat_date}_{tp}') if stat_date else None
         rows, srcs = [], []
         for z, r in sorted(stat.items()):
             sv = sb.get(str(z)) if sb else None

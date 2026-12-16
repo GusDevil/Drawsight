@@ -592,6 +592,37 @@ class PipelineTests(unittest.TestCase):
             blend("CEC", existing)
             self.assertNotIn("experimental_blend", existing["rows"][0])
 
+    def test_export_does_not_mix_forecasts_for_different_dates(self):
+        site = self.work / "site"
+        with mock.patch.dict(os.environ, {"EE_WORK": str(WORK)}), \
+             mock.patch.object(sys, "argv", ["export_site.py", str(site), "--today", "2026-12-13"]), \
+             contextlib.redirect_stdout(io.StringIO()):
+            module = runpy.run_path(str(self.work / "pipeline/export_site.py"))
+        make = module["_type_forecast"]
+        stat = {"date": "2027-01-02", "by_size": {"2000": {"forecast": 500}}}
+        with mock.patch.dict(module["NR"], {"French": stat, "CEC": stat}), \
+             mock.patch.dict(module["SBO"], {
+                 "2027-01-01_French": {"2000": 600},
+                 "2027-01-01_CEC": {"2000": 600},
+             }, clear=True):
+            french = make("French")
+            self.assertEqual(french["source"], "statistical")
+            self.assertEqual(french["rows"][0]["cutoff"], 500)
+            self.assertIsNone(french["rows"][0]["sandbox"])
+            cec = make("CEC")
+            self.assertEqual(cec["rows"][0]["cutoff"], 600)
+            self.assertIsNone(cec["rows"][0]["statistical"])
+            stat["date"] = "2027-01-01"
+            french = make("French")
+            self.assertEqual(french["source"], "average")
+            self.assertEqual(french["rows"][0]["cutoff"], 550)
+            self.assertEqual(make("CEC")["rows"][0]["statistical"], 500)
+            stat["date"] = "2027-01-02"
+            module["SBO"]["2027-01-02_French"] = {"2000": 620}
+            french = make("French")
+            self.assertEqual(french["source"], "average")
+            self.assertEqual(french["rows"][0]["cutoff"], 560)
+
     def test_experimental_blend_is_saved_without_replacing_the_headline(self):
         live = self.work / "ee_model/live"
         (live / "hc_latest.json").write_text("{}")
