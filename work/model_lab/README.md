@@ -262,6 +262,14 @@ On the explored history, the candidate reached 0/24 within one point in 2025 and
 retrospective results do not justify promotion. They are conditional, use unverified vintages,
 and future paired evidence is needed.
 
+The report also tests a research-only selector that chooses a shrinkage/window setting or the
+last-three mean using up to 12 earlier rolling-origin validations. It falls back to the last cutoff
+unless at least eight comparisons show a 5% MAE advantage. On the captured history its 2025 MAE
+was 36.0 (1/24 within one), versus 41.3 for last and 32.8 for mean-three; in 2026 its MAE was
+32.23 (0/23 within one), versus 32.13 for last and 33.09 for mean-three. The grid and thresholds
+were explored retrospectively, the years are not locked holdouts, and source vintages remain
+unverified. This does not justify a production change.
+
 ## Validation ladder
 
 1. **Data integrity:** reconcile every round and available pool snapshot; assert no duplicate rounds, impossible dates, invalid
