@@ -3,8 +3,9 @@ Usage: python3 fetch_ircc.py <out.txt>    Exit code 0 = ok (file may be empty), 
 Two sources:
   1. canada.ca directly, with bounded retries for transient failures, identifying ourselves plainly.
   2. work/feed/watcher_rounds.txt: the owner's Express Entry watchers (Claude scheduled tasks, every 30 minutes on weekdays) read IRCC's
-     feed the permitted way, and when they find a new round they add its line here (same pipe format) and push it, which starts
-     this machine. ingest.py checks every line the same way (IRCC's band counts must add up), whichever source it came from.
+     feed the permitted way, and when they find a new round they add its line here (same pipe format) and push it, requesting
+     a machine check. Checks are serialized and may be coalesced; ingest.py validates each new line (IRCC's band sums
+     must add up), whichever source it came from.
 canada.ca is used when it answers. The watchers' file can provide new rows, but it does not prove that IRCC's feed is current."""
 import importlib.util, json, os, sys, time, urllib.error, urllib.request
 import pandas as pd

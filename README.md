@@ -7,7 +7,7 @@
     `calibrate.py`, `next_round.py`, `week_call.py`, `hc_model.py`. Every forecast is logged in `forecast_history.jsonl` before its round.
   - `work/sandbox/src/`: the pool simulation (`engine.py`, `run.py`, `forecast.py`, `run_fc.py`) and the two-model combiner (`combine_auto.py`).
   - `work/bt*`, `work/hist`: backtests and the adaptive ensemble used by the statistical models.
-- `.github/workflows/machine.yml`: runs the machine on GitHub's servers (hourly on weekdays, nightly refresh).
+- `.github/workflows/machine.yml`: runs the machine on GitHub's servers (every 30 minutes on weekdays, nightly refresh).
   Successful direct-feed checks score completed weeks, including weeks without draws, after Sunday ends in Toronto.
   Watcher-only or supplied-round inputs do not establish that a week was empty. When later rounds change an outcome,
   scores are recalculated using the previously saved probabilities. Ordinary no-change checks refresh the week
