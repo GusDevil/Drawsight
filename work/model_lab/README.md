@@ -1083,6 +1083,8 @@ merged into this repository before the window, with a final-commit approval from
 than the PR author; the verifier retrieves the merged bytes and reviews from GitHub and checks
 their SHA-256 against the local file. It pins the production source revision and all candidate
 code fingerprints, plus the exact scorer and gate source hashes at a pinned repository revision.
+An earlier approval does not count if the same reviewer's latest decisive pre-merge review requests
+changes or is dismissed; equally timed conflicting reviews fail closed.
 The scorer also rejects a category whose archived baseline revision changes. Because the archived revision is the
 entire repository commit, routine machine data commits can change it even when model code is unchanged; such runs cannot
 currently be combined under one frozen baseline protocol. Do not treat this limitation as evidence of a model change or

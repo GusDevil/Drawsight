@@ -142,6 +142,27 @@ class ProspectivePreregistrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "candidate identity"):
             validate_protocol(bad)
 
+    def test_later_changes_requested_supersedes_earlier_approval(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "docs/model-evaluations"
+            repo.mkdir(parents=True)
+            (repo / "cec-2027.json").write_bytes(self.protocol_bytes)
+            original = Path.cwd()
+            try:
+                import os
+                os.chdir(temp)
+                path = Path("docs/model-evaluations/cec-2027.json")
+                approved = self.reviews[0][0]
+                changes = {**approved, "state": "CHANGES_REQUESTED", "submitted_at": "2026-12-19T13:00:00Z"}
+                with self.assertRaisesRegex(ValueError, "No independent human approval"):
+                    self.verify(path, reviews=[[changes, approved]])
+                reapproved = {**approved, "submitted_at": "2026-12-19T14:00:00Z"}
+                self.assertTrue(self.verify(path, reviews=[[reapproved, changes, approved]])["reviewed_before_window"])
+                with self.assertRaisesRegex(ValueError, "No independent human approval"):
+                    self.verify(path, reviews=[[approved, {**changes, "submitted_at": approved["submitted_at"]}]])
+            finally:
+                os.chdir(original)
+
     def test_evaluation_requires_baseline_and_candidate_identity_and_blocks_shortfalls(self):
         score = {
             "model_id": MODEL_ID,

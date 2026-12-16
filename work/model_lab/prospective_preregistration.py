@@ -127,21 +127,30 @@ def verify_reviewed_protocol(protocol_path, pull_number, fetch_json=_gh_json):
     review_pages = fetch_json(f"{pr_endpoint}/reviews", paginate=True)
     reviews = [review for page in review_pages for review in page] if review_pages and isinstance(
         review_pages[0], list) else review_pages
-    valid_review = False
+    latest_reviews = {}
     for review in reviews:
         reviewer = review.get("user", {})
         login = reviewer.get("login")
         submitted_at = review.get("submitted_at")
-        if (review.get("state") != "APPROVED" or not login or login.casefold() == author.casefold() or
-                reviewer.get("type") == "Bot" or login.casefold().endswith("[bot]") or
-                review.get("commit_id") != head_sha or not submitted_at):
+        state = review.get("state")
+        if (state not in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED") or not login or
+                login.casefold() == author.casefold() or reviewer.get("type") == "Bot" or
+                login.casefold().endswith("[bot]") or not submitted_at):
             continue
-        approved_at = datetime.fromisoformat(submitted_at.replace("Z", "+00:00"))
-        if (approved_at.tzinfo is not None and
-                approved_at.astimezone(timezone.utc) < merged_at.astimezone(timezone.utc) and
-                approved_at.astimezone(timezone.utc) < datetime.combine(start, time.min, timezone.utc)):
-            valid_review = True
-            break
+        reviewed_at = datetime.fromisoformat(submitted_at.replace("Z", "+00:00"))
+        if reviewed_at.tzinfo is None or reviewed_at.astimezone(timezone.utc) >= merged_at.astimezone(timezone.utc):
+            continue
+        key = login.casefold()
+        reviewed_at = reviewed_at.astimezone(timezone.utc)
+        previous = latest_reviews.get(key)
+        if previous is None or reviewed_at > previous[0]:
+            latest_reviews[key] = (reviewed_at, state, review.get("commit_id"))
+        elif reviewed_at == previous[0]:
+            latest_reviews[key] = (reviewed_at, "AMBIGUOUS", None)
+    valid_review = any(
+        state == "APPROVED" and commit == head_sha and reviewed_at < datetime.combine(start, time.min, timezone.utc)
+        for reviewed_at, state, commit in latest_reviews.values()
+    )
     if not valid_review:
         raise ValueError("No independent human approval of the final protocol commit before the evaluation window")
 
