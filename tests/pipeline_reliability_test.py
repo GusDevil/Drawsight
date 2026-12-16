@@ -18,6 +18,7 @@ from unittest import mock
 import pandas as pd
 
 from work.pipeline.simulation_capacity import SIZES
+from work.pipeline.adaptive_simulation import INPUTS, input_identity
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -185,6 +186,8 @@ class PipelineTests(unittest.TestCase):
         shutil.copy(WORK / "ee_model/data/ircc_rounds.csv", self.work / "ee_model/data")
         shutil.copy(WORK / "hist/ee_rounds_all.csv", self.work / "hist")
         shutil.copy(WORK / "ee_model/live/config.json", self.work / "ee_model/live")
+        for name in ("hc_latest.json", "weekcall_latest.json"):
+            shutil.copy(WORK / "ee_model/live" / name, self.work / "ee_model/live")
         today = pd.Timestamp.now(tz="America/Toronto").date().isoformat()
         standing = json.loads((WORK / "sandbox/data/standing.json").read_text())
         (self.work / "sandbox/data/standing.json").write_text(json.dumps({
@@ -204,6 +207,35 @@ class PipelineTests(unittest.TestCase):
                         json.dumps({"by_date": {"2099-01-01": scenario}}))
         for name in ("config_AF9.json", "config_BF9.json", "config_corner_worst9.json", "config_corner_best9.json"):
             (self.work / "sandbox/data" / name).write_text("{}")
+        for relative in INPUTS:
+            target = self.work / relative
+            if target.exists():
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            source = WORK / relative
+            if relative.startswith("sandbox/data/config_"):
+                shutil.copy2(source, target)
+            else:
+                target.symlink_to(source)
+        settings = json.loads((self.work / "pipeline/simulation_settings.json").read_text())
+        settings_sha256 = hashlib.sha256(
+            json.dumps(settings, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+        today = pd.Timestamp.now(tz="America/Toronto").date().isoformat()
+        identity = input_identity(self.work, settings, None, today)
+        precision_report = self.work / "pipeline/simulation_precision_latest.json"
+        precision_report.write_text(json.dumps({"input_identity": identity}), encoding="utf-8")
+        precision_sha256 = hashlib.sha256(precision_report.read_bytes()).hexdigest()
+        standing_path = self.work / "sandbox/data/standing.json"
+        fixture_standing = json.loads(standing_path.read_text())
+        fixture_standing.update(
+            seeds=[7, 11],
+            simulation_precision={
+                "status": "sampled_mcse_target_met", "seeds": [7, 11],
+                "settings_sha256": settings_sha256, "report_sha256": precision_sha256,
+            },
+        )
+        standing_path.write_text(json.dumps(fixture_standing))
         latest_round = int(pd.read_csv(WORK / "ee_model/data/ircc_rounds.csv")["round"].max())
         state = {"last_round_seen": latest_round, "pending_rebuild": True, "status": "review", "review": ["old failure"]}
         (self.work / "pipeline/machine_state.json").write_text(json.dumps(state))
@@ -246,16 +278,22 @@ class PipelineTests(unittest.TestCase):
                     if seed == omit_seed:
                         continue
                     for pile in json.loads(cmd[5]):
-                        for scenario in ("cec", "nocec"):
-                            path = self.work / "sandbox/data" / f"{cmd[2]}_s{seed}_p{pile}_{scenario}.json"
-                            output = {"by_date": {"2099-01-01": {
-                                "n_eligible": 10000, **{str(size): {} for size in SIZES},
-                            }}}
+                        for scenario_name in ("cec", "nocec"):
+                            path = self.work / "sandbox/data" / f"{cmd[2]}_s{seed}_p{pile}_{scenario_name}.json"
+                            scenario = {
+                                str(size): {"cutoff": 500 - size // 1000, "rank": 3000, "invited": True}
+                                for size in SIZES
+                            }
+                            scenario.update(
+                                n_eligible=10000, hc_above_491=1000,
+                                n_eq={str(score): 100 for score in range(480, 501)},
+                            )
+                            output = {"by_date": {"2099-01-01": scenario}}
                             live = os.environ.get("DRAWSIGHT_LIVE_POOL_SNAPSHOT")
                             if live:
                                 output["live_pool_snapshot_sha256"] = hashlib.sha256(json.dumps(
                                     json.loads(live), sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-                                if corrupt_snapshot_output and seed == 7 and scenario == "cec":
+                                if corrupt_snapshot_output and seed == 7 and scenario_name == "cec":
                                     output["live_pool_snapshot_sha256"] = "0" * 64
                             path.write_text(json.dumps(output))
             if name == "category_review.py" and not code:
@@ -266,6 +304,23 @@ class PipelineTests(unittest.TestCase):
             if name == "fetch_ircc.py" and feed == "capture_failed":
                 text = "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE FAILED: ValueError: invalid evidence"
             return subprocess.CompletedProcess(cmd, code, text, "")
+
+        real_popen = subprocess.Popen
+
+        def fake_popen(cmd, **kwargs):
+            if "src/run_fc.py" not in cmd:
+                return real_popen(cmd, **kwargs)
+            completed = fake_run(cmd, cwd=kwargs.get("cwd"))
+
+            class FinishedProcess:
+                pid = 0
+                returncode = completed.returncode
+
+                @staticmethod
+                def communicate(timeout=None):
+                    return completed.stdout, completed.stderr
+
+            return FinishedProcess()
 
         forecast = types.ModuleType("forecast")
         forecast.schedule_auto = lambda _: []
@@ -281,6 +336,7 @@ class PipelineTests(unittest.TestCase):
              mock.patch.object(sys, "argv", args), \
              mock.patch.dict(sys.modules, {"forecast": forecast, "engine": engine}), \
              mock.patch("subprocess.run", side_effect=fake_run), \
+             mock.patch("subprocess.Popen", side_effect=fake_popen), \
              contextlib.redirect_stdout(io.StringIO()):
             self.exit_code = 0
             try:
@@ -293,7 +349,9 @@ class PipelineTests(unittest.TestCase):
 
     def test_seed_configuration_triggers_rebuild_and_requires_all_results(self):
         settings = self.work / "pipeline/simulation_settings.json"
-        settings.write_text(json.dumps({"seeds": [7, 11, 13]}))
+        configured = json.loads(settings.read_text())
+        configured["seeds"] = [7, 11, 13]
+        settings.write_text(json.dumps(configured))
         standing_path = self.work / "sandbox/data/standing.json"
         before = standing_path.read_text()
         state, calls = self.execute(feed="direct", simulation_outputs=True, omit_seed=13)
@@ -302,19 +360,19 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(state["status"], "review")
         state, calls = self.execute(feed="direct", simulation_outputs=True)
         self.assertEqual(state["status"], "ok")
-        self.assertEqual(json.loads(standing_path.read_text())["seeds"], [7, 11, 13])
+        self.assertEqual(json.loads(standing_path.read_text())["seeds"], [7, 11, 13, 14, 15])
         commands = [cmd for cmd in self.commands if "src/run_fc.py" in cmd]
-        self.assertEqual(len(commands), 4)
-        self.assertTrue(all(json.loads(cmd[6]) == [7, 11, 13] for cmd in commands))
+        self.assertEqual(len(commands), 20)
+        self.assertEqual({json.loads(cmd[6])[0] for cmd in commands}, {7, 11, 13, 14, 15})
         replays = [cmd[-1] for cmd in self.commands if "src/category_bt.py" in cmd]
-        self.assertEqual(replays, ["7", "11", "13"])
+        self.assertEqual(replays, ["7", "11", "13", "14", "15"])
 
     def test_new_round_runs_review_after_replays_and_method_tests(self):
         state_file = self.work / "pipeline/machine_state.json"
         state = json.loads(state_file.read_text())
         state["last_round_seen"] = 457
         state_file.write_text(json.dumps(state))
-        state, calls = self.execute()
+        state, calls = self.execute(simulation_outputs=True)
         self.assertIn("category_review.py", calls)
         self.assertGreater(calls.index("category_review.py"), calls.index("category_tests.py"))
 
@@ -336,7 +394,7 @@ class PipelineTests(unittest.TestCase):
         state = json.loads(state_file.read_text())
         state["last_round_seen"] = 457
         state_file.write_text(json.dumps(state))
-        state, calls = self.execute("category_bt.py")
+        state, calls = self.execute("category_bt.py", simulation_outputs=True)
         self.assertNotIn("category_tests.py", calls)
         self.assertNotIn("category_review.py", calls)
         self.assertNotIn("export_site.py", calls)
@@ -379,7 +437,7 @@ class PipelineTests(unittest.TestCase):
         model["by_week"] = {"2028-01-01": next(iter(model["by_week"].values()))}
         model_path.write_text(json.dumps(model))
 
-        state, calls = self.execute(real_combine=True)
+        state, calls = self.execute(real_combine=True, simulation_outputs=True)
 
         self.assertIn("combine_auto.py", calls)
         self.assertEqual(state["status"], "review")
@@ -468,7 +526,7 @@ class PipelineTests(unittest.TestCase):
 
         state, calls = self.execute(simulation_outputs=True)
 
-        self.assertEqual(calls.count("run_fc.py"), 4)
+        self.assertEqual(calls.count("run_fc.py"), 20)
         self.assertTrue(all(json.loads(value) == payload for value in self.simulation_snapshots))
         standing = json.loads((self.work / "sandbox/data/standing.json").read_text())
         self.assertEqual(standing["pool_observation_sha256"], snapshot["snapshot_sha256"])

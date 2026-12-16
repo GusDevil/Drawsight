@@ -46,8 +46,13 @@ if cur:
         if k != ADOPTED['timing'] and v['brier'] < cur['brier'] * 0.99 and v['logloss'] < cur['logloss'] * 0.99:
             flags.append(f'Healthcare timing: "{k}" beats the method in use (Brier {v["brier"]:.4f} vs {cur["brier"]:.4f}, log loss {v["logloss"]:.4f} vs {cur["logloss"]:.4f})')
 # every round type
-with open(f'{P}/simulation_settings.json', encoding='utf-8') as file:
-    seeds = json.load(file)['seeds']
+standing_path = f'{W}/sandbox/data/standing.json'
+if os.path.exists(standing_path):
+    with open(standing_path, encoding='utf-8') as file:
+        seeds = json.load(file).get('seeds', [7, 11])
+else:
+    with open(f'{P}/simulation_settings.json', encoding='utf-8') as file:
+        seeds = json.load(file)['seeds']
 if (not isinstance(seeds, list) or not seeds or any(type(seed) is not int or seed < 0 for seed in seeds)
         or len(set(seeds)) != len(seeds)):
     raise ValueError('Simulation seeds must be a nonempty list of unique non-negative integers')

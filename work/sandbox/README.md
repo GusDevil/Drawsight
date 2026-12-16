@@ -25,11 +25,17 @@ NOC 2011, in-Canada or abroad, profile date, expiry, nomination, job offer). Sco
   later data, release timing and policy assumptions remain unverified, and seeds are not independent historical draws.
   The replay uses the captured round history and excludes Military; it is not a validated production forecast.
 
-The production machine's seed list is in `work/pipeline/simulation_settings.json`; `[7, 11]` is the
-current default, not a maximum. Any nonempty list of distinct non-negative integer seeds is accepted.
-Changing it triggers a rebuild, and the combiner requires and uses every configured seed for every
-scenario before replacing the standing results. More seeds increase runtime and cost; workflow and
-step timeouts still apply. More simulations reduce Monte Carlo noise, not bias or historical-data gaps.
+The production machine's initial seeds and precision targets are in `work/pipeline/simulation_settings.json`.
+It starts with seeds 7 and 11, adds distinct seeds sequentially without a fixed seed-count ceiling, and
+checks each published simulation cutoff against a 1-point sampled MCSE target and each healthcare-at-491
+probability against a 1-percentage-point target, after a minimum of five seeds. The run has a two-hour
+compute budget; incomplete runs keep the prior standing forecasts, record their input identity and
+resume on a later machine run. A changed input, model, configuration, schedule date or target invalidates
+partial work. Zero-in-every-seed probabilities remain explicitly unresolved. Reaching an MCSE target
+measures random-seed noise only; it does not establish accuracy, model validity, or represent uncertainty
+from missing data and policy assumptions. Repeated MCSE checks are not a guaranteed sequential confidence
+procedure. Category replay comparisons use the same completed seed set and continue to exclude
+infeasible realized-size rounds, which can bias their retrospective subset.
 
 ## Dec 2 2026 changes (evidence in data/)
 1. Post-Nov-3 placement fix: blocks added to fill a band, and relabelled blocks, are given a template that lands on the

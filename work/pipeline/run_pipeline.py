@@ -11,7 +11,7 @@ Guardrails (any of them puts the site in "under review"):
   G4 the healthcare headline moving more than 8 points without a new healthcare round is flagged.
 Failed steps are flagged and retried; an unavailable healthcare combination is not exported or pre-registered.
 The machine updates existing calibration and rule-effect parameters; weight proposals are not yet automatically promoted."""
-import subprocess, json, os, sys, shutil, datetime, glob, re, csv
+import subprocess, json, os, sys, shutil, datetime, glob, re, csv, hashlib, signal
 from zoneinfo import ZoneInfo
 W = os.environ.get('EE_WORK', '/home/claude/work'); L = f'{W}/ee_model/live'; SBX = f'{W}/sandbox'; P = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, P)
@@ -19,6 +19,8 @@ from live_pool_snapshot import select as select_live_pool_snapshot
 from scoring_comparability import comparable_forecasts
 from simulation_capacity import validate_healthcare, validate_standing
 from category_replay import load_replays
+from adaptive_simulation import compatible_model_identity, input_identity, precision_identity, run_adaptive
+from simulation_precision import validate_settings
 SITE = sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else os.environ.get('SITE_DIR', f'{W}/site')
 NOW = lambda: datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
 ST_F = f'{P}/machine_state.json'
@@ -50,11 +52,47 @@ def run(name, cmd, cwd=L, timeout=1800):
         review.append(f'{name} step failed; see machine run log')
     print(f'[{name}] {"ok" if ok else "FAILED"}\n{out[-1500:]}'); sys.stdout.flush()
     return ok, out
+def run_group(name, cmd, cwd=L, timeout=1800):
+    t0 = datetime.datetime.now()
+    process = None
+    try:
+        process = subprocess.Popen(
+            cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, start_new_session=True,
+        )
+        try:
+            stdout, stderr = process.communicate(timeout=timeout)
+            out, ok = (stdout or '') + (stderr or ''), process.returncode == 0
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            try:
+                stdout, stderr = process.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                stdout, stderr = process.communicate()
+            out, ok = (stdout or '') + (stderr or '') + '\nTIMEOUT', False
+    except OSError as error:
+        out, ok = str(error), False
+    steps.append(dict(step=name, status='ok' if ok else 'failed',
+                      seconds=int((datetime.datetime.now() - t0).total_seconds()), tail=out[-400:]))
+    if not ok:
+        review.append(f'{name} step failed; see machine run log')
+    print(f'[{name}] {"ok" if ok else "FAILED"}\n{out[-1500:]}'); sys.stdout.flush()
+    return ok, out
 def changelog(kind, title, text, direction='neutral'):
     with open(f'{P}/changelog.jsonl', 'a') as f: f.write(json.dumps(dict(at=NOW(), kind=kind, title=title, text=text, direction_for_491=direction)) + '\n')
 def jl(p, d=None):
     try: return json.load(open(p))
     except Exception: return d
+def sha256_file(path):
+    with open(path, 'rb') as source:
+        return hashlib.sha256(source.read()).hexdigest()
 def standing_schedule_stale(standing, today):
     value = standing.get('schedule_as_of')
     if value is None:
@@ -116,18 +154,18 @@ today = datetime.datetime.now(ZoneInfo('America/Toronto')).date()
 os.environ['DRAWSIGHT_SCHEDULE_AS_OF'] = today.isoformat()
 standing = jl(f'{SBX}/data/standing.json', {}) or {}
 with open(f'{P}/simulation_settings.json', encoding='utf-8') as settings_file:
-    simulation_seeds = json.load(settings_file)['seeds']
-if (not isinstance(simulation_seeds, list) or not simulation_seeds
-        or any(type(seed) is not int or seed < 0 for seed in simulation_seeds)
-        or len(set(simulation_seeds)) != len(simulation_seeds)):
-    raise ValueError('Simulation seeds must be a nonempty list of unique non-negative integers')
-seeds_changed = standing.get('seeds', [7, 11]) != simulation_seeds
-try:
-    load_replays(f'{SBX}/data', simulation_seeds)
-    replay_stale = False
-except (OSError, ValueError) as error:
-    print(f'Category replays require a capacity-verified rebuild: {error}')
-    replay_stale = True
+    simulation_settings = json.load(settings_file)
+simulation_initial_seeds, adaptive_settings = validate_settings(simulation_settings)
+precision_settings_sha256 = hashlib.sha256(
+    json.dumps(simulation_settings, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+).hexdigest()
+standing_precision = standing.get('simulation_precision', {})
+precision_report = jl(f'{P}/simulation_precision_latest.json', {})
+report_matches_standing = (
+    isinstance(standing_precision, dict)
+    and standing_precision.get('report_sha256') == sha256_file(f'{P}/simulation_precision_latest.json')
+    if os.path.isfile(f'{P}/simulation_precision_latest.json') else False
+)
 schedule_stale = standing_schedule_stale(standing, today)
 try:
     validate_standing(standing, f'{SBX}/data')
@@ -137,6 +175,25 @@ except ValueError as error:
     capacity_stale = True
 live_snapshot = select_live_pool_snapshot(f'{P}/pool_observations.json', f'{W}/ee_model/data/ircc_rounds.csv')
 snapshot_hash = live_snapshot['snapshot_sha256'] if live_snapshot else None
+current_identity = input_identity(W, simulation_settings, snapshot_hash, today.isoformat())
+precision_stale = (
+    not isinstance(standing_precision, dict)
+    or standing_precision.get('settings_sha256') != precision_settings_sha256
+    or not report_matches_standing
+    or standing_precision.get('status') not in (
+        'sampled_mcse_target_met', 'sampled_mcse_target_met_with_unresolved_zeros'
+    )
+    or standing_precision.get('seeds') != standing.get('seeds')
+    or not compatible_model_identity(precision_report.get('input_identity'), current_identity)
+)
+simulation_seeds = standing.get('seeds', simulation_initial_seeds) if not precision_stale else simulation_initial_seeds
+seeds_changed = precision_stale
+try:
+    load_replays(f'{SBX}/data', simulation_seeds)
+    replay_stale = False
+except (OSError, ValueError) as error:
+    print(f'Category replays require a capacity-verified rebuild: {error}')
+    replay_stale = True
 snapshot_pending = standing.get('pool_observation_sha256') != snapshot_hash
 direct_feed_fresh = not provided_rounds and feed_ok and not watcher_fallback
 if direct_feed_fresh:
@@ -199,62 +256,94 @@ for f in standing_files:
     if standing_dates:
         break
 simulation_expired = not any(pd.Timestamp(d).normalize() >= pd.Timestamp(today) for d in standing_dates)
-simulation_needed = bool(len(fresh) or '--force' in sys.argv or simulation_expired or schedule_stale or snapshot_pending or seeds_changed or capacity_stale)
+simulation_needed = bool(len(fresh) or '--force' in sys.argv or simulation_expired or schedule_stale or snapshot_pending or seeds_changed or capacity_stale or st.get('pending_simulation'))
 simulation_ok = not (simulation_needed and '--no-sandbox' in sys.argv)
 if not simulation_ok:
     review.append('Required simulation skipped: healthcare combination unavailable')
 if simulation_needed and '--no-sandbox' not in sys.argv:
-    pre = f'r{int(last["round"])}{datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S%f")}'
-    cfgs = {'A': ('config_AF9.json', '[0, 0.17]'), 'B': ('config_BF9.json', '[0, 0.17]'), 'worst': ('config_corner_worst9.json', '[0]'), 'best': ('config_corner_best9.json', '[0.17]')}
-    ok_all = True; new_st = dict(jl(f'{SBX}/data/standing.json', {}))
-    for k, (cf, piles) in cfgs.items():
-        extra = open(f'{SBX}/data/{cf}').read()
+    current_identity = input_identity(W, simulation_settings, snapshot_hash, today.isoformat())
+    pending = st.get('pending_simulation')
+    if (isinstance(pending, dict) and pending.get('input_identity') == current_identity
+            and isinstance(pending.get('prefix'), str)
+            and re.fullmatch(r'r[0-9]+[0-9]{20,}_[A-Za-z0-9]+', pending['prefix'])):
+        pre = pending['prefix']
+    else:
+        pre = f'r{int(last["round"])}{datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S%f")}'
+        st['pending_simulation'] = {'prefix': pre, 'input_identity': current_identity}
+        save_state()
+    prefixes = {kind: f'{pre}{kind}' for kind in ('A', 'B', 'worst', 'best')}
+    cfgs = {
+        'A': ('config_AF9.json', '[0, 0.17]'),
+        'B': ('config_BF9.json', '[0, 0.17]'),
+        'worst': ('config_corner_worst9.json', '[0]'),
+        'best': ('config_corner_best9.json', '[0.17]'),
+    }
+
+    def run_seed(model, seed, remaining):
+        config, piles = cfgs[model]
+        extra = open(f'{SBX}/data/{config}', encoding='utf-8').read()
         previous_snapshot_env = os.environ.pop('DRAWSIGHT_LIVE_POOL_SNAPSHOT', None)
         if live_snapshot:
             os.environ['DRAWSIGHT_LIVE_POOL_SNAPSHOT'] = json.dumps(
                 {'as_of': live_snapshot['as_of'], 'counts': live_snapshot['counts']})
         try:
-            ok, _ = run(f'simulation {k}', [sys.executable, 'src/run_fc.py', f'{pre}{k}', extra, str(os.cpu_count() or 2), piles, json.dumps(simulation_seeds), 'auto'], cwd=SBX, timeout=5400)
+            ok, _ = run_group(
+                f'simulation {model} seed {seed}',
+                [sys.executable, 'src/run_fc.py', prefixes[model], extra,
+                 str(os.cpu_count() or 2), piles, json.dumps([seed]), 'auto'],
+                cwd=SBX, timeout=max(1, min(5400, int(remaining))),
+            )
+            return ok
         finally:
             os.environ.pop('DRAWSIGHT_LIVE_POOL_SNAPSHOT', None)
             if previous_snapshot_env is not None:
                 os.environ['DRAWSIGHT_LIVE_POOL_SNAPSHOT'] = previous_snapshot_env
-        files = [f'{SBX}/data/{pre}{k}_s{seed}_p{pile}_{scenario}.json'
-                 for seed in simulation_seeds for pile in json.loads(piles) for scenario in ('cec', 'nocec')]
-        good = []
-        for f in files:
-            result = jl(f) or {}
-            try:
-                validate_healthcare(result)
-            except ValueError as error:
-                print(f'Invalid simulation output {f}: {error}')
-                continue
-            if not snapshot_hash or result.get('live_pool_snapshot_sha256') == snapshot_hash:
-                good.append(f)
-        if not ok or len(good) != len(files): ok_all = False
-        else: new_st[k] = f'{pre}{k}'
-    if ok_all:
-        old_st = jl(f'{SBX}/data/standing.json', {})
+
+    outcome = run_adaptive(
+        W, f'{SBX}/data', prefixes, simulation_settings, snapshot_hash, run_seed,
+    )
+    simulation_ok = outcome['status'] == 'complete'
+    if outcome.get('precision'):
+        precision_report = dict(outcome['precision'])
+        precision_report.update(input_identity=current_identity, prefix=pre)
+        if simulation_ok:
+            report_path = f'{P}/simulation_precision_latest.json'
+            with open(report_path, 'w', encoding='utf-8') as report_file:
+                json.dump(precision_report, report_file, indent=1, allow_nan=False)
+    if simulation_ok:
+        simulation_seeds = outcome['seeds']
+        new_st = dict(jl(f'{SBX}/data/standing.json', {}))
+        for key in prefixes:
+            new_st[key] = prefixes[key]
         new_st['note'] = f'Set automatically {NOW()} after round #{int(last["round"])}.'; new_st.pop('alt', None); new_st['w_hist'] = 1.0
         new_st['schedule_as_of'] = today.isoformat()
         new_st['seeds'] = simulation_seeds
+        new_st['simulation_precision'] = precision_identity(simulation_settings, outcome['precision'])
+        new_st['simulation_precision']['report_sha256'] = sha256_file(
+            f'{P}/simulation_precision_latest.json')
         if snapshot_hash:
             new_st['pool_observation_sha256'] = snapshot_hash
         else:
             new_st.pop('pool_observation_sha256', None)
-        new_st['previous'] = {k: old_st.get(k) for k in ('A', 'B', 'worst', 'best')}
-        json.dump(new_st, open(f'{SBX}/data/standing.json', 'w'), indent=1)
+        new_st['previous'] = {k: standing.get(k) for k in ('A', 'B', 'worst', 'best')}
+        with open(f'{SBX}/data/standing.json', 'w', encoding='utf-8') as standing_file:
+            json.dump(new_st, standing_file, indent=1)
+        st.pop('pending_simulation', None)
         # keep the standing runs and the ones before them; delete older automatic runs (r<round><time><setup>_*) to keep the repo small
         keep = {new_st[k] for k in ('A', 'B', 'worst', 'best')} | {v for v in new_st['previous'].values() if v}
         for f in glob.glob(f'{SBX}/data/r[0-9]*_s*_p*_*.*'):
             pref = os.path.basename(f).split('_s')[0]
             if pref not in keep: os.remove(f)
     else:
-        simulation_ok = False
-        review.append('Simulation run incomplete: previous runs kept')
+        review.append(
+            f'Adaptive simulation {outcome["status"]}; precision target not met, previous standing forecasts retained'
+        )
+        st['pending_rebuild'] = True
+        st['status'] = 'review'
+        save_state()
 if os.path.exists(f'{P}/method_events_latest.json'): os.remove(f'{P}/method_events_latest.json')
 # ---- 5b. method tests with the new round (every type; margins learn from the newest misses) ----
-if len(fresh) or seeds_changed or replay_retry or replay_stale:
+if simulation_ok and (len(fresh) or seeds_changed or replay_retry or replay_stale):
     replay_results = [run(f'replay s{seed}', [sys.executable, 'src/category_bt.py', str(seed)], cwd=SBX, timeout=1800)[0]
                       for seed in simulation_seeds]
     tests_ok = run('method tests', PY + [f'{P}/category_tests.py'], cwd=P)[0] if all(replay_results) else False
@@ -286,7 +375,10 @@ combine_ready = simulation_ok and not failed_steps.intersection({'calendar', 'we
 combined = run('combine', [sys.executable, 'src/combine_auto.py'], cwd=SBX)[0] if combine_ready else False
 if not combine_ready:
     review.append('Healthcare combination unavailable because an input step failed')
-st['healthcare_combined_available'] = combined
+if combine_ready or 'pending_simulation' not in st:
+    st['healthcare_combined_available'] = combined
+elif 'healthcare_combined_available' not in st:
+    st['healthcare_combined_available'] = False
 st['status'] = 'review' if review else 'ok'; st['review'] = review
 save_state()
 exported, _ = run('export', PY + [f'{P}/export_site.py', SITE], cwd=P)
