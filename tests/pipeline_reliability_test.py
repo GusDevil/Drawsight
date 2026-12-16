@@ -922,7 +922,8 @@ class PipelineTests(unittest.TestCase):
         shutil.copytree(WORK / "pipeline", work / "pipeline")
         rounds_path = work / "ee_model/data/ircc_rounds.csv"
         rounds = pd.read_csv(rounds_path)
-        rounds = rounds[rounds["date"].astype(str) != "2026-12-14"]
+        round_dates = pd.to_datetime(rounds["date"], errors="coerce")
+        rounds = rounds[~round_dates.between("2026-12-14", "2026-12-20")]
         rounds.to_csv(rounds_path, index=False)
         history = work / "ee_model/live/forecast_history.jsonl"
         calls = [
