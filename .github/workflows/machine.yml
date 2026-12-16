@@ -3,12 +3,12 @@ name: machine
 on:
   push:
     branches: [main]
-    paths: ['work/feed/watcher_rounds.txt']   # a watcher sent a new round: process it now
+    paths: ['work/feed/watcher_rounds.txt']   # a watcher reported a round: check it on the next available machine run
   schedule:
     - cron: '*/30 13-23 * * 1-5'   # every 30 minutes, 8:00 to 18:30 Toronto standard time, Monday to Friday
     - cron: '*/30 0-3 * * 2-6'     # every 30 minutes, 19:00 to 22:30 Toronto standard time, Monday to Friday evenings
     - cron: '7 5 * * 1-6'       # refresh the calendar after midnight in Toronto (01:07 during daylight time)
-    - cron: '41 4 * * *'        # daily refresh at 23:41 Toronto time: week chances, forecasts, pre-registration
+    - cron: '41 4 * * *'        # daily refresh at 23:41 Toronto standard time / 00:41 daylight time
     - cron: '17 15 * * 6'       # weekly self-review, Saturday 10:17 Toronto time: re-test every method against its challengers
   workflow_dispatch:
     inputs:

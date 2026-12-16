@@ -52,7 +52,7 @@ The homepage links to `site/manifest.webmanifest` for installation on supported 
 4. Wait about 2 minutes. The run should be green.
 
 Check: the repository has a new commit named "Machine run …", and a minute later the site's status bar shows the new update time.
-From now on it runs by itself: every 30 minutes from 8:00 to 18:30 and 19:00 to 22:30 Toronto standard time on weekdays it checks IRCC (one hour later during daylight time), and every night at 23:41 it refreshes. GitHub may delay scheduled starts. A watcher-file push triggers a check immediately, though it waits behind any machine run already in progress.
+From now on it runs by itself: every 30 minutes from 8:00 to 18:30 and 19:00 to 22:30 Toronto standard time on weekdays it checks IRCC (one hour later during daylight time), and it refreshes nightly at 23:41 Toronto standard time / 00:41 daylight time. GitHub may delay scheduled starts. A watcher-file push requests a check; if the machine is busy, GitHub serializes and may coalesce pending checks. Each available run reads the latest official feed and watcher file, so it can incorporate all new rounds without processing every trigger separately.
 When IRCC publishes a round, the next successful check validates it and starts learning and reforecasting. Public outputs update after that run finishes (typically about 40 minutes); if a rebuild fails, the last good forecast is retained.
 
 If anything goes wrong (IRCC data doesn't add up, a simulation fails, misses grow beyond the stated ranges), the machine opens an
