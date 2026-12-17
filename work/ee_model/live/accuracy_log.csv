@@ -6,3 +6,4 @@ round,date,type,size,actual,forecast,low,high,size_used,error,within5,in_range,s
 458,2026-12-09,CEC,6000,550,556.0,546.0,566.0,4000,6.0,False,True,CEC combined (Dec 1 audit): mean of structural (Nov 24) and flow-anchored refit ,2026-12-01T19:40,524.8,-25.2,
 459,2026-12-14,Military,2,367,368.0,340.0,396.0,4,1.0,True,True,last_size_adj (site headline),2026-12-13T15:25,,,
 460,2026-12-16,French,3000,424,400.1,388.0,412.0,4000,-23.9,False,False,average (site headline),2026-12-15T19:42,412.4,-11.6,
+461,2026-12-17,Researchers,500,518,,,,,,,,,,,,
