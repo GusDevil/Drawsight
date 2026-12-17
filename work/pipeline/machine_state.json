@@ -1,12 +1,12 @@
 {
  "status": "review",
  "review": [
-  "simulation B seed 22 step failed; see machine run log",
+  "simulation A seed 20 step failed; see machine run log",
   "Adaptive simulation worker_failed; precision target not met, previous standing forecasts retained",
   "Healthcare combination unavailable because an input step failed"
  ],
- "last_check": "2026-12-16T13:39",
- "last_run": "2026-12-16T13:39",
+ "last_check": "2026-12-16T20:32",
+ "last_run": "2026-12-16T20:32",
  "last_round_seen": 460,
  "steps": [
   {
@@ -36,7 +36,7 @@
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 23,
+   "seconds": 35,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
@@ -54,301 +54,247 @@
   {
    "step": "simulation A seed 7",
    "status": "ok",
-   "seconds": 166,
+   "seconds": 210,
    "tail": ""
   },
   {
    "step": "simulation B seed 7",
    "status": "ok",
-   "seconds": 166,
+   "seconds": 209,
    "tail": ""
   },
   {
    "step": "simulation worst seed 7",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation best seed 7",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 150,
    "tail": ""
   },
   {
    "step": "simulation A seed 11",
    "status": "ok",
-   "seconds": 166,
+   "seconds": 208,
    "tail": ""
   },
   {
    "step": "simulation B seed 11",
    "status": "ok",
-   "seconds": 168,
+   "seconds": 211,
    "tail": ""
   },
   {
    "step": "simulation worst seed 11",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 150,
    "tail": ""
   },
   {
    "step": "simulation best seed 11",
    "status": "ok",
-   "seconds": 123,
+   "seconds": 150,
    "tail": ""
   },
   {
    "step": "simulation A seed 12",
    "status": "ok",
-   "seconds": 164,
+   "seconds": 207,
    "tail": ""
   },
   {
    "step": "simulation B seed 12",
    "status": "ok",
-   "seconds": 164,
+   "seconds": 208,
    "tail": ""
   },
   {
    "step": "simulation worst seed 12",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation best seed 12",
    "status": "ok",
-   "seconds": 122,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation A seed 13",
    "status": "ok",
-   "seconds": 165,
+   "seconds": 207,
    "tail": ""
   },
   {
    "step": "simulation B seed 13",
    "status": "ok",
-   "seconds": 166,
+   "seconds": 208,
    "tail": ""
   },
   {
    "step": "simulation worst seed 13",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation best seed 13",
    "status": "ok",
-   "seconds": 126,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation A seed 14",
    "status": "ok",
-   "seconds": 165,
+   "seconds": 207,
    "tail": ""
   },
   {
    "step": "simulation B seed 14",
    "status": "ok",
-   "seconds": 167,
+   "seconds": 209,
    "tail": ""
   },
   {
    "step": "simulation worst seed 14",
    "status": "ok",
-   "seconds": 125,
+   "seconds": 149,
    "tail": ""
   },
   {
    "step": "simulation best seed 14",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 148,
    "tail": ""
   },
   {
    "step": "simulation A seed 15",
    "status": "ok",
-   "seconds": 163,
+   "seconds": 205,
    "tail": ""
   },
   {
    "step": "simulation B seed 15",
    "status": "ok",
-   "seconds": 165,
+   "seconds": 208,
    "tail": ""
   },
   {
    "step": "simulation worst seed 15",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 149,
    "tail": ""
   },
   {
    "step": "simulation best seed 15",
    "status": "ok",
-   "seconds": 123,
+   "seconds": 148,
    "tail": ""
   },
   {
    "step": "simulation A seed 16",
    "status": "ok",
-   "seconds": 165,
+   "seconds": 207,
    "tail": ""
   },
   {
    "step": "simulation B seed 16",
    "status": "ok",
-   "seconds": 166,
+   "seconds": 209,
    "tail": ""
   },
   {
    "step": "simulation worst seed 16",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation best seed 16",
    "status": "ok",
-   "seconds": 125,
+   "seconds": 148,
    "tail": ""
   },
   {
    "step": "simulation A seed 17",
    "status": "ok",
-   "seconds": 163,
+   "seconds": 205,
    "tail": ""
   },
   {
    "step": "simulation B seed 17",
    "status": "ok",
-   "seconds": 165,
+   "seconds": 207,
    "tail": ""
   },
   {
    "step": "simulation worst seed 17",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 149,
    "tail": ""
   },
   {
    "step": "simulation best seed 17",
    "status": "ok",
-   "seconds": 123,
+   "seconds": 146,
    "tail": ""
   },
   {
    "step": "simulation A seed 18",
    "status": "ok",
-   "seconds": 163,
+   "seconds": 207,
    "tail": ""
   },
   {
    "step": "simulation B seed 18",
    "status": "ok",
-   "seconds": 166,
+   "seconds": 210,
    "tail": ""
   },
   {
    "step": "simulation worst seed 18",
    "status": "ok",
-   "seconds": 126,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation best seed 18",
    "status": "ok",
-   "seconds": 123,
+   "seconds": 150,
    "tail": ""
   },
   {
    "step": "simulation A seed 19",
    "status": "ok",
-   "seconds": 163,
+   "seconds": 206,
    "tail": ""
   },
   {
    "step": "simulation B seed 19",
    "status": "ok",
-   "seconds": 165,
+   "seconds": 208,
    "tail": ""
   },
   {
    "step": "simulation worst seed 19",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation best seed 19",
    "status": "ok",
-   "seconds": 123,
+   "seconds": 144,
    "tail": ""
   },
   {
    "step": "simulation A seed 20",
-   "status": "ok",
-   "seconds": 162,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 20",
-   "status": "ok",
-   "seconds": 167,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 20",
-   "status": "ok",
-   "seconds": 125,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 20",
-   "status": "ok",
-   "seconds": 124,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 21",
-   "status": "ok",
-   "seconds": 163,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 21",
-   "status": "ok",
-   "seconds": 165,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 21",
-   "status": "ok",
-   "seconds": 124,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 21",
-   "status": "ok",
-   "seconds": 123,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 22",
-   "status": "ok",
-   "seconds": 164,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 22",
    "status": "failed",
-   "seconds": 79,
+   "seconds": 34,
    "tail": "\nTIMEOUT"
   },
   {
@@ -360,7 +306,7 @@
   {
    "step": "export",
    "status": "ok",
-   "seconds": 0,
+   "seconds": 1,
    "tail": "ome/claude/work/sandbox/data/r46020261216153728247681B_s11_p0.17_cec.json: eligible count is missing or invalid\nSkipping 2027-02-03_French in /home/claude/work/sandbox/data/r46020261216153728247681B_s11_p0.17_cec.json: eligible count is missing or invalid\nSkipping 2027-02-24_French in /home/claude/work/sandbox/data/r46020261216153728247681B_s11_p0.17_cec.json: eligible count is missing or invalid\n"
   }
  ],
@@ -372,7 +318,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-16T11:38",
+ "last_feed_ok": "2026-12-16T18:31",
  "pending_rebuild": true,
  "healthcare_combined_available": true,
  "method_review": {
@@ -381,7 +327,7 @@
   "ran_ok": true
  },
  "pending_simulation": {
-  "prefix": "r46020261216163917352829",
+  "prefix": "r46020261216233233758424",
   "input_identity": {
    "inputs_sha256": {
     "ee_model/data/ircc_rounds.csv": "a5cfbc7915f70832d62b617937b6e431ccc437783627c07f5ab7348c816ed2b3",
