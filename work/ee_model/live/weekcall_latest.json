@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-16",
+ "as_of": "2026-12-18",
  "week_start": "2026-12-21",
  "probs": {
   "PNP": 0.952,
@@ -13,7 +13,7 @@
   "SeniorManagers": 0.213,
   "Transport": 0.034,
   "Military": 0.048,
-  "any_other_category": 0.01
+  "any_other_category": 0.029
  },
  "method": "smoothed share of draw weeks by draw-weeks-since-last (2025-26, 2026 double weight); Healthcare = half that + half days-since-last lognormal hazard (bt3/iter3_timing.py)",
  "healthcare_parts": {

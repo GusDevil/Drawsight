@@ -6,6 +6,12 @@
     <description>Confirmed IRCC round results, independently republished by DrawSight. Updates depend on the feed reader.</description>
     <language>en-ca</language>
     <item>
+      <title>Round #461: Researchers with Canadian Work Experience, 2026-Version 2 (2026-12-17)</title>
+      <link>https://expressentrydrawsight.com/explore.html?type=Researchers</link>
+      <guid isPermaLink="false">drawsight-ircc-round-461-Researchers</guid>
+      <description>Draw date: 2026-12-17. Invitations: 500. CRS cutoff: 518. Source: IRCC, as published by DrawSight; check official results for confirmation.</description>
+    </item>
+    <item>
       <title>Round #460: French-Language proficiency 2026-Version 2 (2026-12-16)</title>
       <link>https://expressentrydrawsight.com/explore.html?type=French</link>
       <guid isPermaLink="false">drawsight-ircc-round-460-French</guid>
@@ -118,12 +124,6 @@
       <link>https://expressentrydrawsight.com/explore.html?type=PNP</link>
       <guid isPermaLink="false">drawsight-ircc-round-442-PNP</guid>
       <description>Draw date: 2026-09-14. Invitations: 576. CRS cutoff: 734. Source: IRCC, as published by DrawSight; check official results for confirmation.</description>
-    </item>
-    <item>
-      <title>Round #441: Healthcare and Social Services Occupations, 2026-Version 3 (2026-09-04)</title>
-      <link>https://expressentrydrawsight.com/explore.html?type=Healthcare</link>
-      <guid isPermaLink="false">drawsight-ircc-round-441-Healthcare</guid>
-      <description>Draw date: 2026-09-04. Invitations: 3,500. CRS cutoff: 475. Source: IRCC, as published by DrawSight; check official results for confirmation.</description>
     </item>
   </channel>
 </rss>

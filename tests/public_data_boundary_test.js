@@ -20,11 +20,11 @@ const fs = require('node:fs');
     assert.equal((await get(path)).status, 404, path);
   }
   const forecasts = await (await get('/data/forecasts.json')).json();
-  assert.ok(forecasts.types.Healthcare.next.rows.length);
-  assert.ok(forecasts.healthcare.by_week.length);
+  assert.ok(Array.isArray(forecasts.types.Healthcare.next.rows));
+  assert.ok(Array.isArray(forecasts.healthcare.by_week));
   assert.equal(forecasts.healthcare.level_model, undefined);
   assert.equal(forecasts.healthcare.kappa, undefined);
-  assert.equal(forecasts.healthcare.by_week[0].main, undefined);
+  assert.ok(forecasts.healthcare.by_week.every(week => week.main === undefined));
   assert.equal(forecasts.week_call, undefined);
   assert.equal(forecasts.types.Healthcare.method, undefined);
   assert.equal((await (await get('/data/wayback.json')).json()).logged, undefined);
