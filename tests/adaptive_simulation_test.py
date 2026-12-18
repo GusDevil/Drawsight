@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from work.pipeline.adaptive_simulation import (
     compatible_model_identity, precision_outputs_match_standing, run_adaptive,
@@ -32,7 +33,7 @@ class AdaptiveSimulationTests(unittest.TestCase):
             "adaptive": {
                 "minimum_seeds": 5, "cutoff_mcse_points": 1,
                 "probability_mcse": 0.01, "relative_mcse": 0,
-                "run_budget_seconds": 100,
+                "run_budget_seconds": 100, "minimum_worker_budget_seconds": 10,
             },
         }
 
@@ -129,6 +130,34 @@ class AdaptiveSimulationTests(unittest.TestCase):
             self.assertEqual(resumed["seeds"], [7, 11, 12, 13, 14])
             self.assertNotIn(("A", 7), calls)
             self.assertIn(("B", 7), calls)
+
+    def test_worker_timeout_at_run_budget_is_reported_as_budget_exhausted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            directory = root / "data"
+            prefixes = {model: model.lower() for model in PILES}
+            (root / "ee_model/live").mkdir(parents=True)
+            (root / "ee_model/live/hc_latest.json").write_text(
+                json.dumps({"size_probs": {"1000": 0.5, "3500": 0.5}}), encoding="utf-8")
+            now = [0]
+            calls = []
+
+            def monotonic():
+                return now[0]
+
+            def time_limited_worker(model, seed, remaining):
+                calls.append((model, seed, remaining))
+                now[0] = 95
+                return False
+
+            with patch("work.pipeline.adaptive_simulation.time.monotonic", side_effect=monotonic):
+                outcome = run_adaptive(
+                    root, directory, prefixes, self.settings(), None, time_limited_worker,
+                )
+
+            self.assertEqual(outcome["status"], "budget_exhausted")
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(calls[0][2], 100)
 
 
 if __name__ == "__main__":
