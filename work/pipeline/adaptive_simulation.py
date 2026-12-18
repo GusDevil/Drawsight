@@ -132,6 +132,8 @@ def available_seeds(directory, prefixes, candidates, snapshot_hash):
 def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker):
     """Run missing complete seeds and return a resumable state plus precision report."""
     seeds, adaptive = settings["seeds"], settings["adaptive"]
+    budget = adaptive["run_budget_seconds"]
+    minimum_worker_budget = adaptive.get("minimum_worker_budget_seconds", min(120, budget))
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     start = time.monotonic()
@@ -156,7 +158,7 @@ def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker)
                 "sampled_mcse_target_met_with_unresolved_zeros",
             ):
                 return {"status": "complete", "seeds": completed, "precision": report}
-        if time.monotonic() - start >= adaptive["run_budget_seconds"]:
+        if time.monotonic() - start >= budget:
             return {"status": "budget_exhausted", "seeds": completed, "precision": report}
         missing_initial = [candidate for candidate in initial if candidate not in completed]
         if missing_initial:
@@ -169,11 +171,17 @@ def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker)
         for model in ("A", "B", "worst", "best"):
             if complete_model_seed(directory, prefixes, model, seed, snapshot_hash):
                 continue
-            if time.monotonic() - start >= adaptive["run_budget_seconds"]:
+            remaining = budget - (time.monotonic() - start)
+            if remaining < minimum_worker_budget:
                 return {"status": "budget_exhausted", "seeds": completed, "precision": report}
-            result = run_worker(model, seed, adaptive["run_budget_seconds"] - (time.monotonic() - start))
+            result = run_worker(model, seed, remaining)
             if not result:
-                return {"status": "worker_failed", "seeds": completed, "precision": report}
+                status = (
+                    "budget_exhausted"
+                    if budget - (time.monotonic() - start) < minimum_worker_budget
+                    else "worker_failed"
+                )
+                return {"status": status, "seeds": completed, "precision": report}
         if not complete_seed(directory, prefixes, seed, snapshot_hash):
             return {"status": "incomplete_seed", "seeds": completed, "precision": report}
         completed.append(seed)

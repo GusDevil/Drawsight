@@ -5,6 +5,7 @@
     "cutoff_mcse_points": 1.0,
     "probability_mcse": 0.01,
     "relative_mcse": 0.0,
-    "run_budget_seconds": 7200
+    "run_budget_seconds": 9600,
+    "minimum_worker_budget_seconds": 180
   }
 }

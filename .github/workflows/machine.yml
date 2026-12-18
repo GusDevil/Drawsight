@@ -31,7 +31,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
         with:
@@ -92,9 +92,10 @@ jobs:
           name: machine-official-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/machine-official-evidence/
           if-no-files-found: warn
-      - name: Archive failed machine log privately
-        if: always() && steps.machine.outcome == 'failure'
+      - name: Archive nonhealthy machine log privately
+        if: always() && steps.machine.outcome != 'skipped'
         env:
+          MACHINE_OUTCOME: ${{ steps.machine.outcome }}
           SOURCE_ARCHIVE_BUCKET: ${{ secrets.SOURCE_ARCHIVE_BUCKET }}
           SOURCE_ARCHIVE_ENDPOINT: ${{ secrets.SOURCE_ARCHIVE_ENDPOINT }}
           SOURCE_ARCHIVE_REGION: ${{ secrets.SOURCE_ARCHIVE_REGION }}
@@ -102,6 +103,11 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_ARCHIVE_SECRET_ACCESS_KEY }}
           AWS_EC2_METADATA_DISABLED: 'true'
         run: |
+          machine_status="$(python3 -c "import json;print(json.load(open('work/pipeline/machine_state.json')).get('status','unknown'))" 2>/dev/null || echo unknown)"
+          if [ "$MACHINE_OUTCOME" = "success" ] && [ "$machine_status" = "ok" ]; then
+            echo "Machine completed healthy; no diagnostic log needs archiving."
+            exit 0
+          fi
           if [ ! -s run.log ]; then
             echo "No machine log was produced."
             exit 0

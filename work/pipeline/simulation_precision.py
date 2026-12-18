@@ -171,4 +171,8 @@ def validate_settings(settings):
     budget = adaptive.get("run_budget_seconds")
     if type(budget) is not int or budget <= 0:
         raise ValueError("Adaptive simulation run_budget_seconds must be a positive integer")
+    minimum_worker_budget = adaptive.get("minimum_worker_budget_seconds", min(120, budget))
+    if (type(minimum_worker_budget) is not int or minimum_worker_budget <= 0
+            or minimum_worker_budget > budget):
+        raise ValueError("Adaptive simulation minimum_worker_budget_seconds must be positive and within the run budget")
     return seeds, adaptive

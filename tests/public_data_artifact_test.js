@@ -71,7 +71,8 @@ const path = require('node:path');
       workflow.indexOf('      - name: Save results'));
     assert.doesNotMatch(workflow, /prospective-weights-|Preserve prospective weight evaluation inputs/);
     assert.doesNotMatch(workflow, /name: machine-failure-log-/);
-    assert.match(workflow, /Archive failed machine log privately[\s\S]*?aws s3api put-object/);
+    assert.match(workflow, /Archive nonhealthy machine log privately[\s\S]*?aws s3api put-object/);
+    assert.match(workflow, /MACHINE_OUTCOME[\s\S]*?machine_status[\s\S]*?machine-failure-logs/);
     assert.doesNotMatch(workflow, /run_pipeline\.py \$ARGS \| tee run\.log/);
     console.log('Public data artifact filtering passed');
   } finally {
