@@ -1,18 +1,18 @@
 {
  "status": "review",
  "review": [
-  "simulation A seed 19 step failed; see machine run log",
+  "simulation best seed 19 step failed; see machine run log",
   "Adaptive simulation worker_failed; precision target not met, previous standing forecasts retained",
   "Healthcare combination unavailable because an input step failed"
  ],
- "last_check": "2026-12-18T05:06",
- "last_run": "2026-12-18T05:06",
+ "last_check": "2026-12-18T07:08",
+ "last_run": "2026-12-18T07:08",
  "last_round_seen": 460,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
-   "seconds": 1,
+   "seconds": 3,
    "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 5e387b915a3cdd6d4781881cc867edd31546b068804b93455a6f4ab65d49c9db\n"
   },
   {
@@ -42,7 +42,7 @@
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 28,
+   "seconds": 36,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
@@ -60,223 +60,241 @@
   {
    "step": "simulation A seed 7",
    "status": "ok",
-   "seconds": 228,
+   "seconds": 220,
    "tail": ""
   },
   {
    "step": "simulation B seed 7",
    "status": "ok",
-   "seconds": 227,
+   "seconds": 219,
    "tail": ""
   },
   {
    "step": "simulation worst seed 7",
    "status": "ok",
-   "seconds": 164,
+   "seconds": 156,
    "tail": ""
   },
   {
    "step": "simulation best seed 7",
    "status": "ok",
-   "seconds": 163,
+   "seconds": 156,
    "tail": ""
   },
   {
    "step": "simulation A seed 11",
    "status": "ok",
-   "seconds": 226,
+   "seconds": 216,
    "tail": ""
   },
   {
    "step": "simulation B seed 11",
    "status": "ok",
-   "seconds": 227,
+   "seconds": 211,
    "tail": ""
   },
   {
    "step": "simulation worst seed 11",
    "status": "ok",
-   "seconds": 166,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation best seed 11",
    "status": "ok",
-   "seconds": 163,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation A seed 12",
    "status": "ok",
-   "seconds": 224,
+   "seconds": 208,
    "tail": ""
   },
   {
    "step": "simulation B seed 12",
    "status": "ok",
-   "seconds": 224,
+   "seconds": 209,
    "tail": ""
   },
   {
    "step": "simulation worst seed 12",
    "status": "ok",
-   "seconds": 164,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation best seed 12",
    "status": "ok",
-   "seconds": 162,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation A seed 13",
    "status": "ok",
-   "seconds": 224,
+   "seconds": 209,
    "tail": ""
   },
   {
    "step": "simulation B seed 13",
    "status": "ok",
-   "seconds": 225,
+   "seconds": 211,
    "tail": ""
   },
   {
    "step": "simulation worst seed 13",
    "status": "ok",
-   "seconds": 162,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation best seed 13",
    "status": "ok",
-   "seconds": 160,
+   "seconds": 146,
    "tail": ""
   },
   {
    "step": "simulation A seed 14",
    "status": "ok",
-   "seconds": 221,
+   "seconds": 207,
    "tail": ""
   },
   {
    "step": "simulation B seed 14",
    "status": "ok",
-   "seconds": 229,
+   "seconds": 209,
    "tail": ""
   },
   {
    "step": "simulation worst seed 14",
    "status": "ok",
-   "seconds": 163,
+   "seconds": 150,
    "tail": ""
   },
   {
    "step": "simulation best seed 14",
    "status": "ok",
-   "seconds": 164,
+   "seconds": 149,
    "tail": ""
   },
   {
    "step": "simulation A seed 15",
    "status": "ok",
-   "seconds": 225,
+   "seconds": 208,
    "tail": ""
   },
   {
    "step": "simulation B seed 15",
    "status": "ok",
-   "seconds": 227,
+   "seconds": 210,
    "tail": ""
   },
   {
    "step": "simulation worst seed 15",
    "status": "ok",
-   "seconds": 163,
+   "seconds": 152,
    "tail": ""
   },
   {
    "step": "simulation best seed 15",
    "status": "ok",
-   "seconds": 163,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation A seed 16",
    "status": "ok",
-   "seconds": 227,
+   "seconds": 212,
    "tail": ""
   },
   {
    "step": "simulation B seed 16",
    "status": "ok",
-   "seconds": 229,
+   "seconds": 211,
    "tail": ""
   },
   {
    "step": "simulation worst seed 16",
    "status": "ok",
-   "seconds": 165,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation best seed 16",
    "status": "ok",
-   "seconds": 166,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation A seed 17",
    "status": "ok",
-   "seconds": 227,
+   "seconds": 209,
    "tail": ""
   },
   {
    "step": "simulation B seed 17",
    "status": "ok",
-   "seconds": 226,
+   "seconds": 209,
    "tail": ""
   },
   {
    "step": "simulation worst seed 17",
    "status": "ok",
-   "seconds": 164,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation best seed 17",
    "status": "ok",
-   "seconds": 163,
+   "seconds": 149,
    "tail": ""
   },
   {
    "step": "simulation A seed 18",
    "status": "ok",
-   "seconds": 227,
+   "seconds": 209,
    "tail": ""
   },
   {
    "step": "simulation B seed 18",
    "status": "ok",
-   "seconds": 227,
+   "seconds": 210,
    "tail": ""
   },
   {
    "step": "simulation worst seed 18",
    "status": "ok",
-   "seconds": 165,
+   "seconds": 151,
    "tail": ""
   },
   {
    "step": "simulation best seed 18",
    "status": "ok",
-   "seconds": 164,
+   "seconds": 150,
    "tail": ""
   },
   {
    "step": "simulation A seed 19",
+   "status": "ok",
+   "seconds": 210,
+   "tail": ""
+  },
+  {
+   "step": "simulation B seed 19",
+   "status": "ok",
+   "seconds": 212,
+   "tail": ""
+  },
+  {
+   "step": "simulation worst seed 19",
+   "status": "ok",
+   "seconds": 151,
+   "tail": ""
+  },
+  {
+   "step": "simulation best seed 19",
    "status": "failed",
-   "seconds": 168,
+   "seconds": 93,
    "tail": "\nTIMEOUT"
   },
   {
@@ -288,7 +306,7 @@
   {
    "step": "export",
    "status": "ok",
-   "seconds": 0,
+   "seconds": 1,
    "tail": "ome/claude/work/sandbox/data/r46020261216153728247681B_s11_p0.17_cec.json: eligible count is missing or invalid\nSkipping 2027-02-03_French in /home/claude/work/sandbox/data/r46020261216153728247681B_s11_p0.17_cec.json: eligible count is missing or invalid\nSkipping 2027-02-24_French in /home/claude/work/sandbox/data/r46020261216153728247681B_s11_p0.17_cec.json: eligible count is missing or invalid\n"
   }
  ],
@@ -300,7 +318,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-18T03:05",
+ "last_feed_ok": "2026-12-18T05:07",
  "pending_rebuild": true,
  "healthcare_combined_available": true,
  "method_review": {
@@ -309,7 +327,7 @@
   "ran_ok": true
  },
  "pending_simulation": {
-  "prefix": "r46120261218080628268389",
+  "prefix": "r46120261218100812990989",
   "input_identity": {
    "inputs_sha256": {
     "ee_model/data/ircc_rounds.csv": "a5db737aaa51aecfe228ca42362651f3ae685ef766b538ccbcc9ae212246e84f",
