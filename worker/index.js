@@ -8,7 +8,8 @@ async function anonymizeSources(data) {
   const entries = [], ids = new Map();
   function collect(value) {
     if (!value || typeof value !== 'object') return;
-    if (typeof value.source === 'string' && value.source) {
+    if (typeof value.source === 'string' && value.source &&
+        !/^Saved model [0-9a-f]{16}$/.test(value.source)) {
       entries.push([value, value.source]);
       if (!ids.has(value.source)) {
         ids.set(value.source, crypto.subtle.digest('SHA-256', new TextEncoder().encode(value.source)));
@@ -56,6 +57,8 @@ async function publicData(name, data) {
   }
   return data;
 }
+
+export { publicData };
 
 export default {
   async fetch(request, env) {

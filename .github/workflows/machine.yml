@@ -37,6 +37,10 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Fast-forward to latest main after acquiring the machine lock
+        run: |
+          git fetch --no-tags origin main
+          git merge --ff-only origin/main
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
@@ -67,7 +71,6 @@ jobs:
           IRCC_EVIDENCE_DIR: ${{ runner.temp }}/machine-official-evidence
           PREREGISTRATION_MARKER: ${{ runner.temp }}/machine-preregistered
         run: |
-          set -o pipefail
           MODE="${{ github.event.inputs.mode }}"
           [ -z "$MODE" ] && MODE=check
           [ "${{ github.event.schedule }}" = '41 4 * * *' ] && MODE=refresh
@@ -75,11 +78,13 @@ jobs:
           [ "$MODE" = refresh ] && ARGS="--refresh"
           [ "$MODE" = force ] && ARGS="--force"
           [ "${{ github.event.schedule }}" = '17 15 * * 6' ] && MODE=review
+          echo "Machine run started (mode: $MODE); detailed output is kept private."
           if [ "$MODE" = review ]; then
-            python3 work/pipeline/self_review.py | tee run.log
+            python3 work/pipeline/self_review.py > run.log 2>&1
           else
-            python3 work/pipeline/run_pipeline.py $ARGS | tee run.log
+            python3 work/pipeline/run_pipeline.py $ARGS > run.log 2>&1
           fi
+          echo "Machine run completed successfully."
       - name: Preserve official feed response
         if: always() && steps.machine.outcome != 'skipped'
         uses: actions/upload-artifact@v7
@@ -87,13 +92,29 @@ jobs:
           name: machine-official-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/machine-official-evidence/
           if-no-files-found: warn
-      - name: Preserve failed machine log
+      - name: Archive failed machine log privately
         if: always() && steps.machine.outcome == 'failure'
-        uses: actions/upload-artifact@v7
-        with:
-          name: machine-failure-log-${{ github.run_id }}-${{ github.run_attempt }}
-          path: run.log
-          if-no-files-found: warn
+        env:
+          SOURCE_ARCHIVE_BUCKET: ${{ secrets.SOURCE_ARCHIVE_BUCKET }}
+          SOURCE_ARCHIVE_ENDPOINT: ${{ secrets.SOURCE_ARCHIVE_ENDPOINT }}
+          SOURCE_ARCHIVE_REGION: ${{ secrets.SOURCE_ARCHIVE_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SOURCE_ARCHIVE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_ARCHIVE_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: |
+          if [ ! -s run.log ]; then
+            echo "No machine log was produced."
+            exit 0
+          fi
+          key="machine-failure-logs/${{ github.run_id }}-${{ github.run_attempt }}.log"
+          digest="$(sha256sum run.log | cut -d' ' -f1)"
+          common=(--endpoint-url "$SOURCE_ARCHIVE_ENDPOINT" --region "$SOURCE_ARCHIVE_REGION" --no-cli-pager)
+          aws s3api put-object --bucket "$SOURCE_ARCHIVE_BUCKET" --key "$key" --body run.log \
+            --if-none-match '*' --metadata "sha256=$digest" "${common[@]}"
+          aws s3api get-object --bucket "$SOURCE_ARCHIVE_BUCKET" --key "$key" \
+            "${common[@]}" "$RUNNER_TEMP/machine-failure-log-readback.log" >/dev/null
+          readback="$(sha256sum "$RUNNER_TEMP/machine-failure-log-readback.log" | cut -d' ' -f1)"
+          test "$digest" = "$readback"
       - name: Check for prospective forecasts
         id: prospective
         if: always() && steps.machine.outcome == 'success'
@@ -101,20 +122,6 @@ jobs:
           if [ -f "$RUNNER_TEMP/machine-preregistered" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Preserve prospective weight evaluation inputs
-        if: always() && steps.prospective.outputs.ready == 'true'
-        uses: actions/upload-artifact@v7
-        with:
-          name: prospective-weights-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            work/pipeline/model_weight_proposal.json
-            work/pipeline/approved_model_weights.json
-            work/sandbox/data/scenarios_final_current.json
-            work/ee_model/live/hc_latest.json
-            work/ee_model/live/config.json
-            work/ee_model/data/ircc_rounds.csv
-            site/data/forecasts.json
-          if-no-files-found: error
       - name: Archive official evidence to private storage
         id: evidence_archive
         if: always() && steps.machine.outcome != 'skipped'
@@ -193,7 +200,7 @@ jobs:
             receipt_args=(--official-receipt "$RUNNER_TEMP/official-evidence-receipt.json")
           fi
           python -m work.model_lab.frozen_forecast_archive \
-            --run-id "${{ github.run_id }}" --attempt "${{ github.run_attempt }}" --revision "$GITHUB_SHA" \
+            --run-id "${{ github.run_id }}" --attempt "${{ github.run_attempt }}" --revision "$(git rev-parse HEAD)" \
             "${receipt_args[@]}" \
             > "$RUNNER_TEMP/frozen-forecast-receipt.json"
           cat "$RUNNER_TEMP/frozen-forecast-receipt.json"
@@ -246,17 +253,28 @@ jobs:
         id: draw_feed
         if: always() && steps.category_results.outcome == 'success'
         run: python3 tools/generate_draw_feed.py
+      - name: Filter public data artifacts before saving
+        id: public_data
+        if: always() && steps.machine.outcome == 'success' && steps.category_results.outcome == 'success' && steps.homepage.outcome == 'success' && steps.draw_feed.outcome == 'success'
+        run: node .github/scripts/filter-public-data.mjs
       - name: Save results
         id: save_results
-        if: always() && steps.machine.outcome == 'success' && steps.evidence_archive.outcome == 'success' && steps.category_results.outcome == 'success' && steps.homepage.outcome == 'success' && steps.draw_feed.outcome == 'success'
+        if: always() && steps.machine.outcome == 'success' && steps.evidence_archive.outcome == 'success' && steps.category_results.outcome == 'success' && steps.homepage.outcome == 'success' && steps.draw_feed.outcome == 'success' && steps.public_data.outcome == 'success'
         run: |
           git config user.name "machine"
           git config user.email "machine@users.noreply.github.com"
           git add -A site/data site/*.html site/draws.xml work/ee_model work/hist work/pipeline work/sandbox/data work/bt3 work/nov22
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           git commit -q -m "Machine run $(date -u +%Y-%m-%dT%H:%MZ)"
-          # a watcher may have pushed a new round while this run worked: put this run's results on top, then push
-          for i in 1 2 3; do git pull -q --rebase --autostash origin main && git push -q && exit 0; sleep 5; done; exit 1
+          # A watcher or main-branch update may land while this run works.
+          for i in 1 2 3; do
+            if git fetch -q origin main && git rebase -q --autostash origin/main && git push -q; then
+              exit 0
+            fi
+            git rebase --abort >/dev/null 2>&1 || true
+            if [ "$i" -lt 3 ]; then sleep 5; fi
+          done
+          exit 1
       - name: Schedule snapshot follow-up
         if: always() && github.ref == 'refs/heads/main' && github.event.inputs.snapshot_followup != 'true' && steps.pool_observation.outputs.changed == 'true' && steps.save_results.outcome == 'success'
         env:
@@ -293,15 +311,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [ -f work/pipeline/method_events_latest.json ] || exit 0
-          TEXT=$(python3 -c "import json;e=json.load(open('work/pipeline/method_events_latest.json'));print('\n'.join('- '+x['text'] for x in e['events'] if x['kind'] in ('promoted','rolled_back')))")
+          CHANGED=$(python3 -c "import json;e=json.load(open('work/pipeline/method_events_latest.json'));print(any(x['kind'] in ('promoted','rolled_back') for x in e['events']))")
           AT=$(python3 -c "import json;print(json.load(open('work/pipeline/method_events_latest.json')).get('at',''))")
-          if [ -n "$TEXT" ]; then
+          if [ "$CHANGED" = "True" ]; then
             gh label create improvement --color 0E6B5C --force >/dev/null 2>&1 || true
-            gh issue create --label improvement --title "Forecast method change recorded ($AT)" --body "A method event was recorded:
-
-          $TEXT
-
-          Automatic promotion and rollback are paused. Investigate this event and verify the active configuration; this notice does not establish that a change was approved or can be automatically reverted." || true
+            gh issue create --label improvement --title "Forecast method change recorded ($AT)" --body "A forecast method event was recorded. Review the machine run's privately archived diagnostics before changing the active configuration. Automatic promotion and rollback are paused." || true
           fi
       - name: Alert if the weekly re-test found a better method
         if: always()
@@ -309,15 +323,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [ -f work/pipeline/self_review.json ] || exit 0
-          FLAGS=$(python3 -c "import json;f=json.load(open('work/pipeline/self_review.json'));print(' | '.join(f.get('flags',[])))")
+          HAS_FLAGS=$(python3 -c "import json;f=json.load(open('work/pipeline/self_review.json'));print(bool(f.get('flags',[])))")
           AT=$(python3 -c "import json;print(json.load(open('work/pipeline/self_review.json')).get('at',''))")
-          if [ -n "$FLAGS" ] && grep -q "SELF REVIEW" run.log 2>/dev/null; then
+          if [ "$HAS_FLAGS" = "True" ] && grep -q "SELF REVIEW" run.log 2>/dev/null; then
             gh label create improvement --color 0E6B5C --force >/dev/null 2>&1 || true
-            gh issue create --label improvement --title "Method improvement found ($AT)" --body "The weekly retrospective re-test flagged the following candidates:
-
-          $FLAGS
-
-          Automatic method switching is paused. This list is retrospective and is not prospective promotion evidence; review frozen pre-draw paired forecasts before considering a change." || true
+            gh issue create --label improvement --title "Method improvement review needed ($AT)" --body "The weekly retrospective re-test flagged candidate(s). Review the machine run's privately archived diagnostics; this is not prospective promotion evidence. Automatic method switching is paused." || true
           fi
       - name: Fail when machine state is not healthy
         if: always() && steps.machine.outcome != 'skipped'
@@ -330,8 +340,7 @@ jobs:
               state = json.load(state_file)
           if state.get("status") != "ok":
               status = state.get("status", "missing")
-              review = "; ".join(state.get("review", []))
-              print(f"::error::Machine state is {status!r}: {review or 'health status is not ok'}")
+              print(f"::error::Machine state is {status!r}; detailed diagnostics are stored privately")
               sys.exit(1)
           PY
       - name: Alert if something needs a look
@@ -340,17 +349,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           STATUS=$(python3 -c "import json;print(json.load(open('work/pipeline/machine_state.json')).get('status','ok'))" 2>/dev/null || echo unknown)
-          REVIEW=$(python3 -c "import json;print('; '.join(json.load(open('work/pipeline/machine_state.json')).get('review',[])))" 2>/dev/null || echo "")
           FEEDFAIL=$(python3 -c "import json;print(int(json.load(open('work/pipeline/machine_state.json')).get('fetch_failures',0)))" 2>/dev/null || echo 0)
-          [ "$FEEDFAIL" -ge 3 ] && REVIEW="IRCC's feed did not answer on the last $FEEDFAIL checks (since $(python3 -c "import json;print(json.load(open('work/pipeline/machine_state.json')).get('feed_fail_since',''))")). Forecasts still refresh nightly on the data we have; new rounds are not picked up until the feed answers. ${REVIEW}" && STATUS="feed unreachable"
+          [ "$FEEDFAIL" -ge 3 ] && STATUS="feed unreachable"
           if [ "${{ job.status }}" != "success" ] || [ "$STATUS" = "review" ] || [ "$FEEDFAIL" -ge 3 ]; then
             OPEN=$(gh issue list --label machine --state open --json number --jq 'length' 2>/dev/null || echo 0)
             if [ "$OPEN" = "0" ]; then
               gh label create machine --color B42318 --force >/dev/null 2>&1 || true
               gh issue create --label machine --title "Machine needs a look: ${STATUS}" --body "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
-          Review flags: ${REVIEW:-none}
-
-          The site keeps showing the last good forecasts. Open the run log, then decide what to fix." || true
+          The site keeps showing the last good forecasts. Detailed diagnostics are stored privately; review them before changing the model." || true
             fi
           fi
