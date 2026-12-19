@@ -171,6 +171,32 @@ const vm = require('node:vm');
   assert.match(main.innerHTML, /input vintages have not been independently verified/i);
   assert.match(alltests.innerHTML, /excluding rounds with too few simulated eligible candidates can bias results/i);
   assert.doesNotMatch(main.innerHTML, /using only the data available then/i);
+  const live = [
+    {round: 1, type: 'CEC', size: 2000, size_used: '1000', scenario: null, forecast: 500, actual: 500, low: 490, high: 510, error: 0, in_range: true, made_at: '2026-12-01'},
+    {round: 2, type: 'CEC', size: 2000, size_used: '2000.0', scenario: '', forecast: 500, actual: 501, low: 490, high: 510, error: -1, in_range: true, made_at: '2026-12-01'},
+    {round: 3, type: 'PNP', size: 2000, size_used: 'any', scenario: null, forecast: 600, actual: 601, low: null, high: null, error: -1, in_range: null, made_at: '2026-12-01'},
+    {round: 4, type: 'CEC', size: 2000, size_used: '2000', scenario: 'cec_first', forecast: 500, actual: 500, low: 490, high: 510, error: 0, in_range: true, made_at: '2026-12-01'},
+    {round: 5, type: 'CEC', size: 2000, size_used: '2000', forecast: 500, actual: 500, low: 490, high: 510, error: 0, in_range: true, made_at: '2026-12-01'}
+  ];
+  recordWindow.DS.data = async name => name === 'scorecard'
+    ? {backtest_summary: {'2026': {CEC: {n: 2, mae: 3, within5: 1}, STEM: {n: 1, mae: 5, within5: 1}}}, live, backtest: [], notes: []}
+    : {types: {CEC: {tests: null}, STEM: {tests: {n_rounds: 1}}, Researchers: {tests: null}}};
+  // The renderer captured the original helper, so load it again with the new fixtures.
+  vm.runInNewContext(fs.readFileSync('site/assets/pages.js', 'utf8'), {window: recordWindow});
+  await recordWindow.PAGES.record();
+  const row = n => main.innerHTML.match(new RegExp(`<tr><td>#${n}</td>[\\s\\S]*?</tr>`))[0];
+  assert.match(row(1), /at size 1000/);
+  assert.equal((row(1).match(/Not comparable/g) || []).length, 2);
+  assert.match(row(2), /-1/);
+  assert.match(row(2), />Yes</);
+  assert.doesNotMatch(row(2), /at size/);
+  assert.match(row(3), /Not saved/);
+  assert.match(row(3), /Not available/);
+  assert.match(row(4), /Not comparable/);
+  assert.match(row(5), /Not comparable/);
+  assert.match(main.innerHTML, /<td>STEM<\/td>/);
+  assert.match(main.innerHTML, /<td>Researchers<\/td>/);
+  assert.match(alltests.innerHTML, /<td>Researchers<\/td><td class="r num">0<\/td>/);
   assert.doesNotMatch(fs.readFileSync('site/assets/app.js', 'utf8'), /href="changelog\.html"/);
   const pool = {latest: {total: 120, asof: '2026-12-06', round: null, bands: {'0-300': 120}},
     bands: ['0-300'], series: []};
