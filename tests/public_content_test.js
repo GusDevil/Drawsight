@@ -77,7 +77,16 @@ const vm = require('node:vm');
   assert.match(main.innerHTML, /not IRCC records/i);
   assert.match(main.innerHTML, /not guarantees/i);
   assert.match(main.innerHTML, /past-week explorer/i);
+  assert.match(main.innerHTML, /actual invitation size/i);
+  assert.match(main.innerHTML, /informed by later data/i);
+  assert.match(main.innerHTML, /previous standing simulation results/i);
   assert.doesNotMatch(main.innerHTML, /learning loop|changelog|machine/i);
+  const howPage = fs.readFileSync('site/how.html', 'utf8');
+  const staticHow = howPage.match(/<main id="main">([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(staticHow, 'missing crawlable methodology content');
+  const normalizeHtml = html => html.replace(/>\s+</g, '><').trim();
+  assert.equal(normalizeHtml(main.innerHTML), normalizeHtml(staticHow),
+    'JavaScript must preserve the crawlable methodology content');
   await window.PAGES.changelog();
   assert.match(main.innerHTML, /past results/i);
   assert.doesNotMatch(main.innerHTML, /changelog|machine/i);
