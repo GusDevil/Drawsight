@@ -547,7 +547,7 @@ class PipelineTests(unittest.TestCase):
         state, calls = self.execute(failed="run_fc.py", force=True)
         self.assertNotIn("combine_auto.py", calls)
         self.assertTrue(any("Adaptive simulation worker_failed" in item for item in state["review"]))
-        self.assertFalse(any("Healthcare combination unavailable because required input steps failed" in item
+        self.assertFalse(any("Healthcare combination unavailable because" in item
                              for item in state["review"]))
         self.assertTrue(state["pending_rebuild"])
 
