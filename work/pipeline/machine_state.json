@@ -3,14 +3,14 @@
  "review": [
   "Adaptive simulation budget_exhausted; precision target not met, previous standing forecasts retained"
  ],
- "last_check": "2026-12-19T09:35",
- "last_run": "2026-12-19T09:35",
+ "last_check": "2026-12-19T12:34",
+ "last_run": "2026-12-19T12:34",
  "last_round_seen": 460,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
-   "seconds": 1,
+   "seconds": 3,
    "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 5e387b915a3cdd6d4781881cc867edd31546b068804b93455a6f4ab65d49c9db\n"
   },
   {
@@ -40,13 +40,13 @@
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 20,
+   "seconds": 15,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
    "step": "week_call",
    "status": "ok",
-   "seconds": 0,
+   "seconds": 1,
    "tail": ".034,\n  \"SeniorManagers\": 0.213,\n  \"Transport\": 0.034,\n  \"Military\": 0.048,\n  \"any_other_category\": 0.029\n },\n \"method\": \"smoothed share of draw weeks by draw-weeks-since-last (2025-26, 2026 double weight); Healthcare = half that + half days-since-last lognormal hazard (bt3/iter3_timing.py)\",\n \"healthcare_parts\": {\n  \"week_model\": 0.313,\n  \"days_since_hazard\": 0.203,\n  \"days_since_last\": 108\n }\n}\n"
   },
   {
@@ -56,387 +56,465 @@
    "tail": "draw_week\": 0.102,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.233,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.103,\n   \"2027-01-07\": 0.155,\n   \"2027-01-21\": 0.124,\n   \"2027-02-04\": 0.1,\n   \"2027-02-18\": 0.081,\n   \"2027-03-04\": 0.066,\n   \"later\": 0.371\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
   },
   {
-   "step": "simulation A seed 7",
+   "step": "simulation A seed 26",
    "status": "ok",
-   "seconds": 171,
+   "seconds": 134,
    "tail": ""
   },
   {
-   "step": "simulation B seed 7",
+   "step": "simulation B seed 26",
    "status": "ok",
-   "seconds": 170,
+   "seconds": 137,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 7",
+   "step": "simulation worst seed 26",
    "status": "ok",
-   "seconds": 123,
+   "seconds": 104,
    "tail": ""
   },
   {
-   "step": "simulation best seed 7",
+   "step": "simulation best seed 26",
    "status": "ok",
-   "seconds": 123,
+   "seconds": 104,
    "tail": ""
   },
   {
-   "step": "simulation A seed 11",
+   "step": "simulation A seed 27",
    "status": "ok",
-   "seconds": 169,
+   "seconds": 142,
    "tail": ""
   },
   {
-   "step": "simulation B seed 11",
+   "step": "simulation B seed 27",
    "status": "ok",
-   "seconds": 172,
+   "seconds": 142,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 11",
+   "step": "simulation worst seed 27",
    "status": "ok",
-   "seconds": 126,
+   "seconds": 106,
    "tail": ""
   },
   {
-   "step": "simulation best seed 11",
+   "step": "simulation best seed 27",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 105,
    "tail": ""
   },
   {
-   "step": "simulation A seed 12",
+   "step": "simulation A seed 28",
    "status": "ok",
-   "seconds": 168,
+   "seconds": 138,
    "tail": ""
   },
   {
-   "step": "simulation B seed 12",
+   "step": "simulation B seed 28",
    "status": "ok",
-   "seconds": 171,
+   "seconds": 141,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 12",
+   "step": "simulation worst seed 28",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 109,
    "tail": ""
   },
   {
-   "step": "simulation best seed 12",
+   "step": "simulation best seed 28",
    "status": "ok",
-   "seconds": 125,
+   "seconds": 108,
    "tail": ""
   },
   {
-   "step": "simulation A seed 13",
+   "step": "simulation A seed 29",
    "status": "ok",
-   "seconds": 171,
+   "seconds": 141,
    "tail": ""
   },
   {
-   "step": "simulation B seed 13",
+   "step": "simulation B seed 29",
    "status": "ok",
-   "seconds": 172,
+   "seconds": 143,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 13",
+   "step": "simulation worst seed 29",
    "status": "ok",
-   "seconds": 127,
+   "seconds": 109,
    "tail": ""
   },
   {
-   "step": "simulation best seed 13",
+   "step": "simulation best seed 29",
    "status": "ok",
-   "seconds": 126,
+   "seconds": 109,
    "tail": ""
   },
   {
-   "step": "simulation A seed 14",
+   "step": "simulation A seed 30",
    "status": "ok",
-   "seconds": 170,
+   "seconds": 139,
    "tail": ""
   },
   {
-   "step": "simulation B seed 14",
+   "step": "simulation B seed 30",
    "status": "ok",
-   "seconds": 172,
+   "seconds": 140,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 14",
+   "step": "simulation worst seed 30",
    "status": "ok",
-   "seconds": 127,
+   "seconds": 106,
    "tail": ""
   },
   {
-   "step": "simulation best seed 14",
+   "step": "simulation best seed 30",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 104,
    "tail": ""
   },
   {
-   "step": "simulation A seed 15",
+   "step": "simulation A seed 31",
    "status": "ok",
-   "seconds": 170,
+   "seconds": 138,
    "tail": ""
   },
   {
-   "step": "simulation B seed 15",
+   "step": "simulation B seed 31",
    "status": "ok",
-   "seconds": 171,
+   "seconds": 140,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 15",
+   "step": "simulation worst seed 31",
    "status": "ok",
-   "seconds": 121,
+   "seconds": 107,
    "tail": ""
   },
   {
-   "step": "simulation best seed 15",
+   "step": "simulation best seed 31",
    "status": "ok",
-   "seconds": 125,
+   "seconds": 105,
    "tail": ""
   },
   {
-   "step": "simulation A seed 16",
+   "step": "simulation A seed 32",
    "status": "ok",
-   "seconds": 171,
+   "seconds": 137,
    "tail": ""
   },
   {
-   "step": "simulation B seed 16",
+   "step": "simulation B seed 32",
    "status": "ok",
-   "seconds": 170,
+   "seconds": 140,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 16",
+   "step": "simulation worst seed 32",
    "status": "ok",
-   "seconds": 127,
+   "seconds": 108,
    "tail": ""
   },
   {
-   "step": "simulation best seed 16",
+   "step": "simulation best seed 32",
    "status": "ok",
-   "seconds": 125,
+   "seconds": 106,
    "tail": ""
   },
   {
-   "step": "simulation A seed 17",
+   "step": "simulation A seed 33",
    "status": "ok",
-   "seconds": 168,
+   "seconds": 139,
    "tail": ""
   },
   {
-   "step": "simulation B seed 17",
+   "step": "simulation B seed 33",
    "status": "ok",
-   "seconds": 172,
+   "seconds": 141,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 17",
+   "step": "simulation worst seed 33",
    "status": "ok",
-   "seconds": 127,
+   "seconds": 108,
    "tail": ""
   },
   {
-   "step": "simulation best seed 17",
+   "step": "simulation best seed 33",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 107,
    "tail": ""
   },
   {
-   "step": "simulation A seed 18",
+   "step": "simulation A seed 34",
    "status": "ok",
-   "seconds": 174,
+   "seconds": 139,
    "tail": ""
   },
   {
-   "step": "simulation B seed 18",
+   "step": "simulation B seed 34",
    "status": "ok",
-   "seconds": 172,
+   "seconds": 137,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 18",
+   "step": "simulation worst seed 34",
    "status": "ok",
-   "seconds": 126,
+   "seconds": 107,
    "tail": ""
   },
   {
-   "step": "simulation best seed 18",
+   "step": "simulation best seed 34",
    "status": "ok",
-   "seconds": 127,
+   "seconds": 106,
    "tail": ""
   },
   {
-   "step": "simulation A seed 19",
+   "step": "simulation A seed 35",
    "status": "ok",
-   "seconds": 172,
+   "seconds": 137,
    "tail": ""
   },
   {
-   "step": "simulation B seed 19",
+   "step": "simulation B seed 35",
    "status": "ok",
-   "seconds": 172,
+   "seconds": 133,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 19",
+   "step": "simulation worst seed 35",
    "status": "ok",
-   "seconds": 126,
+   "seconds": 96,
    "tail": ""
   },
   {
-   "step": "simulation best seed 19",
+   "step": "simulation best seed 35",
    "status": "ok",
-   "seconds": 125,
+   "seconds": 103,
    "tail": ""
   },
   {
-   "step": "simulation A seed 20",
+   "step": "simulation A seed 36",
    "status": "ok",
-   "seconds": 170,
+   "seconds": 137,
    "tail": ""
   },
   {
-   "step": "simulation B seed 20",
+   "step": "simulation B seed 36",
    "status": "ok",
-   "seconds": 171,
+   "seconds": 141,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 20",
+   "step": "simulation worst seed 36",
    "status": "ok",
-   "seconds": 126,
+   "seconds": 105,
    "tail": ""
   },
   {
-   "step": "simulation best seed 20",
+   "step": "simulation best seed 36",
    "status": "ok",
-   "seconds": 125,
+   "seconds": 109,
    "tail": ""
   },
   {
-   "step": "simulation A seed 21",
+   "step": "simulation A seed 37",
    "status": "ok",
-   "seconds": 168,
+   "seconds": 140,
    "tail": ""
   },
   {
-   "step": "simulation B seed 21",
+   "step": "simulation B seed 37",
    "status": "ok",
-   "seconds": 169,
+   "seconds": 142,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 21",
+   "step": "simulation worst seed 37",
    "status": "ok",
-   "seconds": 122,
+   "seconds": 107,
    "tail": ""
   },
   {
-   "step": "simulation best seed 21",
+   "step": "simulation best seed 37",
    "status": "ok",
-   "seconds": 123,
+   "seconds": 107,
    "tail": ""
   },
   {
-   "step": "simulation A seed 22",
+   "step": "simulation A seed 38",
    "status": "ok",
-   "seconds": 170,
+   "seconds": 139,
    "tail": ""
   },
   {
-   "step": "simulation B seed 22",
+   "step": "simulation B seed 38",
    "status": "ok",
-   "seconds": 170,
+   "seconds": 140,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 22",
+   "step": "simulation worst seed 38",
    "status": "ok",
-   "seconds": 126,
+   "seconds": 107,
    "tail": ""
   },
   {
-   "step": "simulation best seed 22",
+   "step": "simulation best seed 38",
    "status": "ok",
-   "seconds": 125,
+   "seconds": 104,
    "tail": ""
   },
   {
-   "step": "simulation A seed 23",
+   "step": "simulation A seed 39",
    "status": "ok",
-   "seconds": 167,
+   "seconds": 135,
    "tail": ""
   },
   {
-   "step": "simulation B seed 23",
+   "step": "simulation B seed 39",
    "status": "ok",
-   "seconds": 169,
+   "seconds": 138,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 23",
+   "step": "simulation worst seed 39",
    "status": "ok",
-   "seconds": 125,
+   "seconds": 104,
    "tail": ""
   },
   {
-   "step": "simulation best seed 23",
+   "step": "simulation best seed 39",
    "status": "ok",
-   "seconds": 123,
+   "seconds": 104,
    "tail": ""
   },
   {
-   "step": "simulation A seed 24",
+   "step": "simulation A seed 40",
    "status": "ok",
-   "seconds": 170,
+   "seconds": 140,
    "tail": ""
   },
   {
-   "step": "simulation B seed 24",
+   "step": "simulation B seed 40",
    "status": "ok",
-   "seconds": 174,
+   "seconds": 144,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 24",
+   "step": "simulation worst seed 40",
    "status": "ok",
-   "seconds": 123,
+   "seconds": 105,
    "tail": ""
   },
   {
-   "step": "simulation best seed 24",
+   "step": "simulation best seed 40",
    "status": "ok",
-   "seconds": 128,
+   "seconds": 107,
    "tail": ""
   },
   {
-   "step": "simulation A seed 25",
+   "step": "simulation A seed 41",
    "status": "ok",
-   "seconds": 170,
+   "seconds": 143,
    "tail": ""
   },
   {
-   "step": "simulation B seed 25",
+   "step": "simulation B seed 41",
    "status": "ok",
-   "seconds": 171,
+   "seconds": 141,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 25",
+   "step": "simulation worst seed 41",
    "status": "ok",
-   "seconds": 123,
+   "seconds": 105,
    "tail": ""
   },
   {
-   "step": "simulation best seed 25",
+   "step": "simulation best seed 41",
    "status": "ok",
-   "seconds": 121,
+   "seconds": 103,
+   "tail": ""
+  },
+  {
+   "step": "simulation A seed 42",
+   "status": "ok",
+   "seconds": 136,
+   "tail": ""
+  },
+  {
+   "step": "simulation B seed 42",
+   "status": "ok",
+   "seconds": 136,
+   "tail": ""
+  },
+  {
+   "step": "simulation worst seed 42",
+   "status": "ok",
+   "seconds": 104,
+   "tail": ""
+  },
+  {
+   "step": "simulation best seed 42",
+   "status": "ok",
+   "seconds": 102,
+   "tail": ""
+  },
+  {
+   "step": "simulation A seed 43",
+   "status": "ok",
+   "seconds": 133,
+   "tail": ""
+  },
+  {
+   "step": "simulation B seed 43",
+   "status": "ok",
+   "seconds": 135,
+   "tail": ""
+  },
+  {
+   "step": "simulation worst seed 43",
+   "status": "ok",
+   "seconds": 103,
+   "tail": ""
+  },
+  {
+   "step": "simulation best seed 43",
+   "status": "ok",
+   "seconds": 103,
+   "tail": ""
+  },
+  {
+   "step": "simulation A seed 44",
+   "status": "ok",
+   "seconds": 134,
+   "tail": ""
+  },
+  {
+   "step": "simulation B seed 44",
+   "status": "ok",
+   "seconds": 135,
+   "tail": ""
+  },
+  {
+   "step": "simulation worst seed 44",
+   "status": "ok",
+   "seconds": 102,
+   "tail": ""
+  },
+  {
+   "step": "simulation best seed 44",
+   "status": "ok",
+   "seconds": 103,
+   "tail": ""
+  },
+  {
+   "step": "simulation A seed 45",
+   "status": "ok",
+   "seconds": 135,
    "tail": ""
   },
   {
@@ -460,7 +538,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-19T06:57",
+ "last_feed_ok": "2026-12-19T09:57",
  "pending_rebuild": true,
  "healthcare_combined_available": true,
  "method_review": {
