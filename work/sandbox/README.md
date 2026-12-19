@@ -37,8 +37,9 @@ A changed input, model, configuration, schedule date or target invalidates parti
 Zero-in-every-seed probabilities remain explicitly unresolved. Reaching an MCSE target
 measures random-seed noise only; it does not establish accuracy, model validity, or represent uncertainty
 from missing data and policy assumptions. Repeated MCSE checks are not a guaranteed sequential confidence
-procedure. Category replay comparisons use the same completed seed set and continue to exclude
-infeasible realized-size rounds, which can bias their retrospective subset.
+procedure. Category replays run at most two seeds concurrently, then compare the same completed seed
+set; a failed replay blocks method tests and publication. They continue to exclude infeasible
+realized-size rounds, which can bias their retrospective subset.
 
 ## Dec 2 2026 changes (evidence in data/)
 1. Post-Nov-3 placement fix: blocks added to fill a band, and relabelled blocks, are given a template that lands on the
