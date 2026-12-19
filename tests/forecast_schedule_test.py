@@ -24,6 +24,7 @@ class ForecastScheduleTests(unittest.TestCase):
         self.schedule = module["schedule_auto"]
         self.supported_cutoff = module["supported_cutoff"]
         self.supported_scenarios = module["supported_scenarios"]
+        self.cutoffs_for_scores = module["cutoffs_for_scores"]
         self.forecast_one = module["one"]
 
     def test_forecast_does_not_return_a_cutoff_for_an_undersized_pool(self):
@@ -38,11 +39,42 @@ class ForecastScheduleTests(unittest.TestCase):
 
     def test_scenario_grid_omits_infeasible_sizes_but_requires_scheduled_draw(self):
         pool = mock.Mock()
-        pool.predict.side_effect = lambda day, kind, size: size
+        scores = np.arange(2500)
+        pool.ids.return_value = np.arange(2500)
+        pool.score.return_value = (scores, scores)
+        pool.eligible.return_value = np.ones(2500, dtype=bool)
         result = self.supported_scenarios(pool, 1, "French", 2000, [1000, 2000, 3000], 2500)
-        self.assertEqual(result, {"1000": 1000, "2000": 2000})
+        self.assertEqual(result, {"1000": 1500, "2000": 500})
         with self.assertRaisesRegex(ValueError, "requested 3000 invitations"):
             self.supported_scenarios(pool, 1, "French", 3000, [1000, 2000], 2500)
+
+    def test_batch_cutoffs_match_individual_rankings_with_ties(self):
+        scores = np.array([510, 480, 500, 510, 490, 500])
+        sizes = [1, 2, 3, 5, 6]
+        self.assertEqual(self.cutoffs_for_scores(scores, sizes),
+                         {"1": 510, "2": 510, "3": 500, "5": 490, "6": 480})
+        self.assertEqual(self.cutoffs_for_scores(np.array([]), []), {})
+
+    def test_batch_cutoffs_match_existing_tie_break_order(self):
+        rng = np.random.default_rng(42)
+        for count in (1, 2, 17, 100):
+            scores = rng.integers(400, 420, size=count)
+            created = rng.integers(1, 100, size=count)
+            ranked = np.lexsort((created, -scores))
+            sizes = list(range(1, count + 1))
+            expected = {str(size): int(scores[ranked[size - 1]]) for size in sizes}
+            self.assertEqual(self.cutoffs_for_scores(scores, sizes), expected)
+
+    def test_scenario_cutoffs_exclude_ineligible_candidates(self):
+        pool = mock.Mock()
+        scores = np.array([600, 510, 500, 490, 480])
+        pool.ids.return_value = np.arange(len(scores))
+        pool.score.return_value = (scores, scores)
+        pool.eligible.return_value = np.array([False, True, True, True, True])
+        self.assertEqual(
+            self.supported_scenarios(pool, 1, "CEC", 3, [1, 3, 5], 4),
+            {"1": 510, "3": 490},
+        )
 
     def test_healthcare_records_eligible_count_at_forecast_time(self):
         pool = mock.Mock()
