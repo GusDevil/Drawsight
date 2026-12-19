@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import types
 import unittest
 import hashlib
@@ -1365,6 +1366,68 @@ class FeedFallbackTests(unittest.TestCase):
 
 
 class MachineWorkflowTests(unittest.TestCase):
+    def test_queued_run_starts_from_latest_main(self):
+        workflow = (ROOT / ".github/workflows/machine.yml").read_text()
+        checkout = workflow.split("- uses: actions/checkout@v7", 1)[1]
+        checkout = checkout.split("- uses: actions/setup-python@v7", 1)[0]
+        self.assertIn("ref: main", checkout)
+        self.assertIn("git fetch --no-tags origin main", checkout)
+        self.assertIn("git merge --ff-only origin/main", checkout)
+
+    def test_conflicting_save_aborts_each_rebase_and_preserves_state(self):
+        workflow = (ROOT / ".github/workflows/machine.yml").read_text()
+        step = workflow.split("- name: Save results", 1)[1]
+        step = step.split("- name: Schedule snapshot follow-up", 1)[0]
+        script = textwrap.dedent(step.split("run: |\n", 1)[1])
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+
+            def git(*args):
+                return subprocess.run(
+                    ["git", *args], cwd=repo, check=True, capture_output=True, text=True,
+                )
+
+            git("init", "-q", "-b", "main")
+            git("config", "user.name", "test")
+            git("config", "user.email", "test@example.invalid")
+            for name in ("site/data/placeholder", "site/index.html", "site/draws.xml",
+                         "work/ee_model/placeholder", "work/hist/placeholder",
+                         "work/pipeline/machine_state.json", "work/sandbox/data/placeholder",
+                         "work/bt3/placeholder", "work/nov22/placeholder"):
+                path = repo / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('{"status":"base"}\n')
+            git("add", ".")
+            git("commit", "-qm", "base")
+            git("checkout", "-qb", "upstream")
+            state = repo / "work/pipeline/machine_state.json"
+            state.write_text('{"status":"upstream"}\n')
+            git("commit", "-qam", "upstream")
+            git("update-ref", "refs/remotes/origin/main", "HEAD")
+            git("checkout", "-q", "main")
+            state.write_text('{"status":"ok"}\n')
+            result = subprocess.run(
+                ["bash", "-e", "-c", """
+                    git() {
+                      case "$1" in
+                        fetch) return 0 ;;
+                        push) echo unexpected-push; return 0 ;;
+                        *) command git "$@" ;;
+                      esac
+                    }
+                    sleep() { :; }
+                """ + script],
+                cwd=repo, capture_output=True, text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual((result.stdout + result.stderr).count("CONFLICT (content)"), 3)
+            self.assertNotIn("unexpected-push", result.stdout)
+            self.assertEqual(json.loads(state.read_text()), {"status": "ok"})
+            self.assertEqual(git("diff", "--name-only", "--diff-filter=U").stdout, "")
+            self.assertEqual(git("status", "--porcelain").stdout, "")
+            self.assertFalse((repo / ".git/rebase-merge").exists())
+            self.assertFalse((repo / ".git/rebase-apply").exists())
+
     def test_unhealthy_state_check_runs_before_failure_alert(self):
         workflow = (ROOT / ".github/workflows/machine.yml").read_text()
         health_check = workflow.index("- name: Fail when machine state is not healthy")
