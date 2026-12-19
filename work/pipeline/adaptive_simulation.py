@@ -210,16 +210,19 @@ def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker)
         for model in ("A", "B", "worst", "best"):
             if complete_model_seed(directory, prefixes, model, seed, snapshot_hash):
                 continue
-            remaining = budget - (time.monotonic() - start)
-            if remaining < minimum_worker_budget:
-                return {"status": "budget_exhausted", "seeds": completed, "precision": report}
-            result = run_worker(model, seed, remaining)
-            if not result:
-                status = (
-                    "budget_exhausted"
-                    if budget - (time.monotonic() - start) < minimum_worker_budget
-                    else "worker_failed"
-                )
+            result = False
+            for attempt in range(2):
+                remaining = budget - (time.monotonic() - start)
+                if remaining < minimum_worker_budget:
+                    return {"status": "budget_exhausted", "seeds": completed, "precision": report}
+                result = run_worker(model, seed, remaining)
+                if result:
+                    break
+                remaining = budget - (time.monotonic() - start)
+                if attempt == 0 and remaining >= minimum_worker_budget:
+                    print(f"Adaptive simulation retrying {model} seed {seed} once after worker failure")
+                    continue
+                status = "budget_exhausted" if remaining < minimum_worker_budget else "worker_failed"
                 return {"status": status, "seeds": completed, "precision": report}
         if not complete_seed(directory, prefixes, seed, snapshot_hash):
             return {"status": "incomplete_seed", "seeds": completed, "precision": report}

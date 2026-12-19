@@ -184,6 +184,31 @@ class AdaptiveSimulationTests(unittest.TestCase):
                 ),
             )
 
+    def test_worker_failure_is_retried_once_and_can_complete(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            directory = root / "data"
+            prefixes = {model: model.lower() for model in PILES}
+            (root / "ee_model/live").mkdir(parents=True)
+            (root / "ee_model/live/hc_latest.json").write_text(
+                json.dumps({"size_probs": {"1000": 0.5, "3500": 0.5}}), encoding="utf-8")
+            attempts = {}
+
+            def flaky_worker(model, seed, remaining):
+                key = (model, seed)
+                attempts[key] = attempts.get(key, 0) + 1
+                if key == ("B", 7) and attempts[key] == 1:
+                    return False
+                self.write_model(directory, prefixes, model, seed)
+                return True
+
+            outcome = run_adaptive(
+                root, directory, prefixes, self.settings(), None, flaky_worker,
+            )
+
+            self.assertEqual(outcome["status"], "complete")
+            self.assertEqual(attempts[("B", 7)], 2)
+
     def test_resume_restarts_an_incomplete_seed_then_continues_without_a_seed_cap(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -192,18 +217,20 @@ class AdaptiveSimulationTests(unittest.TestCase):
             (root / "ee_model/live").mkdir(parents=True)
             (root / "ee_model/live/hc_latest.json").write_text(
                 json.dumps({"size_probs": {"1000": 0.5, "3500": 0.5}}), encoding="utf-8")
-            failed = False
+            failed = 0
 
             def first_attempt(model, seed, remaining):
                 nonlocal failed
-                if model == "B" and not failed:
-                    self.write_model(directory, prefixes, "A", seed)
-                    failed = True
+                if model == "B":
+                    failed += 1
+                    if failed == 1:
+                        self.write_model(directory, prefixes, "A", seed)
                     return False
                 return True
 
             interrupted = run_adaptive(root, directory, prefixes, self.settings(), None, first_attempt)
             self.assertEqual(interrupted["status"], "worker_failed")
+            self.assertEqual(failed, 2)
             calls = []
 
             def retry(model, seed, remaining):
