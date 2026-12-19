@@ -250,7 +250,7 @@ class PipelineTests(unittest.TestCase):
         for name in ("accuracy_log.csv",):
             (self.work / "ee_model/live" / name).unlink(missing_ok=True)
 
-    def execute(self, failed=None, feed=None, real_combine=False, simulation_outputs=False, corrupt_snapshot_output=False, omit_seed=None, schedule_auto=None):
+    def execute(self, failed=None, feed=None, real_combine=False, simulation_outputs=False, corrupt_snapshot_output=False, omit_seed=None, schedule_auto=None, force=False):
         calls = []
         self.commands = []
         self.simulation_snapshots = []
@@ -335,6 +335,8 @@ class PipelineTests(unittest.TestCase):
         engine = types.ModuleType("engine")
         engine.D0 = pd.Timestamp("2026-01-01")
         args = ["run_pipeline.py"]
+        if force:
+            args.append("--force")
         if feed is None:
             args += ["--rounds-file", str(self.work / "rounds.txt")]
         marker = self.work / "preregistered"
@@ -540,6 +542,14 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(any("combine step failed" in item for item in state["review"]))
         self.assertNotIn("prereg_models.py", calls)
         self.assertFalse((self.work / "preregistered").exists())
+
+    def test_incomplete_simulation_is_not_misreported_as_an_input_failure(self):
+        state, calls = self.execute(failed="run_fc.py", force=True)
+        self.assertNotIn("combine_auto.py", calls)
+        self.assertTrue(any("Adaptive simulation worker_failed" in item for item in state["review"]))
+        self.assertFalse(any("Healthcare combination unavailable because" in item
+                             for item in state["review"]))
+        self.assertTrue(state["pending_rebuild"])
 
     def test_real_missing_healthcare_date_fails_pipeline_closed(self):
         data = self.work / "sandbox/data"

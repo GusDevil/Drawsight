@@ -6,15 +6,15 @@ import math
 import platform
 import time
 from datetime import date
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 try:
     from .simulation_capacity import PILES, validate_healthcare
-    from .simulation_precision import precision_from_directory
+    from .simulation_precision import precision_from_vectors, seed_metrics
 except ImportError:
     from simulation_capacity import PILES, validate_healthcare
-    from simulation_precision import precision_from_directory
+    from simulation_precision import precision_from_vectors, seed_metrics
 
 
 INPUTS = (
@@ -69,6 +69,14 @@ def input_identity(work, settings, snapshot_hash, schedule_as_of):
         files[relative] = digest(path)
     healthcare = _read_json(root / "ee_model/live/hc_latest.json")
     week_call = _read_json(root / "ee_model/live/weekcall_latest.json")
+    runtime = {
+        "python": platform.python_version(),
+        **{name: version(name) for name in ("numpy", "pandas", "scipy", "python-dateutil")},
+    }
+    try:
+        runtime["tzdata"] = version("tzdata")
+    except PackageNotFoundError:
+        runtime["tzdata"] = None
     return {
         "inputs_sha256": files,
         "settings_sha256": hashlib.sha256(
@@ -76,10 +84,7 @@ def input_identity(work, settings, snapshot_hash, schedule_as_of):
         ).hexdigest(),
         "live_pool_snapshot_sha256": snapshot_hash,
         "schedule_as_of": schedule_as_of,
-        "runtime": {
-            "python": platform.python_version(),
-            **{name: version(name) for name in ("numpy", "pandas", "scipy", "python-dateutil", "tzdata")},
-        },
+        "runtime": runtime,
         "healthcare_size_probabilities": healthcare.get("size_probs"),
         "week_call_probabilities": week_call.get("probs"),
     }
@@ -161,6 +166,15 @@ def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker)
     start = time.monotonic()
     initial = list(seeds)
     completed = available_seeds(directory, prefixes, initial, snapshot_hash)
+    healthcare = _read_json(Path(work) / "ee_model/live/hc_latest.json")
+    probabilities = {
+        int(size): float(probability)
+        for size, probability in healthcare["size_probs"].items()
+    }
+    metrics_by_seed = {
+        seed: seed_metrics(directory, prefixes, seed, probabilities)
+        for seed in completed
+    }
     next_seed = max(initial) + 1
     while True:
         report = None
@@ -168,15 +182,14 @@ def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker)
         if not missing_initial:
             while complete_seed(directory, prefixes, next_seed, snapshot_hash):
                 completed.append(next_seed)
+                metrics_by_seed[next_seed] = seed_metrics(
+                    directory, prefixes, next_seed, probabilities,
+                )
                 next_seed += 1
         if completed:
-            healthcare = _read_json(Path(work) / "ee_model/live/hc_latest.json")
-            probabilities = {
-                int(size): float(probability)
-                for size, probability in healthcare["size_probs"].items()
-            }
-            report = precision_from_directory(
-                directory, prefixes, completed, probabilities,
+            report = precision_from_vectors(
+                [metrics_by_seed[seed] for seed in completed],
+                completed, prefixes,
                 adaptive["cutoff_mcse_points"], adaptive["probability_mcse"],
                 adaptive.get("relative_mcse", 0), adaptive["minimum_seeds"],
             )
@@ -211,6 +224,7 @@ def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker)
         if not complete_seed(directory, prefixes, seed, snapshot_hash):
             return {"status": "incomplete_seed", "seeds": completed, "precision": report}
         completed.append(seed)
+        metrics_by_seed[seed] = seed_metrics(directory, prefixes, seed, probabilities)
 
 
 def precision_identity(settings, report):
