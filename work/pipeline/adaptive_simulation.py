@@ -142,6 +142,11 @@ def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker)
     next_seed = max(initial) + 1
     while True:
         report = None
+        missing_initial = [candidate for candidate in initial if candidate not in completed]
+        if not missing_initial:
+            while complete_seed(directory, prefixes, next_seed, snapshot_hash):
+                completed.append(next_seed)
+                next_seed += 1
         if completed:
             healthcare = _read_json(Path(work) / "ee_model/live/hc_latest.json")
             probabilities = {
@@ -153,14 +158,13 @@ def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker)
                 adaptive["cutoff_mcse_points"], adaptive["probability_mcse"],
                 adaptive.get("relative_mcse", 0), adaptive["minimum_seeds"],
             )
-            if report["status"] in (
+            if not missing_initial and report["status"] in (
                 "sampled_mcse_target_met",
                 "sampled_mcse_target_met_with_unresolved_zeros",
             ):
                 return {"status": "complete", "seeds": completed, "precision": report}
         if time.monotonic() - start >= budget:
             return {"status": "budget_exhausted", "seeds": completed, "precision": report}
-        missing_initial = [candidate for candidate in initial if candidate not in completed]
         if missing_initial:
             seed = missing_initial[0]
         else:

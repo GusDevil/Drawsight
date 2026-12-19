@@ -131,6 +131,76 @@ class AdaptiveSimulationTests(unittest.TestCase):
             self.assertNotIn(("A", 7), calls)
             self.assertIn(("B", 7), calls)
 
+    def test_resume_includes_all_contiguous_complete_saved_seeds(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            directory = root / "data"
+            directory.mkdir()
+            prefixes = {model: model.lower() for model in PILES}
+            (root / "ee_model/live").mkdir(parents=True)
+            (root / "ee_model/live/hc_latest.json").write_text(
+                json.dumps({"size_probs": {"1000": 0.5, "3500": 0.5}}), encoding="utf-8")
+            for seed in (7, 11, 12, 13, 14, 15):
+                for model in PILES:
+                    self.write_model(directory, prefixes, model, seed)
+
+            def unexpected_worker(model, seed, remaining):
+                self.fail(f"Completed seed {seed} should not rerun")
+
+            outcome = run_adaptive(root, directory, prefixes, self.settings(), None, unexpected_worker)
+            self.assertEqual(outcome["status"], "complete")
+            self.assertEqual(outcome["seeds"], [7, 11, 12, 13, 14, 15])
+
+    def test_missing_configured_seed_is_run_even_when_other_seeds_meet_precision(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            directory = root / "data"
+            directory.mkdir()
+            prefixes = {model: model.lower() for model in PILES}
+            (root / "ee_model/live").mkdir(parents=True)
+            (root / "ee_model/live/hc_latest.json").write_text(
+                json.dumps({"size_probs": {"1000": 0.5, "3500": 0.5}}), encoding="utf-8")
+            for seed in (7, 11, 12, 13, 14):
+                for model in PILES:
+                    self.write_model(directory, prefixes, model, seed)
+            settings = self.settings()
+            settings["seeds"] = [7, 11, 12, 13, 14, 15]
+            calls = []
+
+            def run_worker(model, seed, remaining):
+                calls.append((model, seed))
+                self.write_model(directory, prefixes, model, seed)
+                return True
+
+            outcome = run_adaptive(root, directory, prefixes, settings, None, run_worker)
+            self.assertEqual(outcome["status"], "complete")
+            self.assertEqual(outcome["seeds"], settings["seeds"])
+            self.assertEqual(calls, [(model, 15) for model in ("A", "B", "worst", "best")])
+
+    def test_resume_finds_later_saved_seeds_after_repairing_initial_seed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            directory = root / "data"
+            directory.mkdir()
+            prefixes = {model: model.lower() for model in PILES}
+            (root / "ee_model/live").mkdir(parents=True)
+            (root / "ee_model/live/hc_latest.json").write_text(
+                json.dumps({"size_probs": {"1000": 0.5, "3500": 0.5}}), encoding="utf-8")
+            for seed in (7, 12, 13, 14, 15):
+                for model in PILES:
+                    self.write_model(directory, prefixes, model, seed)
+            calls = []
+
+            def run_worker(model, seed, remaining):
+                calls.append((model, seed))
+                self.write_model(directory, prefixes, model, seed)
+                return True
+
+            outcome = run_adaptive(root, directory, prefixes, self.settings(), None, run_worker)
+            self.assertEqual(outcome["status"], "complete")
+            self.assertEqual(outcome["seeds"], [7, 11, 12, 13, 14, 15])
+            self.assertEqual(calls, [(model, 11) for model in ("A", "B", "worst", "best")])
+
     def test_worker_timeout_at_run_budget_is_reported_as_budget_exhausted(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
