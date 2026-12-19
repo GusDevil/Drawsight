@@ -18,7 +18,7 @@ sys.path.insert(0, P)
 from live_pool_snapshot import select as select_live_pool_snapshot
 from scoring_comparability import comparable_forecasts
 from simulation_capacity import validate_healthcare, validate_standing
-from category_replay import load_replays
+from category_replay import load_replays, run_replays, validate_replay_seeds
 from adaptive_simulation import (
     compatible_model_identity, compatible_pending_identity, input_identity, precision_identity,
     precision_outputs_match_standing, run_adaptive, simulation_output_hashes,
@@ -372,8 +372,17 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
 if os.path.exists(f'{P}/method_events_latest.json'): os.remove(f'{P}/method_events_latest.json')
 # ---- 5b. method tests with the new round (every type; margins learn from the newest misses) ----
 if simulation_ok and (len(fresh) or seeds_changed or replay_retry or replay_stale):
-    replay_results = [run(f'replay s{seed}', [sys.executable, 'src/category_bt.py', str(seed)], cwd=SBX, timeout=1800)[0]
-                      for seed in simulation_seeds]
+    try:
+        validate_replay_seeds(simulation_seeds)
+    except ValueError as error:
+        review.append(f'Category replays could not start: {error}')
+        st.update(status='review', pending_rebuild=True, last_run=NOW())
+        save_state()
+        sys.exit(1)
+    replay_results = run_replays(
+        simulation_seeds,
+        lambda seed: run(f'replay s{seed}', [sys.executable, 'src/category_bt.py', str(seed)], cwd=SBX, timeout=1800)[0],
+    )
     tests_ok = run('method tests', PY + [f'{P}/category_tests.py'], cwd=P)[0] if all(replay_results) else False
     if not tests_ok:
         st.update(status='review', pending_rebuild=True, last_run=NOW())

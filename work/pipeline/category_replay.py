@@ -2,7 +2,21 @@
 
 import json
 import math
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+
+def validate_replay_seeds(seeds):
+    if (not isinstance(seeds, list) or not seeds
+            or any(type(seed) is not int or seed < 0 for seed in seeds)
+            or len(set(seeds)) != len(seeds)):
+        raise ValueError("Simulation seeds must be a nonempty list of unique non-negative integers")
+
+
+def run_replays(seeds, run_one):
+    validate_replay_seeds(seeds)
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        return list(executor.map(run_one, seeds))
 
 
 def load_replays(directory, seeds):
