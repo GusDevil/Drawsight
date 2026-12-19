@@ -250,7 +250,7 @@ class PipelineTests(unittest.TestCase):
         for name in ("accuracy_log.csv",):
             (self.work / "ee_model/live" / name).unlink(missing_ok=True)
 
-    def execute(self, failed=None, feed=None, real_combine=False, simulation_outputs=False, corrupt_snapshot_output=False, omit_seed=None):
+    def execute(self, failed=None, feed=None, real_combine=False, simulation_outputs=False, corrupt_snapshot_output=False, omit_seed=None, schedule_auto=None):
         calls = []
         self.commands = []
         self.simulation_snapshots = []
@@ -331,7 +331,7 @@ class PipelineTests(unittest.TestCase):
             return FinishedProcess()
 
         forecast = types.ModuleType("forecast")
-        forecast.schedule_auto = lambda _: []
+        forecast.schedule_auto = schedule_auto or (lambda _, today=None: [])
         engine = types.ModuleType("engine")
         engine.D0 = pd.Timestamp("2026-01-01")
         args = ["run_pipeline.py"]
@@ -427,7 +427,7 @@ class PipelineTests(unittest.TestCase):
         identity = input_identity(self.work, settings, None, today)
         prefix = "r46120261218232741472186"
         for pending in (
-            {"prefix": prefix, "input_identity": {**identity, "schedule_as_of": "2000-01-01"}},
+            {"prefix": prefix, "input_identity": {**identity, "settings_sha256": "changed"}},
             {"prefix": "../outside", "input_identity": identity},
         ):
             with self.subTest(pending=pending):
@@ -437,6 +437,48 @@ class PipelineTests(unittest.TestCase):
                 self.assertTrue(commands)
                 self.assertNotEqual(commands[0][2], pending["prefix"] + "A")
                 self.assertEqual(state["status"], "review")
+
+    def test_pending_simulation_reuses_equivalent_schedules_across_dates(self):
+        state_path = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_path.read_text())
+        settings = json.loads((self.work / "pipeline/simulation_settings.json").read_text())
+        today = pd.Timestamp.now(tz="America/Toronto").date()
+        yesterday = (today - datetime.timedelta(days=1)).isoformat()
+        prefix = "r46120261218232741472186"
+        state["pending_simulation"] = {
+            "prefix": prefix,
+            "input_identity": input_identity(self.work, settings, None, yesterday),
+        }
+        state_path.write_text(json.dumps(state))
+        state, _ = self.execute(feed="direct", simulation_outputs=True)
+        commands = [cmd for cmd in self.commands if "src/run_fc.py" in cmd]
+        self.assertTrue(commands)
+        self.assertTrue(all(cmd[2].startswith(prefix) for cmd in commands))
+        report = json.loads((self.work / "pipeline/simulation_precision_latest.json").read_text())
+        self.assertEqual(report["equivalent_schedule_dates"], [yesterday, today.isoformat()])
+        self.assertEqual(report["input_identity"]["schedule_as_of"], today.isoformat())
+        self.assertEqual(state["status"], "ok")
+
+    def test_pending_simulation_restarts_when_schedule_changes(self):
+        state_path = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_path.read_text())
+        settings = json.loads((self.work / "pipeline/simulation_settings.json").read_text())
+        yesterday = (pd.Timestamp.now(tz="America/Toronto").date()
+                     - datetime.timedelta(days=1)).isoformat()
+        prefix = "r46120261218232741472186"
+        state["pending_simulation"] = {
+            "prefix": prefix,
+            "input_identity": input_identity(self.work, settings, None, yesterday),
+        }
+        state_path.write_text(json.dumps(state))
+        state, _ = self.execute(
+            failed="run_fc.py", feed="direct",
+            schedule_auto=lambda cec, today=None: [str(today)] if today else [],
+        )
+        commands = [cmd for cmd in self.commands if "src/run_fc.py" in cmd]
+        self.assertTrue(commands)
+        self.assertNotEqual(commands[0][2], prefix + "A")
+        self.assertEqual(state["status"], "review")
 
     def test_changed_standing_output_invalidates_its_precision_report(self):
         standing_path = self.work / "sandbox/data/standing.json"

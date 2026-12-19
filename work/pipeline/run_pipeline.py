@@ -20,7 +20,7 @@ from scoring_comparability import comparable_forecasts
 from simulation_capacity import validate_healthcare, validate_standing
 from category_replay import load_replays
 from adaptive_simulation import (
-    compatible_model_identity, input_identity, precision_identity,
+    compatible_model_identity, compatible_pending_identity, input_identity, precision_identity,
     precision_outputs_match_standing, run_adaptive, simulation_output_hashes,
 )
 from simulation_precision import validate_settings
@@ -237,6 +237,7 @@ if len(fresh):
     run('learn_cec', PY + ['learn_cec.py'])
 run('calibrate', PY + ['calibrate.py'])
 # ---- 3. calendar for the main model (same rules as the simulation's calendar) ----
+calendar_ok = False
 try:
     sys.path.insert(0, f'{SBX}/src'); import forecast as FC, engine as E
     ev = FC.schedule_auto(True); day = lambda d: str((E.D0 + pd.Timedelta(days=int(d))).date())
@@ -247,6 +248,7 @@ try:
     cfg = jl(f'{L}/config.json'); cfg['next_dates'] = {k: nxt[k] for k in ('CEC', 'French', 'Healthcare', 'PNP', 'Physicians') if k in nxt}
     cfg['next_dates_note'] = f'Set automatically {NOW()} from the round calendar (forecast.py schedule_auto).'
     json.dump(cfg, open(f'{L}/config.json', 'w'), indent=1)
+    calendar_ok = True
 except Exception as e:
     steps.append(dict(step='calendar', status='failed', tail=str(e)[:300]))
     review.append('calendar step failed; see machine run log')
@@ -268,10 +270,20 @@ if not simulation_ok:
 if simulation_needed and '--no-sandbox' not in sys.argv:
     current_identity = input_identity(W, simulation_settings, snapshot_hash, today.isoformat())
     pending = st.get('pending_simulation')
-    if (isinstance(pending, dict) and pending.get('input_identity') == current_identity
+    if (isinstance(pending, dict)
             and isinstance(pending.get('prefix'), str)
-            and re.fullmatch(r'r[0-9]{21,}', pending['prefix'])):
+            and re.fullmatch(r'r[0-9]{21,}', pending['prefix'])
+            and (pending.get('input_identity') == current_identity
+                 or (calendar_ok and compatible_pending_identity(
+                     pending.get('input_identity'), current_identity, FC.schedule_auto)))):
         pre = pending['prefix']
+        if pending['input_identity'] != current_identity:
+            dates = pending.setdefault('equivalent_schedule_dates', [])
+            for value in (pending['input_identity']['schedule_as_of'], today.isoformat()):
+                if value not in dates:
+                    dates.append(value)
+            pending['input_identity'] = current_identity
+            save_state()
     else:
         pre = f'r{int(last["round"])}{datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S%f")}'
         st['pending_simulation'] = {'prefix': pre, 'input_identity': current_identity}
@@ -311,6 +323,8 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
     if outcome.get('precision'):
         precision_report = dict(outcome['precision'])
         precision_report.update(input_identity=current_identity, prefix=pre)
+        if st['pending_simulation'].get('equivalent_schedule_dates'):
+            precision_report['equivalent_schedule_dates'] = st['pending_simulation']['equivalent_schedule_dates']
         if simulation_ok:
             precision_report['simulation_outputs_sha256'] = simulation_output_hashes(
                 f'{SBX}/data', prefixes, outcome['seeds'])

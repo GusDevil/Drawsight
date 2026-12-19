@@ -63,6 +63,7 @@ class ForecastScheduleTests(unittest.TestCase):
              mock.patch.object(pd, "read_csv", return_value=pd.DataFrame({"date": ["2026-01-01"]})):
             result = self.forecast_one({}, 7)
         self.assertEqual(result["by_date"]["2026-01-02"]["n_eligible"], 5001)
+        pool.rank_of.assert_called_once_with(1, "Healthcare", 1)
 
     def test_worker_failures_fail_the_simulation_batch(self):
         final = types.ModuleType("final_bt")

@@ -5,7 +5,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from work.pipeline.adaptive_simulation import (
-    compatible_model_identity, precision_outputs_match_standing, run_adaptive,
+    INPUTS, compatible_model_identity, compatible_pending_identity, input_identity,
+    precision_outputs_match_standing, run_adaptive,
     simulation_output_hashes,
 )
 from work.pipeline.simulation_capacity import PILES, SIZES
@@ -48,6 +49,42 @@ class AdaptiveSimulationTests(unittest.TestCase):
         self.assertFalse(compatible_model_identity(
             {**baseline, "schedule_as_of": "2026-2-16"}, next_day))
         self.assertFalse(compatible_model_identity(baseline, {"schedule_as_of": "2026-12-16"}))
+
+    def test_pending_seeds_require_matching_inputs_and_both_schedules(self):
+        baseline = {"inputs_sha256": {"engine.py": "a"}, "schedule_as_of": "2026-12-16"}
+        next_day = {**baseline, "schedule_as_of": "2026-12-17"}
+        matching = lambda cec, today: [("event", cec)]
+        self.assertTrue(compatible_pending_identity(baseline, next_day, matching))
+        self.assertTrue(compatible_pending_identity(baseline, baseline, matching))
+        self.assertFalse(compatible_pending_identity(next_day, baseline, matching))
+        self.assertFalse(compatible_pending_identity(
+            baseline, {**next_day, "inputs_sha256": {"engine.py": "b"}}, matching))
+        self.assertFalse(compatible_pending_identity(
+            baseline, next_day, lambda cec, today: [today] if cec else []))
+        self.assertFalse(compatible_pending_identity(
+            baseline, next_day, lambda cec, today: [] if cec else [today]))
+        self.assertFalse(compatible_pending_identity(
+            baseline, {**next_day, "schedule_as_of": "invalid"}, matching))
+
+    def test_calendar_changes_invalidate_simulation_identity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in INPUTS:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("original", encoding="utf-8")
+            live = root / "ee_model/live"
+            live.mkdir(parents=True, exist_ok=True)
+            for name in ("hc_latest.json", "weekcall_latest.json"):
+                (live / name).write_text("{}", encoding="utf-8")
+            original = input_identity(root, {}, None, "2026-12-16")
+            (root / "pipeline/ircc_calendar.py").write_text("changed", encoding="utf-8")
+            changed = input_identity(root, {}, None, "2026-12-16")
+            self.assertFalse(compatible_pending_identity(original, changed, lambda *a, **k: []))
+            (root / "pipeline/ircc_calendar.py").write_text("original", encoding="utf-8")
+            with patch("work.pipeline.adaptive_simulation.version", return_value="changed"):
+                changed_runtime = input_identity(root, {}, None, "2026-12-16")
+            self.assertFalse(compatible_pending_identity(original, changed_runtime, lambda *a, **k: []))
 
     def test_precision_output_hashes_reject_path_traversal_prefixes(self):
         prefixes = {model: model for model in PILES}

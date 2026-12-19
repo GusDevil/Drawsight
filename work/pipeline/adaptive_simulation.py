@@ -3,8 +3,10 @@
 import hashlib
 import json
 import math
+import platform
 import time
 from datetime import date
+from importlib.metadata import version
 from pathlib import Path
 
 try:
@@ -44,6 +46,7 @@ INPUTS = (
     "pipeline/adaptive_simulation.py",
     "pipeline/category_replay.py",
     "pipeline/category_tests.py",
+    "pipeline/ircc_calendar.py",
     "pipeline/simulation_capacity.py",
     "pipeline/simulation_precision.py",
     "pipeline/export_site.py",
@@ -73,6 +76,10 @@ def input_identity(work, settings, snapshot_hash, schedule_as_of):
         ).hexdigest(),
         "live_pool_snapshot_sha256": snapshot_hash,
         "schedule_as_of": schedule_as_of,
+        "runtime": {
+            "python": platform.python_version(),
+            **{name: version(name) for name in ("numpy", "pandas", "scipy", "python-dateutil", "tzdata")},
+        },
         "healthcare_size_probabilities": healthcare.get("size_probs"),
         "week_call_probabilities": week_call.get("probs"),
     }
@@ -93,6 +100,21 @@ def compatible_model_identity(recorded, current):
     return {key: value for key, value in recorded.items() if key != "schedule_as_of"} == {
         key: value for key, value in current.items() if key != "schedule_as_of"
     }
+
+
+def compatible_pending_identity(recorded, current, schedule_auto):
+    if not compatible_model_identity(recorded, current):
+        return False
+    old_date = date.fromisoformat(recorded["schedule_as_of"])
+    new_date = date.fromisoformat(current["schedule_as_of"])
+    if old_date > new_date:
+        return False
+    if old_date == new_date:
+        return True
+    return all(
+        schedule_auto(cec, today=old_date) == schedule_auto(cec, today=new_date)
+        for cec in (True, False)
+    )
 
 
 def _read_json(path):

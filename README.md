@@ -19,7 +19,10 @@
   the previous standing runs and marks a failed rebuild for review.
   Pool simulations add seeds until every published cutoff and healthcare-at-491 probability meets its
   configured sampled-MCSE target, with no fixed seed-count ceiling. Runs are resumable across machine
-  invocations under a 160-minute per-run compute budget; the precision record is bound to the exact
+  invocations under a 160-minute per-run compute budget. After a date change, pending seeds are reused
+  only if both CEC and no-CEC schedules, other input identities, and recorded runtime versions match;
+  changed schedules, inputs or runtime versions
+  start a fresh batch. The precision record is bound to the exact
   simulation output hashes. Insufficient precision retains the previous
   standing forecasts. This controls random-seed noise, not predictive accuracy or model uncertainty.
   Healthcare combinations require recorded eligible counts for every configured run and size;
