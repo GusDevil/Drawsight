@@ -8,6 +8,8 @@ PILES = {"A": ("0", "0.17"), "B": ("0", "0.17"), "worst": ("0",), "best": ("0.17
 
 
 def validate_healthcare(result):
+    if isinstance(result, dict) and result.get("other_err"):
+        raise ValueError(f"Simulation contains category forecast errors: {result['other_err']}")
     dates = result.get("by_date") if isinstance(result, dict) else None
     if not isinstance(dates, dict) or not dates:
         raise ValueError("Simulation has no healthcare forecasts")

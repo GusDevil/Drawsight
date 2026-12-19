@@ -126,7 +126,7 @@ def one(prm, seed, cec=True):
                     zs = [z for z in (100, 250, 500, 1000, 1500, 2000, 3000) if z <= k]
                     out.setdefault('other', {})[dk + '_' + ck] = dict(kind=ck, by_size=cutoffs_for_scores(sc_[el_], zs), n_eligible=k)
                 except Exception as ex:
-                    out.setdefault('other_err', {})[ck] = str(ex)[:200]
+                    raise RuntimeError(f'Category forecast failed for {ck} on {dk}') from ex
             res = {}
             pos, sc = P.rank_of(d, 'Healthcare', ref)
             for z in SIZES:

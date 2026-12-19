@@ -97,6 +97,30 @@ class ForecastScheduleTests(unittest.TestCase):
         self.assertEqual(result["by_date"]["2026-01-02"]["n_eligible"], 5001)
         pool.rank_of.assert_called_once_with(1, "Healthcare", 1)
 
+    def test_category_forecast_failure_fails_the_worker(self):
+        pool = mock.Mock()
+        pool._t_last = 0
+        pool.add_person.return_value = 1
+        pool.ids.return_value = np.arange(2)
+        pool.score.side_effect = lambda day, ids, parts=False: (
+            (np.array([460, 500]), np.array([0, 0])) if parts else np.array([500])
+        )
+
+        def eligible(day, kind, ids, cdn):
+            if kind == "STEM":
+                raise ValueError("invalid eligibility")
+            return np.ones(len(ids), dtype=bool)
+
+        pool.eligible.side_effect = eligible
+        namespace = self.forecast_one.__globals__
+        engine = types.SimpleNamespace(day=lambda _: 0, D0=pd.Timestamp("2026-01-01"))
+        with mock.patch.dict(namespace, {"E": engine, "RN": types.SimpleNamespace(run=lambda *a, **k: (pool, None, None)),
+                                         "schedule": lambda _: [(1, "HC?", None)]}), \
+             mock.patch.object(pd, "read_csv", return_value=pd.DataFrame({"date": ["2026-01-01"]})):
+            with self.assertRaisesRegex(RuntimeError, "STEM on 2026-01-02") as error:
+                self.forecast_one({}, 7)
+        self.assertIsInstance(error.exception.__cause__, ValueError)
+
     def test_worker_failures_fail_the_simulation_batch(self):
         final = types.ModuleType("final_bt")
         final.FINAL = {}
