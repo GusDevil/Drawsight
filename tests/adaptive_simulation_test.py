@@ -11,6 +11,7 @@ from work.pipeline.adaptive_simulation import (
     simulation_output_hashes,
 )
 from work.pipeline.simulation_capacity import PILES, SIZES
+from work.pipeline.simulation_precision import precision_from_directory
 
 
 def result():
@@ -146,6 +147,42 @@ class AdaptiveSimulationTests(unittest.TestCase):
             self.assertEqual(outcome["seeds"], [7, 11, 12, 13, 14])
             self.assertEqual(len(calls), 5 * len(PILES))
             self.assertEqual(outcome["precision"]["status"], "sampled_mcse_target_met")
+
+    def test_adaptive_precision_metrics_are_loaded_once_per_completed_seed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            directory = root / "data"
+            prefixes = {model: model.lower() for model in PILES}
+            (root / "ee_model/live").mkdir(parents=True)
+            (root / "ee_model/live/hc_latest.json").write_text(
+                json.dumps({"size_probs": {"1000": 0.5, "3500": 0.5}}), encoding="utf-8")
+            loaded_seeds = []
+
+            def run_worker(model, seed, remaining):
+                self.write_model(directory, prefixes, model, seed)
+                return True
+
+            from work.pipeline import adaptive_simulation
+
+            original_seed_metrics = adaptive_simulation.seed_metrics
+
+            def record_seed_metrics(*args, **kwargs):
+                loaded_seeds.append(args[2])
+                return original_seed_metrics(*args, **kwargs)
+
+            with patch.object(adaptive_simulation, "seed_metrics", side_effect=record_seed_metrics):
+                outcome = run_adaptive(
+                    root, directory, prefixes, self.settings(), None, run_worker,
+                )
+
+            self.assertEqual(loaded_seeds, [7, 11, 12, 13, 14])
+            self.assertEqual(
+                outcome["precision"],
+                precision_from_directory(
+                    directory, prefixes, outcome["seeds"],
+                    {1000: 0.5, 3500: 0.5}, 1, 0.01, 0, 5,
+                ),
+            )
 
     def test_resume_restarts_an_incomplete_seed_then_continues_without_a_seed_cap(self):
         with tempfile.TemporaryDirectory() as temp:

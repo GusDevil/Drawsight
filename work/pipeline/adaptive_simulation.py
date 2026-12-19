@@ -11,10 +11,10 @@ from pathlib import Path
 
 try:
     from .simulation_capacity import PILES, validate_healthcare
-    from .simulation_precision import precision_from_directory
+    from .simulation_precision import precision_from_vectors, seed_metrics
 except ImportError:
     from simulation_capacity import PILES, validate_healthcare
-    from simulation_precision import precision_from_directory
+    from simulation_precision import precision_from_vectors, seed_metrics
 
 
 INPUTS = (
@@ -166,6 +166,15 @@ def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker)
     start = time.monotonic()
     initial = list(seeds)
     completed = available_seeds(directory, prefixes, initial, snapshot_hash)
+    healthcare = _read_json(Path(work) / "ee_model/live/hc_latest.json")
+    probabilities = {
+        int(size): float(probability)
+        for size, probability in healthcare["size_probs"].items()
+    }
+    metrics_by_seed = {
+        seed: seed_metrics(directory, prefixes, seed, probabilities)
+        for seed in completed
+    }
     next_seed = max(initial) + 1
     while True:
         report = None
@@ -173,15 +182,14 @@ def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker)
         if not missing_initial:
             while complete_seed(directory, prefixes, next_seed, snapshot_hash):
                 completed.append(next_seed)
+                metrics_by_seed[next_seed] = seed_metrics(
+                    directory, prefixes, next_seed, probabilities,
+                )
                 next_seed += 1
         if completed:
-            healthcare = _read_json(Path(work) / "ee_model/live/hc_latest.json")
-            probabilities = {
-                int(size): float(probability)
-                for size, probability in healthcare["size_probs"].items()
-            }
-            report = precision_from_directory(
-                directory, prefixes, completed, probabilities,
+            report = precision_from_vectors(
+                [metrics_by_seed[seed] for seed in completed],
+                completed, prefixes,
                 adaptive["cutoff_mcse_points"], adaptive["probability_mcse"],
                 adaptive.get("relative_mcse", 0), adaptive["minimum_seeds"],
             )
@@ -216,6 +224,7 @@ def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker)
         if not complete_seed(directory, prefixes, seed, snapshot_hash):
             return {"status": "incomplete_seed", "seeds": completed, "precision": report}
         completed.append(seed)
+        metrics_by_seed[seed] = seed_metrics(directory, prefixes, seed, probabilities)
 
 
 def precision_identity(settings, report):

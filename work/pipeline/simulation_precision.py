@@ -158,6 +158,14 @@ def summarize(vectors, absolute_cutoff, absolute_probability, relative, minimum)
 def precision_from_directory(directory, prefixes, seeds, size_probabilities,
                              absolute_cutoff, absolute_probability, relative, minimum):
     vectors = [seed_metrics(directory, prefixes, seed, size_probabilities) for seed in seeds]
+    return precision_from_vectors(
+        vectors, seeds, prefixes, absolute_cutoff, absolute_probability, relative, minimum,
+    )
+
+
+def precision_from_vectors(vectors, seeds, prefixes, absolute_cutoff,
+                           absolute_probability, relative, minimum):
+    """Summarize already-loaded seed metrics without re-reading simulation outputs."""
     result = summarize(vectors, absolute_cutoff, absolute_probability, relative, minimum)
     result["seeds"] = list(seeds)
     result["prefixes"] = dict(prefixes)

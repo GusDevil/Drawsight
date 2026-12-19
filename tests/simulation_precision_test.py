@@ -4,7 +4,9 @@ import unittest
 from pathlib import Path
 
 from work.pipeline.simulation_capacity import PILES, SIZES
-from work.pipeline.simulation_precision import seed_metrics, summarize, validate_settings
+from work.pipeline.simulation_precision import (
+    precision_from_directory, precision_from_vectors, seed_metrics, summarize, validate_settings,
+)
 
 
 def simulation(seed, offset=0):
@@ -38,6 +40,27 @@ class SimulationPrecisionTests(unittest.TestCase):
             self.assertEqual(metrics["cutoff:A:0:cec:2027-01-01:3500"], 497)
             self.assertIn("probability:A:0:cec:2027-01-01:491", metrics)
             self.assertEqual(metrics["category_cutoff:A:0:2027-01-01_CEC:3000"], 500)
+
+    def test_cached_precision_report_matches_directory_report(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            prefixes = {key: key.lower() for key in ("A", "B", "worst", "best")}
+            seeds = list(range(5))
+            for seed in seeds:
+                for model, piles in PILES.items():
+                    for pile in piles:
+                        for scenario in ("cec", "nocec"):
+                            path = directory / f"{prefixes[model]}_s{seed}_p{pile}_{scenario}.json"
+                            path.write_text(json.dumps(simulation(seed, 0.1)), encoding="utf-8")
+            vectors = [
+                seed_metrics(directory, prefixes, seed, {1000: 0.5, 3500: 0.5})
+                for seed in seeds
+            ]
+            cached = precision_from_vectors(vectors, seeds, prefixes, 1, 0.01, 0, 5)
+            from_directory = precision_from_directory(
+                directory, prefixes, seeds, {1000: 0.5, 3500: 0.5}, 1, 0.01, 0, 5,
+            )
+            self.assertEqual(cached, from_directory)
 
     def test_mcse_requires_all_common_metrics_and_never_treats_zero_as_proof(self):
         vectors = [
