@@ -29,6 +29,9 @@ particular round. A same-day ordering conflict blocks the machine run until a la
 The current IRCC round file has 459 records from 2015-01-31 to 2026-12-09. Current published test summaries (`site/data/forecasts.json`,
 generated 2026-12-11) select different approaches by round type:
 
+The shared pool forecast must fail if a computed category snapshot errors; cached simulations that record category errors are
+not reusable. This is a completeness safeguard, not evidence that every category is scheduled or accurately modeled.
+
 | Round type | Current method | Backtest sample | Relevant reported MAE |
 |---|---|---:|---:|
 | CEC | Pool simulation | 30 common rounds | 1.6 points (simulation); 1.8 (simulation + ensemble) |
