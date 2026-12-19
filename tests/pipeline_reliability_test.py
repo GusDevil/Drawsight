@@ -6,11 +6,13 @@ import json
 import os
 import runpy
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import textwrap
 import threading
+import time
 import types
 import unittest
 import hashlib
@@ -20,7 +22,7 @@ from unittest import mock
 import pandas as pd
 
 from work.pipeline.simulation_capacity import SIZES
-from work.pipeline.category_replay import run_replays
+from work.pipeline.category_replay import ReplayProcesses, run_replays
 from work.pipeline.adaptive_simulation import (
     INPUTS, input_identity, simulation_output_hashes,
 )
@@ -33,13 +35,29 @@ WORK = ROOT / "work"
 class ParallelReplayTests(unittest.TestCase):
     def test_runs_two_replays_concurrently_and_preserves_seed_order(self):
         barrier = threading.Barrier(2, timeout=5)
+        third_started = threading.Event()
+        lock = threading.Lock()
+        active = 0
+        peak = 0
 
         def replay(seed):
-            if seed in (7, 11):
-                barrier.wait()
-            return seed != 11
+            nonlocal active, peak
+            with lock:
+                active += 1
+                peak = max(peak, active)
+            try:
+                if seed in (7, 11):
+                    barrier.wait()
+                    third_started.wait(timeout=0.25)
+                else:
+                    third_started.set()
+                return seed != 11
+            finally:
+                with lock:
+                    active -= 1
 
         self.assertEqual(run_replays([7, 11, 13], replay), [True, False, True])
+        self.assertEqual(peak, 2)
 
     def test_invalid_or_duplicate_seeds_never_start_workers(self):
         worker = mock.Mock()
@@ -47,6 +65,85 @@ class ParallelReplayTests(unittest.TestCase):
             with self.subTest(seeds=seeds), self.assertRaises(ValueError):
                 run_replays(seeds, worker)
         worker.assert_not_called()
+
+    def assert_interruption_stops_replays(self, sent_signal, expected_code):
+        program = textwrap.dedent("""
+            import sys
+            from pathlib import Path
+            from work.pipeline.category_replay import ReplayProcesses, run_replays
+            directory = Path(sys.argv[1])
+            processes = ReplayProcesses()
+            child = (
+                "import os, pathlib, signal, sys, time; "
+                "signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+                "pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); time.sleep(60)"
+            )
+            def replay(seed):
+                return processes.run(
+                    [sys.executable, "-c", child, str(directory / str(seed))],
+                    cwd=str(directory), capture_output=True, text=True, timeout=60,
+                )
+            try:
+                run_replays([7, 11, 13], replay, cancel=processes.cancel, handle_termination=True)
+            except KeyboardInterrupt:
+                pass
+        """)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            process = subprocess.Popen([sys.executable, "-c", program, directory], cwd=ROOT)
+            pids = []
+            try:
+                deadline = time.monotonic() + 15
+                while time.monotonic() < deadline and not all((path / str(s)).exists() for s in (7, 11)):
+                    if process.poll() is not None:
+                        self.fail("Replay controller exited before workers started")
+                    time.sleep(0.05)
+                self.assertTrue(all((path / str(s)).exists() for s in (7, 11)))
+                pids = [int((path / str(s)).read_text()) for s in (7, 11)]
+                os.kill(process.pid, sent_signal)
+                self.assertEqual(process.wait(timeout=12), expected_code)
+                self.assertFalse((path / "13").exists())
+                for pid in pids:
+                    with self.assertRaises(ProcessLookupError):
+                        os.kill(pid, 0)
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait()
+                for seed in (7, 11, 13):
+                    pid_file = path / str(seed)
+                    if not pid_file.exists():
+                        continue
+                    value = pid_file.read_text()
+                    if not value.isdigit():
+                        continue
+                    try:
+                        os.killpg(int(value), signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+
+    def test_interrupt_stops_replays_and_does_not_start_queued_seed(self):
+        self.assert_interruption_stops_replays(signal.SIGINT, 0)
+
+    def test_termination_stops_replays_and_does_not_start_queued_seed(self):
+        self.assert_interruption_stops_replays(signal.SIGTERM, 128 + signal.SIGTERM)
+
+    def test_timeout_stops_unresponsive_replay(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pid_file = Path(directory) / "pid"
+            child = (
+                "import os, pathlib, signal, sys, time; "
+                "signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+                "pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); time.sleep(60)"
+            )
+            processes = ReplayProcesses()
+            with self.assertRaises(subprocess.TimeoutExpired):
+                processes.run([sys.executable, "-c", child, str(pid_file)],
+                              cwd=directory, capture_output=True, text=True, timeout=1)
+            self.assertTrue(pid_file.exists())
+            with self.assertRaises(ProcessLookupError):
+                os.kill(int(pid_file.read_text()), 0)
+            self.assertFalse(processes.active)
 
 
 class CombineTests(unittest.TestCase):
@@ -340,7 +437,7 @@ class PipelineTests(unittest.TestCase):
         real_popen = subprocess.Popen
 
         def fake_popen(cmd, **kwargs):
-            if "src/run_fc.py" not in cmd:
+            if "src/run_fc.py" not in cmd and "src/category_bt.py" not in cmd:
                 return real_popen(cmd, **kwargs)
             completed = fake_run(cmd, cwd=kwargs.get("cwd"))
 
