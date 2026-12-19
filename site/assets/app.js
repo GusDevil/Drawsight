@@ -367,7 +367,7 @@
     const hm = f.models && f.models[0];
     if (hm && hm.margin != null) h += `<h4>Estimated margin</h4><p>Projected margin of the headline: <b>±${n1(hm.margin)} points</b>, from ${esc(hm.basis)}. Future coverage is not guaranteed. <a href="forecasts.html?type=${esc(e.type)}">See forecast comparisons</a></p>`;
     else if (m && m.p80 != null) h += `<h4>Estimated margin</h4><p>Historical margin <b>±${n1(m.p80)} points</b> (${esc(m.basis || 'tests')}, ${m.n} calls). Average miss ${n1(m.mae)} points${m.within5 != null ? `; ${pct(m.within5)} of calls within 5 points` : ''}. These results do not guarantee future coverage. <a href="forecasts.html?type=${esc(e.type)}">See forecast comparisons</a></p>`;
-    h += `<p class="small muted">Every forecast is saved before the round and scored after it. See the <a href="record.html">track record</a> and <a href="lookback.html">look back</a> at past weeks.</p>`;
+    h += `<p class="small muted">Where a comparable forecast was saved before a round, explore it alongside the confirmed result. See the <a href="record.html">track record</a> and <a href="lookback.html">look back</a> at past weeks; retrospective backtests are labelled separately.</p>`;
     return h;
   }
   // what the pool simulation is and what feeds it (shown wherever its numbers appear)
