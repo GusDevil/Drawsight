@@ -18,7 +18,7 @@ sys.path.insert(0, P)
 from live_pool_snapshot import select as select_live_pool_snapshot
 from scoring_comparability import comparable_forecasts
 from simulation_capacity import validate_healthcare, validate_standing
-from category_replay import load_replays, run_replays, validate_replay_seeds
+from category_replay import ReplayProcesses, load_replays, run_replays, validate_replay_seeds
 from adaptive_simulation import (
     compatible_model_identity, compatible_pending_identity, input_identity, precision_identity,
     precision_outputs_match_standing, run_adaptive, simulation_output_hashes,
@@ -41,10 +41,10 @@ def save_state():
     if review:
         st.update(status='review', review=review)
     json.dump(st, open(ST_F, 'w'), indent=1)
-def run(name, cmd, cwd=L, timeout=1800):
+def run(name, cmd, cwd=L, timeout=1800, command_runner=None):
     t0 = datetime.datetime.now()
     try:
-        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        r = (command_runner or subprocess.run)(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
         out = (r.stdout or '') + (r.stderr or ''); ok = r.returncode == 0
     except subprocess.TimeoutExpired:
         out, ok = 'TIMEOUT', False
@@ -379,9 +379,12 @@ if simulation_ok and (len(fresh) or seeds_changed or replay_retry or replay_stal
         st.update(status='review', pending_rebuild=True, last_run=NOW())
         save_state()
         sys.exit(1)
+    replay_processes = ReplayProcesses()
     replay_results = run_replays(
         simulation_seeds,
-        lambda seed: run(f'replay s{seed}', [sys.executable, 'src/category_bt.py', str(seed)], cwd=SBX, timeout=1800)[0],
+        lambda seed: run(f'replay s{seed}', [sys.executable, 'src/category_bt.py', str(seed)],
+                         cwd=SBX, timeout=1800, command_runner=replay_processes.run)[0],
+        cancel=replay_processes.cancel, handle_termination=True,
     )
     tests_ok = run('method tests', PY + [f'{P}/category_tests.py'], cwd=P)[0] if all(replay_results) else False
     if not tests_ok:

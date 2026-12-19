@@ -38,7 +38,8 @@ Zero-in-every-seed probabilities remain explicitly unresolved. Reaching an MCSE 
 measures random-seed noise only; it does not establish accuracy, model validity, or represent uncertainty
 from missing data and policy assumptions. Repeated MCSE checks are not a guaranteed sequential confidence
 procedure. Category replays run at most two seeds concurrently, then compare the same completed seed
-set; a failed replay blocks method tests and publication. They continue to exclude infeasible
+set; a failed replay blocks method tests and publication. On interruption or timeout their worker
+process groups are stopped. They continue to exclude infeasible
 realized-size rounds, which can bias their retrospective subset.
 
 ## Dec 2 2026 changes (evidence in data/)
