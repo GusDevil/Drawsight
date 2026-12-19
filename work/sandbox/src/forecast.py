@@ -10,9 +10,18 @@ def supported_cutoff(pool, day, kind, size, eligible):
         raise ValueError(f'{kind}: requested {size} invitations but only {eligible} simulated candidates are eligible')
     return pool.predict(day, kind, size)
 
+def cutoffs_for_scores(scores, sizes):
+    ordered = np.sort(scores)
+    return {str(size): int(ordered[-size]) for size in sizes}
+
 def supported_scenarios(pool, day, kind, scheduled_size, sizes, eligible):
-    supported_cutoff(pool, day, kind, scheduled_size, eligible)
-    return {str(size): supported_cutoff(pool, day, kind, size, eligible) for size in sizes if size <= eligible}
+    if scheduled_size > eligible:
+        raise ValueError(f'{kind}: requested {scheduled_size} invitations but only {eligible} simulated candidates are eligible')
+    sizes = [size for size in sizes if size <= eligible]
+    if not sizes:
+        return {}
+    ix = pool.ids(); scores, cdn = pool.score(day, ix, parts=True)
+    return cutoffs_for_scores(scores[pool.eligible(day, kind, ix, cdn)], sizes)
 
 def _open_day(d, history, today):
     # IRCC draws Mon-Fri, never on a federal holiday or in the Christmas break. A weekend date moves to the coming week;
@@ -113,15 +122,19 @@ def one(prm, seed, cec=True):
             dk = str((E.D0 + pd.Timedelta(days=d)).date())
             for ck in ('STEM', 'Trades', 'Education', 'Transport', 'SeniorManagers', 'Researchers'):
                 try:
-                    ix = P.ids(); sc_, cdn_ = P.score(d, ix, parts=True); k = int(P.eligible(d, ck, ix, cdn_).sum())
+                    ix = P.ids(); sc_, cdn_ = P.score(d, ix, parts=True); el_ = P.eligible(d, ck, ix, cdn_); k = int(el_.sum())
                     zs = [z for z in (100, 250, 500, 1000, 1500, 2000, 3000) if z <= k]
-                    out.setdefault('other', {})[dk + '_' + ck] = dict(kind=ck, by_size={str(z): supported_cutoff(P, d, ck, z, k) for z in zs}, n_eligible=k)
+                    out.setdefault('other', {})[dk + '_' + ck] = dict(kind=ck, by_size=cutoffs_for_scores(sc_[el_], zs), n_eligible=k)
                 except Exception as ex:
                     out.setdefault('other_err', {})[ck] = str(ex)[:200]
             res = {}
             pos, sc = P.rank_of(d, 'Healthcare', ref)
             for z in SIZES:
-                cut = supported_cutoff(P, d, 'Healthcare', z, len(sc))
+                if z > len(sc):
+                    raise ValueError(f'Healthcare: requested {z} invitations but only {len(sc)} simulated candidates are eligible')
+            cutoffs = cutoffs_for_scores(sc, SIZES)
+            for z in SIZES:
+                cut = cutoffs[str(z)]
                 res[str(z)] = dict(cutoff=cut, invited=bool(pos is not None and pos <= z), rank=pos)
             res['n_eligible'] = len(sc)
             res['ref_score'] = int(P.score(d, np.array([ref]))[0])
