@@ -68,7 +68,19 @@ async function render(week, challenger = []) {
   }]});
   assert.match(legacy['#history-results'].innerHTML, /scenario status unknown/);
   assert.match(legacy['#history-results'].innerHTML, /No comparable saved forecasts/);
-  assert.doesNotMatch(legacy['#wk-body'].innerHTML, /Best models, saved before the round/);
+  assert.doesNotMatch(legacy['#wk-body'].innerHTML, /Models from pre-round forecasts/);
+  const reconstructed = await render({monday: '2026-12-07', week_call: null, rounds: [{
+    n: 1, type: 'CEC', date: '2026-12-09', size: 2000, cutoff: 510, models: [],
+    matched: [
+      {family: 'Pool simulation', value: 512, error: 2, how: 'extended',
+        conditional_scenario: false, made_at: '2026-12-08'},
+      {family: 'Two-model average', value: 511, error: 1, how: 'exact',
+        conditional_scenario: false, made_at: '2026-12-08'}
+    ]
+  }]});
+  assert.match(reconstructed['#wk-body'].innerHTML, /extended to this size/);
+  assert.match(reconstructed['#wk-body'].innerHTML, /inputs saved by 2026-12-08; average may be calculated after the round/);
+  assert.match(reconstructed['#wk-body'].innerHTML, /not proof of prospective accuracy/);
   const scored = await render({monday: '2026-12-07', week_call: null, rounds: [{
     n: 1, type: 'CEC', date: '2026-12-09', size: 2000, cutoff: 510, models: [], matched: []
   }]}, [{round: '1', type: 'CEC', date: '2026-12-09', size: 2000, actual: 510, status: 'scored',
