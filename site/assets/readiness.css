@@ -1,0 +1,22 @@
+.readiness-list { padding-left: 20px; }
+.readiness-list li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.readiness-list label { color: var(--ink); margin: 0 0 3px; }
+.readiness-list input[type=checkbox] { min-height: 24px; }
+.readiness-list a { font-size: 14.5px; }
+.readiness-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 12px 0 22px; }
+.readiness-dates > div { min-width: 0; }
+.readiness-dates label { display: block; }
+.readiness-dates input[type=date] { max-width: 100%; }
+.readiness-dates p { margin: 5px 0 0; }
+.readiness-tool { margin: 18px 0; }
+.readiness-tool h3 { margin-top: 0; }
+.readiness-work-periods, .readiness-funds-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.readiness-work-periods > div { background: var(--paper); border-radius: var(--r); padding: 12px; min-width: 0; }
+.readiness-work-periods h4 { margin: 0 0 6px; }
+.readiness-work-periods label { display: block; }
+.readiness-funds-fields { grid-template-columns: minmax(200px, 1fr) minmax(140px, .7fr); }
+.readiness-option { display: flex; align-items: start; gap: 8px; }
+.readiness-option input { width: auto; min-height: 24px; flex: none; }
+@media (max-width: 640px) {
+  .readiness-dates, .readiness-work-periods, .readiness-funds-fields { grid-template-columns: 1fr; }
+}

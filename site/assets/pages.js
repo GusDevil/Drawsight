@@ -15,6 +15,220 @@
   };
   P.eligibleFor = eligibleFor;
 
+  function readinessDateAfterYears(value, years) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+    if (!match) return '';
+    const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+    const targetYear = year + years;
+    const maxDay = new Date(Date.UTC(targetYear, month, 0)).getUTCDate();
+    const sourceMaxDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    if (month < 1 || month > 12 || day < 1 || day > sourceMaxDay) return '';
+    return `${targetYear}-${String(month).padStart(2, '0')}-${String(Math.min(day, maxDay)).padStart(2, '0')}`;
+  }
+  function readinessDaysUntil(value, today) {
+    const parse = date => {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || '');
+      if (!match) return NaN;
+      const [year, month, day] = match.slice(1).map(Number);
+      const time = Date.UTC(year, month - 1, day);
+      const normalized = new Date(time);
+      return normalized.getUTCFullYear() === year && normalized.getUTCMonth() === month - 1 && normalized.getUTCDate() === day ? time : NaN;
+    };
+    const target = parse(value), current = parse(today);
+    return Number.isFinite(target) && Number.isFinite(current) ? Math.round((target - current) / 86400000) : null;
+  }
+  function cecQualifyingHours(periods) {
+    let total = 0;
+    for (const period of periods) {
+      const weeks = Number(period.weeks), hours = Number(period.hoursPerWeek);
+      if (!Number.isFinite(weeks) || !Number.isFinite(hours) || weeks < 0 || weeks > 156 || hours < 0 || hours > 168) return null;
+      total += Math.min(hours, 30) * weeks;
+    }
+    return total;
+  }
+  const proofFundsAmounts = [15263, 19001, 23360, 28362, 32168, 36280, 40392];
+  function proofFundsAmount(familySize) {
+    if (!Number.isInteger(familySize) || familySize < 1 || familySize > 99) return null;
+    return familySize <= 7 ? proofFundsAmounts[familySize - 1] : proofFundsAmounts[6] + (familySize - 7) * 4112;
+  }
+  function proofFundsRequirement(program, authorizedToWork, hasValidOffer) {
+    if (program === 'CEC') return 'not-required';
+    if (program === 'FSW' || program === 'FST') return authorizedToWork && hasValidOffer ? 'exception-may-apply' : 'required';
+    return 'unknown';
+  }
+  P.readinessDateAfterYears = readinessDateAfterYears;
+  P.readinessDaysUntil = readinessDaysUntil;
+  P.cecQualifyingHours = cecQualifyingHours;
+  P.proofFundsAmount = proofFundsAmount;
+  P.proofFundsRequirement = proofFundsRequirement;
+  P.readiness = async function () {
+    const form = $('#readiness-form');
+    if (!form) return;
+    const checks = $$('[data-check]', form), dates = $$('[data-date]', form);
+    const progress = $('#readiness-progress'), status = $('#readiness-status');
+    const key = 'ds_readiness_v1';
+    const dateGuidance = new Map(dates.map(input => {
+      const output = $(`[data-date-status="${input.dataset.date}"]`, form);
+      return [input.dataset.date, output ? output.textContent : ''];
+    }));
+    const saved = {checks: {}, dates: {}};
+    const validDate = value => value === '' || readinessDaysUntil(value, value) === 0;
+    let storageError = '';
+    const setStatus = (message, error) => {
+      status.textContent = message;
+      status.className = error ? 'small alert' : 'small muted';
+    };
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (raw !== null) {
+        const parsed = JSON.parse(raw);
+        if (!parsed || parsed.version !== 1 || !parsed.checks || !parsed.dates) throw new Error('Saved checklist has an unsupported format.');
+        checks.forEach(input => {
+          if (typeof parsed.checks[input.dataset.check] === 'boolean') {
+            saved.checks[input.dataset.check] = parsed.checks[input.dataset.check];
+            input.checked = saved.checks[input.dataset.check];
+          }
+        });
+        dates.forEach(input => {
+          const value = parsed.dates[input.dataset.date];
+          if (typeof value === 'string' && validDate(value)) {
+            saved.dates[input.dataset.date] = value;
+            input.value = value;
+          }
+        });
+      }
+    } catch (error) {
+      storageError = error.message || 'Browser storage is unavailable.';
+      setStatus(`Could not load a saved checklist: ${storageError} You can still use the page, but saved progress may not be available.`, true);
+    }
+    const dateText = value => {
+      const [year, month, day] = value.split('-').map(Number);
+      return new Intl.DateTimeFormat('en-CA', {dateStyle: 'long'}).format(new Date(year, month - 1, day));
+    };
+    const todayText = () => {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    };
+    const updateDates = () => dates.forEach(input => {
+      const output = $(`[data-date-status="${input.dataset.date}"]`, form);
+      if (!output) return;
+      if (!input.value) {
+        output.textContent = dateGuidance.get(input.dataset.date) || '';
+        return;
+      }
+      if (!validDate(input.value)) {
+        output.textContent = 'Enter a valid calendar date.';
+        return;
+      }
+      if (input.dataset.date === 'ita') {
+        const days = readinessDaysUntil(input.value, todayText());
+        output.textContent = days < 0 ? `The date you entered has passed. Check your IRCC account for the current instructions.` :
+          days === 0 ? 'The date you entered is today. Check your IRCC account for the exact deadline and time.' :
+          `${days} days until the date you entered. Check your IRCC account for the exact deadline and time.`;
+        return;
+      }
+      const years = input.dataset.date === 'profile' ? 1 : input.dataset.date === 'language' ? 2 : 5;
+      const due = readinessDateAfterYears(input.value, years);
+      const days = readinessDaysUntil(due, todayText());
+      const label = input.dataset.date === 'profile' ? '12-month profile-expiry reminder' :
+        input.dataset.date === 'language' ? 'two-year language-result reminder' : 'five-year ECA reminder';
+      output.textContent = `${label}: ${dateText(due)}${days < 0 ? ' (date has passed)' : days === 0 ? ' (today)' : ` (${days} days away)`}. Approximate only; verify current validity and dates with IRCC.`;
+    });
+    const updateProgress = () => {
+      const done = checks.filter(input => input.checked).length;
+      progress.textContent = `${done} of ${checks.length} checklist items marked complete.`;
+    };
+    const save = () => {
+      const state = {version: 1, checks: {}, dates: {}};
+      checks.forEach(input => { state.checks[input.dataset.check] = input.checked; });
+      dates.forEach(input => { state.dates[input.dataset.date] = validDate(input.value) ? input.value : ''; });
+      try {
+        window.localStorage.setItem(key, JSON.stringify(state));
+        storageError = '';
+        setStatus('Saved in this browser only. These details are not sent to DrawSight.', false);
+      } catch (error) {
+        storageError = error.message || 'Browser storage is unavailable.';
+        setStatus(`Could not save this checklist in your browser: ${storageError}`, true);
+      }
+      updateProgress();
+      updateDates();
+    };
+    checks.forEach(input => input.addEventListener('change', save));
+    dates.forEach(input => input.addEventListener('change', save));
+    const clear = $('#readiness-clear');
+    if (clear) clear.addEventListener('click', () => {
+      try {
+        window.localStorage.removeItem(key);
+        checks.forEach(input => { input.checked = false; });
+        dates.forEach(input => { input.value = ''; });
+        storageError = '';
+        setStatus('Checklist cleared from this browser.', false);
+        updateProgress();
+        updateDates();
+      } catch (error) {
+        setStatus(`Could not clear this checklist from your browser: ${error.message || 'Browser storage is unavailable.'}`, true);
+      }
+    });
+    const workResult = $('#cec-work-result');
+    const workPeriods = $$('[data-cec-period]');
+    if (workResult && workPeriods.length) {
+      const updateWorkHours = () => {
+        const periods = [];
+        for (const row of workPeriods) {
+          const weeksInput = $('[data-cec-weeks]', row), hoursInput = $('[data-cec-hours]', row);
+          const weeksBlank = !weeksInput.value, hoursBlank = !hoursInput.value;
+          if (weeksBlank && hoursBlank) continue;
+          if (weeksBlank || hoursBlank) {
+            workResult.textContent = 'Enter both weeks and combined hours per week for each period, or leave both blank.';
+            return;
+          }
+          periods.push({weeks: Number(weeksInput.value), hoursPerWeek: Number(hoursInput.value)});
+        }
+        if (!periods.length) {
+          workResult.textContent = 'Enter one or more periods to estimate hours toward IRCC\'s 1,560-hour reference.';
+          return;
+        }
+        const total = cecQualifyingHours(periods);
+        if (total === null) {
+          workResult.textContent = 'Use weeks from 0 to 156 and combined hours per week from 0 to 168.';
+          return;
+        }
+        const counted = Math.min(total, 1560);
+        const remaining = Math.max(0, 1560 - counted);
+        workResult.textContent = `Estimated countable hours: ${counted.toLocaleString('en-CA', {maximumFractionDigits: 1})} of 1,560 reference hours${remaining ? `; about ${remaining.toLocaleString('en-CA', {maximumFractionDigits: 1})} more to reach that reference` : '; at or above that reference'}. IRCC caps countable work at 30 hours per week. This is not an eligibility decision.`;
+      };
+      workPeriods.forEach(row => $$('[data-cec-weeks], [data-cec-hours]', row).forEach(input =>
+        input.addEventListener('input', updateWorkHours)));
+      updateWorkHours();
+    }
+    const fundsProgram = $('#funds-program'), familySize = $('#funds-family-size');
+    const fundsAuthorized = $('#funds-authorized'), fundsJobOffer = $('#funds-job-offer'), fundsResult = $('#funds-result');
+    if (fundsProgram && familySize && fundsAuthorized && fundsJobOffer && fundsResult) {
+      const updateFunds = () => {
+        const requirement = proofFundsRequirement(fundsProgram.value, fundsAuthorized.checked, fundsJobOffer.checked);
+        if (requirement === 'unknown') {
+          fundsResult.textContent = 'Select your Express Entry program. If you are unsure, review IRCC program eligibility before relying on this checker.';
+        } else if (requirement === 'not-required') {
+          fundsResult.textContent = 'IRCC says Canadian Experience Class applicants do not need to show proof of funds. Confirm the current instructions for your situation.';
+        } else if (requirement === 'exception-may-apply') {
+          fundsResult.textContent = 'IRCC says the proof-of-funds exception may apply when you are authorized to work in Canada and have a valid job offer. Verify that both conditions and all current instructions apply to you.';
+        } else {
+          const size = Number(familySize.value);
+          const amount = proofFundsAmount(size);
+          fundsResult.textContent = amount === null
+            ? 'Enter a whole-number family size from 1 to 99.'
+            : `The IRCC table lists ${amount.toLocaleString('en-CA')} CAD for a family size of ${size}. Verify the current amount and rules on IRCC’s page before relying on it.`;
+        }
+      };
+      [fundsProgram, familySize].forEach(input => input.addEventListener('input', updateFunds));
+      [fundsProgram, familySize, fundsAuthorized, fundsJobOffer].forEach(input => input.addEventListener('change', updateFunds));
+      updateFunds();
+    }
+    if (!storageError) setStatus('Ready. Changes are saved only in this browser.', false);
+    updateProgress();
+    updateDates();
+  };
+
   // size explorer: cutoff for any round size, interpolated on log size between the sizes the models forecast
   function cutAtSize(rows, z) {
     const r = rows.filter(x => x.size && x.cutoff != null).sort((a, b) => a.size - b.size);
