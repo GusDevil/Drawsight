@@ -1,22 +1,22 @@
 {
  "current week-call model": {
-  "brier": 0.16873674157162152,
-  "logloss": 0.5292166736732461
+  "brier": 0.16809432287551415,
+  "logloss": 0.5278613057810443
  },
  "overall rate only": {
-  "brier": 0.17901615508057864,
-  "logloss": 0.5569148366419859
+  "brier": 0.17629987369825945,
+  "logloss": 0.5504709023598411
  },
  "days since last healthcare round (lognormal gaps)": {
-  "brier": 0.16620385617424602,
-  "logloss": 0.515276455537089
+  "brier": 0.16372161833730017,
+  "logloss": 0.509600379089388
  },
  "days since last (empirical gaps, smoothed)": {
-  "brier": 0.19475133573269157,
-  "logloss": 0.6455470660245982
+  "brier": 0.19079926361908084,
+  "logloss": 0.6330609143650766
  },
  "half current + half lognormal": {
-  "brier": 0.16410787060457008,
-  "logloss": 0.5122740875791253
+  "brier": 0.16248459756405323,
+  "logloss": 0.5088322616745469
  }
 }
