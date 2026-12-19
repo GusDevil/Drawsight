@@ -380,10 +380,63 @@ class PipelineTests(unittest.TestCase):
             ),
         )
         commands = [cmd for cmd in self.commands if "src/run_fc.py" in cmd]
-        self.assertEqual(len(commands), 20)
-        self.assertEqual({json.loads(cmd[6])[0] for cmd in commands}, {7, 11, 13, 14, 15})
+        self.assertEqual(len(commands), 12)
+        self.assertEqual({json.loads(cmd[6])[0] for cmd in commands}, {13, 14, 15})
         replays = [cmd[-1] for cmd in self.commands if "src/category_bt.py" in cmd]
         self.assertEqual(replays, ["7", "11", "13", "14", "15"])
+
+    def test_pending_simulation_reuses_generated_prefix_and_complete_model(self):
+        state_path = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_path.read_text())
+        settings = json.loads((self.work / "pipeline/simulation_settings.json").read_text())
+        today = pd.Timestamp.now(tz="America/Toronto").date().isoformat()
+        prefix = "r46120261218232741472186"
+        state["pending_simulation"] = {
+            "prefix": prefix,
+            "input_identity": input_identity(self.work, settings, None, today),
+        }
+        state_path.write_text(json.dumps(state))
+        scenario = {
+            str(size): {"cutoff": 500 - size // 1000, "rank": 3000, "invited": True}
+            for size in SIZES
+        }
+        scenario.update(
+            n_eligible=10000, hc_above_491=1000,
+            n_eq={str(score): 100 for score in range(480, 501)},
+        )
+        for pile in ("0", "0.17"):
+            for name in ("cec", "nocec"):
+                path = self.work / "sandbox/data" / f"{prefix}A_s7_p{pile}_{name}.json"
+                path.write_text(json.dumps({"by_date": {"2099-01-01": scenario}}))
+
+        state, _ = self.execute(feed="direct", simulation_outputs=True)
+        commands = [cmd for cmd in self.commands if "src/run_fc.py" in cmd]
+        self.assertEqual(state["status"], "ok")
+        self.assertTrue(commands)
+        self.assertTrue(all(cmd[2].startswith(prefix) for cmd in commands))
+        self.assertFalse(any(cmd[2] == prefix + "A" and json.loads(cmd[6]) == [7]
+                             for cmd in commands))
+        standing = json.loads((self.work / "sandbox/data/standing.json").read_text())
+        self.assertEqual(standing["A"], prefix + "A")
+
+    def test_pending_simulation_rejects_mismatched_identity_and_invalid_prefix(self):
+        state_path = self.work / "pipeline/machine_state.json"
+        original_state = json.loads(state_path.read_text())
+        settings = json.loads((self.work / "pipeline/simulation_settings.json").read_text())
+        today = pd.Timestamp.now(tz="America/Toronto").date().isoformat()
+        identity = input_identity(self.work, settings, None, today)
+        prefix = "r46120261218232741472186"
+        for pending in (
+            {"prefix": prefix, "input_identity": {**identity, "schedule_as_of": "2000-01-01"}},
+            {"prefix": "../outside", "input_identity": identity},
+        ):
+            with self.subTest(pending=pending):
+                state_path.write_text(json.dumps({**original_state, "pending_simulation": pending}))
+                state, _ = self.execute(failed="run_fc.py", feed="direct")
+                commands = [cmd for cmd in self.commands if "src/run_fc.py" in cmd]
+                self.assertTrue(commands)
+                self.assertNotEqual(commands[0][2], pending["prefix"] + "A")
+                self.assertEqual(state["status"], "review")
 
     def test_changed_standing_output_invalidates_its_precision_report(self):
         standing_path = self.work / "sandbox/data/standing.json"

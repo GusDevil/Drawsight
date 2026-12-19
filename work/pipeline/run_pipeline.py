@@ -270,7 +270,7 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
     pending = st.get('pending_simulation')
     if (isinstance(pending, dict) and pending.get('input_identity') == current_identity
             and isinstance(pending.get('prefix'), str)
-            and re.fullmatch(r'r[0-9]+[0-9]{20,}_[A-Za-z0-9]+', pending['prefix'])):
+            and re.fullmatch(r'r[0-9]{21,}', pending['prefix'])):
         pre = pending['prefix']
     else:
         pre = f'r{int(last["round"])}{datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S%f")}'
