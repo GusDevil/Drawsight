@@ -250,7 +250,7 @@ class PipelineTests(unittest.TestCase):
         for name in ("accuracy_log.csv",):
             (self.work / "ee_model/live" / name).unlink(missing_ok=True)
 
-    def execute(self, failed=None, feed=None, real_combine=False, simulation_outputs=False, corrupt_snapshot_output=False, omit_seed=None, schedule_auto=None, force=False):
+    def execute(self, failed=None, feed=None, real_combine=False, simulation_outputs=False, corrupt_snapshot_output=False, omit_seed=None, schedule_auto=None, force=False, fail_first_worker=False):
         calls = []
         self.commands = []
         self.simulation_snapshots = []
@@ -281,6 +281,8 @@ class PipelineTests(unittest.TestCase):
                 )
                 return subprocess.CompletedProcess(cmd, result.returncode, result.stdout, result.stderr)
             code = 1 if name == failed or (name == "fetch_ircc.py" and feed == "failed") else 0
+            if name == "run_fc.py" and fail_first_worker and calls.count("run_fc.py") == 1:
+                code = 1
             if name == "run_fc.py" and not code and simulation_outputs:
                 for seed in json.loads(cmd[6]):
                     if seed == omit_seed:
@@ -550,6 +552,17 @@ class PipelineTests(unittest.TestCase):
         self.assertFalse(any("Healthcare combination unavailable because" in item
                              for item in state["review"]))
         self.assertTrue(state["pending_rebuild"])
+
+    def test_successful_worker_retry_clears_only_the_recovered_failure(self):
+        state, calls = self.execute(force=True, simulation_outputs=True, fail_first_worker=True)
+        self.assertIn("combine_auto.py", calls)
+        self.assertFalse(any("simulation " in item and "step failed" in item
+                             for item in state["review"]))
+        self.assertEqual(len([step for step in state["steps"]
+                              if step["status"] == "recovered"
+                              and step["step"].startswith("simulation ")]), 1)
+        self.assertFalse(any(step["status"] == "failed" and step["step"].startswith("simulation ")
+                             for step in state["steps"]))
 
     def test_real_missing_healthcare_date_fails_pipeline_closed(self):
         data = self.work / "sandbox/data"
