@@ -304,12 +304,19 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
             os.environ['DRAWSIGHT_LIVE_POOL_SNAPSHOT'] = json.dumps(
                 {'as_of': live_snapshot['as_of'], 'counts': live_snapshot['counts']})
         try:
+            name = f'simulation {model} seed {seed}'
             ok, _ = run_group(
-                f'simulation {model} seed {seed}',
+                name,
                 [sys.executable, 'src/run_fc.py', prefixes[model], extra,
                  str(os.cpu_count() or 2), piles, json.dumps([seed]), 'auto'],
                 cwd=SBX, timeout=max(1, min(5400, int(remaining))),
             )
+            if ok:
+                for step in steps:
+                    if step['step'] == name and step['status'] == 'failed':
+                        step['status'] = 'recovered'
+                failure = f'{name} step failed; see machine run log'
+                review[:] = [item for item in review if item != failure]
             return ok
         finally:
             os.environ.pop('DRAWSIGHT_LIVE_POOL_SNAPSHOT', None)
