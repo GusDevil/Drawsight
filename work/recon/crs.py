@@ -8,11 +8,20 @@ LANG_S = {4: 6, 5: 6, 6: 9, 7: 17, 8: 23, 9: 31, 10: 34}; LANG_M = {4: 6, 5: 6, 
 CDN_S = np.array([0, 40, 53, 64, 72, 80]); CDN_M = np.array([0, 35, 46, 56, 63, 70])
 SP_EDU = np.array([2, 6, 7, 8, 9, 10, 10]); SP_CDN = np.array([0, 5, 7, 8, 9, 10])
 def _lang(clb, table):            # clb: (n,4) ints 0..12
-    c = np.clip(clb, 0, 10); out = np.zeros(c.shape)
+    c = np.clip(clb, 0, 10)
+    if np.issubdtype(c.dtype, np.integer):
+        points = np.zeros(11)
+        for k, v in table.items():
+            if 4 <= k <= 10: points[k] = v
+        return points[c].sum(1)
+    out = np.zeros(c.shape)
     for k, v in table.items(): out[c == k] = v
     out[c < 4] = 0; return out.sum(1)
 def _sp_lang(clb):
-    c = np.clip(clb, 0, 10); return np.where(c >= 9, 5, np.where(c >= 7, 3, np.where(c >= 5, 1, 0))).sum(1)
+    c = np.clip(clb, 0, 10)
+    if np.issubdtype(c.dtype, np.integer):
+        return np.array([0, 0, 0, 0, 0, 1, 1, 3, 3, 5, 5])[c].sum(1)
+    return np.where(c >= 9, 5, np.where(c >= 7, 3, np.where(c >= 5, 1, 0))).sum(1)
 def crs(age, edu, clb, cdn, frn, spouse, sp_edu=None, sp_clb=None, sp_cdn=None, cdn_edu=0, sib=0, french=0):
     """Vectorised. edu/sp_edu: index into EDU; clb, sp_clb: (n,4); cdn, sp_cdn: years (capped 5); frn: foreign years; returns dict of parts."""
     n = len(age); sp = spouse.astype(bool)
