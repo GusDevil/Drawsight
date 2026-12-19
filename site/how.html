@@ -31,12 +31,20 @@
       <div class="status-bar" role="status"><div class="wrap" id="statusbar"><span class="indep">Independent. Not IRCC or the Government of Canada.</span><span>Latest data loads when JavaScript is enabled.</span></div></div></header>
 <!-- SHARED_HEADER_END -->
 <main id="main"><div class="wrap"><h1>How our forecasts work</h1>
-<p class="lede">We use past IRCC draws, published pool information and statistical estimates to explore what may happen next.</p>
-<h2>Simulated, not actual people</h2><p>Some forecasts use fictional candidate profiles based on published pool data and assumptions. These profiles are not IRCC records and do not reveal the real individuals in the pool.</p>
-<h2>Understanding the estimates</h2><p>Forecasts, chances and ranges are estimates, not facts or announcements. IRCC decides when draws happen, their size and their cutoff. Actual results can differ, especially when rules change or a category has few past draws.</p>
-<p>Invitation estimates do not account for IRCC's tie-breaking dates. Ranges are based on historical results or assumptions and are not guarantees.</p>
-<h2>See the results</h2><p>Compare saved forecasts with confirmed draws and explore their misses in the <a href="lookback.html">past-week explorer</a> and <a href="record.html">track record</a>.</p></div></main>
+<p class="lede">DrawSight combines published IRCC information with statistical models and simulated pools. Here is what that means for an estimate you see on this site.</p>
+<h2>What goes into a forecast?</h2>
+<p>We use <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations.html">IRCC's published invitation rounds</a> and pool information. The <a href="pool.html">pool page</a> shows the date of the latest published snapshot: it groups candidates into score bands and does not reveal who is eligible for each category.</p>
+<p>Some estimates use statistical models based on past results. Others use fictional candidate profiles constructed from published data and assumptions. These profiles are not IRCC records, and matching a published score band does not prove that the simulated people or their category eligibility match the real pool.</p>
+<h2>Why show different invitation sizes?</h2>
+<p>IRCC decides the round type and how many invitations to issue. DrawSight compares possible sizes because a cutoff estimate depends on that choice; a result for one size is not a prediction that IRCC will choose it. Compare scenarios for the same category and date, and treat missing scenarios as unavailable rather than extrapolating them.</p>
+<h2>How to judge an estimate</h2>
+<p>Use the <a href="lookback.html">past-week explorer</a> and <a href="record.html">track record</a> to compare saved forecasts with confirmed outcomes. A forecast saved before a draw is different from a backtest on historical data. When comparing cutoff errors, use a forecast for the actual invitation size where possible: for example, an estimate of 500 followed by a cutoff of 510 has an absolute error of 10 points, but that one result does not establish future accuracy.</p>
+<p>Some historical comparisons use reconstructed forecasts or settings informed by later data. They are useful for exploration, not proof of performance on a genuinely unseen future period. Small category histories also make comparisons less reliable.</p>
+<h2>Limits and updates</h2>
+<p>Ranges and chances depend on assumptions and past data, not guarantees. Reducing random simulation noise does not remove model uncertainty or prove that a forecast is accurate. The estimates do not account for IRCC's tie-breaking dates or establish individual eligibility.</p>
+<p>When a simulation rebuild cannot be completed, DrawSight retains the previous standing simulation results instead of presenting incomplete work as a new verified result. Check the site's update and review notices before relying on a forecast; IRCC can change rules or draw patterns without warning.</p>
+<p>DrawSight is independent and does not provide immigration or legal advice. Check <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry.html">IRCC's current Express Entry information</a> for your circumstances.</p></div></main>
 <script src="assets/app.js?v=202612150630" defer></script>
-<script src="assets/pages.js?v=202612160600" defer></script>
+<script src="assets/pages.js?v=202612190900" defer></script>
 </body>
 </html>
