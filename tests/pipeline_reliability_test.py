@@ -849,6 +849,34 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(all(model["conditional_scenario"] is None for model in module["models_for"](458)))
         self.assertEqual(module["matched"](module["RB"][458]), [])
 
+    def test_export_labels_reconstructed_average_and_margin_evidence(self):
+        site = self.work / "site"
+        with mock.patch.dict(os.environ, {"EE_WORK": str(WORK)}), \
+             mock.patch.object(sys, "argv", ["export_site.py", str(site), "--today", "2026-12-13"]), \
+             contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            module = runpy.run_path(str(self.work / "pipeline/export_site.py"))
+        matched = module["matched"]
+        models = [
+            {"family": "Pool simulation", "source": "sim", "made_at": "2026-12-01",
+             "conditional_scenario": False, "size_used": "2000", "forecast": 500,
+             "low": None, "high": None, "label": "simulation"},
+            {"family": "Equation model", "source": "eq", "made_at": "2026-12-01",
+             "conditional_scenario": False, "size_used": "2000", "forecast": 510,
+             "low": None, "high": None, "label": "equation"},
+        ]
+        with mock.patch.dict(matched.__globals__, {"models_for": lambda _: models, "FH": {}}):
+            result = matched({"n": 1, "type": "CEC", "size": 2000, "cutoff": 507})
+        average = next(row for row in result if row["family"] == "Two-model average")
+        self.assertEqual(average["value"], 505)
+        self.assertEqual(average["how"], "from the two above")
+
+        margin_for = module["margin_for"]
+        with mock.patch.dict(module["LIVE_MISS"], {"CEC": {"Pool simulation": [10000]}}):
+            margin, basis, live = margin_for("CEC", "Pool simulation")
+        self.assertEqual(margin, 10000)
+        self.assertEqual(live, [10000])
+        self.assertIn("saved or reconstructed forecast errors", basis)
+
     def test_blend_requires_matching_date_and_both_components(self):
         site = self.work / "site"
         with mock.patch.dict(os.environ, {"EE_WORK": str(WORK)}), \

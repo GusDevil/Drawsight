@@ -522,7 +522,7 @@ def matched(rnd):
     sim, main = out.get('Pool simulation'), out.get('Main model (headline at the time)') or out.get('Headline (two models combined)') or out.get('Equation model')
     if sim and main and 'Headline (two models combined)' not in out:
         v = (sim['value'] + main['value']) / 2; mg = max(p80_of(tp, 'avg_sim_ens') or 0, p80_of(tp, 'ensemble') or 0) or None   # never narrower than the strict test
-        out['Two-model average'] = dict(family='Two-model average', value=r1(v), how='exact' if sim['how'] == main['how'] == 'exact' else 'from the two above', margin=r1(mg) if mg else None,
+        out['Two-model average'] = dict(family='Two-model average', value=r1(v), how='from the two above', margin=r1(mg) if mg else None,
                                         margin_basis='typical miss in tests' if mg else '', made_at=max(sim['made_at'], main['made_at']), label='average of the two models',
                                         error=r1(v - act), in_margin=(abs(v - act) <= mg) if mg else None, conditional_scenario=False)
     order = ['Pool simulation', 'Headline (two models combined)', 'Main model (headline at the time)', 'Two-model average', 'Equation model', 'Statistical model', 'Size-moved last cutoff', 'Mean of last 3']
@@ -556,7 +556,7 @@ def margin_for(tp, family, stated=None):
     live = LIVE_MISS.get(tp, {}).get(family, [])
     if live:
         lp = float(np.percentile(live, 80))
-        if base is None or lp > base: base, basis = lp, f'its live misses since Nov 3 ({len(live)})'
+        if base is None or lp > base: base, basis = lp, f'saved or reconstructed forecast errors since Nov 3 ({len(live)})'
     return (r1(base) if base is not None else None), basis, [r1(v) for v in live]
 def our_call(rnd):
     """What we said before this round (primary forecast scored by score.py), if anything."""
