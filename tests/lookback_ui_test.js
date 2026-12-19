@@ -39,12 +39,19 @@ async function render(week, challenger = []) {
   assert.match(round['#wk-body'].innerHTML, /±4/);
   assert.match(round['#wk-body'].innerHTML, /\+2/);
   assert.match(round['#history-results'].innerHTML, /2 saved forecasts; 1 comparable at the actual size/);
+  assert.match(round['#history-results'].innerHTML, /Not comparable/);
   assert.match(round['#history-results'].innerHTML, /Average absolute miss<\/b><div class="num">2 points/);
   assert.match(round['#history-results'].innerHTML, /1 of 1/);
   round['#history-model'].value = 'second';
   round['#history-model'].listeners.change();
   assert.match(round['#history-results'].innerHTML, /1 saved forecast; 0 comparable at the actual size/);
   assert.match(round['#history-results'].innerHTML, /No comparable saved forecasts/);
+  const mismatchedHeadline = await render({monday: '2026-12-07', week_call: null, rounds: [{
+    n: 1, type: 'CEC', date: '2026-12-09', size: 2000, cutoff: 510, models: [], matched: [],
+    ours: {forecast: 500, error: -10, size_used: '1000', conditional_scenario: false, made_at: '2026-12-08'}
+  }]});
+  assert.match(mismatchedHeadline['#wk-body'].innerHTML, /Not comparable/);
+  assert.match(mismatchedHeadline['#wk-body'].innerHTML, /forecast for 1000 invited/);
   const conditional = await render({monday: '2026-12-07', week_call: null, rounds: [{
     n: 1, type: 'CEC', date: '2026-12-09', size: 2000, cutoff: 510, matched: [], models: [
       {family: 'Model', source: 'conditional', made_at: '2026-12-08', size_used: '2000',
