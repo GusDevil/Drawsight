@@ -53,6 +53,34 @@ class SimulationPrecisionTests(unittest.TestCase):
         self.assertEqual(summarize(unstable, 1, 0.01, 0, 5)["status"], "continue_sampling")
         self.assertEqual(summarize(unstable[:4], 1, 0.01, 0, 5)["status"], "insufficient_seeds")
 
+    def test_category_precision_requires_all_published_comparison_components(self):
+        groups = ("2027-01-07_SeniorManagers:500", "2027-01-07_CEC:3000")
+        vectors = []
+        for seed in range(5):
+            vector = {"cutoff:healthcare": 500}
+            for group in groups:
+                for model in ("A", "B"):
+                    for pile in PILES[model]:
+                        vector[f"category_cutoff:{model}:{pile}:{group}"] = (
+                            300 + 100 * (seed % 2) if group == groups[0] else 500
+                        )
+            vectors.append(vector)
+        missing = f"category_cutoff:A:0:{groups[0]}"
+        vectors[0].pop(missing)
+        result = summarize(vectors, 1, 0.01, 0, 5)
+        self.assertEqual(result["status"], "sampled_mcse_target_met")
+        self.assertEqual(result["category_comparisons_not_publishable"], [groups[0]])
+        self.assertNotIn(f"category_cutoff:B:0:{groups[0]}", result["metrics"])
+        self.assertIn(missing, result["metrics_not_common_to_all_seeds"])
+        self.assertNotIn(f"category_cutoff:B:0:{groups[0]}",
+                         result["metrics_not_common_to_all_seeds"])
+        self.assertIn(f"category_cutoff:B:0:{groups[1]}", result["metrics"])
+
+        vectors[0][missing] = 300
+        result = summarize(vectors, 1, 0.01, 0, 5)
+        self.assertEqual(result["category_comparisons_not_publishable"], [])
+        self.assertEqual(result["status"], "continue_sampling")
+
     def test_adaptive_settings_reject_missing_or_invalid_precision(self):
         base = {"seeds": [7, 11], "adaptive": {
             "minimum_seeds": 5, "cutoff_mcse_points": 1, "probability_mcse": 0.01,

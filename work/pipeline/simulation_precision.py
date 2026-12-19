@@ -94,9 +94,26 @@ def summarize(vectors, absolute_cutoff, absolute_probability, relative, minimum)
     for vector in vectors[1:]:
         common.intersection_update(vector)
         all_keys.update(vector)
+    omitted = sorted(all_keys - common)
+    category_groups = {
+        key.split(":", 3)[3]
+        for key in all_keys if key.startswith("category_cutoff:")
+    }
+    unavailable_categories = sorted(
+        group for group in category_groups
+        if not all(
+            f"category_cutoff:{model}:{pile}:{group}" in common
+            for model in ("A", "B") for pile in PILES[model]
+        )
+    )
+    unavailable_set = set(unavailable_categories)
+    common = {
+        key for key in common
+        if not (key.startswith("category_cutoff:")
+                and key.split(":", 3)[3] in unavailable_set)
+    }
     if not common:
         raise ValueError("Simulation seeds have no common published metrics")
-    omitted = sorted(all_keys - common)
     results, unresolved_zero = {}, []
     for key in sorted(common):
         values = [_number(vector[key], key) for vector in vectors]
@@ -121,6 +138,7 @@ def summarize(vectors, absolute_cutoff, absolute_probability, relative, minimum)
     return {
         "seed_count": len(vectors), "status": status, "metrics": results,
         "zero_in_all_seeds": unresolved_zero, "metrics_not_common_to_all_seeds": omitted,
+        "category_comparisons_not_publishable": unavailable_categories,
         "method": {
             "absolute_cutoff_mcse_points": absolute_cutoff,
             "absolute_probability_mcse": absolute_probability,
@@ -131,7 +149,7 @@ def summarize(vectors, absolute_cutoff, absolute_probability, relative, minimum)
             "Seed MCSE estimates variability for the fixed simulation model and recorded inputs; it is not predictive uncertainty.",
             "Meeting a Monte Carlo precision target does not establish factual accuracy or reduce model, data, policy, or sampling bias.",
             "Zero in every seed is unresolved, not proof of absence.",
-            "Only category-size outputs present in every seed are included; omitted metrics need separate investigation.",
+            "Category-size comparisons require all A and B pile outputs for every seed; unavailable comparisons are not published.",
             "Repeatedly checking sample MCSE is not a guaranteed sequential confidence procedure.",
         ],
     }

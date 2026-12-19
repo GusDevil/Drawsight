@@ -28,7 +28,9 @@ NOC 2011, in-Canada or abroad, profile date, expiry, nomination, job offer). Sco
 The production machine's initial seeds and precision targets are in `work/pipeline/simulation_settings.json`.
 It starts with seeds 7 and 11, adds distinct seeds sequentially without a fixed seed-count ceiling, and
 checks each published simulation cutoff against a 1-point sampled MCSE target and each healthcare-at-491
-probability against a 1-percentage-point target, after a minimum of five seeds. The run has a two-hour
+probability against a 1-percentage-point target, after a minimum of five seeds. Category-size comparisons
+are checked only when every required A/B pile and seed is available, matching the exporter; unavailable
+comparisons are listed in the precision report and are not published. The run has a 160-minute
 compute budget; incomplete runs keep the prior standing forecasts, record their input identity and
 resume on a later machine run. Precision reports bind the exact standing simulation output hashes.
 A changed input, model, configuration, schedule date or target invalidates partial work.
