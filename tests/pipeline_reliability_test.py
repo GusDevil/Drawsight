@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import threading
 import types
 import unittest
 import hashlib
@@ -19,6 +20,7 @@ from unittest import mock
 import pandas as pd
 
 from work.pipeline.simulation_capacity import SIZES
+from work.pipeline.category_replay import run_replays
 from work.pipeline.adaptive_simulation import (
     INPUTS, input_identity, simulation_output_hashes,
 )
@@ -26,6 +28,25 @@ from work.pipeline.adaptive_simulation import (
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "work"
+
+
+class ParallelReplayTests(unittest.TestCase):
+    def test_runs_two_replays_concurrently_and_preserves_seed_order(self):
+        barrier = threading.Barrier(2, timeout=5)
+
+        def replay(seed):
+            if seed in (7, 11):
+                barrier.wait()
+            return seed != 11
+
+        self.assertEqual(run_replays([7, 11, 13], replay), [True, False, True])
+
+    def test_invalid_or_duplicate_seeds_never_start_workers(self):
+        worker = mock.Mock()
+        for seeds in ([], [7, 7], [7, -1], [True], [7, "11"], None):
+            with self.subTest(seeds=seeds), self.assertRaises(ValueError):
+                run_replays(seeds, worker)
+        worker.assert_not_called()
 
 
 class CombineTests(unittest.TestCase):
@@ -388,7 +409,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(len(commands), 12)
         self.assertEqual({json.loads(cmd[6])[0] for cmd in commands}, {13, 14, 15})
         replays = [cmd[-1] for cmd in self.commands if "src/category_bt.py" in cmd]
-        self.assertEqual(replays, ["7", "11", "13", "14", "15"])
+        self.assertCountEqual(replays, ["7", "11", "13", "14", "15"])
 
     def test_pending_simulation_reuses_generated_prefix_and_complete_model(self):
         state_path = self.work / "pipeline/machine_state.json"
