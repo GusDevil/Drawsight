@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from work.pipeline.simulation_capacity import PILES, SIZES
+from work.pipeline.simulation_capacity import PILES, SIZES, validate_healthcare
 from work.pipeline.simulation_precision import (
     precision_from_directory, precision_from_vectors, seed_metrics, summarize, validate_settings,
 )
@@ -26,6 +26,13 @@ def simulation(seed, offset=0):
 
 
 class SimulationPrecisionTests(unittest.TestCase):
+    def test_cached_results_with_category_errors_are_rejected(self):
+        result = simulation(0)
+        validate_healthcare(result)
+        result["other_err"] = {"STEM": "invalid eligibility"}
+        with self.assertRaisesRegex(ValueError, "category forecast errors.*STEM"):
+            validate_healthcare(result)
+
     def test_seed_metrics_cover_published_cutoffs_probabilities_and_shared_categories(self):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)
