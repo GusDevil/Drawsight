@@ -29,6 +29,19 @@ const vm = require('node:vm');
     assert.ok(row.includes(`>${round.cutoff.toLocaleString('en-CA')}</td>`));
   }
   assert.equal(rounds.find(item => item.n === 443).cutoff - rounds.find(item => item.n === 441).cutoff, 44);
+  const about = fs.readFileSync('site/about.html', 'utf8');
+  assert.match(about, /round results and pool information/i);
+  assert.match(about, /snapshot's as-of date/i);
+  assert.match(about, /Do not send identity documents, account credentials/i);
+  assert.doesNotMatch(about, /every program and every 2026 category/i);
+  const appWindow = {};
+  vm.runInNewContext(fs.readFileSync('site/assets/app.js', 'utf8'),
+    {window: appWindow, document: {addEventListener() {}}});
+  const explanation = appWindow.DS.explainType({}, null);
+  assert.match(explanation, /Where a comparable forecast was saved before a round/i);
+  assert.match(explanation, /retrospective backtests are labelled separately/i);
+  const recordPage = fs.readFileSync('site/record.html', 'utf8');
+  assert.doesNotMatch(recordPage, /Every forecast scored|walk-forward backtests/i);
   const processGuide = fs.readFileSync('site/express-entry-process.html', 'utf8');
   assert.ok(homepage.includes('href="express-entry-process.html"'), 'missing crawlable process guide link');
   assert.match(processGuide, /deadline shown there/i);
