@@ -16,6 +16,19 @@ const vm = require('node:vm');
   assert.match(cutoffGuide, /tie-breaking/i);
   assert.match(cutoffGuide, /canada\.ca\/en\/immigration-refugees-citizenship/);
   assert.match(cutoffGuide, /not IRCC announcements/i);
+  const rounds = JSON.parse(fs.readFileSync('site/data/rounds.json', 'utf8'));
+  const comparison = cutoffGuide.match(/<table id="round-comparison-example">([\s\S]*?)<\/table>/)?.[1];
+  assert.ok(comparison, 'missing worked comparison');
+  for (const number of [441, 443]) {
+    const round = rounds.find(item => item.n === number);
+    assert.ok(round, `missing example round #${number}`);
+    const row = comparison.match(new RegExp(`<tr data-round="${number}">([\\s\\S]*?)</tr>`))?.[1];
+    assert.ok(row, `missing example row #${number}`);
+    assert.ok(row.includes(`datetime="${round.date}"`));
+    assert.ok(row.includes(`>${round.size.toLocaleString('en-CA')}</td>`));
+    assert.ok(row.includes(`>${round.cutoff.toLocaleString('en-CA')}</td>`));
+  }
+  assert.equal(rounds.find(item => item.n === 443).cutoff - rounds.find(item => item.n === 441).cutoff, 44);
   const processGuide = fs.readFileSync('site/express-entry-process.html', 'utf8');
   assert.ok(homepage.includes('href="express-entry-process.html"'), 'missing crawlable process guide link');
   assert.match(processGuide, /deadline shown there/i);
