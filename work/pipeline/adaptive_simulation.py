@@ -6,7 +6,7 @@ import math
 import platform
 import time
 from datetime import date
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 try:
@@ -69,6 +69,14 @@ def input_identity(work, settings, snapshot_hash, schedule_as_of):
         files[relative] = digest(path)
     healthcare = _read_json(root / "ee_model/live/hc_latest.json")
     week_call = _read_json(root / "ee_model/live/weekcall_latest.json")
+    runtime = {
+        "python": platform.python_version(),
+        **{name: version(name) for name in ("numpy", "pandas", "scipy", "python-dateutil")},
+    }
+    try:
+        runtime["tzdata"] = version("tzdata")
+    except PackageNotFoundError:
+        runtime["tzdata"] = None
     return {
         "inputs_sha256": files,
         "settings_sha256": hashlib.sha256(
@@ -76,10 +84,7 @@ def input_identity(work, settings, snapshot_hash, schedule_as_of):
         ).hexdigest(),
         "live_pool_snapshot_sha256": snapshot_hash,
         "schedule_as_of": schedule_as_of,
-        "runtime": {
-            "python": platform.python_version(),
-            **{name: version(name) for name in ("numpy", "pandas", "scipy", "python-dateutil", "tzdata")},
-        },
+        "runtime": runtime,
         "healthcare_size_probabilities": healthcare.get("size_probs"),
         "week_call_probabilities": week_call.get("probs"),
     }

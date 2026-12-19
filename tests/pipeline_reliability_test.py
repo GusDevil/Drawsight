@@ -541,6 +541,14 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn("prereg_models.py", calls)
         self.assertFalse((self.work / "preregistered").exists())
 
+    def test_incomplete_simulation_is_not_misreported_as_an_input_failure(self):
+        state, calls = self.execute("run_fc.py", simulation_outputs=True)
+        self.assertNotIn("combine_auto.py", calls)
+        self.assertTrue(any("Adaptive simulation worker_failed" in item for item in state["review"]))
+        self.assertFalse(any("Healthcare combination unavailable because required input steps failed" in item
+                             for item in state["review"]))
+        self.assertTrue(state["pending_rebuild"])
+
     def test_real_missing_healthcare_date_fails_pipeline_closed(self):
         data = self.work / "sandbox/data"
         shutil.copy(WORK / "sandbox/data/standing.json", data)

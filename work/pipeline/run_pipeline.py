@@ -392,10 +392,14 @@ if weights_ok:
     st['weights'] = json.load(open(f'{P}/approved_model_weights.json'))
     save_state()
 failed_steps = {s['step'] for s in steps if s['status'] == 'failed'}
-combine_ready = simulation_ok and not failed_steps.intersection({'calendar', 'week_call', 'calibrate', 'hc_model', 'learn_weights'})
+blocking_steps = failed_steps.intersection({'calendar', 'week_call', 'calibrate', 'hc_model', 'learn_weights'})
+combine_ready = simulation_ok and not blocking_steps
 combined = run('combine', [sys.executable, 'src/combine_auto.py'], cwd=SBX)[0] if combine_ready else False
-if not combine_ready:
-    review.append('Healthcare combination unavailable because an input step failed')
+if blocking_steps:
+    review.append(
+        'Healthcare combination unavailable because required input steps failed: '
+        + ', '.join(sorted(blocking_steps))
+    )
 if combine_ready or 'pending_simulation' not in st:
     st['healthcare_combined_available'] = combined
 elif 'healthcare_combined_available' not in st:

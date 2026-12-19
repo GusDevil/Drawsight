@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from importlib.metadata import PackageNotFoundError
 from pathlib import Path
 from unittest.mock import patch
 
@@ -78,6 +79,17 @@ class AdaptiveSimulationTests(unittest.TestCase):
             for name in ("hc_latest.json", "weekcall_latest.json"):
                 (live / name).write_text("{}", encoding="utf-8")
             original = input_identity(root, {}, None, "2026-12-16")
+            def version_without_optional_tzdata(name):
+                if name == "tzdata":
+                    raise PackageNotFoundError(name)
+                return "installed"
+
+            with patch(
+                "work.pipeline.adaptive_simulation.version",
+                side_effect=version_without_optional_tzdata,
+            ):
+                without_tzdata = input_identity(root, {}, None, "2026-12-16")
+            self.assertIsNone(without_tzdata["runtime"]["tzdata"])
             (root / "pipeline/ircc_calendar.py").write_text("changed", encoding="utf-8")
             changed = input_identity(root, {}, None, "2026-12-16")
             self.assertFalse(compatible_pending_identity(original, changed, lambda *a, **k: []))
