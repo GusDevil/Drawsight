@@ -4,7 +4,7 @@ Total cost: the domain name, a .com at Cloudflare's at-cost price (about US$11 a
 Time: about 1 to 2 hours the first time. Do the steps in order; each one ends with a check.
 
 What runs where:
-- **GitHub** (public repository): stores the site and the machine. Its "Actions" check IRCC every 30 minutes on weekdays. Every tracked file and prior public commit is readable without authentication; never commit credentials or private personal data.
+- **GitHub**: stores the site and the machine. Its "Actions" check IRCC every 30 minutes on weekdays. Repository visibility is separate from site visibility: in a public repository every tracked file and prior commit is readable without authentication. Never commit credentials or private personal data to a public repository.
 - **Cloudflare Workers** (free): serves the website from `site/` and provides the `/geo` endpoint used to choose the right ad-consent experience. Git deployments publish changes automatically.
 - **Your domain** (paid, yearly): the address people type, and what Google AdSense approves.
 
@@ -12,10 +12,10 @@ What runs where:
 
 ## 1. Put the files on GitHub (20 minutes)
 
-Shortcut: create the empty private repository (steps 1–2), attach it to your Claude chat, and Claude pushes everything for you. Then skip to step 2.
+Shortcut: create the repository (steps 1–2), attach it to your Claude chat, and Claude pushes everything for you. Then skip to step 2. Choose repository visibility deliberately: a private repository requires granting Cloudflare's GitHub app access before deployment; a public repository exposes every tracked file and prior commit.
 
 1. Create a free account at github.com (use an email you check: the machine's alerts go there).
-2. Click **New repository**. Name it e.g. `drawsight`. Choose **Private**. Don't add a README. Create it.
+2. Click **New repository**. Name it e.g. `drawsight`. Choose **Private** if you do not want source and machine-state files publicly readable; choose **Public** only if you intend every tracked file and prior commit to be public. Don't add a README. Create it.
 3. Install **GitHub Desktop** (desktop.github.com) and sign in.
 4. In GitHub Desktop: **File > Clone repository**, pick `drawsight`, choose a folder on your computer.
 5. Unzip `drawsight.zip` and copy **everything inside the `drawsight` folder** into the cloned folder
@@ -23,7 +23,7 @@ Shortcut: create the empty private repository (steps 1–2), attach it to your C
    On a Mac the `.github` folder is hidden: press Cmd+Shift+. in Finder to see it.
 6. Back in GitHub Desktop: write "First version" in the summary box, click **Commit to main**, then **Push origin**.
 
-Check: on github.com, your repository shows the `site` and `work` folders and `.github/workflows/machine.yml`.
+Check: on github.com, your repository shows the `site` and `work` folders and `.github/workflows/machine.yml`, and its visibility matches your intent.
 
 ## 2. Publish the site with Cloudflare Workers (15 minutes)
 
@@ -34,7 +34,7 @@ Check: on github.com, your repository shows the `site` and `work` folders and `.
 4. Deploy. Subsequent commits to the connected branch publish automatically.
 
 Check: open the Worker URL and confirm the site loads. Also open `/geo`; it should return JSON with the visitor's country and region (or `null` values), not a 404.
-Confirm `/data/machine.json` returns 404 and `/data/forecasts.json` does not expose model parameters. Previously published commits and copies cannot be recalled by this filter; treat their contents as already public. The repository itself remains public, so files outside the filtered site-data outputs are not private.
+Confirm `/data/machine.json` returns 404 and `/data/forecasts.json` does not expose model parameters. Previously published commits and copies cannot be recalled by this filter; treat their contents as already public. The website is public regardless of repository visibility. If the repository is public, files outside the filtered site-data outputs remain publicly readable; filtering the website does not make repository files private.
 
 The shared brand mark is `site/assets/brand-mark.svg`; its inline header version must stay in sync. The social card is `site/assets/social-preview.png`, with editable artwork in `social-preview.svg`. Re-export the PNG when changing the artwork and update the image version in page metadata; social platforms may cache old previews.
 
