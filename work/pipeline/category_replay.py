@@ -2,8 +2,73 @@
 
 import json
 import math
+import os
+import signal
+import subprocess
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+
+class ReplayCancelled(Exception):
+    pass
+
+
+class ReplayProcesses:
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.active = set()
+        self.cancelled = False
+
+    def run(self, cmd, *, cwd, capture_output, text, timeout):
+        with self.lock:
+            if self.cancelled:
+                raise ReplayCancelled("Category replay cancelled after interruption or timeout")
+            process = subprocess.Popen(
+                cmd, cwd=cwd, stdout=subprocess.PIPE if capture_output else None,
+                stderr=subprocess.PIPE if capture_output else None,
+                text=text, start_new_session=True,
+            )
+            self.active.add(process)
+        try:
+            try:
+                stdout, stderr = process.communicate(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                self.cancel()
+                process.communicate()
+                raise
+            return subprocess.CompletedProcess(cmd, process.returncode, stdout, stderr)
+        finally:
+            with self.lock:
+                self.active.discard(process)
+
+    @staticmethod
+    def _stop(processes):
+        try:
+            for process in processes:
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+            deadline = time.monotonic() + 5
+            for process in processes:
+                try:
+                    process.wait(timeout=max(0, deadline - time.monotonic()))
+                except subprocess.TimeoutExpired:
+                    pass
+        finally:
+            for process in processes:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+
+    def cancel(self):
+        with self.lock:
+            self.cancelled = True
+            processes = list(self.active)
+        self._stop(processes)
 
 
 def validate_replay_seeds(seeds):
@@ -13,10 +78,32 @@ def validate_replay_seeds(seeds):
         raise ValueError("Simulation seeds must be a nonempty list of unique non-negative integers")
 
 
-def run_replays(seeds, run_one):
+def run_replays(seeds, run_one, *, cancel=None, handle_termination=False):
     validate_replay_seeds(seeds)
-    with ThreadPoolExecutor(max_workers=2) as executor:
-        return list(executor.map(run_one, seeds))
+    def terminate(signum, _frame):
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        raise SystemExit(128 + signum)
+    previous = signal.signal(signal.SIGTERM, terminate) if handle_termination else None
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            try:
+                return list(executor.map(run_one, seeds))
+            except BaseException:
+                if cancel is not None:
+                    if handle_termination:
+                        previous_int = signal.signal(signal.SIGINT, signal.SIG_IGN)
+                        previous_term = signal.signal(signal.SIGTERM, signal.SIG_IGN)
+                        try:
+                            cancel()
+                        finally:
+                            signal.signal(signal.SIGINT, previous_int)
+                            signal.signal(signal.SIGTERM, previous_term)
+                    else:
+                        cancel()
+                raise
+    finally:
+        if handle_termination:
+            signal.signal(signal.SIGTERM, previous)
 
 
 def load_replays(directory, seeds):
