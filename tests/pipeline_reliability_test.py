@@ -180,6 +180,105 @@ class ParallelReplayTests(unittest.TestCase):
             self.assertFalse((path / "13").exists())
             self.assertFalse(processes.active)
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "uses Linux process state")
+    def test_timeout_stops_descendant_after_leader_exits(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            descendant = (
+                "import os,pathlib,signal,sys,time; "
+                "signal.signal(signal.SIGTERM,signal.SIG_IGN); "
+                "pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); time.sleep(60)"
+            )
+            parent = (
+                "import pathlib,subprocess,sys,time; "
+                "p=pathlib.Path(sys.argv[1]); "
+                "subprocess.Popen([sys.executable,'-c',sys.argv[2],str(p)]); "
+                "time.sleep(60)"
+            )
+            processes = ReplayProcesses()
+            pid_file = path / "descendant"
+            try:
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    processes.run([sys.executable, "-c", parent, str(pid_file), descendant],
+                                  cwd=directory, capture_output=True, text=True, timeout=1)
+                self.assertTrue(pid_file.exists())
+                pid = int(pid_file.read_text())
+                deadline = time.monotonic() + 5
+                while time.monotonic() < deadline:
+                    stat = Path(f"/proc/{pid}/stat")
+                    try:
+                        status = stat.read_text().split()[2]
+                    except FileNotFoundError:
+                        break
+                    if status == "Z":
+                        break
+                    time.sleep(0.05)
+                else:
+                    self.fail("Descendant remained running after group timeout")
+            finally:
+                if pid_file.exists() and pid_file.read_text().isdigit():
+                    try:
+                        os.kill(int(pid_file.read_text()), signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "uses Linux process state")
+    def test_interruption_stops_descendant_after_leader_exits(self):
+        program = textwrap.dedent("""
+            import sys
+            from pathlib import Path
+            from work.pipeline.category_replay import ReplayProcesses, run_replays
+            directory = Path(sys.argv[1])
+            descendant = ("import os,pathlib,signal,sys,time; "
+                "signal.signal(signal.SIGTERM,signal.SIG_IGN); "
+                "pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); time.sleep(60)")
+            leader = ("import subprocess,sys,time; "
+                "subprocess.Popen([sys.executable,'-c',sys.argv[2],sys.argv[1]]); time.sleep(60)")
+            processes = ReplayProcesses()
+            def replay(seed):
+                return processes.run([sys.executable, "-c", leader, str(directory / "pid"), descendant],
+                                     cwd=str(directory), capture_output=True, text=True, timeout=60)
+            try:
+                run_replays([7], replay, cancel=processes.cancel, handle_termination=True)
+            except KeyboardInterrupt:
+                pass
+        """)
+        with tempfile.TemporaryDirectory() as directory:
+            pid_file = Path(directory) / "pid"
+            process = subprocess.Popen([sys.executable, "-c", program, directory], cwd=ROOT)
+            try:
+                deadline = time.monotonic() + 15
+                while time.monotonic() < deadline:
+                    if pid_file.exists() and pid_file.read_text().isdigit():
+                        break
+                    if process.poll() is not None:
+                        self.fail("Replay controller exited before descendant started")
+                    time.sleep(0.05)
+                self.assertTrue(pid_file.exists() and pid_file.read_text().isdigit())
+                pid = int(pid_file.read_text())
+                os.kill(process.pid, signal.SIGINT)
+                self.assertEqual(process.wait(timeout=12), 0)
+                deadline = time.monotonic() + 5
+                while time.monotonic() < deadline:
+                    try:
+                        status = Path(f"/proc/{pid}/stat").read_text().split()[2]
+                    except FileNotFoundError:
+                        break
+                    if status == "Z":
+                        break
+                    time.sleep(0.05)
+                else:
+                    self.fail("Descendant remained running after interruption")
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait()
+                if pid_file.exists() and pid_file.read_text().isdigit():
+                    try:
+                        os.kill(int(pid_file.read_text()), signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+
 
 class CombineTests(unittest.TestCase):
     def setUp(self):
@@ -404,7 +503,7 @@ class PipelineTests(unittest.TestCase):
         for name in ("accuracy_log.csv",):
             (self.work / "ee_model/live" / name).unlink(missing_ok=True)
 
-    def execute(self, failed=None, feed=None, real_combine=False, simulation_outputs=False, corrupt_snapshot_output=False, omit_seed=None, schedule_auto=None, force=False, fail_first_worker=False, interrupt_replay=False):
+    def execute(self, failed=None, feed=None, real_combine=False, simulation_outputs=False, corrupt_snapshot_output=False, omit_seed=None, schedule_auto=None, force=False, fail_first_worker=False, interrupt_replay=False, no_sandbox=False, varying_seed=False):
         calls = []
         self.commands = []
         self.simulation_snapshots = []
@@ -447,7 +546,7 @@ class PipelineTests(unittest.TestCase):
                         for scenario_name in ("cec", "nocec"):
                             path = self.work / "sandbox/data" / f"{cmd[2]}_s{seed}_p{pile}_{scenario_name}.json"
                             scenario = {
-                                str(size): {"cutoff": 500 - size // 1000, "rank": 3000, "invited": True}
+                                str(size): {"cutoff": 500 - size // 1000 + (3 * seed if varying_seed else 0), "rank": 3000, "invited": True}
                                 for size in SIZES
                             }
                             scenario.update(
@@ -495,6 +594,8 @@ class PipelineTests(unittest.TestCase):
         args = ["run_pipeline.py"]
         if force:
             args.append("--force")
+        if no_sandbox:
+            args.append("--no-sandbox")
         if feed is None:
             args += ["--rounds-file", str(self.work / "rounds.txt")]
         marker = self.work / "preregistered"
@@ -518,7 +619,7 @@ class PipelineTests(unittest.TestCase):
     def test_seed_configuration_triggers_rebuild_and_requires_all_results(self):
         settings = self.work / "pipeline/simulation_settings.json"
         configured = json.loads(settings.read_text())
-        configured["seeds"] = [7, 11, 13]
+        configured["seeds"] = [7, 11, 13, 14, 15]
         settings.write_text(json.dumps(configured))
         standing_path = self.work / "sandbox/data/standing.json"
         before = standing_path.read_text()
@@ -544,6 +645,20 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual({json.loads(cmd[6])[0] for cmd in commands}, {13, 14, 15})
         replays = [cmd[-1] for cmd in self.commands if "src/category_bt.py" in cmd]
         self.assertCountEqual(replays, ["7", "11", "13", "14", "15"])
+
+    def test_fixed_batch_with_unmet_precision_retains_standing_forecasts(self):
+        standing_path = self.work / "sandbox/data/standing.json"
+        previous = standing_path.read_bytes()
+        state, calls = self.execute(feed="direct", force=True, simulation_outputs=True, varying_seed=True)
+        self.assertEqual(standing_path.read_bytes(), previous)
+        self.assertEqual(state["status"], "review")
+        self.assertTrue(state["pending_rebuild"])
+        self.assertTrue(any("precision_not_met" in item for item in state["review"]))
+        self.assertNotIn("combine_auto.py", calls)
+        self.assertNotIn("prereg_models.py", calls)
+        report = json.loads((self.work / "pipeline/simulation_precision_pending.json").read_text())
+        self.assertEqual(report["outcome"], "precision_not_met")
+        self.assertEqual(report["seeds"], [7, 11, 12, 13, 14])
 
     def test_pending_simulation_reuses_generated_prefix_and_complete_model(self):
         state_path = self.work / "pipeline/machine_state.json"
@@ -725,6 +840,34 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(self.exit_code, 1)
                 self.assertTrue(state["pending_category_replays"])
 
+    def test_legacy_failed_replay_is_preserved_when_feed_fails(self):
+        state_file = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_file.read_text())
+        state["steps"] = [{"step": "replay s7", "status": "failed"}]
+        state_file.write_text(json.dumps(state))
+        state, calls = self.execute(feed="failed")
+        self.assertTrue(state["pending_category_replays"])
+        self.assertNotIn("export_site.py", calls)
+        self.assertEqual(self.exit_code, 1)
+
+    def test_pending_replays_block_export_when_simulation_is_skipped(self):
+        state_file = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_file.read_text())
+        state["pending_category_replays"] = True
+        state_file.write_text(json.dumps(state))
+        state, calls = self.execute(feed="direct", force=True, no_sandbox=True)
+        self.assertTrue(state["pending_category_replays"])
+        self.assertNotIn("export_site.py", calls)
+        self.assertEqual(self.exit_code, 1)
+
+    def test_interrupted_state_write_preserves_previous_checkpoint(self):
+        state_file = self.work / "pipeline/machine_state.json"
+        previous = state_file.read_bytes()
+        with mock.patch("os.replace", side_effect=OSError("interrupted write")):
+            with self.assertRaisesRegex(OSError, "interrupted write"):
+                self.execute(feed="failed")
+        self.assertEqual(state_file.read_bytes(), previous)
+
     def test_failed_combine_is_reviewed_and_not_preregistered(self):
         state, calls = self.execute("combine_auto.py")
         self.assertEqual(state["status"], "review")
@@ -737,7 +880,7 @@ class PipelineTests(unittest.TestCase):
     def test_incomplete_simulation_is_not_misreported_as_an_input_failure(self):
         state, calls = self.execute(failed="run_fc.py", force=True)
         self.assertNotIn("combine_auto.py", calls)
-        self.assertTrue(any("Adaptive simulation worker_failed" in item for item in state["review"]))
+        self.assertTrue(any("Simulation worker_failed" in item for item in state["review"]))
         self.assertFalse(any("Healthcare combination unavailable because" in item
                              for item in state["review"]))
         self.assertTrue(state["pending_rebuild"])
@@ -1595,6 +1738,45 @@ class FeedFallbackTests(unittest.TestCase):
 
 
 class MachineWorkflowTests(unittest.TestCase):
+    def test_interrupted_workflow_intent_restores_replay_before_running_machine(self):
+        workflow = (ROOT / ".github/workflows/machine.yml").read_text()
+        check = workflow.split("- name: Check for interrupted machine work", 1)[1]
+        check = check.split("- name: Preserve machine replay intent", 1)[0]
+        check_script = textwrap.dedent(check.split("run: |\n", 1)[1])
+        restore = workflow.split("- name: Require replay validation after interruption", 1)[1]
+        restore = restore.split("- name: Index the previously published challenger", 1)[0]
+        restore_script = textwrap.dedent(restore.split("run: |\n", 1)[1])
+        self.assertIn("steps.replay_intent.outputs.pending == 'true'", restore)
+        self.assertLess(workflow.index("- name: Preserve machine replay intent"),
+                        workflow.index("- name: Run the machine"))
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            output = root / "output"
+            env = {**os.environ, "RUNNER_TEMP": temp, "GITHUB_OUTPUT": str(output),
+                   "GITHUB_REPOSITORY": "owner/repo", "GITHUB_RUN_ID": "42"}
+            result = subprocess.run(
+                ["bash", "-e", "-c", "gh() { echo 123; }\n" + check_script],
+                cwd=root, env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(output.read_text().strip(), "pending=true")
+            state_path = root / "work/pipeline/machine_state.json"
+            state_path.parent.mkdir(parents=True)
+            state_path.write_text('{"status":"ok"}')
+            result = subprocess.run(
+                ["bash", "-e", "-c", restore_script],
+                cwd=root, env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            state = json.loads(state_path.read_text())
+            self.assertTrue(state["pending_category_replays"])
+            self.assertTrue(state["pending_rebuild"])
+            self.assertEqual(state["status"], "review")
+        clear = workflow.split("- name: Clear completed machine replay intents", 1)[1]
+        clear = clear.split("- name:", 1)[0]
+        self.assertIn("steps.machine.outcome == 'success'", clear)
+        self.assertIn("steps.save_results.outcome == 'success'", clear)
+
     def test_queued_run_starts_from_latest_main(self):
         workflow = (ROOT / ".github/workflows/machine.yml").read_text()
         checkout = workflow.split("- uses: actions/checkout@v7", 1)[1]

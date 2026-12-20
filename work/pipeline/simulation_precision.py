@@ -186,6 +186,11 @@ def validate_settings(settings):
     minimum = adaptive.get("minimum_seeds")
     if type(minimum) is not int or minimum < 5:
         raise ValueError("Adaptive simulation minimum_seeds must be at least 5")
+    fixed_seeds = adaptive.get("fixed_seeds", False)
+    if type(fixed_seeds) is not bool:
+        raise ValueError("Simulation fixed_seeds must be a boolean")
+    if fixed_seeds and len(seeds) < minimum:
+        raise ValueError("Fixed simulation seeds must meet minimum_seeds")
     for key in ("cutoff_mcse_points", "probability_mcse"):
         value = adaptive.get(key)
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:

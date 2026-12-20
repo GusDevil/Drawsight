@@ -11,7 +11,7 @@ Guardrails (any of them puts the site in "under review"):
   G4 the healthcare headline moving more than 8 points without a new healthcare round is flagged.
 Failed steps are flagged and retried; an unavailable healthcare combination is not exported or pre-registered.
 The machine updates existing calibration and rule-effect parameters; weight proposals are not yet automatically promoted."""
-import subprocess, json, os, sys, shutil, datetime, glob, re, csv, hashlib, signal
+import subprocess, json, os, sys, shutil, datetime, glob, re, csv, hashlib, signal, tempfile
 from zoneinfo import ZoneInfo
 W = os.environ.get('EE_WORK', '/home/claude/work'); L = f'{W}/ee_model/live'; SBX = f'{W}/sandbox'; P = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, P)
@@ -31,6 +31,8 @@ st = json.load(open(ST_F)) if os.path.exists(ST_F) else {}
 replay_retry = bool(st.get('pending_category_replays')) or any(s.get('status') == 'failed' and
                    (s.get('step', '').startswith('replay s') or s.get('step') == 'method tests')
                    for s in st.get('steps', []))
+if replay_retry:
+    st.update(pending_category_replays=True, pending_rebuild=True, status='review')
 if any(s.get('status') == 'failed' and s.get('step') != 'fetch' for s in st.get('steps', [])):
     st['pending_rebuild'] = True
 if any(s.get('status') == 'failed' and s.get('step') == 'combine' for s in st.get('steps', [])):
@@ -40,7 +42,17 @@ def save_state():
     st.update(steps=steps, last_check=NOW())
     if review:
         st.update(status='review', review=review)
-    json.dump(st, open(ST_F, 'w'), indent=1)
+    name = None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=P, delete=False) as target:
+            name = target.name
+            json.dump(st, target, indent=1)
+            target.flush()
+            os.fsync(target.fileno())
+        os.replace(name, ST_F)
+    finally:
+        if name and os.path.exists(name):
+            os.unlink(name)
 def run(name, cmd, cwd=L, timeout=1800, command_runner=None):
     t0 = datetime.datetime.now()
     try:
@@ -347,6 +359,10 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
             report_path = f'{P}/simulation_precision_latest.json'
             with open(report_path, 'w', encoding='utf-8') as report_file:
                 json.dump(precision_report, report_file, indent=1, allow_nan=False)
+        else:
+            precision_report['outcome'] = outcome['status']
+            with open(f'{P}/simulation_precision_pending.json', 'w', encoding='utf-8') as report_file:
+                json.dump(precision_report, report_file, indent=1, allow_nan=False)
     if simulation_ok:
         st.update(pending_category_replays=True, pending_rebuild=True, status='review')
         save_state()
@@ -375,7 +391,7 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
             if pref not in keep: os.remove(f)
     else:
         review.append(
-            f'Adaptive simulation {outcome["status"]}; precision target not met, previous standing forecasts retained'
+            f'Simulation {outcome["status"]}; precision target not met, previous standing forecasts retained'
         )
         st['pending_rebuild'] = True
         st['status'] = 'review'
@@ -407,6 +423,9 @@ if simulation_ok and (simulation_needed or replay_retry or replay_stale):
         sys.exit(1)
     st.pop('pending_category_replays', None)
     save_state()
+    pending_report = f'{P}/simulation_precision_pending.json'
+    if os.path.exists(pending_report):
+        os.remove(pending_report)
     category_ok, _ = run('category review', PY + [f'{P}/category_review.py'], cwd=P)
     if category_ok:
         with open(f'{P}/category_review_latest.json', encoding='utf-8') as f:
