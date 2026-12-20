@@ -660,6 +660,32 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(report["outcome"], "precision_not_met")
         self.assertEqual(report["seeds"], [7, 11, 12, 13, 14])
 
+    def test_rejected_fixed_batch_waits_for_changed_inputs(self):
+        state, _ = self.execute(feed="direct", force=True, simulation_outputs=True, varying_seed=True)
+        self.assertIn("rejected_simulation", state)
+        state, calls = self.execute(feed="direct")
+        self.assertNotIn("run_fc.py", calls)
+        self.assertNotIn("calibrate.py", calls)
+        self.assertNotIn("combine_auto.py", calls)
+        self.assertIn("export_site.py", calls)
+        self.assertEqual(state["status"], "review")
+        self.assertTrue(state["pending_rebuild"])
+        settings_path = self.work / "pipeline/simulation_settings.json"
+        settings = json.loads(settings_path.read_text())
+        settings["seeds"] = [7, 11, 12, 13, 15]
+        settings_path.write_text(json.dumps(settings))
+        state, calls = self.execute(feed="direct", simulation_outputs=True)
+        self.assertIn("run_fc.py", calls)
+        self.assertNotIn("rejected_simulation", state)
+
+    def test_failure_before_first_seed_removes_old_pending_report(self):
+        report_path = self.work / "pipeline/simulation_precision_pending.json"
+        report_path.write_text('{"outcome":"precision_not_met","prefix":"old"}')
+        state, calls = self.execute(feed="direct", force=True, failed="run_fc.py")
+        self.assertIn("run_fc.py", calls)
+        self.assertEqual(state["status"], "review")
+        self.assertFalse(report_path.exists())
+
     def test_pending_simulation_reuses_generated_prefix_and_complete_model(self):
         state_path = self.work / "pipeline/machine_state.json"
         state = json.loads(state_path.read_text())
@@ -1744,7 +1770,7 @@ class MachineWorkflowTests(unittest.TestCase):
         check = check.split("- name: Preserve machine replay intent", 1)[0]
         check_script = textwrap.dedent(check.split("run: |\n", 1)[1])
         restore = workflow.split("- name: Require replay validation after interruption", 1)[1]
-        restore = restore.split("- name: Index the previously published challenger", 1)[0]
+        restore = restore.split("- name: Restore private simulation checkpoint", 1)[0]
         restore_script = textwrap.dedent(restore.split("run: |\n", 1)[1])
         self.assertIn("steps.replay_intent.outputs.pending == 'true'", restore)
         self.assertLess(workflow.index("- name: Preserve machine replay intent"),

@@ -81,6 +81,16 @@ jobs:
               name = target.name
           os.replace(name, path)
           PY
+      - name: Restore private simulation checkpoint
+        if: github.event.inputs.mode != 'review' && github.event.schedule != '17 15 * * 6'
+        env:
+          SOURCE_ARCHIVE_BUCKET: ${{ secrets.SOURCE_ARCHIVE_BUCKET }}
+          SOURCE_ARCHIVE_ENDPOINT: ${{ secrets.SOURCE_ARCHIVE_ENDPOINT }}
+          SOURCE_ARCHIVE_REGION: ${{ secrets.SOURCE_ARCHIVE_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SOURCE_ARCHIVE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_ARCHIVE_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: python -m work.pipeline.private_checkpoint restore
       - name: Index the previously published challenger
         id: candidate_index
         continue-on-error: true
@@ -124,6 +134,16 @@ jobs:
           name: machine-official-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/machine-official-evidence/
           if-no-files-found: warn
+      - name: Preserve failed simulation checkpoint privately
+        if: always() && steps.machine.outcome == 'failure' && github.event.inputs.mode != 'review' && github.event.schedule != '17 15 * * 6'
+        env:
+          SOURCE_ARCHIVE_BUCKET: ${{ secrets.SOURCE_ARCHIVE_BUCKET }}
+          SOURCE_ARCHIVE_ENDPOINT: ${{ secrets.SOURCE_ARCHIVE_ENDPOINT }}
+          SOURCE_ARCHIVE_REGION: ${{ secrets.SOURCE_ARCHIVE_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SOURCE_ARCHIVE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_ARCHIVE_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: python -m work.pipeline.private_checkpoint save
       - name: Archive nonhealthy machine log privately
         if: always() && steps.machine.outcome != 'skipped'
         env:
@@ -329,6 +349,16 @@ jobs:
             [[ "$artifact" =~ ^[0-9]+$ ]]
             gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact}"
           done < "$RUNNER_TEMP/replay-intents-clear"
+      - name: Clear saved private simulation checkpoint
+        if: always() && steps.machine.outcome == 'success' && steps.save_results.outcome == 'success' && github.event.inputs.mode != 'review' && github.event.schedule != '17 15 * * 6'
+        env:
+          SOURCE_ARCHIVE_BUCKET: ${{ secrets.SOURCE_ARCHIVE_BUCKET }}
+          SOURCE_ARCHIVE_ENDPOINT: ${{ secrets.SOURCE_ARCHIVE_ENDPOINT }}
+          SOURCE_ARCHIVE_REGION: ${{ secrets.SOURCE_ARCHIVE_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SOURCE_ARCHIVE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_ARCHIVE_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: python -m work.pipeline.private_checkpoint clear
       - name: Report frozen forecast archival failure
         if: always() && steps.prospective.outputs.ready == 'true' && steps.frozen_forecast_archive.outcome != 'success'
         run: |

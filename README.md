@@ -27,6 +27,11 @@
   simulation output hashes. An incomplete batch's precision diagnostics are saved separately in
   `work/pipeline/simulation_precision_pending.json` when available. Insufficient precision retains the previous
   standing forecasts. This controls random-seed noise, not predictive accuracy or model uncertainty.
+  A fixed batch that misses its precision target is not rerun automatically for identical inputs;
+  its diagnostics and review status remain visible. Explicit refresh or changed inputs retry it.
+  Failed machine steps save unfinished simulation checkpoints to the configured private archive;
+  restore still requires matching simulation inputs and replay validation before publication.
+  Abrupt cancellation or a runner loss may prevent the failure-handling step from saving a checkpoint.
   Healthcare combinations require recorded eligible counts for every configured run and size;
   legacy or incomplete runs trigger a rebuild and are not published as verified combinations.
   The calendar conditions chances on the day, not measured intraday publication times. Completed weeks include
