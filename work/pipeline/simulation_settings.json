@@ -1,11 +1,12 @@
 {
-  "seeds": [7, 11],
+  "seeds": [7, 11, 12, 13, 14],
   "adaptive": {
+    "fixed_seeds": true,
     "minimum_seeds": 5,
     "cutoff_mcse_points": 1.0,
     "probability_mcse": 0.01,
     "relative_mcse": 0.0,
-    "run_budget_seconds": 9600,
+    "run_budget_seconds": 3000,
     "minimum_worker_budget_seconds": 180
   }
 }

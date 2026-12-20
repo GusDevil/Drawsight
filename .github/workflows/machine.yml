@@ -49,6 +49,38 @@ jobs:
         run: pip install -r requirements.txt
       - name: Set up paths
         run: bash setup_paths.sh
+      - name: Check for interrupted machine work
+        id: replay_intent
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.expired == false and (.name | startswith("drawsight-machine-replay-intent-v1-"))) | .id' > "$RUNNER_TEMP/replay-intents"
+          if [ -s "$RUNNER_TEMP/replay-intents" ]; then
+            echo "pending=true" >> "$GITHUB_OUTPUT"
+          fi
+          printf '%s\n' "$GITHUB_RUN_ID" > "$RUNNER_TEMP/replay-intent"
+      - name: Preserve machine replay intent
+        uses: actions/upload-artifact@v7
+        with:
+          name: drawsight-machine-replay-intent-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/replay-intent
+          retention-days: 90
+          if-no-files-found: error
+      - name: Require replay validation after interruption
+        if: steps.replay_intent.outputs.pending == 'true'
+        run: |
+          python3 - <<'PY'
+          import json, os, tempfile
+          path = "work/pipeline/machine_state.json"
+          with open(path, encoding="utf-8") as source:
+              state = json.load(source)
+          state.update(pending_category_replays=True, pending_rebuild=True, status="review")
+          with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=os.path.dirname(path), delete=False) as target:
+              json.dump(state, target, indent=1)
+              name = target.name
+          os.replace(name, path)
+          PY
       - name: Index the previously published challenger
         id: candidate_index
         continue-on-error: true
@@ -286,6 +318,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run machine.yml --repo "${{ github.repository }}" --ref main -f mode=check -f snapshot_followup=true
+      - name: Clear completed machine replay intents
+        if: always() && steps.machine.outcome == 'success' && steps.save_results.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.expired == false and (.name | startswith("drawsight-machine-replay-intent-v1-"))) | .id' > "$RUNNER_TEMP/replay-intents-clear"
+          while IFS= read -r artifact; do
+            [[ "$artifact" =~ ^[0-9]+$ ]]
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact}"
+          done < "$RUNNER_TEMP/replay-intents-clear"
       - name: Report frozen forecast archival failure
         if: always() && steps.prospective.outputs.ready == 'true' && steps.frozen_forecast_archive.outcome != 'success'
         run: |

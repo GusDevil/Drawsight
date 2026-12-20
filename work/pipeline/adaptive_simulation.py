@@ -159,6 +159,7 @@ def available_seeds(directory, prefixes, candidates, snapshot_hash):
 def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker):
     """Run missing complete seeds and return a resumable state plus precision report."""
     seeds, adaptive = settings["seeds"], settings["adaptive"]
+    fixed_seeds = adaptive.get("fixed_seeds", False)
     budget = adaptive["run_budget_seconds"]
     minimum_worker_budget = adaptive.get("minimum_worker_budget_seconds", min(120, budget))
     directory = Path(directory)
@@ -179,7 +180,7 @@ def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker)
     while True:
         report = None
         missing_initial = [candidate for candidate in initial if candidate not in completed]
-        if not missing_initial:
+        if not missing_initial and not fixed_seeds:
             while complete_seed(directory, prefixes, next_seed, snapshot_hash):
                 completed.append(next_seed)
                 metrics_by_seed[next_seed] = seed_metrics(
@@ -198,6 +199,8 @@ def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker)
                 "sampled_mcse_target_met_with_unresolved_zeros",
             ):
                 return {"status": "complete", "seeds": completed, "precision": report}
+            if not missing_initial and fixed_seeds:
+                return {"status": "precision_not_met", "seeds": completed, "precision": report}
         if time.monotonic() - start >= budget:
             return {"status": "budget_exhausted", "seeds": completed, "precision": report}
         if missing_initial:
