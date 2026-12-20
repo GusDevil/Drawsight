@@ -28,6 +28,7 @@ SITE = sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else os.en
 NOW = lambda: datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
 ST_F = f'{P}/machine_state.json'
 st = json.load(open(ST_F)) if os.path.exists(ST_F) else {}
+prior_failures = any(s.get('status') == 'failed' for s in st.get('steps', []))
 replay_retry = bool(st.get('pending_category_replays')) or any(s.get('status') == 'failed' and
                    (s.get('step', '').startswith('replay s') or s.get('step') == 'method tests')
                    for s in st.get('steps', []))
@@ -228,6 +229,25 @@ if direct_feed_fresh:
         st['pending_rebuild'] = True
         save_state()
         sys.exit(1)
+rejected = st.get('rejected_simulation')
+pending_report = jl(f'{P}/simulation_precision_pending.json', {})
+if ('NO NEW ROUNDS' in out and '--force' not in sys.argv and '--refresh' not in sys.argv
+        and not replay_retry and not review and not prior_failures
+        and not any(step['status'] == 'failed' for step in steps)
+        and isinstance(rejected, dict)
+        and rejected.get('input_identity') == current_identity
+        and pending_report.get('input_identity') == current_identity
+        and pending_report.get('prefix') == rejected.get('prefix')
+        and pending_report.get('outcome') == 'precision_not_met'):
+    st.update(status='review', pending_rebuild=True)
+    review.append('Simulation precision_not_met; precision target not met, previous standing forecasts retained')
+    save_state()
+    exported, _ = run('export week', PY + [f'{P}/export_site.py', SITE, '--week-only'], cwd=P)
+    if not exported:
+        save_state()
+        sys.exit(1)
+    print('Fixed simulation batch remains below precision targets; waiting for changed inputs.')
+    sys.exit(0)
 if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild') or schedule_stale or snapshot_pending or seeds_changed or capacity_stale or replay_stale or replay_retry):
     if feed_back or review:
         save_state()
@@ -348,6 +368,10 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
         W, f'{SBX}/data', prefixes, simulation_settings, snapshot_hash, run_seed,
     )
     simulation_ok = outcome['status'] == 'complete'
+    if outcome['status'] == 'precision_not_met':
+        st['rejected_simulation'] = {'input_identity': current_identity, 'prefix': pre}
+    else:
+        st.pop('rejected_simulation', None)
     if outcome.get('precision'):
         precision_report = dict(outcome['precision'])
         precision_report.update(input_identity=current_identity, prefix=pre)
@@ -363,6 +387,10 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
             precision_report['outcome'] = outcome['status']
             with open(f'{P}/simulation_precision_pending.json', 'w', encoding='utf-8') as report_file:
                 json.dump(precision_report, report_file, indent=1, allow_nan=False)
+    else:
+        pending_report = f'{P}/simulation_precision_pending.json'
+        if os.path.exists(pending_report):
+            os.remove(pending_report)
     if simulation_ok:
         st.update(pending_category_replays=True, pending_rebuild=True, status='review')
         save_state()
