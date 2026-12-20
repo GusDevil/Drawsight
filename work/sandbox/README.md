@@ -39,7 +39,8 @@ measures random-seed noise only; it does not establish accuracy, model validity,
 from missing data and policy assumptions. Repeated MCSE checks are not a guaranteed sequential confidence
 procedure. Category replays run at most two seeds concurrently, then compare the same completed seed
 set; a failed replay blocks method tests and publication. On interruption or timeout their worker
-process groups are stopped. They continue to exclude infeasible
+process groups are stopped, and a pending validation marker forces the complete replay and comparison
+to be retried before publication. They continue to exclude infeasible
 realized-size rounds, which can bias their retrospective subset.
 
 ## Dec 2 2026 changes (evidence in data/)
