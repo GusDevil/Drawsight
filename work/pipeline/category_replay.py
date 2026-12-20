@@ -11,6 +11,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
+class ReplayCancelled(Exception):
+    pass
+
+
 class ReplayProcesses:
     def __init__(self):
         self.lock = threading.Lock()
@@ -20,7 +24,7 @@ class ReplayProcesses:
     def run(self, cmd, *, cwd, capture_output, text, timeout):
         with self.lock:
             if self.cancelled:
-                raise RuntimeError("Category replays were interrupted")
+                raise ReplayCancelled("Category replay cancelled after interruption or timeout")
             process = subprocess.Popen(
                 cmd, cwd=cwd, stdout=subprocess.PIPE if capture_output else None,
                 stderr=subprocess.PIPE if capture_output else None,
@@ -31,7 +35,7 @@ class ReplayProcesses:
             try:
                 stdout, stderr = process.communicate(timeout=timeout)
             except subprocess.TimeoutExpired:
-                self._stop([process])
+                self.cancel()
                 process.communicate()
                 raise
             return subprocess.CompletedProcess(cmd, process.returncode, stdout, stderr)
@@ -41,22 +45,24 @@ class ReplayProcesses:
 
     @staticmethod
     def _stop(processes):
-        for process in processes:
-            try:
-                os.killpg(process.pid, signal.SIGTERM)
-            except ProcessLookupError:
-                pass
-        deadline = time.monotonic() + 5
-        for process in processes:
-            try:
-                process.wait(timeout=max(0, deadline - time.monotonic()))
-            except subprocess.TimeoutExpired:
-                pass
-        for process in processes:
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
+        try:
+            for process in processes:
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+            deadline = time.monotonic() + 5
+            for process in processes:
+                try:
+                    process.wait(timeout=max(0, deadline - time.monotonic()))
+                except subprocess.TimeoutExpired:
+                    pass
+        finally:
+            for process in processes:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
 
     def cancel(self):
         with self.lock:
@@ -84,7 +90,16 @@ def run_replays(seeds, run_one, *, cancel=None, handle_termination=False):
                 return list(executor.map(run_one, seeds))
             except BaseException:
                 if cancel is not None:
-                    cancel()
+                    if handle_termination:
+                        previous_int = signal.signal(signal.SIGINT, signal.SIG_IGN)
+                        previous_term = signal.signal(signal.SIGTERM, signal.SIG_IGN)
+                        try:
+                            cancel()
+                        finally:
+                            signal.signal(signal.SIGINT, previous_int)
+                            signal.signal(signal.SIGTERM, previous_term)
+                    else:
+                        cancel()
                 raise
     finally:
         if handle_termination:

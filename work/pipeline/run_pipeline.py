@@ -18,7 +18,7 @@ sys.path.insert(0, P)
 from live_pool_snapshot import select as select_live_pool_snapshot
 from scoring_comparability import comparable_forecasts
 from simulation_capacity import validate_healthcare, validate_standing
-from category_replay import ReplayProcesses, load_replays, run_replays, validate_replay_seeds
+from category_replay import ReplayCancelled, ReplayProcesses, load_replays, run_replays, validate_replay_seeds
 from adaptive_simulation import (
     compatible_model_identity, compatible_pending_identity, input_identity, precision_identity,
     precision_outputs_match_standing, run_adaptive, simulation_output_hashes,
@@ -28,7 +28,7 @@ SITE = sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else os.en
 NOW = lambda: datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
 ST_F = f'{P}/machine_state.json'
 st = json.load(open(ST_F)) if os.path.exists(ST_F) else {}
-replay_retry = any(s.get('status') == 'failed' and
+replay_retry = bool(st.get('pending_category_replays')) or any(s.get('status') == 'failed' and
                    (s.get('step', '').startswith('replay s') or s.get('step') == 'method tests')
                    for s in st.get('steps', []))
 if any(s.get('status') == 'failed' and s.get('step') != 'fetch' for s in st.get('steps', [])):
@@ -48,6 +48,8 @@ def run(name, cmd, cwd=L, timeout=1800, command_runner=None):
         out = (r.stdout or '') + (r.stderr or ''); ok = r.returncode == 0
     except subprocess.TimeoutExpired:
         out, ok = 'TIMEOUT', False
+    except ReplayCancelled as e:
+        out, ok = str(e), False
     except OSError as e:
         out, ok = str(e), False
     steps.append(dict(step=name, status='ok' if ok else 'failed', seconds=int((datetime.datetime.now() - t0).total_seconds()), tail=out[-400:]))
@@ -134,6 +136,9 @@ if '--rounds-file' not in sys.argv:
             review.append('Direct IRCC feed unavailable; new watcher rows require review')
         if not watcher_fallback and not ('--refresh' in sys.argv or '--force' in sys.argv):
             save_state()
+            if st.get('pending_category_replays'):
+                print('Category replay validation is pending; no forecasts will be published.')
+                sys.exit(1)
             exported, _ = run('export', PY + [f'{P}/export_site.py', SITE], cwd=P)
             if not exported:
                 st['pending_rebuild'] = True
@@ -146,7 +151,11 @@ if 'WARNING' in out or not ok:
     for f, txt in bk.items(): open(f, 'w').write(txt)
     review.append('IRCC data did not add up: new round not used'); st['status'] = 'review'; st['review'] = review
     changelog('guard', 'New IRCC data held back', 'The band counts in IRCC\'s feed did not add up, so the new round was not used. It will be retried on the next run.')
-    save_state(); exported, _ = run('export', PY + [f'{P}/export_site.py', SITE], cwd=P); sys.exit(0 if exported else 1)
+    save_state()
+    if st.get('pending_category_replays'):
+        print('Category replay validation is pending; no forecasts will be published.')
+        sys.exit(1)
+    exported, _ = run('export', PY + [f'{P}/export_site.py', SITE], cwd=P); sys.exit(0 if exported else 1)
 with open(f'{W}/ee_model/data/ircc_rounds.csv', newline='', encoding='utf-8') as rounds_file:
     unmapped = [row for row in csv.DictReader(rounds_file) if row['type'].startswith('Other:')]
 if unmapped:
@@ -207,7 +216,7 @@ if direct_feed_fresh:
         st['pending_rebuild'] = True
         save_state()
         sys.exit(1)
-if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild') or schedule_stale or snapshot_pending or seeds_changed or capacity_stale or replay_stale):
+if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild') or schedule_stale or snapshot_pending or seeds_changed or capacity_stale or replay_stale or replay_retry):
     if feed_back or review:
         save_state()
         if review:
@@ -339,6 +348,8 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
             with open(report_path, 'w', encoding='utf-8') as report_file:
                 json.dump(precision_report, report_file, indent=1, allow_nan=False)
     if simulation_ok:
+        st.update(pending_category_replays=True, pending_rebuild=True, status='review')
+        save_state()
         simulation_seeds = outcome['seeds']
         new_st = dict(jl(f'{SBX}/data/standing.json', {}))
         for key in prefixes:
@@ -371,7 +382,9 @@ if simulation_needed and '--no-sandbox' not in sys.argv:
         save_state()
 if os.path.exists(f'{P}/method_events_latest.json'): os.remove(f'{P}/method_events_latest.json')
 # ---- 5b. method tests with the new round (every type; margins learn from the newest misses) ----
-if simulation_ok and (len(fresh) or seeds_changed or replay_retry or replay_stale):
+if simulation_ok and (simulation_needed or replay_retry or replay_stale):
+    st.update(pending_category_replays=True, pending_rebuild=True, status='review')
+    save_state()
     try:
         validate_replay_seeds(simulation_seeds)
     except ValueError as error:
@@ -392,6 +405,8 @@ if simulation_ok and (len(fresh) or seeds_changed or replay_retry or replay_stal
         save_state()
         print('Category replay comparison failed; no forecasts will be published.')
         sys.exit(1)
+    st.pop('pending_category_replays', None)
+    save_state()
     category_ok, _ = run('category review', PY + [f'{P}/category_review.py'], cwd=P)
     if category_ok:
         with open(f'{P}/category_review_latest.json', encoding='utf-8') as f:
@@ -405,6 +420,11 @@ if simulation_ok and (len(fresh) or seeds_changed or replay_retry or replay_stal
         for e in ev:
             changelog('method', {'promoted': 'Forecast method switched', 'rolled_back': 'Forecast method switched back',
                                  'confirmed': 'Switched method confirmed'}.get(e['kind'], 'Method candidate update'), e['text'])
+if st.get('pending_category_replays'):
+    st.update(status='review', pending_rebuild=True, last_run=NOW())
+    save_state()
+    print('Category replay validation is pending; no forecasts will be published.')
+    sys.exit(1)
 # ---- 6. combine, weights, publish ----
 weights_ok, _ = run('learn_weights', PY + [f'{P}/learn_weights.py'], cwd=P)
 if weights_ok:

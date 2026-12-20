@@ -22,7 +22,7 @@ from unittest import mock
 import pandas as pd
 
 from work.pipeline.simulation_capacity import SIZES
-from work.pipeline.category_replay import ReplayProcesses, run_replays
+from work.pipeline.category_replay import ReplayCancelled, ReplayProcesses, run_replays
 from work.pipeline.adaptive_simulation import (
     INPUTS, input_identity, simulation_output_hashes,
 )
@@ -93,14 +93,21 @@ class ParallelReplayTests(unittest.TestCase):
             process = subprocess.Popen([sys.executable, "-c", program, directory], cwd=ROOT)
             pids = []
             try:
+                def ready(seed):
+                    pid_file = path / str(seed)
+                    return pid_file.exists() and pid_file.read_text().isdigit()
+
                 deadline = time.monotonic() + 15
-                while time.monotonic() < deadline and not all((path / str(s)).exists() for s in (7, 11)):
+                while time.monotonic() < deadline and not all(ready(s) for s in (7, 11)):
                     if process.poll() is not None:
                         self.fail("Replay controller exited before workers started")
                     time.sleep(0.05)
-                self.assertTrue(all((path / str(s)).exists() for s in (7, 11)))
+                self.assertTrue(all(ready(s) for s in (7, 11)))
                 pids = [int((path / str(s)).read_text()) for s in (7, 11)]
                 os.kill(process.pid, sent_signal)
+                time.sleep(0.3)
+                os.kill(process.pid, signal.SIGINT)
+                os.kill(process.pid, signal.SIGTERM)
                 self.assertEqual(process.wait(timeout=12), expected_code)
                 self.assertFalse((path / "13").exists())
                 for pid in pids:
@@ -143,6 +150,34 @@ class ParallelReplayTests(unittest.TestCase):
             self.assertTrue(pid_file.exists())
             with self.assertRaises(ProcessLookupError):
                 os.kill(int(pid_file.read_text()), 0)
+            self.assertFalse(processes.active)
+
+    def test_timeout_cancels_other_replays_and_queued_seeds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            child = (
+                "import os, pathlib, signal, sys, time; "
+                "signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+                "pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); time.sleep(60)"
+            )
+            processes = ReplayProcesses()
+
+            def replay(seed):
+                try:
+                    result = processes.run(
+                        [sys.executable, "-c", child, str(path / str(seed))],
+                        cwd=directory, capture_output=True, text=True,
+                        timeout=3 if seed == 7 else 60,
+                    )
+                    return result.returncode == 0
+                except (ReplayCancelled, subprocess.TimeoutExpired):
+                    return False
+
+            self.assertEqual(run_replays([7, 11, 13], replay, cancel=processes.cancel),
+                             [False, False, False])
+            self.assertTrue((path / "7").exists())
+            self.assertTrue((path / "11").exists())
+            self.assertFalse((path / "13").exists())
             self.assertFalse(processes.active)
 
 
@@ -369,7 +404,7 @@ class PipelineTests(unittest.TestCase):
         for name in ("accuracy_log.csv",):
             (self.work / "ee_model/live" / name).unlink(missing_ok=True)
 
-    def execute(self, failed=None, feed=None, real_combine=False, simulation_outputs=False, corrupt_snapshot_output=False, omit_seed=None, schedule_auto=None, force=False, fail_first_worker=False):
+    def execute(self, failed=None, feed=None, real_combine=False, simulation_outputs=False, corrupt_snapshot_output=False, omit_seed=None, schedule_auto=None, force=False, fail_first_worker=False, interrupt_replay=False):
         calls = []
         self.commands = []
         self.simulation_snapshots = []
@@ -392,6 +427,8 @@ class PipelineTests(unittest.TestCase):
             if "src/category_bt.py" in cmd:
                 name = "category_bt.py"
             calls.append(name)
+            if name == "category_bt.py" and interrupt_replay:
+                raise KeyboardInterrupt()
             if real_combine and name == "combine_auto.py":
                 result = real_run(
                     [sys.executable, str(WORK / "sandbox/src/combine_auto.py")],
@@ -654,6 +691,39 @@ class PipelineTests(unittest.TestCase):
         state, calls = self.execute(simulation_outputs=True)
         self.assertIn("category_tests.py", calls)
         self.assertIn("category_review.py", calls)
+
+    def test_interrupted_rebuild_retries_replays_before_publishing(self):
+        state_file = self.work / "pipeline/machine_state.json"
+        state = json.loads(state_file.read_text())
+        state.update(pending_rebuild=False, status="ok", review=[])
+        state_file.write_text(json.dumps(state))
+        for seed in (12, 13, 14):
+            shutil.copy(self.work / "sandbox/data/catbt_s7.json",
+                        self.work / "sandbox/data" / f"catbt_s{seed}.json")
+        with self.assertRaises(KeyboardInterrupt):
+            self.execute(feed="direct", force=True, simulation_outputs=True, interrupt_replay=True)
+        interrupted = json.loads(state_file.read_text())
+        self.assertTrue(interrupted["pending_category_replays"])
+        self.assertTrue(interrupted["pending_rebuild"])
+        self.assertEqual(interrupted["status"], "review")
+        state, calls = self.execute(feed="direct")
+        self.assertNotIn("run_fc.py", calls)
+        self.assertIn("category_bt.py", calls)
+        self.assertIn("category_tests.py", calls)
+        self.assertGreater(calls.index("export_site.py"), calls.index("category_tests.py"))
+        self.assertNotIn("pending_category_replays", state)
+
+    def test_pending_replays_block_early_feed_and_ingest_failure_exports(self):
+        state_file = self.work / "pipeline/machine_state.json"
+        for kwargs in ({"feed": "failed"}, {"feed": "direct", "failed": "ingest.py"}):
+            with self.subTest(kwargs=kwargs):
+                state = json.loads(state_file.read_text())
+                state.update(pending_category_replays=True, pending_rebuild=True, status="review")
+                state_file.write_text(json.dumps(state))
+                state, calls = self.execute(**kwargs)
+                self.assertNotIn("export_site.py", calls)
+                self.assertEqual(self.exit_code, 1)
+                self.assertTrue(state["pending_category_replays"])
 
     def test_failed_combine_is_reviewed_and_not_preregistered(self):
         state, calls = self.execute("combine_auto.py")
