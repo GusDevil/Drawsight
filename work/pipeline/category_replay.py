@@ -81,9 +81,17 @@ def validate_replay_seeds(seeds):
 def run_replays(seeds, run_one, *, cancel=None, handle_termination=False):
     validate_replay_seeds(seeds)
     def terminate(signum, _frame):
-        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT, signal.SIGTERM})
+        try:
+            signal.signal(signal.SIGINT, signal.SIG_IGN)
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        finally:
+            signal.pthread_sigmask(signal.SIG_SETMASK, mask)
+        if signum == signal.SIGINT:
+            raise KeyboardInterrupt
         raise SystemExit(128 + signum)
-    previous = signal.signal(signal.SIGTERM, terminate) if handle_termination else None
+    previous_int = signal.signal(signal.SIGINT, terminate) if handle_termination else None
+    previous_term = signal.signal(signal.SIGTERM, terminate) if handle_termination else None
     try:
         with ThreadPoolExecutor(max_workers=2) as executor:
             try:
@@ -91,19 +99,20 @@ def run_replays(seeds, run_one, *, cancel=None, handle_termination=False):
             except BaseException:
                 if cancel is not None:
                     if handle_termination:
-                        previous_int = signal.signal(signal.SIGINT, signal.SIG_IGN)
-                        previous_term = signal.signal(signal.SIGTERM, signal.SIG_IGN)
+                        cleanup_int = signal.signal(signal.SIGINT, signal.SIG_IGN)
+                        cleanup_term = signal.signal(signal.SIGTERM, signal.SIG_IGN)
                         try:
                             cancel()
                         finally:
-                            signal.signal(signal.SIGINT, previous_int)
-                            signal.signal(signal.SIGTERM, previous_term)
+                            signal.signal(signal.SIGINT, cleanup_int)
+                            signal.signal(signal.SIGTERM, cleanup_term)
                     else:
                         cancel()
                 raise
     finally:
         if handle_termination:
-            signal.signal(signal.SIGTERM, previous)
+            signal.signal(signal.SIGINT, previous_int)
+            signal.signal(signal.SIGTERM, previous_term)
 
 
 def load_replays(directory, seeds):

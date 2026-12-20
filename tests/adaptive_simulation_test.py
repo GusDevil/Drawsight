@@ -184,6 +184,54 @@ class AdaptiveSimulationTests(unittest.TestCase):
                 ),
             )
 
+    def test_fixed_seeds_stop_without_publishing_when_precision_is_not_met(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            directory = root / "data"
+            prefixes = {model: model.lower() for model in PILES}
+            (root / "ee_model/live").mkdir(parents=True)
+            (root / "ee_model/live/hc_latest.json").write_text(
+                json.dumps({"size_probs": {"1000": 0.5, "3500": 0.5}}), encoding="utf-8")
+            settings = self.settings()
+            settings["seeds"] = [7, 11, 12, 13, 14]
+            settings["adaptive"]["fixed_seeds"] = True
+            calls = []
+
+            def run_worker(model, seed, remaining):
+                calls.append((model, seed))
+                self.write_model(directory, prefixes, model, seed)
+                return True
+
+            with patch("work.pipeline.adaptive_simulation.seed_metrics",
+                       side_effect=lambda directory, prefixes, seed, probabilities:
+                       {"cutoff:test": seed * 10}):
+                outcome = run_adaptive(root, directory, prefixes, settings, None, run_worker)
+
+            self.assertEqual(outcome["status"], "precision_not_met")
+            self.assertEqual(outcome["precision"]["status"], "continue_sampling")
+            self.assertEqual(outcome["seeds"], settings["seeds"])
+            self.assertEqual(len(calls), 5 * len(PILES))
+
+    def test_fixed_seeds_ignore_unconfigured_cached_results(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            directory = root / "data"
+            directory.mkdir()
+            prefixes = {model: model.lower() for model in PILES}
+            (root / "ee_model/live").mkdir(parents=True)
+            (root / "ee_model/live/hc_latest.json").write_text(
+                json.dumps({"size_probs": {"1000": 0.5, "3500": 0.5}}), encoding="utf-8")
+            settings = self.settings()
+            settings["seeds"] = [7, 11, 12, 13, 14]
+            settings["adaptive"]["fixed_seeds"] = True
+            for seed in (*settings["seeds"], 15):
+                for model in PILES:
+                    self.write_model(directory, prefixes, model, seed)
+            outcome = run_adaptive(root, directory, prefixes, settings, None,
+                                   lambda *args: self.fail("Unexpected worker"))
+            self.assertEqual(outcome["status"], "complete")
+            self.assertEqual(outcome["seeds"], settings["seeds"])
+
     def test_worker_failure_is_retried_once_and_can_complete(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

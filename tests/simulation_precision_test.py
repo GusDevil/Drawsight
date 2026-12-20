@@ -122,6 +122,7 @@ class SimulationPrecisionTests(unittest.TestCase):
             {"probability_mcse": float("nan")}, {"relative_mcse": -0.1},
             {"run_budget_seconds": True}, {"minimum_worker_budget_seconds": 0},
             {"minimum_worker_budget_seconds": 5401},
+            {"fixed_seeds": True}, {"fixed_seeds": "yes"},
         ):
             settings = json.loads(json.dumps(base))
             settings["adaptive"].update(change)
