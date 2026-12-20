@@ -81,6 +81,13 @@ async function render(week, challenger = []) {
   assert.match(reconstructed['#wk-body'].innerHTML, /extended to this size/);
   assert.match(reconstructed['#wk-body'].innerHTML, /inputs saved by 2026-12-08; average may be calculated after the round/);
   assert.match(reconstructed['#wk-body'].innerHTML, /not proof of prospective accuracy/);
+  const legacyAverage = await render({monday: '2026-12-07', week_call: null, rounds: [{
+    n: 1, type: 'CEC', date: '2026-12-09', size: 2000, cutoff: 510, models: [],
+    matched: [{family: 'Two-model average', value: 511, error: 1, how: 'from the two above',
+      conditional_scenario: false, made_at: '2026-12-08'}]
+  }]});
+  assert.match(legacyAverage['#wk-body'].innerHTML, /average of two models/);
+  assert.doesNotMatch(legacyAverage['#wk-body'].innerHTML, /from the two above/);
   const scored = await render({monday: '2026-12-07', week_call: null, rounds: [{
     n: 1, type: 'CEC', date: '2026-12-09', size: 2000, cutoff: 510, models: [], matched: []
   }]}, [{round: '1', type: 'CEC', date: '2026-12-09', size: 2000, actual: 510, status: 'scored',

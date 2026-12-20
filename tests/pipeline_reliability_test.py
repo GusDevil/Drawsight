@@ -889,7 +889,7 @@ class PipelineTests(unittest.TestCase):
             result = matched({"n": 1, "type": "CEC", "size": 2000, "cutoff": 507})
         average = next(row for row in result if row["family"] == "Two-model average")
         self.assertEqual(average["value"], 505)
-        self.assertEqual(average["how"], "from the two above")
+        self.assertEqual(average["how"], "average of two models")
 
         margin_for = module["margin_for"]
         with mock.patch.dict(module["LIVE_MISS"], {"CEC": {"Pool simulation": [10000]}}):

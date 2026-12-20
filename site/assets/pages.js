@@ -417,7 +417,7 @@
     opts = opts || {};
     if (!list.length) return '';
     let hasSim = false;
-    const howTxt = h => h === 'exact' ? '' : h === 'extended' ? ' (extended to this size)' : h === 'interpolated' ? ' (between its saved sizes)' : ' (from the two above)';
+    const howTxt = h => h === 'exact' ? '' : h === 'extended' ? ' (extended to this size)' : h === 'interpolated' ? ' (between its saved sizes)' : ' (average of two models)';
     const rows = list.map((x, i) => {
       const best = (x.matched || []).filter(m => m.conditional_scenario === false);
       const all = x.models || [];
