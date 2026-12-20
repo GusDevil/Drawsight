@@ -1,10 +1,10 @@
 {
  "status": "review",
  "review": [
-  "Adaptive simulation budget_exhausted; precision target not met, previous standing forecasts retained"
+  "Simulation precision_not_met; precision target not met, previous standing forecasts retained"
  ],
- "last_check": "2026-12-19T12:34",
- "last_run": "2026-12-19T12:34",
+ "last_check": "2026-12-19T20:18",
+ "last_run": "2026-12-19T20:18",
  "last_round_seen": 460,
  "steps": [
   {
@@ -46,475 +46,133 @@
   {
    "step": "week_call",
    "status": "ok",
-   "seconds": 1,
+   "seconds": 0,
    "tail": ".034,\n  \"SeniorManagers\": 0.213,\n  \"Transport\": 0.034,\n  \"Military\": 0.048,\n  \"any_other_category\": 0.029\n },\n \"method\": \"smoothed share of draw weeks by draw-weeks-since-last (2025-26, 2026 double weight); Healthcare = half that + half days-since-last lognormal hazard (bt3/iter3_timing.py)\",\n \"healthcare_parts\": {\n  \"week_model\": 0.313,\n  \"days_since_hazard\": 0.203,\n  \"days_since_last\": 108\n }\n}\n"
   },
   {
    "step": "hc_model",
    "status": "ok",
-   "seconds": 1,
+   "seconds": 0,
    "tail": "draw_week\": 0.102,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.233,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.103,\n   \"2027-01-07\": 0.155,\n   \"2027-01-21\": 0.124,\n   \"2027-02-04\": 0.1,\n   \"2027-02-18\": 0.081,\n   \"2027-03-04\": 0.066,\n   \"later\": 0.371\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
   },
   {
-   "step": "simulation A seed 26",
+   "step": "simulation A seed 7",
    "status": "ok",
-   "seconds": 134,
+   "seconds": 80,
    "tail": ""
   },
   {
-   "step": "simulation B seed 26",
+   "step": "simulation B seed 7",
    "status": "ok",
-   "seconds": 137,
+   "seconds": 79,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 26",
+   "step": "simulation worst seed 7",
    "status": "ok",
-   "seconds": 104,
+   "seconds": 61,
    "tail": ""
   },
   {
-   "step": "simulation best seed 26",
+   "step": "simulation best seed 7",
    "status": "ok",
-   "seconds": 104,
+   "seconds": 60,
    "tail": ""
   },
   {
-   "step": "simulation A seed 27",
+   "step": "simulation A seed 11",
    "status": "ok",
-   "seconds": 142,
+   "seconds": 81,
    "tail": ""
   },
   {
-   "step": "simulation B seed 27",
+   "step": "simulation B seed 11",
    "status": "ok",
-   "seconds": 142,
+   "seconds": 79,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 27",
+   "step": "simulation worst seed 11",
    "status": "ok",
-   "seconds": 106,
+   "seconds": 61,
    "tail": ""
   },
   {
-   "step": "simulation best seed 27",
+   "step": "simulation best seed 11",
    "status": "ok",
-   "seconds": 105,
+   "seconds": 60,
    "tail": ""
   },
   {
-   "step": "simulation A seed 28",
+   "step": "simulation A seed 12",
    "status": "ok",
-   "seconds": 138,
+   "seconds": 79,
    "tail": ""
   },
   {
-   "step": "simulation B seed 28",
+   "step": "simulation B seed 12",
    "status": "ok",
-   "seconds": 141,
+   "seconds": 79,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 28",
+   "step": "simulation worst seed 12",
    "status": "ok",
-   "seconds": 109,
+   "seconds": 59,
    "tail": ""
   },
   {
-   "step": "simulation best seed 28",
+   "step": "simulation best seed 12",
    "status": "ok",
-   "seconds": 108,
+   "seconds": 59,
    "tail": ""
   },
   {
-   "step": "simulation A seed 29",
+   "step": "simulation A seed 13",
    "status": "ok",
-   "seconds": 141,
+   "seconds": 80,
    "tail": ""
   },
   {
-   "step": "simulation B seed 29",
+   "step": "simulation B seed 13",
    "status": "ok",
-   "seconds": 143,
+   "seconds": 79,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 29",
+   "step": "simulation worst seed 13",
    "status": "ok",
-   "seconds": 109,
+   "seconds": 59,
    "tail": ""
   },
   {
-   "step": "simulation best seed 29",
+   "step": "simulation best seed 13",
    "status": "ok",
-   "seconds": 109,
+   "seconds": 59,
    "tail": ""
   },
   {
-   "step": "simulation A seed 30",
+   "step": "simulation A seed 14",
    "status": "ok",
-   "seconds": 139,
+   "seconds": 80,
    "tail": ""
   },
   {
-   "step": "simulation B seed 30",
+   "step": "simulation B seed 14",
    "status": "ok",
-   "seconds": 140,
+   "seconds": 80,
    "tail": ""
   },
   {
-   "step": "simulation worst seed 30",
+   "step": "simulation worst seed 14",
    "status": "ok",
-   "seconds": 106,
+   "seconds": 59,
    "tail": ""
   },
   {
-   "step": "simulation best seed 30",
+   "step": "simulation best seed 14",
    "status": "ok",
-   "seconds": 104,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 31",
-   "status": "ok",
-   "seconds": 138,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 31",
-   "status": "ok",
-   "seconds": 140,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 31",
-   "status": "ok",
-   "seconds": 107,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 31",
-   "status": "ok",
-   "seconds": 105,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 32",
-   "status": "ok",
-   "seconds": 137,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 32",
-   "status": "ok",
-   "seconds": 140,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 32",
-   "status": "ok",
-   "seconds": 108,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 32",
-   "status": "ok",
-   "seconds": 106,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 33",
-   "status": "ok",
-   "seconds": 139,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 33",
-   "status": "ok",
-   "seconds": 141,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 33",
-   "status": "ok",
-   "seconds": 108,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 33",
-   "status": "ok",
-   "seconds": 107,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 34",
-   "status": "ok",
-   "seconds": 139,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 34",
-   "status": "ok",
-   "seconds": 137,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 34",
-   "status": "ok",
-   "seconds": 107,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 34",
-   "status": "ok",
-   "seconds": 106,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 35",
-   "status": "ok",
-   "seconds": 137,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 35",
-   "status": "ok",
-   "seconds": 133,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 35",
-   "status": "ok",
-   "seconds": 96,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 35",
-   "status": "ok",
-   "seconds": 103,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 36",
-   "status": "ok",
-   "seconds": 137,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 36",
-   "status": "ok",
-   "seconds": 141,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 36",
-   "status": "ok",
-   "seconds": 105,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 36",
-   "status": "ok",
-   "seconds": 109,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 37",
-   "status": "ok",
-   "seconds": 140,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 37",
-   "status": "ok",
-   "seconds": 142,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 37",
-   "status": "ok",
-   "seconds": 107,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 37",
-   "status": "ok",
-   "seconds": 107,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 38",
-   "status": "ok",
-   "seconds": 139,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 38",
-   "status": "ok",
-   "seconds": 140,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 38",
-   "status": "ok",
-   "seconds": 107,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 38",
-   "status": "ok",
-   "seconds": 104,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 39",
-   "status": "ok",
-   "seconds": 135,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 39",
-   "status": "ok",
-   "seconds": 138,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 39",
-   "status": "ok",
-   "seconds": 104,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 39",
-   "status": "ok",
-   "seconds": 104,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 40",
-   "status": "ok",
-   "seconds": 140,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 40",
-   "status": "ok",
-   "seconds": 144,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 40",
-   "status": "ok",
-   "seconds": 105,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 40",
-   "status": "ok",
-   "seconds": 107,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 41",
-   "status": "ok",
-   "seconds": 143,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 41",
-   "status": "ok",
-   "seconds": 141,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 41",
-   "status": "ok",
-   "seconds": 105,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 41",
-   "status": "ok",
-   "seconds": 103,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 42",
-   "status": "ok",
-   "seconds": 136,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 42",
-   "status": "ok",
-   "seconds": 136,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 42",
-   "status": "ok",
-   "seconds": 104,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 42",
-   "status": "ok",
-   "seconds": 102,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 43",
-   "status": "ok",
-   "seconds": 133,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 43",
-   "status": "ok",
-   "seconds": 135,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 43",
-   "status": "ok",
-   "seconds": 103,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 43",
-   "status": "ok",
-   "seconds": 103,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 44",
-   "status": "ok",
-   "seconds": 134,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 44",
-   "status": "ok",
-   "seconds": 135,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 44",
-   "status": "ok",
-   "seconds": 102,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 44",
-   "status": "ok",
-   "seconds": 103,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 45",
-   "status": "ok",
-   "seconds": 135,
+   "seconds": 58,
    "tail": ""
   },
   {
@@ -538,7 +196,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-19T09:57",
+ "last_feed_ok": "2026-12-19T19:55",
  "pending_rebuild": true,
  "healthcare_combined_available": true,
  "method_review": {
@@ -547,7 +205,7 @@
   "ran_ok": true
  },
  "pending_simulation": {
-  "prefix": "r46120261219115752500491",
+  "prefix": "r46120261220005524847514",
   "input_identity": {
    "inputs_sha256": {
     "ee_model/data/ircc_rounds.csv": "a5db737aaa51aecfe228ca42362651f3ae685ef766b538ccbcc9ae212246e84f",
@@ -560,7 +218,7 @@
     "sandbox/data/noc_mix_2025_26.csv": "d782e5cbf28881e3b471c34ae8da60d2dfb81cfb2aa9a1454885b09717dc01f3",
     "sandbox/data/occ_targets_oct19_cat2.json": "ad1f5c51859c21b3444583cfdcfb5aeae799b30c175d52743fca7afcd2452e40",
     "sandbox/data/inv_phys_delta_lam300.json": "e9434c3a2e7f9fdaded826a837bafeb3db744054bf0693f12024710831a4cece",
-    "recon/crs.py": "9fc13c8732d251c3255eac484774658b7958f027e3c2e5c8bb1873b171e11594",
+    "recon/crs.py": "b0e0b9854f686534c596913abe9d2f997ad37e35a637319d1cfc5a2ab83ba1b0",
     "recon/hc_invitee_bands.json": "b7f56813dc7f293b983ff521805466223913b60023b045675a5de574ab904cb6",
     "recon/post_nov3_nophys.json": "42a871bdce572cd2e813ea147174a0149ccc30003c33424702dc7a2a1f045783",
     "hc_noc/Healthcare_invitees_by_NOC_IRCC_data_2024_2026.csv": "1c65f85f7f8a11c441823cba0d9890cc0f8f7b1d795c9ddd47026f0ba2b13803",
@@ -569,23 +227,23 @@
     "sandbox/src/category_bt.py": "33f2a37ef33f98ee44b0be4f2c1f6c3a7cc3598319dcd43425a6316177926480",
     "sandbox/src/engine.py": "ed5d4b5ac3a31d272d681738adbfebc1d722c7858fc2e9750cc20aacd72dbc51",
     "sandbox/src/final_bt.py": "2563033c1a2fd04941f844d36677f2c28f158789ce547386ecb1ecc2c1d8d73d",
-    "sandbox/src/forecast.py": "e033b58c7d0081492a68827dd07ca76ee192ca705c61d50f3d6b6374ef5266b7",
+    "sandbox/src/forecast.py": "368f4ca6ebe9340667f5e5bf787f2c2af878ad9d311913c133a42116d8d7e1e6",
     "sandbox/src/run.py": "250d936b52601faa804209df470c4b9886a4c6573a80061e162c3707b216abc8",
     "sandbox/src/run_fc.py": "10c9654aea1d3d90bc51ad27e36c8db59f044085fa6a11288c1826b4b64911d0",
     "sandbox/src/tables.py": "a6110f71336e9b217156ec7bc44d9f39b0015aadf1048ad451f29a751910ec25",
     "sandbox/src/combine_auto.py": "8847f21e31701787ea82e4ae2d58a622f585242d3e0ad9fa44d3ee67b91b0eb9",
-    "pipeline/run_pipeline.py": "466448855e7c6ecfcece602b8e7febad08eaec9016cc08855bf06812c6683f1b",
-    "pipeline/adaptive_simulation.py": "aaf83de1a0f98b2a2b3f6663333bfea4dbb2a787f8146572b34df8e329f5875c",
-    "pipeline/category_replay.py": "bf840d6251cee79829855435edb01f503fed41b4732abfa26ced641a58541715",
+    "pipeline/run_pipeline.py": "6d6fdaef9519ed5d1c10e651b3a6400ad252408d31a39bd93dccc05749e4844a",
+    "pipeline/adaptive_simulation.py": "ae687d2f2cceb042fd82b92f8bcf58e1718a6279742346b1a3c70e766708bae6",
+    "pipeline/category_replay.py": "99b989dae99f4bee4de73c0533fb6a15442fee896e40d1a5c3dff2d5a918985f",
     "pipeline/category_tests.py": "6ff1efb5185a5f078d0a5f0bd82846cf73d107d554df6519829e590ec2d7a214",
     "pipeline/ircc_calendar.py": "ae26d61209ca5b96abc1be9cb11c3bdbaf8383e907847906b9b89e08ced71fd4",
-    "pipeline/simulation_capacity.py": "73ffaac923767e4b4bc3424c14ed7f22c8e4bba976f35aff28ee83a45537c933",
-    "pipeline/simulation_precision.py": "3f3832833b0de2f53da9228c462f208214484cdba7a03d1cefd248cfb8c96cf4",
-    "pipeline/export_site.py": "ad46b29fb077de3b3f2b62424010fa95903486b3eabe259d0f8ba015a13b0d55",
-    "pipeline/simulation_settings.json": "10b5821de57ab0847a8c91f4d3341e3235552adb79a15ad2c95e3de0fff168db",
+    "pipeline/simulation_capacity.py": "043d9a5956874fe44051fe7fa94f86b20dfb9ac6305619058fe6df1c9ad75dff",
+    "pipeline/simulation_precision.py": "26b38d3545ba9f11755ce73bc5d4bb08237182282a2cca627ddc75b3cd6eaf1a",
+    "pipeline/export_site.py": "3a19e7fa63c0ee2e8e660a4d90c6945d2376c18cbf3ad0ce52f32fbdcad146b3",
+    "pipeline/simulation_settings.json": "2c44f3e836ba574000ef05e6feaf3d7c19872c37ed48bb822af643ac2fafd26a",
     "model_lab/lmi_policy.py": "56b1d8a89239cafa7a5f73835de16c99f1c5627674368565ad1a88c3ae324068"
    },
-   "settings_sha256": "5c532cd271b20623a4faf29bba6b0e280aba657ba8767e7326fbf7430825f7a6",
+   "settings_sha256": "8d8df7f5add67866996ef0e6dfa23f2b893e628b6eb2abf0afbbe18776713219",
    "live_pool_snapshot_sha256": null,
    "schedule_as_of": "2026-12-19",
    "runtime": {
