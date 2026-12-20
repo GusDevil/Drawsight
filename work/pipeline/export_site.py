@@ -522,7 +522,7 @@ def matched(rnd):
     sim, main = out.get('Pool simulation'), out.get('Main model (headline at the time)') or out.get('Headline (two models combined)') or out.get('Equation model')
     if sim and main and 'Headline (two models combined)' not in out:
         v = (sim['value'] + main['value']) / 2; mg = max(p80_of(tp, 'avg_sim_ens') or 0, p80_of(tp, 'ensemble') or 0) or None   # never narrower than the strict test
-        out['Two-model average'] = dict(family='Two-model average', value=r1(v), how='from the two above', margin=r1(mg) if mg else None,
+        out['Two-model average'] = dict(family='Two-model average', value=r1(v), how='average of two models', margin=r1(mg) if mg else None,
                                         margin_basis='typical miss in tests' if mg else '', made_at=max(sim['made_at'], main['made_at']), label='average of the two models',
                                         error=r1(v - act), in_margin=(abs(v - act) <= mg) if mg else None, conditional_scenario=False)
     order = ['Pool simulation', 'Headline (two models combined)', 'Main model (headline at the time)', 'Two-model average', 'Equation model', 'Statistical model', 'Size-moved last cutoff', 'Mean of last 3']
