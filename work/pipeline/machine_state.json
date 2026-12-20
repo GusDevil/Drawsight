@@ -3,14 +3,14 @@
  "review": [
   "Simulation precision_not_met; precision target not met, previous standing forecasts retained"
  ],
- "last_check": "2026-12-19T20:18",
- "last_run": "2026-12-19T20:18",
+ "last_check": "2026-12-20T03:23",
+ "last_run": "2026-12-20T03:23",
  "last_round_seen": 460,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
-   "seconds": 3,
+   "seconds": 1,
    "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 5e387b915a3cdd6d4781881cc867edd31546b068804b93455a6f4ab65d49c9db\n"
   },
   {
@@ -40,7 +40,7 @@
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 15,
+   "seconds": 20,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
@@ -52,127 +52,127 @@
   {
    "step": "hc_model",
    "status": "ok",
-   "seconds": 0,
-   "tail": "draw_week\": 0.102,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.233,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.103,\n   \"2027-01-07\": 0.155,\n   \"2027-01-21\": 0.124,\n   \"2027-02-04\": 0.1,\n   \"2027-02-18\": 0.081,\n   \"2027-03-04\": 0.066,\n   \"later\": 0.371\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
+   "seconds": 1,
+   "tail": "draw_week\": 0.102,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.235,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.103,\n   \"2027-01-07\": 0.155,\n   \"2027-01-21\": 0.124,\n   \"2027-02-04\": 0.1,\n   \"2027-02-18\": 0.081,\n   \"2027-03-04\": 0.066,\n   \"later\": 0.371\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
   },
   {
    "step": "simulation A seed 7",
    "status": "ok",
-   "seconds": 80,
+   "seconds": 110,
    "tail": ""
   },
   {
    "step": "simulation B seed 7",
    "status": "ok",
-   "seconds": 79,
+   "seconds": 110,
    "tail": ""
   },
   {
    "step": "simulation worst seed 7",
    "status": "ok",
-   "seconds": 61,
+   "seconds": 78,
    "tail": ""
   },
   {
    "step": "simulation best seed 7",
    "status": "ok",
-   "seconds": 60,
+   "seconds": 77,
    "tail": ""
   },
   {
    "step": "simulation A seed 11",
    "status": "ok",
-   "seconds": 81,
+   "seconds": 111,
    "tail": ""
   },
   {
    "step": "simulation B seed 11",
    "status": "ok",
-   "seconds": 79,
+   "seconds": 114,
    "tail": ""
   },
   {
    "step": "simulation worst seed 11",
    "status": "ok",
-   "seconds": 61,
+   "seconds": 83,
    "tail": ""
   },
   {
    "step": "simulation best seed 11",
    "status": "ok",
-   "seconds": 60,
+   "seconds": 82,
    "tail": ""
   },
   {
    "step": "simulation A seed 12",
    "status": "ok",
-   "seconds": 79,
+   "seconds": 112,
    "tail": ""
   },
   {
    "step": "simulation B seed 12",
    "status": "ok",
-   "seconds": 79,
+   "seconds": 109,
    "tail": ""
   },
   {
    "step": "simulation worst seed 12",
    "status": "ok",
-   "seconds": 59,
+   "seconds": 80,
    "tail": ""
   },
   {
    "step": "simulation best seed 12",
    "status": "ok",
-   "seconds": 59,
+   "seconds": 78,
    "tail": ""
   },
   {
    "step": "simulation A seed 13",
    "status": "ok",
-   "seconds": 80,
+   "seconds": 112,
    "tail": ""
   },
   {
    "step": "simulation B seed 13",
    "status": "ok",
-   "seconds": 79,
+   "seconds": 111,
    "tail": ""
   },
   {
    "step": "simulation worst seed 13",
    "status": "ok",
-   "seconds": 59,
+   "seconds": 81,
    "tail": ""
   },
   {
    "step": "simulation best seed 13",
    "status": "ok",
-   "seconds": 59,
+   "seconds": 81,
    "tail": ""
   },
   {
    "step": "simulation A seed 14",
    "status": "ok",
-   "seconds": 80,
+   "seconds": 110,
    "tail": ""
   },
   {
    "step": "simulation B seed 14",
    "status": "ok",
-   "seconds": 80,
+   "seconds": 111,
    "tail": ""
   },
   {
    "step": "simulation worst seed 14",
    "status": "ok",
-   "seconds": 59,
+   "seconds": 82,
    "tail": ""
   },
   {
    "step": "simulation best seed 14",
    "status": "ok",
-   "seconds": 58,
+   "seconds": 80,
    "tail": ""
   },
   {
@@ -196,7 +196,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-19T19:55",
+ "last_feed_ok": "2026-12-20T02:50",
  "pending_rebuild": true,
  "healthcare_combined_available": true,
  "method_review": {
@@ -205,7 +205,7 @@
   "ran_ok": true
  },
  "pending_simulation": {
-  "prefix": "r46120261220005524847514",
+  "prefix": "r46120261220075120234571",
   "input_identity": {
    "inputs_sha256": {
     "ee_model/data/ircc_rounds.csv": "a5db737aaa51aecfe228ca42362651f3ae685ef766b538ccbcc9ae212246e84f",
@@ -232,7 +232,7 @@
     "sandbox/src/run_fc.py": "10c9654aea1d3d90bc51ad27e36c8db59f044085fa6a11288c1826b4b64911d0",
     "sandbox/src/tables.py": "a6110f71336e9b217156ec7bc44d9f39b0015aadf1048ad451f29a751910ec25",
     "sandbox/src/combine_auto.py": "8847f21e31701787ea82e4ae2d58a622f585242d3e0ad9fa44d3ee67b91b0eb9",
-    "pipeline/run_pipeline.py": "6d6fdaef9519ed5d1c10e651b3a6400ad252408d31a39bd93dccc05749e4844a",
+    "pipeline/run_pipeline.py": "1292bd0639f06efa1a39dbcfd399ff7b4578d33bccb77dddddb8cf65dbd44bc5",
     "pipeline/adaptive_simulation.py": "ae687d2f2cceb042fd82b92f8bcf58e1718a6279742346b1a3c70e766708bae6",
     "pipeline/category_replay.py": "99b989dae99f4bee4de73c0533fb6a15442fee896e40d1a5c3dff2d5a918985f",
     "pipeline/category_tests.py": "6ff1efb5185a5f078d0a5f0bd82846cf73d107d554df6519829e590ec2d7a214",
@@ -245,7 +245,7 @@
    },
    "settings_sha256": "8d8df7f5add67866996ef0e6dfa23f2b893e628b6eb2abf0afbbe18776713219",
    "live_pool_snapshot_sha256": null,
-   "schedule_as_of": "2026-12-19",
+   "schedule_as_of": "2026-12-20",
    "runtime": {
     "python": "3.13.18",
     "numpy": "2.5.3",
@@ -280,5 +280,82 @@
     "any_other_category": 0.029
    }
   }
+ },
+ "rejected_simulation": {
+  "input_identity": {
+   "inputs_sha256": {
+    "ee_model/data/ircc_rounds.csv": "a5db737aaa51aecfe228ca42362651f3ae685ef766b538ccbcc9ae212246e84f",
+    "sandbox/data/config_AF9.json": "d9503f2a79b7436e92b6050e0e82ef94d37f0cb37c645de4ac71ff1d0c77165c",
+    "sandbox/data/config_BF9.json": "74a21d440a1a24b35b0f2ebc167f1e570f6d70c0535320a7d1d9917479b72042",
+    "sandbox/data/config_corner_worst9.json": "9f02cd574ff057e2f224d3b73f825b7a4d55c23022bcbfb9bbff908f25b55adb",
+    "sandbox/data/config_corner_best9.json": "d7c9ba53a8b77e5726cc23231d73500eaf33a1267c8f1c86aea4455d4134b4aa",
+    "sandbox/data/library.npz": "5a48ed114300dd91f725e4eacca20a0ebba39b23ba07f6dd9d9e0fd3049a63af",
+    "sandbox/data/library_w1.npz": "79bdbae42e83553174901b3a125b983d08a1aedf5133c2e68faf6fe2de54dbe9",
+    "sandbox/data/noc_mix_2025_26.csv": "d782e5cbf28881e3b471c34ae8da60d2dfb81cfb2aa9a1454885b09717dc01f3",
+    "sandbox/data/occ_targets_oct19_cat2.json": "ad1f5c51859c21b3444583cfdcfb5aeae799b30c175d52743fca7afcd2452e40",
+    "sandbox/data/inv_phys_delta_lam300.json": "e9434c3a2e7f9fdaded826a837bafeb3db744054bf0693f12024710831a4cece",
+    "recon/crs.py": "b0e0b9854f686534c596913abe9d2f997ad37e35a637319d1cfc5a2ab83ba1b0",
+    "recon/hc_invitee_bands.json": "b7f56813dc7f293b983ff521805466223913b60023b045675a5de574ab904cb6",
+    "recon/post_nov3_nophys.json": "42a871bdce572cd2e813ea147174a0149ccc30003c33424702dc7a2a1f045783",
+    "hc_noc/Healthcare_invitees_by_NOC_IRCC_data_2024_2026.csv": "1c65f85f7f8a11c441823cba0d9890cc0f8f7b1d795c9ddd47026f0ba2b13803",
+    "hw/cec_listed.py": "46ee7cdecbace217e26c99748278b8691d989fd3469e934f6bd8302248ab235c",
+    "hw/hw_list.py": "8295f9065190d800a9ccdbdce2175ea4de000077ade5f67710fb46a613c58877",
+    "sandbox/src/category_bt.py": "33f2a37ef33f98ee44b0be4f2c1f6c3a7cc3598319dcd43425a6316177926480",
+    "sandbox/src/engine.py": "ed5d4b5ac3a31d272d681738adbfebc1d722c7858fc2e9750cc20aacd72dbc51",
+    "sandbox/src/final_bt.py": "2563033c1a2fd04941f844d36677f2c28f158789ce547386ecb1ecc2c1d8d73d",
+    "sandbox/src/forecast.py": "368f4ca6ebe9340667f5e5bf787f2c2af878ad9d311913c133a42116d8d7e1e6",
+    "sandbox/src/run.py": "250d936b52601faa804209df470c4b9886a4c6573a80061e162c3707b216abc8",
+    "sandbox/src/run_fc.py": "10c9654aea1d3d90bc51ad27e36c8db59f044085fa6a11288c1826b4b64911d0",
+    "sandbox/src/tables.py": "a6110f71336e9b217156ec7bc44d9f39b0015aadf1048ad451f29a751910ec25",
+    "sandbox/src/combine_auto.py": "8847f21e31701787ea82e4ae2d58a622f585242d3e0ad9fa44d3ee67b91b0eb9",
+    "pipeline/run_pipeline.py": "1292bd0639f06efa1a39dbcfd399ff7b4578d33bccb77dddddb8cf65dbd44bc5",
+    "pipeline/adaptive_simulation.py": "ae687d2f2cceb042fd82b92f8bcf58e1718a6279742346b1a3c70e766708bae6",
+    "pipeline/category_replay.py": "99b989dae99f4bee4de73c0533fb6a15442fee896e40d1a5c3dff2d5a918985f",
+    "pipeline/category_tests.py": "6ff1efb5185a5f078d0a5f0bd82846cf73d107d554df6519829e590ec2d7a214",
+    "pipeline/ircc_calendar.py": "ae26d61209ca5b96abc1be9cb11c3bdbaf8383e907847906b9b89e08ced71fd4",
+    "pipeline/simulation_capacity.py": "043d9a5956874fe44051fe7fa94f86b20dfb9ac6305619058fe6df1c9ad75dff",
+    "pipeline/simulation_precision.py": "26b38d3545ba9f11755ce73bc5d4bb08237182282a2cca627ddc75b3cd6eaf1a",
+    "pipeline/export_site.py": "3a19e7fa63c0ee2e8e660a4d90c6945d2376c18cbf3ad0ce52f32fbdcad146b3",
+    "pipeline/simulation_settings.json": "2c44f3e836ba574000ef05e6feaf3d7c19872c37ed48bb822af643ac2fafd26a",
+    "model_lab/lmi_policy.py": "56b1d8a89239cafa7a5f73835de16c99f1c5627674368565ad1a88c3ae324068"
+   },
+   "settings_sha256": "8d8df7f5add67866996ef0e6dfa23f2b893e628b6eb2abf0afbbe18776713219",
+   "live_pool_snapshot_sha256": null,
+   "schedule_as_of": "2026-12-20",
+   "runtime": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.18.1",
+    "python-dateutil": "4.0.0",
+    "tzdata": "2026.6"
+   },
+   "healthcare_size_probabilities": {
+    "500": 0.095,
+    "1000": 0.037,
+    "1500": 0.037,
+    "2000": 0.024,
+    "2500": 0.218,
+    "3000": 0.121,
+    "3500": 0.254,
+    "4000": 0.2,
+    "5000": 0.013
+   },
+   "week_call_probabilities": {
+    "PNP": 0.952,
+    "CEC": 0.685,
+    "French": 0.455,
+    "Healthcare": 0.258,
+    "Physicians": 0.196,
+    "STEM": 0.033,
+    "Trades": 0.027,
+    "Education": 0.034,
+    "SeniorManagers": 0.213,
+    "Transport": 0.034,
+    "Military": 0.048,
+    "any_other_category": 0.029
+   }
+  },
+  "prefix": "r46120261220075120234571"
  }
 }
