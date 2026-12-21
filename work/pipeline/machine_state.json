@@ -3,14 +3,14 @@
  "review": [
   "Simulation precision_not_met; precision target not met, previous standing forecasts retained"
  ],
- "last_check": "2026-12-21T07:20",
+ "last_check": "2026-12-21T07:53",
  "last_run": "2026-12-21T07:20",
  "last_round_seen": 460,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
-   "seconds": 2,
+   "seconds": 1,
    "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 5e387b915a3cdd6d4781881cc867edd31546b068804b93455a6f4ab65d49c9db\n"
   },
   {
@@ -24,48 +24,6 @@
    "status": "ok",
    "seconds": 0,
    "tail": "WEEK CALL SCORED 2026-12-07 ['CEC', 'PNP']\nLIVE ACCURACY: 1/5 within 5 (20%); excluding PNP 1/4 (25%); inside stated range 4/5\nWEEK CALLS: 12 probabilities scored, mean Brier 0.049 (always-50% would score 0.250)\n"
-  },
-  {
-   "step": "learn_cec",
-   "status": "ok",
-   "seconds": 0,
-   "tail": "CEC LEARNING: already done {'round': 458, 'date': '2026-12-09', 'size': 6000, 'actual': 550, 'predicted': 546.9, 'pre_change_cec_cutoff': 519.0, 'form': 1.111, 'kappa_prior_mean': 1.056, 'forecast_made_at': '2026-12-01T19:40', 'note': 'half of the CEC surprise transferred to healthcare (assumption)'}\n"
-  },
-  {
-   "step": "calibrate",
-   "status": "ok",
-   "seconds": 0,
-   "tail": " {\n  \"Nov 22 refit (nov22/calib.py + hc_post2.py)\": {\n   \"n\": 1,\n   \"coverage\": 1.0,\n   \"nominal\": 0.9,\n   \"rms_z\": 0.0,\n   \"factor\": 0.943\n  }\n },\n \"Military\": {\n  \"next_round\": {\n   \"n\": 1,\n   \"coverage\": 1.0,\n   \"nominal\": 0.9,\n   \"rms_z\": 0.03,\n   \"factor\": 0.943\n  }\n },\n \"PNP\": {\n  \"next_round\": {\n   \"n\": 1,\n   \"coverage\": 1.0,\n   \"nominal\": 0.9,\n   \"rms_z\": 1.44,\n   \"factor\": 1.057\n  }\n }\n}\n"
-  },
-  {
-   "step": "next_round",
-   "status": "ok",
-   "seconds": 23,
-   "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
-  },
-  {
-   "step": "week_call",
-   "status": "ok",
-   "seconds": 0,
-   "tail": ".034,\n  \"SeniorManagers\": 0.213,\n  \"Transport\": 0.034,\n  \"Military\": 0.048,\n  \"any_other_category\": 0.029\n },\n \"method\": \"smoothed share of draw weeks by draw-weeks-since-last (2025-26, 2026 double weight); Healthcare = half that + half days-since-last lognormal hazard (bt3/iter3_timing.py)\",\n \"healthcare_parts\": {\n  \"week_model\": 0.313,\n  \"days_since_hazard\": 0.196,\n  \"days_since_last\": 122\n }\n}\n"
-  },
-  {
-   "step": "hc_model",
-   "status": "ok",
-   "seconds": 1,
-   "tail": "draw_week\": 0.086,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.244,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.103,\n   \"2027-01-07\": 0.229,\n   \"2027-01-21\": 0.112,\n   \"2027-02-04\": 0.09,\n   \"2027-02-18\": 0.073,\n   \"2027-03-04\": 0.06,\n   \"later\": 0.334\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
-  },
-  {
-   "step": "learn_weights",
-   "status": "ok",
-   "seconds": 0,
-   "tail": "WEIGHT PROPOSAL (not applied) {'approved': {'main': 0.5, 'sandbox': 0.5, 'note': 'Existing 50/50 production blend; candidates await independent verification.'}, 'proposed': {'main': 0.5, 'sandbox': 0.5, 'n_scored': 0, 'note': '50/50 until post-Nov 3 healthcare rounds are scored'}, 'verification_required': False, 'automatic_promotion': 'not_implemented'}\n"
-  },
-  {
-   "step": "export",
-   "status": "ok",
-   "seconds": 0,
-   "tail": "ome/claude/work/sandbox/data/r46020261216153728247681B_s11_p0.17_cec.json: eligible count is missing or invalid\nSkipping 2027-02-03_French in /home/claude/work/sandbox/data/r46020261216153728247681B_s11_p0.17_cec.json: eligible count is missing or invalid\nSkipping 2027-02-24_French in /home/claude/work/sandbox/data/r46020261216153728247681B_s11_p0.17_cec.json: eligible count is missing or invalid\n"
   }
  ],
  "weights": {
@@ -76,7 +34,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-21T07:19",
+ "last_feed_ok": "2026-12-21T07:53",
  "pending_rebuild": true,
  "healthcare_combined_available": true,
  "method_review": {
