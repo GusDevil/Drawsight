@@ -8361,10 +8361,10 @@
   14
  ],
  "prefixes": {
-  "A": "r46120261220075120234571A",
-  "B": "r46120261220075120234571B",
-  "worst": "r46120261220075120234571worst",
-  "best": "r46120261220075120234571best"
+  "A": "r46120261221084105669076A",
+  "B": "r46120261221084105669076B",
+  "worst": "r46120261221084105669076worst",
+  "best": "r46120261221084105669076best"
  },
  "input_identity": {
   "inputs_sha256": {
@@ -8405,7 +8405,7 @@
   },
   "settings_sha256": "8d8df7f5add67866996ef0e6dfa23f2b893e628b6eb2abf0afbbe18776713219",
   "live_pool_snapshot_sha256": null,
-  "schedule_as_of": "2026-12-20",
+  "schedule_as_of": "2026-12-21",
   "runtime": {
    "python": "3.13.18",
    "numpy": "2.5.3",
@@ -8429,7 +8429,7 @@
    "PNP": 0.952,
    "CEC": 0.685,
    "French": 0.455,
-   "Healthcare": 0.258,
+   "Healthcare": 0.255,
    "Physicians": 0.196,
    "STEM": 0.033,
    "Trades": 0.027,
@@ -8440,6 +8440,6 @@
    "any_other_category": 0.029
   }
  },
- "prefix": "r46120261220075120234571",
+ "prefix": "r46120261221084105669076",
  "outcome": "precision_not_met"
 }
