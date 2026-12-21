@@ -3,14 +3,14 @@
  "review": [
   "Simulation precision_not_met; precision target not met, previous standing forecasts retained"
  ],
- "last_check": "2026-12-21T07:53",
+ "last_check": "2026-12-21T16:35",
  "last_run": "2026-12-21T07:20",
  "last_round_seen": 460,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
-   "seconds": 1,
+   "seconds": 2,
    "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 5e387b915a3cdd6d4781881cc867edd31546b068804b93455a6f4ab65d49c9db\n"
   },
   {
@@ -34,7 +34,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-21T07:53",
+ "last_feed_ok": "2026-12-21T16:35",
  "pending_rebuild": true,
  "healthcare_combined_available": true,
  "method_review": {
