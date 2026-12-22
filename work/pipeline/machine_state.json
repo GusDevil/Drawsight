@@ -3,7 +3,7 @@
  "review": [
   "Simulation precision_not_met; precision target not met, previous standing forecasts retained"
  ],
- "last_check": "2026-12-21T16:35",
+ "last_check": "2026-12-21T22:11",
  "last_run": "2026-12-21T07:20",
  "last_round_seen": 460,
  "steps": [
@@ -34,7 +34,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-21T16:35",
+ "last_feed_ok": "2026-12-21T22:11",
  "pending_rebuild": true,
  "healthcare_combined_available": true,
  "method_review": {
