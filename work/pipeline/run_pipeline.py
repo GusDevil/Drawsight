@@ -433,6 +433,7 @@ if simulation_ok and (simulation_needed or replay_retry or replay_stale):
         sys.exit(1)
     st.pop('pending_category_replays', None)
     save_state()
+    run('pool fit', PY + [f'{P}/pool_fit.py'] + [str(seed) for seed in simulation_seeds], cwd=P)
     pending_report = f'{P}/simulation_precision_pending.json'
     if os.path.exists(pending_report):
         os.remove(pending_report)

@@ -723,7 +723,8 @@ if snapshot and pd.Timestamp(snapshot['observed_at']).tz_convert('America/Toront
     lastpool = dict(asof=snapshot['as_of'], n=None, pool=bands, pool_total=sum(snapshot['counts']))
     dedup[snapshot['as_of']] = dict(date=snapshot['as_of'], total=lastpool['pool_total'], **bands)
 dump('pool.json', dict(latest=dict(asof=lastpool.get('asof'), round=lastpool['n'], bands=lastpool['pool'], total=lastpool['pool_total']),
-                       bands=[b for _, b in BANDS], series=[dedup[day] for day in sorted(dedup)]))
+                       bands=[b for _, b in BANDS], series=[dedup[day] for day in sorted(dedup)],
+                       fit=jload(f'{PIPE}/pool_fit_latest.json', None)))
 
 # ---------------- machine (self-learning state) ----------------
 state = machine_state

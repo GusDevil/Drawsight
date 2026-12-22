@@ -13,4 +13,7 @@ P, snaps, rounds = RN.run(prm, seed=seed, verbose=False)
 out = [dict(round=int(r['round']) if r.get('round') is not None else None, date=str((E.D0 + pd.Timedelta(days=int(r['day']))).date()), kind=r['kind'],
             size=int(r['size']), pred=r['pred'], actual=r['actual'], n_eligible=int(r['n_elig'])) for r in rounds]
 json.dump(out, open(f'/home/claude/work/sandbox/data/catbt_s{seed}.json', 'w'))
+# the pool's one-step check: simulated band counts just before each IRCC snapshot (from earlier-published data only) vs IRCC's counts
+json.dump([dict(date=str((E.D0 + pd.Timedelta(days=int(x['day']))).date()), pred=x['pred'], actual=x['actual']) for x in snaps],
+          open(f'/home/claude/work/sandbox/data/poolfit_s{seed}.json', 'w'))
 print('rounds', len(out))
