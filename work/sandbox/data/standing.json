@@ -1,15 +1,15 @@
 {
- "A": "r46120261222205309606045A",
- "B": "r46120261222205309606045B",
- "worst": "r46120261222205309606045worst",
- "best": "r46120261222205309606045best",
+ "A": "r46120261222214045274503A",
+ "B": "r46120261222214045274503B",
+ "worst": "r46120261222214045274503worst",
+ "best": "r46120261222214045274503best",
  "w_hist": 1.0,
- "note": "Set automatically 2026-12-22T16:31 after round #461.",
+ "note": "Set automatically 2026-12-22T17:19 after round #461.",
  "previous": {
-  "A": "r46120261222194336222263A",
-  "B": "r46120261222194336222263B",
-  "worst": "r46120261222194336222263worst",
-  "best": "r46120261222194336222263best"
+  "A": "r46120261222205309606045A",
+  "B": "r46120261222205309606045B",
+  "worst": "r46120261222205309606045worst",
+  "best": "r46120261222205309606045best"
  },
  "schedule_as_of": "2026-12-22",
  "seeds": [
@@ -39,6 +39,6 @@
   "metrics_not_common_count": 91,
   "zero_metric_count": 9,
   "settings_sha256": "8d8df7f5add67866996ef0e6dfa23f2b893e628b6eb2abf0afbbe18776713219",
-  "report_sha256": "a8336cd9f9f0b48a21efd7013f8ce539f01720d84b0ee47c0a864d9f094f6470"
+  "report_sha256": "7d4766e171d5900ffa0ef58b2ba29355b86023549cc6a0a55175b1c63740dccd"
  }
 }
