@@ -105,13 +105,15 @@ def margin(tp):
         errs = [abs(p - r['actual']) for r, p in GM.nested_pairs(rows, m)]
         strict = (CT['types'].get(tp, {}).get('methods', {}).get('ensemble') or {}).get('p80')
         if len(errs) >= 3:
-            p80 = GM.conformal80(errs)
+            p80 = GM.aci80(errs)   # nested pairs are in date order
             return dict(p80=max(p80, strict) if strict else p80, mae=float(np.mean(errs)), n=len(errs), within5=float(np.mean([e <= 5 for e in errs])),
                         basis='nested walk-forward of this generated method, at least the strict ensemble range')
         return dict(p80=strict, mae=None, n=len(errs), within5=None, basis='too few rounds to test this method: the strict ensemble range')
     own = CT['types'].get(tp, {}).get('methods', {}).get(m)
     pooled = CT.get('pooled_small', {}).get(m)
     if tp in SMALL_TYPES or not own or own['n'] < 3:
+        if eb80(tp, m) is not None:
+            return dict(p80=eb80(tp, m), mae=pooled['mae'], n=pooled['n'], within5=None, basis='this category shrunk toward all small categories')
         if pooled: return dict(p80=pooled['p80'], mae=pooled['mae'], n=pooled['n'], within5=None, basis='pooled across small categories')
     if tp == 'Trades' and own and pooled_ls():
         return dict(p80=max(own['p80'], pooled_ls()['p80']), mae=own['mae'], n=own['n'], within5=own.get('within5'), basis='own rounds, widened to the small-category range')
@@ -125,6 +127,15 @@ def margin(tp):
         if strict and strict['p80'] > own['p80']:
             return dict(p80=strict['p80'], mae=own['mae'], n=own['n'], within5=own.get('within5'), basis='at least the strict walk-forward range of the statistical ensemble')
     return dict(p80=own['p80'], mae=own['mae'], n=own['n'], within5=own.get('within5'), basis='walk-forward on this type')
+NU = 3.0   # the small-category average counts as 3 rounds of the category's own evidence
+def eb80(tp, m):
+    """80% margin for a category with few rounds, by partial pooling (empirical Bayes): its own squared misses plus the small-category
+    average worth NU rounds, as a normal range. Walk-forward on 9 small-category rounds: all 9 covered, average 46 vs 60 points for
+    pooled conformal. None without pooled data."""
+    pooled = CT.get('pooled_small', {}).get(m) or {}; own = CT['types'].get(tp, {}).get('methods', {}).get(m) or {}
+    if pooled.get('ms') is None: return None
+    n = own.get('n', 0) if own.get('ms') is not None else 0
+    return round(1.2816 * math.sqrt((own.get('ms', 0) * n + NU * pooled['ms']) / (n + NU)), 1)
 def pooled_ls(): return CT.get('pooled_small', {}).get('last_size_adj')
 MARGIN = {t: margin(t) for t in TYPES}
 
@@ -556,13 +567,13 @@ def margin_for(tp, family, stated=None):
     elif m:
         own = p80_of(tp, m)
         if tp in SMALL_TYPES or own is None or (CT['types'].get(tp, {}).get('methods', {}).get(m, {}).get('n', 0) < 3):
-            own = (CT.get('pooled_small', {}).get(m) or {}).get('p80', own)
+            own = eb80(tp, m) or (CT.get('pooled_small', {}).get(m) or {}).get('p80', own)
         # simulation-based: never narrower than the best strictly walk-forward-tested method for this type (pooled for small types)
         strict = None
         if m in ('simulation', 'avg_sim_ens'):
             meths = CT['types'].get(tp, {}).get('methods', {})
             sp = [v['p80'] for k, v in meths.items() if k in ('repeat_last', 'mean_last3', 'median_last4', 'last_size_adj', 'ensemble') and v.get('n', 0) >= 3]
-            strict = min(sp) if sp and tp not in SMALL_TYPES else (CT.get('pooled_small', {}).get('last_size_adj') or {}).get('p80')
+            strict = min(sp) if sp and tp not in SMALL_TYPES else (eb80(tp, 'last_size_adj') or (CT.get('pooled_small', {}).get('last_size_adj') or {}).get('p80'))
         base = max([v for v in (own, strict) if v is not None], default=None); basis = 'typical miss in tests'
     if base is None and stated is not None: base, basis = stated, 'its stated range'
     live = LIVE_MISS.get(tp, {}).get(family, [])

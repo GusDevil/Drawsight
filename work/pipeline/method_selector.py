@@ -10,6 +10,8 @@ import math
 import os
 import statistics
 import sys
+
+from scipy import stats
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -30,6 +32,8 @@ MIN_YEARS = 2
 MIN_GAIN = 0.10
 # Many generated candidates are searched, so they must clear a higher retrospective bar.
 GENERATED_GAIN = 0.15
+# and the gain must be unlikely to be luck: one-sided Diebold-Mariano test on paired absolute misses
+MAX_P = 0.10
 
 
 def _clean(rows, *fields):
@@ -68,7 +72,17 @@ def passes_bar(paired, incumbent, challenger):
     if not _mae(paired, challenger) < _mae(paired, incumbent) * keep:
         return False
     return all(_mae(a, challenger) < _mae(a, incumbent) * keep
-               for a in ([r for r in paired if r['date'][:4] == y] for y in years))
+               for a in ([r for r in paired if r['date'][:4] == y] for y in years)) and dm_pvalue(paired, incumbent, challenger) < MAX_P
+
+
+def dm_pvalue(paired, incumbent, challenger):
+    """One-sided Diebold-Mariano p-value (Harvey-Leybourne-Newbold small-sample form, one step ahead) that the challenger's absolute
+    misses are smaller than the incumbent's on the same rounds."""
+    d = [abs(r[challenger] - r['actual']) - abs(r[incumbent] - r['actual']) for r in paired]
+    n, sd = len(d), statistics.stdev(d)
+    if sd == 0:
+        return 0.0 if statistics.mean(d) < 0 else 1.0
+    return float(stats.t.cdf(statistics.mean(d) / (sd / math.sqrt(n)) * math.sqrt((n - 1) / n), n - 1))
 
 
 def _summary(paired, incumbent, challenger):

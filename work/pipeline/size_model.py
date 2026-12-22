@@ -6,9 +6,12 @@ type's own past rounds: recent rounds count more (half-life HALF_LIFE rounds) an
 """
 import math
 
-HALF_LIFE = 3.0
-BANDWIDTH = 0.25
-FLOOR = 0.03
+# Dec 22 2026: chosen by walk-forward log score on Jul 2025-Feb 2026 rounds (grid of half-life, bandwidth, floor) and checked on the
+# 60 rounds of Mar-Dec 2026 it never saw: log score -2.46 -> -2.30, most likely size within 25% of IRCC's 50% -> 53% of the time
+# (was 3.0, 0.25, 0.03). IRCC tends to repeat a type's last size; nearby sizes stay plausible.
+HALF_LIFE = 1.0
+BANDWIDTH = 0.4
+FLOOR = 0.08
 MAX_ROUNDS = 12
 
 

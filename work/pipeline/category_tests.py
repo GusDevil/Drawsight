@@ -63,7 +63,7 @@ for tp, g in R.groupby('type'):
     for m in have:
         e = (g[m] - g.actual).dropna()
         res[m] = dict(n=int(len(e)), mae=round(float(e.abs().mean()), 1), within5=round(float((e.abs() <= 5).mean()), 2), bias=round(float(e.mean()), 1),
-                      p80=round(GM.conformal80(e.abs()), 1))
+                      p80=round(GM.aci80(list(e.abs())), 1), ms=round(float((e ** 2).mean()), 1))   # e is in date order
         if tp in SMALL: pooled[m] += list(e.abs())
     # common rounds: where every available method made a call (methods needing 3-4 earlier rounds are dropped if that leaves < 3 rounds)
     cand = [m for m in have if m in METHODS]
@@ -75,7 +75,7 @@ for tp, g in R.groupby('type'):
     by_year = {str(y): {m: round(float((gy[m] - gy.actual).abs().mean()), 1) for m in cand if gy[m].notna().any()} for y, gy in common.assign(y=pd.to_datetime(common.date).dt.year).groupby('y')} if len(common) else {}
     out['types'][tp] = dict(n_rounds=int(len(g)), methods=res, common_n=int(len(common)), common_mae=cm, best=best, by_year=by_year,
                             rows=[{k: (round(v, 1) if isinstance(v, float) else v) for k, v in x.items() if not (isinstance(v, float) and math.isnan(v))} for x in g.to_dict('records')])
-out['pooled_small'] = {m: dict(n=len(v), mae=round(float(np.mean(v)), 1), p80=round(GM.conformal80(v), 1)) for m, v in pooled.items() if v}
+out['pooled_small'] = {m: dict(n=len(v), mae=round(float(np.mean(v)), 1), p80=round(GM.conformal80(v), 1), ms=round(float(np.mean(np.square(v))), 1)) for m, v in pooled.items() if v}
 json.dump(out, open(f'{P}/category_tests.json', 'w'), indent=1)
 for tp, x in sorted(out['types'].items(), key=lambda kv: -kv[1]['n_rounds']):
     print(f"{tp:15s} rounds {x['n_rounds']:3d} common {x['common_n']:3d} best {str(x['best']):14s} " + ' '.join(f"{m}={v}" for m, v in x['common_mae'].items()))

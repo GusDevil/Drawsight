@@ -85,6 +85,12 @@ class SelectorTest(unittest.TestCase):
         close = [dict(x, median_all=519) for x in r]
         self.assertFalse(ms.passes_bar(close, 'simulation', 'median_all'))
 
+    def test_an_erratic_gain_is_not_enough(self):
+        # misses alternate 0 and 33 against a steady 20: 17.5% better on average and in each year, but too erratic to trust
+        r = [dict(x, last_size_adj=500 + (0 if i % 2 == 0 else 33)) for i, x in enumerate(rows(12, 20, 20))]
+        self.assertGreater(ms.dm_pvalue(r, 'mean_last3', 'last_size_adj'), ms.MAX_P)
+        self.assertFalse(ms.passes_bar(r, 'mean_last3', 'last_size_adj'))
+
     def test_model_based_categories_can_be_candidates(self):
         r = [dict(x, simulation=x['mean_last3'], ensemble=x['last_size_adj']) for x in rows(10, 20, 5)]
         m, st, ev = ms.evaluate({'types': {'CEC': {'rows': r}}}, {'CEC': 'simulation'}, {}, 't')
