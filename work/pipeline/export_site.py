@@ -128,6 +128,15 @@ def margin(tp):
             return dict(p80=strict['p80'], mae=own['mae'], n=own['n'], within5=own.get('within5'), basis='at least the strict walk-forward range of the statistical ensemble')
     return dict(p80=own['p80'], mae=own['mae'], n=own['n'], within5=own.get('within5'), basis='walk-forward on this type')
 NU = 3.0   # the small-category average counts as 3 rounds of the category's own evidence
+# Major Express Entry rule changes (IRCC's effective dates; 2020-03-23, 2022-07-06 and 2023-06-28 are the first program-only,
+# resumed all-program and category rounds). Across all 462 rounds since 2015, misses in a type's first 3 rounds after a change
+# were 1.2-1.6x their usual size, and 80% margins covered only 68% of them; x1.6 restored 82% (other rounds: 83%).
+RULE_CHANGES = ('2016-11-19', '2017-06-06', '2020-03-23', '2022-07-06', '2023-06-28', '2025-03-25', '2026-11-03')
+AFTER_CHANGE = 1.6
+def after_change(tp):
+    """The latest rule change, if this type's next round is among its first 3 after it."""
+    last = max(d for d in RULE_CHANGES if pd.Timestamp(d) <= TODAY)
+    return last if int(((T.type == tp) & (T.date >= last) & (T.date <= TODAY)).sum()) < 3 else None
 def eb80(tp, m):
     """80% margin for a category with few rounds, by partial pooling (empirical Bayes): its own squared misses plus the small-category
     average worth NU rounds, as a normal range. Walk-forward on 9 small-category rounds: all 9 covered, average 46 vs 60 points for
@@ -317,6 +326,9 @@ def models_at(tp, f, date_key=None):
         if n and model.get('margin') is not None:   # added in quadrature at the 80% level (z = 1.2816), like the margin itself
             model['margin'] = r1(math.hypot(model['margin'], 1.2816 * n))
             model['basis'] = f"{model['basis']}, plus simulation noise (±{r1(n)} points)"
+        if after_change(tp) and model.get('margin') is not None:
+            model['margin'] = r1(model['margin'] * AFTER_CHANGE)
+            model['basis'] = f"{model['basis']}, x{AFTER_CHANGE} for the first 3 rounds after the {pd.Timestamp(after_change(tp)):%b %-d, %Y} rule change"
     return top['size'], out
 MAX_SIZE = 8000
 EXTRA_SIZES = (4000, 5000, 6000, 7000, 8000)

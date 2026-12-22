@@ -1136,7 +1136,7 @@ class PipelineTests(unittest.TestCase):
         site = self.work / "site"
         def forecasts():
             result = subprocess.run(
-                [sys.executable, str(self.work / "pipeline/export_site.py"), str(site), "--today", "2026-12-12"],
+                [sys.executable, str(self.work / "pipeline/export_site.py"), str(site), "--today", "2026-10-01"],
                 env={**os.environ, "EE_WORK": str(WORK)}, capture_output=True, text=True,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -1152,6 +1152,18 @@ class PipelineTests(unittest.TestCase):
         after = next(m for m in forecasts()[tp]["next"]["models"] if m["family"] == "Pool simulation")
         self.assertAlmostEqual(after["margin"], round(math.hypot(sim["margin"], 1.2816 * 4.0), 1), places=1)
         self.assertIn("simulation noise", after["basis"])
+
+    def test_margins_widen_only_in_the_first_rounds_after_a_rule_change(self):
+        site = self.work / "site"
+        def cec(today):
+            result = subprocess.run(
+                [sys.executable, str(self.work / "pipeline/export_site.py"), str(site), "--today", today],
+                env={**os.environ, "EE_WORK": str(WORK)}, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return json.loads((site / "data/forecasts.json").read_text())["types"]["CEC"]["next"]["models"][0]["basis"]
+        self.assertIn("Nov 3, 2026 rule change", cec("2026-12-12"))     # one CEC round since Nov 3
+        self.assertNotIn("rule change", cec("2026-10-01"))              # many CEC rounds since the Mar 25, 2025 change
 
     def test_export_adds_only_date_matched_experimental_blends(self):
         work = Path(self.temp.name) / "export-work"
