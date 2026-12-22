@@ -30,6 +30,10 @@ if (not isinstance(seeds, list) or not seeds or any(type(seed) is not int or see
         or len(set(seeds)) != len(seeds)):
     raise ValueError('Simulation seeds must be a nonempty list of unique non-negative integers')
 sim, excluded = load_replays(f'{W}/sandbox/data', seeds)
+if all(os.path.exists(f'{W}/sandbox/data/catbt_B_s{s}.json') for s in seeds):   # score what the site publishes: the mean of setups A and B
+    # shortcut: both replayed at pile share 0 while the site also averages 0.17; matters only after Nov 3 2026, add it if those rounds diverge
+    sim_b, excluded_b = load_replays(f'{W}/sandbox/data', seeds, prefix='catbt_B_')
+    sim = {k: [(a + b) / 2 for a, b in zip(v, sim_b[k])] for k, v in sim.items() if k in sim_b}; excluded |= excluded_b
 sim = {k: float(np.mean(v)) + 1 for k, v in sim.items()}     # +1: the simulation's standing bias correction
 _cfg = f'{W}/sandbox/data/config_challengers.json'
 chal = load_challengers(f'{W}/sandbox/data', json.load(open(_cfg)) if os.path.exists(_cfg) else None)

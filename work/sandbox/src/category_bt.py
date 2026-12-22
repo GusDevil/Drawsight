@@ -7,9 +7,10 @@ sys.path.insert(0, '/home/claude/work/sandbox/src')
 import run as RN, engine as E, pandas as pd
 from final_bt import FINAL
 seed = int(sys.argv[1]); name = sys.argv[2] if len(sys.argv) > 2 else None   # name: a registered challenger setup
-cfg = json.load(open('/home/claude/work/sandbox/data/config_AF9.json'))
+# 'B': the standing setup B (models the post-Nov 3 wave); the site averages setups A and B
+cfg = json.load(open(f"/home/claude/work/sandbox/data/config_{'BF9' if name == 'B' else 'AF9'}.json"))
 prm = dict(RN.PRM); prm.update(FINAL); prm.update(cfg); prm['pile_share'] = 0
-if name: prm.update(json.load(open('/home/claude/work/sandbox/data/config_challengers.json'))['challengers'][name])
+if name and name != 'B': prm.update(json.load(open('/home/claude/work/sandbox/data/config_challengers.json'))['challengers'][name])
 P, snaps, rounds = RN.run(prm, seed=seed, verbose=False)
 out = [dict(round=int(r['round']) if r.get('round') is not None else None, date=str((E.D0 + pd.Timedelta(days=int(r['day']))).date()), kind=r['kind'],
             size=int(r['size']), pred=r['pred'], actual=r['actual'], n_eligible=int(r['n_elig'])) for r in rounds]

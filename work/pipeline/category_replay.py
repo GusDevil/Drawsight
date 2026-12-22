@@ -115,11 +115,11 @@ def run_replays(seeds, run_one, *, cancel=None, handle_termination=False):
             signal.signal(signal.SIGTERM, previous_term)
 
 
-def load_replays(directory, seeds):
+def load_replays(directory, seeds, prefix="catbt_"):
     predictions, infeasible = {}, set()
     identities = None
     for seed in seeds:
-        path = Path(directory) / f"catbt_s{seed}.json"
+        path = Path(directory) / f"{prefix}s{seed}.json"
         with path.open(encoding="utf-8") as file:
             rows = json.load(file)
         if not isinstance(rows, list) or not rows:

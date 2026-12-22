@@ -425,6 +425,9 @@ if simulation_ok and (simulation_needed or replay_retry or replay_stale):
                          cwd=SBX, timeout=1800, command_runner=replay_processes.run)[0],
         cancel=replay_processes.cancel, handle_termination=True,
     )
+    if all(replay_results):   # setup B too: the site averages setups A and B, so the tests score that average
+        replay_results = [run(f'replay B s{seed}', [sys.executable, 'src/category_bt.py', str(seed), 'B'], cwd=SBX, timeout=1800)[0]
+                          for seed in simulation_seeds]
     challengers = jl(f'{SBX}/data/config_challengers.json', {}) if all(replay_results) else {}
     for name in challengers.get('challengers', {}):   # forward tests of other settings, scored only on rounds after registration
         for seed in challengers['seeds']:

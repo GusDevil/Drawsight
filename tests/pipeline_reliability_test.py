@@ -644,8 +644,9 @@ class PipelineTests(unittest.TestCase):
         commands = [cmd for cmd in self.commands if "src/run_fc.py" in cmd]
         self.assertEqual(len(commands), 12)
         self.assertEqual({json.loads(cmd[6])[0] for cmd in commands}, {13, 14, 15})
-        replays = [cmd[-1] for cmd in self.commands if "src/category_bt.py" in cmd]
-        self.assertCountEqual(replays, ["7", "11", "13", "14", "15"])
+        replays = [cmd[cmd.index("src/category_bt.py") + 1:] for cmd in self.commands if "src/category_bt.py" in cmd]
+        self.assertCountEqual([r[0] for r in replays if len(r) == 1], ["7", "11", "13", "14", "15"])
+        self.assertCountEqual([r[0] for r in replays if r[1:] == ["B"]], ["7", "11", "13", "14", "15"])   # setup B, for the A/B mean
 
     def test_fixed_batch_with_unmet_precision_is_published_with_its_noise(self):
         standing_path = self.work / "sandbox/data/standing.json"
