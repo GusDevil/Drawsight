@@ -4,7 +4,7 @@
   7,
   11
  ],
- "note": "Forward tests of other simulation settings. Each is replayed every run like the standing setup but scored only on rounds after it was registered, so it cannot win on rounds that were used to choose it. calibrated_m2_3: from the Dec 22 2026 sensitivity screen, better on all four main categories in Jun-Dec 2026 but not the setting the training period would have picked. hc_stream_57: healthcare relabels follow the 57% in-Canada share of 2025 healthcare invitations IRCC published.",
+ "note": "Forward tests of other simulation settings. Each is replayed every run like the standing setup but scored only on rounds after it was registered, so it cannot win on rounds that were used to choose it. calibrated_m2_3: from the Dec 22 2026 sensitivity screen, better on all four main categories in Jun-Dec 2026 but not the setting the training period would have picked. stream_splits_2025: category relabels follow IRCC's published 2025 in-Canada shares of invitations (Healthcare 57%, French about 22%, Education about 36%, Trades about 78%); replayed Dec 22 (2 seeds): French 9.05 -> 8.75, Healthcare 3.25 -> 3.12, Trades 14.2 -> 14.8.",
  "challengers": {
   "calibrated_m2_3": {
    "exit_rate": 0.08667,
@@ -18,8 +18,13 @@
    "eta_band": 0.42,
    "eta_frband": 0.18
   },
-  "hc_stream_57": {
-   "hc_in_target": 0.57
+  "stream_splits_2025": {
+   "stream_targets": {
+    "French": 0.22,
+    "Education": 0.36,
+    "Healthcare": 0.57,
+    "Trades": 0.78
+   }
   }
  }
 }

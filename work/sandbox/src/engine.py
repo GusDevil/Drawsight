@@ -557,8 +557,9 @@ class Pool:
     def _stream_pick(self, kind, ix, cand, k, w, adding, el_ref):
         """Healthcare relabels follow IRCC's measured stream split of healthcare invitees (2025-26: 53% in Canada, hc_in_target)
         instead of the pool's stream mix. adding=True: blocks made healthcare; False: blocks taken out of healthcare."""
-        r = self.rng; tgt = self.p.get('hc_in_target')
-        if kind != 'Healthcare' or tgt is None or k <= 0:
+        r = self.rng   # Dec 22: other categories can follow IRCC's published stream split too (stream_targets: {kind: in-Canada share})
+        tgt = (self.p.get('stream_targets') or {}).get(kind, self.p.get('hc_in_target') if kind == 'Healthcare' else None)
+        if tgt is None or k <= 0:
             return cand[r.choice(len(cand), k, replace=False, p=w / w.sum())] if k else cand[:0]
         inc = self.incan[ix][cand]
         if adding: n_in = int(round(tgt * k))
