@@ -1,73 +1,73 @@
 {
- "as_of": "2026-12-21",
+ "as_of": "2026-12-22",
  "last_round": 461,
  "last_round_date": "2026-12-17",
  "types": {
   "CEC": {
-   "date": "2026-12-22",
+   "date": "2027-01-05",
    "by_size": {
     "2000": {
-     "forecast": 544.7,
-     "low": 540,
-     "high": 550,
-     "pool": 551,
-     "simple_avg": 538.3,
+     "forecast": 561.2,
+     "low": 556,
+     "high": 566,
+     "pool": 567,
+     "simple_avg": 555.4,
      "snapshot": "2026-12-13"
     },
     "2500": {
-     "forecast": 542.7,
-     "low": 538,
-     "high": 548,
-     "pool": 550,
-     "simple_avg": 535.4,
+     "forecast": 557.3,
+     "low": 552,
+     "high": 562,
+     "pool": 562,
+     "simple_avg": 552.5,
      "snapshot": "2026-12-13"
     },
     "3000": {
-     "forecast": 540.8,
-     "low": 536,
-     "high": 546,
-     "pool": 549,
-     "simple_avg": 532.6,
+     "forecast": 553.8,
+     "low": 549,
+     "high": 559,
+     "pool": 558,
+     "simple_avg": 549.6,
      "snapshot": "2026-12-13"
     },
     "4000": {
-     "forecast": 537.4,
-     "low": 533,
-     "high": 542,
-     "pool": 548,
-     "simple_avg": 526.8,
+     "forecast": 547.5,
+     "low": 543,
+     "high": 552,
+     "pool": 551,
+     "simple_avg": 543.9,
      "snapshot": "2026-12-13"
     },
     "5000": {
-     "forecast": 533.5,
-     "low": 529,
-     "high": 538,
-     "pool": 546,
-     "simple_avg": 521.1,
+     "forecast": 543.6,
+     "low": 539,
+     "high": 548,
+     "pool": 549,
+     "simple_avg": 538.2,
      "snapshot": "2026-12-13"
     },
     "6000": {
-     "forecast": 530.2,
-     "low": 525,
-     "high": 535,
-     "pool": 545,
-     "simple_avg": 515.4,
+     "forecast": 540.2,
+     "low": 535,
+     "high": 545,
+     "pool": 548,
+     "simple_avg": 532.4,
      "snapshot": "2026-12-13"
     },
     "7000": {
-     "forecast": 526.8,
-     "low": 522,
-     "high": 532,
-     "pool": 544,
-     "simple_avg": 509.6,
+     "forecast": 536.8,
+     "low": 532,
+     "high": 542,
+     "pool": 547,
+     "simple_avg": 526.7,
      "snapshot": "2026-12-13"
     },
     "8000": {
-     "forecast": 522.9,
-     "low": 518,
-     "high": 528,
-     "pool": 542,
-     "simple_avg": 503.9,
+     "forecast": 533.0,
+     "low": 528,
+     "high": 538,
+     "pool": 545,
+     "simple_avg": 520.9,
      "snapshot": "2026-12-13"
     }
    },
@@ -158,7 +158,7 @@
    "warning": "no-change baseline: no post-Nov 3 round of this type yet; use registry.json (rescore model) for this round"
   },
   "PNP": {
-   "date": "2026-12-22",
+   "date": "2027-01-04",
    "forecast": 724.5,
    "low": 662,
    "high": 787,
