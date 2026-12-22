@@ -1,19 +1,44 @@
 {
- "A": "r46020261216153728247681A",
- "B": "r46020261216153728247681B",
- "worst": "r46020261216153728247681worst",
- "best": "r46020261216153728247681best",
+ "A": "r46120261222190330882318A",
+ "B": "r46120261222190330882318B",
+ "worst": "r46120261222190330882318worst",
+ "best": "r46120261222190330882318best",
  "w_hist": 1.0,
- "note": "Set automatically 2026-12-16T10:57 after round #460.",
+ "note": "Set automatically 2026-12-22T14:28 after round #461.",
  "previous": {
-  "A": "r45920261215105315933783A",
-  "B": "r45920261215105315933783B",
-  "worst": "r45920261215105315933783worst",
-  "best": "r45920261215105315933783best"
+  "A": "r46020261216153728247681A",
+  "B": "r46020261216153728247681B",
+  "worst": "r46020261216153728247681worst",
+  "best": "r46020261216153728247681best"
  },
- "schedule_as_of": "2026-12-16",
+ "schedule_as_of": "2026-12-22",
  "seeds": [
   7,
-  11
- ]
+  11,
+  12,
+  13,
+  14
+ ],
+ "simulation_precision": {
+  "status": "continue_sampling",
+  "seeds": [
+   7,
+   11,
+   12,
+   13,
+   14
+  ],
+  "method": {
+   "absolute_cutoff_mcse_points": 1.0,
+   "absolute_probability_mcse": 0.01,
+   "relative_mcse": 0.0,
+   "minimum_seeds": 5,
+   "tolerance": "max(absolute target by metric type, relative target * absolute mean)"
+  },
+  "metric_count": 1132,
+  "metrics_not_common_count": 91,
+  "zero_metric_count": 9,
+  "settings_sha256": "8d8df7f5add67866996ef0e6dfa23f2b893e628b6eb2abf0afbbe18776713219",
+  "report_sha256": "b515177c0b2e0fa498ca6075c79d9bc6c71e6089adb9167dc59040105493b086"
+ }
 }
