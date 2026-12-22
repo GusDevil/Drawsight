@@ -105,7 +105,7 @@ def margin(tp):
         errs = [abs(p - r['actual']) for r, p in GM.nested_pairs(rows, m)]
         strict = (CT['types'].get(tp, {}).get('methods', {}).get('ensemble') or {}).get('p80')
         if len(errs) >= 3:
-            p80 = float(np.percentile(errs, 80))
+            p80 = GM.conformal80(errs)
             return dict(p80=max(p80, strict) if strict else p80, mae=float(np.mean(errs)), n=len(errs), within5=float(np.mean([e <= 5 for e in errs])),
                         basis='nested walk-forward of this generated method, at least the strict ensemble range')
         return dict(p80=strict, mae=None, n=len(errs), within5=None, basis='too few rounds to test this method: the strict ensemble range')
@@ -567,7 +567,7 @@ def margin_for(tp, family, stated=None):
     if base is None and stated is not None: base, basis = stated, 'its stated range'
     live = LIVE_MISS.get(tp, {}).get(family, [])
     if live:
-        lp = float(np.percentile(live, 80))
+        lp = GM.conformal80(live)
         if base is None or lp > base: base, basis = lp, f'saved or reconstructed forecast errors since Nov 3 ({len(live)})'
     return (r1(base) if base is not None else None), basis, [r1(v) for v in live]
 def our_call(rnd):

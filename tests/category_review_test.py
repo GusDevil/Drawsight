@@ -25,6 +25,7 @@ class CategoryReviewTests(unittest.TestCase):
                 (work / directory).mkdir(parents=True)
             shutil.copy(ROOT / "work/pipeline/category_tests.py", work / "pipeline")
             shutil.copy(ROOT / "work/pipeline/category_replay.py", work / "pipeline")
+            shutil.copy(ROOT / "work/pipeline/generated_methods.py", work / "pipeline")
             shutil.copy(ROOT / "work/ee_model/data/ircc_rounds.csv", work / "ee_model/data")
             for filename in ("bt2025_withdata.csv", "bt2026_withdata.csv"):
                 shutil.copy(ROOT / "work/bt25" / filename, work / "bt25")

@@ -30,6 +30,17 @@ def gen_methods(tp, rows):
             if len(pr) < MIN_PRIOR: return None
             return r[a] - np.mean([x[a] - x['actual'] for x in pr])
         M[f'bias_fix({a})'] = mk
+    def shrunk(prior, r, a='simulation', b='ensemble'):
+        # average of the two, each minus its earlier average miss shrunk toward zero by how clear that bias is (empirical Bayes:
+        # weight = tau2 / (tau2 + s2), s2 = variance of the mean miss, tau2 = max(mean^2 - s2, 0)); no clear bias -> no correction
+        if a not in r or b not in r: return None
+        pr = [x for x in prior if a in x and b in x]
+        if len(pr) < MIN_PRIOR: return None
+        def fix(k):
+            e = np.array([x[k] - x['actual'] for x in pr]); s2 = e.var(ddof=1) / len(e); tau2 = max(e.mean() ** 2 - s2, 0.0)
+            return e.mean() * tau2 / (tau2 + s2) if tau2 + s2 > 0 else 0.0
+        return (r[a] - fix(a) + r[b] - fix(b)) / 2
+    M['shrunk_bias_fix(simulation, ensemble)'] = shrunk
     def rec(prior, r):
         hist = [x['actual'] for x in prior]
         if len(hist) < 8: return None
@@ -44,6 +55,13 @@ def gen_methods(tp, rows):
         return float(np.median(v)) if len(v) >= 3 else None
     M['median_all'] = med
     return M
+
+def conformal80(errs):
+    """80% margin from earlier misses (split conformal): the ceil((n+1) x 0.8)-th smallest holds at least 80% of the time if misses are
+    exchangeable. Below 4 misses that rank does not exist; the largest miss is used and the guarantee does not apply."""
+    e = sorted(float(x) for x in errs)
+    return e[min(int(np.ceil((len(e) + 1) * 0.8)), len(e)) - 1]
+
 
 def names():
     return list(gen_methods('', []).keys())
