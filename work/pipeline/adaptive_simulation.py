@@ -200,7 +200,9 @@ def run_adaptive(work, directory, prefixes, settings, snapshot_hash, run_worker)
             ):
                 return {"status": "complete", "seeds": completed, "precision": report}
             if not missing_initial and fixed_seeds:
-                return {"status": "precision_not_met", "seeds": completed, "precision": report}
+                # every run updates every category (owner, Dec 22, 2026): a finished fixed batch is published; numbers whose
+                # seed-to-seed noise is above target get that noise added to their margins (export_site.NOISE)
+                return {"status": "complete", "seeds": completed, "precision": report}
         if time.monotonic() - start >= budget:
             return {"status": "budget_exhausted", "seeds": completed, "precision": report}
         if missing_initial:

@@ -209,7 +209,7 @@ precision_stale = (
     or not report_matches_standing
     or standing_precision.get('status') not in (
         'sampled_mcse_target_met', 'sampled_mcse_target_met_with_unresolved_zeros'
-    )
+    ) + (('continue_sampling',) if adaptive_settings.get('fixed_seeds') else ())
     or standing_precision.get('seeds') != standing.get('seeds')
     or not compatible_model_identity(precision_report.get('input_identity'), current_identity)
 )
@@ -229,25 +229,7 @@ if direct_feed_fresh:
         st['pending_rebuild'] = True
         save_state()
         sys.exit(1)
-rejected = st.get('rejected_simulation')
-pending_report = jl(f'{P}/simulation_precision_pending.json', {})
-if ('NO NEW ROUNDS' in out and '--force' not in sys.argv and '--refresh' not in sys.argv
-        and not replay_retry and not review and not prior_failures
-        and not any(step['status'] == 'failed' for step in steps)
-        and isinstance(rejected, dict)
-        and rejected.get('input_identity') == current_identity
-        and pending_report.get('input_identity') == current_identity
-        and pending_report.get('prefix') == rejected.get('prefix')
-        and pending_report.get('outcome') == 'precision_not_met'):
-    st.update(status='review', pending_rebuild=True)
-    review.append('Simulation precision_not_met; precision target not met, previous standing forecasts retained')
-    save_state()
-    exported, _ = run('export week', PY + [f'{P}/export_site.py', SITE, '--week-only'], cwd=P)
-    if not exported:
-        save_state()
-        sys.exit(1)
-    print('Fixed simulation batch remains below precision targets; waiting for changed inputs.')
-    sys.exit(0)
+st.pop('rejected_simulation', None)   # fixed batches are published now; drop the old rejection marker
 if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild') or schedule_stale or snapshot_pending or seeds_changed or capacity_stale or replay_stale or replay_retry):
     if feed_back or review:
         save_state()

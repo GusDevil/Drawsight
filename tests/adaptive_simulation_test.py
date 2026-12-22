@@ -184,7 +184,7 @@ class AdaptiveSimulationTests(unittest.TestCase):
                 ),
             )
 
-    def test_fixed_seeds_stop_without_publishing_when_precision_is_not_met(self):
+    def test_fixed_seeds_publish_with_precision_report_when_precision_is_not_met(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             directory = root / "data"
@@ -207,7 +207,7 @@ class AdaptiveSimulationTests(unittest.TestCase):
                        {"cutoff:test": seed * 10}):
                 outcome = run_adaptive(root, directory, prefixes, settings, None, run_worker)
 
-            self.assertEqual(outcome["status"], "precision_not_met")
+            self.assertEqual(outcome["status"], "complete")
             self.assertEqual(outcome["precision"]["status"], "continue_sampling")
             self.assertEqual(outcome["seeds"], settings["seeds"])
             self.assertEqual(len(calls), 5 * len(PILES))

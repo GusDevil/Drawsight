@@ -3,6 +3,7 @@ import datetime
 import glob
 import io
 import json
+import math
 import os
 import runpy
 import shutil
@@ -646,37 +647,31 @@ class PipelineTests(unittest.TestCase):
         replays = [cmd[-1] for cmd in self.commands if "src/category_bt.py" in cmd]
         self.assertCountEqual(replays, ["7", "11", "13", "14", "15"])
 
-    def test_fixed_batch_with_unmet_precision_retains_standing_forecasts(self):
+    def test_fixed_batch_with_unmet_precision_is_published_with_its_noise(self):
         standing_path = self.work / "sandbox/data/standing.json"
         previous = standing_path.read_bytes()
         state, calls = self.execute(feed="direct", force=True, simulation_outputs=True, varying_seed=True)
-        self.assertEqual(standing_path.read_bytes(), previous)
-        self.assertEqual(state["status"], "review")
-        self.assertTrue(state["pending_rebuild"])
-        self.assertTrue(any("precision_not_met" in item for item in state["review"]))
-        self.assertNotIn("combine_auto.py", calls)
-        self.assertNotIn("prereg_models.py", calls)
-        report = json.loads((self.work / "pipeline/simulation_precision_pending.json").read_text())
-        self.assertEqual(report["outcome"], "precision_not_met")
-        self.assertEqual(report["seeds"], [7, 11, 12, 13, 14])
+        self.assertNotEqual(standing_path.read_bytes(), previous)
+        self.assertEqual(state["status"], "ok")
+        self.assertFalse(state["pending_rebuild"])
+        self.assertNotIn("rejected_simulation", state)
+        self.assertIn("combine_auto.py", calls)
+        precision = json.loads((self.work / "pipeline/simulation_precision_latest.json").read_text())
+        self.assertEqual(precision["status"], "continue_sampling")
+        self.assertEqual(precision["seeds"], [7, 11, 12, 13, 14])
+        self.assertFalse((self.work / "pipeline/simulation_precision_pending.json").exists())
 
-    def test_rejected_fixed_batch_waits_for_changed_inputs(self):
-        state, _ = self.execute(feed="direct", force=True, simulation_outputs=True, varying_seed=True)
-        self.assertIn("rejected_simulation", state)
+    def test_published_noisy_batch_is_not_rerun_without_changed_inputs(self):
+        self.execute(feed="direct", force=True, simulation_outputs=True, varying_seed=True)
         state, calls = self.execute(feed="direct")
         self.assertNotIn("run_fc.py", calls)
-        self.assertNotIn("calibrate.py", calls)
-        self.assertNotIn("combine_auto.py", calls)
-        self.assertIn("export_site.py", calls)
-        self.assertEqual(state["status"], "review")
-        self.assertTrue(state["pending_rebuild"])
+        self.assertEqual(state["status"], "ok")
         settings_path = self.work / "pipeline/simulation_settings.json"
         settings = json.loads(settings_path.read_text())
         settings["seeds"] = [7, 11, 12, 13, 15]
         settings_path.write_text(json.dumps(settings))
         state, calls = self.execute(feed="direct", simulation_outputs=True)
         self.assertIn("run_fc.py", calls)
-        self.assertNotIn("rejected_simulation", state)
 
     def test_failure_before_first_seed_removes_old_pending_report(self):
         report_path = self.work / "pipeline/simulation_precision_pending.json"
@@ -1136,6 +1131,27 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(forecasts["types"]["Healthcare"]["next"]["rows"], [])
         self.assertTrue(forecasts["types"]["PNP"]["next"]["rows"])
         self.assertEqual(meta["status"], "review")
+
+    def test_export_widens_simulation_margin_by_noise_above_target(self):
+        site = self.work / "site"
+        def forecasts():
+            result = subprocess.run(
+                [sys.executable, str(self.work / "pipeline/export_site.py"), str(site), "--today", "2026-12-12"],
+                env={**os.environ, "EE_WORK": str(WORK)}, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return json.loads((site / "data/forecasts.json").read_text())["types"]
+        tp, before = next((tp, v["next"]) for tp, v in forecasts().items() if any(
+            m["family"] == "Pool simulation" and m.get("margin") is not None for m in (v.get("next") or {}).get("models") or []))
+        size = before["models_size"]
+        sim = next(m for m in before["models"] if m["family"] == "Pool simulation")
+        (self.work / "pipeline/simulation_precision_latest.json").write_text(json.dumps({"metrics": {
+            f"category_cutoff:A:0:2026-12-23_{tp}:{size}": {"mcse": 4.0, "tolerance": 1.0},
+            f"category_cutoff:B:0:2026-12-23_{tp}:{size}": {"mcse": 0.5, "tolerance": 1.0},
+        }}))
+        after = next(m for m in forecasts()[tp]["next"]["models"] if m["family"] == "Pool simulation")
+        self.assertAlmostEqual(after["margin"], round(math.hypot(sim["margin"], 1.2816 * 4.0), 1), places=1)
+        self.assertIn("simulation noise", after["basis"])
 
     def test_export_adds_only_date_matched_experimental_blends(self):
         work = Path(self.temp.name) / "export-work"

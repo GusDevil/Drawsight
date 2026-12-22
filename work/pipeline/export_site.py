@@ -132,6 +132,14 @@ MARGIN = {t: margin(t) for t in TYPES}
 H = jload(f'{L}/hc_latest.json', {}); NR = jload(f'{L}/forecasts_latest.json', {}).get('types', {})
 WC = jload(f'{L}/weekcall_latest.json', {}); SC = jload(f'{SB}/scenarios_final_current.json', {})
 machine_state = jload(f'{PIPE}/machine_state.json', {})
+# seed-to-seed noise of the standing simulation (Monte Carlo error of the seed mean) where it is above its precision target, by (category, size);
+# shortcut: the largest over models, settings and dates, so a few dates can get a slightly wider margin than they need
+NOISE = {}
+for k, v in (jload(f'{PIPE}/simulation_precision_latest.json', {}).get('metrics') or {}).items():
+    if k.startswith('category_cutoff:') and v['mcse'] > v['tolerance']:
+        tp_, z_ = k.rsplit('_', 1)[1].split(':')
+        NOISE[(tp_, int(z_))] = max(NOISE.get((tp_, int(z_)), 0), v['mcse'])
+SIM_WEIGHT = {'Pool simulation': 1.0, 'Two-model average': 0.5}   # share of the simulation in each family's number
 if not machine_state.get('healthcare_combined_available', True):
     SC = {}
 elif SC:
@@ -294,6 +302,10 @@ def models_at(tp, f, date_key=None):
     for model in out:
         if model['value'] is not None and model['family'] in sources:
             model['source'] = sources[model['family']]
+        n = SIM_WEIGHT.get(model['family'], 0) * NOISE.get((tp, int(top['size'])), 0)
+        if n and model.get('margin') is not None:   # added in quadrature at the 80% level (z = 1.2816), like the margin itself
+            model['margin'] = r1(math.hypot(model['margin'], 1.2816 * n))
+            model['basis'] = f"{model['basis']}, plus simulation noise (±{r1(n)} points)"
     return top['size'], out
 MAX_SIZE = 8000
 EXTRA_SIZES = (4000, 5000, 6000, 7000, 8000)
