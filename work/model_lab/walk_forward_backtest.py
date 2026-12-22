@@ -6,8 +6,10 @@ simulation (else the size-moved last cutoff) with misses pooled across the small
   conformal  the ceil((n+1) x 0.8)-th smallest earlier miss: at least 80% coverage in finite samples if misses are exchangeable
 Method calls come from pipeline/category_tests.json (statistical methods walk-forward; the simulation's one-step replay calls).
 Usage: python3 walk_forward_backtest.py -> prints the summary, writes model_lab/walk_forward_latest.json"""
-import json, math, os
+import json, math, os, sys
 import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pipeline'))
+from generated_methods import aci80
 
 W = os.environ.get('EE_WORK', '/home/claude/work')
 METHODS = ('repeat_last', 'mean_last3', 'median_last4', 'last_size_adj', 'ensemble', 'simulation', 'avg_sim_ens', 'avg_sim_size')
@@ -39,9 +41,10 @@ def backtest(rows):
         err = row[method] - row['actual']
         p80 = float(np.percentile(errs, 80)) if len(errs) >= MIN_N else None
         conf = conformal(errs) if len(errs) >= MIN_N else None
+        aci = aci80(errs) if len(errs) >= MIN_N else None   # the site's rule since Dec 22 2026 (misses in time order)
         out.append(dict(round=row['round'], date=row['date'], type=row['type'], size=row['size'], actual=row['actual'], method=method,
                         basis=basis, call=round(row[method], 1), error=round(err, 1), margin_p80=p80 and round(p80, 1),
-                        margin_conformal=conf and round(conf, 1),
+                        margin_conformal=conf and round(conf, 1), margin_aci=aci and round(aci, 1),
                         **{f'{m}_error': round(row[m] - row['actual'], 1) for m in METHODS if row.get(m) is not None}))
     return out
 
@@ -51,7 +54,7 @@ def summarize(scored):
     res = dict(n=len(scored), mae=round(float(e.mean()), 1), median=round(float(np.median(e)), 1),
                p80=round(float(np.percentile(e, 80)), 1), best=round(float(e.min()), 1), worst=round(float(e.max()), 1),
                bias=round(float(np.mean([s['error'] for s in scored])), 1))
-    for k in ('p80', 'conformal'):
+    for k in ('p80', 'conformal', 'aci'):
         m = [s for s in scored if s[f'margin_{k}'] is not None]
         res[f'{k}_stated'] = len(m)
         if m:

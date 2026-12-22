@@ -333,6 +333,20 @@ def extend_sizes(f):
         c = ext('cutoff'); half = (b['high'] - b['low']) / 2
         f['rows'].append(dict(size=z, cutoff=c, low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=None,
                               statistical=ext('statistical'), interpolated=True, extrapolated=True))
+def extend_down(tp, f):
+    """Add the type's recent real round sizes that lie below the listed sizes (French #460 used 3,000 when only 4,000+ was listed),
+    extrapolated on log size from the two smallest rows and flagged as extrapolated. Smaller rounds need fewer eligible candidates,
+    so the simulation's pool capacity is not a concern below its sizes."""
+    rows = sorted([r for r in f.get('rows', []) if r.get('size')], key=lambda r: r['size'])
+    if len(rows) < 2: return
+    a, b = rows[1], rows[0]
+    for z in sorted({int(x) for x in T[T.type == tp].itas.tail(3) if 500 <= x < b['size']}):
+        k = (math.log(z) - math.log(b['size'])) / (math.log(b['size']) - math.log(a['size']))
+        ext = lambda key: r1(b[key] + (b[key] - a[key]) * k) if isinstance(a.get(key), (int, float)) and isinstance(b.get(key), (int, float)) else None
+        c = ext('cutoff'); half = (b['high'] - b['low']) / 2
+        f['rows'].append(dict(size=z, cutoff=c, low=int(math.floor(c - half)), high=int(math.ceil(c + half)), sandbox=ext('sandbox'),
+                              statistical=ext('statistical'), interpolated=True, extrapolated=True))
+    f['rows'].sort(key=lambda r: r['size'])
 def _shift(r, v):
     d = v - r['cutoff']; r['cutoff'] = r1(v); r['low'] = int(math.floor(r['low'] + d)); r['high'] = int(math.ceil(r['high'] + d))
 def apply_method(tp, f):
@@ -367,7 +381,7 @@ def type_forecast(tp):
         sub = T[T.type == tp]; s26 = sub[sub.date >= '2026-01-01']
         typ = int(s26.itas.median()) if len(s26) else (int(sub.itas.iloc[-1]) if len(sub) else None)
         if typ: f['typical_size'] = typ
-    if f and tp in ('CEC', 'French'): extend_sizes(f)
+    if f and tp in ('CEC', 'French'): extend_sizes(f); extend_down(tp, f)
     if f and len(f.get('rows') or []) > 1 and not any(r.get('p_size') is not None for r in f['rows']):
         # IRCC picks the size: give every listed size a chance from this type's own recent rounds (Healthcare has its own model)
         probs = size_probs(list(T[T.type == tp].itas), [r['size'] for r in f['rows']])
