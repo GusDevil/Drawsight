@@ -13,7 +13,7 @@ Writes pipeline/category_tests.json. Usage: python3 category_tests.py"""
 import json, os, sys, math, numpy as np, pandas as pd
 W = os.environ.get('EE_WORK', '/home/claude/work'); P = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, P)
-from category_replay import load_replays
+from category_replay import load_replays, load_challengers
 import generated_methods as GM
 T = pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv', parse_dates=['date']).sort_values(['date', 'round']).reset_index(drop=True)
 START = pd.Timestamp('2025-04-13')
@@ -31,6 +31,8 @@ if (not isinstance(seeds, list) or not seeds or any(type(seed) is not int or see
     raise ValueError('Simulation seeds must be a nonempty list of unique non-negative integers')
 sim, excluded = load_replays(f'{W}/sandbox/data', seeds)
 sim = {k: float(np.mean(v)) + 1 for k, v in sim.items()}     # +1: the simulation's standing bias correction
+_cfg = f'{W}/sandbox/data/config_challengers.json'
+chal = load_challengers(f'{W}/sandbox/data', json.load(open(_cfg)) if os.path.exists(_cfg) else None)
 ens = {}
 for f in (f'{W}/bt25/bt2025_withdata.csv', f'{W}/bt25/bt2026_withdata.csv'):
     for _, r in pd.read_csv(f).iterrows():
@@ -49,9 +51,11 @@ for i, r in T.iterrows():
     if int(r['round']) in sim: c['simulation'] = sim[int(r['round'])]
     if 'simulation' in c and 'ensemble' in c: c['avg_sim_ens'] = (c['simulation'] + c['ensemble']) / 2
     if 'simulation' in c and 'last_size_adj' in c: c['avg_sim_size'] = (c['simulation'] + c['last_size_adj']) / 2
+    for name, calls in chal.items():
+        if int(r['round']) in calls: c[f'challenger:{name}'] = calls[int(r['round'])]
     rows.append(c)
 R = pd.DataFrame(rows)
-METHODS = ['repeat_last', 'mean_last3', 'median_last4', 'last_size_adj', 'ensemble', 'simulation', 'avg_sim_ens', 'avg_sim_size']
+METHODS = ['repeat_last', 'mean_last3', 'median_last4', 'last_size_adj', 'ensemble', 'simulation', 'avg_sim_ens', 'avg_sim_size'] + [f'challenger:{n}' for n in chal]
 SMALL = ['STEM', 'Trades', 'Education', 'Transport', 'Physicians', 'SeniorManagers', 'Military', 'Agriculture']
 out = dict(made_at=pd.Timestamp.now().strftime('%Y-%m-%dT%H:%M'), window_from=str(START.date()), types={},
            excluded_infeasible_simulation_rounds=sorted(excluded),

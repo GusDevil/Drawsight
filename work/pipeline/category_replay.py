@@ -144,3 +144,20 @@ def load_replays(directory, seeds):
             raise ValueError(f"Category replay outcomes differ for seed {seed}")
         identities = current
     return {number: values for number, values in predictions.items() if number not in infeasible}, infeasible
+
+
+def load_challengers(directory, config):
+    """Registered challenger replays (catbt_<name>_s<seed>.json): {name: {round: mean call + 1}} for rounds after registration only,
+    so a challenger is never scored on the rounds used to choose it. +1 matches the standing simulation's bias correction."""
+    out = {}
+    for name in (config or {}).get("challengers", {}):
+        paths = [Path(directory) / f"catbt_{name}_s{seed}.json" for seed in config["seeds"]]
+        if not all(p.exists() for p in paths):
+            continue
+        calls = {}
+        for p in paths:
+            for row in json.loads(p.read_text(encoding="utf-8")):
+                if row["date"] > config["registered"]:
+                    calls.setdefault(row["round"], []).append(row["pred"])
+        out[name] = {r: sum(v) / len(v) + 1 for r, v in calls.items() if len(v) == len(paths)}
+    return out

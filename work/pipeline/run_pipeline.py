@@ -425,6 +425,10 @@ if simulation_ok and (simulation_needed or replay_retry or replay_stale):
                          cwd=SBX, timeout=1800, command_runner=replay_processes.run)[0],
         cancel=replay_processes.cancel, handle_termination=True,
     )
+    challengers = jl(f'{SBX}/data/config_challengers.json', {}) if all(replay_results) else {}
+    for name in challengers.get('challengers', {}):   # forward tests of other settings, scored only on rounds after registration
+        for seed in challengers['seeds']:
+            run(f'challenger {name} s{seed}', [sys.executable, 'src/category_bt.py', str(seed), name], cwd=SBX, timeout=1800)
     tests_ok = run('method tests', PY + [f'{P}/category_tests.py'], cwd=P)[0] if all(replay_results) else False
     if not tests_ok:
         st.update(status='review', pending_rebuild=True, last_run=NOW())

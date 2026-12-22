@@ -1,0 +1,25 @@
+{
+ "registered": "2026-12-22",
+ "seeds": [
+  7,
+  11
+ ],
+ "note": "Forward tests of other simulation settings. Each is replayed every run like the standing setup but scored only on rounds after it was registered, so it cannot win on rounds that were used to choose it. calibrated_m2_3: from the Dec 22 2026 sensitivity screen, better on all four main categories in Jun-Dec 2026 but not the setting the training period would have picked. hc_stream_57: healthcare relabels follow the 57% in-Canada share of 2025 healthcare invitations IRCC published.",
+ "challengers": {
+  "calibrated_m2_3": {
+   "exit_rate": 0.08667,
+   "retest_rate": 0.09,
+   "recreate": 0.36,
+   "learn_inflow": 0.15,
+   "offer_cec": 0.036,
+   "eta_cec": 1.58662,
+   "eta_fr": 1.21338,
+   "eta_cat": 1.96,
+   "eta_band": 0.42,
+   "eta_frband": 0.18
+  },
+  "hc_stream_57": {
+   "hc_in_target": 0.57
+  }
+ }
+}
