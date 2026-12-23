@@ -29,25 +29,63 @@ def expand(groups, cur=None):
         w = np.array([cur[b] for b in bs] if cur is not None else [E.BHI[b] - E.BLO[b] + 1 for b in bs], float)
         v[bs] = n * (w / w.sum() if w.sum() > 0 else np.full(len(bs), 1 / len(bs)))
     return np.round(v)
-def load_events(start, end='2026-12-31', live_snapshot=None):
+def official_inflow():
+    """Time machine, before 2022: arrivals per year = IRCC's count of eligible profiles (Year-End Reports), spread over the engine's
+    bands up to 600 like what that year's pool had to supply: IRCC's invitations by score (open data) plus the pool it kept (the
+    official tables of that year, averaged). Above 600: nominations per year = IRCC's invitations scoring above 600 (Year-End Reports
+    where given, else open data); to Nov 18 2016 they include the 600-point job offers, which the engine holds as nominations until
+    the rule change.
+    shortcut: a 50-point invitation range is split like the table's sub-bands (by width where a table has none)."""
+    D = json.load(open('/home/claude/work/sandbox/data/official_pool_2015_2021.json'))
+    ita = pd.read_pickle('/home/claude/work/sandbox/data/ODP-EE_candidates-ITA_score.pkl'); ita['T'] = pd.to_numeric(ita['T'], errors='coerce').fillna(0)
+    R = pd.read_csv('/home/claude/work/ee_model/data/ircc_rounds.csv', parse_dates=['date']); out = {}
+    for y, total in D['eligible_profiles'].items():
+        tabs = [expand(official_groups(t)) for t in D['snapshots'] if f'{y}-01-01' <= t['date'] <= f'{int(y) + 1}-02-01']
+        stock = np.mean(tabs, axis=0)[:E.NB - 1]
+        a = ita[ita.EN_YEAR.astype(str) == y]; w = stock.copy()
+        scale = R[R.date.dt.year == int(y)].itas.sum() / max(a['T'].sum(), 1)   # open data has 69-79% of the year's invitations: scale to the feed
+        for rg, n in a.groupby(a.EN_ITA_SCORE.astype(str))['T'].sum().items():
+            lo, hi = map(int, rg.replace('Score', '').split('-'))
+            if lo > 600: continue
+            bs = [b for b in range(E.NB - 1) if E.BLO[b] <= hi and E.BHI[b] >= lo]
+            sw = np.array([max(stock[b], 1.0) for b in bs]); w[bs] += n * scale * sw / sw.sum()
+        hi = a[a.EN_ITA_SCORE.astype(str).str.replace('Score', '').str.split('-').str[0].astype(int) > 600]['T'].sum()
+        fr = D.get('french_profiles', {}).get(y)   # French share of the year's profiles (2017: from Jun 6, when French points began)
+        out[y] = [total, list(w / w.sum()), float(D['invitations_above_600'].get(y, hi)),   # IRCC's count where a report gives one
+                  fr / (total * (209 / 365 if y == '2017' else 1)) if fr else None]
+    return out
+def round_table_groups(x):
+    """A pool table from IRCC's round pages before 2022, when IRCC's rounds feed carried none (data/pre2022_round_tables.csv:
+    third-party copy of IRCC round pages, consistent with IRCC totals: sizes and cutoffs match IRCC's rounds data, totals within 0.6%
+    of the Year-End Reports) -> [(engine bands, count)]. Before Feb 14 2020 IRCC printed 451-600 as one range."""
+    name = [b[0] for b in E.BANDS]; has = lambda c: c in x and pd.notna(x[c]); comb = ['dd8', 'dd7', 'dd6', 'dd5', 'dd4', 'dd2']
+    g = [([i], float(x[b])) for i, b in enumerate(name) if has(b) and not (b in comb and not all(has(c) for c in comb))]
+    if not all(has(c) for c in comb): g.append(([name.index(c) for c in comb], float(x['r451_600'])))
+    return g
+def load_events(start, end='2026-12-31', live_snapshot=None, round_tables=None):
     """Snapshots become usable only when IRCC publishes them, i.e. with the first round that carries them.
     For each round: advance -> PREDICT (only earlier-published snapshots used) -> reconcile any snapshot published with this round
     (it describes the pool before this round) -> learn the real cutoff -> invite."""
     r = pd.read_csv('/home/claude/work/ee_model/data/ircc_rounds.csv', parse_dates=['date', 'asof'])
     r = r[(r.date >= start) & (r.date <= end)].sort_values(['date', 'round'])
-    seen = set(); ev = []; last = None
+    seen = set(); ev = []; last = None; feed = []
+    rt = pd.read_csv(round_tables, parse_dates=['asof']).drop_duplicates('round').set_index('round') if round_tables else None
     for _, x in r.iterrows():
         snap = None
         a = x['asof']; tab = tuple(x[b[0]] for b in E.BANDS)
+        if sum(tab) == 0 and rt is not None and int(x['round']) in rt.index:   # time machine: a table from IRCC's round page
+            g = round_table_groups(rt.loc[int(x['round'])]); a = rt.loc[int(x['round']), 'asof']; key = tuple(n for _, n in g)
+            if a not in seen and key != last: seen.add(a); last = key; snap = g
+            ev.append((E.day(x.date), 'round', snap, (x.type, int(x.itas), int(x.crs), int(x['round'])))); continue
         # skip all-zero tables (some 2022 rows) and tables IRCC republished unchanged under a new date (rounds 220, 252, 387): applying
         # one again after the round it preceded would put back everyone that round invited
         if pd.notna(a) and a not in seen and sum(tab) > 0 and tab != last:
-            seen.add(a); last = tab; snap = np.array(tab, float)
+            seen.add(a); last = tab; snap = np.array(tab, float); feed.append(E.day(x.date))
         if x.type == 'Military':
             if snap is not None: ev.append((E.day(x.date), 'snap_only', snap, None))
             continue
         ev.append((E.day(x.date), 'round', snap, (x.type, int(x.itas), int(x.crs), int(x['round']))))
-    first_feed = min((d for d, _, sn, _ in ev if sn is not None), default=None)
+    first_feed = min(feed, default=None)   # IRCC's rounds feed (round-page tables before it don't end the official tables)
     off = [] if pd.Timestamp(start) >= pd.Timestamp('2022-01-19') else [   # IRCC's feed carries pool tables from Jan 19 2022
         s for s in json.load(open('/home/claude/work/sandbox/data/official_pool_2015_2021.json'))['snapshots']
         if pd.Timestamp(start) <= pd.Timestamp(s['date']) <= pd.Timestamp(end) and (first_feed is None or E.day(s['date']) < first_feed)]
@@ -67,8 +105,9 @@ def load_events(start, end='2026-12-31', live_snapshot=None):
     return ev
 def run(prm=PRM, start='2025-04-13', end=None, seed=7, score_from='2025-07-01', verbose=True, stop_before=None, hooks=None,
         live_snapshot=None):
+    if prm.get('official_inflow') is True: prm = dict(prm, official_inflow=official_inflow())
     rng = np.random.default_rng(seed); lib = E.Library(w=prm.get('lib_w')); P = E.Pool(lib, dict(prm), rng)
-    ev = load_events(start, end or '2100-01-01', live_snapshot=live_snapshot); snaps, rounds = [], []; t0 = time.time()   # Dec 8: replay every published round (was fixed at Nov 26)
+    ev = load_events(start, end or '2100-01-01', live_snapshot=live_snapshot, round_tables=prm.get('round_tables')); snaps, rounds = [], []; t0 = time.time()   # Dec 8: replay every published round (was fixed at Nov 26)
     d0, _, snap0, rd0 = ev[0]; assert snap0 is not None
     if isinstance(snap0, list): snap0 = expand(snap0)
     t = d0
@@ -77,12 +116,14 @@ def run(prm=PRM, start='2025-04-13', end=None, seed=7, score_from='2025-07-01', 
     t_prev_ev = t; t_prev = t; nov3_done = False; first = True
     rule_days = [x for x in (E.D161119, E.MAR25) if x > t]   # rule changes inside the replay (time machine)
     occ_T = json.load(open(prm['occ_recon'])) if prm.get('occ_recon') else None; occ_day = E.day(occ_T['date']) if occ_T else None
-    cat_T = json.load(open(prm['cat_recon'])) if prm.get('cat_recon') else None; cat_day = E.day(cat_T['date']) if cat_T else None
+    cr = prm.get('cat_recon') or []; cr = [cr] if isinstance(cr, str) else cr   # one file or several (IRCC Year-End Reports: Jan 8 2024, Dec 1 2024)
+    cat_Ts = sorted(((E.day(T['date']), T) for T in map(lambda f: json.load(open(f)), cr) if E.day(T['date']) >= d0), key=lambda x: x[0]); P.cat_log = {}   # counts dated before the start don't apply
     for d, kind, snap, payload in ev:
         if occ_T is not None and d > occ_day and t_prev_ev <= occ_day:          # Dec 8: IRCC occupation x program table (Oct 19 2026)
             P.advance(t_prev_ev, occ_day); P.occ_recon(occ_day, occ_T); t_prev_ev = occ_day; occ_T = None
-        if cat_T is not None and d > cat_day and t_prev_ev <= cat_day:          # Dec 22: IRCC category counts (2024 Year-End Report)
-            P.advance(t_prev_ev, cat_day); P.cat_log = P.cat_recon(cat_day, cat_T['counts']); t_prev_ev = cat_day; cat_T = None
+        while cat_Ts and d > cat_Ts[0][0] and t_prev_ev <= cat_Ts[0][0]:          # IRCC category counts (Year-End Reports)
+            cday, T = cat_Ts.pop(0); P.advance(t_prev_ev, cday)
+            P.cat_log[T['date']] = P.cat_recon(cday, {k: v for k, v in T['counts'].items() if k != 'French'}); t_prev_ev = cday   # French: a stream, not relabelled
         while rule_days and d >= rule_days[0]:
             P.advance(t_prev_ev, rule_days[0]); P.rule_change(rule_days[0]); t_prev_ev = rule_days.pop(0)
         P._t_last = t_prev_ev
