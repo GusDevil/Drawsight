@@ -146,11 +146,15 @@ def eb80(tp, m):
     n = own.get('n', 0) if own.get('ms') is not None else 0
     return round(1.2816 * math.sqrt((own.get('ms', 0) * n + NU * pooled['ms']) / (n + NU)), 1)
 def pooled_ls(): return CT.get('pooled_small', {}).get('last_size_adj')
+SIM_FROM = '2025-07-01'   # the replays start Apr 13 2025: their first 11 weeks are burn-in, scored from Jul 1 like run.scores
 def _misses(tp):
-    """Signed walk-forward misses (call - actual) of this type's headline method, in date order, as (date, miss)."""
+    """Signed walk-forward misses (call - actual) of this type's headline method, in date order, as (date, miss). Simulation-based calls
+    count from SIM_FROM: one 17-point CEC call 4 weeks into the replay was 17 of CEC's 1-point 80% units and alone set every category's
+    95% range at 3.3x its 80% range (1.3x on Dec 22, when CEC's recent misses were larger)."""
     m = TYPES[tp][4]
     if not m: return []
     rows = sorted(CT['types'].get(tp, {}).get('rows', []), key=lambda r: (r['date'], r['round']))
+    if 'sim' in m: rows = [r for r in rows if r['date'] >= SIM_FROM]
     if m in GM.names(): return [(r['date'], p - r['actual']) for r, p in GM.nested_pairs(rows, m)]
     return [(r['date'], r[m] - r['actual']) for r in rows if isinstance(r.get(m), (int, float))]
 def _units(tp):

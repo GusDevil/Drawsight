@@ -305,3 +305,22 @@ PREVIOUS STANDING CONFIGS (from Dec 9 02:10): A_F7 = config_AF7.json (fc34), B_F
 PREVIOUS STANDING CONFIGS (from Dec 9 01:55): A_F4 = config_AF4.json (fc31), B_F5w = config_BF5w.json (fc32); combine_final_v14.py.
 PREVIOUS STANDING CONFIGS (from Dec 9 00:55): A_F = data/config_AF.json, B_F3 = data/config_BF3.json (= config_BF_surge20 + listed_moves A15;
 B_F2 kept). Run both; combine_final_v12.py (central = own pile and 0.17 at +1; worst own +2; best 0.17 +0).
+
+## Dec 23 2026: stock-flow accounting of every category (owner: explain and fix every gap)
+Every state change of a replay is censused and attributed (arrival, expiry, withdrawal, nomination, invitation by round type, relabel,
+table correction); identity checked, no unattributed change. Setup A, seeds 7/11/13, Apr 13 - Oct 19 2026, BEFORE the Oct 19 correction,
+vs IRCC's table (RTS000000043447) counted in IRCC's own NOC 2021 codes with the official lists (converting IRCC's table to the model's
+NOC 2011 codes first loses 10% of healthcare, 13% of STEM, 7% of transport: pharmacy assistants, social/community workers, counsellors,
+cybersecurity, pilots). Model / IRCC: trades 0.34, transport 0.22, STEM 1.28, physicians 1.23, education 1.10, healthcare 1.06,
+researchers 0.87, senior managers 0.89, pool 0.99; CEC 47% of the pool vs 73% (CEC <= 400: 0.19x; FSW <= 400: 2.1x).
+Causes, tested against IRCC's 2025 invitations to category-eligible candidates (2026 consultation page; each on its 2025 list):
+share of other rounds' invitations to the category, model vs IRCC: trades 3.2% vs 3.3%, healthcare 8.6% vs 5.3% (French rounds: 15.5%
+healthcare), STEM 4.4% vs 5.8%, education 4.2% vs 5.7%, French speakers in other rounds 4.2% vs 4.9%. The remaining gaps are arrivals:
+newcomers' occupations follow the 2025-26 INVITEE mix (selected by score: trades 5.1% of CEC invitees vs 9.8% of the CEC pool; 16.6% of
+CEC candidates at 300-349 vs 1% at 500+), plus the program mix above. Re-running with IRCC's program split from the start leaves
+healthcare 0.98, STEM 1.13, trades 0.46, education 0.83, transport 0.23, physicians 0.68: the occupation part. Fix adopted: occ_learn
+(see config_challengers.json note); per-stream version forward-tested (occ_learn_by_stream). Not adopted: hc_fr_mult 0.5 (healthcare
+spill-over 8.7% -> 7.7% only, rounds unchanged or worse). Not fixable with public data: physicians round misses (IRCC's table counts
+CEC-eligible physicians, 230 on Oct 19, more than round sizes imply; the model's eligible physicians grow ~1.5/day after Oct 19 vs
+IRCC's 2.2-3.2), PNP (no nominee score data), the pre-Oct 19 program mix (no earlier program x score table; sin_file 'start' was
+rejected Dec 8). Tools: /tmp scripts flows.py, shape.py (not stored).

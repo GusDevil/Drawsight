@@ -38,6 +38,11 @@ class PlanningRangeTest(unittest.TestCase):
             self.assertTrue(all(0 < x < 1 for x in p), tp)
             self.assertEqual(p, sorted(p), tp)
             self.assertIn("95%", n["range95"]["basis"]); self.assertTrue(n["miss_units"])
+        # the simulation's burn-in calls (its replays start Apr 13 2025) stay out of the tail: CEC's own misses count from Jul 1 2025
+        rows = json.loads((WORK / "pipeline/category_tests.json").read_text())["types"]["CEC"]["rows"]
+        sim_after = [r for r in rows if isinstance(r.get("simulation"), (int, float)) and r["date"] >= "2025-07-01"]
+        if types["CEC"].get("method_id") == "simulation" and len(sim_after) >= 19:
+            self.assertEqual(types["CEC"]["next"]["range95"]["n"], len(sim_after))
         self.assertGreaterEqual(checked, 5)
 
 
