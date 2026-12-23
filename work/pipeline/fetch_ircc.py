@@ -14,7 +14,9 @@ UA = 'DrawSight/1.0 (Express Entry forecasts; +https://expressentrydrawsight.com
 W = os.environ.get('EE_WORK', '/home/claude/work')
 WATCH = f'{W}/feed/watcher_rounds.txt'
 out = sys.argv[1]
-known = set(pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv')['round'].astype(int))
+known = set(pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv')['round'].astype(int).astype(str))
+if os.path.exists(f'{W}/hist/ee_rounds_all.csv'):   # IRCC's full draw numbers: a later "b" round must not hide behind its "a" (#91a/b)
+    known |= set(pd.read_csv(f'{W}/hist/ee_rounds_all.csv', dtype=str)['round'].str.strip())
 base = lambda n: str(n).strip().rstrip('ab')
 
 def from_ircc():
@@ -42,7 +44,7 @@ def from_ircc():
     lines = []
     for r in rounds:
         n = str(r.get('drawNumber', '')).strip()
-        if not base(n).isdigit() or int(base(n)) in known: continue
+        if not base(n).isdigit() or n in known: continue
         f = [n, r.get('drawDate', ''), r.get('drawName', ''), r.get('drawSize', ''), r.get('drawCRS', ''), r.get('drawDistributionAsOn', '')] + [r.get(f'dd{i}', '0') for i in range(1, 19)]
         lines.append('|'.join(str(x).replace('|', ' ').strip() for x in f))
     return lines, raw
@@ -51,7 +53,7 @@ def from_watchers():
     for line in open(WATCH, encoding='utf-8'):
         p = [x.strip() for x in line.strip().split('|')]
         if len(p) < 24 or not base(p[0]).isdigit(): continue
-        n = int(base(p[0]))
+        n = p[0]
         if n in known or n in seen: continue
         seen.add(n); lines.append('|'.join(p[:24]))
     return lines

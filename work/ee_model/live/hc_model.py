@@ -188,6 +188,7 @@ for d in grid_thursdays(asof - pd.Timedelta(days=week_offset), 6):
         if c in (2500, 3500, 4000): meds[str(c)] = int(round(np.median(mix)))
     by_week[str(d.date())] = dict(days_since_last=g, p_cec_first=round(p_first_at(d), 2), forecast_2500_3500_4000=meds, p491_if_healthcare=round(pw, 3), p_win_tie_at_491=round(p_tie(d), 2))
 wk = json.load(open(f"{L}/weekcall_latest.json")) if os.path.exists(f"{L}/weekcall_latest.json") else {}
+if str(wk.get("as_of", "")) > str(asof.date()): wk = {}   # a past-dated run must not use a week call made after its as-of date
 p_hc_week = wk.get("probs", {}).get("Healthcare")
 out = dict(as_of=str(asof.date()), target_date=str(target.date()), p_win_tie_at_491=round(PT, 2), profile_created=str(PROFILE.date()), days_since_last_healthcare=gap, last_healthcare=dict(date=str(last.date.date()), size=int(last.itas), cutoff=int(last.crs)),
            level_model=dict(coef=[round(float(x), 3) for x in beta], n_rounds_fit=n_pre, loo_rmse_inflated=round(sigma, 2), calibration_factor=round(cal, 2)),
@@ -212,7 +213,7 @@ WC = {}
 for _l in open(f"{L}/forecast_history.jsonl"):
     try: _r = json.loads(_l)
     except Exception: continue
-    if _r.get("type") == "weekcall" and str(_r.get("made_at", ""))[:10] < _r.get("week_start", ""):
+    if _r.get("type") == "weekcall" and str(_r.get("made_at", ""))[:10] < _r.get("week_start", "") and str(_r.get("made_at", ""))[:10] <= str(asof.date()):
         WC[_r["week_start"]] = _r["probs"].get("Healthcare")
 if wk.get("week_start") and p_hc_week is not None: WC[wk["week_start"]] = p_hc_week
 surv, p_next, timing = 1.0, 0.0, {}
