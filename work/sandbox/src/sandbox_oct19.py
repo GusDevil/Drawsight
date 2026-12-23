@@ -1,4 +1,4 @@
-"""Dec 8: the sandbox pool on Oct 19 2026 in the layout of IRCC's customized table (RTS000000043447, requester's copy):
+"""Dec 8: the sandbox pool on Oct 19 2026 in the layout of IRCC's customized table (request RTS000000043447):
 50-point CRS ranges x program proxy (CEC = in Canada with >= 1 year Canadian work; FSW/FST = everyone else; nominees separate) x
 occupation group (healthcare list by primary occupation, listed Nov 3 occupations and tiers).
 Usage: sandbox_oct19.py <seed> '<prm json>' <tag> [date]"""
@@ -19,7 +19,7 @@ def tab(m): return {LAB[i]: int((m & (r == i)).sum()) for i in range(len(LAB))}
 R = dict(tag=tag, seed=seed, date=date)
 for p, pm in (('CEC', cec), ('FSW', fsw)):
     R[p] = dict(all=tab(pm), hc=tab(pm & hcn), hc_eligible=tab(pm & el), listed=tab(pm & (tier > 0)), t20=tab(pm & (tier == 20)), t40=tab(pm & (tier == 40)),
-                t70=tab(pm & (tier == 70)), t_half=tab(pm & (tier > 0) & ~np.isin(tier, [20, 40, 70])), hc_listed=tab(pm & hcn & (tier > 0)), ref=tab(pm & (codes == '4212')))
+                t70=tab(pm & (tier == 70)), t_half=tab(pm & (tier > 0) & ~np.isin(tier, [20, 40, 70])), hc_listed=tab(pm & hcn & (tier > 0)))
 R['nominees'] = int((~nm).sum())
 # healthcare occupation detail at 401-550 (NOC 2011 codes)
 m = nm & hcn & (s >= 401) & (s <= 550)

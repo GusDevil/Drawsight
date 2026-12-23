@@ -25,7 +25,6 @@ for d, kind, snap, payload in EV:
             R['hc'] = np.bincount(E.band_of(s[hc]), minlength=NB)[:NB].tolist(); R['hc_total'] = int(hc.sum())
             R['fine'] = {f'{a}-{b}' if a != b else f'{a}': int((hc & (s >= a) & (s <= b)).sum()) for a, b in FINE}
             R['hc_above_491'] = int((hc & (s > 491)).sum()); R['hc_at_491'] = int((hc & (s == 491)).sum())
-            R['hc_at_491_before_ref'] = int((hc & (s == 491) & (P.created[ix] < E.day('2026-01-02'))).sum())
             R['hc_incan_above_491'] = int((hc & (s > 491) & P.incan[ix]).sum())
             R['hc_492_500'] = int((hc & (s >= 492) & (s <= 500)).sum())
             break

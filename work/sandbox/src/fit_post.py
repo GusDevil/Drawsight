@@ -29,7 +29,7 @@ for cb in combos:
             if kind == 'round' and payload[3] == 457:
                 ix = P.ids(); s, cdn = P.score(d, ix, parts=True); nm = ~P.nominated[ix]; hc = P.eligible(d, 'Healthcare', ix, cdn) & nm
                 rec['hc_total'] = int(hc.sum()); rec['hc_above_491'] = int((hc & (s > 491)).sum()); rec['hc_bands'] = np.bincount(E.band_of(s[hc]), minlength=E.NB)[:E.NB].tolist()
-                rec['hc_at_491'] = int((hc & (s == 491)).sum()); rec['hc_ahead_491'] = int((hc & (s == 491) & (P.created[ix] < E.day('2026-01-02'))).sum())
+                rec['hc_at_491'] = int((hc & (s == 491)).sum())
                 break
         if kind == 'round':
             typ, n, c, rid = payload

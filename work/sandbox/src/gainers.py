@@ -37,5 +37,4 @@ R['hc_by_occupation'] = rows
 m = keep & hc & (s > 491)
 R['hc_above_491_makeup'] = dict(total=int(m.sum()), gainers_crossed=int((m & gain & (pre <= 491)).sum()), gainers_already_above=int((m & gain & (pre > 491)).sum()),
                                 no_gain=int((m & ~gain).sum()), in_canada=int((m & P.incan[ix]).sum()), abroad=int((m & ~P.incan[ix]).sum()), french=int((m & P.french[ix]).sum()))
-R['ref_rank_nov26'] = int((keep & hc & ((s > 491) | ((s == 491) & (P.created[ix] < E.day('2026-01-02'))))).sum()) + 1
 print(json.dumps(R))

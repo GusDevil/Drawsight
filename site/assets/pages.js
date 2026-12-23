@@ -5,7 +5,7 @@
   const P = window.PAGES = window.PAGES || {};
   const you = () => { const s = store.get('score', null); if (s && s.total) return s.total; const q = store.get('quick_score', null); return q > 0 ? q : null; };
   const youCats = () => store.get('cats', null);
-  document.addEventListener('change', ev => { if (ev.target && ev.target.id === 'hc-pdate') { store.set('profile_date', ev.target.value || null); location.reload(); } });
+  if (typeof document !== 'undefined') /* no document in the Node test VMs */ document.addEventListener('change', ev => { if (ev.target && ev.target.id === 'hc-pdate') { store.set('profile_date', ev.target.value || null); location.reload(); } });
   // can the saved profile be invited in this round type? null = no profile saved
   const eligibleFor = t => {
     const cats = youCats(); const prof = store.get('profile', null);

@@ -96,7 +96,7 @@ class ForecastScheduleTests(unittest.TestCase):
             result = self.forecast_one({}, 7)
         self.assertEqual(result["by_date"]["2026-01-02"]["n_eligible"], 5001)
         pool.add_person.assert_not_called()   # no individual profile is added to the pool
-        self.assertNotIn("ref_score_now", result)
+        self.assertFalse([k for k in result if k.endswith("_score_now")])
 
     def test_category_forecast_failure_fails_the_worker(self):
         pool = mock.Mock()

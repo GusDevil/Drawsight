@@ -408,4 +408,12 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   date left the public config). The site shows the chance at the visitor's own calculator score, or at 480/490/500/510; the pool
   fit summary covers every score line; the changelog records the cutoff's direction; the simulation's precision target is every
   published cutoff (it was also one candidate's chance at 491). Same math on run 6's data: this week 3.5% at 480, 27.6% at 491,
-  55% at 500, 76.7% at 510.
+  55% at 500, 76.7% at 510 (the old 491 figure: 27.2%).
+- Batch 8 (Dec 23 evening, privacy pass 2). The current files no longer carry the owner's personal details that batch 7 and the
+  first history rewrite missed: name attributions became "owner" or were dropped, the profile's occupation, tie-break and queue
+  place notes went, the ATIP note no longer says whose request it is, and the IRCC table's provenance names IRCC and the request
+  number only. Two obsolete scripts that built the personal profile into the pool were deleted (src/forecast_v_before_dec8.py,
+  src/cec_size_scan.py). The calculator checks (recon/crs.py check 1, tests/crs_test.js Example A) use a generic profile with the
+  same 491 / 516 results. Directions in the logs read "toward a lower / higher cutoff". No model input or number changed.
+  Also fixed: since f350ac6 the site's profile-date listener ran at load in the Node test VMs, which have no document, so 4 UI tests
+  failed in CI; it is now guarded (site behaviour unchanged).
