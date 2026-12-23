@@ -16,6 +16,9 @@ BANDS = [('dd17', 0, 300), ('dd16', 301, 350), ('dd15', 351, 400), ('dd14', 401,
          ('dd10', 441, 450), ('dd8', 451, 460), ('dd7', 461, 470), ('dd6', 471, 480), ('dd5', 481, 490), ('dd4', 491, 500), ('dd2', 501, 600), ('dd1', 601, 2000)]
 NB = len(BANDS); BLO = np.array([b[1] for b in BANDS]); BHI = np.array([b[2] for b in BANDS])
 CLASSES = ['in', 'ab', 'in_fr', 'ab_fr']; NOV3 = day('2026-11-03'); FEB18 = day('2026-02-18'); FEB27_25 = day('2025-02-27')
+# CRS rules by date (IRCC Ministerial Instructions; Canada Gazette): Nov 19 2016 job offer 600 -> 50/200 and Canadian study points;
+# Jun 6 2017 French 15/30 and siblings 15; Oct 20 2020 French 25/50 (the library's points); Mar 25 2025 job-offer points removed
+D161119, D170606, D201020, MAR25 = day('2016-11-19'), day('2017-06-06'), day('2020-10-20'), day('2025-03-25')
 list_year = lambda t: '2026' if t >= FEB18 else ('2025' if t >= FEB27_25 else '2023')   # occupation lists in force
 OT = {10: .35, 20: .30, 30: .25, 50: .10}; AT = {50: .35, 70: .55, 100: .10}
 X = np.arange(2001)
@@ -111,6 +114,7 @@ class Pool:
             for cat, (S, _, _) in TB.cat_sets(when).items():
                 m = np.array([c in S for c in self.codes]); self.catmask[(cat, when[:4])] = m
         self.cats = TB.CATS
+        self.fst = np.array([c[:2] in ('72', '73', '82', '92') or c[:3] in ('632', '633') for c in self.codes])   # FST: NOC 2011 skilled trades groups
         # learned curves over CRS 0..2000
         xs = X.astype(float)
         self.s_in = 1 / (1 + np.exp(-(xs - 440) / 45)) * 0.85 + 0.05          # prior: in-Canada share rises with score
@@ -138,6 +142,16 @@ class Pool:
         return 600 - np.clip(additional, 0, 600)
     def nomination_gain(self, ix):
         return self.nominated[ix] * self.potential_nomination_gain(ix)
+    def rule_pts(self, t, ix):
+        """points the rules in force on day t (before Mar 25 2025) give on top of the library's (current-rule) score: arranged employment
+        50/200 in the offer field, French 0 before Jun 6 2017 and 15/30 until Oct 19 2020, no siblings before Jun 6 2017, no Canadian
+        study before Nov 19 2016. Before Nov 19 2016 a job offer was worth 600 and is carried as a nomination."""
+        d = self.offer[ix].astype(int)
+        if t < D201020:
+            f = self.frb[ix].astype(int); d -= f if t < D170606 else f * 2 // 5
+            if t < D170606: d -= 15 * self.sib[ix].astype(int)
+            if t < D161119: d -= self.cedu[ix].astype(int)
+        return d
     def score(self, t, ix=None, parts=False):
         ix = self.ids() if ix is None else ix
         age = ((t - self.birth[ix]) / 365.25).astype(int)
@@ -147,6 +161,8 @@ class Pool:
         s = P['total'].astype(int) + self.fr2[ix]
         if t >= NOV3:
             s = s + self.offer[ix] + np.where(self.incan[ix] & (cdn >= 1) & ~self.nolm[ix], self.tier[self.noc[ix]], 0)
+        elif t < MAR25:
+            s = s + self.rule_pts(t, ix)
         s = s + self.nomination_gain(ix) + self.adj[ix]
         return (s, cdn) if parts else s
     def class_probs(self, x):
@@ -281,13 +297,13 @@ class Pool:
         """After Nov 3 the score adds job-offer and occupation (LMIF) points on top of the library template. A block that is
         meant to sit at score `target` (a new entrant placed in a band, or a relabelled block that must keep its score) is
         given a template `bonus` points lower, so that template + bonus = target. Occupation and offer are kept."""
-        if t < NOV3 or not len(ix): return
+        if MAR25 <= t < NOV3 or not len(ix): return      # before Mar 25 2025 the rules by date move scores too
         ix = np.asarray(ix); target = np.asarray(target, int)
         for _ in range(iters):
             s, cdn = self.score(t, ix, parts=True); s = s - self.nomination_gain(ix)
             bad = np.abs(s - target) > tol
             if not bad.any(): return
-            b = self.offer[ix] + np.where(self.incan[ix] & (cdn >= 1) & ~self.nolm[ix], self.tier[self.noc[ix]], 0)
+            b = self.offer[ix] + np.where(self.incan[ix] & (cdn >= 1) & ~self.nolm[ix], self.tier[self.noc[ix]], 0) if t >= NOV3 else self.rule_pts(t, ix)
             for inc in (True, False):
                 for fr in (False, True):
                     m = bad & (self.incan[ix] == inc) & (self.french[ix] == fr)
@@ -335,7 +351,28 @@ class Pool:
             if plm < 1.0 and not listed and cls.startswith('in'): self.nolm[a:b] = self.rng.random(k) > plm   # Dec 8: listed primary occupation without qualifying Canadian work in it
             self._assign_offers(ix)
             if settle: self._settle(t, ix, L['crs'][tmpl])
+        elif t < MAR25:
+            if t >= D161119: self._assign_ae(t, ix)
+            if settle: self._settle(t, ix, L['crs'][tmpl])
         return ix
+    # share of eligible profiles submitted with arranged-employment points (IRCC: Early Observations Nov 19 2016 - May 31 2017 5,145 of
+    # 82,620; Year-End Reports 2018 9,693 of 195,659, 2020 18,091 of 266,658, 2021 20,924 of 326,257, 2022 20,495 of 318,828,
+    # 2023 30,751 of 343,875). shortcut: no count for 2019 (2018's share used) or 2024-Mar 2025 (2023's share used)
+    AE_SHARE = {2016: .062, 2017: .062, 2018: .050, 2019: .050, 2020: .068, 2021: .064, 2022: .064, 2023: .089, 2024: .089, 2025: .089}
+    def _assign_ae(self, t, ix):
+        """arranged employment (Nov 19 2016 - Mar 24 2025) for new profiles: 200 points for 6.8% of them (2017 invitations 560 of
+        8,195, the only year IRCC split 50/200), else 50"""
+        k = len(ix); on = self.rng.random(k) < self.AE_SHARE[(D0 + pd.Timedelta(days=int(t))).year]
+        self.offer[ix] = np.where(on, np.where(self.rng.random(k) < 0.068, 200, 50), 0)
+    def rule_change(self, t):
+        """Nov 19 2016: candidates whose 600 points were a job offer keep 50/200 (2015 invitations with 600 points: 18,570, of them
+        4,105 nominees, so 78% job offers). Mar 25 2025: job-offer points removed from every candidate in the pool."""
+        ix = self.ids()
+        if t == D161119:
+            nm = ix[self.nominated[ix]]; jo = nm[self.rng.random(len(nm)) < 14465 / 18570]
+            self.nominated[jo] = False; self.offer[jo] = np.where(self.rng.random(len(jo)) < 0.068, 200, 50)
+        elif t == MAR25:
+            self.offer[ix] = 0
     def enter_band(self, bi, n, t, t_from, settle=True, listed=False):
         lo, hi = BANDS[bi][1], min(BANDS[bi][2], 1200)
         if n <= 0: return np.zeros(0, int)
@@ -495,6 +532,8 @@ class Pool:
         if kind == 'French': return self.french[ix]
         if kind == 'General': return np.ones(len(ix), bool)        # all-program rounds (to 2024; replays from Jan 2022)
         if kind == 'FSW': return ~self.incan[ix]                    # shortcut: FSW as candidates abroad (one 2023 round), upgrade if more appear
+        if kind == 'FST': return self.fst[self.noc[ix]] & (self.offer[ix] > 0)   # FST needs a job offer or a certificate of qualification;
+        # shortcut: certificates are not modelled, so only the job-offer half counts (FST rounds 2015-20); add them if FST rounds return
         if kind in self.cats:
             S, need_cdn, months = TB.cat_sets(D0 + pd.Timedelta(days=t))[kind]
             m = self.catmask[(kind, list_year(t))][self.noc[ix]]
