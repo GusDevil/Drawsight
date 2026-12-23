@@ -266,5 +266,29 @@
    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/express-entry-year-end-report-2023.html",
    "checked": "YER 2023 Table 9 (Dec 1 of each year); its 2022 and 2023 columns equal YER 2024 Table 4, and YER 2024 Dec 1 2024 (218,291) is within 0.1% of IRCC rounds feed as of Dec 1 2024 (218,490)"
   }
- ]
+ ],
+ "eligible_profiles": {
+  "2015": 98911,
+  "2016": 82544,
+  "2017": 162409,
+  "2018": 195670,
+  "2019": 239115,
+  "2020": 266658,
+  "2021": 326257
+ },
+ "eligible_profiles_source": "Eligible profiles submitted to Express Entry by year (new and re-created profiles). 2015 and 2016: Express Entry Year-End Report 2016, Table 1.1 (cumulative since launch: submitted minus not eligible minus pending, 98,911 by Jan 3 2016 and 181,455 by Jan 3 2017); 2017: Year-End Report 2018, Table 1 (162,409); 2018-2020: Year-End Report 2020, Table 1 (195,670; 239,115; 266,658); 2021: Year-End Report 2023, Table 1a (326,257). canada.ca, read Dec 23 2026. Used only before IRCC's rounds feed carries pool tables (Jan 19 2022).",
+ "invitations_above_600": {
+  "2015": 18570,
+  "2020": 14209,
+  "2021": 14778
+ },
+ "invitations_above_600_source": "Invitations to candidates with 600 added points: 2015 Year-End Report (18,570 of 31,063 invited with a job offer or provincial nomination); nominee invitations 2020 and 2021, Year-End Reports 2022/2023 Table 18 (14,209; 14,778). Other years: IRCC open data (invitations by score, ODP-EE_candidates-ITA_score), which matches these to 1-7% for 2020-21 (14,295; 13,825) but has only 13,200 for 2015.",
+ "french_profiles": {
+  "2017": 2437,
+  "2018": 7180,
+  "2019": 9356,
+  "2020": 12806,
+  "2021": 18140
+ },
+ "french_profiles_source": "Eligible profiles submitted with French-language points, by year: Year-End Report 2019 Table 6, 2021 Table 7, 2023 Table 7 (each year in 2-3 reports, same totals). 2017 counts from Jun 6, when French points began (209 of 365 days)."
 }

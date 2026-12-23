@@ -1,0 +1,12 @@
+{
+ "date": "2024-01-08",
+ "source": "IRCC, Express Entry Year-End Report 2023, Table 37: candidates in the pool who qualify CBS criteria, as of Jan 08, 2024 (MBR_FACT_EE_MAIN_CBS); cross-checked with Table 38. Pool total 210,897. https://publications.gc.ca/collections/collection_2024/ircc/Ci1-30-2023-eng.pdf",
+ "counts": {
+  "Healthcare": 9763,
+  "STEM": 45189,
+  "Trades": 4045,
+  "Transport": 4543,
+  "Agriculture": 715,
+  "French": 7248
+ }
+}

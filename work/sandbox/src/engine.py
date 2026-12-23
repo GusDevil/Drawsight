@@ -19,6 +19,7 @@ CLASSES = ['in', 'ab', 'in_fr', 'ab_fr']; NOV3 = day('2026-11-03'); FEB18 = day(
 # CRS rules by date (IRCC Ministerial Instructions; Canada Gazette): Nov 19 2016 job offer 600 -> 50/200 and Canadian study points;
 # Jun 6 2017 French 15/30 and siblings 15; Oct 20 2020 French 25/50 (the library's points); Mar 25 2025 job-offer points removed
 D161119, D170606, D201020, MAR25 = day('2016-11-19'), day('2017-06-06'), day('2020-10-20'), day('2025-03-25')
+FEED0 = day('2022-01-19')   # IRCC's rounds feed carries a pool table with (almost) every round from here
 list_year = lambda t: '2026' if t >= FEB18 else ('2025' if t >= FEB27_25 else '2023')   # occupation lists in force
 OT = {10: .35, 20: .30, 30: .25, 50: .10}; AT = {50: .35, 70: .55, 100: .10}
 X = np.arange(2001)
@@ -250,7 +251,7 @@ class Pool:
             fac = np.ones((len(m), len(sig)))
             for j, c in enumerate(self.cats):
                 has = sig[:, j]
-                if has.any(): fac[:, has] *= self.tilt[c][x[m]][:, None]
+                if has.any(): fac[:, has] *= self.tilt[c][x[m]][:, None] * getattr(self, 'cat_mult', {}).get(c, 1.0)
                 if c == 'Healthcare' and has.any() and fr is not None and self.p.get('hc_fr_mult', 1.0) != 1.0:
                     # IRCC occupation data (Jan-Jun 2026): healthcare is far less common among French-round invitees than in the
                     # FSW invitee mix the sandbox starts from; French blocks are given a lower healthcare weight
@@ -356,9 +357,10 @@ class Pool:
             if settle: self._settle(t, ix, L['crs'][tmpl])
         return ix
     # share of eligible profiles submitted with arranged-employment points (IRCC: Early Observations Nov 19 2016 - May 31 2017 5,145 of
-    # 82,620; Year-End Reports 2018 9,693 of 195,659, 2020 18,091 of 266,658, 2021 20,924 of 326,257, 2022 20,495 of 318,828,
-    # 2023 30,751 of 343,875). shortcut: no count for 2019 (2018's share used) or 2024-Mar 2025 (2023's share used)
-    AE_SHARE = {2016: .062, 2017: .062, 2018: .050, 2019: .050, 2020: .068, 2021: .064, 2022: .064, 2023: .089, 2024: .089, 2025: .089}
+    # 82,620; Year-End Reports 2019-2023, each year in 2-3 reports: 2017 9,173 of 162,409, 2018 9,694 of 195,670, 2019 12,841 of
+    # 239,115, 2020 18,091 of 266,658, 2021 20,927 of 326,257, 2022 20,495 of 318,828, 2023 30,751 of 343,875).
+    # shortcut: no count for 2024-Mar 2025 (2023's share used); upgrade when a 2024/2025 Year-End Report gives one
+    AE_SHARE = {2016: .062, 2017: .056, 2018: .050, 2019: .054, 2020: .068, 2021: .064, 2022: .064, 2023: .089, 2024: .089, 2025: .089}
     def _assign_ae(self, t, ix):
         """arranged employment (Nov 19 2016 - Mar 24 2025) for new profiles: 200 points for 6.8% of them (2017 invitations 560 of
         8,195, the only year IRCC split 50/200), else 50"""
@@ -422,8 +424,10 @@ class Pool:
         dt = t1 - t0
         if dt <= 0: return
         p, r = self.p, self.rng
+        off = (p.get('official_inflow') or {}).get(str((D0 + pd.Timedelta(days=int(t0))).year)) if t0 < FEED0 else None
+        # before the feed: IRCC's yearly count of eligible profiles, [count, share by band, nominations] (run.official_inflow)
         # entries at the learned per-band rates, spread over the interval
-        for bi in range(NB - 1):
+        for bi in range(NB - 1 if off is None else 0):
             lam = self.inflow[bi] * dt * (p.get('surge', 1.0) if t0 >= NOV3 and t1 <= p.get('surge_until', -1) else 1.0)
             if lam > 0: self.enter_band(bi, r.poisson(lam), t1, t0, settle=False)
             sl = p.get('surge_listed')
@@ -451,17 +455,24 @@ class Pool:
             again = r.random(len(ex)) < p['recreate']
             self.created[ex[again]] = self.expires[ex[again]]; self.expires[ex[again]] += 365
             self.alive[ex[~again]] = False
+        if off is not None and len(off) > 3 and off[3] is not None: self.s_fr[:] = off[3]   # IRCC's French share that year (no French rounds yet)
+        if off is not None:   # IRCC counts a re-created profile as a new submission, so new arrivals are the rest
+            n_again = int(again.sum()) if len(ex) else 0
+            total, w, nom = off[:3]; w = np.asarray(w, float)
+            k = max(0, int(r.poisson(total / 365 * dt)) - n_again)
+            for bi, kb in enumerate(r.multinomial(k, w / w.sum()) if k and w.sum() > 0 else []):
+                if kb: self.enter_band(bi, int(kb), t1, t0, settle=False)
         ix = self.ids()
         # withdrawals / other exits (frozen blocks, e.g. the candidate's own, are kept as they are)
         fz = getattr(self, 'frozen', set()); ixf = ix[~np.isin(ix, list(fz))] if fz else ix
-        gone = ixf[r.random(len(ixf)) < 1 - np.exp(-p['exit_rate'] * dt / 365)]
+        gone = ixf[r.random(len(ixf)) < 1 - np.exp(-(p['exit_rate'] + (p.get('exit_pre', 0.0) if off is not None else 0.0)) * dt / 365)]
         self.alive[gone] = False
         # language retests: one ability up by one level
         ix = self.ids(); ix = ix[~np.isin(ix, list(fz))] if fz else ix; up = ix[r.random(len(ix)) < 1 - np.exp(-p['retest_rate'] * dt / 365)]
         if len(up):
             j = self.clb[up].argmin(1); self.clb[up, j] = np.minimum(self.clb[up, j] + 1, 12)
-        # PNP nominations between snapshots (rate learned at snapshots)
-        lam = p['nom_rate'] * dt
+        # PNP nominations between snapshots (rate learned at snapshots; before the feed, IRCC's yearly count when given)
+        lam = (off[2] / 365 if off is not None else p['nom_rate']) * dt
         if lam > 0: self.nominate(r.poisson(lam), t1)
     def nominate(self, k, t, to_high_band_only=False):
         ix = self.ids(); ix = ix[~self.nominated[ix]]; fz = getattr(self, 'frozen', set())
@@ -503,6 +514,10 @@ class Pool:
             self.alive[self.rng.choice(high, min(-d, len(high)), replace=False)] = False
         if t_prev is not None and t > t_prev:
             self.p['nom_rate'] = 0.6 * self.p['nom_rate'] + 0.4 * max(0.0, (self.p['nom_rate'] * (t - t_prev) + d) / (t - t_prev))
+        if self.p.get('official_inflow') and t_prev is not None and t <= FEED0 and t > t_prev:
+            # before the feed, arrivals are IRCC's counts, so a pool above IRCC's table means too few left: learn the extra exit rate
+            pt, at = float(pred.sum()), float(np.sum(actual))
+            self.p['exit_pre'] = max(0.0, self.p.get('exit_pre', 0.0) + np.log(pt / max(at, 1.0)) * 365 / (t - t_prev))
         s = self.score(t); b = band_of(s); ix = self.ids(); corr = np.zeros(NB)
         for bi in range(NB - 1):
             dd = int(actual[bi] - (b == bi).sum()); corr[bi] = dd
@@ -737,6 +752,13 @@ class Pool:
         """Make the pool on day t hold IRCC's published number of candidates per occupation category (e.g. the 2024 Year-End Report,
         Table 17a, pool on Dec 1 2024), keeping each category's score shape: blocks are relabelled in or out at random, the ones added
         weighted by the category's own share at their 10-point score. Nominees untouched. targets: {category: count}"""
+        if getattr(self, 'p', {}).get('cat_learn'):   # a later official count also says how fast each category's arrivals came in: profiles
+            # last 12 months, so the stock 11 months on is mostly new arrivals; the ratio scales that category's arrivals from then on (capped x3)
+            seen = self.__dict__.setdefault('cat_seen', set()); cm = self.__dict__.setdefault('cat_mult', {})
+            ix = self.ids(); _, cdn = self.score(t, ix, parts=True)
+            for k, want in targets.items():
+                if k in seen: cm[k] = cm.get(k, 1.0) * float(np.clip(want / max(int(self.eligible(t, k, ix, cdn).sum()), 1), 1 / 3, 3))
+                seen.add(k)
         log = {}
         for k, want in targets.items():
             ix = self.ids(); s, cdn = self.score(t, ix, parts=True); el = self.eligible(t, k, ix, cdn); have = int(el.sum()); nm = ~self.nominated[ix]
