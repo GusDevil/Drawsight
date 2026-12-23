@@ -41,9 +41,16 @@ def _slot_days(mon, R, OFF):
         want = mon + pd.Timedelta(days=OFF[t]); later = [d for d in openers if d >= want and d not in out]
         out.append(later[0] if later else (openers[-1] if openers else None))
     return out
+def recent_sizes(T, last):
+    """French gap (days) and size, and CEC size, from IRCC's rounds of the 12 months to the last round (Dec 23 2026; were typed
+    24 / 5,000 / 3,000). Mean French gap, median sizes; the typed values only stand in when the rounds file has too few rounds."""
+    y = T[T.date > last - pd.Timedelta(days=365)] if 'itas' in T else T.iloc[:0]
+    fr, ce = y[y.type == 'French'], y[y.type == 'CEC']
+    gap = int(round(fr.date.diff().dt.days.mean())) if len(fr) > 2 else 24
+    return gap, int(fr.itas.median()) if len(fr) else 5000, int(ce.itas.median()) if len(ce) else 3000
 def schedule_auto(cec=True, today=None):
     """FR_MODE 'auto' (Dec 9 2026, site build): the 'hist' schedule built from the data instead of typed dates.
-    French: every 24 days after the last French round (3 rounds). Draw weeks: the next 4 weeks on the 14-day grid that still have a
+    French: every recent_sizes() gap after the last French round (3 rounds). Draw weeks: the next 4 weeks on the 14-day grid that still have a
     healthcare day ahead. Inside a week: PNP Mon, CEC Tue, physicians Wed, healthcare Thu. In the week already under way, round types
     that already ran that week are skipped and the rest go on available days in that order.
     A week where healthcare already ran is skipped. With fewer days left than rounds, PNP and CEC are dropped first."""
@@ -54,12 +61,12 @@ def schedule_auto(cec=True, today=None):
     today = (pd.Timestamp.now(tz='America/Toronto').tz_localize(None).normalize()
              if today is None else pd.Timestamp(today).normalize())
     start = max(last + pd.Timedelta(days=1), today)
-    D = E.day; ev = []
+    D = E.day; ev = []; fr_gap, fr_size, cec_size = recent_sizes(T, last)
     fl = T[T.type == 'French'].date.max(); k = 1
     while sum(1 for e in ev if e[1] == 'French') < 3:
-        fd = fl + pd.Timedelta(days=24 * k); k += 1
+        fd = fl + pd.Timedelta(days=fr_gap * k); k += 1
         fd = _open_day(fd, T[T.type == 'French'].date, today)
-        if fd >= start: ev.append((D(str(fd.date())), 'French', 5000))
+        if fd >= start: ev.append((D(str(fd.date())), 'French', fr_size))
     g0 = pd.Timestamp(GRID_ANCHOR); w = g0 + pd.Timedelta(days=14 * max(0, (start - g0).days // 14)); weeks = 0
     while weeks < 4:
         mon, fri = w, w + pd.Timedelta(days=4)
@@ -74,7 +81,7 @@ def schedule_auto(cec=True, today=None):
                 if len(days) < len(R): R = ['HC?']
             for t, d in zip(R, days):
                 if d is None: continue
-                ev.append((D(str(d.date())), t, {'PNP': None, 'CEC': 3000, 'Physicians': 250, 'HC?': None}[t]))
+                ev.append((D(str(d.date())), t, {'PNP': None, 'CEC': cec_size, 'Physicians': 250, 'HC?': None}[t]))
             weeks += 1
         w += pd.Timedelta(days=14)
     return sorted(ev, key=lambda e: e[0])
@@ -154,7 +161,7 @@ def one(prm, seed, cec=True):
                 zs = (1500, 2000, 2500, 3000, 4000, 5000, 6000, 7000, 8000) if kind == 'CEC' else (2000, 3000, 4000, 5000, 6000, 7000, 8000)
                 out.setdefault('other', {})[dk + '_' + kind] = dict(kind=kind, by_size=supported_scenarios(P, d, kind, size, zs, k), run_size=size, n_eligible=k)
             if kind == 'PNP':
-                ix = P.ids(); k = int(P.nominated[ix].sum()); size = max(1, int(k * 0.95))
+                ix = P.ids(); k = int(P.nominated[ix].sum()); size = max(1, k)   # IRCC 2026: 99-101% of the 601+ count (was 95%)
                 out.setdefault('other', {})[dk + '_PNP'] = dict(kind='PNP', by_size={str(size): supported_cutoff(P, d, 'PNP', size, k)}, run_size=size)
                 P.round(d, 'PNP', size); continue
             P.round(d, kind, size)

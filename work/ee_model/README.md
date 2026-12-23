@@ -88,6 +88,12 @@ re-run ingest.py with the same rounds file - NO NEW ROUNDS means the other run a
 Testing: every new script accepts EE_BASE=/path (default /home/claude) and --nolog, so a sandbox copy can be tested safely.
 
 ## Audit log
+Dec 23, 2026 (provenance pass): RULE EFFECT v8c installed (nov22/tight/export_rule_effect_v8c.py; v8b is in git
+history; v8b was first rebuilt from the store and reproduced the live file exactly). IRCC's Oct 19 counts
+recomputed on the official 2026 healthcare list (33109 out): 301-400 17.26%, 401-450 15.94%, 451-500 10,015, 501-550 402, near-cutoff
+gainer share x1.024. Effect at 3,500 for Jan 7: cec_first 11.66 -> 11.33, no_cec 14.89 -> 14.35. hc_model (Jan 7): P491 at 3,500
+0.504 -> 0.526, at 4,000 0.734 -> 0.752, if healthcare runs 0.341 -> 0.353; next healthcare round whenever 0.24 -> 0.25.
+Tie-break lags (config hc_tiebreak_lag_days) checked against IRCC's feed (drawCutOff): 10 of 10 identical.
 Dec 3, 2026, afternoon (errors from every angle; both models side by side; exact mirror):
 - Sandbox now mirrors IRCC exactly at every published point (45/45 snapshots, 114/114 rounds); predictions stay pre-data.
 - Fixed: listed-occupation gradient for in-Canada (gamma 0.3), 3 tier misses, open-data window (Jan-Sep 2026, ~65% of ITAs).

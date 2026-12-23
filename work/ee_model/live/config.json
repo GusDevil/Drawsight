@@ -65,7 +65,7 @@
   35,
   101
  ],
- "hc_tiebreak_source": "IRCC round pages as reported by CIC News, immigration.ca, Immigration News Canada, Business Standard (checked Dec 2, 2026)",
+ "hc_tiebreak_source": "IRCC rounds feed (ee_rounds_123_en.json, field drawCutOff): all 10 checked Dec 23, 2026; first taken Dec 2 from CIC News, immigration.ca, Immigration News Canada, Business Standard",
  "kappa_prior_sd": 0.3,
  "p_cec_before_hc_prev": 0.73,
  "p_cec_pause_continue_2wk": 0.7,

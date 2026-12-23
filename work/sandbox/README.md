@@ -335,3 +335,12 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
 - PNP and physicians rounds invite everyone eligible (PNP size = IRCC's 601+ count the day before): cutoff = lowest eligible score.
   PNP: extreme-value model (pipeline/extreme_value.py) beside the headline. Physicians: IRCC's Oct 19 table gives ~203-205 for the lowest
   of 229-391 eligible (actual 169, 223, 198), consistent with the published 198.
+- Provenance pass (owner: confirm nothing unverifiable informs the models): work/PROVENANCE.md lists every input, setting and rule with
+  its source and class; tests/provenance_test.py keeps it complete. A traced machine run read only files in this repository.
+  Fixed: (1) the Oct 19 targets and the main model's rule effect counted 33109 (not on IRCC's 2026 healthcare list; 790 people)
+  as healthcare. Rebuilt on the official lists (src/make_occ_targets.py; nov22/tight/export_rule_effect_v8c.py): the reset now
+  matches IRCC's official healthcare share exactly (401-450 15.94%, 451-500 14.26%); replay errors unchanged within noise.
+  (2) Forward schedule: CEC size, French gap and French size from IRCC's last 12 months (CEC 3,000 -> 2,500; French unchanged);
+  nominee rounds invite every nominee (was 95%). (3) Healthcare tie-break lags checked against IRCC's feed (drawCutOff): 10/10.
+  Found, not changed: on Oct 20 the simulated healthcare share inside 451-500 sits at 451-470 (24%, 22%) and is thin at 481-500
+  (5.6%, 1.4%); IRCC gives only the 50-point total, so this rests on the fitted solve (pile 0.17 scenario brackets it).
