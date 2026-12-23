@@ -31,6 +31,9 @@
       if (name === 'challenger' && r.status === 204) return null;
       if (!r.ok) throw new Error(name + ' ' + r.status);
       return r.json();
+    }).then(j => {   // each forecast row gets its type's past misses (in units of the 80% range) for the score-chance rule
+      if (name === 'forecasts' && j && j.types) Object.values(j.types).forEach(x => { const n = x && x.next; if (n && Array.isArray(n.miss_units)) (n.rows || []).forEach(r => { r.u = n.miss_units; }); });
+      return j;
     });
     return cache[name];
   }
@@ -71,9 +74,14 @@
   }
   // normal CDF (Abramowitz-Stegun 7.1.26)
   function Phi(z) { const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2); return z >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y); }
-  // chance that a score is at or above the cutoff of a round of known forecast (80% range low-high); ties count half
+  // chance that a score is at or above the cutoff of a round of known forecast: from past misses when given, else normal from the 80% range; ties count half
   function pInvited(score, row) {
     if (score == null || row.cutoff == null) return null;
+    if (Array.isArray(row.u) && row.u.length && row.low != null && row.high != null) {   // past misses: same rule as export_site.score_chance
+      const half = (row.high - row.low) / 2;
+      const k = row.u.reduce((t, u) => { const v = row.cutoff - u * half; return t + (v < score ? 1 : v === score ? 0.5 : 0); }, 0);
+      return (k + 0.5) / (row.u.length + 1);
+    }
     const sd = Math.max(1.5, (row.high - row.low) / (2 * 1.2816));
     return Phi((score - row.cutoff) / sd);
   }

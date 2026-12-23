@@ -146,6 +146,34 @@ def eb80(tp, m):
     n = own.get('n', 0) if own.get('ms') is not None else 0
     return round(1.2816 * math.sqrt((own.get('ms', 0) * n + NU * pooled['ms']) / (n + NU)), 1)
 def pooled_ls(): return CT.get('pooled_small', {}).get('last_size_adj')
+def _misses(tp):
+    """Signed walk-forward misses (call - actual) of this type's headline method, in date order, as (date, miss)."""
+    m = TYPES[tp][4]
+    if not m: return []
+    rows = sorted(CT['types'].get(tp, {}).get('rows', []), key=lambda r: (r['date'], r['round']))
+    if m in GM.names(): return [(r['date'], p - r['actual']) for r, p in GM.nested_pairs(rows, m)]
+    return [(r['date'], r[m] - r['actual']) for r in rows if isinstance(r.get(m), (int, float))]
+def _units(tp):
+    """Misses in units of their own 80% adaptive conformal margin (comparable across types), or [] with under 3 misses."""
+    e = _misses(tp); q = GM.aci([abs(x) for _, x in e], 0.8) if len(e) >= 3 else 0
+    return [(d, x / q) for d, x in e] if q else []
+def tail95(tp):
+    """Signed misses in units of the 80% margin and the ratio of the 95% to the 80% adaptive conformal margin, from this type's own
+    walk-forward misses when it has at least 19 (the smallest n with a 95% rank); otherwise from every type's misses pooled in date
+    order, each in units of its own 80% margin and centred on their median. None if the type has no tested method."""
+    if not TYPES[tp][4]: return None
+    own = _units(tp); pooled = len(own) < 19
+    u = sorted((x for t in TYPES for x in _units(t)), key=lambda dx: dx[0]) if pooled else own
+    if len(u) < 19: return None
+    a = [abs(x) for _, x in u]; mid = float(np.median([x for _, x in u])) if pooled else 0.0   # other types' bias is not this one's: keep only their spread
+    return dict(ratio=max(GM.aci(a, 0.95) / GM.aci(a, 0.8), 1.0), units=[x - mid for _, x in u], n=len(u), pooled=pooled)
+def score_chance(row, units):
+    """P(cutoff <= score) on a 5-point grid (10 if wide) for one forecast row: the row's cutoff minus each past miss scaled to the row's
+    80% half-range; ties count half and (k + 1/2) / (n + 1) keeps every score off 0% and 100%. Same rule as the site's calculator."""
+    half = (row['high'] - row['low']) / 2; v = np.array([row['cutoff'] - u * half for u in units])
+    lo, hi = math.floor((row['low95'] - 5) / 5) * 5, math.ceil((row['high95'] + 5) / 5) * 5; step = 5 if hi - lo <= 200 else 10
+    scores = list(range(int(lo), int(hi) + 1, step))
+    return dict(size=row['size'], scores=scores, p=[round(float(((v < x).sum() + 0.5 * (v == x).sum() + 0.5) / (len(v) + 1)), 3) for x in scores])
 MARGIN = {t: margin(t) for t in TYPES}
 
 # ---------------- forecasts ----------------
@@ -406,6 +434,18 @@ def type_forecast(tp):
         hm = ms[0]['margin'] if ms else None
         if hm is not None and f.get('source') != 'combined':
             for r in f['rows']: r['low'] = int(math.floor(r['cutoff'] - hm)); r['high'] = int(math.ceil(r['cutoff'] + hm))
+        tl = tail95(tp)
+        if tl:   # 95% planning range = the 80% range widened by the 95/80 ratio of the same misses (so it carries every widening of the 80%)
+            for r in f['rows']:
+                h = (r['high'] - r['low']) / 2 * tl['ratio']
+                r['low95'] = min(r['low'], int(math.floor(r['cutoff'] - h))); r['high95'] = max(r['high'], int(math.ceil(r['cutoff'] + h)))
+            f['range95'] = dict(ratio=round(tl['ratio'], 2), n=tl['n'], basis=f"the 80% range x {tl['ratio']:.2f}, the ratio of the 95% to the 80% "
+                                f"adaptive conformal margins of {tl['n']} walk-forward misses" + (' of all categories (each in units of its own 80% '
+                                'margin), because this one has fewer than 19' if tl['pooled'] else ' of this category'))
+            f['miss_units'] = [round(u, 3) for u in sorted(tl['units'])]
+            top = next((r for r in f['rows'] if r['size'] == z), None)
+            if top: f['score_chance'] = dict(score_chance(top, tl['units']), basis='share of past misses, scaled to this round\'s 80% range, '
+                                             'that put the cutoff at or below each score; (k + 1/2) / (n + 1)')
     return f
 def _type_forecast(tp):
     """Next-round forecast for one type, by the method the walk-forward tests chose: list of {size, cutoff, low, high} + the other models beside it."""

@@ -241,7 +241,7 @@
     else { a = r[i - 1]; b = r[i]; }
     const t = (lx - Math.log(a.size)) / (Math.log(b.size) - Math.log(a.size));
     const f = k => a[k] + t * (b[k] - a[k]);
-    return {size: z, cutoff: f('cutoff'), low: Math.floor(f('low')), high: Math.ceil(f('high')), note, minSize: r[0].size, maxSize: r[r.length - 1].size};
+    return {size: z, cutoff: f('cutoff'), low: Math.floor(f('low')), high: Math.ceil(f('high')), u: a.u, note, minSize: r[0].size, maxSize: r[r.length - 1].size};
   }
   P.cutAtSize = cutAtSize;
   function sizeExplorer(id, rows, typeLabel, typeId) {
@@ -803,7 +803,7 @@
         ${x.last ? `<p>Last round: <b>#${x.last.n}</b> on ${esc(fmtDate(x.last.date, 'y'))}, ${n0(x.last.size)} invited, cutoff <b>${x.last.cutoff}</b>. Rounds in 2026: ${x.rounds_2026}.</p>` : '<p>No round of this type yet.</p>'}
         ${x.p_next_draw_week != null ? `<p>Chance of a round in the next draw week: <b>${pct(x.p_next_draw_week)}</b>.</p>` : ''}
         ${x.next && x.next.models && x.next.models[0] && x.next.models[0].margin != null ? `<p>Projected margin of the headline: <b>±${n1(x.next.models[0].margin)}</b> points (${esc(x.next.models[0].basis)}). Margins may also use errors reconstructed at the actual size or from averages calculated after a round; those are not prospective accuracy measurements.</p>` : ''}
-        </div><div class="panel">${top ? `<div class="muted small">Next round${x.next.date ? `, around ${esc(fmtDate(x.next.date, 'y'))}` : ''}, at ${n0(top.size)}</div><div class="score-big num" style="font-size:52px">${n1(top.cutoff)}</div><div class="small muted num">likely ${top.low}–${top.high}</div><div class="ruler" data-ruler="fcadj" ${y != null ? `data-you="${y}"` : ''}>${ruler(top, y)}</div>${modelTable(x.next, t, modelContext)}${adjuster('fcadj', rows, top)}` : '<p class="muted">No cutoff forecast for this type.</p>'}</div></div>`;
+        </div><div class="panel">${top ? `<div class="muted small">Next round${x.next.date ? `, around ${esc(fmtDate(x.next.date, 'y'))}` : ''}, at ${n0(top.size)}</div><div class="score-big num" style="font-size:52px">${n1(top.cutoff)}</div><div class="small muted num">likely ${top.low}–${top.high}</div>${top.low95 != null ? `<div class="small muted num">planning range (95%) ${top.low95}–${top.high95}</div>` : ''}<div class="ruler" data-ruler="fcadj" ${y != null ? `data-you="${y}"` : ''}>${ruler(top, y)}</div>${modelTable(x.next, t, modelContext)}${adjuster('fcadj', rows, top)}` : '<p class="muted">No cutoff forecast for this type.</p>'}</div></div>`;
       const currentShadow = shadow && shadow.schema_version === 1 && shadow.site_generated_at === fc.generated_at_utc;
       const alternatives = currentShadow && shadow.categories && shadow.categories[t];
       const comparison = top && Array.isArray(alternatives) ? alternatives.find(r => r.size === top.size) : null;
@@ -813,7 +813,13 @@
         : '<p class="small muted">No matching current challenger is available for this category. Older or unmatched comparisons are not shown.</p>'}
         <p class="small muted">This is an experimental estimate, not a fact or an IRCC announcement. It uses previous cutoffs to explore a possible outcome; actual results may differ. It is not immigration advice.</p></section>`;
       if (rows.length) {
-        html += `<h3>By round size</h3><div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Size</th>${rows[0].p_size != null ? '<th class="r">Chance of this size</th>' : ''}<th class="r">Cutoff</th><th class="r">Estimated range</th>${y ? '<th class="r">Your chance</th>' : ''}</tr></thead><tbody>${rows.map(r => `<tr><td class="num">${n0(r.size)}</td>${r.p_size != null ? `<td class="r num">${pct(r.p_size)}</td>` : ''}<td class="r num"><b>${n1(r.cutoff)}</b></td><td class="r num">${r.low}–${r.high}</td>${y ? `<td class="r num">${pct(pInvited(y, r))}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+        html += `<h3>By round size</h3><div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Size</th>${rows[0].p_size != null ? '<th class="r">Chance of this size</th>' : ''}<th class="r">Cutoff</th><th class="r">Estimated range (80%)</th>${rows[0].low95 != null ? '<th class="r">Planning range (95%)</th>' : ''}${y ? '<th class="r">Your chance</th>' : ''}</tr></thead><tbody>${rows.map(r => `<tr><td class="num">${n0(r.size)}</td>${r.p_size != null ? `<td class="r num">${pct(r.p_size)}</td>` : ''}<td class="r num"><b>${n1(r.cutoff)}</b></td><td class="r num">${r.low}–${r.high}</td>${r.low95 != null ? `<td class="r num">${r.low95}–${r.high95}</td>` : ''}${y ? `<td class="r num">${pct(pInvited(y, r))}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+        const sc = x.next.score_chance;
+        if (sc && sc.scores && sc.scores.length) {
+          const pick = sc.scores.map((v, i) => [v, sc.p[i]]).filter((_, i, a) => a.length <= 16 || i % 2 === 0);
+          html += `<h3>Chance a score is invited if this round happens</h3><div class="tbl" role="region" aria-label="Chance a score is invited, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>CRS score</th>${pick.map(([v]) => `<th class="r num">${n0(v)}</th>`).join('')}</tr></thead><tbody><tr><td>Chance at ${n0(sc.size)} invited</td>${pick.map(([, p]) => `<td class="r num">${pct(p)}</td>`).join('')}</tr></tbody></table></div>
+          <p class="small muted">From past forecast misses: ${esc(sc.basis)}. ${x.next.range95 ? `Planning range (95%): ${esc(x.next.range95.basis)}.` : ''}</p>`;
+        }
         html += sizeExplorer('fc-' + t, rows, x.name, t);
         if (rows.some(r => r.sandbox != null)) html += simNote(true);
       }
@@ -829,7 +835,7 @@
       }
       if (isHC && fc.healthcare && fc.healthcare.by_week && fc.healthcare.by_week.length) {
         const bw = fc.healthcare.by_week;
-        html += `<h3>Healthcare in the coming draw weeks (if a round runs that week)</h3><div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Week of</th><th class="r">Cutoff at 3,500</th><th class="r">Best to worst</th><th class="r">Chance a 491 is invited</th><th class="r">Chance a healthcare round runs that week</th></tr></thead><tbody>${bw.map(b => `<tr><td>${esc(fmtDate(b.date, 'y'))}</td><td class="r num"><b>${n1(b.cut3500)}</b></td><td class="r num">${n1(b.cut3500_best)}–${n1(b.cut3500_worst)}</td><td class="r num">${pct(b.p491)} <span class="muted">(${pct(b.p491_worst)}–${pct(b.p491_best)})</span></td><td class="r num">${pct((fc.healthcare.p_round_in_week || {})[b.main_date])}</td></tr>`).join('')}</tbody></table></div>
+        html += `<h3>Healthcare in the coming draw weeks (if a round runs that week)</h3><div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Week of</th><th class="r">Cutoff at 3,500</th><th class="r">Stress test (extreme settings, no stated chance)</th><th class="r">Chance a 491 is invited (stress test)</th><th class="r">Chance a healthcare round runs that week</th></tr></thead><tbody>${bw.map(b => `<tr><td>${esc(fmtDate(b.date, 'y'))}</td><td class="r num"><b>${n1(b.cut3500)}</b></td><td class="r num">${n1(b.cut3500_best)}–${n1(b.cut3500_worst)}</td><td class="r num">${pct(b.p491)} <span class="muted">(${pct(b.p491_worst)}–${pct(b.p491_best)})</span></td><td class="r num">${pct((fc.healthcare.p_round_in_week || {})[b.main_date])}</td></tr>`).join('')}</tbody></table></div>
           <p class="small muted">The 491 column is shown because the model was first built around that score; use the calculator for yours. Cutoffs rise week by week because the pool keeps gaining high scorers between rounds.</p>`;
         const e = {type: 'Healthcare', forecast: x.next, margin: x.margin, method: x.method, confidence: x.confidence};
         html += `<button class="btn quiet" data-toggle="hcx" aria-expanded="false" aria-controls="hcx">How we got this</button><div class="detail" id="hcx" hidden>${explainType(e, null, {hc: fc.healthcare})}</div>`;

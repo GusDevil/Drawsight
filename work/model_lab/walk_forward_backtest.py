@@ -9,7 +9,7 @@ Usage: python3 walk_forward_backtest.py -> prints the summary, writes model_lab/
 import json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pipeline'))
-from generated_methods import aci80
+from generated_methods import aci, aci80
 
 W = os.environ.get('EE_WORK', '/home/claude/work')
 METHODS = ('repeat_last', 'mean_last3', 'median_last4', 'last_size_adj', 'ensemble', 'simulation', 'avg_sim_ens', 'avg_sim_size')
@@ -41,10 +41,13 @@ def backtest(rows):
         err = row[method] - row['actual']
         p80 = float(np.percentile(errs, 80)) if len(errs) >= MIN_N else None
         conf = conformal(errs) if len(errs) >= MIN_N else None
-        aci = aci80(errs) if len(errs) >= MIN_N else None   # the site's rule since Dec 22 2026 (misses in time order)
+        a80 = aci80(errs) if len(errs) >= MIN_N else None   # the site's rule since Dec 22 2026 (misses in time order)
+        # 95% the site's way: the 80% margin x the 95/80 ratio of its own misses (19+) or of all earlier rounds' misses in 80% units
+        units = errs if len(errs) >= 19 else [abs(s['error']) / s['margin_aci'] for s in out if s['margin_aci']]
+        a95 = a80 * max(aci(units, 0.95) / aci(units, 0.8), 1.0) if a80 and len(units) >= 19 and aci(units, 0.8) else None
         out.append(dict(round=row['round'], date=row['date'], type=row['type'], size=row['size'], actual=row['actual'], method=method,
                         basis=basis, call=round(row[method], 1), error=round(err, 1), margin_p80=p80 and round(p80, 1),
-                        margin_conformal=conf and round(conf, 1), margin_aci=aci and round(aci, 1),
+                        margin_conformal=conf and round(conf, 1), margin_aci=a80 and round(a80, 1), margin_aci95=a95 and round(a95, 1),
                         **{f'{m}_error': round(row[m] - row['actual'], 1) for m in METHODS if row.get(m) is not None}))
     return out
 
@@ -54,7 +57,7 @@ def summarize(scored):
     res = dict(n=len(scored), mae=round(float(e.mean()), 1), median=round(float(np.median(e)), 1),
                p80=round(float(np.percentile(e, 80)), 1), best=round(float(e.min()), 1), worst=round(float(e.max()), 1),
                bias=round(float(np.mean([s['error'] for s in scored])), 1))
-    for k in ('p80', 'conformal', 'aci'):
+    for k in ('p80', 'conformal', 'aci', 'aci95'):
         m = [s for s in scored if s[f'margin_{k}'] is not None]
         res[f'{k}_stated'] = len(m)
         if m:
