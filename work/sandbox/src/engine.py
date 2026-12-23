@@ -60,8 +60,18 @@ class Pool:
         self.lib, self.p, self.rng, self.n = lib, prm, rng, 0
         for f, t in self.FIELDS.items(): setattr(self, f, np.zeros(cap, t))
         self.clb = np.zeros((cap, 4), np.int8); self.sp_clb = np.zeros((cap, 4), np.int8)
-        mix = pd.read_csv('/home/claude/work/sandbox/data/noc_mix_2025_26.csv', dtype={'code': str})
+        # occupation mix by stream: IRCC invitees 2025-26 (default) or, with mix_file, another table in the same columns (e.g. the pool's own mix)
+        mix = pd.read_csv(prm.get('mix_file') or '/home/claude/work/sandbox/data/noc_mix_2025_26.csv', dtype={'code': str})
         self.codes = sorted(set(mix.code)); self.code_i = {c: i for i, c in enumerate(self.codes)}
+        self.base_band = None
+        if 'band_lo' in mix.columns:   # pool mix by 50-point range; a range with under 500 people uses the stream's whole mix
+            self.base_band = {}
+            for prog, cls in (('CEC', 'in'), ('FSW', 'ab')):
+                self.base_band[cls] = {}
+                for b, g in mix[mix.prog == prog].groupby('band_lo'):
+                    if g['T'].sum() >= 500:
+                        w = np.zeros(len(self.codes)); np.add.at(w, [self.code_i[c] for c in g.code], g['T'].values); self.base_band[cls][int(b)] = w / w.sum()
+            mix = mix.groupby(['prog', 'code', 'title'], as_index=False)['T'].sum()
         title = dict(zip(mix.code, mix.title))
         self.tier = np.array([TB.lmif_tier(c, title[c]) for c in self.codes])
         self.base = {}
@@ -76,7 +86,7 @@ class Pool:
                   '32102': '3234', '32123': '3217', '31209': '3125', '32122': '3216', '31201': '3122'}
         hcf = pd.read_csv('/home/claude/work/hc_noc/Healthcare_invitees_by_NOC_IRCC_data_2024_2026.csv', dtype={'NOC 2021': str})
         hcf = hcf[hcf['NOC 2021'] != 'ALL']
-        for cls, col in (('in', 'In Canada (CEC) 2025+26'), ('ab', 'Abroad (FSW/FST) 2025+26')):
+        for cls, col in (() if prm.get('mix_file') else (('in', 'In Canada (CEC) 2025+26'), ('ab', 'Abroad (FSW/FST) 2025+26'))):   # a pool mix needs no invitee fix
             w = self.base[cls].copy(); hcm = np.array([c in TB.HC_2025 for c in self.codes]); tot = w[hcm].sum()
             neww = np.zeros(len(self.codes))
             for _, row in hcf.iterrows():
@@ -207,14 +217,19 @@ class Pool:
                         w = self.base['in' if inc else 'ab'] * (self._gcode == gi)
                         if w.sum() <= 0: w = (self._gcode == gi).astype(float)
                         self.noc[q2] = self.rng.choice(len(self.codes), len(q2), p=w / w.sum())
+    def _mix_groups(self, cls_in, x):
+        """(in Canada?, rows, occupation weights): one group per stream, or per stream x 50-point range with a banded mix_file"""
+        for incan in (True, False):
+            m = np.flatnonzero(cls_in == incan); cls = 'in' if incan else 'ab'
+            if not len(m): continue
+            if self.base_band is None: yield incan, m, self.base[cls]; continue
+            b = (np.maximum(x[m], 1) - 1) // 50 * 50
+            for bv in np.unique(b): yield incan, m[b == bv], self.base_band[cls].get(int(bv), self.base[cls])
     def pick_noc(self, cls_in, x, t, fr=None):
         """occupation for new/relabelled blocks: IRCC invitee mix by stream x learned category tilts at their score (two stages:
         category signature, then occupation within it)"""
         yr = list_year(t); sig, inv = self._sigs(yr); out = np.empty(len(x), np.int16)
-        for incan in (True, False):
-            m = np.flatnonzero(cls_in == incan)
-            if not len(m): continue
-            w0 = self.base['in' if incan else 'ab']
+        for incan, m, w0 in self._mix_groups(cls_in, x):
             sw = np.bincount(inv, weights=w0, minlength=len(sig))              # base weight of each signature
             fac = np.ones((len(m), len(sig)))
             for j, c in enumerate(self.cats):
@@ -235,7 +250,7 @@ class Pool:
                 mm = m[g == k]; codes = np.flatnonzero(inv == k); ww = w0[codes]
                 ww = ww / ww.sum() if ww.sum() > 0 else np.full(len(codes), 1 / len(codes))
                 gl = self.p.get('gamma_listed', 0.0)
-                if incan and gl and (self.tier[codes] > 0).any() and not (self.tier[codes] > 0).all():
+                if incan and gl and self.base_band is None and (self.tier[codes] > 0).any() and not (self.tier[codes] > 0).all():
                     # in-Canada occupation mix comes from CEC invitees (scores 500+); lower-scoring in-Canada candidates are less
                     # often in high-wage (listed) occupations: listed weight x exp(gamma * min(0, (x - 510) / 50)), within the same
                     # category group (category eligibility unchanged)
@@ -243,7 +258,7 @@ class Pool:
                     W2 = ww[None, :] * np.where(isl, np.exp(gl * np.minimum(0, (xx - 510) / 50)), 1.0); W2 /= W2.sum(1, keepdims=True)
                     gg = (self.rng.random(len(mm))[:, None] > W2.cumsum(1)).sum(1); out[mm] = codes[np.minimum(gg, len(codes) - 1)]
                     continue
-                if incan and self.p.get('noc_by_score') and self._nbs is not None and self._nbs[codes].any():
+                if incan and self.p.get('noc_by_score') and self.base_band is None and self._nbs is not None and self._nbs[codes].any():
                     # sensitivity: within healthcare, occupations differ in typical score (reconstruction recon/post_nov3_nophys.json);
                     # keep the invitee mix at 485 and tilt it by each occupation's relative density elsewhere
                     xx = x[mm].astype(float)[:, None]; mu = self._nbs_mu[codes][None, :]; sd = self._nbs_sd[codes][None, :]

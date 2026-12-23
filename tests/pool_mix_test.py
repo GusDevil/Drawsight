@@ -1,0 +1,40 @@
+import importlib.util
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+import pandas as pd
+
+from work.model_lab.pool_replay import ROOT, prepare_isolated_copy
+
+
+class PoolMixTests(unittest.TestCase):
+    def test_banded_mix_draws_by_score_range_and_falls_back_to_the_stream_mix(self):
+        with tempfile.TemporaryDirectory() as temp_dir, patch.dict(sys.modules):
+            root = Path(temp_dir); prepare_isolated_copy(ROOT, root); work = root / "work"
+            with patch.object(sys, "path", [str(work / "sandbox/src"), *sys.path]):
+                spec = importlib.util.spec_from_file_location("pool_mix_test_engine", work / "sandbox/src/engine.py")
+                engine = importlib.util.module_from_spec(spec); spec.loader.exec_module(engine)
+                pool = engine.Pool.__new__(engine.Pool)
+                flat = {'in': np.array([0.5, 0.5]), 'ab': np.array([1.0, 0.0])}
+                pool.base, pool.base_band = flat, {'in': {400: np.array([0.0, 1.0])}, 'ab': {}}
+                groups = list(pool._mix_groups(np.array([True, True, False]), np.array([420, 520, 430])))
+                got = {(inc, tuple(m)): tuple(w) for inc, m, w in groups}
+                self.assertEqual(got[(True, (0,))], (0.0, 1.0))     # 401-450 uses its own range
+                self.assertEqual(got[(True, (1,))], (0.5, 0.5))     # no 501-550 range: the stream's whole mix
+                self.assertEqual(got[(False, (2,))], (1.0, 0.0))
+                pool.base_band = None
+                self.assertEqual(len(list(pool._mix_groups(np.array([True, True, False]), np.array([420, 520, 430])))), 2)
+
+    def test_pool_mix_file_covers_both_streams_and_the_pool(self):
+        d = pd.read_csv(ROOT / "work/sandbox/data/noc_mix_pool_oct19.csv", dtype={"code": str})
+        self.assertEqual(set(d.prog), {"CEC", "FSW"})
+        self.assertGreater(d["T"].sum(), 220000)          # IRCC table, pool as of Oct 19 2026, without nominees
+        self.assertTrue((d.band_lo % 50 == 0).all())
+
+
+if __name__ == "__main__":
+    unittest.main()
