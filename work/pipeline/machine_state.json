@@ -1,8 +1,8 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2026-12-22T23:35",
- "last_run": "2026-12-22T23:35",
+ "last_check": "2026-12-23T00:40",
+ "last_run": "2026-12-23T00:40",
  "last_round_seen": 461,
  "steps": [
   {
@@ -32,31 +32,31 @@
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 22,
+   "seconds": 24,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
    "step": "week_call",
    "status": "ok",
-   "seconds": 0,
-   "tail": ".034,\n  \"SeniorManagers\": 0.213,\n  \"Transport\": 0.034,\n  \"Military\": 0.048,\n  \"any_other_category\": 0.029\n },\n \"method\": \"smoothed share of draw weeks by draw-weeks-since-last (2025-26, 2026 double weight); Healthcare = half that + half days-since-last lognormal hazard (bt3/iter3_timing.py)\",\n \"healthcare_parts\": {\n  \"week_model\": 0.313,\n  \"days_since_hazard\": 0.196,\n  \"days_since_last\": 122\n }\n}\n"
+   "seconds": 1,
+   "tail": ".024,\n  \"SeniorManagers\": 0.205,\n  \"Transport\": 0.028,\n  \"Military\": 0.036,\n  \"any_other_category\": 0.138\n },\n \"method\": \"smoothed share of draw weeks by draw-weeks-since-last (2025-26, 2026 double weight); Healthcare = half that + half days-since-last lognormal hazard (bt3/iter3_timing.py)\",\n \"healthcare_parts\": {\n  \"week_model\": 0.239,\n  \"days_since_hazard\": 0.196,\n  \"days_since_last\": 122\n }\n}\n"
   },
   {
    "step": "hc_model",
    "status": "ok",
    "seconds": 1,
-   "tail": "draw_week\": 0.087,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.245,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.103,\n   \"2027-01-07\": 0.229,\n   \"2027-01-21\": 0.112,\n   \"2027-02-04\": 0.09,\n   \"2027-02-18\": 0.073,\n   \"2027-03-04\": 0.06,\n   \"later\": 0.334\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
+   "tail": "raw_week\": 0.074,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.24,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.103,\n   \"2027-01-07\": 0.196,\n   \"2027-01-21\": 0.117,\n   \"2027-02-04\": 0.094,\n   \"2027-02-18\": 0.076,\n   \"2027-03-04\": 0.062,\n   \"later\": 0.351\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
   },
   {
    "step": "simulation A seed 7",
    "status": "ok",
-   "seconds": 104,
+   "seconds": 107,
    "tail": ""
   },
   {
    "step": "simulation B seed 7",
    "status": "ok",
-   "seconds": 104,
+   "seconds": 107,
    "tail": ""
   },
   {
@@ -68,91 +68,91 @@
   {
    "step": "simulation best seed 7",
    "status": "ok",
-   "seconds": 76,
+   "seconds": 78,
    "tail": ""
   },
   {
    "step": "simulation A seed 11",
    "status": "ok",
-   "seconds": 106,
+   "seconds": 109,
    "tail": ""
   },
   {
    "step": "simulation B seed 11",
    "status": "ok",
-   "seconds": 106,
+   "seconds": 110,
    "tail": ""
   },
   {
    "step": "simulation worst seed 11",
    "status": "ok",
-   "seconds": 76,
+   "seconds": 80,
    "tail": ""
   },
   {
    "step": "simulation best seed 11",
    "status": "ok",
-   "seconds": 76,
+   "seconds": 77,
    "tail": ""
   },
   {
    "step": "simulation A seed 12",
    "status": "ok",
-   "seconds": 106,
+   "seconds": 109,
    "tail": ""
   },
   {
    "step": "simulation B seed 12",
    "status": "ok",
-   "seconds": 105,
+   "seconds": 110,
    "tail": ""
   },
   {
    "step": "simulation worst seed 12",
    "status": "ok",
-   "seconds": 76,
+   "seconds": 79,
    "tail": ""
   },
   {
    "step": "simulation best seed 12",
    "status": "ok",
-   "seconds": 76,
+   "seconds": 77,
    "tail": ""
   },
   {
    "step": "simulation A seed 13",
    "status": "ok",
-   "seconds": 104,
+   "seconds": 106,
    "tail": ""
   },
   {
    "step": "simulation B seed 13",
    "status": "ok",
-   "seconds": 104,
+   "seconds": 105,
    "tail": ""
   },
   {
    "step": "simulation worst seed 13",
    "status": "ok",
-   "seconds": 76,
+   "seconds": 79,
    "tail": ""
   },
   {
    "step": "simulation best seed 13",
    "status": "ok",
-   "seconds": 75,
+   "seconds": 79,
    "tail": ""
   },
   {
    "step": "simulation A seed 14",
    "status": "ok",
-   "seconds": 106,
+   "seconds": 108,
    "tail": ""
   },
   {
    "step": "simulation B seed 14",
    "status": "ok",
-   "seconds": 106,
+   "seconds": 107,
    "tail": ""
   },
   {
@@ -164,17 +164,17 @@
   {
    "step": "simulation best seed 14",
    "status": "ok",
-   "seconds": 75,
+   "seconds": 79,
    "tail": ""
   },
   {
-   "step": "replay s7",
+   "step": "replay s11",
    "status": "ok",
-   "seconds": 70,
+   "seconds": 72,
    "tail": "rounds 118\n"
   },
   {
-   "step": "replay s11",
+   "step": "replay s7",
    "status": "ok",
    "seconds": 72,
    "tail": "rounds 118\n"
@@ -188,7 +188,7 @@
   {
    "step": "replay s13",
    "status": "ok",
-   "seconds": 70,
+   "seconds": 71,
    "tail": "rounds 118\n"
   },
   {
@@ -200,43 +200,43 @@
   {
    "step": "replay B s7",
    "status": "ok",
-   "seconds": 70,
+   "seconds": 72,
    "tail": ""
   },
   {
    "step": "replay B s11",
    "status": "ok",
-   "seconds": 70,
+   "seconds": 73,
    "tail": ""
   },
   {
    "step": "replay B s12",
    "status": "ok",
-   "seconds": 69,
+   "seconds": 71,
    "tail": ""
   },
   {
    "step": "replay B s13",
    "status": "ok",
-   "seconds": 70,
+   "seconds": 72,
    "tail": ""
   },
   {
    "step": "replay B s14",
    "status": "ok",
-   "seconds": 73,
+   "seconds": 72,
    "tail": ""
   },
   {
    "step": "challenger calibrated_m2_3 s7",
    "status": "ok",
-   "seconds": 72,
+   "seconds": 71,
    "tail": ""
   },
   {
    "step": "challenger calibrated_m2_3 s11",
    "status": "ok",
-   "seconds": 69,
+   "seconds": 72,
    "tail": ""
   },
   {
@@ -254,19 +254,19 @@
   {
    "step": "challenger fsw_offer_policy s7",
    "status": "ok",
-   "seconds": 69,
+   "seconds": 72,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy s11",
    "status": "ok",
-   "seconds": 69,
+   "seconds": 72,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy_high s7",
    "status": "ok",
-   "seconds": 70,
+   "seconds": 71,
    "tail": ""
   },
   {
@@ -284,26 +284,50 @@
   {
    "step": "challenger pool_mix_by_score s11",
    "status": "ok",
-   "seconds": 74,
+   "seconds": 76,
+   "tail": ""
+  },
+  {
+   "step": "challenger french_convert_100 s7",
+   "status": "ok",
+   "seconds": 80,
+   "tail": ""
+  },
+  {
+   "step": "challenger french_convert_100 s11",
+   "status": "ok",
+   "seconds": 82,
+   "tail": ""
+  },
+  {
+   "step": "challenger start_2015 s7",
+   "status": "ok",
+   "seconds": 206,
+   "tail": ""
+  },
+  {
+   "step": "challenger start_2015 s11",
+   "status": "ok",
+   "seconds": 205,
    "tail": ""
   },
   {
    "step": "method tests",
    "status": "ok",
    "seconds": 0,
-   "tail": ".7}, 'median_last4': {'n': 4, 'mae': 45.0, 'p80': 76.0, 'ms': 2431.6}, 'last_size_adj': {'n': 12, 'mae': 21.9, 'p80': 48.3, 'ms': 816.1}, 'ensemble': {'n': 10, 'mae': 28.3, 'p80': 54.0, 'ms': 1247.9}, 'simulation': {'n': 12, 'mae': 78.2, 'p80': 246.2, 'ms': 16797.8}, 'avg_sim_ens': {'n': 8, 'mae': 42.4, 'p80': 129.5, 'ms': 3685.0}, 'avg_sim_size': {'n': 9, 'mae': 35.5, 'p80': 99.0, 'ms': 3250.5}}\n"
+   "tail": "7}, 'median_last4': {'n': 4, 'mae': 45.0, 'p80': 76.0, 'ms': 2431.6}, 'last_size_adj': {'n': 12, 'mae': 21.9, 'p80': 48.3, 'ms': 816.1}, 'ensemble': {'n': 10, 'mae': 28.3, 'p80': 54.0, 'ms': 1247.9}, 'simulation': {'n': 12, 'mae': 78.7, 'p80': 248.8, 'ms': 16999.2}, 'avg_sim_ens': {'n': 8, 'mae': 42.7, 'p80': 128.9, 'ms': 3721.3}, 'avg_sim_size': {'n': 9, 'mae': 35.8, 'p80': 100.3, 'ms': 3279.5}}\n"
   },
   {
    "step": "pool fit",
    "status": "ok",
    "seconds": 0,
-   "tail": "pool fit {'snapshots': 39, 'match_pct': 99.42, 'baseline_match_pct': 98.99, 'points': {'451': {'median': 0.56, 'p80': 0.93, 'bias': 0.06, 'baseline_median': 0.93}, '471': {'median': 0.51, 'p80': 0.79, 'bias': 0.04, 'baseline_median': 0.76}, '491': {'median': 0.56, 'p80': 0.96, 'bias': 0.05, 'baseline_median': 0.87}, '501': {'median': 0.61, 'p80': 0.89, 'bias': 0.03, 'baseline_median': 1.0}}}\n"
+   "tail": "pool fit {'snapshots': 38, 'match_pct': 99.39, 'baseline_match_pct': 98.98, 'points': {'451': {'median': 0.51, 'p80': 0.89, 'bias': 0.02, 'baseline_median': 1.0}, '471': {'median': 0.5, 'p80': 0.78, 'bias': -0.0, 'baseline_median': 0.76}, '491': {'median': 0.6, 'p80': 0.94, 'bias': -0.0, 'baseline_median': 0.92}, '501': {'median': 0.62, 'p80': 0.88, 'bias': -0.02, 'baseline_median': 1.01}}}\n"
   },
   {
    "step": "category review",
    "status": "ok",
    "seconds": 0,
-   "tail": "CATEGORY REVIEW: 11 compared, 5 not compared; 0 retrospective flags\n"
+   "tail": "CATEGORY REVIEW: 11 compared, 5 not compared; 1 retrospective flags\n"
   },
   {
    "step": "method selector",
@@ -321,19 +345,19 @@
    "step": "combine",
    "status": "ok",
    "seconds": 0,
-   "tail": "3, 0.416) pcf 0.685\n2027-01-07 | main 491 0.34 | A 497.0 0.082 | B 501.1 0.013 | FINAL 3500 495.0 (491, 502.8) P491 0.194 (0.011, 0.34) pcf 0.685\n2027-01-21 | main 493 0.265 | A 498.9 0.013 | B 504.3 0.009 | FINAL 3500 497.3 (493, 505.4) P491 0.138 (0.005, 0.265) pcf 0.685\n2027-02-04 | main 495 0.208 | A 500.6 0.011 | B 506.9 0.001 | FINAL 3500 499.4 (495, 507.8) P491 0.107 (0.0, 0.208) pcf 0.685\n"
+   "tail": ".013, 0.467) pcf 0.612\n2027-01-07 | main 491 0.34 | A 497.3 0.062 | B 501.6 0.013 | FINAL 3500 495.2 (491, 503.0) P491 0.189 (0.011, 0.34) pcf 0.612\n2027-01-21 | main 493 0.265 | A 499.5 0.013 | B 504.6 0.008 | FINAL 3500 497.5 (493, 505.5) P491 0.138 (0.005, 0.265) pcf 0.612\n2027-02-04 | main 495 0.208 | A 501.2 0.01 | B 507.4 0.0 | FINAL 3500 499.6 (495, 508.0) P491 0.106 (0.0, 0.208) pcf 0.612\n"
   },
   {
    "step": "export",
    "status": "ok",
    "seconds": 1,
-   "tail": "export ok: /home/runner/work/Drawsight/Drawsight/site/data | week 2026-12-21 happened [] expected [('PNP', 0.717), ('CEC', 0.589), ('French', 0.292), ('Healthcare', 0.143), ('SeniorManagers', 0.12), ('Physicians', 0.11)]\n"
+   "tail": "export ok: /home/runner/work/Drawsight/Drawsight/site/data | week 2026-12-21 happened [] expected [('PNP', 0.174), ('CEC', 0.392), ('French', 0.24), ('Healthcare', 0.118), ('SeniorManagers', 0.104), ('Physicians', 0.095)]\n"
   },
   {
    "step": "export",
    "status": "ok",
    "seconds": 1,
-   "tail": "export ok: /home/runner/work/Drawsight/Drawsight/site/data | week 2026-12-21 happened [] expected [('PNP', 0.717), ('CEC', 0.589), ('French', 0.292), ('Healthcare', 0.143), ('SeniorManagers', 0.12), ('Physicians', 0.11)]\n"
+   "tail": "export ok: /home/runner/work/Drawsight/Drawsight/site/data | week 2026-12-21 happened [] expected [('PNP', 0.174), ('CEC', 0.392), ('French', 0.24), ('Healthcare', 0.118), ('SeniorManagers', 0.104), ('Physicians', 0.095)]\n"
   },
   {
    "step": "preregister",
@@ -350,7 +374,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-22T22:43",
+ "last_feed_ok": "2026-12-22T23:37",
  "pending_rebuild": false,
  "healthcare_combined_available": true,
  "method_review": {
