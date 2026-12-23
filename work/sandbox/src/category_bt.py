@@ -11,7 +11,8 @@ seed = int(sys.argv[1]); name = sys.argv[2] if len(sys.argv) > 2 else None   # n
 cfg = json.load(open(f"/home/claude/work/sandbox/data/config_{'BF9' if name == 'B' else 'AF9'}.json"))
 prm = dict(RN.PRM); prm.update(FINAL); prm.update(cfg); prm['pile_share'] = 0
 if name and name != 'B': prm.update(json.load(open('/home/claude/work/sandbox/data/config_challengers.json'))['challengers'][name])
-P, snaps, rounds = RN.run(prm, seed=seed, verbose=False)
+start = prm.pop('start', None)   # a challenger may replay from an earlier start (time machine: 2015 or 2022)
+P, snaps, rounds = RN.run(prm, seed=seed, verbose=False, **({'start': start} if start else {}))
 out = [dict(round=int(r['round']) if r.get('round') is not None else None, date=str((E.D0 + pd.Timedelta(days=int(r['day']))).date()), kind=r['kind'],
             size=int(r['size']), pred=r['pred'], actual=r['actual'], n_eligible=int(r['n_elig'])) for r in rounds]
 json.dump(out, open(f'/home/claude/work/sandbox/data/catbt_{name + "_" if name else ""}s{seed}.json', 'w'))
