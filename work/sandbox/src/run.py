@@ -10,12 +10,14 @@ def load_events(start, end='2026-12-31', live_snapshot=None):
     (it describes the pool before this round) -> learn the real cutoff -> invite."""
     r = pd.read_csv('/home/claude/work/ee_model/data/ircc_rounds.csv', parse_dates=['date', 'asof'])
     r = r[(r.date >= start) & (r.date <= end)].sort_values(['date', 'round'])
-    seen = set(); ev = []
+    seen = set(); ev = []; last = None
     for _, x in r.iterrows():
         snap = None
-        a = x['asof']
-        if pd.notna(a) and a not in seen and sum(x[b[0]] for b in E.BANDS) > 0:   # some 2022 rows carry a date but an all-zero table
-            seen.add(a); snap = np.array([x[b[0]] for b in E.BANDS], float)
+        a = x['asof']; tab = tuple(x[b[0]] for b in E.BANDS)
+        # skip all-zero tables (some 2022 rows) and tables IRCC republished unchanged under a new date (rounds 220, 252, 387): applying
+        # one again after the round it preceded would put back everyone that round invited
+        if pd.notna(a) and a not in seen and sum(tab) > 0 and tab != last:
+            seen.add(a); last = tab; snap = np.array(tab, float)
         if x.type == 'Military':
             if snap is not None: ev.append((E.day(x.date), 'snap_only', snap, None))
             continue
