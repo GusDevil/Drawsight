@@ -238,6 +238,8 @@ not from these settings.
 
 ## Known gaps
 
+- History rewritten Dec 23 2026: every earlier commit SHA changed. Archived machine receipts that name an older revision refer
+  to the earlier history.
 - Minor, left as it is (engine audit, Dec 23): whole years of Canadian work and age turn over a day late in 3 years of 4
   (365 days / 365.25). (The audit's other minor items concerned code removed on Dec 23.)
 - IRCC rules the simulation does not carry (rules audit, Dec 23): certificate-of-qualification transferability points (25/50; no
