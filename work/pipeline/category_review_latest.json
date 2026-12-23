@@ -556,6 +556,25 @@
      "baseline_mae": 21.166666666666693,
      "challenger_mae": 20.088888888888885,
      "eligible_for_review_rule": true
+    },
+    {
+     "challenger": "ev_min",
+     "paired_rounds": 42,
+     "by_year": {
+      "2025": {
+       "rounds": 19,
+       "baseline_mae": 28.48421052631578,
+       "challenger_mae": 26.905263157894733
+      },
+      "2026": {
+       "rounds": 23,
+       "baseline_mae": 33.08695652173913,
+       "challenger_mae": 26.973913043478255
+      }
+     },
+     "baseline_mae": 31.0047619047619,
+     "challenger_mae": 26.94285714285714,
+     "eligible_for_review_rule": true
     }
    ],
    "ambiguous_same_day_rounds": 0
@@ -1101,5 +1120,7 @@
    "reason": "no active site method"
   }
  ],
- "flags": []
+ "flags": [
+  "PNP: \"ev_min\" beats the method in use (\"mean_last3\") in every year (average miss 26.9 vs 31.0 on 42 paired rounds)"
+ ]
 }
