@@ -419,10 +419,11 @@ def apply_method(tp, f):
     if done: f['source'] = 'generated'
 def type_forecast(tp):
     f = _type_forecast(tp)
-    if f and f.get('date') and pd.Timestamp(f['date']) < TODAY:   # a forward run dated before today: never show a day already gone
-        dates = list(T[T.type == tp].date)
-        d = IC.place_in_week(monday(TODAY), dates, TODAY) or IC.place_in_week(monday(TODAY) + pd.Timedelta(days=7), dates, TODAY)
-        if d: f['date'] = str(d)
+    nd = NR.get(tp, {}).get('date'); nd = nd if nd and pd.Timestamp(nd) >= TODAY else None   # timing model: CEC, French, healthcare, PNP
+    if f and f.get('date') and (pd.Timestamp(f['date']) < TODAY or (not nd and tp != 'Healthcare')):
+        # never a day already gone; and a forward run's date is the day it was computed for, not a timing forecast, so a type without a
+        # timing model shows no date (Dec 23 morning: "around Dec 23" on 7 categories with a 2-22% chance of a round in the next draw week)
+        f['date'] = nd
     if f and f.get('rows'): apply_method(tp, f)
     if f and f.get('rows') and not any(r.get('p_size') is not None for r in f['rows']):
         # headline size = the typical size of this type's 2026 rounds (the median), else its last round's size
@@ -460,7 +461,8 @@ def _type_forecast(tp):
     m = MARGIN.get(tp, {}); half = m.get('p80') or 10
     if tp == 'Healthcare':
         dates = SC.get('dates', sorted(SC.get('final', {})))
-        d0 = dates[0] if dates and SC.get('final') else None
+        nd = NR.get(tp, {}).get('date'); later = [d for d in dates if nd and d >= nd]   # the scenario for the timing model's next draw week
+        d0 = (later or dates)[0] if dates and SC.get('final') else None
         rows = hc_by_size(d0) if d0 else []
         if d0 and NR.get(tp, {}).get('date') == d0:
             stat = {r['size']: r['cutoff'] for r in nr_by_size(tp)}

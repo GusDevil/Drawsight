@@ -25,7 +25,10 @@ class PlanningRangeTest(unittest.TestCase):
             r = subprocess.run([sys.executable, str(WORK / "pipeline/export_site.py"), site], env={**os.environ, "EE_WORK": str(WORK)},
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
-            types = json.loads((Path(site) / "data/forecasts.json").read_text())["types"]
+            F = json.loads((Path(site) / "data/forecasts.json").read_text()); types = F["types"]
+        for tp, v in types.items():   # a next-round date is never a day already gone (none at all beats a made-up one)
+            d = (v.get("next") or {}).get("date")
+            if d: self.assertGreaterEqual(d, F["made_at"][:10], tp)
         checked = 0
         for tp, v in types.items():
             n = v.get("next") or {}
