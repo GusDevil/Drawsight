@@ -68,23 +68,31 @@ def load_events(start, end='2026-12-31', live_snapshot=None, round_tables=None):
     (it describes the pool before this round) -> learn the real cutoff -> invite."""
     r = pd.read_csv('/home/claude/work/ee_model/data/ircc_rounds.csv', parse_dates=['date', 'asof'])
     r = r[(r.date >= start) & (r.date <= end)].sort_values(['date', 'round'])
-    seen = set(); ev = []; last = None; feed = []
+    seen = set(); ev = []; last = None; feed = []; prev = None   # prev: date of the last replayed round
     rt = pd.read_csv(round_tables, parse_dates=['asof']).drop_duplicates('round').set_index('round') if round_tables else None
     for _, x in r.iterrows():
         snap = None
         a = x['asof']; tab = tuple(x[b[0]] for b in E.BANDS)
         if sum(tab) == 0 and rt is not None and int(x['round']) in rt.index:   # time machine: a table from IRCC's round page
             g = round_table_groups(rt.loc[int(x['round'])]); a = rt.loc[int(x['round']), 'asof']; key = tuple(n for _, n in g)
-            if a not in seen and key != last: seen.add(a); last = key; snap = g
-            ev.append((E.day(x.date), 'round', snap, (x.type, int(x.itas), int(x.crs), int(x['round'])))); continue
+            if a not in seen and key != last and (prev is None or a >= prev): seen.add(a); last = key; snap = g   # old round pages: stale ones skipped
+            ev.append((E.day(x.date), 'round', snap, (x.type, int(x.itas), int(x.crs), int(x['round'])))); prev = x.date; continue
         # skip all-zero tables (some 2022 rows) and tables IRCC republished unchanged under a new date (rounds 220, 252, 387): applying
         # one again after the round it preceded would put back everyone that round invited
         if pd.notna(a) and a not in seen and sum(tab) > 0 and tab != last:
-            seen.add(a); last = tab; snap = np.array(tab, float); feed.append(E.day(x.date))
+            seen.add(a); last = tab; snap = np.array(tab, float)
+            if prev is not None and a < prev:
+                # a table taken before rounds already replayed (2025-11-24 after the Nov 25 PNP round, 2026-04-12, 2026-05-24; all PNP)
+                # still counts their invitees, so reconciling to it would put them back (audit): take PNP invitees out of 601+, which is
+                # where all of them sit; shortcut: a table followed by another round type is skipped (none so far)
+                later = [e[3] for e in ev if e[1] == 'round' and e[0] > E.day(a)]
+                if all(t == 'PNP' for t, *_ in later): snap[-1] = max(0.0, snap[-1] - sum(n for _, n, *_ in later))   # 779/325/332 less 777/324/334
+                else: snap = None
+            if snap is not None: feed.append(E.day(x.date))
         if x.type == 'Military':
             if snap is not None: ev.append((E.day(x.date), 'snap_only', snap, None))
             continue
-        ev.append((E.day(x.date), 'round', snap, (x.type, int(x.itas), int(x.crs), int(x['round']))))
+        ev.append((E.day(x.date), 'round', snap, (x.type, int(x.itas), int(x.crs), int(x['round'])))); prev = x.date
     first_feed = min(feed, default=None)   # IRCC's rounds feed (round-page tables before it don't end the official tables)
     off = [] if pd.Timestamp(start) >= pd.Timestamp('2022-01-19') else [   # IRCC's feed carries pool tables from Jan 19 2022
         s for s in json.load(open('/home/claude/work/sandbox/data/official_pool_2015_2021.json'))['snapshots']

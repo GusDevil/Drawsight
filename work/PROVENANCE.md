@@ -26,7 +26,7 @@ What the assumptions do to accuracy: see "Sensitivity" at the end.
 | `sandbox/data/noc_mix_2025_26.csv` | Derived | IRCC open data, invitations by program x occupation 2025-26; reproduces IRCC's counts exactly (279 CEC, 238 FSW codes). |
 | `sandbox/data/occ_targets_oct19_cat2.json` | Official (request) | IRCC Oct 19 2026 pool table (program x NOC 2021 x 50-point range) -> category x tier shares per range. Builder sandbox/src/make_occ_targets.py (rebuilt Dec 23: identical with the Dec 9 lists). Dec 23: official 2026 lists (33109 removed from healthcare, 790 people). Table total within 1-1.7% of IRCC's published counts. |
 | `sandbox/data/inv_phys_delta_lam300.json` | Fitted | Inverse solve (sandbox/src/inverse_solve.py, ridge lambda 300) of where each occupation group sat inside IRCC's 50-point ranges, fitted to IRCC's Nov 22 10-point counts; every IRCC total kept. Held-out seed and Dec 6 checked (sandbox README items 43, 48). |
-| `sandbox/data/library.npz` | Derived | Candidate templates (src/library.py): exact CRS per template; attribute priors from IRCC open data (data/ODP-EE_*.pkl). Ages/education partly hand-set (sandbox README item 23), then weighted (next row). |
+| `sandbox/data/library.npz` | Derived | Candidate templates (src/library.py): exact CRS per template; attribute priors from IRCC open data (data/ODP-EE_*.pkl). Ages/education partly hand-set (sandbox README item 23), then weighted (next row). Assumption inside: 5% of candidates abroad have one year of Canadian work (library.py, hand-set; no IRCC count found); after weighting that is 21% of candidates abroad at CRS 420-500. It decides how much IRCC's either/or rule moves people abroad (lmi_rule). |
 | `sandbox/data/library_w1.npz` | Fitted | Template weights fitted (src/calib_lib.py) so invitees match IRCC open data 2025-Sep 2026 by program (age x Canadian/foreign education). Scores unchanged. |
 | `recon/hc_invitee_bands.json` | Derived | Score bands of the people each healthcare round invited, from IRCC's before/after pool tables. Builder recon/hc_invitee_bands.py (rebuilt Dec 23 from IRCC rounds to Nov 30 2026: identical). Used by eta_band. |
 | `recon/post_nov3_nophys.json` | Off | Occupation-by-score reconstruction; read only with noc_by_score (not set). |
@@ -68,7 +68,8 @@ misses that set the published margins), `pipeline/machine_state.json`, `ee_model
 
 Corners (Dec 23: rebuilt as their base setup plus corner settings; tests/provenance_test.py keeps them so). Worst = setup B +
 phys_new_factor 0.15, hc_shift +300, phys_relabel hc_tier, learn_inflow_post 1.0 (full post-reform learning, as documented Dec 9),
-own pile, +2 correction. Best = setup A (learn_inflow_post 1.0 since Dec 23) + phys_new_factor 0.37, hc_shift -300, phys_relabel nonhc_tier, 0.17 pile, no correction.
+lmi_rule official and arrival_base (Dec 23: IRCC's either/or rule and newcomers drawn before the points, about 16% more healthcare
+candidates above 491), own pile, +2 correction. Best = setup A (learn_inflow_post 1.0 since Dec 23) + phys_new_factor 0.37, hc_shift -300, phys_relabel nonhc_tier, 0.17 pile, no correction.
 Until Dec 23 the corners were the Dec 9 setups: no French converters, nominee rule or occupation learning, learn_nom 0, and the
 worst corner learned post-reform arrivals at 0.25 instead of 1.0.
 
@@ -107,7 +108,8 @@ worst corner learned post-reform arrivals at 0.25 instead of 1.0.
 | `occ_delta` | inv_phys_delta_lam300.json | Fitted | Within-range placement (section 1). |
 | `phys_new_factor` | 0.25 | Fitted | Tuned so the simulated physicians round matches IRCC's implied ~265 (2.2-3.2 newly eligible a day); pool fit got worse (sandbox README item 48). Corners 0.15 / 0.37. |
 | `occ_learn` | counts per category | Derived | Arrival rates per category from IRCC's Oct 19 table, official lists, standardized to IRCC's program x range cells (Dec 23); each rate capped at x1/3..x3. |
-| `fr_convert` | [100, 350, 430, 50] | Fitted | Pool candidates adding a French result: rate and score range fitted on Jul-Dec 2025 French rounds; +50 is the CRS rule. 2026 French 8.38 -> 5.21. |
+| `fr_convert` | [100, 350, 430, 50] | Fitted | Pool candidates adding a French result: rate and score range fitted on Jul-Dec 2025 French rounds. The +50 is IRCC's French bonus only: the rule also gives second-language points (12-24), about 16 more (audit Dec 23); the fit absorbed the gap. The full gain (fr_lang2) is forward-tested: it fits Jul-Dec 2025 much worse (5.3 -> 10.8) and 2026 better (6.3 -> 4.8). 2026 French 8.38 -> 5.21. |
+| `fr_lang2` | off | Off | Challenger fr_lang2: converters gain the bonus plus second-language points (see fr_convert). |
 | `fr_convert_in` | 0.0 | Fitted | French converters come from abroad: of x1 / x0.25 / x0, x0 matched IRCC open data (invitations by program x score) best (Dec 23). |
 | `learn_post` | true | Fitted | Arrivals keep learning after the Nov 3 reform; out-of-sample Nov 22 -> Dec 6; Dec 13 shortfall reduced (Dec 23 for A). |
 | `learn_inflow_post` | A 1.0, B 0.5 | Fitted | Its rate. Dec 23: A at 1.0 is closer to IRCC's Dec 13 table, which no setup had seen (seeds 7/11: 539/509 -> 465/493); B at 1.0 was worse on Dec 6 (155/158 -> 211/225) and mixed on Dec 13, so B stays at 0.5. Worst corner 1.0; best corner follows A. |
@@ -128,6 +130,10 @@ worst corner learned post-reform arrivals at 0.25 instead of 1.0.
 | `listed_moves` | off | Off | Superseded by the inverse solve. |
 | `recon_listed` | off | Off | Tested Dec 3. |
 | `p_lm` | 1.0 | Fitted | All high-wage occupation holders' Canadian work counts; 0.7-0.9 fitted much worse (Dec 8). |
+| `lmi_rule` | additive (A, B, best); official (worst) | Assumption | How the Nov 3 points combine. IRCC's page: Canadian work points plus high-wage experience points, *or* a high-wage job offer, "but not both"; experience counts wherever the candidate is now. 'official' does exactly that; the standing setups still add offer and in-Canada occupation points (the reading they were fitted under). Dec 23, A, seeds 7/11: official fits the Nov 23 table worse (479/467 vs 420/466) and the unseen Dec 7 + Dec 14 tables worse (388 vs 375), so not adopted; it raises healthcare-eligible candidates above 491 on Dec 17 by about 15% (5% with p_lm_ab 0.25). In the worst corner; challengers lmi_official*. |
+| `arrival_base` | off (A, B, best); on (worst) | Assumption | The owner's Dec 23 point: someone placed at a score that already includes the Nov 3 points scored lower before them, so their occupation is drawn there (engine._noc_before_points). Regular arrivals were already placed before the points (settle off); this covers the people added to match IRCC's tables. Dec 23 (final code): unseen tables 392 -> 405, French 8.2 -> 8.8, PNP 63.5 -> 67.2 after Nov 3: not adopted; healthcare above 491 +4-5%. Worst corner; challengers. |
+| `p_lm_ab` | 1.0 | Assumption | Under lmi_rule 'official': share of candidates abroad with Canadian work (the library gives 5% of them one year, hand-set) whose Canadian work earns high-wage points. Not identifiable from IRCC's band tables (the Nov 23 fit picks 1.0); challenger lmi_official_q25 forward-tests 0.25. |
+| `corr_post` | off | Off | Arrival rates learned from IRCC's post-Nov 3 tables count people with the points included, but regular arrivals enter before the points; corr_post places the learned excess at its table score. Dec 23: PNP 63.5 -> 58.0, CEC 1.0 -> 0.5, but unseen tables 392 -> 404; challenger arrival_post. |
 | `cat_foreign_q` | 0 | Off | Experience-rule test (no effect). |
 | `stream_targets` | off | Off | Challenger stream_splits_2025. |
 | `policy_entrants` | off | Off | Challengers fsw_offer_policy*. |
@@ -143,7 +149,10 @@ worst corner learned post-reform arrivals at 0.25 instead of 1.0.
 | `category eligibility` | Official | 6 months in the occupation in 3 years (2023-25 lists), 12 months from Feb 18 2026; physicians, senior managers, researchers need Canadian experience. |
 | `category lists` | Official | src/tables.py by date, checked against category_lists_official.json by tests/category_lists_test.py. |
 | `Nov 3 occupation points` | Derived | IRCC's list and tiers (+20/+40/+70, hw/hw_list.py) mapped to the simulation's NOC 2011 codes by hand and title matching (src/tables.py, hw/cec_listed.py; 5121 at half points). |
+| `Nov 3 combination (standing setups)` | Assumption | Offer points and in-Canada occupation points are added; IRCC's rule is either/or and also counts Canadian work of candidates now abroad (see lmi_rule: tested, not adopted, in the worst corner). |
 | `job-offer points mix` | Assumption | Point values are IRCC's; the split of offers by value (in Canada 10/20/30/50 at .35/.30/.25/.10; abroad 50/70/100 at .35/.55/.10) is not published. About a quarter of Nov 3 gainers hold offers. |
+| `stale tables` | Official | A table IRCC took before a round already replayed (2025-11-24, 2026-04-12, 2026-05-24, each before a PNP round) still counts that round's invitees: its 601+ count is reduced by those PNP invitations (779/325/332 less 777/324/334, IRCC's own numbers); with another round type in between it would be skipped (none so far). Dec 23 audit fix (run.load_events). |
+| `table gap floor` | Assumption | Per-day rates learned from a table (arrivals, nominations, early exits) use at least 7 days between tables; tables 1-2 days apart multiplied their noise (audit). Dec 23, with the stale-table fix and the offset fix: pool tables 342 -> 299, PNP 34.5 -> 31.7, healthcare calls 2.7 -> 3.2 (2 seeds, Jul 2025-Nov 2026). |
 | `exact mirror` | Official | At every IRCC pool table the simulation's band counts are reconciled to IRCC's exactly (verify_exact: every table and every round size/cutoff). |
 | `cec_lesson_window` | Assumption | CEC lessons act within 40 points above a cutoff (original default, never re-tested). |
 | `suppressed cells` | Assumption | IRCC suppresses counts of 1-4; counted as 2.5 (Oct 19 table) or 2 (open data). |
@@ -230,6 +239,12 @@ not from these settings.
 
 ## Known gaps
 
+- IRCC rules the simulation does not carry (rules audit, Dec 23): certificate-of-qualification transferability points (25/50; no
+  data on who holds one, so trades candidates can sit up to 50 points low; site calculator has them); the category experience rule
+  (12 months in a listed occupation in 3 years) never removes anyone, because every in-Canada template has 1+ year and candidates
+  abroad are not checked (no data on months in the occupation); NOC 33103 pharmacy assistants (on the 2026 healthcare list) has
+  no NOC 2011 code of its own: 3414 was dropped with 33109, and 3414 is 0.18% of 2026 CEC invitations (95 of 53,235) and 0.04% of
+  FSW (10 of 28,015) in IRCC open data, so newcomers miss at most that; the Oct 19 healthcare totals include 33103 (official lists).
 - Builders not runnable from this repository alone: hc_rule_effect.json (needs the model store's posterior), library_w1.npz
   (needs library_w1.json from the store), inv_phys_delta_lam300.json (needs per-seed response files, not stored), and the Oct 19
   targets (need IRCC's table, not public).

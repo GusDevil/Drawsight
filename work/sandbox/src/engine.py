@@ -9,7 +9,7 @@ Learning from IRCC, step by step:
     blocks are drawn from."""
 import json, numpy as np, pandas as pd, sys
 sys.path.insert(0, '/home/claude/work/recon'); sys.path.insert(0, '/home/claude/work/sandbox/src')
-from crs import crs
+from crs import crs, CDN_S, CDN_M
 import tables as TB
 D0 = pd.Timestamp('2024-01-01'); day = lambda t: int((pd.Timestamp(t) - D0).days)
 BANDS = [('dd17', 0, 300), ('dd16', 301, 350), ('dd15', 351, 400), ('dd14', 401, 410), ('dd13', 411, 420), ('dd12', 421, 430), ('dd11', 431, 440),
@@ -136,6 +136,16 @@ class Pool:
     # ---------------- basics
     def ids(self): return np.flatnonzero(self.alive[:self.n])
     def lm_pts(self, ix, cdn): return np.where(self.incan[ix] & (cdn >= 1) & ~self.nolm[ix], self.tier[self.noc[ix]], 0)
+    def lmi_bonus(self, ix, cdn):
+        """points the Nov 3 2026 labour market integration factor adds over the old grid, which already counts Canadian work length.
+        lmi_rule 'official' (IRCC CRS criteria): factor = max(work length + high-wage experience, high-wage job offer), "points for either
+        Canadian work experience ... or a high-wage job offer, but not both"; high-wage experience counts for Canadian work wherever the
+        candidate is now; offer holds the offer's points (100/70/50, 0 outside high-wage occupations). Otherwise (old): offer and
+        in-Canada occupation points added on top."""
+        if self.p.get('lmi_rule') != 'official': return self.offer[ix] + self.lm_pts(ix, cdn)
+        tier = np.where((cdn >= 1) & ~self.nolm[ix], self.tier[self.noc[ix]], 0)
+        c5 = np.clip(cdn, 0, 5); work = np.where(self.sp[ix], CDN_M[c5], CDN_S[c5])   # the work-length points the old grid counts
+        return np.maximum(tier, self.offer[ix] - work)
     def potential_nomination_gain(self, ix):
         if not self.p.get('cap_nomination_additional', False):
             return np.full(len(ix), 600, dtype=int)
@@ -155,17 +165,17 @@ class Pool:
         return d
     def score(self, t, ix=None, parts=False):
         ix = self.ids() if ix is None else ix
-        age = ((t - self.birth[ix]) / 365.25).astype(int)
-        cdn = np.where(self.incan[ix], np.clip(((t - self.cdn_start[ix]) / 365.25).astype(int), 0, 5), self.cdn_static[ix])
+        age = ((t - self.birth[ix]) / 365.25).astype(int); cdn = self.cdn_years(t, ix)
         P = crs(age, self.edu[ix], self.clb[ix], cdn, self.frn[ix], self.sp[ix], self.sp_edu[ix], self.sp_clb[ix], self.sp_cdn[ix],
                 self.cedu[ix].astype(int), self.sib[ix], self.frb[ix].astype(int))
         s = P['total'].astype(int) + self.fr2[ix]
         if t >= NOV3:
-            s = s + self.offer[ix] + np.where(self.incan[ix] & (cdn >= 1) & ~self.nolm[ix], self.tier[self.noc[ix]], 0)
-        elif t < MAR25:
-            s = s + self.rule_pts(t, ix)
+            s = s + self.lmi_bonus(ix, cdn)
+        elif t < MAR25:   # a nominee's 600 already fills the 600-point cap on additional points, so a job offer adds nothing (MI s.8(2)(d))
+            s = s + self.rule_pts(t, ix) - np.where(self.nominated[ix], self.offer[ix], 0)
         s = s + self.nomination_gain(ix) + self.adj[ix]
         return (s, cdn) if parts else s
+    def cdn_years(self, t, ix): return np.where(self.incan[ix], np.clip(((t - self.cdn_start[ix]) / 365.25).astype(int), 0, 5), self.cdn_static[ix])
     def class_probs(self, x):
         """stream x French mix for new blocks at score x. French ability is more common abroad: fr_ratio = (French share abroad) /
         (French share in Canada), keeping the overall French share s_fr."""
@@ -286,6 +296,26 @@ class Pool:
                     continue
                 out[mm] = codes[self.rng.choice(len(codes), len(mm), p=ww)]
         return out
+    def _noc_before_points(self, ix, cls, x, t, tries=40):
+        """Nov 3 2026 newcomers placed at score x (the points included): one whose occupation earns b points scored x - b before them,
+        so P(occupation | x) is proportional to f(x - b) * mix(occupation | x - b), with f the arrival rate per point by band learned
+        from IRCC's tables before Nov 3 (this stream's share) and mix the pre-reform occupation draw. Rejection sampling: propose a
+        level b by f, draw at x - b, keep the draw if its occupation earns exactly b. b = occupation points for a candidate with 1+
+        year of Canadian work (wherever they are now under lmi_rule 'official', in Canada otherwise); job offers are assigned later.
+        shortcut: offers (2-6% of listed candidates) and p_lm are left out of b; upgrade if either is fitted above a few percent"""
+        inc, fr, ci = cls.startswith('in'), cls.endswith('fr'), CLASSES.index(cls)
+        gets = (self.cdn_years(t, ix) >= 1) & (inc or self.p.get('lmi_rule') == 'official')
+        lv = np.unique(self.tier); todo = np.flatnonzero(gets)
+        if not len(todo) or len(lv) < 2: return
+        xs = np.clip(x[todo][:, None] - lv[None, :], 0, 2000); bi = band_of(xs)
+        f = self.inflow_pre[bi] / (BHI - BLO + 1)[bi] * self.class_probs(xs.ravel())[:, ci].reshape(xs.shape)
+        f = np.where(f.sum(1, keepdims=True) > 0, f, 1.0); f = f / f.sum(1, keepdims=True)
+        for _ in range(tries):
+            if not len(todo): return
+            j = (self.rng.random(len(todo))[:, None] > f.cumsum(1)).sum(1); j = np.minimum(j, len(lv) - 1)
+            o = self.pick_noc(np.full(len(todo), inc), np.clip(x[todo] - lv[j], 0, 2000), t, np.full(len(todo), fr))
+            ok = self.tier[o] == lv[j]; self.noc[ix[todo[ok]]] = o[ok]; todo, f = todo[~ok], f[~ok]
+        # shortcut: after `tries` rounds the rest keep the draw at x (rare: every level's occupations are scarce at its score)
     def _tmpl(self, ix, cls, tm, t):
         """write library template attributes into blocks ix (occupation, offer, dates of profile kept)"""
         L = self.lib.L[cls]; r = self.rng; k = len(ix); incan = cls.startswith('in')
@@ -295,6 +325,7 @@ class Pool:
         self.cdn_static[ix] = 0 if incan else L['cdn'][tm]
         for f in ('edu', 'cedu', 'frn', 'sp', 'sp_edu', 'sp_cdn', 'sib', 'frb', 'fr2'): getattr(self, f)[ix] = L[f][tm]
         self.clb[ix] = L['clb'][tm]; self.sp_clb[ix] = L['sp_clb'][tm]
+        self.adj[ix] = 0   # every caller aims the new template at a score that already includes the old offset (audit: it was counted twice)
     def _settle(self, t, ix, target, tol=3, iters=4):
         """After Nov 3 the score adds job-offer and occupation (LMIF) points on top of the library template. A block that is
         meant to sit at score `target` (a new entrant placed in a band, or a relabelled block that must keep its score) is
@@ -305,7 +336,7 @@ class Pool:
             s, cdn = self.score(t, ix, parts=True); s = s - self.nomination_gain(ix)
             bad = np.abs(s - target) > tol
             if not bad.any(): return
-            b = self.offer[ix] + np.where(self.incan[ix] & (cdn >= 1) & ~self.nolm[ix], self.tier[self.noc[ix]], 0) if t >= NOV3 else self.rule_pts(t, ix)
+            b = self.lmi_bonus(ix, cdn) if t >= NOV3 else self.rule_pts(t, ix)
             for inc in (True, False):
                 for fr in (False, True):
                     m = bad & (self.incan[ix] == inc) & (self.french[ix] == fr)
@@ -317,7 +348,7 @@ class Pool:
         k = len(tmpl); a = self.n; b = a + k; self.n = b; ix = np.arange(a, b)
         L = self.lib.L[cls]
         self.alive[a:b] = True; self.created[a:b] = created; self.expires[a:b] = created + 365; self.entered[a:b] = t
-        self._tmpl(ix, cls, tmpl, t); self.adj[a:b] = 0
+        self._tmpl(ix, cls, tmpl, t)
         if listed and cls.startswith('in'):
             # hypothesis H1 (Dec 3 audit): post-reform entrants are in-Canada workers in high-wage (listed) occupations,
             # occupation mix = IRCC CEC invitee mix restricted to listed codes
@@ -325,6 +356,8 @@ class Pool:
             self.cdn_start[a:b] = np.minimum(self.cdn_start[a:b], t - 366)
         else:
             self.noc[a:b] = self.pick_noc(np.full(k, cls.startswith('in')), np.clip(L['crs'][tmpl], 0, 2000), t, np.full(k, cls.endswith('fr')))
+            if settle and t >= NOV3 and self.p.get('arrival_base') and hasattr(self, 'inflow_pre'):   # placed at a score that includes the points
+                self._noc_before_points(ix, cls, np.clip(L['crs'][tmpl], 0, 2000), t)   # (regular arrivals, settle=False, are placed before them)
             if self.p.get('new_occ_pool') and getattr(self, '_occ_done', False):
                 self._new_from_pool(np.arange(a, b), t, np.clip(L['crs'][tmpl], 0, 2000))
         pf = self.p.get('phys_new_factor')
@@ -351,6 +384,7 @@ class Pool:
         if t >= NOV3:
             plm = self.p.get('p_lm', 1.0)
             if plm < 1.0 and not listed and cls.startswith('in'): self.nolm[a:b] = self.rng.random(k) > plm   # Dec 8: listed primary occupation without qualifying Canadian work in it
+            if self.p.get('p_lm_ab', 1.0) < 1.0 and not cls.startswith('in'): self.nolm[a:b] = self.rng.random(k) > self.p['p_lm_ab']
             self._assign_offers(ix)
             if settle: self._settle(t, ix, L['crs'][tmpl])
         elif t < MAR25:
@@ -422,7 +456,11 @@ class Pool:
                 else:
                     w = np.where(self.incan[c], q, 1.0) * np.where(self.catmask[('Healthcare', list_year(t1))][self.noc[c]], h, 1.0)
                     k = min(k, int((w > 0).sum())); pk = r.choice(c, k, replace=False, p=w / w.sum()) if k else c[:0]
-                tgt = np.clip(self.score(t1, pk) - self.nomination_gain(pk) + gain, 0, 2000)
+                tgt = self.score(t1, pk) - self.nomination_gain(pk) + gain
+                if self.p.get('fr_lang2'):   # NCLC 7+ in French also earns second-language points (3 per ability at NCLC 7-8, 6 at 9+: 12-24,
+                    # 22 with a spouse; CRS criteria), drawn as the library's French templates carry them; any old ones go (audit: +50 left ~16 out)
+                    g = r.choice([12, 18, 24], len(pk), p=[.4, .35, .25]); tgt = tgt - self.fr2[pk] + np.where(self.sp[pk], np.minimum(g, 22), g)
+                tgt = np.clip(tgt, 0, 2000)
                 for inc in (True, False):
                     m = self.incan[pk] == inc
                     if m.any():
@@ -435,8 +473,13 @@ class Pool:
         off = (p.get('official_inflow') or {}).get(str((D0 + pd.Timedelta(days=int(t0))).year)) if t0 < FEED0 else None
         # before the feed: IRCC's yearly count of eligible profiles, [count, share by band, nominations] (run.official_inflow)
         # entries at the learned per-band rates, spread over the interval
+        post = p.get('corr_post') and t0 >= NOV3 and hasattr(self, 'inflow_pre')
         for bi in range(NB - 1 if off is None else 0):
             lam = self.inflow[bi] * dt * (p.get('surge', 1.0) if t0 >= NOV3 and t1 <= p.get('surge_until', -1) else 1.0)
+            if post:   # corr_post: arrivals learned from IRCC's tables after Nov 3 are counted there with the points included, so the part of
+                # the rate above the pre-reform one is placed at a score that includes them (settle); the rest enters before the points
+                lb = min(lam, self.inflow_pre[bi] * dt); lam, lx = lb, lam - lb
+                if lx > 0: self.enter_band(bi, r.poisson(lx), t1, t0, settle=True)
             if lam > 0: self.enter_band(bi, r.poisson(lam), t1, t0, settle=False)
             sl = p.get('surge_listed')
             if sl and t0 >= NOV3 and BANDS[bi][1] >= sl[1] and BANDS[bi][2] <= sl[2]:
@@ -520,12 +563,13 @@ class Pool:
             ix = self.ids(); high = ix[self.score(t, ix) > BHI[-2]]
             if getattr(self, 'frozen', None): high = high[~np.isin(high, list(self.frozen))]
             self.alive[self.rng.choice(high, min(-d, len(high)), replace=False)] = False
+        dtl = max(t - t_prev, 7) if t_prev is not None else None   # per-day rates from tables 1-2 days apart multiplied their noise (audit)
         if t_prev is not None and t > t_prev:
-            self.p['nom_rate'] = 0.6 * self.p['nom_rate'] + 0.4 * max(0.0, (self.p['nom_rate'] * (t - t_prev) + d) / (t - t_prev))
+            self.p['nom_rate'] = 0.6 * self.p['nom_rate'] + 0.4 * max(0.0, (self.p['nom_rate'] * dtl + d) / dtl)
         if self.p.get('official_inflow') and t_prev is not None and t <= FEED0 and t > t_prev:
             # before the feed, arrivals are IRCC's counts, so a pool above IRCC's table means too few left: learn the extra exit rate
             pt, at = float(pred.sum()), float(np.sum(actual))
-            self.p['exit_pre'] = max(0.0, self.p.get('exit_pre', 0.0) + np.log(pt / max(at, 1.0)) * 365 / (t - t_prev))
+            self.p['exit_pre'] = max(0.0, self.p.get('exit_pre', 0.0) + np.log(pt / max(at, 1.0)) * 365 / dtl)
         s = self.score(t); b = band_of(s); ix = self.ids(); corr = np.zeros(NB)
         for bi in range(NB - 1):
             dd = int(actual[bi] - (b == bi).sum()); corr[bi] = dd
@@ -546,7 +590,7 @@ class Pool:
                 if dd < 0: m = ix2[b2 == bi]; self.alive[self.rng.choice(m, min(-dd, len(m)), replace=False)] = False
         if t_prev is not None and t > t_prev and (t < NOV3 or self.p.get('learn_post', True)):
             a = self.p.get('learn_inflow_post', self.p['learn_inflow']) if t >= NOV3 else self.p['learn_inflow']
-            self.inflow[:NB - 1] = np.maximum(0, (1 - a) * self.inflow[:NB - 1] + a * (self.inflow[:NB - 1] * (t - t_prev) + corr[:NB - 1]) / (t - t_prev))
+            self.inflow[:NB - 1] = np.maximum(0, (1 - a) * self.inflow[:NB - 1] + a * (self.inflow[:NB - 1] * dtl + corr[:NB - 1]) / dtl)
         return pred, corr
     # ---------------- rounds
     def eligible(self, t, kind, ix, cdn):
@@ -590,7 +634,9 @@ class Pool:
             s = self.score(t, ix); e = np.flatnonzero(el); oo = e[order(el)]
         if kind == 'PNP' and actual is not None:
             self.nom_beta += self.p['learn_nom'] * np.clip((actual - pred) / 100.0, -1, 1)
-        if actual is not None and self.p.get('exact', True) and known:
+        if actual is not None and self.p.get('exact', True) and known and (kind in ('PNP', 'CEC', 'French') or kind in self.cats):
+            # _make can switch eligibility only for these types; General/FSW/FST rounds (2015 replays) would get offsets on ineligible
+            # blocks (audit: 659 of them in one FSW round) without reaching the size
             rec['exact_fix'] = self._exact(t, kind, size, int(actual))
             ix = self.ids(); s, cdn = self.score(t, ix, parts=True); el = self.eligible(t, kind, ix, cdn)
             e = np.flatnonzero(el); oo = e[order(el)]
@@ -966,6 +1012,9 @@ class Pool:
         worth 50/70/100 by the occupation's level (1.3x/1.5x/2x); in-Canada blocks keep the OT increments (the factor takes the
         higher of experience+bonus and the offer, so for them an offer adds little)."""
         r = self.rng; p = self.p; ix = np.asarray(ix)
+        if p.get('lmi_rule') == 'official':   # only offers in high-wage occupations earn points: 100 / 70 / 50 by the occupation's level
+            li = ix[self.tier[self.noc[ix]] > 0]; m = li[r.random(len(li)) < np.where(self.incan[li], p['offer_cec'], p['offer_abroad'])]
+            self.offer[m] = np.select([self.tier[self.noc[m]] >= 70, self.tier[self.noc[m]] >= 40], [100, 70], 50); return
         m = ix[self.incan[ix] & (r.random(len(ix)) < p['offer_cec'])]
         if len(m): self.offer[m] = r.choice(list(OT), len(m), p=list(OT.values()))
         ab = ix[~self.incan[ix]]
@@ -976,7 +1025,11 @@ class Pool:
             m = ab[r.random(len(ab)) < p['offer_abroad']]
             if len(m): self.offer[m] = r.choice(list(AT), len(m), p=list(AT.values()))
     def nov3(self, t):
+        self.inflow_pre = self.inflow.copy()   # arrival rates by band learned from IRCC's tables before the points existed
         ix = self.ids(); self._assign_offers(ix)
         plm = self.p.get('p_lm', 1.0)
         if plm < 1.0:   # Dec 8: share of in-Canada blocks in listed occupations whose 12 months of Canadian work are in that occupation
             m = ix[self.incan[ix] & (self.tier[self.noc[ix]] > 0)]; self.nolm[m] = self.rng.random(len(m)) > plm
+        pa = self.p.get('p_lm_ab', 1.0)
+        if pa < 1.0:   # candidates abroad: share whose Canadian work (library: 5% of them, hand-set) was in their listed occupation
+            m = ix[~self.incan[ix] & (self.tier[self.noc[ix]] > 0)]; self.nolm[m] = self.rng.random(len(m)) > pa

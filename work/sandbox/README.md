@@ -371,3 +371,32 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   applied after a nominee round they predate (Dec 2025-Feb 2026 replay); look-ahead in the healthcare band lesson drift and in the
   Oct 19 reset dates (backtest honesty); the healthcare test scores (simulation + bt25 ensemble), not the published (simulation +
   equation); this week's cards show January values under today's date; newcomers' occupations drawn at their post-points score.
+- Batch 6 (Dec 23 afternoon; owner: "arrivals who would have joined the pool with less CRS points ... have you considered that", and
+  the 3 pool tables and 7 rounds since Nov 3). All replays setup A, seeds 7 and 11, scored on the Nov 23 table (fit) and the Dec 7
+  and Dec 14 tables plus every round since Nov 3 (not fitted):
+  * Arrivals: regular newcomers were already right: placed at their score before the Nov 3 points (settle off), occupation drawn
+    there, points added on top. The people added to match IRCC's tables are placed at a score that includes the points, and their
+    occupation was drawn there. arrival_base draws it at the score before the points, weighted by the pre-reform arrival rate there
+    (engine._noc_before_points, test: 1/3 in a worked case). Unseen tables 392 -> 405, French 8.2 -> 8.8, PNP 63.5 -> 67.2:
+    not adopted; healthcare-eligible above 491 on Dec 17 +4-5%. Worst corner and challengers.
+  * IRCC's Nov 3 either/or rule (lmi_rule 'official', test of six worked candidates): fits the Nov 23 table worse and the unseen
+    tables worse (392 -> 424 with arrival_base), so the standing setups keep the additive reading they were fitted under. The whole
+    difference sits with candidates abroad who have Canadian work (Nov 23, 491-500: 28 -> 487 of them earning points); the library
+    gives 5% of candidates abroad one year of Canadian work by hand, so p_lm_ab (share whose Canadian work earns the points) was
+    added: the fit picks 1.0; 0.25 looks better on the Dec tables but was picked by looking at them, so it is forward-tested only.
+    Healthcare-eligible above 491: +15-16% (p_lm_ab 1), +5% (0.25). Worst corner = setup B + lmi_rule official + arrival_base.
+  * corr_post (arrival rates learned after Nov 3 placed at their table score): PNP 63.5 -> 58, CEC 1.0 -> 0.5, tables 392 -> 404;
+    challenger arrival_post.
+  * Engine audit fixes, measured one at a time: score offsets reset when a block is re-templated (was counted twice; no measurable
+    effect in this window); IRCC tables taken before a replayed PNP round lose that round's invitees from 601+ (2025-11-24,
+    2026-04-12, 2026-05-24: 779/325/332 less 777/324/334; skipping them instead cost the Apr 15 French call 8-10 points) -> pool
+    tables 342 -> 297; a 7-day floor on rates learned between tables -> tables 342 -> 300, PNP 34.5 -> 30.8. Together: tables
+    342 -> 299, PNP 34.5 -> 31.7, Researchers 23 -> 18, Transport 29 -> 26; healthcare calls 2.7 -> 3.2 and French 5.3 -> 5.8
+    (Dec 11 2025 and Feb 20 2026 healthcare, right after the corrected tables: the bug had been helping them). Adopted: they are
+    corrections of the replay's own bookkeeping against IRCC's numbers.
+  * French converters (audit): IRCC gives the 50-point French bonus plus second-language points (12-24); the simulation gave 50.
+    fr_lang2 adds them. Same runs: Jul-Dec 2025 French (where fr_convert was fitted) 5.3 -> 10.8 (10.6 at 70 a day), 2026 French
+    6.3 -> 4.8, healthcare 3.2 -> 2.9, PNP 31.7 -> 40.2. Not adopted; forward-tested (challenger fr_lang2); PROVENANCE says so.
+  * 600-point cap before Mar 25 2025: a nominee's job-offer points no longer escape it (2015-start replays only). The exact-round
+    mirror runs only for round types it can switch (PNP, CEC, French, categories); it no longer offsets ineligible blocks in the
+    General/FSW/FST rounds of the 2015 replays.

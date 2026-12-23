@@ -92,5 +92,40 @@ class PoolMixTests(unittest.TestCase):
                 self.assertFalse(bump.any())                                    # off by default
 
 
+    def test_nov3_factor_takes_work_experience_or_a_high_wage_offer_not_both(self):
+        with tempfile.TemporaryDirectory() as temp_dir, patch.dict(sys.modules):
+            root = Path(temp_dir); prepare_isolated_copy(ROOT, root); work = root / "work"
+            with patch.object(sys, "path", [str(work / "sandbox/src"), *sys.path]):
+                spec = importlib.util.spec_from_file_location("lmi_rule_test_engine", work / "sandbox/src/engine.py")
+                engine = importlib.util.module_from_spec(spec); spec.loader.exec_module(engine)
+                pool = engine.Pool.__new__(engine.Pool)
+                # in Canada 1 yr listed 40 / same with a 70 offer / abroad offer 100 / abroad not listed / under 1 yr with offer / 5 yrs listed 70
+                pool.incan = np.array([True, True, False, False, True, True]); pool.sp = np.zeros(6, bool); pool.nolm = np.zeros(6, bool)
+                pool.tier = np.array([40, 70, 0]); pool.noc = np.array([0, 0, 1, 2, 1, 1])
+                pool.offer = np.array([0, 70, 100, 0, 100, 0]); cdn = np.array([1, 1, 0, 0, 0, 5]); ix = np.arange(6)
+                pool.p = {'lmi_rule': 'official'}
+                self.assertEqual(pool.lmi_bonus(ix, cdn).tolist(), [40, 40, 100, 0, 100, 70])   # offer adds nothing over 1 yr + 40; max 80 + 70 = 150
+                pool.p = {}
+                self.assertEqual(pool.lmi_bonus(ix, cdn).tolist(), [40, 110, 100, 0, 100, 70])  # old rule: offer added on top
+
+    def test_newcomer_occupation_is_drawn_at_the_score_before_the_nov3_points(self):
+        with tempfile.TemporaryDirectory() as temp_dir, patch.dict(sys.modules):
+            root = Path(temp_dir); prepare_isolated_copy(ROOT, root); work = root / "work"
+            with patch.object(sys, "path", [str(work / "sandbox/src"), *sys.path]):
+                spec = importlib.util.spec_from_file_location("arrival_base_test_engine", work / "sandbox/src/engine.py")
+                engine = importlib.util.module_from_spec(spec); spec.loader.exec_module(engine)
+                pool = engine.Pool.__new__(engine.Pool); n = 30000
+                pool.p, pool.rng = {}, np.random.default_rng(1)
+                pool.tier = np.array([0, 70]); pool.noc = np.zeros(n, int)
+                pool.inflow_pre = np.ones(engine.NB) * (engine.BHI - engine.BLO + 1)      # flat: one arrival per point everywhere
+                pool.class_probs = lambda x: np.ones((len(x), 4))
+                pool.cdn_years = lambda t, ix: np.where(ix < n // 2, 1, 0)                # second half: no Canadian work, no points
+                # before the points, the 70-point occupation is half the mix below 450 and absent above
+                pool.pick_noc = lambda inc, x, t, fr: ((np.asarray(x) < 450) & (pool.rng.random(len(x)) < 0.5)).astype(int)
+                pool._noc_before_points(np.arange(n), 'in', np.full(n, 500), engine.NOV3)
+                got = pool.noc[: n // 2].mean()
+                self.assertAlmostEqual(got, 0.5 / 1.5, delta=0.015)   # P(70-point occupation | 500) = f(430) * 0.5 / (f(430) * 0.5 + f(500) * 1)
+                self.assertEqual(pool.noc[n // 2:].sum(), 0)          # no Canadian work: the draw at 500 stands
+
 if __name__ == "__main__":
     unittest.main()

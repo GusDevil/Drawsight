@@ -41,7 +41,7 @@ class ProvenanceTests(unittest.TestCase):
 
     def test_corners_are_their_base_setup_plus_corner_settings(self):
         load = lambda name: json.loads((WORK / f"sandbox/data/{name}.json").read_text())
-        corner = {"phys_new_factor", "hc_shift", "phys_relabel", "learn_inflow_post"}
+        corner = {"phys_new_factor", "hc_shift", "phys_relabel", "learn_inflow_post", "lmi_rule", "arrival_base"}
         for name, base in (("config_corner_worst9", "config_BF9"), ("config_corner_best9", "config_AF9")):
             with self.subTest(name=name):
                 strip = lambda d: {k: v for k, v in d.items() if k not in corner}

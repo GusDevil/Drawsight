@@ -1,5 +1,5 @@
 """Score bands of the people each healthcare round actually invited, measured from IRCC's whole-pool snapshots.
-Band removal = -(change across the round window - normal drift for that band over the same days).
+Band removal = -(change across the round window - normal drift for that band over the same days, from earlier windows only).
 Only windows whose other low-cutoff draws are none (CEC/PNP only take 500+/PNP people).
 Built Dec 2 2026 from IRCC rounds to Nov 30 2026; tests/provenance_test.py rebuilds it from those rounds and compares.
 Run from work/ (a rerun today uses every round in the file, so it adds later windows)."""
@@ -27,7 +27,12 @@ for _, w in W.iterrows():
     others = [d for d in w.draws if d[0] not in ('Healthcare', 'Physicians')]
     if len(hc) != 1 or others: continue
     t, cut, n = hc[0]
-    rem = {B[k]: -(w[k] - drift[k] * w.days) for k in B}
+    # Dec 23 audit: the normal drift comes only from clean windows that ended before this round's window (it used every window to
+    # Nov 30 2026 for every round, so a 2025 lesson knew 2026 drift); rounds with fewer than 3 such windows teach nothing
+    prior = cl[cl.b <= w.a]
+    if len(prior) < 3: continue
+    dr = {k: prior[k].sum() / prior.days.sum() for k in B}
+    rem = {B[k]: -(w[k] - dr[k] * w.days) for k in B}
     above = sum(v for k, v in rem.items() if int(k[:3]) > cut)     # bands entirely above the cutoff
     part = [k for k in rem if int(k[:3]) <= cut <= int(k[4:])]
     rowp = dict(round_date=str(w.b.date()), cut=int(cut), itas=int(n), phys=[d for d in w.draws if d[0] == 'Physicians'],
