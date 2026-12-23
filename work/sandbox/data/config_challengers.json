@@ -4,7 +4,7 @@
   7,
   11
  ],
- "note": "Forward tests of other simulation settings. Each is replayed every run like the standing setup but scored only on rounds after it was registered, so it cannot win on rounds that were used to choose it. calibrated_m2_3: from the Dec 22 2026 sensitivity screen, better on all four main categories in Jun-Dec 2026 but not the setting the training period would have picked. stream_splits_2025: category relabels follow IRCC's published 2025 in-Canada shares of invitations (Healthcare 57%, French about 22%, Education about 36%, Trades about 78%); replayed Dec 22 (2 seeds): French 9.05 -> 8.75, Healthcare 3.25 -> 3.12, Trades 14.2 -> 14.8.",
+ "note": "Forward tests of other simulation settings. Each is replayed every run like the standing setup but scored only on rounds after it was registered, so it cannot win on rounds that were used to choose it. calibrated_m2_3: from the Dec 22 2026 sensitivity screen, better on all four main categories in Jun-Dec 2026 but not the setting the training period would have picked. stream_splits_2025: category relabels follow IRCC's published 2025 in-Canada shares of invitations (Healthcare 57%, French about 22%, Education about 36%, Trades about 78%); replayed Dec 22 (2 seeds): French 9.05 -> 8.75, Healthcare 3.25 -> 3.12, Trades 14.2 -> 14.8. fsw_offer_policy: from Nov 3 2026 a temporary public policy lets LMIA-exempt job offers count for FSW/FST; modelled as 20 extra entrants a day into 401-500, 60% French speakers, half in Canada. Replayed Dec 22 (2 seeds): French #455 -18 -> -14.5, #460 -21 -> -15, French overall 9.05 -> 8.57, other categories unchanged, 401-500 pool total up to about 350 over IRCC's; the size is a guess fitted to two rounds, so it is forward-tested only.",
  "challengers": {
   "calibrated_m2_3": {
    "exit_rate": 0.08667,
@@ -25,6 +25,15 @@
     "Healthcare": 0.57,
     "Trades": 0.78
    }
+  },
+  "fsw_offer_policy": {
+   "policy_entrants": [
+    20,
+    401,
+    500,
+    0.6,
+    0.5
+   ]
   }
  }
 }

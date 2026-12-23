@@ -365,6 +365,16 @@ class Pool:
                 ss = p.get('surge_step')   # Dec 9: wave multiplied by ss[1] from day ss[0] (IRCC updated its job-offer page Nov 18)
                 if ss and t0 >= ss[0]: lam2 *= ss[1]
                 if lam2 > 0: self.enter_band(bi, r.poisson(lam2), t1, t0, settle=True, listed=p.get('surge_kind', 'listed') == 'listed')
+        pe = p.get('policy_entrants')   # Dec 22: from Nov 3 2026 LMIA-exempt job offers count for FSW/FST (temporary public policy)
+        if pe and t1 > NOV3:            # [per day, lowest score, highest score, French share, in-Canada share]
+            rate, lo, hi, f, i = pe; bis = [b for b in range(NB - 1) if BANDS[b][1] >= lo and BANDS[b][2] <= hi]
+            cp = np.array([(1 - f) * i, (1 - f) * (1 - i), f * i, f * (1 - i)])
+            for bi in bis:
+                k = r.poisson(rate / len(bis) * (t1 - max(t0, NOV3)))
+                cnt = r.multinomial(k, cp) if k else np.zeros(4, int)
+                for ci, c in enumerate(CLASSES):
+                    if cnt[ci]: self.add(c, self.lib.sample_band(c, BANDS[bi][1], min(BANDS[bi][2], 1200), int(cnt[ci]), r), t1,
+                                         r.integers(max(t0, NOV3), t1 + 1, int(cnt[ci])), True, False)
         ix = self.ids()
         # profile expiry: re-created (new profile date) or gone
         ex = ix[self.expires[ix] <= t1]
