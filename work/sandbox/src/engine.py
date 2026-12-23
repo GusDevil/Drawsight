@@ -415,7 +415,14 @@ class Pool:
             c = ix[~self.french[ix] & ~self.nominated[ix] & (sc >= lo) & (sc <= hi)]
             k = min(r.poisson(rate * dt), len(c))
             if k:
-                pk = r.choice(c, k, replace=False); tgt = np.clip(self.score(t1, pk) - self.nomination_gain(pk) + gain, 0, 2000)
+                # weights: candidates in Canada vs abroad (fr_convert_in), healthcare vs other occupations (hc_fr_mult, as for French
+                # newcomers); both 1: no preference, the draw as before
+                q, h = self.p.get('fr_convert_in', 1.0), self.p.get('hc_fr_mult', 1.0)
+                if q == 1.0 and h == 1.0: pk = r.choice(c, k, replace=False)
+                else:
+                    w = np.where(self.incan[c], q, 1.0) * np.where(self.catmask[('Healthcare', list_year(t1))][self.noc[c]], h, 1.0)
+                    k = min(k, int((w > 0).sum())); pk = r.choice(c, k, replace=False, p=w / w.sum()) if k else c[:0]
+                tgt = np.clip(self.score(t1, pk) - self.nomination_gain(pk) + gain, 0, 2000)
                 for inc in (True, False):
                     m = self.incan[pk] == inc
                     if m.any():

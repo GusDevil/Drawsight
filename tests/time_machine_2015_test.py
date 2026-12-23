@@ -118,6 +118,23 @@ class TimeMachine2015Tests(unittest.TestCase):
                 pool.p = {}; pool.cat_mult = {}; pool.cat_recon(2, {'Trades': 300})
                 self.assertEqual(pool.cat_mult, {})                       # off by default
 
+    def test_french_converters_can_be_drawn_from_abroad_only(self):
+        with tempfile.TemporaryDirectory() as temp_dir, patch.dict(sys.modules):
+            root = Path(temp_dir); prepare_isolated_copy(ROOT, root)
+            with patch.object(sys, "path", [str(root / "work/sandbox/src"), *sys.path]):
+                E = load(root, "engine")
+                pool = E.Pool.__new__(E.Pool); n = 200; pool.ids = lambda: np.arange(n); pool.rng = np.random.default_rng(3)
+                pool.french = np.zeros(n, bool); pool.nominated = np.zeros(n, bool); pool.incan = np.arange(n) < 150; pool.noc = np.zeros(n, int)
+                pool.catmask = {('Healthcare', '2026'): np.array([False])}
+                pool.score = lambda t, ix: np.full(len(ix), 400); pool.nomination_gain = lambda ix: np.zeros(len(ix))
+                got = []; pool._tmpl = lambda ix, cls, tm, t: got.append((cls, ix.copy())); pool._settle = lambda t, ix, target: None
+                pool.lib = type('L', (), {'sample_score': staticmethod(lambda cls, x, r: x)})()
+                pool.p = {'fr_convert': [10, 350, 430, 50], 'fr_convert_in': 0.0}
+                pool._fr_convert(E.day('2026-12-01'), 3)
+                self.assertTrue(got and all(cls == 'ab_fr' for cls, _ in got))       # only candidates abroad add French
+                pool.p['fr_convert_in'] = 1.0; got.clear(); pool._fr_convert(E.day('2026-12-01'), 30)
+                self.assertIn('in_fr', [cls for cls, _ in got])                         # default: both streams, the draw as before
+
     def test_oct19_count_sets_arrival_rates_from_the_models_own_count(self):
         with tempfile.TemporaryDirectory() as temp_dir, patch.dict(sys.modules):
             root = Path(temp_dir); prepare_isolated_copy(ROOT, root)

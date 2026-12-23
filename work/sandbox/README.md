@@ -324,3 +324,14 @@ spill-over 8.7% -> 7.7% only, rounds unchanged or worse). Not fixable with publi
 CEC-eligible physicians, 230 on Oct 19, more than round sizes imply; the model's eligible physicians grow ~1.5/day after Oct 19 vs
 IRCC's 2.2-3.2), PNP (no nominee score data), the pre-Oct 19 program mix (no earlier program x score table; sin_file 'start' was
 rejected Dec 8). Tools: /tmp scripts flows.py, shape.py (not stored).
+Dec 23 (later): every-gap pass, all categories and the whole pool.
+- Whole pool: after Nov 3 2026 the model runs short at 501-600 at every IRCC table (Nov 22, Dec 6, Dec 13; IRCC 20,535 on Oct 25 ->
+  43,754 on Nov 22 -> +3,800 net in the week to Dec 13 after 6,000 CEC invitations). Setup A now learns arrivals after the reform
+  (learn_post), as B does: shortfall Dec 6 -1,191 -> -906, Dec 13 -2,206 -> -1,770; still short in the latest week (inflow rising).
+- Multi-category eligibility: model 17.2% of 2025 category-eligible invitations to people in 2+ categories (IRCC 18.0%; any/sum 0.828
+  vs 0.820, seeds 7 and 11). One primary occupation per candidate does not distort the totals.
+- Program mix of invitees (IRCC open data, ITAs by program x score): French converters now drawn from abroad (fr_convert_in 0).
+- Healthcare in French rounds: matching IRCC (hc_fr_mult ~0.4) worsens healthcare rounds; offset elsewhere, needs a joint recalibration.
+- PNP and physicians rounds invite everyone eligible (PNP size = IRCC's 601+ count the day before): cutoff = lowest eligible score.
+  PNP: extreme-value model (pipeline/extreme_value.py) beside the headline. Physicians: IRCC's Oct 19 table gives ~203-205 for the lowest
+  of 229-391 eligible (actual 169, 223, 198), consistent with the published 198.
