@@ -20,6 +20,8 @@ def test_place_in_week_snaps_to_open_weekday():
     assert C.place_in_week("2026-12-21", fridays) == dt.date(2026, 12, 23)
     assert C.place_in_week("2026-12-14", fridays) == dt.date(2026, 12, 18)
     assert C.place_in_week("2026-12-28", fridays) is None
+    tuesdays = [dt.date(2026, 12, 1), dt.date(2026, 12, 8), dt.date(2026, 12, 15)]
+    assert C.place_in_week("2026-12-21", tuesdays, dt.date(2026, 12, 23)) == dt.date(2026, 12, 23)   # Tuesday gone: next open day
 
 
 def test_closed_days_lower_chance():

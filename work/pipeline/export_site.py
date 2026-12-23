@@ -31,7 +31,7 @@ DEFAULT_METHODS = {
     'Healthcare': 'avg_sim_ens', 'CEC': 'simulation', 'French': 'avg_sim_ens',
     'PNP': 'mean_last3', 'Trades': 'simulation', 'Physicians': 'last_size_adj',
     'SeniorManagers': 'last_size_adj', 'STEM': 'last_size_adj', 'Education': 'last_size_adj',
-    'Transport': 'last_size_adj', 'Military': 'last_size_adj', 'Researchers': None,
+    'Transport': 'last_size_adj', 'Military': 'last_size_adj', 'Researchers': 'last_size_adj',   # first round Dec 17 2026
     'General': None, 'FSW': None, 'FST': None, 'Agriculture': None,
 }
 from method_selector import ROUTABLE_BY_TYPE
@@ -64,7 +64,7 @@ TYPES = {  # id: (name, kind, how we forecast it, confidence, chosen method in c
     'Trades': ('Trades', 'category', _auto('Trades', 'The pool simulation when available. Few historical rounds are available for comparison, so the range is wide.'), 'low', METHODS['Trades']),
     'Physicians': ('Physicians with Canadian work experience', 'category', _small('Physicians'), 'low', METHODS['Physicians']),
     'SeniorManagers': ('Senior managers with Canadian work experience', 'category', _small('SeniorManagers'), 'low', METHODS['SeniorManagers']),
-    'Researchers': ('Researchers with Canadian work experience', 'category', 'No round yet: nothing to test or repeat.', 'none', METHODS['Researchers']),
+    'Researchers': ('Researchers with Canadian work experience', 'category', _small('Researchers'), 'low', METHODS['Researchers']),
     'STEM': ('STEM', 'category', _small('STEM'), 'low', METHODS['STEM']),
     'Education': ('Education', 'category', _small('Education'), 'low', METHODS['Education']),
     'Transport': ('Transport', 'category', _small('Transport'), 'low', METHODS['Transport']),
@@ -415,6 +415,10 @@ def apply_method(tp, f):
     if done: f['source'] = 'generated'
 def type_forecast(tp):
     f = _type_forecast(tp)
+    if f and f.get('date') and pd.Timestamp(f['date']) < TODAY:   # a forward run dated before today: never show a day already gone
+        dates = list(T[T.type == tp].date)
+        d = IC.place_in_week(monday(TODAY), dates, TODAY) or IC.place_in_week(monday(TODAY) + pd.Timedelta(days=7), dates, TODAY)
+        if d: f['date'] = str(d)
     if f and f.get('rows'): apply_method(tp, f)
     if f and f.get('rows') and not any(r.get('p_size') is not None for r in f['rows']):
         # headline size = the typical size of this type's 2026 rounds (the median), else its last round's size

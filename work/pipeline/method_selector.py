@@ -20,7 +20,7 @@ import generated_methods as GM
 HISTORY_ONLY = ('mean_last3', 'last_size_adj')
 MODEL_BASED = ('simulation', 'ensemble', 'avg_sim_ens')
 # Routable methods can be compared retrospectively; routing does not authorize automatic promotion.
-ROUTABLE_BY_TYPE = {t: HISTORY_ONLY for t in ('PNP', 'Physicians', 'SeniorManagers', 'STEM', 'Education', 'Transport', 'Military')}
+ROUTABLE_BY_TYPE = {t: HISTORY_ONLY for t in ('PNP', 'Physicians', 'SeniorManagers', 'STEM', 'Education', 'Transport', 'Military', 'Researchers')}
 ROUTABLE_BY_TYPE.update({t: MODEL_BASED for t in ('CEC', 'French', 'Trades')})
 ROUTABLE_BY_TYPE['Healthcare'] = MODEL_BASED
 # Generated methods (blends, bias fixes, recency, median of all) are nested walk-forward: each round's value uses only earlier rounds.

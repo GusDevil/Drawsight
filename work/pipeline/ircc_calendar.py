@@ -134,7 +134,7 @@ def place_in_week(monday, dates, today=None):
     days = week_days(monday)
     wd = usual_weekday(dates, today)
     target = days[FALLBACK_WEEKDAY if wd is None else wd]
-    openers = open_days(monday)
+    openers = [d for d in open_days(monday) if today is None or d >= _date(today)]   # never a day already gone
     if not openers:
         return None
     later = [d for d in openers if d >= target]
