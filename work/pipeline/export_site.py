@@ -806,6 +806,7 @@ hc = dict(
                                             for d in SC.get('dates', [])],
     p_round_in_week=hc_timing(H.get('next_healthcare_round', {}).get('p_round_in_week') or {}, HC_WEEKS),
     level_model=H.get('level_model'), kappa=H.get('rule_effect_scale_kappa'), by_size_main=H.get('by_size'),
+    tie_lags_days=CFG.get('hc_tiebreak_lag_days'),   # days from each past healthcare round back to its tie-break time (IRCC feed)
     combined_made_at=SC.get('made_at'))
 dump('forecasts.json', dict(made_at=NOW, generated_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                             types=fc, healthcare=hc, week_call=WC, pooled_small=CT.get('pooled_small')))

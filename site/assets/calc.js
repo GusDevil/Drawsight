@@ -288,7 +288,7 @@
       $('#noc').value = b.dataset.usenoc; res.innerHTML = `<p class="small ok" style="margin:6px 0 0">Using ${esc(b.dataset.usenoc)}. Now add your months of work in it below.</p>`; q.value = ''; go();
     });
     $('#calc').addEventListener('input', go); $('#calc').addEventListener('change', go);
-    $('#clear').addEventListener('click', () => { try { ['profile', 'score', 'cats'].forEach(k => localStorage.removeItem('ds_' + k)); } catch (e) {} location.reload(); });
+    $('#clear').addEventListener('click', () => { try { ['profile', 'score', 'cats', 'profile_date'].forEach(k => localStorage.removeItem('ds_' + k)); } catch (e) {} location.reload(); });
     wireTabs($('#calc-tabs'), 'data-tab', initialTab, key => { ctx.tab = key; go(); });
   };
 })();

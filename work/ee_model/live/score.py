@@ -12,7 +12,10 @@ Accepted forecast formats inside "by_size" (all old formats still work):
   x                                               point only
 Scenario entries ("cec_first"/"no_cec" instead of "by_size", healthcare only): the scenario that actually happened is scored
 (cec_first = a post-Nov 3 CEC round ran after the forecast was made and before the healthcare round).
-Healthcare entries with "p491" are also scored as a probability (Brier) for "a CRS of 491 was invited" (cutoff <= 490; 491 = half).
+Healthcare entries with "p491" (before Dec 23 2026) are also scored as a probability (Brier) for "a CRS of 491 was invited" (cutoff
+<= 490; 491 = half). Entries with a whole-point cutoff distribution ("pmf", from Dec 23) are scored with the ranked probability score
+(CRPS for whole points: it covers every score's chance at once, and for a point forecast it equals the absolute miss, so it reads like
+the MAE) and the log score of the actual cutoff; written to cutoff_dist_log.csv.
 Week calls in the standard format (type "weekcall", "week_start", "probs") are scored with a Brier score once the week is over.
 Only score weekly outcomes after checking the direct official feed; use --skip-weekcalls otherwise.
 """
@@ -26,6 +29,13 @@ CFG = json.load(open(f"{L}/config.json"))
 st = json.load(open(f"{L}/state.json"))
 RESCORE = pd.Timestamp(CFG.get("rescore_date", "2026-11-03"))
 LOG, ALL, PLOG, WLOG = (f"{L}/{f}" for f in ("accuracy_log.csv", "accuracy_all.csv", "p491_log.csv", "weekcall_log.csv"))
+DLOG = f"{L}/cutoff_dist_log.csv"
+def crps(pmf, actual):
+    """ranked probability score of a whole-point cutoff distribution {score: p} for the actual cutoff (points)"""
+    ks = sorted(int(k) for k in pmf); lo, hi = min(ks[0], actual) - 1, max(ks[-1], actual) + 1
+    F = np.cumsum([pmf.get(str(k), 0.0) for k in range(lo, hi + 1)]); O = np.arange(lo, hi + 1) >= actual
+    return float(((F - O) ** 2).sum())
+assert abs(crps({"500": 1.0}, 497) - 3) < 1e-9 and abs(crps({"490": 0.5, "492": 0.5}, 491) - 0.5) < 1e-9   # point forecast = |miss|
 def read(p): return pd.read_csv(p) if os.path.exists(p) else pd.DataFrame()
 
 def made(h): return pd.Timestamp(h["made_at"])
@@ -38,7 +48,7 @@ def norm(v, level):
     if "low" in v and "high" in v: lo, hi, lv = float(v["low"]), float(v["high"]), level
     elif "p10_p90" in v: lo, hi, lv = float(v["p10_p90"][0]), float(v["p10_p90"][1]), 0.8
     else: lo, hi, lv = np.nan, np.nan, np.nan
-    return dict(forecast=f, low=lo, high=hi, level=lv, p491=float(v.get("p491", np.nan)))
+    return dict(forecast=f, low=lo, high=hi, level=lv, p491=float(v.get("p491", np.nan)), pmf=v.get("pmf"))
 def table_for(h, rnd):
     """the by-size table this entry offers for round rnd (resolves scenario entries)"""
     if "by_size" in h and isinstance(h["by_size"], dict) and h["by_size"]: return h["by_size"], ""
@@ -54,7 +64,7 @@ def value(h, rnd):
     return out
 def candidates(t, d):
     return [h for h in H if h["type"] == t and made(h) < d and value(h, ROUND) is not None]
-rows, allrows, prows = [], [], []
+rows, allrows, prows, drows = [], [], [], []
 for ROUND in T[T["round"] > st["last_scored_round"]].itertuples():
     r = ROUND
     row = dict(round=int(r.round), date=str(r.date.date()), type=r.type, size=int(r.itas), actual=int(r.crs))
@@ -78,6 +88,10 @@ for ROUND in T[T["round"] > st["last_scored_round"]].itertuples():
         if r.type == "Healthcare" and not np.isnan(v["p491"]):
             outcome = 1.0 if r.crs <= 490 else 0.5 if r.crs == 491 else 0.0
             prows.append(dict(round=int(r.round), source=src, made_at=h["made_at"], size_used=v["size_used"], p491=v["p491"], outcome=outcome, brier=round((v["p491"] - outcome) ** 2, 4)))
+        if isinstance(v.get("pmf"), dict) and v["pmf"]:
+            drows.append(dict(round=int(r.round), type=r.type, source=src, made_at=h["made_at"], size_used=v["size_used"], actual=int(r.crs),
+                              crps=round(crps(v["pmf"], int(r.crs)), 3), p_actual=round(v["pmf"].get(str(int(r.crs)), 0.0), 4),
+                              log_score=round(float(-np.log(max(v["pmf"].get(str(int(r.crs)), 0.0), 1e-4))), 3)))
     rows.append(row); print("SCORED", row)
 # ---- week calls: preserve saved probabilities, but revise outcomes if later rounds arrive
 weeks = []
@@ -113,7 +127,7 @@ for h in latest_call.values():
     print("WEEK CALL SCORED", week_start, sorted(ran))
 def append(p, new):
     if new: d = pd.concat([read(p), pd.DataFrame(new)]); d.to_csv(p, index=False)
-append(LOG, rows); append(ALL, allrows); append(PLOG, prows)
+append(LOG, rows); append(ALL, allrows); append(PLOG, prows); append(DLOG, drows)
 if weeks:
     updated = {row["week_start"] for row in weeks}
     old = existing_weeks[~existing_weeks.week_start.astype(str).isin(updated)] if len(existing_weeks) else existing_weeks

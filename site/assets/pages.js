@@ -5,6 +5,7 @@
   const P = window.PAGES = window.PAGES || {};
   const you = () => { const s = store.get('score', null); if (s && s.total) return s.total; const q = store.get('quick_score', null); return q > 0 ? q : null; };
   const youCats = () => store.get('cats', null);
+  document.addEventListener('change', ev => { if (ev.target && ev.target.id === 'hc-pdate') { store.set('profile_date', ev.target.value || null); location.reload(); } });
   // can the saved profile be invited in this round type? null = no profile saved
   const eligibleFor = t => {
     const cats = youCats(); const prof = store.get('profile', null);
@@ -836,13 +837,17 @@
       if (isHC && fc.healthcare && fc.healthcare.by_week && fc.healthcare.by_week.length) {
         const bw = fc.healthcare.by_week;
         // chance for a score from a whole-point cutoff distribution: cutoff below it, or at it (ties count half, as everywhere on the site)
-        const chAt = (pm, sc) => pm ? Object.entries(pm).reduce((t, [c, p]) => t + (+c < sc ? p : +c === sc ? p / 2 : 0), 0) : null;
+        // a tie at the cutoff is won by a profile submitted before the round's tie-break time: with the visitor's profile date, the share of
+        // past healthcare rounds whose tie-break came that long before the round (smoothed, +0.5 / +1); without it, half
+        const pDate = store.get('profile_date', null), lags = fc.healthcare.tie_lags_days || [];
+        const tieW = d => pDate && lags.length ? (lags.filter(l => l <= (new Date(d) - new Date(pDate)) / 864e5).length + 0.5) / (lags.length + 1) : 0.5;
+        const chAt = (pm, sc, w = 0.5) => pm ? Object.entries(pm).reduce((t, [c, p]) => t + (+c < sc ? p : +c === sc ? p * w : 0), 0) : null;
         const cols = !(bw[0] && bw[0].pmf) ? [] : y != null ? [y] : [480, 490, 500, 510];   // no columns until the data carries distributions
-        const cell = (b, sc) => { const c = chAt(b.pmf, sc); if (c == null) return '<td class="r num">–</td>';
-          const lo = Math.min(chAt(b.pmf_corner_worst, sc), chAt(b.pmf_main, sc)), hi = Math.max(chAt(b.pmf_corner_best, sc), chAt(b.pmf_main, sc));
+        const cell = (b, sc) => { const w = tieW(b.date), c = chAt(b.pmf, sc, w); if (c == null) return '<td class="r num">–</td>';
+          const lo = Math.min(chAt(b.pmf_corner_worst, sc, w), chAt(b.pmf_main, sc, w)), hi = Math.max(chAt(b.pmf_corner_best, sc, w), chAt(b.pmf_main, sc, w));
           return `<td class="r num">${pct(c)} <span class="muted">(${pct(lo)}–${pct(hi)})</span></td>`; };
         html += `<h3>Healthcare in the coming draw weeks (if a round runs that week)</h3><div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Week of</th><th class="r">Cutoff at 3,500</th><th class="r">Stress test (extreme settings, no stated chance)</th>${cols.map(sc => `<th class="r">Chance ${y != null ? 'your ' : 'a '}${sc} is invited (stress test)</th>`).join('')}<th class="r">Chance the next healthcare round falls that week</th></tr></thead><tbody>${bw.map(b => `<tr><td>${esc(fmtDate(b.date, 'y'))}</td><td class="r num"><b>${n1(b.cut3500)}</b></td><td class="r num">${n1(b.cut3500_best)}–${n1(b.cut3500_worst)}</td>${cols.map(sc => cell(b, sc)).join('')}<td class="r num">${pct((fc.healthcare.p_round_in_week || {})[b.main_date])}</td></tr>`).join('')}</tbody></table></div>
-          <p class="small muted">${!cols.length ? '' : y != null ? `Chances are for your score of ${y} (from the calculator). Ties at the cutoff count half: IRCC breaks them by profile date and time. ` : 'Chances are shown for a few scores; enter yours in the calculator to see your own. Ties at the cutoff count half: IRCC breaks them by profile date and time. '}Cutoffs rise week by week because the pool keeps gaining high scorers between rounds.</p>`;
+          <p class="small muted">${!cols.length ? '' : (y != null ? `Chances are for your score of ${y} (from the calculator). ` : 'Chances are shown for a few scores; enter yours in the calculator to see your own. ') + `IRCC invites tied candidates whose profile was submitted before the round's tie-break time. <label>Your profile submission date <input type="date" id="hc-pdate" value="${esc(pDate || '')}"></label> ${pDate ? '(ties use the gaps IRCC left in past healthcare rounds). ' : '(without it, ties count half). '}`}Cutoffs rise week by week because the pool keeps gaining high scorers between rounds.</p>`;
         const e = {type: 'Healthcare', forecast: x.next, margin: x.margin, method: x.method, confidence: x.confidence};
         html += `<button class="btn quiet" data-toggle="hcx" aria-expanded="false" aria-controls="hcx">How we got this</button><div class="detail" id="hcx" hidden>${explainType(e, null, {hc: fc.healthcare})}</div>`;
       }
