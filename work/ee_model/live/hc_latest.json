@@ -280,15 +280,15 @@
  "week_start": "2027-01-04",
  "p491_invited_next_draw_week": 0.077,
  "next_healthcare_round": {
-  "p491_invited": 0.25,
+  "p491_invited": 0.259,
   "p_round_in_week": {
-   "2026-12-24": 0.103,
-   "2027-01-07": 0.196,
-   "2027-01-21": 0.117,
-   "2027-02-04": 0.094,
-   "2027-02-18": 0.076,
-   "2027-03-04": 0.062,
-   "later": 0.351
+   "2026-12-24": 0.155,
+   "2027-01-07": 0.184,
+   "2027-01-21": 0.11,
+   "2027-02-04": 0.089,
+   "2027-02-18": 0.072,
+   "2027-03-04": 0.059,
+   "later": 0.331
   },
   "note": "chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date"
  }

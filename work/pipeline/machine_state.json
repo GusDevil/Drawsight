@@ -1,14 +1,14 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2026-12-23T14:14",
- "last_run": "2026-12-23T14:14",
+ "last_check": "2026-12-23T16:12",
+ "last_run": "2026-12-23T16:12",
  "last_round_seen": 461,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
-   "seconds": 1,
+   "seconds": 3,
    "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 5e387b915a3cdd6d4781881cc867edd31546b068804b93455a6f4ab65d49c9db\n"
   },
   {
@@ -32,7 +32,7 @@
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 23,
+   "seconds": 15,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
@@ -44,350 +44,386 @@
   {
    "step": "hc_model",
    "status": "ok",
-   "seconds": 1,
-   "tail": "raw_week\": 0.077,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.25,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.103,\n   \"2027-01-07\": 0.196,\n   \"2027-01-21\": 0.117,\n   \"2027-02-04\": 0.094,\n   \"2027-02-18\": 0.076,\n   \"2027-03-04\": 0.062,\n   \"later\": 0.351\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
+   "seconds": 0,
+   "tail": "raw_week\": 0.077,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.259,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.155,\n   \"2027-01-07\": 0.184,\n   \"2027-01-21\": 0.11,\n   \"2027-02-04\": 0.089,\n   \"2027-02-18\": 0.072,\n   \"2027-03-04\": 0.059,\n   \"later\": 0.331\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
   },
   {
    "step": "simulation A seed 7",
    "status": "ok",
-   "seconds": 119,
+   "seconds": 94,
    "tail": ""
   },
   {
    "step": "simulation B seed 7",
    "status": "ok",
-   "seconds": 119,
+   "seconds": 96,
    "tail": ""
   },
   {
    "step": "simulation worst seed 7",
    "status": "ok",
-   "seconds": 87,
+   "seconds": 72,
    "tail": ""
   },
   {
    "step": "simulation best seed 7",
    "status": "ok",
-   "seconds": 86,
+   "seconds": 70,
    "tail": ""
   },
   {
    "step": "simulation A seed 11",
    "status": "ok",
-   "seconds": 117,
+   "seconds": 95,
    "tail": ""
   },
   {
    "step": "simulation B seed 11",
    "status": "ok",
-   "seconds": 118,
+   "seconds": 93,
    "tail": ""
   },
   {
    "step": "simulation worst seed 11",
    "status": "ok",
-   "seconds": 86,
+   "seconds": 74,
    "tail": ""
   },
   {
    "step": "simulation best seed 11",
    "status": "ok",
-   "seconds": 85,
+   "seconds": 72,
    "tail": ""
   },
   {
    "step": "simulation A seed 12",
    "status": "ok",
-   "seconds": 116,
+   "seconds": 96,
    "tail": ""
   },
   {
    "step": "simulation B seed 12",
    "status": "ok",
-   "seconds": 118,
+   "seconds": 98,
    "tail": ""
   },
   {
    "step": "simulation worst seed 12",
    "status": "ok",
-   "seconds": 85,
+   "seconds": 73,
    "tail": ""
   },
   {
    "step": "simulation best seed 12",
    "status": "ok",
-   "seconds": 86,
+   "seconds": 73,
    "tail": ""
   },
   {
    "step": "simulation A seed 13",
    "status": "ok",
-   "seconds": 117,
+   "seconds": 98,
    "tail": ""
   },
   {
    "step": "simulation B seed 13",
    "status": "ok",
-   "seconds": 117,
+   "seconds": 99,
    "tail": ""
   },
   {
    "step": "simulation worst seed 13",
    "status": "ok",
-   "seconds": 85,
+   "seconds": 72,
    "tail": ""
   },
   {
    "step": "simulation best seed 13",
    "status": "ok",
-   "seconds": 86,
+   "seconds": 70,
    "tail": ""
   },
   {
    "step": "simulation A seed 14",
    "status": "ok",
-   "seconds": 120,
+   "seconds": 99,
    "tail": ""
   },
   {
    "step": "simulation B seed 14",
    "status": "ok",
-   "seconds": 118,
+   "seconds": 100,
    "tail": ""
   },
   {
    "step": "simulation worst seed 14",
    "status": "ok",
-   "seconds": 87,
+   "seconds": 73,
    "tail": ""
   },
   {
    "step": "simulation best seed 14",
    "status": "ok",
-   "seconds": 87,
+   "seconds": 74,
    "tail": ""
   },
   {
    "step": "replay s13",
    "status": "ok",
-   "seconds": 105,
-   "tail": "rounds 118\n"
-  },
-  {
-   "step": "replay s12",
-   "status": "ok",
-   "seconds": 106,
-   "tail": "rounds 118\n"
-  },
-  {
-   "step": "replay s11",
-   "status": "ok",
-   "seconds": 107,
+   "seconds": 87,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay s7",
    "status": "ok",
-   "seconds": 108,
+   "seconds": 89,
+   "tail": "rounds 118\n"
+  },
+  {
+   "step": "replay s12",
+   "status": "ok",
+   "seconds": 91,
+   "tail": "rounds 118\n"
+  },
+  {
+   "step": "replay s11",
+   "status": "ok",
+   "seconds": 91,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay s14",
    "status": "ok",
-   "seconds": 79,
+   "seconds": 66,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay B s13",
    "status": "ok",
-   "seconds": 105,
-   "tail": ""
-  },
-  {
-   "step": "replay B s12",
-   "status": "ok",
-   "seconds": 108,
+   "seconds": 86,
    "tail": ""
   },
   {
    "step": "replay B s11",
    "status": "ok",
-   "seconds": 109,
+   "seconds": 89,
    "tail": ""
   },
   {
    "step": "replay B s7",
    "status": "ok",
-   "seconds": 111,
+   "seconds": 90,
+   "tail": ""
+  },
+  {
+   "step": "replay B s12",
+   "status": "ok",
+   "seconds": 91,
    "tail": ""
   },
   {
    "step": "replay B s14",
    "status": "ok",
-   "seconds": 77,
+   "seconds": 67,
    "tail": ""
   },
   {
    "step": "challenger stream_splits_2025 s11",
    "status": "ok",
-   "seconds": 108,
+   "seconds": 87,
    "tail": ""
   },
   {
    "step": "challenger calibrated_m2_3 s11",
    "status": "ok",
-   "seconds": 109,
-   "tail": ""
-  },
-  {
-   "step": "challenger calibrated_m2_3 s7",
-   "status": "ok",
-   "seconds": 109,
+   "seconds": 87,
    "tail": ""
   },
   {
    "step": "challenger stream_splits_2025 s7",
    "status": "ok",
-   "seconds": 110,
+   "seconds": 91,
+   "tail": ""
+  },
+  {
+   "step": "challenger calibrated_m2_3 s7",
+   "status": "ok",
+   "seconds": 92,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy s11",
    "status": "ok",
-   "seconds": 108,
+   "seconds": 86,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy_high s11",
    "status": "ok",
-   "seconds": 108,
+   "seconds": 84,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy s7",
    "status": "ok",
-   "seconds": 110,
+   "seconds": 90,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy_high s7",
    "status": "ok",
-   "seconds": 109,
-   "tail": ""
-  },
-  {
-   "step": "challenger pool_mix_by_score s7",
-   "status": "ok",
-   "seconds": 114,
-   "tail": ""
-  },
-  {
-   "step": "challenger pool_mix_by_score s11",
-   "status": "ok",
-   "seconds": 115,
+   "seconds": 91,
    "tail": ""
   },
   {
    "step": "challenger no_french_convert s7",
    "status": "ok",
-   "seconds": 99,
+   "seconds": 76,
    "tail": ""
   },
   {
    "step": "challenger no_french_convert s11",
    "status": "ok",
-   "seconds": 98,
+   "seconds": 78,
    "tail": ""
   },
   {
    "step": "challenger start_2015 s7",
    "status": "ok",
-   "seconds": 316,
+   "seconds": 206,
    "tail": ""
   },
   {
    "step": "challenger start_2015 s11",
    "status": "ok",
-   "seconds": 318,
+   "seconds": 206,
    "tail": ""
   },
   {
    "step": "challenger no_occ_learn s7",
    "status": "ok",
-   "seconds": 109,
+   "seconds": 89,
    "tail": ""
   },
   {
    "step": "challenger no_occ_learn s11",
    "status": "ok",
-   "seconds": 107,
-   "tail": ""
-  },
-  {
-   "step": "challenger occ_learn_by_stream s11",
-   "status": "ok",
-   "seconds": 106,
-   "tail": ""
-  },
-  {
-   "step": "challenger occ_learn_by_stream s7",
-   "status": "ok",
-   "seconds": 112,
-   "tail": ""
-  },
-  {
-   "step": "challenger start_2015_official s11",
-   "status": "ok",
-   "seconds": 346,
+   "seconds": 88,
    "tail": ""
   },
   {
    "step": "challenger start_2015_official s7",
    "status": "ok",
-   "seconds": 375,
+   "seconds": 260,
+   "tail": ""
+  },
+  {
+   "step": "challenger start_2015_official s11",
+   "status": "ok",
+   "seconds": 261,
+   "tail": ""
+  },
+  {
+   "step": "challenger occ_learn_by_stream s11",
+   "status": "ok",
+   "seconds": 86,
+   "tail": ""
+  },
+  {
+   "step": "challenger occ_learn_by_stream s7",
+   "status": "ok",
+   "seconds": 89,
    "tail": ""
   },
   {
    "step": "challenger no_learn_post_A s7",
    "status": "ok",
-   "seconds": 109,
+   "seconds": 90,
    "tail": ""
   },
   {
    "step": "challenger no_learn_post_A s11",
    "status": "ok",
-   "seconds": 107,
+   "seconds": 88,
    "tail": ""
   },
   {
    "step": "challenger converters_any_stream s7",
    "status": "ok",
-   "seconds": 97,
+   "seconds": 89,
    "tail": ""
   },
   {
    "step": "challenger converters_any_stream s11",
    "status": "ok",
-   "seconds": 97,
+   "seconds": 91,
+   "tail": ""
+  },
+  {
+   "step": "challenger lmi_official s7",
+   "status": "ok",
+   "seconds": 90,
+   "tail": ""
+  },
+  {
+   "step": "challenger lmi_official s11",
+   "status": "ok",
+   "seconds": 87,
+   "tail": ""
+  },
+  {
+   "step": "challenger lmi_official_q25 s7",
+   "status": "ok",
+   "seconds": 91,
+   "tail": ""
+  },
+  {
+   "step": "challenger lmi_official_q25 s11",
+   "status": "ok",
+   "seconds": 90,
+   "tail": ""
+  },
+  {
+   "step": "challenger arrival_post s7",
+   "status": "ok",
+   "seconds": 89,
+   "tail": ""
+  },
+  {
+   "step": "challenger arrival_post s11",
+   "status": "ok",
+   "seconds": 88,
+   "tail": ""
+  },
+  {
+   "step": "challenger fr_lang2 s11",
+   "status": "ok",
+   "seconds": 78,
+   "tail": ""
+  },
+  {
+   "step": "challenger fr_lang2 s7",
+   "status": "ok",
+   "seconds": 79,
    "tail": ""
   },
   {
    "step": "method tests",
    "status": "ok",
    "seconds": 0,
-   "tail": "7}, 'median_last4': {'n': 4, 'mae': 45.0, 'p80': 76.0, 'ms': 2431.6}, 'last_size_adj': {'n': 12, 'mae': 21.9, 'p80': 48.3, 'ms': 816.1}, 'ensemble': {'n': 10, 'mae': 28.3, 'p80': 54.0, 'ms': 1247.9}, 'simulation': {'n': 12, 'mae': 76.6, 'p80': 251.2, 'ms': 16091.5}, 'avg_sim_ens': {'n': 8, 'mae': 41.5, 'p80': 116.1, 'ms': 3349.4}, 'avg_sim_size': {'n': 9, 'mae': 34.7, 'p80': 101.5, 'ms': 2944.5}}\n"
+   "tail": "7}, 'median_last4': {'n': 4, 'mae': 45.0, 'p80': 76.0, 'ms': 2431.6}, 'last_size_adj': {'n': 12, 'mae': 21.9, 'p80': 48.3, 'ms': 816.1}, 'ensemble': {'n': 10, 'mae': 28.3, 'p80': 54.0, 'ms': 1247.9}, 'simulation': {'n': 9, 'mae': 100.5, 'p80': 255.6, 'ms': 22290.9}, 'avg_sim_ens': {'n': 7, 'mae': 47.3, 'p80': 121.0, 'ms': 4034.4}, 'avg_sim_size': {'n': 7, 'mae': 43.5, 'p80': 122.3, 'ms': 3985.6}}\n"
   },
   {
    "step": "pool fit",
    "status": "ok",
    "seconds": 0,
-   "tail": "pool fit {'snapshots': 38, 'match_pct': 99.42, 'baseline_match_pct': 98.98, 'points': {'451': {'median': 0.51, 'p80': 0.99, 'bias': 0.03, 'baseline_median': 1.0}, '471': {'median': 0.52, 'p80': 0.8, 'bias': 0.01, 'baseline_median': 0.76}, '491': {'median': 0.66, 'p80': 0.96, 'bias': 0.02, 'baseline_median': 0.92}, '501': {'median': 0.62, 'p80': 0.88, 'bias': -0.01, 'baseline_median': 1.01}}}\n"
+   "tail": "pool fit {'snapshots': 38, 'match_pct': 99.44, 'baseline_match_pct': 98.98, 'points': {'451': {'median': 0.44, 'p80': 0.99, 'bias': -0.23, 'baseline_median': 1.06}, '471': {'median': 0.49, 'p80': 0.91, 'bias': -0.2, 'baseline_median': 0.74}, '491': {'median': 0.61, 'p80': 1.0, 'bias': -0.2, 'baseline_median': 0.92}, '501': {'median': 0.65, 'p80': 0.91, 'bias': -0.21, 'baseline_median': 1.03}}}\n"
   },
   {
    "step": "category review",
    "status": "ok",
    "seconds": 0,
-   "tail": "CATEGORY REVIEW: 11 compared, 5 not compared; 1 retrospective flags\n"
+   "tail": "CATEGORY REVIEW: 11 compared, 5 not compared; 2 retrospective flags\n"
   },
   {
    "step": "method selector",
@@ -405,7 +441,7 @@
    "step": "combine",
    "status": "ok",
    "seconds": 0,
-   "tail": ".013, 0.408) pcf 0.612\n2027-01-07 | main 491 0.353 | A 499.1 0.05 | B 499.7 0.025 | FINAL 3500 495.2 (491, 504.7) P491 0.195 (0.006, 0.353) pcf 0.612\n2027-01-21 | main 493 0.277 | A 502.8 0.011 | B 503.4 0.01 | FINAL 3500 498.1 (493, 508.4) P491 0.144 (0.0, 0.277) pcf 0.612\n2027-02-04 | main 495 0.215 | A 505.7 0.006 | B 506.4 0.003 | FINAL 3500 500.5 (495, 512.3) P491 0.11 (0.0, 0.215) pcf 0.612\n"
+   "tail": ", 0.408) pcf 0.612\n2027-01-07 | main 491 0.353 | A 502.6 0.053 | B 500.4 0.09 | FINAL 3500 496.2 (491, 508.5) P491 0.212 (0.01, 0.353) pcf 0.612\n2027-01-21 | main 493 0.277 | A 506.4 0.018 | B 503.8 0.04 | FINAL 3500 499.1 (493, 512.0) P491 0.153 (0.003, 0.277) pcf 0.612\n2027-02-04 | main 495 0.215 | A 510.5 0.006 | B 506.7 0.016 | FINAL 3500 501.8 (495, 515.3) P491 0.113 (0.001, 0.215) pcf 0.612\n"
   },
   {
    "step": "export",
@@ -434,7 +470,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-23T13:18",
+ "last_feed_ok": "2026-12-23T15:25",
  "pending_rebuild": false,
  "healthcare_combined_available": true,
  "method_review": {
