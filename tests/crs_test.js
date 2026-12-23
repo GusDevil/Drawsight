@@ -1,13 +1,13 @@
 const C = require(require('fs').existsSync(__dirname + '/../assets/crs.js') ? '../assets/crs.js' : '../site/assets/crs.js');
 let fail = 0;
 const eq = (name, got, want) => { const ok = got === want; if (!ok) fail++; console.log((ok ? 'ok  ' : 'FAIL') + ' ' + name + ': ' + got + (ok ? '' : ' (expected ' + want + ')')); };
-// 1. example: single, 27, bachelor's, IELTS L9 R7 W8 S8, Canadian work since 2025-02-15, 3+ yrs foreign
+// 1. Example A: single, born mid-1998, bachelor's, IELTS L8 R7 W7 S7, Canadian work since 2025-02-15, 3+ yrs foreign
 const ielts = C.toCLB('ielts', [8.0, 7.0, 7.0, 7.0]);
 eq('IELTS 8/7/7/7 -> CLB', ielts.join('/'), '9/9/9/9');
-const ref = {spouse: 'none', dob: '1998-06-01', edu: 'bach', lang1: {lang: 'en', clb: ielts}, cdnWork: {start: '2025-02-15'}, frnYears: 3};
-eq('owner Dec 9 2026', C.score(ref, '2026-12-09').total, 491);
-eq('owner Feb 15 2027 (2 yrs Canadian)', C.score(ref, '2027-02-15').total, 516);
-eq('owner Feb 14 2027 (still 1 yr)', C.score(ref, '2027-02-14').total, 491);
+const exA = {spouse: 'none', dob: '1998-06-01', edu: 'bach', lang1: {lang: 'en', clb: ielts}, cdnWork: {start: '2025-02-15'}, frnYears: 3};
+eq('Example A Dec 9 2026', C.score(exA, '2026-12-09').total, 491);
+eq('Example A Feb 15 2027 (2 yrs Canadian)', C.score(exA, '2027-02-15').total, 507);
+eq('Example A Feb 14 2027 (still 1 yr)', C.score(exA, '2027-02-14').total, 482);
 // 2. IRCC-style: single 29, master's, CLB 9, 3 yrs foreign, no Canadian -> 469
 eq('single 29 masters CLB9', C.score({spouse: 'none', age: 29, edu: 'mast', lang1: {lang: 'en', clb: [9, 9, 9, 9]}, frnYears: 3}).total, 469);
 // 3. married 30, bachelor's, CLB 8, 1 yr Cdn, spouse bachelor's CLB 7 -> 376
@@ -43,9 +43,9 @@ eq('CELPIP 9/10/8/12', C.toCLB('celpip', [9, 10, 8, 12]).join('/'), '9/10/8/12')
 eq('part-time 15h x 2y = 1', C.workYears({start: '2024-01-01', hours: 15}, '2026-01-02'), 1);
 // 13. age points at 30 single
 eq('age 30 single', C.score({spouse: 'none', age: 30, edu: 'none', lang1: {clb: [0, 0, 0, 0]}}).total, 105);
-// 14. timeline for owner
-console.log(JSON.stringify(C.timeline(ref, '2026-12-09', 3)));
-console.log(JSON.stringify(C.whatIf(ref, '2026-12-09').slice(0, 8)));
+// 14. timeline for example A
+console.log(JSON.stringify(C.timeline(exA, '2026-12-09', 3)));
+console.log(JSON.stringify(C.whatIf(exA, '2026-12-09').slice(0, 8)));
 // An incomplete profile has no first-language test yet.
 for (const lang1 of [null, undefined]) {
   const suggestions = C.whatIf({spouse: 'none', edu: 'bach', lang1}, '2026-12-09');

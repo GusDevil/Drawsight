@@ -172,7 +172,6 @@ worst corner learned post-reform arrivals at 0.25 instead of 1.0.
 | `healthcare_sizes` | 1,000-5,000 swept | Derived | Reported by size; size odds from IRCC history (section 5). |
 | `cec_first_weight` | week call's CEC chance | Derived | week_call.py base rates from IRCC history. |
 | `holiday_rules` | weekdays, no federal holidays, no rounds Dec 24-Jan 1 | Derived | pipeline/ircc_calendar.py: first rounds of the year came Jan 5-8 in 2022-2026. |
-| `ref_block` | (removed) | Off | Removed. |
 
 ## 5. Main (equation) model settings (ee_model/live/config.json and hc_rule_effect.json)
 
@@ -239,11 +238,8 @@ not from these settings.
 
 ## Known gaps
 
-- Minor, left as they are (engine audit, Dec 23; none moves a 491's chance measurably): the owner's own block is added on top of a pool
-  that already mirrors IRCC, which includes his real profile, so he is counted twice (at most 1 rank); whole years of Canadian
-  work and age turn over a day late in 3 years of 4 (365 days / 365.25; a reference 2-year date is past the forecast
-  horizon); if a simulated CEC, French or PNP round reached 491, his block would be invited with no record of it (CEC cutoffs in
-  the forecasts are 516+, he is not French or nominated).
+- Minor, left as it is (engine audit, Dec 23): whole years of Canadian work and age turn over a day late in 3 years of 4
+  (365 days / 365.25). (The audit's other minor items concerned code removed on Dec 23.)
 - IRCC rules the simulation does not carry (rules audit, Dec 23): certificate-of-qualification transferability points (25/50; no
   data on who holds one, so trades candidates can sit up to 50 points low; site calculator has them); the category experience rule
   (12 months in a listed occupation in 3 years) never removes anyone, because every in-Canada template has 1+ year and candidates

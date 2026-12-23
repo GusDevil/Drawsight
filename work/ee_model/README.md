@@ -1,8 +1,7 @@
 # Express Entry forecasting model: live updater
 
-Owner: owner (name removed) (Toronto; CRS 491; NOC 42201 social and community service worker; healthcare & social services category;
-42201 earns no high-wage points). Goal: the most accurate, UNBIASED forecasts of Express Entry rounds. Standing instruction from
-owner: "do not skew the results to give me a favourable answer for my 491 score, do not mislead me to make me happy".
+Goal: the most accurate, UNBIASED forecasts of Express Entry rounds, for every candidate and category. Standing instruction:
+"do not skew the results to give a favourable answer, do not mislead to make anyone happy".
 
 ## Layout (extract the package into /home/claude so absolute paths work)
 - ee_model/data/ircc_rounds.csv: every IRCC round 1..N with the published pool distribution (dd1..dd18) and type.
@@ -366,11 +365,10 @@ current method only if it wins on BOTH walk-forward scores. All candidates and s
   overall Dec 7 week 14.1% -> 10.0%. Pre-change methods are near the limit of what ~16 healthcare rounds can support; the largest
   remaining uncertainty (Nov 3 effect) can only be tested by the first post-change healthcare round.
 
-Dec 2, 2026 (owner: "use the reviewer"):
-- Tie at exactly 491: was a flat 0.5. Now P(win tie) = share of past healthcare rounds whose tie-break time was no more than
-  (round date - profile date) days before the round (hc_tiebreak_lag_days: 285, 65, 131, 118, 156, 347,
-  15, 73, 35, 101 days for the 10 rounds May 2025-Sep 2026), smoothed. Dec 10: 0.41; Jan 7: 0.50; Jan 21: 0.59; Feb 4: 0.68.
-  Year taken as 2026 (a 2025 profile at 491 would likely have been invited Sep 4, 2026 at 475). Effect: P491 if healthcare 0.345 -> 0.340.
+Dec 2, 2026 (retired Dec 23: ties count half, or follow the visitor's own profile date on the site):
+- Tie at the cutoff: P(win tie) = share of past healthcare rounds whose tie-break time was no more than (round date - profile
+  date) days before the round (hc_tiebreak_lag_days: 285, 65, 131, 118, 156, 347, 15, 73, 35, 101 days for the 10 rounds
+  May 2025-Sep 2026), smoothed.
 - Independent review (separate agent, read-only, Dec 2 08:37-09:00). Arithmetic and code correct; headline reproduced exactly; level model
   robust (drop-one moves 3,500 by <=1.0); no leakage in backtests. Findings and actions:
   1. CONFIRMED: P491 0.345 assumed healthcare runs Dec 10; odds fall each later week. FIXED: hc_latest.next_healthcare_round = odds for
