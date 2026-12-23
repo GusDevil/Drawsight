@@ -495,6 +495,8 @@ class Pool:
         """cutoff the sandbox expects for a round of this size, from its current state only (no side effects)"""
         ix = self.ids(); s, cdn = self.score(t, ix, parts=True); el = self.eligible(t, kind, ix, cdn)
         e = np.flatnonzero(el); oo = e[np.lexsort((self.created[ix][e], -s[e]))]
+        if kind == 'PNP' and self.p.get('pnp_all') and len(oo):   # IRCC's nominee rounds invite (almost) every nominee: 2026 sizes were
+            return int(s[oo[-1]])                                  # 99-101% of the 601+ count the day before, so the cutoff is the lowest nominee
         return int(s[oo[size - 1]]) if len(oo) >= size else (int(s[oo[-1]]) if len(oo) else 0)
     def round(self, t, kind, size, actual=None):
         ix = self.ids(); s, cdn = self.score(t, ix, parts=True); el = self.eligible(t, kind, ix, cdn)

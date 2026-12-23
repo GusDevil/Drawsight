@@ -47,6 +47,22 @@ class PoolMixTests(unittest.TestCase):
                 self.assertEqual(log['Trades'], (0, 30, 30)); self.assertEqual(log['Healthcare'], (100, 60, 60))
                 self.assertTrue(member['Healthcare'][:5].all())          # nominees are never relabelled
 
+    def test_nominee_round_call_is_the_lowest_nominee(self):
+        with tempfile.TemporaryDirectory() as temp_dir, patch.dict(sys.modules):
+            root = Path(temp_dir); prepare_isolated_copy(ROOT, root); work = root / "work"
+            with patch.object(sys, "path", [str(work / "sandbox/src"), *sys.path]):
+                spec = importlib.util.spec_from_file_location("pnp_all_test_engine", work / "sandbox/src/engine.py")
+                engine = importlib.util.module_from_spec(spec); spec.loader.exec_module(engine)
+                pool = engine.Pool.__new__(engine.Pool)
+                pool.ids = lambda: np.arange(6); pool.created = np.arange(6)
+                pool.score = lambda t, ix, parts=False: (np.array([1000, 950, 900, 820, 760, 500]), np.zeros(6))
+                pool.eligible = lambda t, k, ix, cdn: np.array([True] * 5 + [False])
+                pool.p = {}
+                self.assertEqual(pool.predict(0, 'PNP', 3), 900)          # rank rule
+                pool.p = {'pnp_all': True}
+                self.assertEqual(pool.predict(0, 'PNP', 3), 760)          # IRCC invites every nominee
+                self.assertEqual(pool.predict(0, 'CEC', 3), 900)          # other round types keep the rank rule
+
     def test_pool_mix_file_covers_both_streams_and_the_pool(self):
         d = pd.read_csv(ROOT / "work/sandbox/data/noc_mix_pool_oct19.csv", dtype={"code": str})
         self.assertEqual(set(d.prog), {"CEC", "FSW"})
