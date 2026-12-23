@@ -63,6 +63,34 @@ class PoolMixTests(unittest.TestCase):
                 self.assertEqual(pool.predict(0, 'PNP', 3), 760)          # IRCC invites every nominee
                 self.assertEqual(pool.predict(0, 'CEC', 3), 900)          # other round types keep the rank rule
 
+    def test_french_convert_flow_moves_non_nominees_up_and_keeps_totals(self):
+        with tempfile.TemporaryDirectory() as temp_dir, patch.dict(sys.modules):
+            root = Path(temp_dir); prepare_isolated_copy(ROOT, root); work = root / "work"
+            with patch.object(sys, "path", [str(work / "sandbox/src"), *sys.path]):
+                spec = importlib.util.spec_from_file_location("fr_convert_test_engine", work / "sandbox/src/engine.py")
+                engine = importlib.util.module_from_spec(spec); spec.loader.exec_module(engine)
+                pool = engine.Pool.__new__(engine.Pool)
+                n = 8; base = np.array([300, 360, 380, 400, 420, 440, 500, 390]); bump = np.zeros(n, int)
+                pool.alive = np.ones(n, bool); pool.ids = lambda: np.flatnonzero(pool.alive)
+                pool.french = np.zeros(n, bool); pool.nominated = np.zeros(n, bool); pool.nominated[7] = True
+                pool.incan = np.array([True, False] * 4)
+                pool.score = lambda t, ix, parts=False: base[ix] + bump[ix]
+                pool.nomination_gain = lambda ix: np.zeros(len(ix), int)
+                class Lib:
+                    def sample_score(self, cls, tgt, r): return tgt
+                pool.lib = Lib(); pool.rng = np.random.default_rng(0)
+                def tmpl(ix, cls, tm, t): pool.french[ix] = True
+                def settle(t, ix, tgt): bump[ix] = tgt - base[ix]
+                pool._tmpl, pool._settle = tmpl, settle
+                pool.p = {'fr_convert': [1000, 350, 430, 50]}
+                engine.Pool._fr_convert(pool, 10, 10)
+                moved = np.flatnonzero(bump)
+                self.assertEqual(set(moved), {1, 2, 3, 4})                     # 350-430, not the nominee at 390
+                self.assertTrue((bump[moved] == 50).all() and pool.french[moved].all())
+                self.assertEqual(int(pool.alive.sum()), n)                      # nobody added or removed
+                pool.p = {}; bump[:] = 0; engine.Pool._fr_convert(pool, 10, 10)
+                self.assertFalse(bump.any())                                    # off by default
+
     def test_pool_mix_file_covers_both_streams_and_the_pool(self):
         d = pd.read_csv(ROOT / "work/sandbox/data/noc_mix_pool_oct19.csv", dtype={"code": str})
         self.assertEqual(set(d.prog), {"CEC", "FSW"})

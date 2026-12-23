@@ -366,6 +366,21 @@ class Pool:
         tm = self.lib.sample_score(new_cls, s, self.rng); self._tmpl(ix, new_cls, tm, t)
         self._settle(t, ix, s)
     # ---------------- dynamics between events
+    def _fr_convert(self, t1, dt):
+        fc, r = self.p.get('fr_convert'), self.rng   # candidates already in the pool add a French result (NCLC 7+: +50 with English CLB 5+, CRS criteria)
+        if fc:                     # [per day, lowest score, highest score, points gained]; the block moves up, pool total kept
+            # Dec 22 2026 forward-test challenger: the simulation's French calls ran low after short gaps (bias -5.9 since Jul 2025). Fitted on
+            # Jul-Dec 2025 French rounds only: [100, 350, 430, 50]; 2026 test French 8.38 -> 5.21 but PNP 30.2 -> 34.5 (setups A+B, 2 seeds)
+            rate, lo, hi, gain = fc; ix = self.ids(); sc = self.score(t1, ix) - self.nomination_gain(ix)
+            c = ix[~self.french[ix] & ~self.nominated[ix] & (sc >= lo) & (sc <= hi)]
+            k = min(r.poisson(rate * dt), len(c))
+            if k:
+                pk = r.choice(c, k, replace=False); tgt = np.clip(self.score(t1, pk) - self.nomination_gain(pk) + gain, 0, 2000)
+                for inc in (True, False):
+                    m = self.incan[pk] == inc
+                    if m.any():
+                        cls = 'in_fr' if inc else 'ab_fr'
+                        self._tmpl(pk[m], cls, self.lib.sample_score(cls, tgt[m], r), t1); self._settle(t1, pk[m], tgt[m])
     def advance(self, t0, t1):
         dt = t1 - t0
         if dt <= 0: return
@@ -391,6 +406,7 @@ class Pool:
                 for ci, c in enumerate(CLASSES):
                     if cnt[ci]: self.add(c, self.lib.sample_band(c, BANDS[bi][1], min(BANDS[bi][2], 1200), int(cnt[ci]), r), t1,
                                          r.integers(max(t0, NOV3), t1 + 1, int(cnt[ci])), True, False)
+        self._fr_convert(t1, dt)
         ix = self.ids()
         # profile expiry: re-created (new profile date) or gone
         ex = ix[self.expires[ix] <= t1]
