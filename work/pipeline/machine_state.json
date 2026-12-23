@@ -1,14 +1,14 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2026-12-23T07:01",
- "last_run": "2026-12-23T07:01",
+ "last_check": "2026-12-23T08:55",
+ "last_run": "2026-12-23T08:55",
  "last_round_seen": 461,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
-   "seconds": 2,
+   "seconds": 1,
    "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 5e387b915a3cdd6d4781881cc867edd31546b068804b93455a6f4ab65d49c9db\n"
   },
   {
@@ -32,13 +32,13 @@
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 20,
+   "seconds": 30,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
    "step": "week_call",
    "status": "ok",
-   "seconds": 0,
+   "seconds": 1,
    "tail": ".024,\n  \"SeniorManagers\": 0.205,\n  \"Transport\": 0.028,\n  \"Military\": 0.036,\n  \"any_other_category\": 0.138\n },\n \"method\": \"smoothed share of draw weeks by draw-weeks-since-last (2025-26, 2026 double weight); Healthcare = half that + half days-since-last lognormal hazard (bt3/iter3_timing.py)\",\n \"healthcare_parts\": {\n  \"week_model\": 0.239,\n  \"days_since_hazard\": 0.196,\n  \"days_since_last\": 122\n }\n}\n"
   },
   {
@@ -46,6 +46,330 @@
    "status": "ok",
    "seconds": 1,
    "tail": "raw_week\": 0.074,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.24,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.103,\n   \"2027-01-07\": 0.196,\n   \"2027-01-21\": 0.117,\n   \"2027-02-04\": 0.094,\n   \"2027-02-18\": 0.076,\n   \"2027-03-04\": 0.062,\n   \"later\": 0.351\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
+  },
+  {
+   "step": "simulation A seed 7",
+   "status": "ok",
+   "seconds": 152,
+   "tail": ""
+  },
+  {
+   "step": "simulation B seed 7",
+   "status": "ok",
+   "seconds": 151,
+   "tail": ""
+  },
+  {
+   "step": "simulation worst seed 7",
+   "status": "ok",
+   "seconds": 96,
+   "tail": ""
+  },
+  {
+   "step": "simulation best seed 7",
+   "status": "ok",
+   "seconds": 97,
+   "tail": ""
+  },
+  {
+   "step": "simulation A seed 11",
+   "status": "ok",
+   "seconds": 153,
+   "tail": ""
+  },
+  {
+   "step": "simulation B seed 11",
+   "status": "ok",
+   "seconds": 153,
+   "tail": ""
+  },
+  {
+   "step": "simulation worst seed 11",
+   "status": "ok",
+   "seconds": 99,
+   "tail": ""
+  },
+  {
+   "step": "simulation best seed 11",
+   "status": "ok",
+   "seconds": 98,
+   "tail": ""
+  },
+  {
+   "step": "simulation A seed 12",
+   "status": "ok",
+   "seconds": 148,
+   "tail": ""
+  },
+  {
+   "step": "simulation B seed 12",
+   "status": "ok",
+   "seconds": 147,
+   "tail": ""
+  },
+  {
+   "step": "simulation worst seed 12",
+   "status": "ok",
+   "seconds": 99,
+   "tail": ""
+  },
+  {
+   "step": "simulation best seed 12",
+   "status": "ok",
+   "seconds": 97,
+   "tail": ""
+  },
+  {
+   "step": "simulation A seed 13",
+   "status": "ok",
+   "seconds": 150,
+   "tail": ""
+  },
+  {
+   "step": "simulation B seed 13",
+   "status": "ok",
+   "seconds": 152,
+   "tail": ""
+  },
+  {
+   "step": "simulation worst seed 13",
+   "status": "ok",
+   "seconds": 98,
+   "tail": ""
+  },
+  {
+   "step": "simulation best seed 13",
+   "status": "ok",
+   "seconds": 99,
+   "tail": ""
+  },
+  {
+   "step": "simulation A seed 14",
+   "status": "ok",
+   "seconds": 153,
+   "tail": ""
+  },
+  {
+   "step": "simulation B seed 14",
+   "status": "ok",
+   "seconds": 155,
+   "tail": ""
+  },
+  {
+   "step": "simulation worst seed 14",
+   "status": "ok",
+   "seconds": 97,
+   "tail": ""
+  },
+  {
+   "step": "simulation best seed 14",
+   "status": "ok",
+   "seconds": 101,
+   "tail": ""
+  },
+  {
+   "step": "replay s11",
+   "status": "ok",
+   "seconds": 104,
+   "tail": "rounds 118\n"
+  },
+  {
+   "step": "replay s7",
+   "status": "ok",
+   "seconds": 104,
+   "tail": "rounds 118\n"
+  },
+  {
+   "step": "replay s12",
+   "status": "ok",
+   "seconds": 97,
+   "tail": "rounds 118\n"
+  },
+  {
+   "step": "replay s13",
+   "status": "ok",
+   "seconds": 101,
+   "tail": "rounds 118\n"
+  },
+  {
+   "step": "replay s14",
+   "status": "ok",
+   "seconds": 98,
+   "tail": "rounds 118\n"
+  },
+  {
+   "step": "replay B s7",
+   "status": "ok",
+   "seconds": 100,
+   "tail": ""
+  },
+  {
+   "step": "replay B s11",
+   "status": "ok",
+   "seconds": 106,
+   "tail": ""
+  },
+  {
+   "step": "replay B s12",
+   "status": "ok",
+   "seconds": 98,
+   "tail": ""
+  },
+  {
+   "step": "replay B s13",
+   "status": "ok",
+   "seconds": 98,
+   "tail": ""
+  },
+  {
+   "step": "replay B s14",
+   "status": "ok",
+   "seconds": 100,
+   "tail": ""
+  },
+  {
+   "step": "challenger calibrated_m2_3 s7",
+   "status": "ok",
+   "seconds": 100,
+   "tail": ""
+  },
+  {
+   "step": "challenger calibrated_m2_3 s11",
+   "status": "ok",
+   "seconds": 102,
+   "tail": ""
+  },
+  {
+   "step": "challenger stream_splits_2025 s7",
+   "status": "ok",
+   "seconds": 101,
+   "tail": ""
+  },
+  {
+   "step": "challenger stream_splits_2025 s11",
+   "status": "ok",
+   "seconds": 102,
+   "tail": ""
+  },
+  {
+   "step": "challenger fsw_offer_policy s7",
+   "status": "ok",
+   "seconds": 100,
+   "tail": ""
+  },
+  {
+   "step": "challenger fsw_offer_policy s11",
+   "status": "ok",
+   "seconds": 99,
+   "tail": ""
+  },
+  {
+   "step": "challenger fsw_offer_policy_high s7",
+   "status": "ok",
+   "seconds": 101,
+   "tail": ""
+  },
+  {
+   "step": "challenger fsw_offer_policy_high s11",
+   "status": "ok",
+   "seconds": 101,
+   "tail": ""
+  },
+  {
+   "step": "challenger pool_mix_by_score s7",
+   "status": "ok",
+   "seconds": 106,
+   "tail": ""
+  },
+  {
+   "step": "challenger pool_mix_by_score s11",
+   "status": "ok",
+   "seconds": 105,
+   "tail": ""
+  },
+  {
+   "step": "challenger start_2015 s7",
+   "status": "ok",
+   "seconds": 268,
+   "tail": ""
+  },
+  {
+   "step": "challenger start_2015 s11",
+   "status": "ok",
+   "seconds": 270,
+   "tail": ""
+  },
+  {
+   "step": "challenger no_french_convert s7",
+   "status": "ok",
+   "seconds": 90,
+   "tail": ""
+  },
+  {
+   "step": "challenger no_french_convert s11",
+   "status": "ok",
+   "seconds": 89,
+   "tail": ""
+  },
+  {
+   "step": "challenger start_2015_official s7",
+   "status": "ok",
+   "seconds": 342,
+   "tail": ""
+  },
+  {
+   "step": "challenger start_2015_official s11",
+   "status": "ok",
+   "seconds": 340,
+   "tail": ""
+  },
+  {
+   "step": "challenger no_occ_learn s7",
+   "status": "ok",
+   "seconds": 98,
+   "tail": ""
+  },
+  {
+   "step": "challenger no_occ_learn s11",
+   "status": "ok",
+   "seconds": 95,
+   "tail": ""
+  },
+  {
+   "step": "challenger occ_learn_by_stream s7",
+   "status": "ok",
+   "seconds": 102,
+   "tail": ""
+  },
+  {
+   "step": "challenger occ_learn_by_stream s11",
+   "status": "ok",
+   "seconds": 102,
+   "tail": ""
+  },
+  {
+   "step": "method tests",
+   "status": "ok",
+   "seconds": 0,
+   "tail": "7}, 'median_last4': {'n': 4, 'mae': 45.0, 'p80': 76.0, 'ms': 2431.6}, 'last_size_adj': {'n': 12, 'mae': 21.9, 'p80': 48.3, 'ms': 816.1}, 'ensemble': {'n': 10, 'mae': 28.3, 'p80': 54.0, 'ms': 1247.9}, 'simulation': {'n': 12, 'mae': 76.0, 'p80': 250.6, 'ms': 15828.0}, 'avg_sim_ens': {'n': 8, 'mae': 40.9, 'p80': 114.2, 'ms': 3266.9}, 'avg_sim_size': {'n': 9, 'mae': 34.1, 'p80': 101.2, 'ms': 2875.2}}\n"
+  },
+  {
+   "step": "pool fit",
+   "status": "ok",
+   "seconds": 0,
+   "tail": "pool fit {'snapshots': 38, 'match_pct': 99.37, 'baseline_match_pct': 98.98, 'points': {'451': {'median': 0.56, 'p80': 0.94, 'bias': 0.02, 'baseline_median': 1.0}, '471': {'median': 0.52, 'p80': 0.79, 'bias': -0.0, 'baseline_median': 0.76}, '491': {'median': 0.65, 'p80': 0.99, 'bias': 0.0, 'baseline_median': 0.92}, '501': {'median': 0.64, 'p80': 0.92, 'bias': -0.02, 'baseline_median': 1.01}}}\n"
+  },
+  {
+   "step": "category review",
+   "status": "ok",
+   "seconds": 0,
+   "tail": "CATEGORY REVIEW: 11 compared, 5 not compared; 0 retrospective flags\n"
+  },
+  {
+   "step": "method selector",
+   "status": "ok",
+   "seconds": 0,
+   "tail": "METHOD SELECTOR: 0 events, 0 switches\n"
   },
   {
    "step": "learn_weights",
@@ -75,7 +399,7 @@
    "step": "preregister",
    "status": "ok",
    "seconds": 0,
-   "tail": "'STEM', 'experimental equal-weight blend (display only)'), ('Education', 'last_size_adj (site headline)'), ('Education', 'pool simulation'), ('Education', 'experimental equal-weight blend (display only)'), ('Transport', 'last_size_adj (site headline)'), ('Transport', 'pool simulation'), ('Transport', 'experimental equal-weight blend (display only)'), ('Military', 'last_size_adj (site headline)')]\n"
+   "tail": "Managers', 'pool simulation'), ('Researchers', 'last_size_adj (site headline)'), ('Researchers', 'pool simulation'), ('STEM', 'last_size_adj (site headline)'), ('STEM', 'pool simulation'), ('Education', 'last_size_adj (site headline)'), ('Education', 'pool simulation'), ('Transport', 'last_size_adj (site headline)'), ('Transport', 'pool simulation'), ('Military', 'last_size_adj (site headline)')]\n"
   }
  ],
  "weights": {
@@ -86,7 +410,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-23T07:00",
+ "last_feed_ok": "2026-12-23T07:12",
  "pending_rebuild": false,
  "healthcare_combined_available": true,
  "method_review": {
