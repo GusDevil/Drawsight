@@ -12,6 +12,7 @@ args = [a for a in sys.argv[1:] if not a.startswith("--")]
 asof = pd.Timestamp(args[0]) if args else pd.Timestamp.today().normalize()
 CFG = json.load(open(f"{L}/config.json"))
 T = pd.read_csv(f"{B}/ee_model/data/ircc_rounds.csv", parse_dates=["date"]).sort_values(["date", "round"])
+T = T[T.date <= asof]   # a past-dated run sees only rounds published by its as-of date
 TYPES = ["PNP", "CEC", "French", "Healthcare", "Physicians", "STEM", "Trades", "Education", "SeniorManagers", "Transport", "Military"]
 A = float(CFG.get("weekcall_prior_strength", 3.0))
 BUCKETS = [(1, 1), (2, 2), (3, 4), (5, 8), (9, 999)]

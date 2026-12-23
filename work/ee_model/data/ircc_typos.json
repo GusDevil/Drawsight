@@ -1,0 +1,4 @@
+{
+ "_note": "IRCC feed rounds whose band sums do not add up in IRCC's own data, kept as IRCC published them after review. ingest.py accepts a new round only when every failing check equals its entry here: {drawNumber: {check: IRCC's difference}}. Checks: chk_451 = 451-600 total minus its sub-bands, chk_401 = 401-450 total minus its sub-bands, chk_tot = pool total minus its parts.",
+ "247": {"chk_451": 180.0, "source": "IRCC feed round 247 (Apr 26 2023): 451-600 total 55,867 vs sub-bands 55,687"}
+}

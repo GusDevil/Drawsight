@@ -6,6 +6,8 @@ Candidates (each uses only rounds published before the one it forecasts, and IRC
   last_size_adj      last cutoff, moved for the size difference with healthcare's measured size effect (-15.7 points per doubling x ln2)
   ensemble           the validated statistical ensemble (bt25 walk-forward files; CEC, French, PNP, healthcare only)
   simulation         the configured pool simulation replays (softer test, see category_bt.py)
+Reported for healthcare, not in the method choice: equation (the healthcare equation model's walk-forward calls, bt3/hc_bt.py, rounds
+#379-#441) and avg_sim_eq, the average of the simulation and that equation: the pair the published healthcare headline uses.
 Rounds scored: Apr 13 2025 to now (the simulation's replay window). Rule: the method with the lowest average miss on the rounds where
 every candidate has a call. Types with fewer than 3 such rounds: no choice is possible; the site says so and uses the simulation if it
 exists (it models the Nov 3 rule change; the simple rules cannot), with a margin pooled across all small categories.
@@ -38,6 +40,9 @@ if all(os.path.exists(f'{W}/sandbox/data/catbt_B_s{s}.json') for s in seeds):   
 sim = {k: float(np.mean(v)) + 1 for k, v in sim.items()}     # +1: the simulation's standing bias correction
 _cfg = f'{W}/sandbox/data/config_challengers.json'
 chal = load_challengers(f'{W}/sandbox/data', json.load(open(_cfg)) if os.path.exists(_cfg) else None)
+# shortcut: bt3/hc_bt.json is a Dec 1 2026 walk-forward (rounds to #441); later healthcare rounds are scored live from the pre-registered
+# hc_model calls instead; rebuild it (bt3/hc_bt.py, needs the model store) to extend this test
+HC_EQ = {int(k): float(v) for k, v in json.load(open(f'{W}/bt3/hc_bt.json'))['production']['wf'].items()} if os.path.exists(f'{W}/bt3/hc_bt.json') else {}
 ens = {}
 for f in (f'{W}/bt25/bt2025_withdata.csv', f'{W}/bt25/bt2026_withdata.csv'):
     for _, r in pd.read_csv(f).iterrows():
@@ -57,6 +62,9 @@ for i, r in T.iterrows():
     if int(r['round']) in sim: c['simulation'] = sim[int(r['round'])]
     if 'simulation' in c and 'ensemble' in c: c['avg_sim_ens'] = (c['simulation'] + c['ensemble']) / 2
     if 'simulation' in c and 'last_size_adj' in c: c['avg_sim_size'] = (c['simulation'] + c['last_size_adj']) / 2
+    if r.type == 'Healthcare' and int(r['round']) in HC_EQ:
+        c['equation'] = HC_EQ[int(r['round'])]
+        if 'simulation' in c: c['avg_sim_eq'] = (c['simulation'] + c['equation']) / 2   # the published healthcare headline pair
     for name, calls in chal.items():
         if int(r['round']) in calls: c[f'challenger:{name}'] = calls[int(r['round'])]
     rows.append(c)
@@ -68,7 +76,7 @@ out = dict(made_at=pd.Timestamp.now().strftime('%Y-%m-%dT%H:%M'), window_from=st
            note=__doc__.split('\n')[0] + ' Simulation rows requiring more eligible candidates than any seed had are excluded; this realized-size subset can be biased.')
 pooled = {m: [] for m in METHODS}
 for tp, g in R.groupby('type'):
-    have = [m for m in METHODS if m in g and g[m].notna().any()]
+    have = [m for m in METHODS + ['equation', 'avg_sim_eq'] if m in g and g[m].notna().any()]   # the last two: reported, not chosen
     res = {}
     for m in have:
         e = (g[m] - g.actual).dropna()

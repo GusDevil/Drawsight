@@ -1,5 +1,6 @@
 """Next-round cutoff forecasts for every round type, using only data already in ee_model/data/ircc_rounds.csv.
-Usage: python3 next_round.py [as_of_date YYYY-MM-DD]     -> writes live/forecasts_latest.json and prints a table.
+Usage: python3 next_round.py [as_of_date YYYY-MM-DD] [--nolog]   -> prints the forecasts; a run for today without --nolog also writes
+live/forecasts_latest.json and logs to forecast_history.jsonl (a past-dated run must not overwrite the live forecast or log).
 Methods (the combination that scored best in the 2025 and 2026 walk-forward backtests):
   CEC         0.5*(pool model from the latest published snapshot) + 0.5*(simple average: level + flow + repeat)
   French      0.5*(sequential pool model) + 0.5*(adaptive meta-ensemble with partial resets)
@@ -12,10 +13,11 @@ use registry.json (made with the full rescore model, data_ircc/final7.py) for th
 import sys, os, json, itertools, importlib, numpy as np, pandas as pd
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', 'pipeline')); import ircc_calendar as IC
 from scoring_comparability import recent_source_bias
-B = "/home/claude"; L = f"{B}/ee_model/live"
+B = os.environ.get("EE_BASE", "/home/claude"); L = f"{B}/ee_model/live"
 CFG = json.load(open(f"{L}/config.json")); ERR = json.load(open(f"{L}/err90.json"))
 T = pd.read_csv(f"{B}/ee_model/data/ircc_rounds.csv", parse_dates=["date", "asof"]).sort_values(["date", "round"])
-asof = pd.Timestamp(sys.argv[1]) if len(sys.argv) > 1 else pd.Timestamp.today().normalize()
+args = [a for a in sys.argv[1:] if not a.startswith("--")]; LIVE = not args and "--nolog" not in sys.argv
+asof = pd.Timestamp(args[0]) if args else pd.Timestamp.today().normalize()
 T = T[T.date <= asof]
 D = T[["date", "type", "itas", "crs"]].reset_index(drop=True)
 ns = {"np": np, "pd": pd}
@@ -33,7 +35,7 @@ BANDS = [("0-300", 0, 300, "dd17"), ("301-350", 301, 350, "dd16"), ("351-400", 3
          ("421-430", 421, 430, "dd12"), ("431-440", 431, 440, "dd11"), ("441-450", 441, 450, "dd10"), ("451-460", 451, 460, "dd8"), ("461-470", 461, 470, "dd7"),
          ("471-480", 471, 480, "dd6"), ("481-490", 481, 490, "dd5"), ("491-500", 491, 500, "dd4"), ("501-600", 501, 600, "dd2"), ("601-1200", 601, 1200, "dd1")]
 def snapshots(since):
-    w = T[(T.date >= since) & T["asof"].notna()].drop_duplicates("asof").sort_values("asof")
+    w = T[(T.date >= since) & T["asof"].notna() & (T["dd18"] > 0)].drop_duplicates("asof").sort_values("asof")   # zero bands: no table
     S = pd.DataFrame({"band": [b[0] for b in BANDS], "lo": [b[1] for b in BANDS], "hi": [b[2] for b in BANDS]})
     for _, s in w.iterrows(): S[s["asof"].strftime("%Y-%m-%d")] = [int(s[b[3]]) for b in BANDS]
     return S
@@ -67,7 +69,7 @@ out["types"]["CEC"] = dict(date=str(t_cec.date()), by_size=cec, live_bias=live_b
 # ---------------- sequential pool models (French, healthcare) + adaptive meta
 src = open(f"{B}/bt/seq_models.py").read()
 X = np.arange(0, 1201)
-lastsnap = T[T["asof"].notna()].sort_values("asof").iloc[-1]
+lastsnap = T[T["asof"].notna() & (T["dd18"] > 0)].sort_values("asof").iloc[-1]
 def shape_last():
     d = np.zeros(X.shape)
     for name, lo, hi, k in BANDS:
@@ -137,9 +139,9 @@ for t, v in out["types"].items():
     v["post_rescore_rounds_seen"] = bool(first_after)
     if not first_after and pd.Timestamp(v.get("date", v.get("last_date"))) >= rs:
         v["warning"] = "no-change baseline: no post-Nov 3 round of this type yet; use registry.json (rescore model) for this round"
-json.dump(out, open(f"{L}/forecasts_latest.json", "w"), indent=1, default=str)
+if LIVE: json.dump(out, open(f"{L}/forecasts_latest.json", "w"), indent=1, default=str)
 # log every forecast so the next round can be scored against what was said before it happened
-with open(f"{L}/forecast_history.jsonl", "a") as fh:
+with open(f"{L}/forecast_history.jsonl", "a") if LIVE else open(os.devnull, "w") as fh:
     for t, v in out["types"].items():
         rec = dict(made_at=str(asof.date()), source="next_round", type=t, expected_date=v.get("date", v.get("last_date")), baseline_only=("warning" in v))
         rec["by_size"] = {str(k): dict(forecast=x["forecast"], low=x["low"], high=x["high"]) for k, x in v["by_size"].items()} if "by_size" in v else {"any": dict(forecast=v["forecast"], low=v["low"], high=v["high"])}
