@@ -1,0 +1,84 @@
+{
+ "about": "Express Entry category occupation lists, NOC 2021 codes, copied only from Government of Canada sources. tests/category_lists_test.py converts them to the NOC 2011 codes the simulation uses with Statistics Canada's correspondence table (noc2016v1_3-noc2021v1_0-eng.csv; NOC 2016 V1.3 unit-group codes equal NOC 2011's) and checks work/sandbox/src/tables.py against them. Rule: where Statistics Canada's note says a 2011 code 'continues as' a 2021 code, the 2011 code is on a list exactly when that 2021 code is; otherwise when more than half of its 2021 codes are; an even split counts only if listed in ties_in.",
+ "sources": {
+  "rtp_2023_24": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/report-parliament-cbs-2023-24.html (IRCC 2023-2024 Report to Parliament, 2023 lists; round names in IRCC's rounds data show one 'Version 1' list per category for all rounds Jun 28 2023 - Nov 20 2024)",
+  "rtp_2024_25_annex_b": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/report-parliament-cbs-2024-25.html (Annex B, 2025 lists)",
+  "cbs_page_2026": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations/category-based-selection.html (IRCC, date modified 2026-11-18; read 2026-12-22)",
+  "statcan_corr": "https://www.statcan.gc.ca/en/statistical-programs/document/noc2016v1_3-noc2021v1_0-eng.csv (downloaded 2026-12-22)",
+  "ircc_notice_2026_11_18": "https://www.canada.ca/en/immigration-refugees-citizenship/news/notices/express-entry-updates-top-researchers-continue-contributing-canada-innovation-ecosystem.html (IRCC notice, Nov 18 2026: NOC 41201 no longer eligible for the researchers category; stipend-paid NOC 41200 work now counts)"
+ },
+ "ties_in": [
+  "6331"
+ ],
+ "ties_note": "6331 butchers, meat cutters and fishmongers expired into 63201 butchers (listed) and 65202 meat cutters and fishmongers: kept on, as in production since 2025.",
+ "lists": {
+  "HC_2023": {
+   "source": "rtp_2023_24",
+   "noc2021": "31100 31101 31102 31103 31110 31111 31112 31121 31200 31201 31202 31203 31204 31209 31300 31301 31302 31303 32101 32102 32103 32109 32120 32121 32122 32200 32201 32209 33101 33102 33103 33109 41301 41320 42203"
+  },
+  "STEM_2023": {
+   "source": "rtp_2023_24",
+   "noc2021": "20010 20011 20012 21200 21201 21202 21203 21210 21211 21220 21221 21222 21223 21230 21231 21232 21233 21234 21300 21310 21311 21321 21322 41400"
+  },
+  "TRADES_2023": {
+   "source": "rtp_2023_24",
+   "noc2021": "72014 72106 72200 72300 72310 72400 72402 72405 72406 73200"
+  },
+  "TRANSPORT_2023": {
+   "source": "rtp_2023_24",
+   "noc2021": "70020 72403 72404 72600 72601 72602 72603 72604 73300 93200"
+  },
+  "AGRI_2023": {
+   "source": "rtp_2023_24",
+   "noc2021": "63201 82030 82031"
+  },
+  "HC_2025": {
+   "source": "rtp_2024_25_annex_b",
+   "noc2021": "31112 31201 31110 31121 31102 31302 31300 31203 31111 31209 31120 31303 31202 31200 31301 41300 31100 31101 41301 31103 32104 32123 32111 32101 32201 32120 32121 32122 32129 32109 32102 32124 32103 42201 33101 33102 33103"
+  },
+  "STEM_2025": {
+   "source": "rtp_2024_25_annex_b",
+   "noc2021": "20011 21300 21220 21310 21331 21321 21301 22300 22310 22301 63100"
+  },
+  "TRADES_2025": {
+   "source": "rtp_2024_25_annex_b",
+   "noc2021": "70011 70010 82021 72999 72501 72422 72402 72401 72400 72320 72311 72310 72302 72300 72201 72200 72106 72102 72100 22303 73113 73112 73110 73100 63200"
+  },
+  "EDU": {
+   "source": "rtp_2024_25_annex_b",
+   "noc2021": "41221 41220 42203 42202 43100"
+  },
+  "AGRI_2025": {
+   "source": "rtp_2024_25_annex_b",
+   "noc2021": "63201"
+  },
+  "HC_2026": {
+   "source": "cbs_page_2026",
+   "noc2021": "31100 31101 31102 31103 31110 31111 31112 31120 31121 31200 31201 31202 31203 31209 31300 31301 31302 31303 32101 32102 32103 32104 32109 32111 32120 32121 32122 32123 32124 32129 32201 33101 33102 33103 41300 41301 42201"
+  },
+  "STEM_2026": {
+   "source": "cbs_page_2026",
+   "noc2021": "20011 21220 21300 21301 21310 21321 21331 22300 22301 22310 63100"
+  },
+  "TRADES_2026": {
+   "source": "cbs_page_2026",
+   "noc2021": "22303 70010 70011 72100 72102 72106 72200 72201 72300 72302 72310 72311 72320 72400 72401 72402 72422 72501 72999 73100 73110 73112 73113 82021 63201"
+  },
+  "TRANSPORT_2026": {
+   "source": "cbs_page_2026",
+   "noc2021": "72404 72600 22313 72410"
+  },
+  "PHYS": {
+   "source": "cbs_page_2026",
+   "noc2021": "31100 31101 31102"
+  },
+  "SENIOR": {
+   "source": "cbs_page_2026",
+   "noc2021": "00012 00013 00014 00015"
+  },
+  "RESEARCH": {
+   "source": "cbs_page_2026, ircc_notice_2026_11_18",
+   "noc2021": "41200"
+  }
+ }
+}

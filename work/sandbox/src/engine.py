@@ -15,7 +15,8 @@ D0 = pd.Timestamp('2024-01-01'); day = lambda t: int((pd.Timestamp(t) - D0).days
 BANDS = [('dd17', 0, 300), ('dd16', 301, 350), ('dd15', 351, 400), ('dd14', 401, 410), ('dd13', 411, 420), ('dd12', 421, 430), ('dd11', 431, 440),
          ('dd10', 441, 450), ('dd8', 451, 460), ('dd7', 461, 470), ('dd6', 471, 480), ('dd5', 481, 490), ('dd4', 491, 500), ('dd2', 501, 600), ('dd1', 601, 2000)]
 NB = len(BANDS); BLO = np.array([b[1] for b in BANDS]); BHI = np.array([b[2] for b in BANDS])
-CLASSES = ['in', 'ab', 'in_fr', 'ab_fr']; NOV3 = day('2026-11-03'); FEB18 = day('2026-02-18')
+CLASSES = ['in', 'ab', 'in_fr', 'ab_fr']; NOV3 = day('2026-11-03'); FEB18 = day('2026-02-18'); FEB27_25 = day('2025-02-27')
+list_year = lambda t: '2026' if t >= FEB18 else ('2025' if t >= FEB27_25 else '2023')   # occupation lists in force
 OT = {10: .35, 20: .30, 30: .25, 50: .10}; AT = {50: .35, 70: .55, 100: .10}
 X = np.arange(2001)
 def band_of(s): return np.clip(np.searchsorted(BHI, s), 0, NB - 1)
@@ -94,9 +95,9 @@ class Pool:
                     i = self.code_i[c11]; self._nbs[i] = True; self._nbs_mu[i] = v['pre_mean'][1]; self._nbs_sd[i] = max((v['pre_p90'][1] - v['pre_p10'][1]) / 2.563, 10)
         except Exception:
             self._nbs = None
-        # category signature per code (membership in any 2025 or 2026 list)
+        # category signature per code (membership in the 2023-24, 2025 or 2026 lists)
         self.catmask = {}
-        for when in ('2025-06-01', '2026-06-01'):
+        for when in ('2023-06-01', '2025-06-01', '2026-06-01'):
             for cat, (S, _, _) in TB.cat_sets(when).items():
                 m = np.array([c in S for c in self.codes]); self.catmask[(cat, when[:4])] = m
         self.cats = TB.CATS
@@ -209,7 +210,7 @@ class Pool:
     def pick_noc(self, cls_in, x, t, fr=None):
         """occupation for new/relabelled blocks: IRCC invitee mix by stream x learned category tilts at their score (two stages:
         category signature, then occupation within it)"""
-        yr = '2026' if t >= FEB18 else '2025'; sig, inv = self._sigs(yr); out = np.empty(len(x), np.int16)
+        yr = list_year(t); sig, inv = self._sigs(yr); out = np.empty(len(x), np.int16)
         for incan in (True, False):
             m = np.flatnonzero(cls_in == incan)
             if not len(m): continue
@@ -465,7 +466,7 @@ class Pool:
         if kind == 'FSW': return ~self.incan[ix]                    # shortcut: FSW as candidates abroad (one 2023 round), upgrade if more appear
         if kind in self.cats:
             S, need_cdn, months = TB.cat_sets(D0 + pd.Timedelta(days=t))[kind]
-            m = self.catmask[(kind, '2026' if t >= FEB18 else '2025')][self.noc[ix]]
+            m = self.catmask[(kind, list_year(t))][self.noc[ix]]
             q = float(self.p.get('cat_foreign_q', 0.0))
             if q > 0 and not need_cdn:   # Dec 9: IRCC rule (2025: 6 months, 2026: 12 months, in Canada OR abroad, past 3 years). In-Canada
                 # candidates short of the months in Canada can qualify on foreign experience; a fixed share q of them (stable per person) does.
@@ -641,7 +642,7 @@ class Pool:
                 m = ix[self.incan[ix] == inc]
                 if len(m): self.swap_class(m, ('in' if inc else 'ab') + ('_fr' if make else ''), t)
         elif kind in self.cats:
-            yr = '2026' if t >= FEB18 else '2025'; cm = self.catmask[(kind, yr)]
+            yr = list_year(t); cm = self.catmask[(kind, yr)]
             for inc in (True, False):
                 m = ix[self.incan[ix] == inc]
                 if not len(m): continue
