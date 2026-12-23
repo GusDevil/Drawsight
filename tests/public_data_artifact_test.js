@@ -10,8 +10,9 @@ const path = require('node:path');
       'forecasts.json': {
         types: {CEC: {method: 'private method', next: {models: [{source: 'private identity'}]}}},
         healthcare: {
-          by_week: [{date: '2026-12-24', main_date: '2026-12-24', main: {cutoff: 500}}],
+          by_week: [{date: '2026-12-24', main_date: '2026-12-24', main: {cutoff: 500}, pmf: {'490': 0.5, '491': 0.5}, pmf_sim: {'490': 1}}],
           p_round_in_week: {'2026-12-24': 0.4},
+          tie_lags_days: [65, 101],
           level_model: {coef: [1, 2]},
         },
         week_call: {method: 'private method'},
@@ -49,9 +50,10 @@ const path = require('node:path');
     assert.equal(scorecard.models_by_round['1'][0].source, identity);
     assert.equal(forecasts.types.CEC.method, undefined);
     assert.equal(forecasts.week_call, undefined);
-    assert.deepEqual(forecasts.healthcare, {
-      by_week: [{date: '2026-12-24', main_date: '2026-12-24'}],
+    assert.deepEqual(forecasts.healthcare, {   // the cutoff distribution every score's chance needs; model internals stay out
+      by_week: [{date: '2026-12-24', main_date: '2026-12-24', pmf: {'490': 0.5, '491': 0.5}}],
       p_round_in_week: {'2026-12-24': 0.4},
+      tie_lags_days: [65, 101],
     });
     assert.equal(week.this_week.expected[0].method, undefined);
     assert.equal(week.this_week.expected[0].s_later, undefined);

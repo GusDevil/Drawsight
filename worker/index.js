@@ -30,11 +30,13 @@ async function publicData(name, data) {
   if (name === 'forecasts.json') {
     const hc = data.healthcare;
     if (hc) {
+      // per-score cutoff distributions (blend, equation model, both corners): every score's chance and stress range (Dec 23)
       const fields = ['date', 'main_date', 'cut3500', 'cut3500_best', 'cut3500_worst',
-        'p491', 'p491_best', 'p491_worst'];
+        'pmf', 'pmf_main', 'pmf_corner_worst', 'pmf_corner_best'];
       data.healthcare = {by_week: (hc.by_week || []).map(row =>
         Object.fromEntries(fields.filter(key => key in row).map(key => [key, row[key]]))),
       p_round_in_week: hc.p_round_in_week};
+      if (hc.tie_lags_days) data.healthcare.tie_lags_days = hc.tie_lags_days;   // IRCC tie-break timing of past healthcare rounds
     }
     delete data.week_call;
     for (const entry of Object.values(data.types || {})) delete entry.method;
