@@ -1,8 +1,8 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2026-12-22T20:11",
- "last_run": "2026-12-22T20:11",
+ "last_check": "2026-12-22T21:44",
+ "last_run": "2026-12-22T21:44",
  "last_round_seen": 461,
  "steps": [
   {
@@ -32,7 +32,7 @@
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 33,
+   "seconds": 16,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
@@ -50,218 +50,254 @@
   {
    "step": "simulation A seed 7",
    "status": "ok",
-   "seconds": 132,
+   "seconds": 86,
    "tail": ""
   },
   {
    "step": "simulation B seed 7",
    "status": "ok",
-   "seconds": 133,
+   "seconds": 83,
    "tail": ""
   },
   {
    "step": "simulation worst seed 7",
    "status": "ok",
-   "seconds": 91,
+   "seconds": 62,
    "tail": ""
   },
   {
    "step": "simulation best seed 7",
    "status": "ok",
-   "seconds": 95,
+   "seconds": 60,
    "tail": ""
   },
   {
    "step": "simulation A seed 11",
    "status": "ok",
-   "seconds": 134,
+   "seconds": 85,
    "tail": ""
   },
   {
    "step": "simulation B seed 11",
    "status": "ok",
-   "seconds": 135,
+   "seconds": 81,
    "tail": ""
   },
   {
    "step": "simulation worst seed 11",
    "status": "ok",
-   "seconds": 94,
+   "seconds": 63,
    "tail": ""
   },
   {
    "step": "simulation best seed 11",
    "status": "ok",
-   "seconds": 95,
+   "seconds": 62,
    "tail": ""
   },
   {
    "step": "simulation A seed 12",
    "status": "ok",
-   "seconds": 131,
+   "seconds": 84,
    "tail": ""
   },
   {
    "step": "simulation B seed 12",
    "status": "ok",
-   "seconds": 133,
+   "seconds": 83,
    "tail": ""
   },
   {
    "step": "simulation worst seed 12",
    "status": "ok",
-   "seconds": 94,
+   "seconds": 61,
    "tail": ""
   },
   {
    "step": "simulation best seed 12",
    "status": "ok",
-   "seconds": 93,
+   "seconds": 60,
    "tail": ""
   },
   {
    "step": "simulation A seed 13",
    "status": "ok",
-   "seconds": 133,
+   "seconds": 80,
    "tail": ""
   },
   {
    "step": "simulation B seed 13",
    "status": "ok",
-   "seconds": 133,
+   "seconds": 81,
    "tail": ""
   },
   {
    "step": "simulation worst seed 13",
    "status": "ok",
-   "seconds": 93,
+   "seconds": 60,
    "tail": ""
   },
   {
    "step": "simulation best seed 13",
    "status": "ok",
-   "seconds": 92,
+   "seconds": 60,
    "tail": ""
   },
   {
    "step": "simulation A seed 14",
    "status": "ok",
-   "seconds": 131,
+   "seconds": 83,
    "tail": ""
   },
   {
    "step": "simulation B seed 14",
    "status": "ok",
-   "seconds": 132,
+   "seconds": 82,
    "tail": ""
   },
   {
    "step": "simulation worst seed 14",
    "status": "ok",
-   "seconds": 92,
+   "seconds": 62,
    "tail": ""
   },
   {
    "step": "simulation best seed 14",
    "status": "ok",
-   "seconds": 92,
+   "seconds": 64,
    "tail": ""
   },
   {
    "step": "replay s7",
    "status": "ok",
-   "seconds": 86,
+   "seconds": 58,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay s11",
    "status": "ok",
-   "seconds": 89,
+   "seconds": 59,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay s12",
    "status": "ok",
-   "seconds": 86,
+   "seconds": 58,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay s13",
    "status": "ok",
-   "seconds": 88,
+   "seconds": 58,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay s14",
    "status": "ok",
-   "seconds": 84,
+   "seconds": 57,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay B s7",
    "status": "ok",
-   "seconds": 84,
+   "seconds": 56,
    "tail": ""
   },
   {
    "step": "replay B s11",
    "status": "ok",
-   "seconds": 83,
+   "seconds": 56,
    "tail": ""
   },
   {
    "step": "replay B s12",
    "status": "ok",
-   "seconds": 84,
+   "seconds": 55,
    "tail": ""
   },
   {
    "step": "replay B s13",
    "status": "ok",
-   "seconds": 84,
+   "seconds": 54,
    "tail": ""
   },
   {
    "step": "replay B s14",
    "status": "ok",
-   "seconds": 83,
+   "seconds": 56,
    "tail": ""
   },
   {
    "step": "challenger calibrated_m2_3 s7",
    "status": "ok",
-   "seconds": 84,
+   "seconds": 56,
    "tail": ""
   },
   {
    "step": "challenger calibrated_m2_3 s11",
    "status": "ok",
-   "seconds": 85,
+   "seconds": 56,
    "tail": ""
   },
   {
    "step": "challenger stream_splits_2025 s7",
    "status": "ok",
-   "seconds": 82,
+   "seconds": 55,
    "tail": ""
   },
   {
    "step": "challenger stream_splits_2025 s11",
    "status": "ok",
-   "seconds": 83,
+   "seconds": 56,
+   "tail": ""
+  },
+  {
+   "step": "challenger fsw_offer_policy s7",
+   "status": "ok",
+   "seconds": 56,
+   "tail": ""
+  },
+  {
+   "step": "challenger fsw_offer_policy s11",
+   "status": "ok",
+   "seconds": 56,
+   "tail": ""
+  },
+  {
+   "step": "challenger fsw_offer_policy_high s7",
+   "status": "ok",
+   "seconds": 54,
+   "tail": ""
+  },
+  {
+   "step": "challenger fsw_offer_policy_high s11",
+   "status": "ok",
+   "seconds": 55,
+   "tail": ""
+  },
+  {
+   "step": "challenger pool_mix_by_score s7",
+   "status": "ok",
+   "seconds": 58,
+   "tail": ""
+  },
+  {
+   "step": "challenger pool_mix_by_score s11",
+   "status": "ok",
+   "seconds": 60,
    "tail": ""
   },
   {
    "step": "method tests",
    "status": "ok",
    "seconds": 0,
-   "tail": ".7}, 'median_last4': {'n': 4, 'mae': 45.0, 'p80': 76.0, 'ms': 2431.6}, 'last_size_adj': {'n': 12, 'mae': 21.9, 'p80': 48.3, 'ms': 816.1}, 'ensemble': {'n': 10, 'mae': 28.3, 'p80': 54.0, 'ms': 1247.9}, 'simulation': {'n': 12, 'mae': 77.9, 'p80': 245.6, 'ms': 16635.8}, 'avg_sim_ens': {'n': 8, 'mae': 42.4, 'p80': 128.8, 'ms': 3654.8}, 'avg_sim_size': {'n': 9, 'mae': 35.4, 'p80': 98.7, 'ms': 3222.9}}\n"
+   "tail": ".7}, 'median_last4': {'n': 4, 'mae': 45.0, 'p80': 76.0, 'ms': 2431.6}, 'last_size_adj': {'n': 12, 'mae': 21.9, 'p80': 48.3, 'ms': 816.1}, 'ensemble': {'n': 10, 'mae': 28.3, 'p80': 54.0, 'ms': 1247.9}, 'simulation': {'n': 12, 'mae': 78.2, 'p80': 246.2, 'ms': 16797.8}, 'avg_sim_ens': {'n': 8, 'mae': 42.4, 'p80': 129.5, 'ms': 3685.0}, 'avg_sim_size': {'n': 9, 'mae': 35.5, 'p80': 99.0, 'ms': 3250.5}}\n"
   },
   {
    "step": "pool fit",
    "status": "ok",
    "seconds": 0,
-   "tail": "pool fit {'snapshots': 39, 'match_pct': 99.42, 'baseline_match_pct': 98.99, 'points': {'451': {'median': 0.5, 'p80': 0.95, 'bias': 0.05, 'baseline_median': 0.93}, '471': {'median': 0.5, 'p80': 0.82, 'bias': 0.03, 'baseline_median': 0.76}, '491': {'median': 0.55, 'p80': 0.96, 'bias': 0.04, 'baseline_median': 0.87}, '501': {'median': 0.56, 'p80': 0.87, 'bias': 0.02, 'baseline_median': 1.0}}}\n"
+   "tail": "pool fit {'snapshots': 39, 'match_pct': 99.42, 'baseline_match_pct': 98.99, 'points': {'451': {'median': 0.56, 'p80': 0.93, 'bias': 0.06, 'baseline_median': 0.93}, '471': {'median': 0.51, 'p80': 0.79, 'bias': 0.04, 'baseline_median': 0.76}, '491': {'median': 0.56, 'p80': 0.96, 'bias': 0.05, 'baseline_median': 0.87}, '501': {'median': 0.61, 'p80': 0.89, 'bias': 0.03, 'baseline_median': 1.0}}}\n"
   },
   {
    "step": "category review",
@@ -285,7 +321,7 @@
    "step": "combine",
    "status": "ok",
    "seconds": 0,
-   "tail": ".013, 0.467) pcf 0.685\n2027-01-07 | main 491 0.34 | A 496.7 0.082 | B 501.2 0.013 | FINAL 3500 495.0 (491, 503.3) P491 0.194 (0.01, 0.34) pcf 0.685\n2027-01-21 | main 493 0.265 | A 498.5 0.013 | B 504.0 0.009 | FINAL 3500 497.1 (493, 505.6) P491 0.138 (0.002, 0.265) pcf 0.685\n2027-02-04 | main 495 0.208 | A 500.4 0.011 | B 506.8 0.0 | FINAL 3500 499.3 (495, 507.9) P491 0.107 (0.0, 0.208) pcf 0.685\n"
+   "tail": "3, 0.416) pcf 0.685\n2027-01-07 | main 491 0.34 | A 497.0 0.082 | B 501.1 0.013 | FINAL 3500 495.0 (491, 502.8) P491 0.194 (0.011, 0.34) pcf 0.685\n2027-01-21 | main 493 0.265 | A 498.9 0.013 | B 504.3 0.009 | FINAL 3500 497.3 (493, 505.4) P491 0.138 (0.005, 0.265) pcf 0.685\n2027-02-04 | main 495 0.208 | A 500.6 0.011 | B 506.9 0.001 | FINAL 3500 499.4 (495, 507.8) P491 0.107 (0.0, 0.208) pcf 0.685\n"
   },
   {
    "step": "export",
@@ -314,7 +350,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-22T19:16",
+ "last_feed_ok": "2026-12-22T21:02",
  "pending_rebuild": false,
  "healthcare_combined_available": true,
  "method_review": {
