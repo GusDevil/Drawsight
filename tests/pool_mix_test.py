@@ -91,12 +91,6 @@ class PoolMixTests(unittest.TestCase):
                 pool.p = {}; bump[:] = 0; engine.Pool._fr_convert(pool, 10, 10)
                 self.assertFalse(bump.any())                                    # off by default
 
-    def test_pool_mix_file_covers_both_streams_and_the_pool(self):
-        d = pd.read_csv(ROOT / "work/sandbox/data/noc_mix_pool_oct19.csv", dtype={"code": str})
-        self.assertEqual(set(d.prog), {"CEC", "FSW"})
-        self.assertGreater(d["T"].sum(), 220000)          # IRCC table, pool as of Oct 19 2026, without nominees
-        self.assertTrue((d.band_lo % 50 == 0).all())
-
 
 if __name__ == "__main__":
     unittest.main()

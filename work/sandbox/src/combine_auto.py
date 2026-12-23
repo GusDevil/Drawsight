@@ -59,9 +59,19 @@ def pcf(d):
     mon = week_monday(d)
     if ((T.type == 'CEC') & (T.date >= mon) & (T.date <= pd.Timestamp(d))).any(): return 0.0
     return float(WC['probs'].get('CEC', 0.5))
-def rank_b(x, b):
-    r0 = x['3500']['rank']; above = x['hc_above_491']; n = dict(x['n_eq']); n['491'] -= 1; frac = (r0 - 1 - above) / max(n['491'], 1)
-    return r0 if b == 0 else above + sum(n[str(491 - k)] for k in range(0, b)) + frac * n[str(491 - b)] + 1
+# Dec 23 2026: the simulation's chance a 491 is invited carries its own tested miss (was the rank alone, as if the simulation were exact)
+from math import erf, log, sqrt
+SIG = json.load(open(f'{W}/pipeline/category_tests.json'))['types']['Healthcare']['methods']['simulation']['p80'] / 1.2816
+Phi = lambda x: 0.5 * (1 + erf(x / sqrt(2)))
+def cut_at(x, z):
+    """simulated cutoff at size z; sizes not simulated: straight line in ln(size) through the two nearest simulated sizes"""
+    ks = sorted(int(k) for k in x if k.isdigit())
+    if z in ks: return x[str(z)]['cutoff']
+    lo, hi = (ks[0], ks[1]) if z < ks[0] else (ks[-2], ks[-1]) if z > ks[-1] else (max(k for k in ks if k < z), min(k for k in ks if k > z))
+    return x[str(lo)]['cutoff'] + (log(z) - log(lo)) / (log(hi) - log(lo)) * (x[str(hi)]['cutoff'] - x[str(lo)]['cutoff'])
+def p_invited(c, tie):
+    """a 491 is invited if the round's cutoff is below 491, or at 491 and the profile wins the tie-break; cutoff = c + tested miss"""
+    return Phi((490.5 - c) / SIG) + tie * (Phi((491.5 - c) / SIG) - Phi((490.5 - c) / SIG))
 def stats(runs, piles, corr, b):
     res = {}
     for d in DATES:
@@ -70,7 +80,8 @@ def stats(runs, piles, corr, b):
             for z in SZ:
                 v = [np.mean([r['o']['by_date'][d][z]['cutoff'] for r in runs if r['pile'] == pile and r['cec'] == c]) for c in (True, False)]
                 cut.setdefault(z, []).append(w * v[0] + (1 - w) * v[1] + corr)
-            v = [np.mean([sum(p for zz, p in SP.items() if rank_b(r['o']['by_date'][d], b) <= zz) for r in runs if r['pile'] == pile and r['cec'] == c]) for c in (True, False)]
+            tie = H['by_week'][nearest_main(d)]['p_win_tie_at_491']
+            v = [np.mean([sum(p * p_invited(cut_at(r['o']['by_date'][d], zz) + b, tie) for zz, p in SP.items()) for r in runs if r['pile'] == pile and r['cec'] == c]) for c in (True, False)]
             pp.append(w * v[0] + (1 - w) * v[1])
         res[d] = dict(cut={z: float(np.mean(v)) for z, v in cut.items()}, p491=float(np.mean(pp)))
     return res

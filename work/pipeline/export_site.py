@@ -641,6 +641,12 @@ def collect_live():
         if x['date'] < '2026-11-03': continue
         for m in matched(x):
             LIVE_MISS.setdefault(x['type'], {}).setdefault(m['family'], []).append(abs(m['error']))
+def shown_margin(tp, f):
+    """the type's margin as published: the headline band's own margin when there is a forecast, so the stated margin and the band agree"""
+    m = dict(MARGIN.get(tp) or {})
+    top = ((f or {}).get('models') or [None])[0]
+    if top and top.get('margin') is not None: m.update(p80=top['margin'], basis=top.get('basis') or m.get('basis'))
+    return m
 def margin_for(tp, family, stated=None):
     """Projected margin of one model: its typical miss in walk-forward tests (simulation-based ones never narrower than the strict test),
     or its own stated range, and never narrower than its typical live miss since the Nov 3 rule change. Returns (margin, basis, live misses)."""
@@ -701,7 +707,7 @@ def build_week(mon, live=True):
             s_used = round(later_share(tp, wd), 3) if in_progress and TODAY <= fri else None
             f = type_forecast(tp) if live else None
             exp.append(dict(type=tp, name=TYPES.get(tp, (tp,))[0], p_before_week=round(p0, 3), p_now=round(p_now, 3), s_later=s_used, forecast=f,
-                            margin=MARGIN.get(tp), confidence=TYPES.get(tp, ('', '', '', 'low'))[3], method=TYPES.get(tp, ('', '', ''))[2]))
+                            margin=shown_margin(tp, f), confidence=TYPES.get(tp, ('', '', '', 'low'))[3], method=TYPES.get(tp, ('', '', ''))[2]))
     for e in exp:
         if TODAY <= fri: calendar_fix(e, mon)
     return dict(monday=str(mon.date()), friday=str(fri.date()), grid_week=grid_week(mon), in_progress=in_progress, closed_days=IC.week_notes(mon),
@@ -714,8 +720,10 @@ nxt = None
 if WC.get('week_start') and pd.Timestamp(WC['week_start']) > this_mon:
     nm = pd.Timestamp(WC['week_start'])
     nxt = dict(monday=str(nm.date()), friday=str((nm + pd.Timedelta(days=4)).date()), call_made_at=WC.get('as_of'),
-               expected=[dict(type=t, name=TYPES.get(t, (t,))[0], p_before_week=round(p, 3), p_now=round(p, 3), forecast=type_forecast(t) if t != 'Healthcare' else None,
-                              margin=MARGIN.get(t), confidence=TYPES.get(t, ('', '', '', 'low'))[3]) for t, p in sorted(WC['probs'].items(), key=lambda kv: -kv[1]) if t != 'any_other_category'])
+               expected=[dict(type=t, name=TYPES.get(t, (t,))[0], p_before_week=round(p, 3), p_now=round(p, 3), forecast=f,
+                              margin=shown_margin(t, f), confidence=TYPES.get(t, ('', '', '', 'low'))[3])
+                         for t, p in sorted(WC['probs'].items(), key=lambda kv: -kv[1]) if t != 'any_other_category'
+                         for f in [type_forecast(t) if t != 'Healthcare' else None]])
     hc_next = [d for d in SC.get('dates', []) if monday(d) == nm]
     for e in nxt['expected']:
         if e['type'] == 'Healthcare' and hc_next:
@@ -734,11 +742,12 @@ for tp in TYPES:
     sub = T[T.type == tp]
     if not len(sub) and tp != 'Researchers': continue
     lastr = sub.iloc[-1] if len(sub) else None
-    fc[tp] = dict(name=TYPES[tp][0], kind=TYPES[tp][1], method=TYPES[tp][2], confidence=TYPES[tp][3], margin=MARGIN.get(tp), method_id=TYPES[tp][4],
+    nx = type_forecast(tp) if TYPES[tp][3] not in ('none',) else None
+    fc[tp] = dict(name=TYPES[tp][0], kind=TYPES[tp][1], method=TYPES[tp][2], confidence=TYPES[tp][3], margin=shown_margin(tp, nx), method_id=TYPES[tp][4],
                   tests=CT['types'].get(tp),
                   last=dict(n=int(lastr['round']), date=str(lastr.date.date()), size=int(lastr.itas), cutoff=int(lastr.crs)) if lastr is not None else None,
                   rounds_2026=int(((T.type == tp) & (T.date >= '2026-01-01')).sum()), p_next_draw_week=WC.get('probs', {}).get(tp),
-                  next=type_forecast(tp) if TYPES[tp][3] not in ('none',) else None,
+                  next=nx,
                   history=[dict(date=str(r.date.date()), size=int(r.itas), cutoff=int(r.crs)) for _, r in sub[sub.date >= '2024-01-01'].iterrows()])
 hc = dict(
     as_of=H.get('as_of'), last=H.get('last_healthcare'), days_since_last=H.get('days_since_last_healthcare'),

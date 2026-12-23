@@ -1,6 +1,6 @@
 """Live calibration of stated ranges. Usage: python3 calibrate.py
 Reads comparable, unconditional forecasts from accuracy_all.csv. For each type and source:
-  z = error / (half-width of the stated range / normal quantile of its level)   (z ~ N(0,1) if the ranges are honest)
+  z = error / (half-width of the stated range / normal quantile of its level / factor it used)   (z ~ N(0,1) if the ranges are honest)
   factor = sqrt((sum z^2 + N0) / (n + N0))    shrunk toward 1 with N0 = 8 pseudo-rounds, clipped to [0.8, 2.0], so 1-2 misses can't swing it.
 factor > 1: ranges were too narrow (models widen them); < 1: too wide. Coverage = share of actual cutoffs inside the range.
 Writes live/calibration.json: {type: {source: {...}}}. hc_model.py applies only its own factor to its noise."""
@@ -20,6 +20,7 @@ if len(d):
         raise ValueError("Duplicate source forecast for the same round")
     d["level"] = d.level.fillna(0.9)
     d["sd"] = (d.high - d.low) / 2 / d.level.map(lambda l: NormalDist().inv_cdf((1 + l) / 2))
+    d["sd"] = d.sd / (d.cal.fillna(1.0) if "cal" in d else 1.0)   # ranges logged after widening: measure against the raw spread, as the factor is applied to it
     d["z"] = d.error / d.sd.clip(lower=0.5)
     d["inside"] = (d.actual >= d.low) & (d.actual <= d.high)
     def summ(g):

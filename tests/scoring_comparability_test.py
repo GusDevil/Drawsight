@@ -64,5 +64,19 @@ class ComparableForecastTests(unittest.TestCase):
             self.assertNotIn("_all", calibration["Healthcare"])
 
 
+    def test_calibration_measures_misses_against_the_spread_before_widening(self):
+        with tempfile.TemporaryDirectory() as temp:
+            live = Path(temp) / "ee_model/live"
+            live.mkdir(parents=True)
+            # 80% range 490-510 logged after a 1.5 widening: raw spread = 10 / 1.2816 / 1.5; every miss = 2 raw spreads
+            sd_raw = 10 / 1.2815515655446004 / 1.5
+            rows = [f"{i},Healthcare,hc_model,1000,1000,,500,{2 * sd_raw:.6f},490,510,0.8,1.5" for i in range(20)]
+            (live / "accuracy_all.csv").write_text("round,type,source,size,size_used,scenario,actual,error,low,high,level,cal\n" + "\n".join(rows) + "\n")
+            result = subprocess.run([sys.executable, "-I", str(ROOT / "work/ee_model/live/calibrate.py")],
+                                    env={**os.environ, "EE_BASE": temp}, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            factor = json.loads((live / "calibration.json").read_text())["Healthcare"]["hc_model"]["factor"]
+            self.assertAlmostEqual(factor, ((20 * 4 + 8) / 28) ** 0.5, places=3)   # 1.773, not the 1.247 of the old rule
+
 if __name__ == "__main__":
     unittest.main()

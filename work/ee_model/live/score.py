@@ -73,7 +73,7 @@ for ROUND in T[T["round"] > st["last_scored_round"]].itertuples():
         v = value(h, r); e = v["forecast"] - r.crs
         allrows.append(dict(round=int(r.round), date=str(r.date.date()), type=r.type, size=int(r.itas), actual=int(r.crs), source=src, made_at=h["made_at"],
                             primary=bool(h.get("primary", False)), baseline=bool(h.get("baseline_only", False)), size_used=v["size_used"], scenario=v["scenario"],
-                            forecast=v["forecast"], low=v["low"], high=v["high"], level=v["level"], error=round(e, 1),
+                            forecast=v["forecast"], low=v["low"], high=v["high"], level=v["level"], error=round(e, 1), cal=float(h.get("calibration_factor", 1.0)),
                             in_range=bool(v["low"] <= r.crs <= v["high"]) if not np.isnan(v["low"]) else None))
         if r.type == "Healthcare" and not np.isnan(v["p491"]):
             outcome = 1.0 if r.crs <= 490 else 0.5 if r.crs == 491 else 0.0

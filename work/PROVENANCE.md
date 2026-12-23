@@ -68,7 +68,7 @@ misses that set the published margins), `pipeline/machine_state.json`, `ee_model
 
 Corners (Dec 23: rebuilt as their base setup plus corner settings; tests/provenance_test.py keeps them so). Worst = setup B +
 phys_new_factor 0.15, hc_shift +300, phys_relabel hc_tier, learn_inflow_post 1.0 (full post-reform learning, as documented Dec 9),
-own pile, +2 correction. Best = setup A + phys_new_factor 0.37, hc_shift -300, phys_relabel nonhc_tier, 0.17 pile, no correction.
+own pile, +2 correction. Best = setup A (learn_inflow_post 1.0 since Dec 23) + phys_new_factor 0.37, hc_shift -300, phys_relabel nonhc_tier, 0.17 pile, no correction.
 Until Dec 23 the corners were the Dec 9 setups: no French converters, nominee rule or occupation learning, learn_nom 0, and the
 worst corner learned post-reform arrivals at 0.25 instead of 1.0.
 
@@ -110,7 +110,7 @@ worst corner learned post-reform arrivals at 0.25 instead of 1.0.
 | `fr_convert` | [100, 350, 430, 50] | Fitted | Pool candidates adding a French result: rate and score range fitted on Jul-Dec 2025 French rounds; +50 is the CRS rule. 2026 French 8.38 -> 5.21. |
 | `fr_convert_in` | 0.0 | Fitted | French converters come from abroad: of x1 / x0.25 / x0, x0 matched IRCC open data (invitations by program x score) best (Dec 23). |
 | `learn_post` | true | Fitted | Arrivals keep learning after the Nov 3 reform; out-of-sample Nov 22 -> Dec 6; Dec 13 shortfall reduced (Dec 23 for A). |
-| `learn_inflow_post` | 0.5 | Fitted | Its rate (same test); worst corner 1.0. |
+| `learn_inflow_post` | A 1.0, B 0.5 | Fitted | Its rate. Dec 23: A at 1.0 is closer to IRCC's Dec 13 table, which no setup had seen (seeds 7/11: 539/509 -> 465/493); B at 1.0 was worse on Dec 6 (155/158 -> 211/225) and mixed on Dec 13, so B stays at 0.5. Worst corner 1.0; best corner follows A. |
 | `surge_listed` | [20, 501, 600, 1000] | Fitted | Setup B and the worst corner: continuing high-wage arrival wave at 501-600 (fit Nov 22, test Dec 6). |
 | `surge_kind` | listed | Fitted | Setup B and the worst corner (with surge_listed). |
 | `surge_step` | [1052, 3] | Fitted | Setup B and the worst corner: wave x3 after IRCC's Nov 18 job-offer page update (date official, size fitted on Dec 6 only). |

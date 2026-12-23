@@ -312,6 +312,7 @@ class CombineTests(unittest.TestCase):
         shutil.copy(WORK / "ee_model/data/ircc_rounds.csv", self.work / "ee_model/data")
         shutil.copy(WORK / "pipeline/machine_state.json", self.work / "pipeline")
         shutil.copy(WORK / "pipeline/simulation_capacity.py", self.work / "pipeline")
+        shutil.copy(WORK / "pipeline/category_tests.json", self.work / "pipeline")
 
     def combine(self):
         return subprocess.run(

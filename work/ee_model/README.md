@@ -88,6 +88,10 @@ re-run ingest.py with the same rounds file - NO NEW ROUNDS means the other run a
 Testing: every new script accepts EE_BASE=/path (default /home/claude) and --nolog, so a sandbox copy can be tested safely.
 
 ## Audit log
+Dec 23, 2026 (four independent audits): calibrate.py now undoes the factor each forecast used (hc_model logs calibration_factor;
+score.py carries it as column cal), so the live factor can reach what the misses need. hist/ee_rounds_all.csv rows 3, 11, 54 corrected
+to IRCC's feed. The #458 pool-simulation row removed from accuracy_all.csv: it was added after the round and could not be shown to
+predate the draw. Healthcare P(491): the simulation's share now includes its tested miss (combine_auto.py).
 Dec 23, 2026 (provenance pass): RULE EFFECT v8c installed (nov22/tight/export_rule_effect_v8c.py; v8b is in git
 history; v8b was first rebuilt from the store and reproduced the live file exactly). IRCC's Oct 19 counts
 recomputed on the official 2026 healthcare list (33109 out): 301-400 17.26%, 401-450 15.94%, 451-500 10,015, 501-550 402, near-cutoff

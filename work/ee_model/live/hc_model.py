@@ -230,6 +230,7 @@ else: json.dump(out, open(f"{L}/hc_latest.json", "w"), indent=1)
 if not NOLOG:
     rec = dict(made_at=pd.Timestamp.now().strftime("%Y-%m-%dT%H:%M") if not args else str(asof.date()), source="hc_model", type="Healthcare", primary=True, level=0.8,
                expected_date=out["target_date"], by_size={k: {kk: v[kk] for kk in ("forecast", "low", "high", "p25", "p75", "p491")} for k, v in out["by_size"].items()},
-               size_probs=out["size_probs"], p491_if_healthcare=out["p491_if_healthcare"], p_cec_first=out["p_cec_first"], kappa=out["rule_effect_scale_kappa"])
+               size_probs=out["size_probs"], p491_if_healthcare=out["p491_if_healthcare"], p_cec_first=out["p_cec_first"], kappa=out["rule_effect_scale_kappa"],
+               calibration_factor=round(cal, 3))   # calibrate.py undoes it, so the next factor is measured on the raw spread
     open(f"{L}/forecast_history.jsonl", "a").write(json.dumps(rec) + "\n")
 print(json.dumps(out, indent=1))

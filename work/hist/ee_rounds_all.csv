@@ -1,7 +1,7 @@
 round,date,type,name,itas,crs,rnum
 1,2015-01-31,General,General,779.0,886.0,1
 2,2015-02-07,General,General,779.0,818.0,2
-3,2015-02-20,General,General,849.0,808.0,3
+3,2015-02-20,CEC,General,849.0,808.0,3
 4,2015-02-27,General,General,1187.0,735.0,4
 5,2015-03-20,General,General,1620.0,481.0,5
 6,2015-03-27,General,General,1637.0,453.0,6
@@ -9,7 +9,7 @@ round,date,type,name,itas,crs,rnum
 8,2015-04-17,General,General,715.0,453.0,8
 9,2015-05-22,General,General,1361.0,755.0,9
 10,2015-06-12,General,General,1501.0,482.0,10
-11,2015-06-27,General,General,1575.0,469.0,11
+11,2015-06-26,General,General,1575.0,469.0,11
 12,2015-07-10,General,General,1516.0,463.0,12
 13,2015-07-17,General,General,1581.0,451.0,13
 14,2015-08-07,General,General,1402.0,471.0,14
@@ -52,7 +52,7 @@ round,date,type,name,itas,crs,rnum
 51,2017-01-04,General,General,2902.0,468.0,51
 52,2017-01-11,General,No Program Specified,3334.0,459.0,52
 53,2017-01-25,General,No Program Specified,3508.0,453.0,53
-54,2017-02-08,General,No Program Specified,3664.0,447.0,54
+54,2017-02-08,General,No Program Specified,3644.0,447.0,54
 55,2017-02-22,General,No Program Specified,3611.0,441.0,55
 56,2017-03-01,General,No Program Specified,3884.0,434.0,56
 57,2017-03-24,General,No Program Specified,3749.0,441.0,57

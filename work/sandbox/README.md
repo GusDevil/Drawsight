@@ -350,3 +350,24 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   arrivals at 0.25, not the documented 1.0): rebuilt as base setup + corner settings, kept so by a test; several classes and
   missing methods corrected in work/PROVENANCE.md. Replays (setup A, setup B, challengers) now run one per core (4 on GitHub's
   runner): the slowest challenger needs ~0.8 GB, so 4 at once fit in 16 GB.
+- Four independent audits (IRCC rules, engine logic, statistics, data and publishing; read-only agents). Fixed in this batch:
+  * Privacy: data/noc_mix_pool_oct19.csv (NOC-level counts from IRCC's private Oct 19 table, committed Dec 22) removed with its
+    challenger pool_mix_by_score; the file stays out of this public repository (removed from the repository's history on Dec 23).
+  * Healthcare chance of a 491: the simulation's share now carries its own tested miss (category_tests simulation p80 / 1.2816,
+    normal; the tie-break chance from the equation model) instead of the rank alone. Same runs: Jan 7 0.180 -> 0.201, worst 0.010
+    -> 0.017; this week 0.248 -> 0.255. The apparent +2.2 simulation bias in the healthcare tests is one round (May 2 2025, 500
+    invitations, +28); without it the misses average -0.7, so the +1 correction stays.
+  * Live calibration: forecasts log the factor they used and calibrate.py measures misses against the spread before it, so the
+    factor can grow to what the misses need (it could stall at ~1.2 before). Not yet active: no post-reform healthcare round.
+  * Site: one margin per type (the headline band's own); the card range says the size it assumes; the healthcare timing column is
+    "chance the next healthcare round falls that week" (it was labelled as the chance a round runs that week).
+  * hist/ee_rounds_all.csv rows 3 (type), 11 (date), 54 (size) corrected to IRCC's feed; the #458 simulation call removed from the
+    record (made after the draw by the evidence available; it had been listed with the pre-round calls).
+  * Setup A learns post-reform arrivals at 1.0 (Dec 13 table, unseen by every setup: 539/509 -> 465/493; B at 1.0 was worse on
+    Dec 6, so B stays at 0.5). A re-solve of the within-range placement on the official lists fitted Nov 22 better (420/466 ->
+    357/320) but Dec 6 and Dec 13 slightly worse: not adopted.
+  Open from the audits (next batch): Nov 3 either/or rule for job offers (IRCC CRS page: work experience or a high-wage job offer,
+  not both; offers outside high-wage occupations 0; max 150/140); French converters' second-language points (+~16); old IRCC tables
+  applied after a nominee round they predate (Dec 2025-Feb 2026 replay); look-ahead in the healthcare band lesson drift and in the
+  Oct 19 reset dates (backtest honesty); the healthcare test scores (simulation + bt25 ensemble), not the published (simulation +
+  equation); this week's cards show January values under today's date; newcomers' occupations drawn at their post-points score.
