@@ -1,5 +1,5 @@
 {
- "made_at": "2026-12-22T19:00",
+ "made_at": "2026-12-22T20:11",
  "window_from": "2025-04-13",
  "types": {
   "CEC": {
@@ -703,11 +703,11 @@
     },
     "simulation": {
      "n": 20,
-     "mae": 8.8,
+     "mae": 8.9,
      "within5": 0.3,
      "bias": -4.8,
      "p80": 13.4,
-     "ms": 105.1
+     "ms": 108.2
     },
     "avg_sim_ens": {
      "n": 18,
@@ -719,11 +719,11 @@
     },
     "avg_sim_size": {
      "n": 20,
-     "mae": 7.5,
+     "mae": 7.6,
      "within5": 0.55,
-     "bias": -3.1,
-     "p80": 16.1,
-     "ms": 145.3
+     "bias": -3.2,
+     "p80": 16.8,
+     "ms": 146.5
     }
    },
    "common_n": 18,
@@ -1041,8 +1041,8 @@
      "last_size_adj": 404.1,
      "mean_last3": 408.0,
      "median_last4": 399.0,
-     "simulation": 384.2,
-     "avg_sim_size": 394.2
+     "simulation": 384.1,
+     "avg_sim_size": 394.1
     },
     {
      "round": 460,
@@ -1054,8 +1054,8 @@
      "last_size_adj": 411.9,
      "mean_last3": 414.3,
      "median_last4": 404.0,
-     "simulation": 404.0,
-     "avg_sim_size": 407.9
+     "simulation": 402.6,
+     "avg_sim_size": 407.2
     }
    ]
   },
@@ -2105,21 +2105,21 @@
    "methods": {
     "simulation": {
      "n": 1,
-     "mae": 7.8,
+     "mae": 7.4,
      "within5": 0.0,
-     "bias": -7.8,
-     "p80": 7.8,
-     "ms": 60.8
+     "bias": -7.4,
+     "p80": 7.4,
+     "ms": 54.8
     }
    },
    "common_n": 1,
    "common_mae": {
-    "simulation": 7.8
+    "simulation": 7.4
    },
    "best": null,
    "by_year": {
     "2026": {
-     "simulation": 7.8
+     "simulation": 7.4
     }
    },
    "rows": [
@@ -2129,7 +2129,7 @@
      "type": "Researchers",
      "size": 500,
      "actual": 518,
-     "simulation": 510.2
+     "simulation": 510.6
     }
    ]
   },
