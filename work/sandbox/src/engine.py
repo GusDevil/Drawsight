@@ -461,6 +461,8 @@ class Pool:
         if kind == 'CEC': return self.incan[ix] & (cdn >= 1)
         if kind == 'PNP': return self.nominated[ix]
         if kind == 'French': return self.french[ix]
+        if kind == 'General': return np.ones(len(ix), bool)        # all-program rounds (to 2024; replays from Jan 2022)
+        if kind == 'FSW': return ~self.incan[ix]                    # shortcut: FSW as candidates abroad (one 2023 round), upgrade if more appear
         if kind in self.cats:
             S, need_cdn, months = TB.cat_sets(D0 + pd.Timedelta(days=t))[kind]
             m = self.catmask[(kind, '2026' if t >= FEB18 else '2025')][self.noc[ix]]
@@ -484,13 +486,15 @@ class Pool:
         e = np.flatnonzero(el); oo = e[order(el)]
         pred = int(s[oo[size - 1]]) if len(oo) >= size else (int(s[oo[-1]]) if len(oo) else 0)
         rec = dict(day=t, kind=kind, size=size, pred=pred, actual=actual, n_elig=int(el.sum()))
-        if actual is not None and kind != 'PNP':
+        # a category with no occupation list known on this date (replays before 2025, e.g. 2023 transport) cannot be relabelled
+        known = kind not in self.cats or bool(TB.cat_sets(D0 + pd.Timedelta(days=t))[kind][0])
+        if actual is not None and kind != 'PNP' and known:
             rec.update(self.assimilate(t, kind, size, actual, ix, s, cdn, el))
             el = self.eligible(t, kind, ix, cdn) if kind not in ('CEC', 'French') else self.eligible(t, kind, ix, self.score(t, ix, parts=True)[1])
             s = self.score(t, ix); e = np.flatnonzero(el); oo = e[order(el)]
         if kind == 'PNP' and actual is not None:
             self.nom_beta += self.p['learn_nom'] * np.clip((actual - pred) / 100.0, -1, 1)
-        if actual is not None and self.p.get('exact', True):
+        if actual is not None and self.p.get('exact', True) and known:
             rec['exact_fix'] = self._exact(t, kind, size, int(actual))
             ix = self.ids(); s, cdn = self.score(t, ix, parts=True); el = self.eligible(t, kind, ix, cdn)
             e = np.flatnonzero(el); oo = e[order(el)]

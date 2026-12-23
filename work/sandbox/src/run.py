@@ -14,7 +14,7 @@ def load_events(start, end='2026-12-31', live_snapshot=None):
     for _, x in r.iterrows():
         snap = None
         a = x['asof']
-        if pd.notna(a) and a not in seen:
+        if pd.notna(a) and a not in seen and sum(x[b[0]] for b in E.BANDS) > 0:   # some 2022 rows carry a date but an all-zero table
             seen.add(a); snap = np.array([x[b[0]] for b in E.BANDS], float)
         if x.type == 'Military':
             if snap is not None: ev.append((E.day(x.date), 'snap_only', snap, None))
