@@ -1,8 +1,8 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2026-12-22T21:44",
- "last_run": "2026-12-22T21:44",
+ "last_check": "2026-12-22T23:35",
+ "last_run": "2026-12-22T23:35",
  "last_round_seen": 461,
  "steps": [
   {
@@ -32,13 +32,13 @@
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 16,
+   "seconds": 22,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
    "step": "week_call",
    "status": "ok",
-   "seconds": 1,
+   "seconds": 0,
    "tail": ".034,\n  \"SeniorManagers\": 0.213,\n  \"Transport\": 0.034,\n  \"Military\": 0.048,\n  \"any_other_category\": 0.029\n },\n \"method\": \"smoothed share of draw weeks by draw-weeks-since-last (2025-26, 2026 double weight); Healthcare = half that + half days-since-last lognormal hazard (bt3/iter3_timing.py)\",\n \"healthcare_parts\": {\n  \"week_model\": 0.313,\n  \"days_since_hazard\": 0.196,\n  \"days_since_last\": 122\n }\n}\n"
   },
   {
@@ -50,241 +50,241 @@
   {
    "step": "simulation A seed 7",
    "status": "ok",
-   "seconds": 86,
+   "seconds": 104,
    "tail": ""
   },
   {
    "step": "simulation B seed 7",
    "status": "ok",
-   "seconds": 83,
+   "seconds": 104,
    "tail": ""
   },
   {
    "step": "simulation worst seed 7",
    "status": "ok",
-   "seconds": 62,
+   "seconds": 76,
    "tail": ""
   },
   {
    "step": "simulation best seed 7",
    "status": "ok",
-   "seconds": 60,
+   "seconds": 76,
    "tail": ""
   },
   {
    "step": "simulation A seed 11",
    "status": "ok",
-   "seconds": 85,
+   "seconds": 106,
    "tail": ""
   },
   {
    "step": "simulation B seed 11",
    "status": "ok",
-   "seconds": 81,
+   "seconds": 106,
    "tail": ""
   },
   {
    "step": "simulation worst seed 11",
    "status": "ok",
-   "seconds": 63,
+   "seconds": 76,
    "tail": ""
   },
   {
    "step": "simulation best seed 11",
    "status": "ok",
-   "seconds": 62,
+   "seconds": 76,
    "tail": ""
   },
   {
    "step": "simulation A seed 12",
    "status": "ok",
-   "seconds": 84,
+   "seconds": 106,
    "tail": ""
   },
   {
    "step": "simulation B seed 12",
    "status": "ok",
-   "seconds": 83,
+   "seconds": 105,
    "tail": ""
   },
   {
    "step": "simulation worst seed 12",
    "status": "ok",
-   "seconds": 61,
+   "seconds": 76,
    "tail": ""
   },
   {
    "step": "simulation best seed 12",
    "status": "ok",
-   "seconds": 60,
+   "seconds": 76,
    "tail": ""
   },
   {
    "step": "simulation A seed 13",
    "status": "ok",
-   "seconds": 80,
+   "seconds": 104,
    "tail": ""
   },
   {
    "step": "simulation B seed 13",
    "status": "ok",
-   "seconds": 81,
+   "seconds": 104,
    "tail": ""
   },
   {
    "step": "simulation worst seed 13",
    "status": "ok",
-   "seconds": 60,
+   "seconds": 76,
    "tail": ""
   },
   {
    "step": "simulation best seed 13",
    "status": "ok",
-   "seconds": 60,
+   "seconds": 75,
    "tail": ""
   },
   {
    "step": "simulation A seed 14",
    "status": "ok",
-   "seconds": 83,
+   "seconds": 106,
    "tail": ""
   },
   {
    "step": "simulation B seed 14",
    "status": "ok",
-   "seconds": 82,
+   "seconds": 106,
    "tail": ""
   },
   {
    "step": "simulation worst seed 14",
    "status": "ok",
-   "seconds": 62,
+   "seconds": 78,
    "tail": ""
   },
   {
    "step": "simulation best seed 14",
    "status": "ok",
-   "seconds": 64,
+   "seconds": 75,
    "tail": ""
   },
   {
    "step": "replay s7",
    "status": "ok",
-   "seconds": 58,
+   "seconds": 70,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay s11",
    "status": "ok",
-   "seconds": 59,
+   "seconds": 72,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay s12",
    "status": "ok",
-   "seconds": 58,
+   "seconds": 69,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay s13",
    "status": "ok",
-   "seconds": 58,
+   "seconds": 70,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay s14",
    "status": "ok",
-   "seconds": 57,
+   "seconds": 72,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay B s7",
    "status": "ok",
-   "seconds": 56,
+   "seconds": 70,
    "tail": ""
   },
   {
    "step": "replay B s11",
    "status": "ok",
-   "seconds": 56,
+   "seconds": 70,
    "tail": ""
   },
   {
    "step": "replay B s12",
    "status": "ok",
-   "seconds": 55,
+   "seconds": 69,
    "tail": ""
   },
   {
    "step": "replay B s13",
    "status": "ok",
-   "seconds": 54,
+   "seconds": 70,
    "tail": ""
   },
   {
    "step": "replay B s14",
    "status": "ok",
-   "seconds": 56,
+   "seconds": 73,
    "tail": ""
   },
   {
    "step": "challenger calibrated_m2_3 s7",
    "status": "ok",
-   "seconds": 56,
+   "seconds": 72,
    "tail": ""
   },
   {
    "step": "challenger calibrated_m2_3 s11",
    "status": "ok",
-   "seconds": 56,
+   "seconds": 69,
    "tail": ""
   },
   {
    "step": "challenger stream_splits_2025 s7",
    "status": "ok",
-   "seconds": 55,
+   "seconds": 68,
    "tail": ""
   },
   {
    "step": "challenger stream_splits_2025 s11",
    "status": "ok",
-   "seconds": 56,
+   "seconds": 72,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy s7",
    "status": "ok",
-   "seconds": 56,
+   "seconds": 69,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy s11",
    "status": "ok",
-   "seconds": 56,
+   "seconds": 69,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy_high s7",
    "status": "ok",
-   "seconds": 54,
+   "seconds": 70,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy_high s11",
    "status": "ok",
-   "seconds": 55,
+   "seconds": 72,
    "tail": ""
   },
   {
    "step": "challenger pool_mix_by_score s7",
    "status": "ok",
-   "seconds": 58,
+   "seconds": 74,
    "tail": ""
   },
   {
    "step": "challenger pool_mix_by_score s11",
    "status": "ok",
-   "seconds": 60,
+   "seconds": 74,
    "tail": ""
   },
   {
@@ -350,7 +350,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-22T21:02",
+ "last_feed_ok": "2026-12-22T22:43",
  "pending_rebuild": false,
  "healthcare_combined_available": true,
  "method_review": {
