@@ -549,10 +549,10 @@ def weekcall_for(mon):
     c = [h for h in H_ALL if h.get('type') == 'weekcall' and h.get('week_start') == str(mon.date()) and pd.Timestamp(h['made_at']) < mon]
     return max(c, key=lambda h: pd.Timestamp(h['made_at'])) if c else None
 WD = T[T.date >= '2025-01-01'].assign(wd=lambda x: x.date.dt.weekday)
-def later_share(tp, wd_today):
+def later_share(tp, wd_today, mon):
     g = WD[WD.type == tp].wd
     if len(g) < 5: g = WD[~WD.type.isin(['PNP', 'CEC', 'French'])].wd
-    return float(((g > wd_today).sum() + 0.5 * (g == wd_today).sum()) / max(len(g), 1))
+    return IC.later_open_share(list(g), mon, wd_today)   # closed days left in the week count for nothing (Dec 23 audit)
 def family(src, primary):
     sl = str(src).lower()
     if sl == 'experimental equal-weight blend (display only)': return 'Experimental equal-weight blend'
@@ -668,7 +668,8 @@ def margin_for(tp, family, stated=None):
         base, basis = MARGIN[tp].get('p80'), 'typical miss in tests'
     elif m:
         own = p80_of(tp, m)
-        if tp in SMALL_TYPES or own is None or (CT['types'].get(tp, {}).get('methods', {}).get(m, {}).get('n', 0) < 3):
+        pooled = tp in SMALL_TYPES or own is None or (CT['types'].get(tp, {}).get('methods', {}).get(m, {}).get('n', 0) < 3)
+        if pooled:
             own = eb80(tp, m) or (CT.get('pooled_small', {}).get(m) or {}).get('p80', own)
         # simulation-based: never narrower than the best strictly walk-forward-tested method for this type (pooled for small types)
         strict = None
@@ -676,7 +677,7 @@ def margin_for(tp, family, stated=None):
             meths = CT['types'].get(tp, {}).get('methods', {})
             sp = [v['p80'] for k, v in meths.items() if k in ('repeat_last', 'mean_last3', 'median_last4', 'last_size_adj', 'ensemble') and v.get('n', 0) >= 3]
             strict = min(sp) if sp and tp not in SMALL_TYPES else (eb80(tp, 'last_size_adj') or (CT.get('pooled_small', {}).get('last_size_adj') or {}).get('p80'))
-        base = max([v for v in (own, strict) if v is not None], default=None); basis = 'typical miss in tests'
+        base = max([v for v in (own, strict) if v is not None], default=None); basis = 'typical miss in tests' + (' of all small categories' if pooled else '')
     if base is None and stated is not None: base, basis = stated, 'its stated range'
     live = LIVE_MISS.get(tp, {}).get(family, [])
     if live:
@@ -724,9 +725,9 @@ def build_week(mon, live=True):
         for tp, p0 in sorted(call['probs'].items(), key=lambda kv: -kv[1]):
             if tp == 'any_other_category' or tp in ran: continue
             if TODAY > fri: p_now = 0.0
-            elif in_progress: s = later_share(tp, wd); p_now = p0 * s / (1 - p0 + p0 * s)
+            elif in_progress: s = later_share(tp, wd, mon); p_now = p0 * s / (1 - p0 + p0 * s)
             else: p_now = p0
-            s_used = round(later_share(tp, wd), 3) if in_progress and TODAY <= fri else None
+            s_used = round(later_share(tp, wd, mon), 3) if in_progress and TODAY <= fri else None
             f = type_forecast(tp) if live else None
             exp.append(dict(type=tp, name=TYPES.get(tp, (tp,))[0], p_before_week=round(p0, 3), p_now=round(p_now, 3), s_later=s_used, forecast=f,
                             margin=shown_margin(tp, f), confidence=TYPES.get(tp, ('', '', '', 'low'))[3], method=TYPES.get(tp, ('', '', ''))[2]))

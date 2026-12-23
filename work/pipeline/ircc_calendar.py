@@ -141,6 +141,13 @@ def place_in_week(monday, dates, today=None):
     return later[0] if later else openers[-1]
 
 
+def later_open_share(weekdays, monday, wd_today):
+    """Share of a type's past rounds (their weekdays, Mon=0) still possible in the week of monday once wd_today is half gone: open days
+    after it, and half of it if it is open. Closed days count for nothing, so a closed Thursday before a closed Friday gives 0."""
+    ok = {d.weekday() for d in open_days(monday)}
+    return (sum(w > wd_today and w in ok for w in weekdays) + 0.5 * sum(w == wd_today and w in ok for w in weekdays)) / max(len(weekdays), 1)
+
+
 def open_share(monday, dates, today=None, floor=0.25, months=12):
     """Chance multiplier for a type in a week with closed days.
 

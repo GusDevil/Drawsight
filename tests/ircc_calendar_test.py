@@ -28,3 +28,15 @@ def test_closed_days_lower_chance():
     fridays = [dt.date(2026, 11, 6) + dt.timedelta(days=7 * i) for i in range(6)]
     assert C.open_share("2026-12-14", fridays) == 1.0
     assert C.open_share("2026-12-21", fridays) < 1.0
+
+
+def test_later_share_skips_closed_days():
+    wds = [1, 2, 2, 3, 3, 3]   # past rounds: a Tuesday, two Wednesdays, three Thursdays
+    assert C.later_open_share(wds, "2026-12-14", 2) == (3 + 0.5 * 2) / 6   # ordinary week: the Thursdays are still to come
+    assert C.later_open_share(wds, "2026-12-21", 2) == 0.5 * 2 / 6         # Dec 24-25 closed: only the rest of Wednesday
+    assert C.later_open_share(wds, "2026-12-21", 3) == 0                   # closed Thursday, closed Friday: nothing left
+
+
+def load_tests(loader, tests, pattern):   # CI runs unittest discovery, which skips plain test functions
+    import unittest
+    return unittest.TestSuite(unittest.FunctionTestCase(f) for n, f in sorted(globals().items()) if n.startswith('test_'))
