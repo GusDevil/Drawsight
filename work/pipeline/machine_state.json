@@ -1,14 +1,14 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2026-12-23T05:27",
- "last_run": "2026-12-23T05:27",
+ "last_check": "2026-12-23T07:01",
+ "last_run": "2026-12-23T07:01",
  "last_round_seen": 461,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
-   "seconds": 1,
+   "seconds": 2,
    "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 5e387b915a3cdd6d4781881cc867edd31546b068804b93455a6f4ab65d49c9db\n"
   },
   {
@@ -32,7 +32,7 @@
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 16,
+   "seconds": 20,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
@@ -48,306 +48,6 @@
    "tail": "raw_week\": 0.074,\n \"next_healthcare_round\": {\n  \"p491_invited\": 0.24,\n  \"p_round_in_week\": {\n   \"2026-12-24\": 0.103,\n   \"2027-01-07\": 0.196,\n   \"2027-01-21\": 0.117,\n   \"2027-02-04\": 0.094,\n   \"2027-02-18\": 0.076,\n   \"2027-03-04\": 0.062,\n   \"later\": 0.351\n  },\n  \"note\": \"chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date\"\n }\n}\n"
   },
   {
-   "step": "simulation A seed 7",
-   "status": "ok",
-   "seconds": 101,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 7",
-   "status": "ok",
-   "seconds": 102,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 7",
-   "status": "ok",
-   "seconds": 66,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 7",
-   "status": "ok",
-   "seconds": 66,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 11",
-   "status": "ok",
-   "seconds": 103,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 11",
-   "status": "ok",
-   "seconds": 101,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 11",
-   "status": "ok",
-   "seconds": 65,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 11",
-   "status": "ok",
-   "seconds": 68,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 12",
-   "status": "ok",
-   "seconds": 101,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 12",
-   "status": "ok",
-   "seconds": 100,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 12",
-   "status": "ok",
-   "seconds": 68,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 12",
-   "status": "ok",
-   "seconds": 69,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 13",
-   "status": "ok",
-   "seconds": 104,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 13",
-   "status": "ok",
-   "seconds": 103,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 13",
-   "status": "ok",
-   "seconds": 68,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 13",
-   "status": "ok",
-   "seconds": 67,
-   "tail": ""
-  },
-  {
-   "step": "simulation A seed 14",
-   "status": "ok",
-   "seconds": 101,
-   "tail": ""
-  },
-  {
-   "step": "simulation B seed 14",
-   "status": "ok",
-   "seconds": 102,
-   "tail": ""
-  },
-  {
-   "step": "simulation worst seed 14",
-   "status": "ok",
-   "seconds": 66,
-   "tail": ""
-  },
-  {
-   "step": "simulation best seed 14",
-   "status": "ok",
-   "seconds": 64,
-   "tail": ""
-  },
-  {
-   "step": "replay s11",
-   "status": "ok",
-   "seconds": 68,
-   "tail": "rounds 118\n"
-  },
-  {
-   "step": "replay s7",
-   "status": "ok",
-   "seconds": 68,
-   "tail": "rounds 118\n"
-  },
-  {
-   "step": "replay s12",
-   "status": "ok",
-   "seconds": 66,
-   "tail": "rounds 118\n"
-  },
-  {
-   "step": "replay s13",
-   "status": "ok",
-   "seconds": 70,
-   "tail": "rounds 118\n"
-  },
-  {
-   "step": "replay s14",
-   "status": "ok",
-   "seconds": 66,
-   "tail": "rounds 118\n"
-  },
-  {
-   "step": "replay B s7",
-   "status": "ok",
-   "seconds": 71,
-   "tail": ""
-  },
-  {
-   "step": "replay B s11",
-   "status": "ok",
-   "seconds": 72,
-   "tail": ""
-  },
-  {
-   "step": "replay B s12",
-   "status": "ok",
-   "seconds": 68,
-   "tail": ""
-  },
-  {
-   "step": "replay B s13",
-   "status": "ok",
-   "seconds": 66,
-   "tail": ""
-  },
-  {
-   "step": "replay B s14",
-   "status": "ok",
-   "seconds": 66,
-   "tail": ""
-  },
-  {
-   "step": "challenger calibrated_m2_3 s7",
-   "status": "ok",
-   "seconds": 67,
-   "tail": ""
-  },
-  {
-   "step": "challenger calibrated_m2_3 s11",
-   "status": "ok",
-   "seconds": 66,
-   "tail": ""
-  },
-  {
-   "step": "challenger stream_splits_2025 s7",
-   "status": "ok",
-   "seconds": 59,
-   "tail": ""
-  },
-  {
-   "step": "challenger stream_splits_2025 s11",
-   "status": "ok",
-   "seconds": 64,
-   "tail": ""
-  },
-  {
-   "step": "challenger fsw_offer_policy s7",
-   "status": "ok",
-   "seconds": 66,
-   "tail": ""
-  },
-  {
-   "step": "challenger fsw_offer_policy s11",
-   "status": "ok",
-   "seconds": 65,
-   "tail": ""
-  },
-  {
-   "step": "challenger fsw_offer_policy_high s7",
-   "status": "ok",
-   "seconds": 67,
-   "tail": ""
-  },
-  {
-   "step": "challenger fsw_offer_policy_high s11",
-   "status": "ok",
-   "seconds": 65,
-   "tail": ""
-  },
-  {
-   "step": "challenger pool_mix_by_score s7",
-   "status": "ok",
-   "seconds": 70,
-   "tail": ""
-  },
-  {
-   "step": "challenger pool_mix_by_score s11",
-   "status": "ok",
-   "seconds": 72,
-   "tail": ""
-  },
-  {
-   "step": "challenger start_2015 s7",
-   "status": "ok",
-   "seconds": 183,
-   "tail": ""
-  },
-  {
-   "step": "challenger start_2015 s11",
-   "status": "ok",
-   "seconds": 182,
-   "tail": ""
-  },
-  {
-   "step": "challenger no_french_convert s7",
-   "status": "ok",
-   "seconds": 60,
-   "tail": ""
-  },
-  {
-   "step": "challenger no_french_convert s11",
-   "status": "ok",
-   "seconds": 62,
-   "tail": ""
-  },
-  {
-   "step": "challenger start_2015_official s7",
-   "status": "ok",
-   "seconds": 231,
-   "tail": ""
-  },
-  {
-   "step": "challenger start_2015_official s11",
-   "status": "ok",
-   "seconds": 228,
-   "tail": ""
-  },
-  {
-   "step": "method tests",
-   "status": "ok",
-   "seconds": 0,
-   "tail": "7}, 'median_last4': {'n': 4, 'mae': 45.0, 'p80': 76.0, 'ms': 2431.6}, 'last_size_adj': {'n': 12, 'mae': 21.9, 'p80': 48.3, 'ms': 816.1}, 'ensemble': {'n': 10, 'mae': 28.3, 'p80': 54.0, 'ms': 1247.9}, 'simulation': {'n': 12, 'mae': 76.2, 'p80': 250.6, 'ms': 15829.2}, 'avg_sim_ens': {'n': 8, 'mae': 41.0, 'p80': 114.2, 'ms': 3267.7}, 'avg_sim_size': {'n': 9, 'mae': 34.1, 'p80': 101.2, 'ms': 2874.3}}\n"
-  },
-  {
-   "step": "pool fit",
-   "status": "ok",
-   "seconds": 0,
-   "tail": "pool fit {'snapshots': 38, 'match_pct': 99.37, 'baseline_match_pct': 98.98, 'points': {'451': {'median': 0.56, 'p80': 0.94, 'bias': 0.02, 'baseline_median': 1.0}, '471': {'median': 0.52, 'p80': 0.79, 'bias': -0.0, 'baseline_median': 0.76}, '491': {'median': 0.66, 'p80': 0.99, 'bias': 0.0, 'baseline_median': 0.92}, '501': {'median': 0.64, 'p80': 0.92, 'bias': -0.02, 'baseline_median': 1.01}}}\n"
-  },
-  {
-   "step": "category review",
-   "status": "ok",
-   "seconds": 0,
-   "tail": "CATEGORY REVIEW: 11 compared, 5 not compared; 0 retrospective flags\n"
-  },
-  {
-   "step": "method selector",
-   "status": "ok",
-   "seconds": 0,
-   "tail": "METHOD SELECTOR: 0 events, 0 switches\n"
-  },
-  {
    "step": "learn_weights",
    "status": "ok",
    "seconds": 0,
@@ -357,7 +57,7 @@
    "step": "combine",
    "status": "ok",
    "seconds": 0,
-   "tail": "0.013, 0.394) pcf 0.612\n2027-01-07 | main 491 0.34 | A 496.5 0.074 | B 501.3 0.013 | FINAL 3500 494.9 (491, 503.1) P491 0.192 (0.01, 0.34) pcf 0.612\n2027-01-21 | main 493 0.266 | A 498.7 0.013 | B 504.5 0.007 | FINAL 3500 497.3 (493, 505.5) P491 0.138 (0.003, 0.266) pcf 0.612\n2027-02-04 | main 495 0.206 | A 500.5 0.01 | B 507.5 0.0 | FINAL 3500 499.5 (495, 508.0) P491 0.105 (0.0, 0.206) pcf 0.612\n"
+   "tail": "013, 0.394) pcf 0.612\n2027-01-07 | main 491 0.34 | A 495.8 0.097 | B 500.3 0.013 | FINAL 3500 494.5 (491, 503.1) P491 0.198 (0.01, 0.34) pcf 0.612\n2027-01-21 | main 493 0.266 | A 498.0 0.062 | B 503.6 0.01 | FINAL 3500 496.9 (493, 505.5) P491 0.151 (0.003, 0.266) pcf 0.612\n2027-02-04 | main 495 0.206 | A 499.5 0.012 | B 506.3 0.004 | FINAL 3500 498.9 (495, 508.0) P491 0.107 (0.0, 0.206) pcf 0.612\n"
   },
   {
    "step": "export",
@@ -386,7 +86,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-23T04:23",
+ "last_feed_ok": "2026-12-23T07:00",
  "pending_rebuild": false,
  "healthcare_combined_available": true,
  "method_review": {
