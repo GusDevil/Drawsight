@@ -37,7 +37,7 @@ A changed input, model, configuration, schedule date or target invalidates parti
 Zero-in-every-seed probabilities remain explicitly unresolved. Reaching an MCSE target
 measures random-seed noise only; it does not establish accuracy, model validity, or represent uncertainty
 from missing data and policy assumptions. Repeated MCSE checks are not a guaranteed sequential confidence
-procedure. Category replays run at most two seeds concurrently, then compare the same completed seed
+procedure. Category replays (setup A, setup B, then challengers) run one per core, then compare the same completed seed
 set; a failed replay blocks method tests and publication. On interruption or timeout their worker
 process groups are stopped, and a pending validation marker forces the complete replay and comparison
 to be retried before publication. They continue to exclude infeasible
@@ -344,3 +344,9 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   nominee rounds invite every nominee (was 95%). (3) Healthcare tie-break lags checked against IRCC's feed (drawCutOff): 10/10.
   Found, not changed: on Oct 20 the simulated healthcare share inside 451-500 sits at 451-470 (24%, 22%) and is thin at 481-500
   (5.6%, 1.4%); IRCC gives only the 50-point total, so this rests on the fitted solve (pile 0.17 scenario brackets it).
+- Independent review of the register (separate agent, read-only) found: the nominee-round fix had gone into an unreachable branch
+  (now at the top of the loop: every nominee; IRCC's 2026 sizes were a median 100.6% of the 601+ count, 92-103%, not 99-101%);
+  the corners were still the Dec 9 setups (no French converters, nominee rule or occupation learning; worst learned post-reform
+  arrivals at 0.25, not the documented 1.0): rebuilt as base setup + corner settings, kept so by a test; several classes and
+  missing methods corrected in work/PROVENANCE.md. Replays (setup A, setup B, challengers) now run one per core (4 on GitHub's
+  runner): the slowest challenger needs ~0.8 GB, so 4 at once fit in 16 GB.

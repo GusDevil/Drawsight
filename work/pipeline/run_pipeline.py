@@ -18,7 +18,7 @@ sys.path.insert(0, P)
 from live_pool_snapshot import select as select_live_pool_snapshot
 from scoring_comparability import comparable_forecasts
 from simulation_capacity import validate_healthcare, validate_standing
-from category_replay import ReplayCancelled, ReplayProcesses, load_replays, run_replays, validate_replay_seeds
+from category_replay import ReplayCancelled, ReplayProcesses, load_replays, run_jobs, run_replays, validate_replay_seeds
 from adaptive_simulation import (
     compatible_model_identity, compatible_pending_identity, input_identity, precision_identity,
     precision_outputs_match_standing, run_adaptive, simulation_output_hashes,
@@ -419,19 +419,19 @@ if simulation_ok and (simulation_needed or replay_retry or replay_stale):
         save_state()
         sys.exit(1)
     replay_processes = ReplayProcesses()
-    replay_results = run_replays(
-        simulation_seeds,
-        lambda seed: run(f'replay s{seed}', [sys.executable, 'src/category_bt.py', str(seed)],
-                         cwd=SBX, timeout=1800, command_runner=replay_processes.run)[0],
-        cancel=replay_processes.cancel, handle_termination=True,
-    )
+    cores = os.cpu_count() or 2   # replays are independent single-core processes: one per core (Dec 23; was 2, then B and challengers 1 at a time)
+    def replay(name, args):
+        return run(name, [sys.executable, 'src/category_bt.py'] + args, cwd=SBX, timeout=1800, command_runner=replay_processes.run)[0]
+    replay_results = run_replays(simulation_seeds, lambda seed: replay(f'replay s{seed}', [str(seed)]),
+                                 cancel=replay_processes.cancel, handle_termination=True, workers=cores)
     if all(replay_results):   # setup B too: the site averages setups A and B, so the tests score that average
-        replay_results = [run(f'replay B s{seed}', [sys.executable, 'src/category_bt.py', str(seed), 'B'], cwd=SBX, timeout=1800)[0]
-                          for seed in simulation_seeds]
+        replay_results = run_replays(simulation_seeds, lambda seed: replay(f'replay B s{seed}', [str(seed), 'B']),
+                                     cancel=replay_processes.cancel, handle_termination=True, workers=cores)
     challengers = jl(f'{SBX}/data/config_challengers.json', {}) if all(replay_results) else {}
-    for name in challengers.get('challengers', {}):   # forward tests of other settings, scored only on rounds after registration
-        for seed in challengers['seeds']:
-            run(f'challenger {name} s{seed}', [sys.executable, 'src/category_bt.py', str(seed), name], cwd=SBX, timeout=1800)
+    jobs = [(name, seed) for name in challengers.get('challengers', {}) for seed in challengers['seeds']]
+    if jobs:   # forward tests of other settings, scored only on rounds after registration
+        run_jobs(jobs, lambda job: replay(f'challenger {job[0]} s{job[1]}', [str(job[1]), job[0]]),
+                 cancel=replay_processes.cancel, handle_termination=True, workers=cores)
     tests_ok = run('method tests', PY + [f'{P}/category_tests.py'], cwd=P)[0] if all(replay_results) else False
     if not tests_ok:
         st.update(status='review', pending_rebuild=True, last_run=NOW())

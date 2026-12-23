@@ -32,8 +32,8 @@ What the assumptions do to accuracy: see "Sensitivity" at the end.
 | `recon/post_nov3_nophys.json` | Off | Occupation-by-score reconstruction; read only with noc_by_score (not set). |
 | `sandbox/data/config_AF9.json` | Fitted | Setup A (section 2). |
 | `sandbox/data/config_BF9.json` | Fitted | Setup B (section 2). |
-| `sandbox/data/config_corner_worst9.json` | Assumption | Worst-case corner (section 2). |
-| `sandbox/data/config_corner_best9.json` | Assumption | Best-case corner (section 2). |
+| `sandbox/data/config_corner_worst9.json` | Assumption | Worst-case corner = setup B + corner settings (section 2). |
+| `sandbox/data/config_corner_best9.json` | Assumption | Best-case corner = setup A + corner settings (section 2). |
 | `sandbox/data/config_challengers.json` | Fitted | Forward-tested alternatives; none feeds the published numbers unless the method selector promotes it. |
 | `ee_model/live/hc_rule_effect.json` | Derived | Nov 3 rule effect for the main model: structural simulation (nov22/tight/export_rule_effect_v8c.py with the model store's posterior; v8b rebuilt Dec 23: identical to the live file). Inputs in section 5. Dec 23: official healthcare counts (33109 out). |
 | `ee_model/live/err90.json` | Derived | 90% of absolute misses in the 2025-26 walk-forward backtests (IRCC rounds). |
@@ -50,19 +50,27 @@ What the assumptions do to accuracy: see "Sensitivity" at the end.
 | `pipeline/noc_2021.json` | Official | NOC 2021 titles (Statistics Canada), display only. |
 | `pipeline/pool_observations.json` | Official | IRCC pool tables as published with each round. |
 | `pipeline/category_methods.json` | Fitted | Which method each round type uses (walk-forward tests, category_tests.py). |
-| `pipeline/approved_model_weights.json` | Fitted | Combination weights approved by the walk-forward rule. |
+| `pipeline/approved_model_weights.json` | Assumption | Healthcare headline = 50/50 blend of the simulation and the equation model (the owner's both-models rule). learn_weights.py only proposes weights; none has been promoted, and no healthcare round since Nov 3 has been scored. |
 | `pipeline/simulation_settings.json` | Assumption | Seeds 7/11/12/13/14 and precision targets (1-point cutoff MCSE, 1-point probability MCSE). |
 | `pipeline/method_state.json` | Derived | Method selector state (promotion paused). |
 | `hw/hw_list.py` | Official | IRCC Nov 3 2026 high-wage occupation list and tiers (+20/+40/+70); identical to IRCC's page (186 codes, checked Dec 23). |
 | `hw/cec_listed.py` | Assumption | Manual NOC 2011 concordance of tiers for the top-110 CEC occupations (one 2011 code can hold several 2021 codes). |
 | `recon/crs.py` | Official | Exact CRS grid (IRCC criteria); verified on hand cases incl. 491. |
-| `sandbox/data/category_lists_official.json` | Official | Category lists copied from Government of Canada pages (Reports to Parliament 2023-24, 2024-25 Annex B; category-based selection page modified 2026-11-18; IRCC notice Nov 18 2026). tests/category_lists_test.py checks src/tables.py against them. |
-| `sandbox/data/noc2016v1_3-noc2021v1_0-eng.csv` | Official | Statistics Canada NOC 2016->2021 correspondence (2016 V1.3 unit groups = NOC 2011 codes). |
+| `sandbox/data/category_lists_official.json` | Official | Read by tests and builders, not at run time. Category lists copied from Government of Canada pages (Reports to Parliament 2023-24, 2024-25 Annex B; category-based selection page modified 2026-11-18; IRCC notice Nov 18 2026). tests/category_lists_test.py checks src/tables.py against them. |
+| `sandbox/data/noc2016v1_3-noc2021v1_0-eng.csv` | Official | Read by tests and builders, not at run time. Statistics Canada NOC 2016->2021 correspondence (2016 V1.3 unit groups = NOC 2011 codes). |
 
-Simulation outputs (`sandbox/data/r<round><time>*.json`, `catbt_*.json`, `poolfit_*.json`, `standing.json`) and the machine's own
-state files are produced by the machine from the inputs above.
+Machine outputs that later steps read, all produced each run from the inputs above: simulation runs (`sandbox/data/r<round><time>*.json`,
+`standing.json`, `scenarios_final_current.json`), replays (`catbt_*.json`, `poolfit_*.json`), `pipeline/category_tests.json` (walk-forward
+misses that set the published margins), `pipeline/machine_state.json`, `ee_model/live/hc_latest.json`, `forecasts_latest.json`, and score.py's
+`state.json`, `p491_log.csv`, `weekcall_log.csv`.
 
 ## 2. Simulation settings (setups A and B, and the two corners)
+
+Corners (Dec 23: rebuilt as their base setup plus corner settings; tests/provenance_test.py keeps them so). Worst = setup B +
+phys_new_factor 0.15, hc_shift +300, phys_relabel hc_tier, learn_inflow_post 1.0 (full post-reform learning, as documented Dec 9),
+own pile, +2 correction. Best = setup A + phys_new_factor 0.37, hc_shift -300, phys_relabel nonhc_tier, 0.17 pile, no correction.
+Until Dec 23 the corners were the Dec 9 setups: no French converters, nominee rule or occupation learning, learn_nom 0, and the
+worst corner learned post-reform arrivals at 0.25 instead of 1.0.
 
 | Name | Value | Class | Where it came from / check |
 |---|---|---|---|
@@ -86,8 +94,8 @@ state files are produced by the machine from the inputs above.
 | `nom_rate` | 30 per day (start) | Derived | Start value only: relearned at every IRCC table from the 601+ count. |
 | `nom_beta0` | -1.0 | Fitted | Who gets nominated: weight exp(beta (score-450)/100); fitted (src/fit_nom.py) to IRCC PNP invitee data (base score, age, Canadian education). |
 | `nom_in_boost` | 5.0 | Fitted | In-Canada boost in the same fit. |
-| `learn_nom` | 0.5 | Fitted | Nominee score shape learns from each PNP cutoff (Dec 22: PNP replay miss 43.1 -> 28.2). |
-| `pnp_all` | true | Official | IRCC nominee rounds invite (almost) every nominee: 2026 sizes were 99-101% of the 601+ count the day before. |
+| `learn_nom` | 0.5 | Fitted | Nominee score shape learns from each PNP cutoff. 0.5 is the run default, tested only against 0 on the same rounds (Dec 22: PNP replay miss 43.1 -> 28.2; it had been off since Dec 3, when it dragged nominees below 300 before the nominee rule). |
+| `pnp_all` | true | Derived | Nominee rounds clear the nominees: 2026 sizes were 92-103% of the 601+ count in the table the day before (median 100.6%, 23 rounds; the two since Nov 3: 96.7%, 92.0%). |
 | `cap_nomination_additional` | true | Official | CRS rule: additional points capped at 600. |
 | `offer_cec` | 0.06 | Fitted | Share of in-Canada candidates with job-offer points from Nov 3; fit_post grid vs IRCC Nov 22 / Dec 6 tables (0.049 start). |
 | `offer_abroad` | 0.019 | Fitted | Same abroad; doubling it fitted worse. |
@@ -97,15 +105,15 @@ state files are produced by the machine from the inputs above.
 | `occ_recon` | occ_targets_oct19_cat2.json | Official (request) | Oct 19 reset to IRCC's table (section 1). After Dec 23 the reset matches IRCC's official healthcare share exactly (401-450 15.94%, 451-500 14.26%). |
 | `sin_file` | recon | Official (request) | Newcomers' CEC share from IRCC's Oct 19 table ('start' variant rejected Dec 8). |
 | `occ_delta` | inv_phys_delta_lam300.json | Fitted | Within-range placement (section 1). |
-| `phys_new_factor` | 0.25 | Derived | Newly eligible physicians at IRCC's rate (2.2-3.2 a day from 2026 physicians rounds). |
-| `occ_learn` | counts per category | Derived | Arrival rates per category from IRCC's Oct 19 table, official lists, standardized to IRCC's program x range cells (Dec 23). |
+| `phys_new_factor` | 0.25 | Fitted | Tuned so the simulated physicians round matches IRCC's implied ~265 (2.2-3.2 newly eligible a day); pool fit got worse (sandbox README item 48). Corners 0.15 / 0.37. |
+| `occ_learn` | counts per category | Derived | Arrival rates per category from IRCC's Oct 19 table, official lists, standardized to IRCC's program x range cells (Dec 23); each rate capped at x1/3..x3. |
 | `fr_convert` | [100, 350, 430, 50] | Fitted | Pool candidates adding a French result: rate and score range fitted on Jul-Dec 2025 French rounds; +50 is the CRS rule. 2026 French 8.38 -> 5.21. |
-| `fr_convert_in` | 0.0 | Derived | French converters come from abroad: IRCC open data, invitations by program x score (Dec 23). |
+| `fr_convert_in` | 0.0 | Fitted | French converters come from abroad: of x1 / x0.25 / x0, x0 matched IRCC open data (invitations by program x score) best (Dec 23). |
 | `learn_post` | true | Fitted | Arrivals keep learning after the Nov 3 reform; out-of-sample Nov 22 -> Dec 6; Dec 13 shortfall reduced (Dec 23 for A). |
-| `learn_inflow_post` | 0.5 | Fitted | Its rate (same test). |
-| `surge_listed` | [20, 501, 600, 1000] | Fitted | Setup B only: continuing high-wage arrival wave at 501-600 (fit Nov 22, test Dec 6). |
-| `surge_kind` | listed | Fitted | Setup B only (with surge_listed). |
-| `surge_step` | [1052, 3] | Fitted | Setup B only: wave x3 after IRCC's Nov 18 job-offer page update (date official, size fitted on Dec 6 only). |
+| `learn_inflow_post` | 0.5 | Fitted | Its rate (same test); worst corner 1.0. |
+| `surge_listed` | [20, 501, 600, 1000] | Fitted | Setup B and the worst corner: continuing high-wage arrival wave at 501-600 (fit Nov 22, test Dec 6). |
+| `surge_kind` | listed | Fitted | Setup B and the worst corner (with surge_listed). |
+| `surge_step` | [1052, 3] | Fitted | Setup B and the worst corner: wave x3 after IRCC's Nov 18 job-offer page update (date official, size fitted on Dec 6 only). |
 | `hc_shift` | +300 / -300 | Assumption | Corners only: healthcare moved between 451-475 and 476-500 inside IRCC's 50-point totals. |
 | `phys_relabel` | hc_tier / nonhc_tier | Assumption | Corners only: where surplus physicians are relabelled. |
 | `pile_share` | 0 (own) and 0.17 | Assumption | Forecast scenario: healthcare share at 441-475 capped at 17% on Nov 2. The simulation's own share there is ~21%; IRCC only gives 50-point ranges (14.3% at 451-500, 15.9% at 401-450, official lists). Central = mean of both. |
@@ -134,11 +142,12 @@ state files are produced by the machine from the inputs above.
 | `tie-break` | Official | CRS, then profile submission time (IRCC). |
 | `category eligibility` | Official | 6 months in the occupation in 3 years (2023-25 lists), 12 months from Feb 18 2026; physicians, senior managers, researchers need Canadian experience. |
 | `category lists` | Official | src/tables.py by date, checked against category_lists_official.json by tests/category_lists_test.py. |
-| `Nov 3 occupation points` | Official | +20/+40/+70 by NOC tier for in-Canada candidates with 12 months (hw/hw_list.py). |
+| `Nov 3 occupation points` | Derived | IRCC's list and tiers (+20/+40/+70, hw/hw_list.py) mapped to the simulation's NOC 2011 codes by hand and title matching (src/tables.py, hw/cec_listed.py; 5121 at half points). |
 | `job-offer points mix` | Assumption | Point values are IRCC's; the split of offers by value (in Canada 10/20/30/50 at .35/.30/.25/.10; abroad 50/70/100 at .35/.55/.10) is not published. About a quarter of Nov 3 gainers hold offers. |
 | `exact mirror` | Official | At every IRCC pool table the simulation's band counts are reconciled to IRCC's exactly (verify_exact: every table and every round size/cutoff). |
+| `cec_lesson_window` | Assumption | CEC lessons act within 40 points above a cutoff (original default, never re-tested). |
 | `suppressed cells` | Assumption | IRCC suppresses counts of 1-4; counted as 2.5 (Oct 19 table) or 2 (open data). |
-| `French share start` | Official | IRCC's French share for the year where no French rounds exist yet; learned from rounds after. |
+| `French share start` | Assumption | Flat 7% at the start (engine.py), learned from French rounds after; IRCC's yearly share is used only in the 2015 challenger. |
 
 ## 4. Forward schedule (sandbox/src/forecast.py, schedule_auto)
 
@@ -146,13 +155,14 @@ state files are produced by the machine from the inputs above.
 |---|---|---|---|
 | `french_gap_days` | 24 (Dec 23) | Derived | Mean gap of IRCC French rounds in the 12 months to the last round; recomputed each run (forecast.py recent_sizes). |
 | `french_size` | 5,000 (Dec 23) | Derived | Median French round size, same 12 months. |
-| `draw_week_grid` | 14 days from 2026-11-23 | Derived | 70 of 73 rounds in 2026 fell in these weeks (40 of 43 since June). |
-| `in_week_order` | PNP Mon, CEC Tue, physicians Wed, healthcare Thu | Derived | 2026: a physicians round the day before each healthcare round (3 of 3); CEC in the same week. |
+| `draw_week_grid` | 14 days from 2026-11-23 | Derived | 70 of 73 rounds in 2026 fell in these weeks (40 of 43 since June). The 3 that did not are the latest (Dec 14-17): watch whether IRCC has moved off the two-week cycle. |
+| `in_week_order` | PNP Mon, CEC Tue, physicians Wed, healthcare Thu | Assumption | Order from 2026 (physicians the day before each healthcare round, 3 of 3; CEC earlier in the week). The weekday itself is a convention: healthcare fell on a Friday in 2 of 3 2026 rounds, on a Thursday in 2 of 10 since 2025. |
 | `cec_size` | 2,500 (Dec 23) | Derived | Median IRCC CEC size, same 12 months (was a typed 3,000; mean 3,355, latest 6,000). A 6,000 CEC round instead lowers the simulated 3,500 healthcare cutoff by ~3 points (Dec 23 scenarios). |
 | `physicians_size` | every eligible | Derived | Every 2026 physicians round invited every eligible physician. |
-| `pnp_size` | every nominee | Derived | IRCC's 2026 nominee rounds were 99-101% of the 601+ count (was 95%). |
+| `pnp_size` | every nominee | Derived | IRCC's 2026 nominee rounds were a median 100.6% of the 601+ count (92-103%); was 95%. |
 | `healthcare_sizes` | 1,000-5,000 swept | Derived | Reported by size; size odds from IRCC history (section 5). |
 | `cec_first_weight` | week call's CEC chance | Derived | week_call.py base rates from IRCC history. |
+| `holiday_rules` | weekdays, no federal holidays, no rounds Dec 24-Jan 1 | Derived | pipeline/ircc_calendar.py: first rounds of the year came Jan 5-8 in 2022-2026. |
 | `ref_block` | (removed) | Off | Removed. |
 
 ## 5. Main (equation) model settings (ee_model/live/config.json and hc_rule_effect.json)
@@ -160,7 +170,7 @@ state files are produced by the machine from the inputs above.
 | Name | Value | Class | Where it came from / check |
 |---|---|---|---|
 | `seq_origin` | French 2026-11-25, Healthcare 2025-08-19 | Derived | Restart dates of the sequential models (first round after a rule change). |
-| `hc_bias` | 3.0 | Off | next_round.py healthcare fallback only; the published healthcare number comes from hc_model.py. |
+| `hc_bias` | 3.0 | Assumption | Applied in next_round.py's healthcare forecast (until 3 live errors exist), which is logged, scored and shown beside the headline when its date matches; the headline itself comes from hc_model.py and the simulation. |
 | `sizes` | per type | Assumption | Sizes reported on the site (display). |
 | `extra_sizes` | per type | Assumption | Extra sizes reported (display). |
 | `extra_sizes_note` | text | Off | Note. |
@@ -193,7 +203,20 @@ state files are produced by the machine from the inputs above.
 | `rule_effect_tiers` | IRCC 2024/2025/2026/Oct 19 splits | Official | +20/+40/+70 split drawn from IRCC's invitee data by year. |
 | `rule_effect_ranges` | f U(0.85, 1), g U(0.8, 1), SD 80, French U(0.08, 0.13) | Assumption | Eligible part of primary-occupation counts and match tolerance; readings C 0.95 / B 0.05 (profile-update reading). |
 | `calibration` | shrink 8 pseudo-rounds, clip 0.8-2.0 | Assumption | Range widening from live misses (calibrate.py). |
-| `sandbox_correction` | +1 (worst +2, best 0) | Derived | Half of the simulation's walk-forward healthcare bias (-2.2/-2.6). |
+| `sandbox_correction` | +1 (worst +2, best 0) | Fitted | Half of the simulation's walk-forward healthcare bias (-2.2/-2.6), chosen on that backtest. |
+
+## 6. Other published methods (pipeline and main model)
+
+| Name | Value | Class | Where it came from / check |
+|---|---|---|---|
+| `SLOPE` | -15.658 | Assumption | Healthcare level model's ln(size) coefficient, reused to move the last cutoff of physicians, STEM, education, transport, senior managers and researchers to another size (category_tests.py). |
+| `AFTER_CHANGE` | x1.6 | Fitted | Margins widened in a type's first 3 rounds after a rule change: across all 462 rounds since 2015, 80% margins covered 68% there; x1.6 restored 82% (export_site.py). |
+| `NU` | 3 | Assumption | The small-category average counts as 3 rounds of a category's own evidence (export_site.py). |
+| `next_round_blend` | 0.5 | Assumption | French and healthcare comparison forecasts = half leftover-stock model, half adaptive average; CEC = half pool model, half 3-round average (next_round.py; walk-forward 2025-26 within 5 points: 65% excl. PNP). |
+| `next_round_prior` | French (1600, 50), healthcare (350, 15) | Assumption | Priors and search grids of the leftover-stock model (next_round.py PRIOR, GRIDS). |
+| `ev_min` | Gumbel, location a + b ln N, last 24 rounds | Fitted | PNP lowest-nominee model on IRCC PNP rounds (pipeline/extreme_value.py; walk-forward 26.9 vs 31.0). |
+| `method_selection` | >=8 paired rounds over >=2 years, >=10% gain, one-sided DM p<0.10 | Assumption | Pre-set bar before a method replaces another (method_selector.py); promotion paused. |
+| `SIM_FROM` | 2025-07-01 | Assumption | Simulation rows enter the 95% tail only from Jul 2025 (export_site.py, walk_forward_backtest.py). |
 
 ## Sensitivity: do the assumptions limit accuracy?
 

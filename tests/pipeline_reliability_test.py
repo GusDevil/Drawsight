@@ -23,7 +23,7 @@ from unittest import mock
 import pandas as pd
 
 from work.pipeline.simulation_capacity import SIZES
-from work.pipeline.category_replay import ReplayCancelled, ReplayProcesses, run_replays
+from work.pipeline.category_replay import ReplayCancelled, ReplayProcesses, run_jobs, run_replays
 from work.pipeline.adaptive_simulation import (
     INPUTS, input_identity, simulation_output_hashes,
 )
@@ -59,6 +59,14 @@ class ParallelReplayTests(unittest.TestCase):
 
         self.assertEqual(run_replays([7, 11, 13], replay), [True, False, True])
         self.assertEqual(peak, 2)
+
+    def test_job_runner_uses_every_worker_and_keeps_job_order(self):
+        barrier = threading.Barrier(4, timeout=5)      # times out unless all four jobs run at once
+        jobs = [("a", 7), ("a", 11), ("b", 7), ("b", 11)]
+        def job(item):
+            barrier.wait()
+            return item
+        self.assertEqual(run_jobs(jobs, job, workers=4), jobs)
 
     def test_invalid_or_duplicate_seeds_never_start_workers(self):
         worker = mock.Mock()

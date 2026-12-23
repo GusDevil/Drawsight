@@ -122,7 +122,7 @@ def one(prm, seed, cec=True):
         if d <= t_last: continue      # already happened and replayed from IRCC's data (compare with the last IRCC round, not the moving t)
         P.advance(t, d); t = d
         if kind == 'PNP':
-            ix = P.ids(); k = int(P.nominated[ix].sum()); size = max(1, int(k * 0.95))
+            ix = P.ids(); k = int(P.nominated[ix].sum()); size = max(1, k)   # every nominee: IRCC's 2026 sizes were a median 100.6% of the 601+ count (was 95%)
             supported_cutoff(P, d, 'PNP', size, k); P.round(d, 'PNP', size)
         elif kind == 'HC?':
             # Dec 9 2026 (site build): what the simulation expects for every small category in this draw week, before healthcare runs
@@ -160,10 +160,6 @@ def one(prm, seed, cec=True):
                 ix = P.ids(); _, cdn_ = P.score(d, ix, parts=True); k = int(P.eligible(d, kind, ix, cdn_).sum())
                 zs = (1500, 2000, 2500, 3000, 4000, 5000, 6000, 7000, 8000) if kind == 'CEC' else (2000, 3000, 4000, 5000, 6000, 7000, 8000)
                 out.setdefault('other', {})[dk + '_' + kind] = dict(kind=kind, by_size=supported_scenarios(P, d, kind, size, zs, k), run_size=size, n_eligible=k)
-            if kind == 'PNP':
-                ix = P.ids(); k = int(P.nominated[ix].sum()); size = max(1, k)   # IRCC 2026: 99-101% of the 601+ count (was 95%)
-                out.setdefault('other', {})[dk + '_PNP'] = dict(kind='PNP', by_size={str(size): supported_cutoff(P, d, 'PNP', size, k)}, run_size=size)
-                P.round(d, 'PNP', size); continue
             P.round(d, kind, size)
     return out
 if __name__ == '__main__':

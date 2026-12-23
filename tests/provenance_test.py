@@ -39,6 +39,14 @@ class ProvenanceTests(unittest.TestCase):
             keys |= set(json.loads((WORK / f"sandbox/data/{config}.json").read_text()))
         self.assertEqual(sorted(keys - listed()), [])
 
+    def test_corners_are_their_base_setup_plus_corner_settings(self):
+        load = lambda name: json.loads((WORK / f"sandbox/data/{name}.json").read_text())
+        corner = {"phys_new_factor", "hc_shift", "phys_relabel", "learn_inflow_post"}
+        for name, base in (("config_corner_worst9", "config_BF9"), ("config_corner_best9", "config_AF9")):
+            with self.subTest(name=name):
+                strip = lambda d: {k: v for k, v in d.items() if k not in corner}
+                self.assertEqual(strip(load(name)), strip(load(base)))
+
     def test_every_simulation_input_and_main_model_input_is_listed(self):
         inputs = assigned(WORK / "pipeline/adaptive_simulation.py", "INPUTS")
         files = {p for p in inputs if not p.endswith(".py") or p.startswith(("hw/", "recon/"))}   # data, lists and the CRS grid

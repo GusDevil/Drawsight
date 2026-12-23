@@ -78,8 +78,13 @@ def validate_replay_seeds(seeds):
         raise ValueError("Simulation seeds must be a nonempty list of unique non-negative integers")
 
 
-def run_replays(seeds, run_one, *, cancel=None, handle_termination=False):
+def run_replays(seeds, run_one, *, cancel=None, handle_termination=False, workers=2):
     validate_replay_seeds(seeds)
+    return run_jobs(seeds, run_one, cancel=cancel, handle_termination=handle_termination, workers=workers)
+
+
+def run_jobs(jobs, run_one, *, cancel=None, handle_termination=False, workers=2):
+    """run_one(job) for every job, `workers` at a time; results in job order. On interruption cancel() stops the rest."""
     def terminate(signum, _frame):
         mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT, signal.SIGTERM})
         try:
@@ -93,9 +98,9 @@ def run_replays(seeds, run_one, *, cancel=None, handle_termination=False):
     previous_int = signal.signal(signal.SIGINT, terminate) if handle_termination else None
     previous_term = signal.signal(signal.SIGTERM, terminate) if handle_termination else None
     try:
-        with ThreadPoolExecutor(max_workers=2) as executor:
+        with ThreadPoolExecutor(max_workers=workers) as executor:
             try:
-                return list(executor.map(run_one, seeds))
+                return list(executor.map(run_one, jobs))
             except BaseException:
                 if cancel is not None:
                     if handle_termination:
