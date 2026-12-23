@@ -8,7 +8,8 @@ Candidates (each uses only rounds published before the one it forecasts, and IRC
   simulation         the configured pool simulation replays (softer test, see category_bt.py)
 Reported for healthcare, not in the method choice: equation (the healthcare equation model's walk-forward calls, bt3/hc_bt.py, rounds
 #379-#441) and avg_sim_eq, the average of the simulation and that equation: the pair the published healthcare headline uses.
-Rounds scored: Apr 13 2025 to now (the simulation's replay window). Rule: the method with the lowest average miss on the rounds where
+Rounds scored: Apr 13 2025 to now; simulation-based calls from SIM_FROM (Jul 1 2025: the replays start Apr 13 and their first 11 weeks
+are burn-in, as in run.score_from; the site's 95% tails use the same window, Dec 23 stats audit). Rule: the method with the lowest average miss on the rounds where
 every candidate has a call. Types with fewer than 3 such rounds: no choice is possible; the site says so and uses the simulation if it
 exists (it models the Nov 3 rule change; the simple rules cannot), with a margin pooled across all small categories.
 Writes pipeline/category_tests.json. Usage: python3 category_tests.py"""
@@ -20,6 +21,10 @@ import generated_methods as GM
 import extreme_value as EV
 T = pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv', parse_dates=['date']).sort_values(['date', 'round']).reset_index(drop=True)
 START = pd.Timestamp('2025-04-13')
+SIM_FROM = pd.Timestamp('2025-07-01')
+# the replays apply IRCC's Oct 19 occupation table (received Dec 8) and occ_delta (fitted to the Nov 22 table) from Oct 19, so their calls
+# from Oct 20 to Dec 7 2026 knew later data: not scored (engine audit, Dec 23)
+SIM_GAP = (pd.Timestamp('2026-10-20'), pd.Timestamp('2026-12-08'))
 SLOPE = -15.658          # healthcare equation's size coefficient (points per unit of ln size)
 sim = {}
 standing_path = f'{W}/sandbox/data/standing.json'
@@ -59,7 +64,7 @@ for i, r in T.iterrows():
     if len(prev) >= 4: c['median_last4'] = float(prev.crs.tail(4).median())
     if int(r['round']) in ens: c['ensemble'] = ens[int(r['round'])]
     if r.type == 'PNP' and len(prev) >= 12: c['ev_min'] = EV.quantiles(prev.crs, prev.itas, r.itas, ps=(0.5,))[0]   # lowest-nominee model
-    if int(r['round']) in sim: c['simulation'] = sim[int(r['round'])]
+    if int(r['round']) in sim and r.date >= SIM_FROM and not SIM_GAP[0] <= r.date < SIM_GAP[1]: c['simulation'] = sim[int(r['round'])]
     if 'simulation' in c and 'ensemble' in c: c['avg_sim_ens'] = (c['simulation'] + c['ensemble']) / 2
     if 'simulation' in c and 'last_size_adj' in c: c['avg_sim_size'] = (c['simulation'] + c['last_size_adj']) / 2
     if r.type == 'Healthcare' and int(r['round']) in HC_EQ:
@@ -71,7 +76,7 @@ for i, r in T.iterrows():
 R = pd.DataFrame(rows)
 METHODS = ['repeat_last', 'mean_last3', 'median_last4', 'last_size_adj', 'ensemble', 'simulation', 'avg_sim_ens', 'avg_sim_size', 'ev_min'] + [f'challenger:{n}' for n in chal]
 SMALL = ['STEM', 'Trades', 'Education', 'Transport', 'Physicians', 'SeniorManagers', 'Military', 'Agriculture']
-out = dict(made_at=pd.Timestamp.now().strftime('%Y-%m-%dT%H:%M'), window_from=str(START.date()), types={},
+out = dict(made_at=pd.Timestamp.now().strftime('%Y-%m-%dT%H:%M'), window_from=str(START.date()), sim_from=str(SIM_FROM.date()), types={},
            excluded_infeasible_simulation_rounds=sorted(excluded),
            note=__doc__.split('\n')[0] + ' Simulation rows requiring more eligible candidates than any seed had are excluded; this realized-size subset can be biased.')
 pooled = {m: [] for m in METHODS}

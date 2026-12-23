@@ -28,7 +28,7 @@ What the assumptions do to accuracy: see "Sensitivity" at the end.
 | `sandbox/data/inv_phys_delta_lam300.json` | Fitted | Inverse solve (sandbox/src/inverse_solve.py, ridge lambda 300) of where each occupation group sat inside IRCC's 50-point ranges, fitted to IRCC's Nov 22 10-point counts; every IRCC total kept. Held-out seed and Dec 6 checked (sandbox README items 43, 48). |
 | `sandbox/data/library.npz` | Derived | Candidate templates (src/library.py): exact CRS per template; attribute priors from IRCC open data (data/ODP-EE_*.pkl). Ages/education partly hand-set (sandbox README item 23), then weighted (next row). Assumption inside: 5% of candidates abroad have one year of Canadian work (library.py, hand-set; no IRCC count found); after weighting that is 21% of candidates abroad at CRS 420-500. It decides how much IRCC's either/or rule moves people abroad (lmi_rule). |
 | `sandbox/data/library_w1.npz` | Fitted | Template weights fitted (src/calib_lib.py) so invitees match IRCC open data 2025-Sep 2026 by program (age x Canadian/foreign education). Scores unchanged. |
-| `recon/hc_invitee_bands.json` | Derived | Score bands of the people each healthcare round invited, from IRCC's before/after pool tables. Builder recon/hc_invitee_bands.py (rebuilt Dec 23 from IRCC rounds to Nov 30 2026: identical). Used by eta_band. |
+| `recon/hc_invitee_bands.json` | Derived | Score bands of the people each healthcare round invited, from IRCC's before/after pool tables. Builder recon/hc_invitee_bands.py; since Dec 23 each round's normal drift comes only from clean windows that ended before it (it averaged every window to Nov 30 2026, so 2025 lessons knew 2026 drift; rounds with fewer than 3 earlier windows teach nothing). Rebuilt from IRCC rounds to Nov 30 2026. Used by eta_band. |
 | `recon/post_nov3_nophys.json` | Off | Occupation-by-score reconstruction; read only with noc_by_score (not set). |
 | `sandbox/data/config_AF9.json` | Fitted | Setup A (section 2). |
 | `sandbox/data/config_BF9.json` | Fitted | Setup B (section 2). |
@@ -225,7 +225,8 @@ worst corner learned post-reform arrivals at 0.25 instead of 1.0.
 | `next_round_prior` | French (1600, 50), healthcare (350, 15) | Assumption | Priors and search grids of the leftover-stock model (next_round.py PRIOR, GRIDS). |
 | `ev_min` | Gumbel, location a + b ln N, last 24 rounds | Fitted | PNP lowest-nominee model on IRCC PNP rounds (pipeline/extreme_value.py; walk-forward 26.9 vs 31.0). |
 | `method_selection` | >=8 paired rounds over >=2 years, >=10% gain, one-sided DM p<0.10 | Assumption | Pre-set bar before a method replaces another (method_selector.py); promotion paused. |
-| `SIM_FROM` | 2025-07-01 | Assumption | Simulation rows enter the 95% tail only from Jul 2025 (export_site.py, walk_forward_backtest.py). |
+| `SIM_FROM` | 2025-07-01 | Assumption | Simulation rows are scored only from Jul 2025, in the 80% tests and the 95% tails alike (since Dec 23; before, only the tails), as in run.score_from (the replays start Apr 13 2025). |
+| `SIM_GAP` | 2026-10-20 to 2026-12-07 | Official | Simulation calls in this window are not scored: the replays apply IRCC's Oct 19 occupation table (received Dec 8) and occ_delta (fitted to the Nov 22 table) from Oct 19 (engine audit). |
 
 ## Sensitivity: do the assumptions limit accuracy?
 

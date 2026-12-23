@@ -1,5 +1,6 @@
 """Pool fit: how closely the simulated pool matches IRCC's published pool.
-For every IRCC snapshot, the simulation's one-step projection (built only from data IRCC had published before it, averaged over
+For every IRCC snapshot, the simulation's one-step projection (built from data IRCC had published before it, except that the Oct 19 2026 occupation table
+(received Dec 8) and occ_delta (fitted to Nov 22) act from Oct 19, so the Oct 26, Nov 23 and Dec 7 rows knew later data; averaged over
 the standing seeds) is compared with IRCC's counts in its 15 score bands. Errors are also expressed in CRS points: the error in the
 number of people above a score, divided by IRCC's number of people per point just below it (how far a cutoff would move).
 Usage: python3 pool_fit.py <seed> [<seed> ...] -> pool_fit_latest.json"""

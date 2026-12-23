@@ -1,5 +1,6 @@
 """Replay every IRCC round with the standing setup and keep the simulation's one-step call for each round (its cutoff at IRCC's actual size,
-from its state just before the round, before it learns the result). Usage: python3 category_bt.py <seed> -> data/catbt_s<seed>.json
+from its state just before the round, before it learns the result; the Oct 19 2026 occupation table and occ_delta act from Oct 19, so
+calls from Oct 20 to Dec 7 2026 knew later data and pipeline/category_tests.py leaves them out). Usage: python3 category_bt.py <seed> -> data/catbt_s<seed>.json
 Caveat (stated on the site): the standing settings were tuned on IRCC data up to Dec 6, 2026, so for rounds before that this is a softer
 test than a strict walk-forward."""
 import sys, json
