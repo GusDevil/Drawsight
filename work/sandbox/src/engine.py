@@ -771,11 +771,29 @@ class Pool:
                 c = np.flatnonzero(el & nm); self._relabel(t, k, ix[self.rng.choice(c, min(have - want, len(c)), replace=False)], False)
             ix = self.ids(); s, cdn = self.score(t, ix, parts=True); log[k] = (have, int(self.eligible(t, k, ix, cdn).sum()), want)
         return log
+    def _occ_learn(self, L, T, t):
+        """Dec 23: IRCC's Oct 19 count per category (L: {category: count}, 2026 lists, non-nominees, occupation only) also says how fast
+        each category's candidates arrive. Profiles last 12 months, so the pool on Oct 19 is mostly the past year's arrivals; the ratio
+        scales that category's arrivals from then on (capped x3, as cat_learn). The model's count is first standardized to IRCC's program
+        x 50-point-range totals in T (its category share in each cell x IRCC's cell size), because from Oct 19 on newcomers' program split
+        comes from the same table (sin_file 'recon'); a raw count would also carry the model's program-mix error (CEC 47% of the pool
+        before the correction vs IRCC's 73%) into the occupation rates."""
+        ix = self.ids(); ix = ix[~self.nominated[ix]]; s, cdn = self.score(t, ix, parts=True); s = s - self.nomination_gain(ix)
+        edges = np.array(T['edges']); nc = len(edges) - 1
+        cell = np.clip(np.searchsorted(edges, s, side='right') - 1, 0, nc - 1) * 2 + (self.incan[ix] & (cdn >= 1))
+        tot = np.bincount(cell, minlength=2 * nc).astype(float)
+        size = np.array([[rg['FSW']['n'], rg['CEC']['n']] for rg in T['ranges']], float).ravel()   # cell = range * 2 + CEC
+        cm = self.__dict__.setdefault('cat_mult', {})
+        for k, want in L.items():
+            have = np.bincount(cell, weights=self.catmask[(k, '2026')][self.noc[ix]].astype(float), minlength=2 * nc)
+            std = float((have / np.maximum(tot, 1) * size).sum())
+            cm[k] = cm.get(k, 1.0) * float(np.clip(want / max(std, 1), 1 / 3, 3))
     def occ_recon(self, t, T):
         """Make the pool on day t match IRCC's Oct 19 2026 table (RTS000000043447) in shares, keeping every block's score:
         (1) program mix per 50-point range: CEC (in Canada, >= 1 year Canadian work) vs FSW/FST, by swapping templates at the same
         score; (2) inside each range x program, the mix of occupation groups (healthcare list x Nov 3 occupation tier 0/20/40/70),
         by redrawing occupations from IRCC's invitee mix of that stream restricted to the group. Nominees untouched. T: targets json."""
+        if self.p.get('occ_learn'): self._occ_learn(self.p['occ_learn'], T, t)
         ix = self.ids(); s, cdn = self.score(t, ix, parts=True); s = s - self.nomination_gain(ix); nm = ~self.nominated[ix]; r = self.rng
         edges = np.array(T['edges']); k_of = np.clip(np.searchsorted(edges, s, side='right') - 1, 0, len(edges) - 2)
         cec = self.incan[ix] & (cdn >= 1); log = dict(swapped_to_cec=0, swapped_to_abroad=0, occ_moved=0)

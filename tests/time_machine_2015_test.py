@@ -118,6 +118,24 @@ class TimeMachine2015Tests(unittest.TestCase):
                 pool.p = {}; pool.cat_mult = {}; pool.cat_recon(2, {'Trades': 300})
                 self.assertEqual(pool.cat_mult, {})                       # off by default
 
+    def test_oct19_count_sets_arrival_rates_from_the_models_own_count(self):
+        with tempfile.TemporaryDirectory() as temp_dir, patch.dict(sys.modules):
+            root = Path(temp_dir); prepare_isolated_copy(ROOT, root)
+            with patch.object(sys, "path", [str(root / "work/sandbox/src"), *sys.path]):
+                E = load(root, "engine")
+                pool = E.Pool.__new__(E.Pool); pool.ids = lambda: np.arange(12)
+                # blocks 0-3 CEC (in Canada, 1+ year), 4-9 abroad, 10-11 nominees (not counted); occupation 0 = trades, 1 = STEM, 2 = other
+                pool.noc = np.array([0, 2, 2, 2, 1, 1, 1, 2, 2, 2, 0, 0]); pool.nominated = np.zeros(12, bool); pool.nominated[[10, 11]] = True
+                pool.incan = np.arange(12) < 4; pool.score = lambda t, ix, parts: (np.full(len(ix), 450), np.ones(len(ix)))
+                pool.nomination_gain = lambda ix: np.zeros(len(ix))
+                pool.catmask = {('Trades', '2026'): np.array([True, False, False]), ('STEM', '2026'): np.array([False, True, False])}
+                T = {'edges': [0, 2001], 'ranges': [{'CEC': {'n': 8}, 'FSW': {'n': 2}}]}   # IRCC: 8 CEC, 2 abroad
+                pool._occ_learn({'Trades': 4, 'STEM': 3}, T, 0)
+                # trades: 1/4 of CEC x 8 + 0 abroad = 2 held vs 4 -> x2; STEM: 0 of CEC + 3/6 of abroad x 2 = 1 vs 3 -> x3
+                self.assertEqual(pool.cat_mult, {'Trades': 2.0, 'STEM': 3.0})
+                pool._occ_learn({'STEM': 30}, T, 0)
+                self.assertEqual(pool.cat_mult['STEM'], 9.0)              # a second count compounds; each step capped at x3
+
 
 if __name__ == "__main__":
     unittest.main()
