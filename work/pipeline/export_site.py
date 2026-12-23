@@ -42,6 +42,7 @@ AUTO_NOTE = (' Method comparisons are retrospective and do not establish future 
 from size_model import size_probs
 import generated_methods as GM
 import ircc_calendar as IC
+import extreme_value as EV
 SMALL_RULE = 'Too few rounds to reliably compare methods for this category alone. Uses the last cutoff, moved for the difference in round size using healthcare\'s measured size effect. The pool simulation is shown for comparison when available but is not used in the headline.'
 SMALL_MEAN = 'The mean of the last 3 cutoffs of this category.' + AUTO_NOTE + ' The size-moved last cutoff is shown beside it.'
 def _small(tp): return SMALL_RULE if METHODS[tp] == 'last_size_adj' else SMALL_MEAN
@@ -332,6 +333,11 @@ def models_at(tp, f, date_key=None):
         if fam != head_fam:
             mm, mb, ml = margin_for(tp, fam)
             out.append(dict(family=fam, value=top['statistical'], margin=mm, basis=mb, live=ml))
+    if top.get('ev_min') is not None:
+        mm, mb, ml = margin_for(tp, 'Lowest-nominee model')
+        out.append(dict(family='Lowest-nominee model', value=top['ev_min'], margin=mm, basis=mb, live=ml,
+                        note='PNP rounds invite every nominee, so the cutoff is the lowest nominee\'s score: extreme-value model by round size. '
+                             'Shown beside the headline until it beats it beyond luck.'))
     if top.get('experimental_blend') is not None:
         out.append(dict(family='Experimental equal-weight blend', value=top['experimental_blend'], margin=None,
                         note='Equal-weight average of two standard models; excludes the experimental challenger. '
@@ -350,6 +356,7 @@ def models_at(tp, f, date_key=None):
         'Generated method': f'{METHODS[tp]} (site headline)',
         'Two-model average': 'combined (site headline)' if tp == 'Healthcare' else 'average (site headline)',
         'Experimental equal-weight blend': 'experimental equal-weight blend (display only)',
+        'Lowest-nominee model': 'lowest-nominee extreme-value model (display only)',
     }
     for model in out:
         if model['value'] is not None and model['family'] in sources:
@@ -505,7 +512,7 @@ def _type_forecast(tp):
         st = NR.get(tp, {}).get('forecast')   # the statistical model beside it (its PNP forecast does not depend on size)
         date = NR.get(tp, {}).get('date')
         return dict(date=date, rows=[dict(size=z, cutoff=r1(c), low=int(math.floor(c - half)), high=int(math.ceil(c + half)),
-                                         statistical=r1(st) if st is not None else None,
+                                         statistical=r1(st) if st is not None else None, ev_min=r1(EV.quantiles(sub.crs, sub.itas, z, ps=(0.5,))[0]),
                                          sandbox=sb.get(str(z)) if sb and dk == date else None)], source='mean_last3')
     # small categories: last cutoff moved for size (pooled best); the simulation beside it
     s26 = sub[sub.date >= '2026-01-01']; typ = int(s26.itas.median()) if len(s26) else int(last_z)
@@ -627,7 +634,7 @@ def matched(rnd):
     order = ['Pool simulation', 'Headline (two models combined)', 'Main model (headline at the time)', 'Two-model average', 'Equation model', 'Statistical model', 'Size-moved last cutoff', 'Mean of last 3']
     return [out[k] for k in order if k in out][:4]
 FAM_METHOD = {'Pool simulation': 'simulation', 'Statistical model': 'ensemble', 'Two-model average': 'avg_sim_ens', 'Size-moved last cutoff': 'last_size_adj',
-              'Mean of last 3': 'mean_last3'}
+              'Mean of last 3': 'mean_last3', 'Lowest-nominee model': 'ev_min'}
 LIVE_MISS = {}
 def collect_live():
     for x in rounds:
