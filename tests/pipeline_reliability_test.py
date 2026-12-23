@@ -321,6 +321,17 @@ class CombineTests(unittest.TestCase):
             capture_output=True, text=True,
         )
 
+    def test_combination_publishes_a_cutoff_distribution_for_every_score(self):
+        result = self.combine()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        out = json.loads((self.work / "sandbox/data/scenarios_final_current.json").read_text())
+        for d, f in out["final"].items():
+            for key in ("pmf", "pmf_sim", "pmf_main", "pmf_corner_worst", "pmf_corner_best"):
+                self.assertAlmostEqual(sum(f[key].values()), 1.0, delta=0.01, msg=f"{d} {key}")
+            self.assertNotIn("p491", f)                              # no single candidate's score (Dec 23)
+            below = sum(p for c, p in f["pmf"].items() if int(c) < f["cut3500"])
+            self.assertTrue(0.15 < below < 0.85, (d, below))          # the 3,500 headline sits inside its own distribution
+
     def test_combination_uses_every_configured_seed_and_requires_complete_results(self):
         baseline = self.combine()
         self.assertEqual(baseline.returncode, 0, baseline.stderr)
@@ -556,12 +567,11 @@ class PipelineTests(unittest.TestCase):
                         for scenario_name in ("cec", "nocec"):
                             path = self.work / "sandbox/data" / f"{cmd[2]}_s{seed}_p{pile}_{scenario_name}.json"
                             scenario = {
-                                str(size): {"cutoff": 500 - size // 1000 + (3 * seed if varying_seed else 0), "rank": 3000, "invited": True}
+                                str(size): {"cutoff": 500 - size // 1000 + (3 * seed if varying_seed else 0)}
                                 for size in SIZES
                             }
                             scenario.update(
-                                n_eligible=10000, hc_above_491=1000,
-                                n_eq={str(score): 100 for score in range(480, 501)},
+                                n_eligible=10000,
                             )
                             output = {"by_date": {"2099-01-01": scenario}}
                             live = os.environ.get("DRAWSIGHT_LIVE_POOL_SNAPSHOT")
@@ -703,12 +713,11 @@ class PipelineTests(unittest.TestCase):
         }
         state_path.write_text(json.dumps(state))
         scenario = {
-            str(size): {"cutoff": 500 - size // 1000, "rank": 3000, "invited": True}
+            str(size): {"cutoff": 500 - size // 1000}
             for size in SIZES
         }
         scenario.update(
-            n_eligible=10000, hc_above_491=1000,
-            n_eq={str(score): 100 for score in range(480, 501)},
+            n_eligible=10000,
         )
         for pile in ("0", "0.17"):
             for name in ("cec", "nocec"):

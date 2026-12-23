@@ -104,7 +104,7 @@ def run_group(name, cmd, cwd=L, timeout=1800):
     print(f'[{name}] {"ok" if ok else "FAILED"}\n{out[-1500:]}'); sys.stdout.flush()
     return ok, out
 def changelog(kind, title, text, direction='neutral'):
-    with open(f'{P}/changelog.jsonl', 'a') as f: f.write(json.dumps(dict(at=NOW(), kind=kind, title=title, text=text, direction_for_491=direction)) + '\n')
+    with open(f'{P}/changelog.jsonl', 'a') as f: f.write(json.dumps(dict(at=NOW(), kind=kind, title=title, text=text, direction=direction)) + '\n')
 def jl(p, d=None):
     try: return json.load(open(p))
     except Exception: return d
@@ -508,7 +508,7 @@ if len(fresh):
     if prev.get('final') and cur.get('final'):
         a0, b0 = prev['final'][sorted(prev['final'])[0]], cur['final'][sorted(cur['final'])[0]]
         changelog('learned', 'Forecasts updated', f'Healthcare at 3,500 for the next possible round: {a0["cut3500"]} -> {b0["cut3500"]}. Rule-effect scale {prev_k} -> {k}. ' + ('; '.join(review) if review else 'All checks passed.'),
-                  'against a 491' if b0['cut3500'] > a0['cut3500'] else 'for a 491' if b0['cut3500'] < a0['cut3500'] else 'neutral')
+                  'healthcare cutoff up' if b0['cut3500'] > a0['cut3500'] else 'healthcare cutoff down' if b0['cut3500'] < a0['cut3500'] else 'neutral')
     if simulation_ok and not any(s['status'] == 'failed' and s['step'] != 'fetch' for s in steps):
         st['last_round_seen'] = int(last['round'])
 st['status'] = 'review' if review else 'ok'; st['review'] = review; st['last_run'] = NOW()

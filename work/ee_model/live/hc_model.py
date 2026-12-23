@@ -152,55 +152,49 @@ def sim(size, scen, g=None, date=None):
     g = gap if g is None else g; date = target if date is None else date
     lvl = beta @ [1, np.log(size), np.log(float(np.clip(g, *GAP_RANGE))), prev_nc_t]
     return lvl + kap * re_quant(scen, size, rng.uniform(0.005, 0.995, N), date) + rng.normal(0, 1, N) * sig, lvl
-# Tie at exactly 491 (Dec 2, 2026): IRCC invites candidates at the cutoff score whose profile was submitted before the round's
-# tie-break time. Reference profile: config "profile_created". Gap between round date and tie-break time
-# in the 10 healthcare rounds since May 2025 (IRCC, via news reports of each round): config "hc_tiebreak_lag_days".
-# P(win the tie) = share of those gaps no longer than (round date - profile date), smoothed (+0.5 / +1). Was a flat 0.5.
-PROFILE = pd.Timestamp(CFG.get("profile_created"))
-TIE_LAGS = np.array(CFG.get("hc_tiebreak_lag_days", []), float)
-def p_tie(d):
-    if not len(TIE_LAGS): return 0.5
-    return float((np.sum(TIE_LAGS <= (pd.Timestamp(d) - PROFILE).days) + 0.5) / (len(TIE_LAGS) + 1))
-PT = p_tie(target)
-def p491(c, pt=None):
-    c = np.round(c); pt = PT if pt is None else pt
-    return float((c <= 490).mean() + pt * (c == 491).mean())
+# Dec 23 2026: DrawSight serves every score, so the model publishes the distribution of the round's cutoff (IRCC cutoffs are whole
+# points) instead of one score's chance; any score's chance follows: P(cutoff below it) + half P(cutoff at it), the site's rule
+# for ties (a tie is decided by profile date and time, which the site does not hold). Was: one score's chance with a fixed tie-break.
+def pmf(c):
+    v, n = np.unique(np.round(c).astype(int), return_counts=True); q = n / n.sum()
+    return {str(int(k)): round(float(x), 4) for k, x in zip(v, q) if x >= 5e-5}
+def mix_pmf(parts):
+    out = {}
+    for w, d in parts:
+        for k, x in d.items(): out[k] = out.get(k, 0.0) + w * x
+    return {k: round(x, 4) for k, x in sorted(out.items(), key=lambda kv: int(kv[0])) if x >= 5e-5}
 res = {}
 for size in sorted(set(SIZES_OUT) | set(CAND)):
     a, lvl = sim(size, "cec_first"); b, _ = sim(size, "no_cec")
     mix = np.where(rng.uniform(size=N) < p_first, a, b)
     q = np.percentile(mix, [10, 25, 50, 75, 90])
-    res[size] = dict(forecast=int(round(q[2])), low=int(round(q[0])), high=int(round(q[4])), p25=int(round(q[1])), p75=int(round(q[3])), p491=round(p491(mix), 3),
-                     cec_first=dict(forecast=int(round(np.median(a))), p10_p90=[int(round(x)) for x in np.percentile(a, [10, 90])], p491=round(p491(a), 3)),
-                     no_cec=dict(forecast=int(round(np.median(b))), p10_p90=[int(round(x)) for x in np.percentile(b, [10, 90])], p491=round(p491(b), 3)),
+    res[size] = dict(forecast=int(round(q[2])), low=int(round(q[0])), high=int(round(q[4])), p25=int(round(q[1])), p75=int(round(q[3])), pmf=pmf(mix),
+                     cec_first=dict(forecast=int(round(np.median(a))), p10_p90=[int(round(x)) for x in np.percentile(a, [10, 90])], pmf=pmf(a)),
+                     no_cec=dict(forecast=int(round(np.median(b))), p10_p90=[int(round(x)) for x in np.percentile(b, [10, 90])], pmf=pmf(b)),
                      no_change_level=round(float(lvl), 1))
-p491_if_hc = sum(size_p[c] * res[c]["p491"] for c in CAND)
-# the same forecast for each of the next draw weeks (healthcare timing is uncertain): size-weighted median and 491 odds
+pmf_if_hc = mix_pmf([(size_p[c], res[c]["pmf"]) for c in CAND])
+# the same forecast for each of the next draw weeks (healthcare timing is uncertain): size-weighted medians and cutoff distribution
 by_week = {}
 week_offset = asof.weekday() + 1 if asof.weekday() <= 4 else 4
 for d in grid_thursdays(asof - pd.Timedelta(days=week_offset), 6):
     g = (d - last.date).days
     if g < MIN_GAP: continue
-    pw, meds = 0.0, {}
+    parts, meds = [], {}
     for c in CAND:
         a, _ = sim(c, "cec_first", g, d); b, _ = sim(c, "no_cec", g, d)
-        mix = np.where(rng.uniform(size=N) < p_first_at(d), a, b); pw += size_p[c] * p491(mix, p_tie(d))
+        mix = np.where(rng.uniform(size=N) < p_first_at(d), a, b); parts.append((size_p[c], pmf(mix)))
         if c in (2500, 3500, 4000): meds[str(c)] = int(round(np.median(mix)))
-    by_week[str(d.date())] = dict(days_since_last=g, p_cec_first=round(p_first_at(d), 2), forecast_2500_3500_4000=meds, p491_if_healthcare=round(pw, 3), p_win_tie_at_491=round(p_tie(d), 2))
+    by_week[str(d.date())] = dict(days_since_last=g, p_cec_first=round(p_first_at(d), 2), forecast_2500_3500_4000=meds, pmf_if_healthcare=mix_pmf(parts))
 wk = json.load(open(f"{L}/weekcall_latest.json")) if os.path.exists(f"{L}/weekcall_latest.json") else {}
 if str(wk.get("as_of", "")) > str(asof.date()): wk = {}   # a past-dated run must not use a week call made after its as-of date
 p_hc_week = wk.get("probs", {}).get("Healthcare")
-out = dict(as_of=str(asof.date()), target_date=str(target.date()), p_win_tie_at_491=round(PT, 2), profile_created=str(PROFILE.date()), days_since_last_healthcare=gap, last_healthcare=dict(date=str(last.date.date()), size=int(last.itas), cutoff=int(last.crs)),
+out = dict(as_of=str(asof.date()), target_date=str(target.date()), days_since_last_healthcare=gap, last_healthcare=dict(date=str(last.date.date()), size=int(last.itas), cutoff=int(last.crs)),
            level_model=dict(coef=[round(float(x), 3) for x in beta], n_rounds_fit=n_pre, loo_rmse_inflated=round(sigma, 2), calibration_factor=round(cal, 2)),
            rule_effect_scale_kappa=dict(mean=round(float(kappa_m), 3), sd=round(float(kappa_sd), 3), post_change_healthcare_rounds_used=n_post, cec_learning=learn or None),
            p_cec_first=round(p_first, 2), size_groups=group_p, next_is_launch_round=bool(target_launch), size_probs={str(c): round(p, 3) for c, p in size_p.items()},
-           by_size={str(s): res[s] for s in SIZES_OUT}, p491_if_healthcare=round(p491_if_hc, 3), by_week=by_week,
-           p_healthcare_next_draw_week=p_hc_week, week_start=wk.get("week_start"),
-           p491_invited_next_draw_week=None)
-_nw = [k for k in by_week if wk.get("week_start") and str((pd.Timestamp(k) - pd.Timedelta(days=pd.Timestamp(k).weekday())).date()) == wk["week_start"]]
-if _nw and p_hc_week is not None: out["p491_invited_next_draw_week"] = round(by_week[_nw[0]]["p491_if_healthcare"] * p_hc_week, 3)
-# ---------------- the NEXT healthcare round, whenever it comes (Dec 2 review, finding 1): weight each draw week's 491 odds by the chance
-# that the next healthcare round falls in it. Week 1: week_call. Later draw weeks (every other week): hazard of a lognormal fit to
+           by_size={str(s): res[s] for s in SIZES_OUT}, pmf_if_healthcare=pmf_if_hc, by_week=by_week,
+           p_healthcare_next_draw_week=p_hc_week, week_start=wk.get("week_start"))
+# ---------------- the NEXT healthcare round, whenever it comes (Dec 2 review, finding 1): the chance that it falls in each draw week. Week 1: week_call. Later draw weeks (every other week): hazard of a lognormal fit to
 # healthcare gaps since 2023 over the 14 days around the grid Thursday; weeks with closed days x the site's open-day share
 # (ircc_calendar.open_share, as on the week pages; was a flat x0.4 for Dec 20 - Jan 3, Dec 23 audit). After the last listed week, the
 # remainder takes the last week's odds (an upper bound).
@@ -219,22 +213,21 @@ for _l in open(f"{L}/forecast_history.jsonl"):
     if _r.get("type") == "weekcall" and str(_r.get("made_at", ""))[:10] < _r.get("week_start", "") and str(_r.get("made_at", ""))[:10] <= str(asof.date()):
         WC[_r["week_start"]] = _r["probs"].get("Healthcare")
 if wk.get("week_start") and p_hc_week is not None: WC[wk["week_start"]] = p_hc_week
-surv, p_next, timing = 1.0, 0.0, {}
+surv, timing = 1.0, {}
 for k, (dk, v) in enumerate(by_week.items()):
     gd, dd = v["days_since_last"], pd.Timestamp(dk)
     mon = str((dd - pd.Timedelta(days=dd.weekday())).date())
     h = WC.get(mon) if WC.get(mon) is not None else (_F(gd + 7) - _F(gd - 7)) / max(1 - _F(gd - 7), 1e-6)
     h *= _IC.open_share(pd.Timestamp(mon), _hcdates, asof)
-    h = float(np.clip(h, 0, 0.95)); pk = surv * h; timing[dk] = round(pk, 3); p_next += pk * v["p491_if_healthcare"]; surv *= 1 - h
-p_next += surv * list(by_week.values())[-1]["p491_if_healthcare"]; timing["later"] = round(surv, 3)
-out["next_healthcare_round"] = dict(p491_invited=round(p_next, 3), p_round_in_week=timing,
-                                    note="chance a 491 is invited in the next healthcare round, whenever it comes; p491_if_healthcare assumes it runs on target_date")
+    h = float(np.clip(h, 0, 0.95)); pk = surv * h; timing[dk] = round(pk, 3); surv *= 1 - h
+timing["later"] = round(surv, 3)
+out["next_healthcare_round"] = dict(p_round_in_week=timing, note="chance the next healthcare round falls in each draw week; each week's cutoff distribution assumes it runs then")
 if NOLOG: print("(--nolog: hc_latest.json and forecast_history.jsonl left unchanged)")
 else: json.dump(out, open(f"{L}/hc_latest.json", "w"), indent=1)
 if not NOLOG:
     rec = dict(made_at=pd.Timestamp.now().strftime("%Y-%m-%dT%H:%M") if not args else str(asof.date()), source="hc_model", type="Healthcare", primary=True, level=0.8,
-               expected_date=out["target_date"], by_size={k: {kk: v[kk] for kk in ("forecast", "low", "high", "p25", "p75", "p491")} for k, v in out["by_size"].items()},
-               size_probs=out["size_probs"], p491_if_healthcare=out["p491_if_healthcare"], p_cec_first=out["p_cec_first"], kappa=out["rule_effect_scale_kappa"],
+               expected_date=out["target_date"], by_size={k: {kk: v[kk] for kk in ("forecast", "low", "high", "p25", "p75", "pmf")} for k, v in out["by_size"].items()},
+               size_probs=out["size_probs"], pmf_if_healthcare=out["pmf_if_healthcare"], p_cec_first=out["p_cec_first"], kappa=out["rule_effect_scale_kappa"],
                calibration_factor=round(cal, 3))   # calibrate.py undoes it, so the next factor is measured on the raw spread
     open(f"{L}/forecast_history.jsonl", "a").write(json.dumps(rec) + "\n")
 print(json.dumps(out, indent=1))

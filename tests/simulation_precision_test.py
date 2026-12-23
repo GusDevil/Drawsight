@@ -12,12 +12,10 @@ from work.pipeline.simulation_precision import (
 def simulation(seed, offset=0):
     sizes = {}
     for size in SIZES:
-        sizes[str(size)] = {"cutoff": 500 - size // 1000 + seed * offset,
-                            "rank": 3000, "invited": True}
+        sizes[str(size)] = {"cutoff": 500 - size // 1000 + seed * offset}
     return {
         "by_date": {"2027-01-01": {
-            **sizes, "n_eligible": 6000, "hc_above_491": 1000,
-            "n_eq": {str(score): 100 for score in range(480, 501)},
+            **sizes, "n_eligible": 6000,
         }},
         "other": {"2027-01-01_CEC": {
             "kind": "CEC", "n_eligible": 6000, "by_size": {"3000": 500 + seed * offset},
@@ -33,7 +31,7 @@ class SimulationPrecisionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "category forecast errors.*STEM"):
             validate_healthcare(result)
 
-    def test_seed_metrics_cover_published_cutoffs_probabilities_and_shared_categories(self):
+    def test_seed_metrics_cover_published_cutoffs_and_shared_categories(self):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)
             prefixes = {key: key.lower() for key in ("A", "B", "worst", "best")}
@@ -45,7 +43,7 @@ class SimulationPrecisionTests(unittest.TestCase):
                             path.write_text(json.dumps(simulation(seed)), encoding="utf-8")
             metrics = seed_metrics(directory, prefixes, 0, {1000: 0.5, 3500: 0.5})
             self.assertEqual(metrics["cutoff:A:0:cec:2027-01-01:3500"], 497)
-            self.assertIn("probability:A:0:cec:2027-01-01:491", metrics)
+            self.assertFalse(any(k.startswith("probability:") for k in metrics))   # no single-score metric (Dec 23)
             self.assertEqual(metrics["category_cutoff:A:0:2027-01-01_CEC:3000"], 500)
 
     def test_cached_precision_report_matches_directory_report(self):

@@ -16,12 +16,11 @@ from work.pipeline.simulation_precision import precision_from_directory
 
 def result():
     scenario = {
-        str(size): {"cutoff": 500 - size // 1000, "rank": 3000, "invited": True}
+        str(size): {"cutoff": 500 - size // 1000}
         for size in SIZES
     }
     scenario.update(
-        n_eligible=6000, hc_above_491=1000,
-        n_eq={str(score): 100 for score in range(480, 501)},
+        n_eligible=6000,
     )
     return {
         "by_date": {"2027-01-01": scenario},

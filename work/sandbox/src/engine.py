@@ -429,10 +429,6 @@ class Pool:
         self.sp[a] = sp; self.sp_edu[a] = 0; self.sp_cdn[a] = 0; self.sib[a] = sib; self.frb[a] = 0; self.fr2[a] = 0
         self.clb[a] = clb; self.sp_clb[a] = 0; self.noc[a] = self.code_i[noc]; self.nominated[a] = False; self.offer[a] = 0
         return a
-    def rank_of(self, t, kind, who):
-        ix = self.ids(); s, cdn = self.score(t, ix, parts=True); el = self.eligible(t, kind, ix, cdn)
-        e = np.flatnonzero(el); oo = ix[e[np.lexsort((self.created[ix][e], -s[e]))]]
-        pos = np.flatnonzero(oo == who); return (int(pos[0]) + 1 if len(pos) else None), s[e]
     def swap_class(self, ix, new_cls, t):
         """replace attributes of blocks ix with templates of class new_cls at the same current score (profile date, occupation kept)"""
         if not len(ix): return
@@ -514,7 +510,7 @@ class Pool:
             for bi, kb in enumerate(r.multinomial(k, w / w.sum()) if k and w.sum() > 0 else []):
                 if kb: self.enter_band(bi, int(kb), t1, t0, settle=False)
         ix = self.ids()
-        # withdrawals / other exits (frozen blocks, e.g. the candidate's own, are kept as they are)
+        # withdrawals / other exits (frozen blocks, if a caller sets any, are kept as they are)
         fz = getattr(self, 'frozen', set()); ixf = ix[~np.isin(ix, list(fz))] if fz else ix
         gone = ixf[r.random(len(ixf)) < 1 - np.exp(-(p['exit_rate'] + (p.get('exit_pre', 0.0) if off is not None else 0.0)) * dt / 365)]
         self.alive[gone] = False

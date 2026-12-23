@@ -108,16 +108,11 @@ def one(prm, seed, cec=True):
     P, snaps, rounds = RN.run(prm, seed=seed, verbose=False, live_snapshot=json.loads(live) if live else None)
     last_round = E.day(str(pd.read_csv('/home/claude/work/ee_model/data/ircc_rounds.csv').date.max())[:10])
     t = t_last = max(last_round, P._t_last)
-    ref = P.add_person(t, E.day('2026-01-02'), age=28, edu=3, clb=np.array([10, 9, 10, 10]), cdn_start=E.day('2025-02-15'), frn=3, noc='0000')
-    P.frozen = {int(ref)}
-    s_ref = int(P.score(t, np.array([ref]))[0]); out = dict(ref_score_now=s_ref, by_date={})
+    out = dict(by_date={})   # no individual profile is added to the pool (DrawSight serves every candidate; chances are per score, combine_auto)
     if live:
         canonical = json.dumps(json.loads(live), sort_keys=True, separators=(',', ':')).encode()
         out['live_pool_snapshot_sha256'] = hashlib.sha256(canonical).hexdigest()
-    ix = P.ids(); sc, cdn = P.score(t, ix, parts=True); el = P.eligible(t, 'Healthcare', ix, cdn) & (ix != ref)
-    out['hc_bands_nov26'] = {f'{a}-{b}': int((el & (sc >= a) & (sc <= b)).sum()) for a, b in ((451, 475), (476, 491), (492, 500), (501, 520), (521, 600), (601, 2000))}
     out['pile_info'] = getattr(P, 'pile_info', None)
-    out['hc_share_451_475_nov26'] = round(float(el[(sc >= 451) & (sc <= 475)].mean()), 3)
     for d, kind, size in schedule(cec):
         if d <= t_last: continue      # already happened and replayed from IRCC's data (compare with the last IRCC round, not the moving t)
         P.advance(t, d); t = d
@@ -135,18 +130,15 @@ def one(prm, seed, cec=True):
                 except Exception as ex:
                     raise RuntimeError(f'Category forecast failed for {ck} on {dk}') from ex
             res = {}
-            pos, sc = P.rank_of(d, 'Healthcare', ref)
+            ix = P.ids(); s_, cdn_ = P.score(d, ix, parts=True); sc = s_[P.eligible(d, 'Healthcare', ix, cdn_)]
             for z in SIZES:
                 if z > len(sc):
                     raise ValueError(f'Healthcare: requested {z} invitations but only {len(sc)} simulated candidates are eligible')
             cutoffs = cutoffs_for_scores(sc, SIZES)
             for z in SIZES:
                 cut = cutoffs[str(z)]
-                res[str(z)] = dict(cutoff=cut, invited=bool(pos is not None and pos <= z), rank=pos)
+                res[str(z)] = dict(cutoff=cut)
             res['n_eligible'] = len(sc)
-            res['ref_score'] = int(P.score(d, np.array([ref]))[0])
-            res['hc_above_491'] = int((sc > 491).sum()); res['hc_at_491'] = int((sc == 491).sum())
-            res['n_eq'] = {str(x): int((sc == x).sum()) for x in range(480, 501)}; res['n_gt500'] = int((sc > 500).sum())
             out['by_date'][str((E.D0 + pd.Timedelta(days=d)).date())] = res
         elif kind == 'Physicians':
             ix = P.ids(); sc_, cdn_ = P.score(d, ix, parts=True); k = int(P.eligible(d, 'Physicians', ix, cdn_).sum())

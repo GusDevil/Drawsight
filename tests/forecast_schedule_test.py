@@ -95,7 +95,8 @@ class ForecastScheduleTests(unittest.TestCase):
              mock.patch.object(pd, "read_csv", return_value=pd.DataFrame({"date": ["2026-01-01"]})):
             result = self.forecast_one({}, 7)
         self.assertEqual(result["by_date"]["2026-01-02"]["n_eligible"], 5001)
-        pool.rank_of.assert_called_once_with(1, "Healthcare", 1)
+        pool.add_person.assert_not_called()   # no individual profile is added to the pool
+        self.assertNotIn("ref_score_now", result)
 
     def test_category_forecast_failure_fails_the_worker(self):
         pool = mock.Mock()

@@ -400,3 +400,12 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   * 600-point cap before Mar 25 2025: a nominee's job-offer points no longer escape it (2015-start replays only). The exact-round
     mirror runs only for round types it can switch (PNP, CEC, French, categories); it no longer offsets ineligible blocks in the
     General/FSW/FST rounds of the 2015 replays.
+- Batch 7 (Dec 23 evening).
+  The personal profile is out of the model and the site: forecast.py no longer adds a reference profile's block to the pool
+  or reports its rank; the equation model (hc_model) and the combiner (combine_auto) publish each week's whole-point cutoff
+  distribution (pmf) for every setup, both corners and the blend instead of one score's chance, and any score's chance is
+  P(cutoff below it) + half P(cutoff at it), the site's tie rule (the profile date that decides a tie is not held; the personal
+  date left the public config). The site shows the chance at the visitor's own calculator score, or at 480/490/500/510; the pool
+  fit summary covers every score line; the changelog records the cutoff's direction; the simulation's precision target is every
+  published cutoff (it was also one candidate's chance at 491). Same math on run 6's data: this week 3.5% at 480, 27.6% at 491,
+  55% at 500, 76.7% at 510.

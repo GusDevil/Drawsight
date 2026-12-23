@@ -17,32 +17,6 @@ def _number(value, name):
     return float(value)
 
 
-def _rank_at_491(scenario):
-    try:
-        rank = scenario["3500"]["rank"]
-        above = scenario["hc_above_491"]
-        if type(rank) is not int or rank < 1 or type(above) is not int or above < 0:
-            raise ValueError("Invalid 491-rank inputs")
-        counts = dict(scenario["n_eq"])
-        if any(type(counts[str(score)]) is not int or counts[str(score)] < 0 for score in (490, 491)):
-            raise ValueError("Invalid counts at 490 or 491")
-        counts["491"] -= 1
-        fraction = (rank - 1 - above) / max(counts["491"], 1)
-        return above + counts["491"] + fraction * counts["490"] + 1
-    except (KeyError, TypeError, ValueError) as error:
-        raise ValueError("Simulation is missing the 491-rank distribution") from error
-
-
-def _probability_at_score(scenario, score, size_probabilities):
-    if score != 491:
-        raise ValueError(f"Unsupported candidate score for simulation probability: {score}")
-    rank = _rank_at_491(scenario)
-    probability = sum(value for size, value in size_probabilities.items() if rank <= size)
-    if not math.isfinite(probability) or not 0 <= probability <= 1:
-        raise ValueError("Invalid simulated invitation probability")
-    return probability
-
-
 def _load(path):
     with path.open(encoding="utf-8") as file:
         result = json.load(file)
@@ -51,7 +25,9 @@ def _load(path):
 
 
 def seed_metrics(directory, prefixes, seed, size_probabilities):
-    """Return one metric vector for a seed, combining the exact published run variants."""
+    """Return one metric vector for a seed, combining the exact published run variants: every published cutoff (healthcare by date
+    and size, other categories by size). Dec 23: no single-score probability any more (DrawSight serves every score;
+    a score's chance is a function of these cutoffs). size_probabilities is kept for callers."""
     directory = Path(directory)
     metrics = {}
     for model in ("A", "B", "worst", "best"):
@@ -64,9 +40,6 @@ def seed_metrics(directory, prefixes, seed, size_probabilities):
                     for size in SIZES:
                         key = f"cutoff:{name}:{day}:{size}"
                         metrics[key] = _number(scenario[str(size)]["cutoff"], key)
-                    for score in (491,):
-                        key = f"probability:{name}:{day}:{score}"
-                        metrics[key] = _probability_at_score(scenario, score, size_probabilities)
                 if model in ("A", "B") and scenario_name == "cec":
                     for observation, item in (result.get("other") or {}).items():
                         if not isinstance(item, dict):

@@ -109,7 +109,7 @@ with open(f'{P}/changelog.jsonl', 'a') as f:
     if not ran_ok:
         text += ' Review incomplete: one or more steps failed.'
     text += f" Category coverage: {len(category_review['checked'])} checked, {len(category_review['skipped'])} not checked; see the review report."
-    f.write(json.dumps(dict(at=out['at'], kind='review', title='Weekly method re-test', text=text, direction_for_491='neutral')) + '\n')
+    f.write(json.dumps(dict(at=out['at'], kind='review', title='Weekly method re-test', text=text, direction='neutral')) + '\n')
 print('SELF REVIEW', 'FLAGS: ' + ' | '.join(flags) if flags else 'no challenger met the review rule in completed comparisons',
       '| steps:', ran, '| category coverage:', category_review)
 if not ran_ok:
