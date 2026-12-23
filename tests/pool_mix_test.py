@@ -29,6 +29,24 @@ class PoolMixTests(unittest.TestCase):
                 pool.base_band = None
                 self.assertEqual(len(list(pool._mix_groups(np.array([True, True, False]), np.array([420, 520, 430])))), 2)
 
+    def test_category_recon_reaches_the_published_counts(self):
+        with tempfile.TemporaryDirectory() as temp_dir, patch.dict(sys.modules):
+            root = Path(temp_dir); prepare_isolated_copy(ROOT, root); work = root / "work"
+            with patch.object(sys, "path", [str(work / "sandbox/src"), *sys.path]):
+                spec = importlib.util.spec_from_file_location("cat_recon_test_engine", work / "sandbox/src/engine.py")
+                engine = importlib.util.module_from_spec(spec); spec.loader.exec_module(engine)
+                pool = engine.Pool.__new__(engine.Pool)
+                pool.rng = np.random.default_rng(1); pool.nominated = np.zeros(100, bool); pool.nominated[:5] = True
+                member = {'Trades': np.zeros(100, bool), 'Healthcare': np.ones(100, bool)}
+                pool.ids = lambda: np.arange(100)
+                pool.score = lambda t, ix, parts: (np.arange(300, 400), np.zeros(100))
+                pool.eligible = lambda t, k, ix, cdn: member[k][ix].copy()
+                def relabel(t, k, ids, make): member[k][ids] = make
+                pool._relabel = relabel
+                log = pool.cat_recon(0, {'Trades': 30, 'Healthcare': 60})
+                self.assertEqual(log['Trades'], (0, 30, 30)); self.assertEqual(log['Healthcare'], (100, 60, 60))
+                self.assertTrue(member['Healthcare'][:5].all())          # nominees are never relabelled
+
     def test_pool_mix_file_covers_both_streams_and_the_pool(self):
         d = pd.read_csv(ROOT / "work/sandbox/data/noc_mix_pool_oct19.csv", dtype={"code": str})
         self.assertEqual(set(d.prog), {"CEC", "FSW"})

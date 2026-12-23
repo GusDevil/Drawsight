@@ -676,6 +676,22 @@ class Pool:
         sh = np.array([rg['cec_share'] for rg in T['ranges'] if 250 <= rg['lo'] <= 501]); lg = np.log(sh / (1 - sh))
         xs = X.astype(float); v = np.interp(xs, mids, lg)
         self.s_in = np.clip(1 / (1 + np.exp(-v)), 0.02, 0.98)
+    def cat_recon(self, t, targets):
+        """Make the pool on day t hold IRCC's published number of candidates per occupation category (e.g. the 2024 Year-End Report,
+        Table 17a, pool on Dec 1 2024), keeping each category's score shape: blocks are relabelled in or out at random, the ones added
+        weighted by the category's own share at their 10-point score. Nominees untouched. targets: {category: count}"""
+        log = {}
+        for k, want in targets.items():
+            ix = self.ids(); s, cdn = self.score(t, ix, parts=True); el = self.eligible(t, k, ix, cdn); have = int(el.sum()); nm = ~self.nominated[ix]
+            if want > have:
+                cand = np.flatnonzero(~el & nm)
+                b = np.clip(s // 10, 0, 199); den = np.bincount(b[el], minlength=200) / np.maximum(np.bincount(b, minlength=200), 1)
+                w = den[b[cand]] + 1e-9; pick = cand[self.rng.choice(len(cand), min(want - have, len(cand)), replace=False, p=w / w.sum())]
+                self._relabel(t, k, ix[pick], True)
+            elif want < have:
+                c = np.flatnonzero(el & nm); self._relabel(t, k, ix[self.rng.choice(c, min(have - want, len(c)), replace=False)], False)
+            ix = self.ids(); s, cdn = self.score(t, ix, parts=True); log[k] = (have, int(self.eligible(t, k, ix, cdn).sum()), want)
+        return log
     def occ_recon(self, t, T):
         """Make the pool on day t match IRCC's Oct 19 2026 table (RTS000000043447) in shares, keeping every block's score:
         (1) program mix per 50-point range: CEC (in Canada, >= 1 year Canadian work) vs FSW/FST, by swapping templates at the same

@@ -41,9 +41,12 @@ def run(prm=PRM, start='2025-04-13', end=None, seed=7, score_from='2025-07-01', 
     P.nominate(int(snap0[-1]), t); P.snapshot(t, snap0, None)
     t_prev_ev = t; t_prev = t; nov3_done = False; first = True
     occ_T = json.load(open(prm['occ_recon'])) if prm.get('occ_recon') else None; occ_day = E.day(occ_T['date']) if occ_T else None
+    cat_T = json.load(open(prm['cat_recon'])) if prm.get('cat_recon') else None; cat_day = E.day(cat_T['date']) if cat_T else None
     for d, kind, snap, payload in ev:
         if occ_T is not None and d > occ_day and t_prev_ev <= occ_day:          # Dec 8: IRCC occupation x program table (Oct 19 2026)
             P.advance(t_prev_ev, occ_day); P.occ_recon(occ_day, occ_T); t_prev_ev = occ_day; occ_T = None
+        if cat_T is not None and d > cat_day and t_prev_ev <= cat_day:          # Dec 22: IRCC category counts (2024 Year-End Report)
+            P.advance(t_prev_ev, cat_day); P.cat_log = P.cat_recon(cat_day, cat_T['counts']); t_prev_ev = cat_day; cat_T = None
         P._t_last = t_prev_ev
         if stop_before is not None and d >= stop_before: break
         if not nov3_done and d >= E.NOV3:
