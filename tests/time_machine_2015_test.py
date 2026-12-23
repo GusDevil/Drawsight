@@ -135,6 +135,9 @@ class TimeMachine2015Tests(unittest.TestCase):
                 self.assertEqual(pool.cat_mult, {'Trades': 2.0, 'STEM': 3.0})
                 pool._occ_learn({'STEM': 30}, T, 0)
                 self.assertEqual(pool.cat_mult['STEM'], 9.0)              # a second count compounds; each step capped at x3
+                pool.noc[7] = 0; T2 = {'edges': [0, 2001], 'ranges': [{'CEC': {'n': 8}, 'FSW': {'n': 12}}]}
+                pool.cat_mult = {}; pool._occ_learn({'Trades': [4, 6]}, T2, 0)   # per stream [CEC, abroad]: CEC 1/4 x 8 = 2 vs 4; abroad 1/6 x 12 = 2 vs 6
+                self.assertEqual(pool.cat_mult, {('Trades', 'in'): 2.0, ('Trades', 'ab'): 3.0})
 
 
 if __name__ == "__main__":

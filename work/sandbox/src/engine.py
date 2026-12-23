@@ -246,12 +246,13 @@ class Pool:
         """occupation for new/relabelled blocks: IRCC invitee mix by stream x learned category tilts at their score (two stages:
         category signature, then occupation within it)"""
         yr = list_year(t); sig, inv = self._sigs(yr); out = np.empty(len(x), np.int16)
+        cmul = getattr(self, 'cat_mult', {})   # learned arrival rates: per category, or per category and stream (occ_learn)
         for incan, m, w0 in self._mix_groups(cls_in, x):
             sw = np.bincount(inv, weights=w0, minlength=len(sig))              # base weight of each signature
             fac = np.ones((len(m), len(sig)))
             for j, c in enumerate(self.cats):
                 has = sig[:, j]
-                if has.any(): fac[:, has] *= self.tilt[c][x[m]][:, None] * getattr(self, 'cat_mult', {}).get(c, 1.0)
+                if has.any(): fac[:, has] *= self.tilt[c][x[m]][:, None] * cmul.get((c, 'in' if incan else 'ab'), cmul.get(c, 1.0))
                 if c == 'Healthcare' and has.any() and fr is not None and self.p.get('hc_fr_mult', 1.0) != 1.0:
                     # IRCC occupation data (Jan-Jun 2026): healthcare is far less common among French-round invitees than in the
                     # FSW invitee mix the sandbox starts from; French blocks are given a lower healthcare weight
@@ -786,8 +787,11 @@ class Pool:
         cm = self.__dict__.setdefault('cat_mult', {})
         for k, want in L.items():
             have = np.bincount(cell, weights=self.catmask[(k, '2026')][self.noc[ix]].astype(float), minlength=2 * nc)
-            std = float((have / np.maximum(tot, 1) * size).sum())
-            cm[k] = cm.get(k, 1.0) * float(np.clip(want / max(std, 1), 1 / 3, 3))
+            std = have / np.maximum(tot, 1) * size
+            if isinstance(want, (list, tuple)):   # [CEC, abroad]: one rate per stream (in Canada / abroad newcomers)
+                for j, cls in ((0, 'in'), (1, 'ab')):
+                    cm[(k, cls)] = cm.get((k, cls), cm.get(k, 1.0)) * float(np.clip(want[j] / max(float(std[1 - j::2].sum()), 1), 1 / 3, 3))
+            else: cm[k] = cm.get(k, 1.0) * float(np.clip(want / max(float(std.sum()), 1), 1 / 3, 3))
     def occ_recon(self, t, T):
         """Make the pool on day t match IRCC's Oct 19 2026 table (RTS000000043447) in shares, keeping every block's score:
         (1) program mix per 50-point range: CEC (in Canada, >= 1 year Canadian work) vs FSW/FST, by swapping templates at the same
