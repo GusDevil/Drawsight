@@ -295,11 +295,11 @@
       },
       "2026": {
        "rounds": 12,
-       "baseline_mae": 4.449999999999993,
+       "baseline_mae": 4.441666666666658,
        "challenger_mae": 16.0
       }
      },
-     "baseline_mae": 5.044444444444439,
+     "baseline_mae": 5.038888888888882,
      "challenger_mae": 20.88888888888889,
      "eligible_for_review_rule": true
     },
@@ -314,11 +314,11 @@
       },
       "2026": {
        "rounds": 12,
-       "baseline_mae": 4.449999999999993,
+       "baseline_mae": 4.441666666666658,
        "challenger_mae": 13.216666666666669
       }
      },
-     "baseline_mae": 5.044444444444439,
+     "baseline_mae": 5.038888888888882,
      "challenger_mae": 18.883333333333336,
      "eligible_for_review_rule": true
     },
@@ -333,11 +333,11 @@
       },
       "2026": {
        "rounds": 12,
-       "baseline_mae": 4.449999999999993,
+       "baseline_mae": 4.441666666666658,
        "challenger_mae": 14.708333333333334
       }
      },
-     "baseline_mae": 5.044444444444439,
+     "baseline_mae": 5.038888888888882,
      "challenger_mae": 19.36111111111111,
      "eligible_for_review_rule": true
     },
@@ -352,11 +352,11 @@
       },
       "2026": {
        "rounds": 12,
-       "baseline_mae": 4.449999999999993,
+       "baseline_mae": 4.441666666666658,
        "challenger_mae": 17.725000000000005
       }
      },
-     "baseline_mae": 5.044444444444439,
+     "baseline_mae": 5.038888888888882,
      "challenger_mae": 20.322222222222226,
      "eligible_for_review_rule": true
     },
@@ -371,11 +371,11 @@
       },
       "2026": {
        "rounds": 12,
-       "baseline_mae": 4.449999999999993,
+       "baseline_mae": 4.441666666666658,
        "challenger_mae": 6.558333333333333
       }
      },
-     "baseline_mae": 5.044444444444439,
+     "baseline_mae": 5.038888888888882,
      "challenger_mae": 8.199999999999998,
      "eligible_for_review_rule": true
     },
@@ -390,12 +390,12 @@
       },
       "2026": {
        "rounds": 12,
-       "baseline_mae": 4.449999999999993,
-       "challenger_mae": 4.549999999999993
+       "baseline_mae": 4.441666666666658,
+       "challenger_mae": 4.533333333333327
       }
      },
-     "baseline_mae": 5.044444444444439,
-     "challenger_mae": 4.73333333333333,
+     "baseline_mae": 5.038888888888882,
+     "challenger_mae": 4.722222222222219,
      "eligible_for_review_rule": true
     },
     {
@@ -409,12 +409,12 @@
       },
       "2026": {
        "rounds": 12,
-       "baseline_mae": 4.449999999999993,
-       "challenger_mae": 9.133333333333331
+       "baseline_mae": 4.441666666666658,
+       "challenger_mae": 9.125
       }
      },
-     "baseline_mae": 5.044444444444439,
-     "challenger_mae": 10.38888888888889,
+     "baseline_mae": 5.038888888888882,
+     "challenger_mae": 10.383333333333335,
      "eligible_for_review_rule": true
     }
    ],
@@ -1038,11 +1038,11 @@
       "2026": {
        "rounds": 2,
        "baseline_mae": 12.699999999999989,
-       "challenger_mae": 25.200000000000017
+       "challenger_mae": 25.400000000000006
       }
      },
      "baseline_mae": 12.699999999999989,
-     "challenger_mae": 25.200000000000017,
+     "challenger_mae": 25.400000000000006,
      "eligible_for_review_rule": false
     },
     {
@@ -1052,11 +1052,11 @@
       "2026": {
        "rounds": 2,
        "baseline_mae": 12.699999999999989,
-       "challenger_mae": 24.349999999999994
+       "challenger_mae": 24.44999999999999
       }
      },
      "baseline_mae": 12.699999999999989,
-     "challenger_mae": 24.349999999999994,
+     "challenger_mae": 24.44999999999999,
      "eligible_for_review_rule": false
     },
     {
@@ -1066,11 +1066,11 @@
       "2026": {
        "rounds": 2,
        "baseline_mae": 12.699999999999989,
-       "challenger_mae": 17.049999999999983
+       "challenger_mae": 17.150000000000006
       }
      },
      "baseline_mae": 12.699999999999989,
-     "challenger_mae": 17.049999999999983,
+     "challenger_mae": 17.150000000000006,
      "eligible_for_review_rule": false
     }
    ],
