@@ -147,15 +147,12 @@ def eb80(tp, m):
     n = own.get('n', 0) if own.get('ms') is not None else 0
     return round(1.2816 * math.sqrt((own.get('ms', 0) * n + NU * pooled['ms']) / (n + NU)), 1)
 def pooled_ls(): return CT.get('pooled_small', {}).get('last_size_adj')
-SIM_FROM = '2025-07-01'   # the replays start Apr 13 2025: their first 11 weeks are burn-in, scored from Jul 1 like run.scores
 def _misses(tp):
     """Signed walk-forward misses (call - actual) of this type's headline method, in date order, as (date, miss). Simulation-based calls
-    count from SIM_FROM: one 17-point CEC call 4 weeks into the replay was 17 of CEC's 1-point 80% units and alone set every category's
-    95% range at 3.3x its 80% range (1.3x on Dec 22, when CEC's recent misses were larger)."""
+    count from category_tests' sim_from (the replays' burn-in is left out of the 80% tests and of these tails alike)."""
     m = TYPES[tp][4]
     if not m: return []
     rows = sorted(CT['types'].get(tp, {}).get('rows', []), key=lambda r: (r['date'], r['round']))
-    if 'sim' in m: rows = [r for r in rows if r['date'] >= SIM_FROM]
     if m in GM.names(): return [(r['date'], p - r['actual']) for r, p in GM.nested_pairs(rows, m)]
     return [(r['date'], r[m] - r['actual']) for r in rows if isinstance(r.get(m), (int, float))]
 def _units(tp):
@@ -171,7 +168,19 @@ def tail95(tp):
     u = sorted((x for t in TYPES for x in _units(t)), key=lambda dx: dx[0]) if pooled else own
     if len(u) < 19: return None
     a = [abs(x) for _, x in u]; mid = float(np.median([x for _, x in u])) if pooled else 0.0   # other types' bias is not this one's: keep only their spread
-    return dict(ratio=max(GM.aci(a, 0.95) / GM.aci(a, 0.8), 1.0), units=[x - mid for _, x in u], n=len(u), pooled=pooled)
+    ratio = max(GM.aci(a, 0.95) / GM.aci(a, 0.8), 1.0)
+    return dict(ratio=ratio, units=band_units([x - mid for _, x in u], ratio), n=len(u), pooled=pooled)
+def band_units(units, ratio):
+    """Past misses rescaled so the stated ranges hold what they say: 80% of them inside +-1 (the 80% range) and 95% inside +-ratio
+    (the 95% planning range). In units of the adaptive conformal margin, 84-90% fell inside the 80% range and 98-100% inside the 95%
+    (stats audit Dec 23), so chances read off them were too sure. Piecewise linear in |miss|, sign kept."""
+    a = np.abs(units); q80, q95 = (float(np.quantile(a, q, method='inverted_cdf')) for q in (0.8, 0.95))   # at least 80% / 95% at or inside
+    if q80 <= 0: return list(units)
+    def one(x):
+        ax = abs(x)
+        y = ax / q80 if ax <= q80 else 1 + (ax - q80) / (q95 - q80) * (ratio - 1) if ax <= q95 else ratio * ax / q95   # q95 > q80 here
+        return math.copysign(y, x)
+    return [one(x) for x in units]
 def score_chance(row, units):
     """P(cutoff <= score) on a 5-point grid (10 if wide) for one forecast row: the row's cutoff minus each past miss scaled to the row's
     80% half-range; ties count half and (k + 1/2) / (n + 1) keeps every score off 0% and 100%. Same rule as the site's calculator."""
@@ -680,15 +689,24 @@ def our_call(rnd):
     return dict(forecast=r1(x.forecast), low=r1(x.low), high=r1(x.high), size_used=str(x.size_used), error=r1(x.error), in_range=bool(x.in_range),
                 made_at=str(x.made_at), source=str(x.source), conditional_scenario=False)
 def calendar_fix(e, mon):
-    # keep forecast dates on an open Mon-Fri day of the right week; weeks with closed days lower the chance of a draw
+    # keep forecast dates on an open Mon-Fri day of the right week; weeks with closed days lower the chance of a draw. The cutoffs stay
+    # those of the day they were computed for, named in values_for when it is not the day shown (Dec 23 audit: the simulation's Jan 5
+    # CEC value was shown as today's)
     dates = list(T[T.type == e['type']].date)
     f = e.get('forecast')
     if f and f.get('date'):
         d = IC.place_in_week(mon, dates, TODAY)
-        if d: f['date'] = str(d)
+        if d and str(d) != f['date']: f['values_for'] = f.get('values_for') or f['date']; f['date'] = str(d)
     k = IC.open_share(mon, dates, TODAY)
     if k < 1:
         e['p_now'] = round(e['p_now'] * k, 3); e['holiday_factor'] = round(k, 2)
+def hc_week(e, mon):
+    """Healthcare: the combined scenario dated in week mon (one per draw week), with its models and margin; unchanged if there is none"""
+    d = [x for x in SC.get('dates', []) if monday(x) == mon]
+    if not d: return
+    e['forecast'] = dict(date=d[0], rows=hc_by_size(d[0]), source='combined')
+    z, ms = models_at('Healthcare', e['forecast'], date_key=d[0]); e['forecast']['models_size'] = z; e['forecast']['models'] = ms
+    e['margin'] = shown_margin('Healthcare', e['forecast'])
 def build_week(mon, live=True):
     fri = mon + pd.Timedelta(days=4); sun = mon + pd.Timedelta(days=6)
     happened = [x for x in rounds if mon <= pd.Timestamp(x['date']) <= sun]
@@ -709,6 +727,7 @@ def build_week(mon, live=True):
             exp.append(dict(type=tp, name=TYPES.get(tp, (tp,))[0], p_before_week=round(p0, 3), p_now=round(p_now, 3), s_later=s_used, forecast=f,
                             margin=shown_margin(tp, f), confidence=TYPES.get(tp, ('', '', '', 'low'))[3], method=TYPES.get(tp, ('', '', ''))[2]))
     for e in exp:
+        if e['type'] == 'Healthcare' and live: hc_week(e, mon)
         if TODAY <= fri: calendar_fix(e, mon)
     return dict(monday=str(mon.date()), friday=str(fri.date()), grid_week=grid_week(mon), in_progress=in_progress, closed_days=IC.week_notes(mon),
                 happened=happened, expected=exp, call_made_at=call['made_at'] if call else None)
@@ -724,15 +743,25 @@ if WC.get('week_start') and pd.Timestamp(WC['week_start']) > this_mon:
                               margin=shown_margin(t, f), confidence=TYPES.get(t, ('', '', '', 'low'))[3])
                          for t, p in sorted(WC['probs'].items(), key=lambda kv: -kv[1]) if t != 'any_other_category'
                          for f in [type_forecast(t) if t != 'Healthcare' else None]])
-    hc_next = [d for d in SC.get('dates', []) if monday(d) == nm]
     for e in nxt['expected']:
-        if e['type'] == 'Healthcare' and hc_next:
-            e['forecast'] = dict(date=hc_next[0], rows=hc_by_size(hc_next[0]), source='combined')
-            z, ms = models_at('Healthcare', e['forecast'], date_key=hc_next[0]); e['forecast']['models_size'] = z; e['forecast']['models'] = ms
+        if e['type'] == 'Healthcare': hc_week(e, nm)
 if nxt:
     for e in nxt['expected']:
         calendar_fix(e, nm)
     nxt['closed_days'] = IC.week_notes(nm)
+def hc_timing(pw, weeks):
+    """Chance the next healthcare round falls in each listed week, as one chain: the week pages' chance for the weeks they show (week call,
+    in-week update, open days) and the healthcare model's own week-by-week chance for the rest; pw = its p_round_in_week (week -> chance
+    the next round falls then, 'later' = none of them), weeks = {Monday: chance a round runs that week}. Dec 23 audit: the forecasts
+    table showed 10.3% for this week (a flat x0.4) where the week page showed 11.8%."""
+    keys = [k for k in pw if k != 'later']; out, surv, surv_m = {}, 1.0, 1.0
+    for k in keys:
+        h = weeks.get(str(monday(k).date()))
+        if h is None: h = pw[k] / surv_m if surv_m > 1e-9 else 0.0   # the model's chance that week, given none before it
+        surv_m -= pw[k]; h = min(max(h, 0.0), 1.0); out[k] = round(surv * h, 3); surv *= 1 - h
+    if keys: out['later'] = round(surv, 3)
+    return out
+HC_WEEKS = {wk['monday']: e['p_now'] for wk in (cur, nxt) if wk for e in wk['expected'] if e['type'] == 'Healthcare'}
 dump('week.json', dict(made_at=NOW, today=str(TODAY.date()), this_week=cur, next_week=nxt,
                        note='IRCC does not announce round dates in advance. Rounds listed under "Happened" are confirmed by IRCC. Everything else is a forecast.'))
 
@@ -749,12 +778,25 @@ for tp in TYPES:
                   rounds_2026=int(((T.type == tp) & (T.date >= '2026-01-01')).sum()), p_next_draw_week=WC.get('probs', {}).get(tp),
                   next=nx,
                   history=[dict(date=str(r.date.date()), size=int(r.itas), cutoff=int(r.crs)) for _, r in sub[sub.date >= '2024-01-01'].iterrows()])
+def tests_note(tp):
+    """Says when the methods built on the statistical ensemble have no walk-forward round since the Nov 3 2026 rule change although this
+    type has had rounds since (bt25 ends before it): their test margins then rest on earlier rounds only. None otherwise."""
+    rows = CT['types'].get(tp, {}).get('rows', []); rs = str(CFG.get('rescore_date', '2026-11-03'))
+    has = lambda r, m: isinstance(r.get(m), (int, float))
+    if not any(r['date'] >= rs for r in rows): return None
+    stale = [m for m in ('ensemble', 'avg_sim_ens') if any(has(r, m) for r in rows) and not any(has(r, m) and r['date'] >= rs for r in rows)]
+    if not stale: return None
+    last = max(r['round'] for r in rows if any(has(r, m) for m in stale))
+    return (f"No round since the Nov 3, 2026 rule change is in the backtests of the statistical ensemble"
+            f"{' or of the average built on it' if 'avg_sim_ens' in stale else ''} (they end at round #{last}), so those tested margins rest on "
+            f"earlier rounds only.")
+for tp in fc: fc[tp]['tests_note'] = tests_note(tp)
 hc = dict(
     as_of=H.get('as_of'), last=H.get('last_healthcare'), days_since_last=H.get('days_since_last_healthcare'),
     size_probs=H.get('size_probs'), by_week=[dict(date=d, **SC['final'][d], main_date=SC['main'][d].get('main_date'), pcf=SC.get('pcf', {}).get(d),
                                                  main=SC['main'][d], A=SC['A_F'][d], B=SC['B_F'][d], worst=SC['corner_worst'][d], best=SC['corner_best'][d])
                                             for d in SC.get('dates', [])],
-    p_round_in_week=H.get('next_healthcare_round', {}).get('p_round_in_week'),
+    p_round_in_week=hc_timing(H.get('next_healthcare_round', {}).get('p_round_in_week') or {}, HC_WEEKS),
     level_model=H.get('level_model'), kappa=H.get('rule_effect_scale_kappa'), by_size_main=H.get('by_size'),
     combined_made_at=SC.get('made_at'))
 dump('forecasts.json', dict(made_at=NOW, generated_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -825,9 +867,12 @@ if snapshot and pd.Timestamp(snapshot['observed_at']).tz_convert('America/Toront
     bands = {name: values[field] for field, name in BANDS}
     lastpool = dict(asof=snapshot['as_of'], n=None, pool=bands, pool_total=sum(snapshot['counts']))
     dedup[snapshot['as_of']] = dict(date=snapshot['as_of'], total=lastpool['pool_total'], **bands)
+FIT = jload(f'{PIPE}/pool_fit_latest.json', None)
+if FIT:   # the replay uses each table at the first round that carries it; the page names IRCC's own snapshot (as-of) date
+    ASOF = {x['date']: x['asof'] for x in pool_rounds if x.get('asof')}
+    for r in FIT.get('rows', []): r['asof'] = ASOF.get(r['date'], r['date'])
 dump('pool.json', dict(latest=dict(asof=lastpool.get('asof'), round=lastpool['n'], bands=lastpool['pool'], total=lastpool['pool_total']),
-                       bands=[b for _, b in BANDS], series=[dedup[day] for day in sorted(dedup)],
-                       fit=jload(f'{PIPE}/pool_fit_latest.json', None)))
+                       bands=[b for _, b in BANDS], series=[dedup[day] for day in sorted(dedup)], fit=FIT))
 
 # ---------------- machine (self-learning state) ----------------
 state = machine_state

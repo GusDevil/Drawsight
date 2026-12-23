@@ -200,9 +200,12 @@ _nw = [k for k in by_week if wk.get("week_start") and str((pd.Timestamp(k) - pd.
 if _nw and p_hc_week is not None: out["p491_invited_next_draw_week"] = round(by_week[_nw[0]]["p491_if_healthcare"] * p_hc_week, 3)
 # ---------------- the NEXT healthcare round, whenever it comes (Dec 2 review, finding 1): weight each draw week's 491 odds by the chance
 # that the next healthcare round falls in it. Week 1: week_call. Later draw weeks (every other week): hazard of a lognormal fit to
-# healthcare gaps since 2023 over the 14 days around the grid Thursday; the Dec 21-25 holiday week x0.4 (a round ran in that week in 4
-# of the 10 years 2016-2025, none in 2024-25). After the last listed week, the remainder takes the last week's odds (an upper bound).
+# healthcare gaps since 2023 over the 14 days around the grid Thursday; weeks with closed days x the site's open-day share
+# (ircc_calendar.open_share, as on the week pages; was a flat x0.4 for Dec 20 - Jan 3, Dec 23 audit). After the last listed week, the
+# remainder takes the last week's odds (an upper bound).
 from scipy import stats as _st
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "pipeline")); import ircc_calendar as _IC
+_hcdates = list(T[T.type == "Healthcare"].date)
 _hcd = T[(T.type == "Healthcare") & (T.date >= "2023-01-01")].date.values
 _gg = np.diff(_hcd).astype("timedelta64[D]").astype(float); _mu, _sd = np.mean(np.log(_gg)), np.std(np.log(_gg), ddof=1)
 _F = lambda x: _st.norm.cdf((np.log(max(x, 1e-9)) - _mu) / _sd)
@@ -220,7 +223,7 @@ for k, (dk, v) in enumerate(by_week.items()):
     gd, dd = v["days_since_last"], pd.Timestamp(dk)
     mon = str((dd - pd.Timedelta(days=dd.weekday())).date())
     h = WC.get(mon) if WC.get(mon) is not None else (_F(gd + 7) - _F(gd - 7)) / max(1 - _F(gd - 7), 1e-6)
-    if (dd.month == 12 and dd.day >= 20) or (dd.month == 1 and dd.day <= 3): h *= 0.4
+    h *= _IC.open_share(pd.Timestamp(mon), _hcdates, asof)
     h = float(np.clip(h, 0, 0.95)); pk = surv * h; timing[dk] = round(pk, 3); p_next += pk * v["p491_if_healthcare"]; surv *= 1 - h
 p_next += surv * list(by_week.values())[-1]["p491_if_healthcare"]; timing["later"] = round(surv, 3)
 out["next_healthcare_round"] = dict(p491_invited=round(p_next, 3), p_round_in_week=timing,
