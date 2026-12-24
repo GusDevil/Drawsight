@@ -704,7 +704,8 @@ def calendar_fix(e, mon):
         if d and str(d) != f['date']: f['values_for'] = f.get('values_for') or f['date']; f['date'] = str(d)
     k = IC.open_share(mon, dates, TODAY)
     if k < 1:
-        e['p_now'] = round(e['p_now'] * k, 3); e['holiday_factor'] = round(k, 2)
+        e['holiday_factor'] = round(k, 2)
+        if e.get('s_later') is None: e['p_now'] = round(e['p_now'] * k, 3)   # an in-week chance already carries it (build_week)
 def hc_week(e, mon):
     """Healthcare: the combined scenario dated in week mon (one per draw week), with its models and margin; unchanged if there is none"""
     d = [x for x in SC.get('dates', []) if monday(x) == mon]
@@ -725,7 +726,8 @@ def build_week(mon, live=True):
         for tp, p0 in sorted(call['probs'].items(), key=lambda kv: -kv[1]):
             if tp == 'any_other_category' or tp in ran: continue
             if TODAY > fri: p_now = 0.0
-            elif in_progress: s = later_share(tp, wd, mon); p_now = p0 * s / (1 - p0 + p0 * s)
+            elif in_progress:   # the week's chance net of its closed days, then the share of its open days still to come
+                s = later_share(tp, wd, mon); q = p0 * IC.open_share(mon, list(T[T.type == tp].date), TODAY); p_now = q * s / (1 - q + q * s)
             else: p_now = p0
             s_used = round(later_share(tp, wd, mon), 3) if in_progress and TODAY <= fri else None
             f = type_forecast(tp) if live else None

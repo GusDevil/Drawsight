@@ -33,8 +33,17 @@ def test_closed_days_lower_chance():
 def test_later_share_skips_closed_days():
     wds = [1, 2, 2, 3, 3, 3]   # past rounds: a Tuesday, two Wednesdays, three Thursdays
     assert C.later_open_share(wds, "2026-12-14", 2) == (3 + 0.5 * 2) / 6   # ordinary week: the Thursdays are still to come
-    assert C.later_open_share(wds, "2026-12-21", 2) == 0.5 * 2 / 6         # Dec 24-25 closed: only the rest of Wednesday
+    assert C.later_open_share(wds, "2026-12-21", 2) == 0.5 * 2 / 3         # Dec 24-25 closed: the rest of Wednesday, among Mon-Wed rounds
     assert C.later_open_share(wds, "2026-12-21", 3) == 0                   # closed Thursday, closed Friday: nothing left
+    assert C.later_open_share([3, 4], "2026-12-21", 0) == 2.5 / 3          # no past round on an open day: spread over Mon-Wed
+
+
+def test_in_week_chance_with_closed_days():
+    # a week chance p0 with closed days k, then the open days still to come: equals P(round later | none yet) when rounds that would
+    # fall on closed days are lost (wd mass 0.1 Mon, 0.3 Tue, 0.4 Wed, 0.2 Thu-Fri closed; Wednesday half gone)
+    p0, k, s = 0.5, 0.8, 0.2 / 0.8
+    q = p0 * k; p_now = q * s / (1 - q + q * s)
+    assert abs(p_now - 0.5 * 0.2 / (1 - 0.5 * 0.6)) < 1e-12
 
 
 def load_tests(loader, tests, pattern):   # CI runs unittest discovery, which skips plain test functions

@@ -142,10 +142,13 @@ def place_in_week(monday, dates, today=None):
 
 
 def later_open_share(weekdays, monday, wd_today):
-    """Share of a type's past rounds (their weekdays, Mon=0) still possible in the week of monday once wd_today is half gone: open days
-    after it, and half of it if it is open. Closed days count for nothing, so a closed Thursday before a closed Friday gives 0."""
-    ok = {d.weekday() for d in open_days(monday)}
-    return (sum(w > wd_today and w in ok for w in weekdays) + 0.5 * sum(w == wd_today and w in ok for w in weekdays)) / max(len(weekdays), 1)
+    """Share of a type's chance within the open days of the week of monday still to come once wd_today is half gone: its past rounds'
+    weekdays (Mon=0) on this week's open days, those after wd_today plus half of wd_today. The week's chance already carries its closed
+    days (open_share), so the share is taken among open days only; a type with no past round on them spreads evenly over them.
+    A closed Thursday before a closed Friday gives 0."""
+    ok = [d.weekday() for d in open_days(monday)]
+    w = [x for x in weekdays if x in ok] or ok
+    return (sum(x > wd_today for x in w) + 0.5 * sum(x == wd_today for x in w)) / max(len(w), 1)
 
 
 def open_share(monday, dates, today=None, floor=0.25, months=12):
