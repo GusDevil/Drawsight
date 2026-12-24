@@ -453,3 +453,12 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   the simulation has no scored PNP call in a guard window), and combo_hc, the mean of the simulation, the healthcare equation and the
   ensemble (5 rounds: 2.1 vs avg_sim_ens 2.6 on the same rounds). Each is scored walk-forward, routable only in its own category and
   frozen before every round by prereg_models (display only). No published number or selected method changes.
+- Harmonise pass (Dec 24 morning). Simulation scoreboard (/tmp/sb, 35 settings on setup A, one seed for most): setup B's 501-600
+  wave helps everywhere (already half the published blend); arrival_base, arrival_post and occ_learn_by_stream help their own
+  target without hurting beyond noise; the rest trade off or hurt. Stacking test, setups A and B, seeds 7 and 11: the "safe" bundle
+  (arrival_base + corr_post + occ_learn_by_stream + pnp_floor_learn) only robustly closes the nominee shortfall (126 -> 64 on A,
+  119 -> 47 on B, both seeds); its calls and pool tables move within seed noise. Adding hc_fr_mult 0.4 fixes the healthcare
+  spill-over (9.0% -> 5.2%, both seeds) but worsens the small categories (35.1 -> 41.3 before the reform, 10.0 -> 12.8 after, both
+  seeds) and the 501-600 band on A. So the pieces do not stack into a better whole: nothing adopted; each stays a forward-tested
+  challenger. Statistical scoreboard (60 methods, 4,058 calls): combining pays only where families are similarly accurate and miss
+  differently (PNP, healthcare); pre-registered combo_pnp and combo_hc are now scored forward.
