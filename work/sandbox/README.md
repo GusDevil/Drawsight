@@ -436,4 +436,10 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   to category-eligible candidates (Tables 39-41 and 18a); the 2026 consultation page gives category-eligible invitations 2023-2025
   with PNP excluded and the count eligible for at least one category (overlap 1.08 / 1.13 / 1.22). Against the 2015-start
   challenger (seed 7): trades, transport and agriculture pools 3-5x too small, healthcare-eligible invitations 12-61% too many;
-  French, transport invitations and the at-least-one count within 7%. Being tested: newcomer occupations drawn to IRCC's arrival mix.
+  French, transport invitations and the at-least-one count within 7%. Tested and not adopted: newcomer occupations weighted to
+  IRCC's 2023 arrival mix (Table 35; weights fitted on 2023 only: healthcare 0.588, STEM 1.586, trades 1.659, transport 4.832,
+  agriculture 3.343). Held out 2024-25 (seeds 7, 11): trades 37.5 -> 30.7, transport 38.5 -> 14.5, agriculture 74.5 -> 43.0, all calls
+  26.69 -> 25.58, pool tables 292 -> 284, but healthcare calls 10.0 -> 12.1 and French 25.5 -> 26.9 got worse, the Dec 1 2024
+  healthcare pool went from IRCC/sim 1.10 to 1.60 and the 2025 invitations-by-eligibility error from 0.172 to 0.337. Cause: the
+  arrival mix moved in 2024 (Table 16a: healthcare 5.6% -> 9.5%, trades 2.1% -> 3.8%), so one fixed weight per list under-fills
+  healthcare in 2024. Being tested: year-by-year weights with 2025 held out.
