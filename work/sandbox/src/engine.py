@@ -558,9 +558,10 @@ class Pool:
         elif d < 0:
             ix = self.ids(); high = ix[self.score(t, ix) > BHI[-2]]
             if getattr(self, 'frozen', None): high = high[~np.isin(high, list(self.frozen))]
+            high = self._surplus_high(t, high, -d)
             self.alive[self.rng.choice(high, min(-d, len(high)), replace=False)] = False
         dtl = max(t - t_prev, 7) if t_prev is not None else None   # per-day rates from tables 1-2 days apart multiplied their noise (audit)
-        if t_prev is not None and t > t_prev:
+        if t_prev is not None and t > t_prev and not (t >= NOV3 and self.p.get('pnp_floor_learn')):   # then learned at PNP rounds
             self.p['nom_rate'] = 0.6 * self.p['nom_rate'] + 0.4 * max(0.0, (self.p['nom_rate'] * dtl + d) / dtl)
         if self.p.get('official_inflow') and t_prev is not None and t <= FEED0 and t > t_prev:
             # before the feed, arrivals are IRCC's counts, so a pool above IRCC's table means too few left: learn the extra exit rate
@@ -634,6 +635,7 @@ class Pool:
             # _make can switch eligibility only for these types; General/FSW/FST rounds (2015 replays) would get offsets on ineligible
             # blocks (audit: 659 of them in one FSW round) without reaching the size
             rec['exact_fix'] = self._exact(t, kind, size, int(actual))
+            if kind == 'PNP': self._learn_pnp_floor(t, rec['exact_fix'])
             ix = self.ids(); s, cdn = self.score(t, ix, parts=True); el = self.eligible(t, kind, ix, cdn)
             e = np.flatnonzero(el); oo = e[order(el)]
         inv = ix[oo[:size]]; self.alive[inv] = False; self._inv = inv
@@ -643,6 +645,21 @@ class Pool:
         if kind == 'Healthcare' and actual is not None and self.p.get('eta_band', 0) > 0: self._band_lesson(t, size, actual, inv)
         rec['sim_cut_after'] = int(s[oo[min(size, len(oo)) - 1]]) if len(oo) else 0
         self.log.append(rec); return rec
+    def _surplus_high(self, t, high, n):
+        """pnp_floor_learn: after the reform PNP rounds fix the nominee count, so a 601+ surplus is non-nominees with the new points;
+        remove those first when there are enough of them."""
+        if t >= NOV3 and self.p.get('pnp_floor_learn') and (~self.nominated[high]).sum() >= n: return high[~self.nominated[high]]
+        return high
+
+    def _learn_pnp_floor(self, t, fix):
+        """pnp_floor_learn (Dec 23, forward test): IRCC can invite only nominees who are in the pool, so after the reform the nominees the
+        exact mirror had to add at a PNP round are nomination inflow the 601+ band no longer shows (it also holds non-nominees with the
+        new points). Learn the daily nomination rate from that shortfall since the previous PNP round."""
+        a, t0 = self.p.get('pnp_floor_learn'), getattr(self, '_pnp_t', None); self._pnp_t = t
+        if not a or t < NOV3 or t0 is None: return
+        short = fix['on'] + fix['created'] - fix['off']
+        self.p['nom_rate'] = max(0.0, self.p['nom_rate'] + a * short / max(t - t0, 7))
+        self.pnp_floor_log = getattr(self, 'pnp_floor_log', []) + [(t, short, self.p['nom_rate'])]
     def _make(self, t, kind, ix, make):
         if kind == 'PNP': self.nominated[ix] = make
         else: self._relabel(t, kind, ix, make)

@@ -240,6 +240,10 @@ not from these settings.
 
 ## Known gaps
 
+- PNP nominee floor (Dec 24, challenger pnp_floor, engine key pnp_floor_learn, off in the standing setups): IRCC can invite only
+  nominees who are in the pool, so after the reform the nominees the exact mirror adds at each PNP round are learned as nomination
+  inflow. In replays it fixes the count (Dec 7 eligible nominees 768 / 778 vs IRCC's 717, from 606 / 588) but not the PNP calls
+  (747 / 741 vs 688): the simulated nominees sit too high, and no IRCC data on nominees' scores since Nov 3 exists to place them.
 - Puzzle pass (Dec 23, sandbox README): where the simulation does not fit IRCC yet, and why, each without a fix that passed a
   held-out test: PNP after Nov 3 (too few eligible nominees in the 601+ band since the reform), the 501-600 band after the reform
   (a volume shortfall; IRCC's Nov 18 stipend rule for NOC 41200 is not modelled), French 2025H2 vs 2026 (fixed conversion rate),
