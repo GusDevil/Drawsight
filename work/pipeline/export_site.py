@@ -885,9 +885,7 @@ dump('pool.json', dict(latest=dict(asof=lastpool.get('asof'), round=lastpool['n'
 # ---------------- machine (self-learning state) ----------------
 state = machine_state
 changelog = [json.loads(l) for l in open(f'{PIPE}/changelog.jsonl')] if os.path.exists(f'{PIPE}/changelog.jsonl') else []
-# entries before Dec 23 2026 used direction_for_491 (the file was migrated); this keeps any stray old entry readable
-_OLD_DIR = {'against a 491': 'healthcare cutoff up', 'for a 491': 'healthcare cutoff down'}
-changelog = [{**{k: v for k, v in c.items() if k != 'direction_for_491'}, 'direction': c.get('direction', _OLD_DIR.get(c.get('direction_for_491'), 'neutral'))} for c in changelog]
+changelog = [{**c, 'direction': c.get('direction', 'neutral')} for c in changelog]
 kap = H.get('rule_effect_scale_kappa', {})
 INV = jload(f'{PIPE}/innovate.json', {}); SR = jload(f'{PIPE}/self_review.json', {})
 dump('machine.json', dict(made_at=NOW, state=state, innovate=INV, self_review=SR, changelog=sorted(changelog, key=lambda c: c.get('at', ''), reverse=True),

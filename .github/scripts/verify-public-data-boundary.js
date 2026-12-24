@@ -25,9 +25,9 @@ function hasPrivateFields(name, data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) return true;
   if (name !== "meta.json" && hasPrivateSource(data)) return true;
   if (name === "forecasts.json") {
-    const healthcareFields = new Set(["by_week", "p_round_in_week"]);
+    const healthcareFields = new Set(["by_week", "p_round_in_week", "tie_lags_days"]);
     const weekFields = new Set(["date", "main_date", "cut3500", "cut3500_best", "cut3500_worst",
-      "p491", "p491_best", "p491_worst"]);
+      "pmf", "pmf_main", "pmf_corner_worst", "pmf_corner_best"]);   // same list as worker/index.js publicData
     return Object.hasOwn(data, "week_call") ||
       Object.values(data.types || {}).some((entry) => Object.hasOwn(entry, "method")) ||
       (data.healthcare && (

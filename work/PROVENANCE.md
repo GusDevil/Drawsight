@@ -195,7 +195,7 @@ worst corner learned post-reform arrivals at 0.25 instead of 1.0.
 | `hc_selection_inflation` | 1.26 | Derived | Nested leave-one-out RMSE incl. model selection / plain LOO RMSE on IRCC healthcare rounds. |
 | `hc_selection_inflation_note` | text | Off | Note. |
 | `weekcall_prior_strength` | 8 | Assumption | Prior pseudo-rounds in the week call; Brier 0.101 vs 0.103 for plain rates. |
-| `tie at the cutoff` | Official | IRCC breaks ties at the cutoff score by profile date and time. Since Dec 23 the models publish the whole-point cutoff distribution and every chance counts a tie as half, as the site's other chances do (DrawSight does not hold anyone's profile date; until Dec 23 one candidate's profile date was used). hc_tiebreak_lag_days stays as checked IRCC data. |
+| `tie at the cutoff` | Official | IRCC breaks ties at the cutoff score by profile date and time. Since Dec 23 the models publish the whole-point cutoff distribution; a chance counts a tie as half, or, on the site, by the visitor's own profile date against IRCC's past tie-break times (hc_tiebreak_lag_days, checked IRCC data). |
 | `hc_tiebreak_lag_days` | 285, 65, 131, 118, 156, 347, 15, 73, 35, 101 | Official | Days from each healthcare round's tie-break time to the round (May 2025-Sep 2026). Checked Dec 23 against IRCC's feed field drawCutOff: 10 of 10 identical. |
 | `hc_tiebreak_source` | text | Off | Note. |
 | `kappa_prior_sd` | 0.3 | Assumption | Uncertainty of the rule effect's scale (Dec 2 review: single assumptions move the effect 10.5-18 at 3,500). |

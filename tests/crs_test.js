@@ -5,7 +5,7 @@ const eq = (name, got, want) => { const ok = got === want; if (!ok) fail++; cons
 const ielts = C.toCLB('ielts', [8.0, 7.0, 7.0, 7.0]);
 eq('IELTS 8/7/7/7 -> CLB', ielts.join('/'), '9/9/9/9');
 const exA = {spouse: 'none', dob: '1998-06-01', edu: 'bach', lang1: {lang: 'en', clb: ielts}, cdnWork: {start: '2025-02-15'}, frnYears: 3};
-eq('Example A Dec 9 2026', C.score(exA, '2026-12-09').total, 491);
+eq('Example A Dec 9 2026', C.score(exA, '2026-12-09').total, 482);
 eq('Example A Feb 15 2027 (2 yrs Canadian)', C.score(exA, '2027-02-15').total, 507);
 eq('Example A Feb 14 2027 (still 1 yr)', C.score(exA, '2027-02-14').total, 482);
 // 2. IRCC-style: single 29, master's, CLB 9, 3 yrs foreign, no Canadian -> 469

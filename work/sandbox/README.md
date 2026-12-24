@@ -400,20 +400,15 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   * 600-point cap before Mar 25 2025: a nominee's job-offer points no longer escape it (2015-start replays only). The exact-round
     mirror runs only for round types it can switch (PNP, CEC, French, categories); it no longer offsets ineligible blocks in the
     General/FSW/FST rounds of the 2015 replays.
-- Batch 7 (Dec 23 evening).
-  The personal profile is out of the model and the site: forecast.py no longer adds a reference profile's block to the pool
-  or reports its rank; the equation model (hc_model) and the combiner (combine_auto) publish each week's whole-point cutoff
+- Batch 7 (Dec 23 evening): chances for every score; no individual profile is modelled. The equation model (hc_model) and the combiner (combine_auto) publish each week's whole-point cutoff
   distribution (pmf) for every setup, both corners and the blend instead of one score's chance, and any score's chance is
-  P(cutoff below it) + half P(cutoff at it), the site's tie rule (the profile date that decides a tie is not held; the personal
-  date left the public config). The site shows the chance at the visitor's own calculator score, or at 480/490/500/510; the pool
+  P(cutoff below it) + half P(cutoff at it), the site's tie rule (or, on the site, the visitor's own profile date against IRCC's
+  past tie-break times). The site shows the chance at the visitor's own calculator score, or at 480/490/500/510; the pool
   fit summary covers every score line; the changelog records the cutoff's direction; the simulation's precision target is every
-  published cutoff (it was also one candidate's chance at 491). Same math on run 6's data: this week 3.5% at 480, 27.6% at 491,
-  55% at 500, 76.7% at 510 (the old 491 figure: 27.2%).
-- Batch 8 (Dec 23 evening, privacy pass 2). The current files no longer carry the owner's personal details that batch 7 and the
-  first history rewrite missed: name attributions became "owner" or were dropped, the profile's occupation, tie-break and queue
-  place notes went, the ATIP note no longer says whose request it is, and the IRCC table's provenance names IRCC and the request
-  number only. Two obsolete scripts that built the personal profile into the pool were deleted (src/forecast_v_before_dec8.py,
-  src/cec_size_scan.py). The calculator checks (recon/crs.py check 1, tests/crs_test.js Example A) use a generic profile with the
-  same 491 / 516 results. Directions in the logs read "toward a lower / higher cutoff". No model input or number changed.
-  Also fixed: since f350ac6 the site's profile-date listener ran at load in the Node test VMs, which have no document, so 4 UI tests
-  failed in CI; it is now guarded (site behaviour unchanged).
+  published cutoff. Same math on run 6's data: this week 3.5% at 480, 55% at 500, 76.7% at 510.
+- Batch 8 (Dec 23 evening): repository clean-up of personal and private details in code comments, logs and examples; no
+  model input or number changed. Obsolete scripts built on the old single-profile outputs were deleted (src/forecast_v_before_dec8.py,
+  cec_size_scan.py, summarize_fc.py, compare_hyp.py, combine_scen.py, combine_final_v16-18.py, make_dec8_md.py, make_mirror_md.py,
+  make_audit_md.py); the changelog's old direction field was migrated to the cutoff's direction. Also fixed: since the Dec 23 profile-date change the
+  site's profile-date listener ran at load in the Node test VMs, which have no document, so 4 UI tests failed in CI; it is now
+  guarded (site behaviour unchanged).
