@@ -221,7 +221,7 @@ worst corner learned post-reform arrivals at 0.25 instead of 1.0.
 | Name | Value | Class | Where it came from / check |
 |---|---|---|---|
 | `SLOPE` | -15.658 | Assumption | Healthcare level model's ln(size) coefficient, reused to move the last cutoff of physicians, STEM, education, transport, senior managers and researchers to another size (category_tests.py). |
-| `AFTER_CHANGE` | x1.6 | Fitted | Margins widened in a type's first 3 rounds after a rule change: across all 462 rounds since 2015, 80% margins covered 68% there; x1.6 restored 82% (export_site.py). |
+| `AFTER_CHANGE` | x1.6 | Fitted | Margins widened in a type's first 3 rounds after a rule change: across all 462 rounds since 2015, 80% margins covered 68% there; x1.6 restored 82% (export_site.py). Set in-sample; those rounds come from about 6 separate rule-change events, so the effective sample is about 6 and the factor is an assumption (plausible range x1.2-x1.6); the script behind it is not in the repo. |
 | `NU` | 3 | Assumption | The small-category average counts as 3 rounds of a category's own evidence (export_site.py). |
 | `next_round_blend` | 0.5 | Assumption | French and healthcare comparison forecasts = half leftover-stock model, half adaptive average; CEC = half pool model, half 3-round average (next_round.py; walk-forward 2025-26 within 5 points: 65% excl. PNP). |
 | `next_round_prior` | French (1600, 50), healthcare (350, 15) | Assumption | Priors and search grids of the leftover-stock model (next_round.py PRIOR, GRIDS). |

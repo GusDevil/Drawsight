@@ -485,3 +485,19 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   candidates, which fits the Nov 18 rule counting stipend-paid 41200 work (no GC count of how many that adds). One round, so nothing
   is fitted; the next Researchers round is the test. The published Researchers forecast uses the last round (last_size_adj), not
   the simulation, so it is unaffected.
+- Independent statistical audit (Dec 24, a fresh agent that built none of this; read-only). Findings checked and acted on:
+  * The margins and "within 5" figures come from retrospective tests that use IRCC's actual round size (category_tests.py),
+    and the simulation's settings were tuned on the period it is scored on, so they overstate live accuracy. Live calls since
+    Oct 28: French #455 410.1 vs 401, French #460 400.1 vs 424 (outside its range), CEC #458 556 vs 550, PNP #457 743 vs 688.
+    Action: healthcare and CEC confidence lowered from high to medium (no "high" until live calls under the Nov 3 rules back
+    it); the margin text now says the tests knew the round size and points to the live record; under 10 calls it shows
+    "x of n" instead of a percentage (healthcare: 5 of 5, all before Nov 3).
+  * Cutoff forecasts were shown to one decimal; they now show whole numbers (track-record rows keep one decimal, matching
+    their misses). Healthcare bands are labelled "all round sizes".
+  * Combinations and size_gap_eq were chosen on the same rounds they are scored on, so "fixed in advance" is not out-of-sample;
+    the true holdout starts after Dec 24 2026. combo_pnp: DM p=0.09 (HAC 0.082), best of 22 routable challengers; after a
+    Bonferroni correction (0.10/22) nothing passes. combo_hc 2.1 vs 2.4 on 5 rounds is noise. Switching stays paused.
+  * x1.6 after-change factor: set in-sample from about 6 rule-change events; recorded as an assumption in PROVENANCE.
+  * Not changed: the HLN Diebold-Mariano test is implemented correctly; small categories' full-sample size slope (expanding
+    window would move pooled MAE 21.9 -> 23.4, naive 28.4) - a later fix; scoring at the published size (not only IRCC's
+    actual size) is the next test to add.

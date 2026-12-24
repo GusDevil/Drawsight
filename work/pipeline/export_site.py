@@ -57,9 +57,11 @@ def _auto(tp, text):
     names = {'simulation': 'the pool simulation', 'ensemble': 'the statistical ensemble', 'avg_sim_ens': 'the average of the pool simulation and the statistical ensemble'}
     name = names.get(METHODS[tp]) or f'the generated method "{METHODS[tp]}"'
     return text if METHODS[tp] == DEFAULT_METHODS[tp] else f'Uses {name}.' + AUTO_NOTE
+# confidence: no 'high' until live calls made under the Nov 3 2026 rules back it; the tests behind the margins are retrospective
+# and know IRCC's actual round size (independent audit, Dec 24 2026)
 TYPES = {  # id: (name, kind, how we forecast it, confidence, chosen method in category_tests)
-    'Healthcare': ('Healthcare and social services', 'category', _auto('Healthcare', 'An average of the pool simulation and an equation fitted to IRCC\'s healthcare rounds. Retrospective comparisons do not guarantee future accuracy.'), 'high', METHODS['Healthcare']),
-    'CEC': ('Canadian Experience Class', 'program', _auto('CEC', 'The pool simulation. Retrospective comparisons depend on the simulated pool and the historical rounds available.'), 'high', METHODS['CEC']),
+    'Healthcare': ('Healthcare and social services', 'category', _auto('Healthcare', 'An average of the pool simulation and an equation fitted to IRCC\'s healthcare rounds. Retrospective comparisons do not guarantee future accuracy.'), 'medium', METHODS['Healthcare']),
+    'CEC': ('Canadian Experience Class', 'program', _auto('CEC', 'The pool simulation. Retrospective comparisons depend on the simulated pool and the historical rounds available.'), 'medium', METHODS['CEC']),
     'French': ('French-language proficiency', 'category', _auto('French', 'An average of the pool simulation and the statistical ensemble when both cover the same date and sizes; otherwise the statistical model is used.'), 'medium', METHODS['French']),
     'PNP': ('Provincial Nominee Program', 'program', _pnp_text(), 'medium', METHODS['PNP']),
     'Trades': ('Trades', 'category', _auto('Trades', 'The pool simulation when available. Few historical rounds are available for comparison, so the range is wide.'), 'low', METHODS['Trades']),
