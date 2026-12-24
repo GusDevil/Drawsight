@@ -462,3 +462,8 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   seeds) and the 501-600 band on A. So the pieces do not stack into a better whole: nothing adopted; each stays a forward-tested
   challenger. Statistical scoreboard (60 methods, 4,058 calls): combining pays only where families are similarly accurate and miss
   differently (PNP, healthcare); pre-registered combo_pnp and combo_hc are now scored forward.
+- PNP nominee placement (Dec 24 morning, diagnosis only). A PNP round invites every nominee, so its cutoff is the lowest
+  nominee's score. The single exponential tilt the engine learns from those cutoffs (nom_beta about -2.5) puts the bulk of
+  simulated nominees far too low against IRCC's open-data PNP invitee bands. Drawing nominees to IRCC's prior-year shares by
+  100-point band fixes the mix on held-out data but does not improve the PNP calls (741-748 vs IRCC's 673 / 688 after the reform),
+  so it was not kept (work in a side copy only). The post-reform PNP misses stay an open gap.
