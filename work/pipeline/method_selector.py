@@ -25,6 +25,9 @@ ROUTABLE_BY_TYPE.update({t: MODEL_BASED for t in ('CEC', 'French', 'Trades')})
 ROUTABLE_BY_TYPE['Healthcare'] = MODEL_BASED
 # PNP's size and gap equation (size_gap_eq.py, pre-registered Dec 23 2026): scored each run; a pass only makes it a candidate
 ROUTABLE_BY_TYPE['PNP'] = ROUTABLE_BY_TYPE['PNP'] + ('size_gap_eq',)
+# pre-registered combinations (combos.py, Dec 24 2026), each routable only in its own category; a pass only makes it a candidate
+ROUTABLE_BY_TYPE['PNP'] = ROUTABLE_BY_TYPE['PNP'] + ('combo_pnp', 'combo_pnp_guard')
+ROUTABLE_BY_TYPE['Healthcare'] = ROUTABLE_BY_TYPE['Healthcare'] + ('combo_hc',)
 # Generated methods (blends, bias fixes, recency, median of all) are nested walk-forward: each round's value uses only earlier rounds.
 GENERATED_TYPES = ('CEC', 'French', 'Healthcare', 'PNP')
 for _t in GENERATED_TYPES:

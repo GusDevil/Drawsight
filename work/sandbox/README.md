@@ -443,3 +443,13 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   healthcare pool went from IRCC/sim 1.10 to 1.60 and the 2025 invitations-by-eligibility error from 0.172 to 0.337. Cause: the
   arrival mix moved in 2024 (Table 16a: healthcare 5.6% -> 9.5%, trades 2.1% -> 3.8%), so one fixed weight per list under-fills
   healthcare in 2024. Being tested: year-by-year weights with 2025 held out.
+- Combination challengers (Dec 24 morning; owner: review every approach and combine where it helps). A common walk-forward
+  scoreboard of 60 non-simulation methods found the families complementary only in PNP (simulation vs equation errors correlate
+  0.6-0.7) and healthcare (simulation, equation and ensemble all 2.4-3.2); free searches over many combinations overfit (CEC and
+  French got worse). Two fixed combinations were pre-registered (pipeline/combos.py; members and weights never tuned): combo_pnp, the
+  mean of avg_sim_size and size_gap_eq where a simulation call exists, else size_gap_eq (42 rounds: 25.8 vs mean_last3 31.0; it clears
+  the selector's bar, so it is a PNP candidate, with no switch while switching is paused), combo_pnp_guard, the same with no weight on
+  history-only members in a type's first 2 rounds after a rule change (combos.RULE_CHANGES, shared with export_site; identical so far:
+  the simulation has no scored PNP call in a guard window), and combo_hc, the mean of the simulation, the healthcare equation and the
+  ensemble (5 rounds: 2.1 vs avg_sim_ens 2.6 on the same rounds). Each is scored walk-forward, routable only in its own category and
+  frozen before every round by prereg_models (display only). No published number or selected method changes.

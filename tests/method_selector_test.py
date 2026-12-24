@@ -80,6 +80,18 @@ class SelectorTest(unittest.TestCase):
         self.assertEqual(st['types']['PNP']['candidate']['method'], 'size_gap_eq')
         self.assertIn('No automatic switch', ev[0]['text'])
 
+    def test_combinations_are_routable_only_in_their_own_category(self):
+        for t, routed in ms.ROUTABLE_BY_TYPE.items():
+            self.assertEqual('combo_pnp' in routed and 'combo_pnp_guard' in routed, t == 'PNP')
+            self.assertEqual('combo_hc' in routed, t == 'Healthcare')
+        self.assertEqual(ms._gain('combo_pnp'), ms.MIN_GAIN)   # pre-registered, not a searched family
+
+    def test_a_clear_combination_pass_only_makes_a_candidate(self):
+        r = [dict(x, combo_pnp=x['last_size_adj'], last_size_adj=520) for x in rows(10, 20, 5)]
+        m, st, ev = ms.evaluate(tests_for(r), {'PNP': 'mean_last3'}, {}, 't')
+        self.assertEqual(m, {'PNP': 'mean_last3'})
+        self.assertEqual(st['types']['PNP']['candidate']['method'], 'combo_pnp')
+
     def test_unrouted_categories_untouched(self):
         m, _, ev = ms.evaluate({'types': {'Healthcare': {'rows': rows(10, 20, 5)}}}, {'Healthcare': 'avg_sim_ens'}, {}, 't')
         self.assertEqual(m, {'Healthcare': 'avg_sim_ens'})

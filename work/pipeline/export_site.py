@@ -133,10 +133,9 @@ def margin(tp):
             return dict(p80=strict['p80'], mae=own['mae'], n=own['n'], within5=own.get('within5'), basis='at least the strict walk-forward range of the statistical ensemble')
     return dict(p80=own['p80'], mae=own['mae'], n=own['n'], within5=own.get('within5'), basis='walk-forward on this type')
 NU = 3.0   # the small-category average counts as 3 rounds of the category's own evidence
-# Major Express Entry rule changes (IRCC's effective dates; 2020-03-23, 2022-07-06 and 2023-06-28 are the first program-only,
-# resumed all-program and category rounds). Across all 462 rounds since 2015, misses in a type's first 3 rounds after a change
+# Major Express Entry rule changes (combos.RULE_CHANGES: IRCC's effective dates). Across all 462 rounds since 2015, misses in a type's first 3 rounds after a change
 # were 1.2-1.6x their usual size, and 80% margins covered only 68% of them; x1.6 restored 82% (other rounds: 83%).
-RULE_CHANGES = ('2016-11-19', '2017-06-06', '2020-03-23', '2022-07-06', '2023-06-28', '2025-03-25', '2026-11-03')
+from combos import RULE_CHANGES
 AFTER_CHANGE = 1.6
 def after_change(tp):
     """The latest rule change, if this type's next round is among its first 3 after it."""
@@ -565,9 +564,12 @@ def family(src, primary):
     if sl == 'hc_model': return 'Equation model'
     if sl.startswith('next_round') or sl == 'statistical': return 'Statistical model'
     if sl.startswith('size and gap equation'): return 'Size and gap equation'
+    if sl.startswith('pnp combination with rule-change guard'): return 'PNP combination (rule-change guard)'
+    if sl.startswith('pnp combination'): return 'PNP combination'
+    if sl.startswith('healthcare combination'): return 'Healthcare combination'
     if primary: return 'Main model (headline at the time)'
     return 'Other saved model'
-FAM_ORDER = ['Pool simulation', 'Headline (two models combined)', 'Two-model average', 'Headline', 'Main model (headline at the time)', 'Equation model', 'Statistical model', 'Size-moved last cutoff', 'Mean of last 3', 'Size and gap equation', 'Experimental equal-weight blend', 'Other saved model']
+FAM_ORDER = ['Pool simulation', 'Headline (two models combined)', 'Two-model average', 'Headline', 'Main model (headline at the time)', 'Equation model', 'Statistical model', 'Size-moved last cutoff', 'Mean of last 3', 'Size and gap equation', 'PNP combination', 'PNP combination (rule-change guard)', 'Healthcare combination', 'Experimental equal-weight blend', 'Other saved model']
 def models_for(n):
     if not len(acc_all): return []
     x = acc_all[(acc_all['round'] == n) & acc_all.forecast.notna()]

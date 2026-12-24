@@ -7,8 +7,10 @@ Candidates (each uses only rounds published before the one it forecasts, and IRC
   ensemble           the validated statistical ensemble (bt25 walk-forward files; CEC, French, PNP, healthcare only)
   simulation         the configured pool simulation replays (softer test, see category_bt.py)
   size_gap_eq        PNP: the size and gap equation (E1, pre-registered Dec 23 2026; size_gap_eq.py), a forward-scored challenger
+  combo_pnp, combo_pnp_guard, combo_hc   pre-registered combinations (combos.py, Dec 24 2026), forward-scored challengers
 Reported for healthcare, not in the method choice: equation (the healthcare equation model's walk-forward calls, bt3/hc_bt.py, rounds
-#379-#441) and avg_sim_eq, the average of the simulation and that equation: the pair the published healthcare headline uses.
+#379-#441) and avg_sim_eq, the average of the simulation and that equation: the pair the published healthcare headline uses; also reported, not in
+the common-round choice: the combinations.
 Rounds scored: Apr 13 2025 to now; simulation-based calls from SIM_FROM (Jul 1 2025: the replays start Apr 13 and their first 11 weeks
 are burn-in, as in run.score_from; the site's 95% tails use the same window, Dec 23 stats audit). Rule: the method with the lowest average miss on the rounds where
 every candidate has a call. Types with fewer than 3 such rounds: no choice is possible; the site says so and uses the simulation if it
@@ -21,13 +23,14 @@ from category_replay import load_replays, load_challengers
 import generated_methods as GM
 import extreme_value as EV
 import size_gap_eq as SG
+import combos as CB
 T = pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv', parse_dates=['date']).sort_values(['date', 'round']).reset_index(drop=True)
 START = pd.Timestamp('2025-04-13')
 SIM_FROM = pd.Timestamp('2025-07-01')
 # the replays apply IRCC's Oct 19 occupation table (received Dec 8) and occ_delta (fitted to the Nov 22 table) from Oct 19, so their calls
 # from Oct 20 to Dec 7 2026 knew later data: not scored (engine audit, Dec 23)
 SIM_GAP = (pd.Timestamp('2026-10-20'), pd.Timestamp('2026-12-08'))
-SLOPE = -15.658          # healthcare equation's size coefficient (points per unit of ln size)
+SLOPE = CB.SLOPE         # healthcare equation's size coefficient (points per unit of ln size)
 sim = {}
 standing_path = f'{W}/sandbox/data/standing.json'
 if os.path.exists(standing_path):
@@ -73,18 +76,22 @@ for i, r in T.iterrows():
     if r.type == 'Healthcare' and int(r['round']) in HC_EQ:
         c['equation'] = HC_EQ[int(r['round'])]
         if 'simulation' in c: c['avg_sim_eq'] = (c['simulation'] + c['equation']) / 2   # the published healthcare headline pair
+    if r.type == 'PNP' and (v := CB.pnp(c)) is not None:
+        c['combo_pnp'] = v; c['combo_pnp_guard'] = CB.pnp(c, guard=CB.guard_active(prev.date, r.date))
+    if r.type == 'Healthcare' and (v := CB.hc(c)) is not None: c['combo_hc'] = v
     for name, calls in chal.items():
         if int(r['round']) in calls: c[f'challenger:{name}'] = calls[int(r['round'])]
     rows.append(c)
 R = pd.DataFrame(rows)
 METHODS = ['repeat_last', 'mean_last3', 'median_last4', 'last_size_adj', 'ensemble', 'simulation', 'avg_sim_ens', 'avg_sim_size', 'ev_min', 'size_gap_eq'] + [f'challenger:{n}' for n in chal]
+REPORTED = ['equation', 'avg_sim_eq', 'combo_pnp', 'combo_pnp_guard', 'combo_hc']   # scored and routable, not in the common-round choice
 SMALL = ['STEM', 'Trades', 'Education', 'Transport', 'Physicians', 'SeniorManagers', 'Military', 'Agriculture']
 out = dict(made_at=pd.Timestamp.now().strftime('%Y-%m-%dT%H:%M'), window_from=str(START.date()), sim_from=str(SIM_FROM.date()), types={},
            excluded_infeasible_simulation_rounds=sorted(excluded),
            note=__doc__.split('\n')[0] + ' Simulation rows requiring more eligible candidates than any seed had are excluded; this realized-size subset can be biased.')
 pooled = {m: [] for m in METHODS}
 for tp, g in R.groupby('type'):
-    have = [m for m in METHODS + ['equation', 'avg_sim_eq'] if m in g and g[m].notna().any()]   # the last two: reported, not chosen
+    have = [m for m in METHODS + REPORTED if m in g and g[m].notna().any()]
     res = {}
     for m in have:
         e = (g[m] - g.actual).dropna()

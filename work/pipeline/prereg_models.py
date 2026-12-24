@@ -4,6 +4,7 @@ types since Dec 9 2026: the site's headline). Usage: python3 prereg_models.py"""
 import json, glob, datetime, os, sys, numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import size_gap_eq as SG
+import combos as CB
 W = os.environ.get('EE_WORK', '/home/claude/work'); L = f'{W}/ee_model/live'; SB = f'{W}/sandbox/data'
 now = datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
 site = json.load(open(os.environ.get('SITE_DIR', f'{W}/site') + '/data/forecasts.json'))
@@ -37,6 +38,19 @@ if pn.get('date'):
     g = pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv', parse_dates=['date']).sort_values(['date', 'round']).query("type == 'PNP'")
     bs = {str(z): round(v, 1) for z in range(100, 3001, 25) if (v := SG.call(g, z, pn['date'])) is not None}
     if bs: out.append(dict(made_at=now, source='size and gap equation (challenger)', type='PNP', expected_date=pn['date'], by_size=bs, display_only=True))
+    # pre-registered combinations (combos.py): at the published simulation's sizes when it has PNP calls, else the equation alone on its grid
+    last, guard = g.iloc[-1], CB.guard_active(g.date, pn['date'])
+    sim = {int(r['size']): r['sandbox'] for r in pn.get('rows') or [] if r.get('sandbox') is not None}
+    def pc(z, gd):
+        return CB.pnp(dict(simulation=sim.get(z), size_gap_eq=SG.call(g, z, pn['date']),
+                           last_size_adj=float(last.crs + CB.SLOPE * np.log(z / max(1, last.itas)))), gd)
+    for src, gd in (('pnp combination (challenger)', False), ('pnp combination with rule-change guard (challenger)', guard)):
+        by = {str(z): round(v, 1) for z in (sorted(sim) or range(100, 3001, 25)) if (v := pc(z, gd)) is not None}
+        if by: out.append(dict(made_at=now, source=src, type='PNP', expected_date=pn['date'], by_size=by, guard=gd, display_only=True))
+hn = (site['types'].get('Healthcare') or {}).get('next') or {}
+hb = {str(r['size']): round(v, 1) for r in hn.get('rows') or []
+      if (v := CB.hc(dict(simulation=r.get('sandbox'), equation=r.get('main'), ensemble=r.get('statistical')))) is not None}
+if hb: out.append(dict(made_at=now, source='healthcare combination (challenger)', type='Healthcare', expected_date=hn.get('date'), by_size=hb, display_only=True))
 with open(f'{L}/forecast_history.jsonl', 'a') as f:
     for e in out: f.write(json.dumps(e) + '\n')
 print('PREREGISTERED', [(e['type'], e['source']) for e in out])

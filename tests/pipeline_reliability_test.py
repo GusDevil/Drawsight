@@ -1449,6 +1449,32 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(eq["expected_date"], "2027-01-04")
         self.assertEqual(sum(bool(entry.get("primary")) for entry in saved), 1)
 
+    def test_combinations_are_frozen_before_each_round_as_display_only(self):
+        live = self.work / "ee_model/live"
+        (live / "hc_latest.json").write_text("{}")
+        site = self.work / "site/data"
+        site.mkdir(parents=True)
+        (site / "forecasts.json").write_text(json.dumps({"types": {
+            "PNP": {"next": {"date": "2027-01-04", "source": "mean_last3", "models": [{"family": "Mean of last 3", "margin": 40}],
+                             "rows": [{"size": 600, "cutoff": 700, "low": 660, "high": 740}]}},
+            "Healthcare": {"next": {"date": "2027-01-07", "source": "combined", "models": [{"family": "Two-model average", "margin": 9}],
+                                    "rows": [{"size": 3000, "cutoff": 500, "low": 490, "high": 510, "main": 495, "sandbox": 506},
+                                             {"size": 3500, "cutoff": 496, "low": 488, "high": 509, "main": 491, "sandbox": 501.5, "statistical": 484.3}]}}}}))
+        result = subprocess.run([sys.executable, str(self.work / "pipeline/prereg_models.py")],
+                                env={**os.environ, "EE_WORK": str(self.work), "SITE_DIR": str(site.parent)}, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        saved = {entry["source"]: entry for entry in map(json.loads, (live / "forecast_history.jsonl").read_text().splitlines())}
+        eq = saved["size and gap equation (challenger)"]
+        for source in ("pnp combination (challenger)", "pnp combination with rule-change guard (challenger)"):
+            self.assertTrue(saved[source]["display_only"])
+            self.assertNotIn("primary", saved[source])
+            self.assertEqual(saved[source]["by_size"], eq["by_size"])   # no published PNP simulation: the equation alone
+        self.assertFalse(saved["pnp combination with rule-change guard (challenger)"]["guard"])   # two PNP rounds since Nov 3
+        hc = saved["healthcare combination (challenger)"]
+        self.assertTrue(hc["display_only"])
+        self.assertEqual(hc["by_size"], {"3500": round((501.5 + 491 + 484.3) / 3, 1)})   # only where all three members exist
+        self.assertEqual(sum(bool(entry.get("primary")) for entry in saved.values()), 2)
+
     def test_export_shows_verified_revised_pool_without_internal_evidence(self):
         ledger_path = self.work / "pipeline/pool_observations.json"
         ledger = json.loads(ledger_path.read_text())
