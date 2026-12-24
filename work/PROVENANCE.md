@@ -258,6 +258,8 @@ not from these settings.
 - noc_mix_2025_26.csv: its counts reproduce exactly from the open data it was built from. Only its stored tier column predates the Dec 3 tier fix for NOC 2011 codes 2148, 0651 and 5121 (0 instead of 40, 20 and half of 20). The engine recomputes tiers with tables.lmif_tier when it loads the mix and does not read that column, so results are unaffected; the file is left as it is.
 - History rewritten Dec 23 2026: every earlier commit SHA changed. Archived machine receipts that name an older revision refer
   to the earlier history.
+  Old commits stay reachable on GitHub by SHA (including through the 96 pull requests) until GitHub Support removes them; the
+  owner sends that request. Pull request titles, descriptions and comments were checked Dec 24: none hold the removed details.
 - Minor, left as it is (engine audit, Dec 23): whole years of Canadian work and age turn over a day late in 3 years of 4
   (365 days / 365.25). (The audit's other minor items concerned code removed on Dec 23.)
 - IRCC rules the simulation does not carry (rules audit, Dec 23): certificate-of-qualification transferability points (25/50; no

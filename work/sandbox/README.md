@@ -480,3 +480,8 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   where the count is the whole stock; that fix was made after seeing v1): healthcare 3.44 -> 3.88 / 3.44, French after Nov 3
   7.0 -> 8.0 / 8.5 (2 rounds), all category rounds 29.7 -> 27.9 / 26.1 (mostly physicians, whose arrivals already follow
   IRCC's sizes), all rounds 22.7 -> 23.6 / 23.8, pool tables after Nov 3 about 5% worse. Fails the adoption rule; not kept.
+- Researchers and the Nov 18 stipend rule (Dec 24, observation only). IRCC's first Researchers round (Dec 17, 500 at 518) came 19
+  points above the simulation's call (499, seeds 7 and 11, about 875 eligible): the simulation holds too few high-scoring NOC 41200
+  candidates, which fits the Nov 18 rule counting stipend-paid 41200 work (no GC count of how many that adds). One round, so nothing
+  is fitted; the next Researchers round is the test. The published Researchers forecast uses the last round (last_size_adj), not
+  the simulation, so it is unaffected.
