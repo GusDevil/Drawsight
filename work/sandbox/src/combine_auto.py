@@ -18,7 +18,7 @@ ST = json.load(open(D + 'standing.json'))
 H = json.load(open(L + 'hc_latest.json'))
 WC = json.load(open(L + 'weekcall_latest.json'))
 T = pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv', parse_dates=['date'])
-SP = {int(k): v for k, v in H['size_probs'].items()}; SZ = ['2500', '3000', '3500', '4000']
+SP = {int(k): v for k, v in H['size_probs'].items()}; SZ = [str(z) for z in sorted(SP)]   # every size IRCC may use (Dec 23 audit)
 W_HIST = float(ST.get('w_hist', 1.0))
 SEEDS = ST.get('seeds', [7, 11])
 if (not isinstance(SEEDS, list) or not SEEDS
@@ -87,7 +87,7 @@ def stats(runs, piles, corr, b):
         w = pcf(d); cut = {}; pp = []
         for pile in piles:
             for z in SZ:
-                v = [np.mean([r['o']['by_date'][d][z]['cutoff'] for r in runs if r['pile'] == pile and r['cec'] == c]) for c in (True, False)]
+                v = [np.mean([cut_at(r['o']['by_date'][d], int(z)) for r in runs if r['pile'] == pile and r['cec'] == c]) for c in (True, False)]
                 cut.setdefault(z, []).append(w * v[0] + (1 - w) * v[1] + corr)
             v = [np.mean([sum(p * cut_pmf(cut_at(r['o']['by_date'][d], zz) + b) for zz, p in SP.items()) for r in runs if r['pile'] == pile and r['cec'] == c], axis=0) for c in (True, False)]
             pp.append(w * v[0] + (1 - w) * v[1])
@@ -97,14 +97,16 @@ def mix(a, b, wa):
     return {d: dict(cut={z: round(wa * a[d]['cut'][z] + (1 - wa) * b[d]['cut'][z], 1) for z in SZ}, pmf=to_dict(wa * from_dict(a[d]['pmf']) + (1 - wa) * from_dict(b[d]['pmf']))) for d in DATES}
 out = dict(made_at=datetime.datetime.now().strftime('%Y-%m-%dT%H:%M'), standing=ST, dates=DATES,
            main={d: dict(cut=H['by_week'][nearest_main(d)]['forecast_2500_3500_4000'], pmf=H['by_week'][nearest_main(d)]['pmf_if_healthcare'], main_date=nearest_main(d)) for d in DATES})
-# the equation model's weekly output lists 2,500 / 3,500 / 4,000 only. Fill the other simulated sizes (3,000) from its by-size run, moved by the
-# date shift seen at the listed sizes (its level is additive in ln(days since the last round)), so every size's headline is a true average of both models.
+# the equation model's weekly output lists 2,500 / 3,500 / 4,000 only. Fill the other sizes from its by-size run (sizes it doesn't list: straight
+# line in ln(size), as the site does), moved by the date shift seen at the listed sizes (its level is additive in ln(days since the last round)),
+# so every size's headline is a true average of both models.
+MB = {k: dict(cutoff=v['forecast']) for k, v in H.get('by_size', {}).items()}
 for d in DATES:
     c = dict(out['main'][d]['cut']); out['main'][d]['cut'] = c
-    listed = [z for z in c if z in H.get('by_size', {})]
-    sh = float(np.mean([c[z] - H['by_size'][z]['forecast'] for z in listed])) if listed else None
+    listed = [z for z in c if z in MB]
+    sh = float(np.mean([c[z] - MB[z]['cutoff'] for z in listed])) if listed else None
     for z in SZ:
-        if z not in c and z in H.get('by_size', {}) and sh is not None: c[z] = round(H['by_size'][z]['forecast'] + sh, 1)
+        if z not in c and len(MB) > 1 and sh is not None: c[z] = round(cut_at(MB, int(z)) + sh, 1)
 alt = ST.get('alt', {})
 for nm in ('A', 'B'):
     main_s = stats(RUNS[nm], ('0', '0.17'), 1, 1)

@@ -331,6 +331,16 @@ class CombineTests(unittest.TestCase):
             self.assertNotIn("p491", f)                              # no single candidate's score (Dec 23)
             below = sum(p for c, p in f["pmf"].items() if int(c) < f["cut3500"])
             self.assertTrue(0.15 < below < 0.85, (d, below))          # the 3,500 headline sits inside its own distribution
+            # every size IRCC may use is a true average of both models (Dec 23 audit: 500-2,000 were the equation alone, so the
+            # cutoff rose from 2,000 to 2,500), and it falls as the round grows
+            sizes = sorted(int(z) for z in json.loads((self.work / "ee_model/live/hc_latest.json").read_text())["size_probs"])
+            self.assertEqual(sorted(int(z) for z in f["by_size"]), sizes)
+            wm = out["weight_main"]
+            for z in map(str, sizes):
+                sim = (out["A_F"][d]["cut"][z] + out["B_F"][d]["cut"][z]) / 2
+                self.assertAlmostEqual(f["by_size"][z], (1 - wm) * sim + wm * out["main"][d]["cut"][z], delta=0.06, msg=(d, z))
+            cuts = [f["by_size"][str(z)] for z in sizes]
+            self.assertEqual(cuts, sorted(cuts, reverse=True), d)
 
     def test_combination_uses_every_configured_seed_and_requires_complete_results(self):
         baseline = self.combine()
