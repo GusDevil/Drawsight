@@ -229,6 +229,7 @@ worst corner learned post-reform arrivals at 0.25 instead of 1.0.
 | `method_selection` | >=8 paired rounds over >=2 years, >=10% gain, one-sided DM p<0.10 | Assumption | Pre-set bar before a method replaces another (method_selector.py); promotion paused. |
 | `SIM_FROM` | 2025-07-01 | Assumption | Simulation rows are scored only from Jul 2025, in the 80% tests and the 95% tails alike (since Dec 23; before, only the tails), as in run.score_from (the replays start Apr 13 2025). |
 | `SIM_GAP` | 2026-10-20 to 2026-12-07 | Official | Simulation calls in this window are not scored: the replays apply IRCC's Oct 19 occupation table (received Dec 8) and occ_delta (fitted to the Nov 22 table) from Oct 19 (engine audit). |
+| `coherence` | diagnostic | Derived | pipeline/coherence.py: for each published cutoff, the simulated eligible candidates at or above it just before the round (forecast.py counts_near and pools), weighted as the published number; gap = round size minus that count. Changes no forecast. |
 
 ## Sensitivity: do the assumptions limit accuracy?
 
