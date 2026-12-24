@@ -467,3 +467,10 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   simulated nominees far too low against IRCC's open-data PNP invitee bands. Drawing nominees to IRCC's prior-year shares by
   100-point band fixes the mix on held-out data but does not improve the PNP calls (741-748 vs IRCC's 673 / 688 after the reform),
   so it was not kept (work in a side copy only). The post-reform PNP misses stay an open gap.
+- Healthcare display without best/worst (Dec 24, owner asked for a realistic range instead of corners). Walk-forward over
+  every scored category round, the best/worst corner band held IRCC's actual cutoff 53% of the time (healthcare 20%, French
+  36%), so it was not a usable range. A band of each method's own past 80% misses held 81% at equal CRPS (6.47 vs 6.42); a
+  likelihood-weighted mixture of all methods held 88% but scored worse (CRPS 8.76) and stays a side check. The site now shows
+  the middle half and 8 in 10 of the published whole-point distribution and a table of what moves the cutoff (each round size
+  and week, with how often IRCC did it). Not yet measured from published data: a CEC round earlier the same week, an arrival
+  surge, French rounds draining shared candidates. Corner fields stay in the data for the record.
