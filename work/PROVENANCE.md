@@ -20,6 +20,7 @@ What the assumptions do to accuracy: see "Sensitivity" at the end.
 | Name | Class | Where it came from / check |
 |---|---|---|
 | `ee_model/data/ircc_rounds.csv` | Official | IRCC rounds feed (canada.ca ee_rounds_123_en.json): every round, size, cutoff, pool table. Last 12 rounds re-checked against IRCC Dec 23; 2026 rounds matched an independent list Dec 1. Ingest checks IRCC's own band sums. |
+| `sandbox/data/arrival_cat_weights.json` | Derived | Challenger arrival_w_yr only. Weights fitted (2015-start challenger, seed 7) so the simulated new profiles of 2023 and 2024 qualify for each category at IRCC's shares: Express Entry Year-End Report 2023 Table 35 and 2024 Table 16a (eligible profiles submitted that year that qualify for each CBS category; counts and URLs in the file). |
 | `hist/ee_rounds_all.csv` | Official | Same rounds, kept in sync by ingest.py. |
 | `hist/policy_events.csv` | Official | Dates of rule changes, levels plans, elections and ministers (public record, compiled by hand). Used only by next_round.py's resets. |
 | `hc_noc/Healthcare_invitees_by_NOC_IRCC_data_2024_2026.csv` | Derived | IRCC open data (Express Entry candidates by occupation); every count rebuilt from IRCC's workbooks Dec 1. IRCC suppresses 1-4 (imputed 2); NOC 2011->2021 mapping. |
@@ -123,6 +124,7 @@ worst corner learned post-reform arrivals at 0.25 instead of 1.0.
 | `pile_share` | 0 (own) and 0.17 | Assumption | Forecast scenario: healthcare share at 441-475 capped at 17% on Nov 2. The simulation's own share there is ~21%; IRCC only gives 50-point ranges (14.3% at 451-500, 15.9% at 401-450, official lists). Central = mean of both. |
 | `kw_fr` | 40 (default) | Assumption | French lessons act within 40 points; tested alternatives not adopted (sandbox README item 9). |
 | `hc_fr_mult` | 1.0 (default) | Off | Healthcare share among French converters; 0.3-0.5 tested Dec 23, not adopted. |
+| `arrival_cat_w` | off (default) | Off | Challenger arrival_w_yr only: newcomer occupations weighted to IRCC's arrival mix by category (data/arrival_cat_weights.json; 2024 weights carried into 2025-26, an assumption). Held out on 2025 rounds it helped healthcare and PNP but hurt French and the invitations-by-eligibility check, so it is not adopted. |
 | `exit_pre` | learned | Off | Only before IRCC's feed (2015-2021 challenger). |
 | `official_inflow` | off | Off | 2015 challenger only. |
 | `noc_by_score` | off | Off | Sensitivity only. |

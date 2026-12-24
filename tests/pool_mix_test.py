@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import sys
 import tempfile
 import unittest
@@ -28,6 +29,32 @@ class PoolMixTests(unittest.TestCase):
                 self.assertEqual(got[(False, (2,))], (1.0, 0.0))
                 pool.base_band = None
                 self.assertEqual(len(list(pool._mix_groups(np.array([True, True, False]), np.array([420, 520, 430])))), 2)
+
+    def test_arrival_category_weights_scale_each_list_and_keep_the_mix_normalized(self):
+        with tempfile.TemporaryDirectory() as temp_dir, patch.dict(sys.modules):
+            root = Path(temp_dir); prepare_isolated_copy(ROOT, root); work = root / "work"
+            with patch.object(sys, "path", [str(work / "sandbox/src"), *sys.path]):
+                spec = importlib.util.spec_from_file_location("pool_mix_test_engine_w", work / "sandbox/src/engine.py")
+                engine = importlib.util.module_from_spec(spec); spec.loader.exec_module(engine)
+                codes = ['7511', '3413', '9999']; code_i = {c: i for i, c in enumerate(codes)}
+                base = {'in': np.array([0.2, 0.3, 0.5]), 'ab': np.array([0.1, 0.1, 0.8])}
+                lists = {'Transport': ({'7511'}, False, 6), 'Healthcare': ({'3413', '0000'}, False, 6)}
+                got = engine.cat_weighted(base, codes, code_i, {'Transport': 4.0, 'Healthcare': 0.5}, lists)
+                for cls, w in base.items():
+                    v = w * np.array([4.0, 0.5, 1.0]); np.testing.assert_allclose(got[cls], v / v.sum())
+                self.assertIs(engine.cat_weighted(base, codes, code_i, None, lists), base)     # no weights: the mix is unchanged
+                years = {'2023': 1, '2024': 2}
+                self.assertEqual([engine.weights_year(years, y) for y in ('2016', '2023', '2024', '2026')], ['2023', '2023', '2024', '2024'])
+
+    def test_arrival_weights_challenger_points_at_sourced_weights(self):
+        ch = json.loads((ROOT / "work/sandbox/data/config_challengers.json").read_text())["challengers"]["arrival_w_yr"]
+        self.assertEqual(ch, {"arrival_cat_w": "/home/claude/work/sandbox/data/arrival_cat_weights.json"})
+        w = json.loads((ROOT / "work/sandbox/data/arrival_cat_weights.json").read_text())
+        self.assertEqual(sorted(w["weights"]), ["2023", "2024"])
+        for y, src in w["sources"].items():
+            self.assertIn("canada.ca", src["url"]); self.assertEqual(set(w["weights"][y]), {"Healthcare", "STEM", "Trades", "Transport", "Agriculture"})
+        for cfg in ("config_AF9", "config_BF9", "config_corner_worst9", "config_corner_best9"):   # off in every standing setup
+            self.assertNotIn("arrival_cat_w", json.loads((ROOT / f"work/sandbox/data/{cfg}.json").read_text()))
 
     def test_category_recon_reaches_the_published_counts(self):
         with tempfile.TemporaryDirectory() as temp_dir, patch.dict(sys.modules):

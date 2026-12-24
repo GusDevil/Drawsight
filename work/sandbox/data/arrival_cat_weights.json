@@ -1,0 +1,47 @@
+{
+ "note": "arrival_cat_w weights (challenger arrival_w_yr): one weight per 2023-24 category list on the newcomer occupation mix, so new profiles of each year qualify for each category at IRCC's published arrival share. Fitted on the 2015-start challenger, seed 7, by rescaling until the simulated share matched IRCC's (2023 fit within 0.06 points, 2024 within about 0.15). 2025 and later arrivals use the 2024 weights and arrivals before 2023 the 2023 weights: an assumption, IRCC publishes no arrival mix for 2025-26 or for the 2026 lists. Held out (2025 rounds, 2015-start challenger, seeds 7, 11, 12): all calls 20.53 -> 19.59, healthcare 5.38 -> 4.62, PNP 39.12 -> 36.65, CEC 1.96 -> 1.91, French 16.26 -> 17.11 (worse), education 17.67 -> 18.17, trades 3 -> 5 (1 round), pool tables 344.7 -> 345.4, invitations by eligibility 0.166 -> 0.461 (worse: agriculture-eligible invitations about 5x IRCC's 101). Not adopted; forward-tested only.",
+ "sources": {
+  "2023": {
+   "table": "Express Entry Year-End Report 2023, Table 35: eligible profiles submitted in 2023 that qualify for each CBS category (as of Jan 8 2024)",
+   "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/express-entry-year-end-report-2023.html",
+   "irccs_counts": {
+    "Agriculture": 1597,
+    "French": 20888,
+    "Healthcare": 19310,
+    "STEM": 78448,
+    "Trades": 7289,
+    "Transport": 7386,
+    "all eligible profiles": 343875
+   }
+  },
+  "2024": {
+   "table": "Express Entry Year-End Report 2024, Table 16a: eligible profiles submitted in 2024 that qualify for each CBS category (as of Feb 3 2025)",
+   "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/express-entry-year-end-report-2024.html",
+   "irccs_counts": {
+    "Agriculture": 4015,
+    "French": 30726,
+    "Healthcare": 32329,
+    "STEM": 63312,
+    "Trades": 13027,
+    "Transport": 9660,
+    "all eligible profiles": 339621
+   }
+  }
+ },
+ "weights": {
+  "2023": {
+   "Healthcare": 0.588,
+   "STEM": 1.586,
+   "Trades": 1.659,
+   "Transport": 4.832,
+   "Agriculture": 3.343
+  },
+  "2024": {
+   "Healthcare": 0.97,
+   "STEM": 1.251,
+   "Trades": 3.168,
+   "Transport": 6.975,
+   "Agriculture": 6.687
+  }
+ }
+}

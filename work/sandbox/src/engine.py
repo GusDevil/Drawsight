@@ -25,6 +25,17 @@ OT = {10: .35, 20: .30, 30: .25, 50: .10}; AT = {50: .35, 70: .55, 100: .10}
 X = np.arange(2001)
 def band_of(s): return np.clip(np.searchsorted(BHI, s), 0, NB - 1)
 
+def weights_year(years, y):
+    """the latest weights year at or before y; the first year's for earlier arrivals (shortcut: carried backward and forward)"""
+    return max([k for k in years if k <= y], default=min(years))
+def cat_weighted(base, codes, code_i, acw, lists):
+    """arrival_cat_w: a weight on each category list's codes (the 2023-24 lists), so new profiles match IRCC's arrival mix (Year-End
+    Report 2023 Table 35 and 2024 Table 16a: eligible profiles submitted that year that qualify for each CBS category) instead of the
+    invitee mix."""
+    for c, v in (acw or {}).items():
+        f = np.ones(len(codes)); f[[code_i[x] for x in lists[c][0] if x in code_i]] = float(v)
+        base = {cls: w * f / (w * f).sum() for cls, w in base.items()}
+    return base
 class Library:
     def __init__(self, path='/home/claude/work/sandbox/data/library.npz', w=None):
         z = np.load(path); self.L = {}
@@ -98,6 +109,10 @@ class Pool:
                 if c11 in self.code_i: neww[self.code_i[c11]] += float(row[col]) if pd.notna(row[col]) else 0.0
             if neww.sum() > 0:
                 w[hcm] = 0.0; w[hcm] += neww[hcm] / neww[hcm].sum() * tot; self.base[cls] = w / w.sum()
+        # arrival_cat_w: path of data/arrival_cat_weights.json ({year: {category: weight}}); the newcomer mix of each year is the latest
+        # weights year at or before the arrival's (the first year's for earlier arrivals)
+        acw = prm.get('arrival_cat_w'); acw = json.load(open(acw))['weights'] if isinstance(acw, str) else acw
+        self._acw = {y: cat_weighted(self.base, self.codes, self.code_i, w, TB.cat_sets('2024-01-01')) for y, w in (acw or {}).items()}
         self._nbs = None
         try:
             import json as _j
@@ -345,6 +360,8 @@ class Pool:
                     tm = self.lib.sample_score(cls, np.clip(target[m] - b[m], 0, 2000), self.rng)
                     self._tmpl(ix[m], cls, tm, t)
     def add(self, cls, tmpl, t, created, settle=True, listed=False):
+        if getattr(self, "_acw", None):   # pools restored from older checkpoints have no _acw
+            self.base = self._acw[weights_year(self._acw, str((D0 + pd.Timedelta(days=int(t))).year))]
         k = len(tmpl); a = self.n; b = a + k; self.n = b; ix = np.arange(a, b)
         L = self.lib.L[cls]
         self.alive[a:b] = True; self.created[a:b] = created; self.expires[a:b] = created + 365; self.entered[a:b] = t
