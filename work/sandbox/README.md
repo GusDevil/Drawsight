@@ -474,3 +474,9 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   the middle half and 8 in 10 of the published whole-point distribution and a table of what moves the cutoff (each round size
   and week, with how often IRCC did it). Not yet measured from published data: a CEC round earlier the same week, an arrival
   surge, French rounds draining shared candidates. Corner fields stay in the data for the record.
+- Category refill learned from each round (Dec 24, side copy only). Before each replayed category round, the newcomer rate of
+  that category was scaled by (IRCC's size / simulated count at or above IRCC's cutoff)^0.5, learned only from earlier rounds,
+  like the PNP nominee floor. Setup A, seeds 7 and 11, mean call miss base -> v1 / v2 (v2 skips each category's first round,
+  where the count is the whole stock; that fix was made after seeing v1): healthcare 3.44 -> 3.88 / 3.44, French after Nov 3
+  7.0 -> 8.0 / 8.5 (2 rounds), all category rounds 29.7 -> 27.9 / 26.1 (mostly physicians, whose arrivals already follow
+  IRCC's sizes), all rounds 22.7 -> 23.6 / 23.8, pool tables after Nov 3 about 5% worse. Fails the adoption rule; not kept.
