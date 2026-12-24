@@ -1,0 +1,21 @@
+{
+ "source": {
+  "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/transparency/consultations/2026-consultations-express-entry-selection.html",
+  "page": "2026 consultations on category-based selection in Express Entry, section \"Background on Express Entry and category-based selection\"",
+  "table": "ITAs issued to category-eligible candidates in 2023, 2024 and 2025, by category",
+  "quotes": [
+   "Source: MBR_FACT_EE_ITA_CBS as of April 7th 2026.",
+   "Data are operational and subject to change.",
+   "All values exclude Provincial Nominee Program ITAs.",
+   "A candidate can be eligible to more than one category.",
+   "Data are provided for the years during which these categories were established."
+  ],
+  "read": "2026-12-23, from the page as stored 2026-12-21 07:21 UTC"
+ },
+ "note": "Counts of invited candidates who were eligible for each category on that year's lists, whatever round invited them; Total counts each invited eligible candidate once. Shares are taken against IRCC's non-PNP invitations of the year from its rounds (ee_model/data/ircc_rounds.csv); the page's own percentage column is not used, because its base differs between rows and years (2025 rows match the 103,100 non-PNP invitations, the Total row and 2023-2024 do not). null: category not in force that year.",
+ "itas": {
+  "2023": {"Healthcare": 8180, "Trades": 2855, "STEM": 24084, "Transport": 2033, "Agriculture": 1092, "Education": null, "French": 14944, "Total": 49285},
+  "2024": {"Healthcare": 11967, "Trades": 3884, "STEM": 13749, "Transport": 1340, "Agriculture": 346, "Education": null, "French": 24303, "Total": 49323},
+  "2025": {"Healthcare": 19200, "Trades": 4589, "STEM": 5942, "Transport": null, "Agriculture": 101, "Education": 9200, "French": 50701, "Total": 73586}
+ }
+}

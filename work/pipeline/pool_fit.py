@@ -3,9 +3,11 @@ For every IRCC snapshot, the simulation's one-step projection (built from data I
 (received Dec 8) and occ_delta (fitted to Nov 22) act from Oct 19, so the Oct 26, Nov 23 and Dec 7 rows knew later data; averaged over
 the standing seeds) is compared with IRCC's counts in its 15 score bands. Errors are also expressed in CRS points: the error in the
 number of people above a score, divided by IRCC's number of people per point just below it (how far a cutoff would move).
+Also scores who the replays invite, by category eligibility, against IRCC's published counts (category_shares).
 Usage: python3 pool_fit.py <seed> [<seed> ...] -> pool_fit_latest.json"""
 import json, os, sys
 import numpy as np
+import pandas as pd
 
 W = os.environ.get('EE_WORK', '/home/claude/work')
 P = os.path.dirname(os.path.abspath(__file__))
@@ -47,9 +49,49 @@ def fit(snaps_by_seed):
                            band_error=[int(round(v)) for v in (pred[i] - actual[i])]) for i, d in enumerate(dates)])
 
 
+CATS = ('Healthcare', 'Trades', 'STEM', 'Transport', 'Agriculture', 'Education', 'French')
+
+
+def category_shares(replays, ircc, rounds):
+    """Category eligibility of the replays' invitations against IRCC's counts of invitations to category-eligible candidates; both
+    leave PNP invitations out. replays: catshare files ({year: {first, last, rounds: {round type: {n, union, eligible}}}}), one per
+    replay; ircc: the 'itas' table of ircc_category_itas.json; rounds: IRCC's rounds (date, type, itas), the share's base.
+    other_rounds: a category's share of the invitations in the year's other rounds (its own rounds invite only eligible candidates);
+    union: share eligible for at least one category; overlap: category memberships per eligible invitee. A year the replays cover only
+    in part is compared with IRCC's whole year and flagged."""
+    out = {}
+    for year, counts in sorted(ircc.items()):
+        reps = [r[year] for r in replays if year in r]
+        if not reps or len(reps) < len(replays):
+            continue
+        yr = rounds[rounds.date.dt.year == int(year)]; by_type = yr.groupby('type').itas.sum()
+        non_pnp = float(yr.itas.sum() - by_type.get('PNP', 0))
+        cats = [c for c in CATS if counts.get(c) is not None]
+        rows = [v for r in reps for k, v in r['rounds'].items() if k != 'PNP']
+        n = lambda skip=None: sum(v['n'] for r in reps for k, v in r['rounds'].items() if k not in ('PNP', skip))
+        other = {}
+        for c in cats:
+            own = float(by_type.get(c, 0)); ircc_share = (counts[c] - own) / (non_pnp - own)
+            sim = sum(v['eligible'].get(c, 0) for r in reps for k, v in r['rounds'].items() if k not in ('PNP', c)) / max(n(c), 1)
+            other[c] = dict(sim=round(sim, 4), ircc=round(ircc_share, 4), ratio=round(sim / ircc_share, 2) if ircc_share > 0 else None)
+        union = sum(v['union'] for v in rows)
+        first, last = max(r['first'] for r in reps), min(r['last'] for r in reps)
+        out[year] = dict(rounds_from=first, rounds_to=last, partial=bool(first > f'{year}-01-15' or last < f'{year}-12-15'),
+                         replays=len(reps), invitations=round(n() / len(reps)), other_rounds=other,
+                         union=dict(sim=round(union / max(n(), 1), 4), ircc=round(counts['Total'] / non_pnp, 4)),
+                         overlap=dict(sim=round(sum(v['eligible'].get(c, 0) for v in rows for c in cats) / max(union, 1), 3),
+                                      ircc=round(sum(counts[c] for c in cats) / counts['Total'], 3)))
+    return out
+
+
 if __name__ == '__main__':
     seeds = [int(s) for s in sys.argv[1:]]
     snaps = {s: json.load(open(f'{W}/sandbox/data/poolfit_s{s}.json')) for s in seeds}
+    result = fit(snaps)
+    shares = [f'{W}/sandbox/data/catshare_{setup}s{s}.json' for s in seeds for setup in ('', 'B_')]   # setups A and B, as published
+    if all(os.path.exists(f) for f in shares):
+        result['category_shares'] = category_shares([json.load(open(f)) for f in shares], json.load(open(f'{P}/ircc_category_itas.json'))['itas'],
+                                                    pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv', parse_dates=['date']))
     with open(f'{P}/pool_fit_latest.json', 'w') as f:
-        json.dump(fit(snaps), f, indent=1)
-    print('pool fit', fit(snaps)['all'])
+        json.dump(result, f, indent=1)
+    print('pool fit', result['all'], '| category shares', {y: v['other_rounds'] for y, v in result.get('category_shares', {}).items()})

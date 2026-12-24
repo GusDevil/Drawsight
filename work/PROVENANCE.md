@@ -57,11 +57,12 @@ What the assumptions do to accuracy: see "Sensitivity" at the end.
 | `hw/hw_list.py` | Official | IRCC Nov 3 2026 high-wage occupation list and tiers (+20/+40/+70); identical to IRCC's page (186 codes, checked Dec 23). |
 | `hw/cec_listed.py` | Assumption | Manual NOC 2011 concordance of tiers for the top-110 CEC occupations (one 2011 code can hold several 2021 codes). |
 | `recon/crs.py` | Official | Exact CRS grid (IRCC criteria); verified on hand cases incl. 491. |
+| `pipeline/ircc_category_itas.json` | Official | Read only by pipeline/pool_fit.py's check, not by the simulation. IRCC's 2026 category-based selection consultation page, table "ITAs issued to category-eligible candidates in 2023, 2024 and 2025, by category" (MBR_FACT_EE_ITA_CBS as of Apr 7 2026, PNP ITAs excluded; a candidate can count in several categories); counts copied Dec 23 2026, quotes in the file. Shares use IRCC's non-PNP invitations from ircc_rounds.csv, not the page's percentage column (its base differs between rows and years). |
 | `sandbox/data/category_lists_official.json` | Official | Read by tests and builders, not at run time. Category lists copied from Government of Canada pages (Reports to Parliament 2023-24, 2024-25 Annex B; category-based selection page modified 2026-11-18; IRCC notice Nov 18 2026). tests/category_lists_test.py checks src/tables.py against them. |
 | `sandbox/data/noc2016v1_3-noc2021v1_0-eng.csv` | Official | Read by tests and builders, not at run time. Statistics Canada NOC 2016->2021 correspondence (2016 V1.3 unit groups = NOC 2011 codes). |
 
 Machine outputs that later steps read, all produced each run from the inputs above: simulation runs (`sandbox/data/r<round><time>*.json`,
-`standing.json`, `scenarios_final_current.json`), replays (`catbt_*.json`, `poolfit_*.json`), `pipeline/category_tests.json` (walk-forward
+`standing.json`, `scenarios_final_current.json`), replays (`catbt_*.json`, `poolfit_*.json`, `catshare_*.json`: the category eligibility of each replay's invitations), `pipeline/category_tests.json` (walk-forward
 misses that set the published margins), `pipeline/machine_state.json`, `ee_model/live/hc_latest.json`, `forecasts_latest.json`, and score.py's
 `state.json`, `p491_log.csv`, `weekcall_log.csv`.
 
