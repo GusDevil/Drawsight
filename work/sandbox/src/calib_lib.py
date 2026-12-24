@@ -1,5 +1,5 @@
 """Research calibration experiment using local invitee-data files.
-It fits template weights to IRCC invitee data for 2025 and Jan-Sep 2026 by program, keeping
+It fits template weights to IRCC invitee data for 2025 and 2026 year-to-date by program, keeping
 sampling within each score exact. The local input vintage is not pinned; these pooled,
 later-period targets are not valid inputs for earlier historical backtests without dated
 source vintages. The captured age table reports only ages 19-64; the absence of an under-19
@@ -18,7 +18,7 @@ AG = ['19-29', '30-39', '40-64']
 def agi(a): return np.where(a <= 29, 0, np.where(a <= 39, 1, 2))
 def egi(e): return np.where(e <= 2, 0, np.where(e <= 4, 1, np.where(e == 5, 2, 3)))       # FSW foreign education: <bach, bach, master, PhD
 def cgi(c): return np.where(c == 0, 0, np.where(c == 15, 1, 2))                              # CEC Canadian education: none, 1-2 yr, 3+ yr
-# ---- IRCC targets (shares; pooled 2025 + Jan-Sep 2026 by counts)
+# ---- IRCC targets (shares; pooled 2025 + 2026 year-to-date by counts)
 def ircc(f, col, prog, mapping):
     d = pd.read_pickle(D + f); d['T'] = pd.to_numeric(d['T'], errors='coerce')
     x = d[(d.EN_YEAR.isin([2025, 2026])) & (d.EN_INVITATION_CATEGORY == prog)].groupby(col)['T'].sum()
