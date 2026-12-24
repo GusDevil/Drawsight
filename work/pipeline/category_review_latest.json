@@ -174,6 +174,25 @@
      "baseline_mae": 2.6200000000000045,
      "challenger_mae": 2.359999999999991,
      "eligible_for_review_rule": true
+    },
+    {
+     "challenger": "combo_hc",
+     "paired_rounds": 5,
+     "by_year": {
+      "2025": {
+       "rounds": 2,
+       "baseline_mae": 3.75,
+       "challenger_mae": 2.25
+      },
+      "2026": {
+       "rounds": 3,
+       "baseline_mae": 1.8666666666666742,
+       "challenger_mae": 1.966666666666678
+      }
+     },
+     "baseline_mae": 2.6200000000000045,
+     "challenger_mae": 2.0800000000000067,
+     "eligible_for_review_rule": true
     }
    ],
    "ambiguous_same_day_rounds": 0
@@ -631,6 +650,44 @@
      },
      "baseline_mae": 31.0047619047619,
      "challenger_mae": 25.907142857142848,
+     "eligible_for_review_rule": true
+    },
+    {
+     "challenger": "combo_pnp",
+     "paired_rounds": 42,
+     "by_year": {
+      "2025": {
+       "rounds": 19,
+       "baseline_mae": 28.48421052631578,
+       "challenger_mae": 25.563157894736833
+      },
+      "2026": {
+       "rounds": 23,
+       "baseline_mae": 33.08695652173913,
+       "challenger_mae": 25.9
+      }
+     },
+     "baseline_mae": 31.0047619047619,
+     "challenger_mae": 25.747619047619043,
+     "eligible_for_review_rule": true
+    },
+    {
+     "challenger": "combo_pnp_guard",
+     "paired_rounds": 42,
+     "by_year": {
+      "2025": {
+       "rounds": 19,
+       "baseline_mae": 28.48421052631578,
+       "challenger_mae": 25.563157894736833
+      },
+      "2026": {
+       "rounds": 23,
+       "baseline_mae": 33.08695652173913,
+       "challenger_mae": 25.9
+      }
+     },
+     "baseline_mae": 31.0047619047619,
+     "challenger_mae": 25.747619047619043,
      "eligible_for_review_rule": true
     }
    ],
@@ -1152,6 +1209,8 @@
  "flags": [
   "PNP: \"avg_sim_size\" beats the method in use (\"mean_last3\") in every year (average miss 15.4 vs 21.2 on 9 paired rounds)",
   "PNP: \"ev_min\" beats the method in use (\"mean_last3\") in every year (average miss 26.9 vs 31.0 on 42 paired rounds)",
-  "PNP: \"size_gap_eq\" beats the method in use (\"mean_last3\") in every year (average miss 25.9 vs 31.0 on 42 paired rounds)"
+  "PNP: \"size_gap_eq\" beats the method in use (\"mean_last3\") in every year (average miss 25.9 vs 31.0 on 42 paired rounds)",
+  "PNP: \"combo_pnp\" beats the method in use (\"mean_last3\") in every year (average miss 25.7 vs 31.0 on 42 paired rounds)",
+  "PNP: \"combo_pnp_guard\" beats the method in use (\"mean_last3\") in every year (average miss 25.7 vs 31.0 on 42 paired rounds)"
  ]
 }

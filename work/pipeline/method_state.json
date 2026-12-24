@@ -1,6 +1,15 @@
 {
  "types": {
-  "PNP": {},
+  "PNP": {
+   "candidate": {
+    "method": "combo_pnp",
+    "since_round": 457,
+    "at": "2026-12-24T11:07",
+    "paired_rounds": 42,
+    "incumbent_mae": 31.0,
+    "challenger_mae": 25.75
+   }
+  },
   "Physicians": {},
   "SeniorManagers": {},
   "STEM": {},
