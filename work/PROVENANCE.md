@@ -239,6 +239,12 @@ not from these settings.
 
 ## Known gaps
 
+- Puzzle pass (Dec 23, sandbox README): where the simulation does not fit IRCC yet, and why, each without a fix that passed a
+  held-out test: PNP after Nov 3 (too few eligible nominees in the 601+ band since the reform), the 501-600 band after the reform
+  (a volume shortfall; IRCC's Nov 18 stipend rule for NOC 41200 is not modelled), French 2025H2 vs 2026 (fixed conversion rate),
+  healthcare-eligible candidates taken by French and PNP rounds (9.7% of their invitations vs IRCC's 5.3% in 2025), and the small
+  categories (newcomer occupations follow invited candidates, not arrivals). Data that would settle them: scores of nominees invited
+  since Nov 3, the 601+ band split by nominees, the pool by NOC x score band after Nov 18, French speakers by band over time.
 - Open-data refresh (Dec 23): library_w1.npz was not refit to IRCC's newer open data. Held-out test (setup A, seeds 7 and 11; the same fitting procedure and invitee dump with old and with new targets, the committed weights as baseline), mean absolute call miss / pool-table RMSE: calls from Sep 1 (n 22) committed 25.9, old-target refit 30.3, new-target refit 28.6; calls from Nov 3 (n 7) 21.5 / 21.9 / 22.1; tables from Sep 1 (7) 350.1 / 351.1 / 350.4; Dec 7 + 14 369.9 / 369.2 / 367.7; French 5.9 / 5.9 / 6.0 (Sep 1) and 7.0 / 7.75 / 7.75 (Nov 3). The new targets do not beat the committed weights, so these stay. The committed weights cannot be rebuilt exactly from this repository: they were fitted Dec 3 on that day's replay invitees and their factors file is not stored. Refits on the Dec 13 and Dec 19 invitee dumps differ from them by 2.5-4.4% and 3.7-5.2% on average and from each other by 0.7-1.3%, so the gap is the dump's drift with engine changes; the fitting code is unchanged since Dec 9.
 - noc_mix_2025_26.csv: its counts reproduce exactly from the open data it was built from. Only its stored tier column predates the Dec 3 tier fix for NOC 2011 codes 2148, 0651 and 5121 (0 instead of 40, 20 and half of 20). The engine recomputes tiers with tables.lmif_tier when it loads the mix and does not read that column, so results are unaffected; the file is left as it is.
 - History rewritten Dec 23 2026: every earlier commit SHA changed. Archived machine receipts that name an older revision refer

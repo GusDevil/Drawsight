@@ -417,3 +417,23 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   the other methods (42 rounds: average miss 25.9 vs mean_last3 31.0; it fails the selector's bar: 2025 gain 8% < 10%, luck test
   p 0.100) and frozen before every PNP round by prereg_models (sizes 100-3,000, scored by score.py, kept out of the primary record).
   The selector can only make it a candidate while switching is paused; no published forecast or selected method changes.
+- Puzzle pass (Dec 23 evening; owner: how do the categories' fits interact with each other and the pool). One ledger of every
+  simulation-minus-IRCC miss since Jul 2025 (setups A and B, five standing seeds; the baseline replay reproduced the machine's seed-7
+  calls exactly, 118 of 118 rounds). Fits: CEC (n 27, bias -0.1, miss 1.0), healthcare (n 8, -1.2 / 3.2). Partly: French (n 18,
+  miss 5.2; +3.8 in 2025H2, -3.7 in 2026; tied to the 401-460 bands, r +0.42: the fixed French conversion cannot make that flip).
+  Does not fit: PNP after Nov 3 (n 2, +64: the simulation holds fewer eligible nominees than IRCC invited, Nov 23 about 1,850-1,950
+  vs 1,999, Dec 7 about 575-645 vs 717, because since Nov 3 the 601+ band also holds non-nominees with the new points and the band
+  reconcile no longer makes the right number of nominees); the 501-600 band after the reform (-410 to -1,690 per table; volume, not
+  placement, dominates after Nov 3, while before it 63% of the band error was flows landing in the wrong band); the small categories
+  (physicians +253, senior managers miss 75, transport, trades, Researchers -17: the newcomer occupation mix comes from invited
+  candidates, not arrivals). Healthcare-eligible share of other rounds' invitations: 9.6-9.8% in the model vs IRCC's 5.3% (2025),
+  offsetting errors below the healthcare cutoffs. Tested on held-out rounds and tables, none adopted: French band learning
+  0.0/0.3/0.6 and pre-reform arrival learning 0.15/0.25/0.40 (training keeps the current values), healthcare among French speakers
+  at 0.4 (healthcare 3.22 -> 3.08 but French 5.44 -> 5.62 and PNP 30.1 -> 32.7; registered as challenger hc_fr_04). Possible link,
+  not tested (an inference): IRCC's Nov 18 change counting stipend-paid NOC 41200 work fits the post-reform 501-600 shortfall.
+- Official category counts (Dec 23 evening): IRCC's Year-End Reports give the pool by category on Jan 8 2024 and Dec 1 2024 (Tables
+  37 and 17a, already used by start_2015_official), new eligible profiles by category per year (Tables 35 and 16a) and invitations
+  to category-eligible candidates (Tables 39-41 and 18a); the 2026 consultation page gives category-eligible invitations 2023-2025
+  with PNP excluded and the count eligible for at least one category (overlap 1.08 / 1.13 / 1.22). Against the 2015-start
+  challenger (seed 7): trades, transport and agriculture pools 3-5x too small, healthcare-eligible invitations 12-61% too many;
+  French, transport invitations and the at-least-one count within 7%. Being tested: newcomer occupations drawn to IRCC's arrival mix.
