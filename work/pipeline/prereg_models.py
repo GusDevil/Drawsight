@@ -1,7 +1,9 @@
 """Save (pre-register) the site's headline forecasts in forecast_history.jsonl so score.py scores them after each round:
 Healthcare 'combined' (primary: it is what the site shows) and 'pool simulation'; CEC and French 'pool simulation' (primary for those
 types since Dec 9 2026: the site's headline). Usage: python3 prereg_models.py"""
-import json, glob, datetime, os, numpy as np
+import json, glob, datetime, os, sys, numpy as np, pandas as pd
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import size_gap_eq as SG
 W = os.environ.get('EE_WORK', '/home/claude/work'); L = f'{W}/ee_model/live'; SB = f'{W}/sandbox/data'
 now = datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
 site = json.load(open(os.environ.get('SITE_DIR', f'{W}/site') + '/data/forecasts.json'))
@@ -28,6 +30,13 @@ for tp, x in site['types'].items():
         out.append(dict(made_at=now, source='experimental equal-weight blend (display only)', type=tp,
                         expected_date=n.get('date'), by_size=blend, baseline_only=bool(n.get('blend_baseline')),
                         display_only=True))
+# PNP's size and gap equation (size_gap_eq.py), a forward-scored challenger: frozen before each round at sizes 100-3,000 (score.py takes
+# the nearest size), so every PNP round adds pre-draw evidence; display_only keeps it out of the primary record
+pn = (site['types'].get('PNP') or {}).get('next') or {}
+if pn.get('date'):
+    g = pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv', parse_dates=['date']).sort_values(['date', 'round']).query("type == 'PNP'")
+    bs = {str(z): round(v, 1) for z in range(100, 3001, 25) if (v := SG.call(g, z, pn['date'])) is not None}
+    if bs: out.append(dict(made_at=now, source='size and gap equation (challenger)', type='PNP', expected_date=pn['date'], by_size=bs, display_only=True))
 with open(f'{L}/forecast_history.jsonl', 'a') as f:
     for e in out: f.write(json.dumps(e) + '\n')
 print('PREREGISTERED', [(e['type'], e['source']) for e in out])

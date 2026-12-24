@@ -826,7 +826,7 @@
       }
       const tests = x.tests;
       if (tests && Object.keys(tests.common_mae || {}).length) {
-        const NM = {repeat_last: 'Repeat the last cutoff', mean_last3: 'Mean of the last 3 cutoffs', median_last4: 'Median of the last 4', last_size_adj: 'Last cutoff, moved for round size', ensemble: 'Statistical ensemble', simulation: 'Pool simulation', avg_sim_ens: 'Average: simulation + statistical ensemble', avg_sim_size: 'Average: simulation + size-moved last cutoff'};
+        const NM = {repeat_last: 'Repeat the last cutoff', mean_last3: 'Mean of the last 3 cutoffs', median_last4: 'Median of the last 4', last_size_adj: 'Last cutoff, moved for round size', ensemble: 'Statistical ensemble', simulation: 'Pool simulation', avg_sim_ens: 'Average: simulation + statistical ensemble', avg_sim_size: 'Average: simulation + size-moved last cutoff', ev_min: 'Lowest-nominee model', size_gap_eq: 'Size and gap equation (challenger)'};
         const yrs = Object.keys(tests.by_year || {});
         const ms = Object.keys(tests.common_mae).sort((a, b) => tests.common_mae[a] - tests.common_mae[b]);
         html += `<h3>Past forecast comparisons</h3><p>Average miss in points on ${tests.common_n} past ${esc(x.name)} round${tests.common_n === 1 ? '' : 's'} where every method made a call. Lower is better. These are retrospective tests, not live forecasts; some settings used later data.</p>
@@ -995,7 +995,7 @@
       return `<h3>${esc(typeName(t))}</h3>` + lineChart([{name: 'IRCC cutoff', color: 'var(--confirmed)', points: r.map(x => ({x: x.date, y: x.actual}))}, {name: 'Backtest call', color: 'var(--forecast)', hollow: true, dotsOnly: true, points: r.map(x => ({x: x.date, y: x.forecast, label: `${n1(x.forecast)} (miss ${n1(x.error)})`}))}], {label: t + ' backtest'});
     };
     $('#btc').innerHTML = ['CEC', 'Healthcare', 'French'].map(draw).join('');
-    const NM = {repeat_last: 'Repeat last', mean_last3: 'Mean of last 3', median_last4: 'Median of last 4', last_size_adj: 'Last, moved for size', ensemble: 'Statistical ensemble', simulation: 'Pool simulation', avg_sim_ens: 'Simulation + ensemble', avg_sim_size: 'Simulation + size-moved'};
+    const NM = {repeat_last: 'Repeat last', mean_last3: 'Mean of last 3', median_last4: 'Median of last 4', last_size_adj: 'Last, moved for size', ensemble: 'Statistical ensemble', simulation: 'Pool simulation', avg_sim_ens: 'Simulation + ensemble', avg_sim_size: 'Simulation + size-moved', size_gap_eq: 'Size and gap equation'};
     const ms = Object.keys(NM);
     const ts = Object.entries(fc.types);
     $('#alltests').innerHTML = `<div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Type</th><th class="r">Rounds</th>${ms.map(m => `<th class="r">${esc(NM[m])}</th>`).join('')}</tr></thead><tbody>${ts.map(([t, x]) => `<tr><td>${esc(typeName(t))}</td><td class="r num">${x.tests ? x.tests.n_rounds : 0}</td>${ms.map(m => { const test = x.tests || {}; const v = (test.common_mae || {})[m] != null && test.common_n >= 3 ? test.common_mae[m] : (test.methods && test.methods[m] ? test.methods[m].mae : null); return `<td class="r num"${m === x.method_id ? ' style="background:#EEF2FE;font-weight:700"' : ''}>${v != null ? n1(v) : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>

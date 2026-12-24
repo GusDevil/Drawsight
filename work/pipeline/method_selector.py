@@ -23,6 +23,8 @@ MODEL_BASED = ('simulation', 'ensemble', 'avg_sim_ens')
 ROUTABLE_BY_TYPE = {t: HISTORY_ONLY for t in ('PNP', 'Physicians', 'SeniorManagers', 'STEM', 'Education', 'Transport', 'Military', 'Researchers')}
 ROUTABLE_BY_TYPE.update({t: MODEL_BASED for t in ('CEC', 'French', 'Trades')})
 ROUTABLE_BY_TYPE['Healthcare'] = MODEL_BASED
+# PNP's size and gap equation (size_gap_eq.py, pre-registered Dec 23 2026): scored each run; a pass only makes it a candidate
+ROUTABLE_BY_TYPE['PNP'] = ROUTABLE_BY_TYPE['PNP'] + ('size_gap_eq',)
 # Generated methods (blends, bias fixes, recency, median of all) are nested walk-forward: each round's value uses only earlier rounds.
 GENERATED_TYPES = ('CEC', 'French', 'Healthcare', 'PNP')
 for _t in GENERATED_TYPES:

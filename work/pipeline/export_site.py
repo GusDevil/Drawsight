@@ -564,9 +564,10 @@ def family(src, primary):
     if 'site headline' in sl: return 'Headline'
     if sl == 'hc_model': return 'Equation model'
     if sl.startswith('next_round') or sl == 'statistical': return 'Statistical model'
+    if sl.startswith('size and gap equation'): return 'Size and gap equation'
     if primary: return 'Main model (headline at the time)'
     return 'Other saved model'
-FAM_ORDER = ['Pool simulation', 'Headline (two models combined)', 'Two-model average', 'Headline', 'Main model (headline at the time)', 'Equation model', 'Statistical model', 'Size-moved last cutoff', 'Mean of last 3', 'Experimental equal-weight blend', 'Other saved model']
+FAM_ORDER = ['Pool simulation', 'Headline (two models combined)', 'Two-model average', 'Headline', 'Main model (headline at the time)', 'Equation model', 'Statistical model', 'Size-moved last cutoff', 'Mean of last 3', 'Size and gap equation', 'Experimental equal-weight blend', 'Other saved model']
 def models_for(n):
     if not len(acc_all): return []
     x = acc_all[(acc_all['round'] == n) & acc_all.forecast.notna()]

@@ -412,3 +412,8 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
   make_audit_md.py); the changelog's old direction field was migrated to the cutoff's direction. Also fixed: since the Dec 23 profile-date change the
   site's profile-date listener ran at load in the Node test VMs, which have no document, so 4 UI tests failed in CI; it is now
   guarded (site behaviour unchanged).
+- PNP challenger (Dec 23 evening): the size and gap equation E1 (pipeline/size_gap_eq.py; cutoff ~ 1 + ln size + ln days since the last
+  PNP round + the last cutoff, least squares on PNP rounds from 2023 before each call) is scored walk-forward in category_tests next to
+  the other methods (42 rounds: average miss 25.9 vs mean_last3 31.0; it fails the selector's bar: 2025 gain 8% < 10%, luck test
+  p 0.100) and frozen before every PNP round by prereg_models (sizes 100-3,000, scored by score.py, kept out of the primary record).
+  The selector can only make it a candidate while switching is paused; no published forecast or selected method changes.

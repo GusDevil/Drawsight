@@ -70,6 +70,16 @@ class SelectorTest(unittest.TestCase):
         self.assertEqual(ev, [])
         self.assertEqual(st['types']['PNP']['probation'], probation)
 
+    def test_size_gap_equation_can_only_become_a_pnp_candidate(self):
+        # a clear pass makes it a candidate (Dec 23 2026: switching is paused); the published method stays
+        r = [dict(x, size_gap_eq=x['last_size_adj'], last_size_adj=520) for x in rows(10, 20, 5)]
+        self.assertEqual(ms._gain('size_gap_eq'), ms.MIN_GAIN)   # pre-registered as one equation, not a searched family
+        m, st, ev = ms.evaluate(tests_for(r), {'PNP': 'mean_last3'}, {}, 't')
+        self.assertEqual(m, {'PNP': 'mean_last3'})
+        self.assertEqual([e['kind'] for e in ev], ['candidate'])
+        self.assertEqual(st['types']['PNP']['candidate']['method'], 'size_gap_eq')
+        self.assertIn('No automatic switch', ev[0]['text'])
+
     def test_unrouted_categories_untouched(self):
         m, _, ev = ms.evaluate({'types': {'Healthcare': {'rows': rows(10, 20, 5)}}}, {'Healthcare': 'avg_sim_ens'}, {}, 't')
         self.assertEqual(m, {'Healthcare': 'avg_sim_ens'})

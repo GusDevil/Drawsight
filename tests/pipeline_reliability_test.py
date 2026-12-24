@@ -1430,6 +1430,25 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(blend["by_size"], {"2000": 535})
         self.assertFalse(blend["baseline_only"])
 
+    def test_size_gap_equation_is_frozen_before_each_pnp_round_without_becoming_the_headline(self):
+        live = self.work / "ee_model/live"
+        (live / "hc_latest.json").write_text("{}")
+        site = self.work / "site/data"
+        site.mkdir(parents=True)
+        (site / "forecasts.json").write_text(json.dumps({"types": {"PNP": {"next": {
+            "date": "2027-01-04", "source": "mean_last3", "models": [{"family": "Mean of last 3", "margin": 40}],
+            "rows": [{"size": 600, "cutoff": 700, "low": 660, "high": 740}]}}}}))
+        result = subprocess.run([sys.executable, str(self.work / "pipeline/prereg_models.py")],
+                                env={**os.environ, "EE_WORK": str(self.work), "SITE_DIR": str(site.parent)}, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        saved = [json.loads(line) for line in (live / "forecast_history.jsonl").read_text().splitlines()]
+        eq = next(entry for entry in saved if entry["source"] == "size and gap equation (challenger)")
+        self.assertTrue(eq["display_only"])
+        self.assertNotIn("primary", eq)
+        self.assertEqual([int(z) for z in eq["by_size"]], list(range(100, 3001, 25)))
+        self.assertEqual(eq["expected_date"], "2027-01-04")
+        self.assertEqual(sum(bool(entry.get("primary")) for entry in saved), 1)
+
     def test_export_shows_verified_revised_pool_without_internal_evidence(self):
         ledger_path = self.work / "pipeline/pool_observations.json"
         ledger = json.loads(ledger_path.read_text())
