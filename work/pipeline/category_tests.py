@@ -57,6 +57,14 @@ ens = {}
 for f in (f'{W}/bt25/bt2025_withdata.csv', f'{W}/bt25/bt2026_withdata.csv'):
     for _, r in pd.read_csv(f).iterrows():
         if pd.notna(r.withdata): ens[int(r['round'])] = float(r.withdata)
+HCF = pd.read_csv(f'{W}/bt3/hc_features_pool.csv', parse_dates=['date']).sort_values('date')
+HCF = HCF[HCF.ver >= 2].dropna(subset=['ln_itas', 'ln_gap', 'prev_crs', 'crs'])
+def slope_before(t):  # healthcare equation's size effect fitted only on rounds before t (no look-ahead); 0 until it can be fitted
+    g = HCF[HCF.date < t]
+    if len(g) < 5: return 0.0
+    return float(np.linalg.lstsq(np.column_stack([np.ones(len(g)), g[['ln_itas', 'ln_gap', 'prev_crs']].values]), g.crs.values, rcond=None)[0][1])
+assert abs(slope_before(pd.Timestamp('2026-09-05')) - SLOPE) < 0.5, 'full-history slope should match the published one'
+
 rows = []
 for i, r in T.iterrows():
     if r.date < START: continue
@@ -64,7 +72,7 @@ for i, r in T.iterrows():
     c = dict(round=int(r['round']), date=str(r.date.date()), type=r.type, size=int(r.itas), actual=int(r.crs))
     if len(prev):
         c['repeat_last'] = float(prev.crs.iloc[-1])
-        c['last_size_adj'] = float(prev.crs.iloc[-1] + SLOPE * math.log(r.itas / max(1, prev.itas.iloc[-1])))
+        c['last_size_adj'] = float(prev.crs.iloc[-1] + slope_before(r.date) * math.log(r.itas / max(1, prev.itas.iloc[-1])))
     if len(prev) >= 3: c['mean_last3'] = float(prev.crs.tail(3).mean())
     if len(prev) >= 4: c['median_last4'] = float(prev.crs.tail(4).median())
     if int(r['round']) in ens: c['ensemble'] = ens[int(r['round'])]

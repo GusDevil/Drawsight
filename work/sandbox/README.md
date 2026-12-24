@@ -498,6 +498,8 @@ Dec 23 (later): every-gap pass, all categories and the whole pool.
     the true holdout starts after Dec 24 2026. combo_pnp: DM p=0.09 (HAC 0.082), best of 22 routable challengers; after a
     Bonferroni correction (0.10/22) nothing passes. combo_hc 2.1 vs 2.4 on 5 rounds is noise. Switching stays paused.
   * x1.6 after-change factor: set in-sample from about 6 rule-change events; recorded as an assumption in PROVENANCE.
-  * Not changed: the HLN Diebold-Mariano test is implemented correctly; small categories' full-sample size slope (expanding
-    window would move pooled MAE 21.9 -> 23.4, naive 28.4) - a later fix; scoring at the published size (not only IRCC's
-    actual size) is the next test to add.
+  * Small categories' size slope was the full-sample healthcare coefficient in the tests (look-ahead); the tests now refit it
+    on rounds before each call (category_tests.py slope_before): pooled small-category MAE 21.9 -> 23.4 (naive 28.4), no
+    method choice changes. Live forecasts keep the coefficient fitted on all rounds to date, which is not look-ahead.
+  * Not changed: the HLN Diebold-Mariano test is implemented correctly; scoring at the published size (not only IRCC's
+    actual size) is the next test to add; it needs each size's chance saved in the live ledger.
