@@ -1102,5 +1102,54 @@
     -284
    ]
   }
- ]
+ ],
+ "category_shares": {
+  "2025": {
+   "rounds_from": "2025-04-14",
+   "rounds_to": "2025-12-17",
+   "partial": true,
+   "replays": 10,
+   "invitations": 74827,
+   "other_rounds": {
+    "Healthcare": {
+     "sim": 0.0905,
+     "ircc": 0.053,
+     "ratio": 1.71
+    },
+    "Trades": {
+     "sim": 0.0262,
+     "ircc": 0.0328,
+     "ratio": 0.8
+    },
+    "STEM": {
+     "sim": 0.0445,
+     "ircc": 0.0576,
+     "ratio": 0.77
+    },
+    "Agriculture": {
+     "sim": 0.0005,
+     "ircc": 0.001,
+     "ratio": 0.49
+    },
+    "Education": {
+     "sim": 0.0468,
+     "ircc": 0.0572,
+     "ratio": 0.82
+    },
+    "French": {
+     "sim": 0.0402,
+     "ircc": 0.049,
+     "ratio": 0.82
+    }
+   },
+   "union": {
+    "sim": 0.7102,
+    "ircc": 0.7137
+   },
+   "overlap": {
+    "sim": 1.215,
+    "ircc": 1.219
+   }
+  }
+ }
 }

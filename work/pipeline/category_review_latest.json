@@ -613,6 +613,25 @@
      "baseline_mae": 31.0047619047619,
      "challenger_mae": 26.94285714285714,
      "eligible_for_review_rule": true
+    },
+    {
+     "challenger": "size_gap_eq",
+     "paired_rounds": 42,
+     "by_year": {
+      "2025": {
+       "rounds": 19,
+       "baseline_mae": 28.48421052631578,
+       "challenger_mae": 26.110526315789457
+      },
+      "2026": {
+       "rounds": 23,
+       "baseline_mae": 33.08695652173913,
+       "challenger_mae": 25.739130434782602
+      }
+     },
+     "baseline_mae": 31.0047619047619,
+     "challenger_mae": 25.907142857142848,
+     "eligible_for_review_rule": true
     }
    ],
    "ambiguous_same_day_rounds": 0
@@ -1132,6 +1151,7 @@
  ],
  "flags": [
   "PNP: \"avg_sim_size\" beats the method in use (\"mean_last3\") in every year (average miss 15.4 vs 21.2 on 9 paired rounds)",
-  "PNP: \"ev_min\" beats the method in use (\"mean_last3\") in every year (average miss 26.9 vs 31.0 on 42 paired rounds)"
+  "PNP: \"ev_min\" beats the method in use (\"mean_last3\") in every year (average miss 26.9 vs 31.0 on 42 paired rounds)",
+  "PNP: \"size_gap_eq\" beats the method in use (\"mean_last3\") in every year (average miss 25.9 vs 31.0 on 42 paired rounds)"
  ]
 }

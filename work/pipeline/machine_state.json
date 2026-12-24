@@ -1,14 +1,14 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2026-12-23T21:23",
- "last_run": "2026-12-23T21:23",
+ "last_check": "2026-12-23T23:27",
+ "last_run": "2026-12-23T23:27",
  "last_round_seen": 461,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
-   "seconds": 2,
+   "seconds": 3,
    "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 5e387b915a3cdd6d4781881cc867edd31546b068804b93455a6f4ab65d49c9db\n"
   },
   {
@@ -32,7 +32,7 @@
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 20,
+   "seconds": 23,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
@@ -50,19 +50,19 @@
   {
    "step": "simulation A seed 7",
    "status": "ok",
-   "seconds": 125,
+   "seconds": 120,
    "tail": ""
   },
   {
    "step": "simulation B seed 7",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 120,
    "tail": ""
   },
   {
    "step": "simulation worst seed 7",
    "status": "ok",
-   "seconds": 89,
+   "seconds": 88,
    "tail": ""
   },
   {
@@ -74,337 +74,349 @@
   {
    "step": "simulation A seed 11",
    "status": "ok",
-   "seconds": 123,
+   "seconds": 116,
    "tail": ""
   },
   {
    "step": "simulation B seed 11",
    "status": "ok",
-   "seconds": 123,
+   "seconds": 119,
    "tail": ""
   },
   {
    "step": "simulation worst seed 11",
    "status": "ok",
-   "seconds": 87,
+   "seconds": 88,
    "tail": ""
   },
   {
    "step": "simulation best seed 11",
    "status": "ok",
-   "seconds": 88,
+   "seconds": 86,
    "tail": ""
   },
   {
    "step": "simulation A seed 12",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 119,
    "tail": ""
   },
   {
    "step": "simulation B seed 12",
    "status": "ok",
-   "seconds": 125,
+   "seconds": 118,
    "tail": ""
   },
   {
    "step": "simulation worst seed 12",
    "status": "ok",
-   "seconds": 89,
+   "seconds": 87,
    "tail": ""
   },
   {
    "step": "simulation best seed 12",
    "status": "ok",
-   "seconds": 90,
+   "seconds": 87,
    "tail": ""
   },
   {
    "step": "simulation A seed 13",
    "status": "ok",
-   "seconds": 122,
+   "seconds": 116,
    "tail": ""
   },
   {
    "step": "simulation B seed 13",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 120,
    "tail": ""
   },
   {
    "step": "simulation worst seed 13",
    "status": "ok",
-   "seconds": 91,
+   "seconds": 84,
    "tail": ""
   },
   {
    "step": "simulation best seed 13",
    "status": "ok",
-   "seconds": 91,
+   "seconds": 87,
    "tail": ""
   },
   {
    "step": "simulation A seed 14",
    "status": "ok",
-   "seconds": 123,
+   "seconds": 119,
    "tail": ""
   },
   {
    "step": "simulation B seed 14",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 118,
    "tail": ""
   },
   {
    "step": "simulation worst seed 14",
    "status": "ok",
-   "seconds": 92,
+   "seconds": 87,
    "tail": ""
   },
   {
    "step": "simulation best seed 14",
    "status": "ok",
-   "seconds": 90,
+   "seconds": 86,
    "tail": ""
-  },
-  {
-   "step": "replay s12",
-   "status": "ok",
-   "seconds": 115,
-   "tail": "rounds 118\n"
-  },
-  {
-   "step": "replay s11",
-   "status": "ok",
-   "seconds": 115,
-   "tail": "rounds 118\n"
   },
   {
    "step": "replay s13",
    "status": "ok",
-   "seconds": 116,
+   "seconds": 106,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay s7",
    "status": "ok",
-   "seconds": 118,
+   "seconds": 107,
+   "tail": "rounds 118\n"
+  },
+  {
+   "step": "replay s11",
+   "status": "ok",
+   "seconds": 110,
+   "tail": "rounds 118\n"
+  },
+  {
+   "step": "replay s12",
+   "status": "ok",
+   "seconds": 110,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay s14",
    "status": "ok",
-   "seconds": 80,
+   "seconds": 82,
    "tail": "rounds 118\n"
-  },
-  {
-   "step": "replay B s13",
-   "status": "ok",
-   "seconds": 115,
-   "tail": ""
   },
   {
    "step": "replay B s12",
    "status": "ok",
-   "seconds": 116,
+   "seconds": 100,
    "tail": ""
   },
   {
    "step": "replay B s7",
    "status": "ok",
-   "seconds": 116,
+   "seconds": 106,
    "tail": ""
   },
   {
    "step": "replay B s11",
    "status": "ok",
-   "seconds": 118,
+   "seconds": 107,
+   "tail": ""
+  },
+  {
+   "step": "replay B s13",
+   "status": "ok",
+   "seconds": 111,
    "tail": ""
   },
   {
    "step": "replay B s14",
    "status": "ok",
-   "seconds": 85,
-   "tail": ""
-  },
-  {
-   "step": "challenger stream_splits_2025 s7",
-   "status": "ok",
-   "seconds": 112,
+   "seconds": 80,
    "tail": ""
   },
   {
    "step": "challenger stream_splits_2025 s11",
    "status": "ok",
-   "seconds": 114,
-   "tail": ""
-  },
-  {
-   "step": "challenger calibrated_m2_3 s7",
-   "status": "ok",
-   "seconds": 115,
+   "seconds": 105,
    "tail": ""
   },
   {
    "step": "challenger calibrated_m2_3 s11",
    "status": "ok",
-   "seconds": 117,
+   "seconds": 108,
+   "tail": ""
+  },
+  {
+   "step": "challenger stream_splits_2025 s7",
+   "status": "ok",
+   "seconds": 111,
+   "tail": ""
+  },
+  {
+   "step": "challenger calibrated_m2_3 s7",
+   "status": "ok",
+   "seconds": 111,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy s7",
    "status": "ok",
-   "seconds": 118,
+   "seconds": 112,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy s11",
    "status": "ok",
-   "seconds": 116,
+   "seconds": 109,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy_high s11",
    "status": "ok",
-   "seconds": 114,
+   "seconds": 109,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy_high s7",
    "status": "ok",
-   "seconds": 118,
+   "seconds": 111,
    "tail": ""
   },
   {
    "step": "challenger no_french_convert s7",
    "status": "ok",
-   "seconds": 104,
+   "seconds": 98,
    "tail": ""
   },
   {
    "step": "challenger no_french_convert s11",
    "status": "ok",
-   "seconds": 104,
+   "seconds": 97,
    "tail": ""
   },
   {
    "step": "challenger start_2015 s7",
    "status": "ok",
-   "seconds": 281,
+   "seconds": 258,
    "tail": ""
   },
   {
    "step": "challenger start_2015 s11",
    "status": "ok",
-   "seconds": 282,
-   "tail": ""
-  },
-  {
-   "step": "challenger no_occ_learn s11",
-   "status": "ok",
-   "seconds": 117,
+   "seconds": 259,
    "tail": ""
   },
   {
    "step": "challenger no_occ_learn s7",
    "status": "ok",
-   "seconds": 120,
+   "seconds": 108,
    "tail": ""
   },
   {
-   "step": "challenger start_2015_official s7",
-   "status": "ok",
-   "seconds": 346,
-   "tail": ""
-  },
-  {
-   "step": "challenger start_2015_official s11",
-   "status": "ok",
-   "seconds": 346,
-   "tail": ""
-  },
-  {
-   "step": "challenger occ_learn_by_stream s11",
-   "status": "ok",
-   "seconds": 115,
-   "tail": ""
-  },
-  {
-   "step": "challenger occ_learn_by_stream s7",
-   "status": "ok",
-   "seconds": 118,
-   "tail": ""
-  },
-  {
-   "step": "challenger no_learn_post_A s7",
-   "status": "ok",
-   "seconds": 117,
-   "tail": ""
-  },
-  {
-   "step": "challenger no_learn_post_A s11",
-   "status": "ok",
-   "seconds": 116,
-   "tail": ""
-  },
-  {
-   "step": "challenger converters_any_stream s11",
-   "status": "ok",
-   "seconds": 114,
-   "tail": ""
-  },
-  {
-   "step": "challenger converters_any_stream s7",
-   "status": "ok",
-   "seconds": 116,
-   "tail": ""
-  },
-  {
-   "step": "challenger lmi_official s7",
-   "status": "ok",
-   "seconds": 114,
-   "tail": ""
-  },
-  {
-   "step": "challenger lmi_official s11",
-   "status": "ok",
-   "seconds": 115,
-   "tail": ""
-  },
-  {
-   "step": "challenger lmi_official_q25 s11",
+   "step": "challenger no_occ_learn s11",
    "status": "ok",
    "seconds": 113,
    "tail": ""
   },
   {
-   "step": "challenger lmi_official_q25 s7",
+   "step": "challenger start_2015_official s7",
    "status": "ok",
-   "seconds": 116,
+   "seconds": 324,
    "tail": ""
   },
   {
-   "step": "challenger arrival_post s11",
+   "step": "challenger start_2015_official s11",
+   "status": "ok",
+   "seconds": 324,
+   "tail": ""
+  },
+  {
+   "step": "challenger occ_learn_by_stream s7",
+   "status": "ok",
+   "seconds": 111,
+   "tail": ""
+  },
+  {
+   "step": "challenger occ_learn_by_stream s11",
+   "status": "ok",
+   "seconds": 109,
+   "tail": ""
+  },
+  {
+   "step": "challenger no_learn_post_A s11",
+   "status": "ok",
+   "seconds": 109,
+   "tail": ""
+  },
+  {
+   "step": "challenger no_learn_post_A s7",
+   "status": "ok",
+   "seconds": 112,
+   "tail": ""
+  },
+  {
+   "step": "challenger converters_any_stream s7",
+   "status": "ok",
+   "seconds": 104,
+   "tail": ""
+  },
+  {
+   "step": "challenger converters_any_stream s11",
+   "status": "ok",
+   "seconds": 108,
+   "tail": ""
+  },
+  {
+   "step": "challenger lmi_official s7",
+   "status": "ok",
+   "seconds": 109,
+   "tail": ""
+  },
+  {
+   "step": "challenger lmi_official s11",
+   "status": "ok",
+   "seconds": 111,
+   "tail": ""
+  },
+  {
+   "step": "challenger lmi_official_q25 s7",
    "status": "ok",
    "seconds": 114,
    "tail": ""
   },
   {
+   "step": "challenger lmi_official_q25 s11",
+   "status": "ok",
+   "seconds": 109,
+   "tail": ""
+  },
+  {
    "step": "challenger arrival_post s7",
    "status": "ok",
-   "seconds": 117,
+   "seconds": 109,
+   "tail": ""
+  },
+  {
+   "step": "challenger arrival_post s11",
+   "status": "ok",
+   "seconds": 107,
    "tail": ""
   },
   {
    "step": "challenger fr_lang2 s7",
    "status": "ok",
-   "seconds": 97,
+   "seconds": 110,
    "tail": ""
   },
   {
    "step": "challenger fr_lang2 s11",
    "status": "ok",
-   "seconds": 100,
+   "seconds": 107,
+   "tail": ""
+  },
+  {
+   "step": "challenger hc_fr_04 s7",
+   "status": "ok",
+   "seconds": 96,
+   "tail": ""
+  },
+  {
+   "step": "challenger hc_fr_04 s11",
+   "status": "ok",
+   "seconds": 94,
    "tail": ""
   },
   {
@@ -417,13 +429,13 @@
    "step": "pool fit",
    "status": "ok",
    "seconds": 0,
-   "tail": "pool fit {'snapshots': 38, 'match_pct': 99.44, 'baseline_match_pct': 98.98, 'points': {'451': {'median': 0.44, 'p80': 0.99, 'bias': -0.23, 'baseline_median': 1.06}, '471': {'median': 0.49, 'p80': 0.91, 'bias': -0.2, 'baseline_median': 0.74}, '491': {'median': 0.61, 'p80': 1.0, 'bias': -0.2, 'baseline_median': 0.92}, '501': {'median': 0.65, 'p80': 0.91, 'bias': -0.21, 'baseline_median': 1.03}}}\n"
+   "tail": "median': 1.03}}} | category shares {'2025': {'Healthcare': {'sim': 0.0905, 'ircc': 0.053, 'ratio': 1.71}, 'Trades': {'sim': 0.0262, 'ircc': 0.0328, 'ratio': 0.8}, 'STEM': {'sim': 0.0445, 'ircc': 0.0576, 'ratio': 0.77}, 'Agriculture': {'sim': 0.0005, 'ircc': 0.001, 'ratio': 0.49}, 'Education': {'sim': 0.0468, 'ircc': 0.0572, 'ratio': 0.82}, 'French': {'sim': 0.0402, 'ircc': 0.049, 'ratio': 0.82}}}\n"
   },
   {
    "step": "category review",
    "status": "ok",
    "seconds": 0,
-   "tail": "CATEGORY REVIEW: 11 compared, 5 not compared; 2 retrospective flags\n"
+   "tail": "CATEGORY REVIEW: 11 compared, 5 not compared; 3 retrospective flags\n"
   },
   {
    "step": "method selector",
@@ -459,7 +471,7 @@
    "step": "preregister",
    "status": "ok",
    "seconds": 0,
-   "tail": "Managers', 'pool simulation'), ('Researchers', 'last_size_adj (site headline)'), ('Researchers', 'pool simulation'), ('STEM', 'last_size_adj (site headline)'), ('STEM', 'pool simulation'), ('Education', 'last_size_adj (site headline)'), ('Education', 'pool simulation'), ('Transport', 'last_size_adj (site headline)'), ('Transport', 'pool simulation'), ('Military', 'last_size_adj (site headline)')]\n"
+   "tail": "'last_size_adj (site headline)'), ('Researchers', 'pool simulation'), ('STEM', 'last_size_adj (site headline)'), ('STEM', 'pool simulation'), ('Education', 'last_size_adj (site headline)'), ('Education', 'pool simulation'), ('Transport', 'last_size_adj (site headline)'), ('Transport', 'pool simulation'), ('Military', 'last_size_adj (site headline)'), ('PNP', 'size and gap equation (challenger)')]\n"
   }
  ],
  "weights": {
@@ -470,7 +482,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-23T20:22",
+ "last_feed_ok": "2026-12-23T22:28",
  "pending_rebuild": false,
  "healthcare_combined_available": true,
  "method_review": {
