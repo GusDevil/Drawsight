@@ -14,6 +14,14 @@ def cutoffs_for_scores(scores, sizes):
     ordered = np.sort(scores)
     return {str(size): int(ordered[-size]) for size in sizes}
 
+def counts_near(scores, by_size, w=15):
+    """eligible candidates at or above each whole score from the lowest recorded cutoff - w to the highest + w
+    (lo, then one count per point), so published cutoffs between the simulated sizes can be checked against the pool"""
+    if not len(scores) or not by_size: return None
+    cuts = [int(c) for c in by_size.values()]; lo, hi = min(cuts) - w, max(cuts) + w
+    ordered = np.sort(scores)
+    return dict(lo=lo, n=[int(len(ordered) - np.searchsorted(ordered, c, side='left')) for c in range(lo, hi + 1)])
+
 def supported_scenarios(pool, day, kind, scheduled_size, sizes, eligible):
     if scheduled_size > eligible:
         raise ValueError(f'{kind}: requested {scheduled_size} invitations but only {eligible} simulated candidates are eligible')
@@ -118,6 +126,10 @@ def one(prm, seed, cec=True):
         P.advance(t, d); t = d
         if kind == 'PNP':
             ix = P.ids(); k = int(P.nominated[ix].sum()); size = max(1, k)   # every nominee: IRCC's 2026 sizes were a median 100.6% of the 601+ count (was 95%)
+            s_, cdn_ = P.score(d, ix, parts=True); el_ = s_[P.eligible(d, 'PNP', ix, cdn_)]
+            if len(el_):
+                bs = cutoffs_for_scores(el_, sorted({z for z in (100, 250, 500, 750, 1000, 1500, 2000) if z <= len(el_)} | {len(el_)}))
+                out.setdefault('pools', {})[str((E.D0 + pd.Timedelta(days=d)).date()) + '_PNP'] = dict(kind='PNP', by_size=bs, run_size=size, n_eligible=len(el_), counts=counts_near(el_, bs))
             supported_cutoff(P, d, 'PNP', size, k); P.round(d, 'PNP', size)
         elif kind == 'HC?':
             # Dec 9 2026 (site build): what the simulation expects for every small category in this draw week, before healthcare runs
@@ -126,7 +138,8 @@ def one(prm, seed, cec=True):
                 try:
                     ix = P.ids(); sc_, cdn_ = P.score(d, ix, parts=True); el_ = P.eligible(d, ck, ix, cdn_); k = int(el_.sum())
                     zs = [z for z in (100, 250, 500, 1000, 1500, 2000, 3000) if z <= k]
-                    out.setdefault('other', {})[dk + '_' + ck] = dict(kind=ck, by_size=cutoffs_for_scores(sc_[el_], zs), n_eligible=k)
+                    bs = cutoffs_for_scores(sc_[el_], zs)
+                    out.setdefault('other', {})[dk + '_' + ck] = dict(kind=ck, by_size=bs, n_eligible=k, counts=counts_near(sc_[el_], bs))
                 except Exception as ex:
                     raise RuntimeError(f'Category forecast failed for {ck} on {dk}') from ex
             res = {}
@@ -138,20 +151,24 @@ def one(prm, seed, cec=True):
             for z in SIZES:
                 cut = cutoffs[str(z)]
                 res[str(z)] = dict(cutoff=cut)
-            res['n_eligible'] = len(sc)
+            res['n_eligible'] = len(sc); res['counts'] = counts_near(sc, cutoffs)
             out['by_date'][str((E.D0 + pd.Timedelta(days=d)).date())] = res
         elif kind == 'Physicians':
             ix = P.ids(); sc_, cdn_ = P.score(d, ix, parts=True); k = int(P.eligible(d, 'Physicians', ix, cdn_).sum())
             out.setdefault('phys_k', {})[str((E.D0 + pd.Timedelta(days=d)).date())] = k   # Dec 9: eligible physicians invited (IRCC: ~265, 215-315 this week)
             if k: out.setdefault('other', {})[str((E.D0 + pd.Timedelta(days=d)).date()) + '_Physicians'] = dict(kind='Physicians', by_size={str(k): supported_cutoff(P, d, 'Physicians', k, k)}, n_eligible=k)
+            if k:
+                ph = sc_[P.eligible(d, 'Physicians', ix, cdn_)]; bs = cutoffs_for_scores(ph, [z for z in (50, 100, 150, 200, 250) if z <= k] + [k])
+                out.setdefault('pools', {})[str((E.D0 + pd.Timedelta(days=d)).date()) + '_Physicians'] = dict(kind='Physicians', by_size=bs, n_eligible=k, counts=counts_near(ph, bs))
             if k: P.round(d, 'Physicians', k)
         else:
             # Dec 9 2026 (site build): record what the sandbox expects for CEC / French / PNP rounds before running them
             dk = str((E.D0 + pd.Timedelta(days=d)).date())
             if kind in ('CEC', 'French'):
-                ix = P.ids(); _, cdn_ = P.score(d, ix, parts=True); k = int(P.eligible(d, kind, ix, cdn_).sum())
+                ix = P.ids(); s_, cdn_ = P.score(d, ix, parts=True); el_ = P.eligible(d, kind, ix, cdn_); k = int(el_.sum())
                 zs = (1500, 2000, 2500, 3000, 4000, 5000, 6000, 7000, 8000) if kind == 'CEC' else (2000, 3000, 4000, 5000, 6000, 7000, 8000)
-                out.setdefault('other', {})[dk + '_' + kind] = dict(kind=kind, by_size=supported_scenarios(P, d, kind, size, zs, k), run_size=size, n_eligible=k)
+                bs = supported_scenarios(P, d, kind, size, zs, k)
+                out.setdefault('other', {})[dk + '_' + kind] = dict(kind=kind, by_size=bs, run_size=size, n_eligible=k, counts=counts_near(s_[el_], bs))
             P.round(d, kind, size)
     return out
 if __name__ == '__main__':

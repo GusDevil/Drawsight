@@ -885,6 +885,12 @@ FIT = jload(f'{PIPE}/pool_fit_latest.json', None)
 if FIT:   # the replay uses each table at the first round that carries it; the page names IRCC's own snapshot (as-of) date
     ASOF = {x['date']: x['asof'] for x in pool_rounds if x.get('asof')}
     for r in FIT.get('rows', []): r['asof'] = ASOF.get(r['date'], r['date'])
+try:   # does each published cutoff fit the simulated pool it came from? (diagnostic only; reads what was published above)
+    import coherence as COH
+    COHERENCE = COH.check(fc, SC, STAND, SB) if SC.get('final') else None
+except Exception as error:
+    print(f'Skipping the coherence check: {error}', file=sys.stderr); COHERENCE = None
+if FIT is not None and COHERENCE: FIT['coherence'] = COHERENCE
 dump('pool.json', dict(latest=dict(asof=lastpool.get('asof'), round=lastpool['n'], bands=lastpool['pool'], total=lastpool['pool_total']),
                        bands=[b for _, b in BANDS], series=[dedup[day] for day in sorted(dedup)], fit=FIT))
 
