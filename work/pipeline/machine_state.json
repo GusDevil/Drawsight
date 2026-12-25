@@ -1,14 +1,14 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2026-12-24T11:07",
- "last_run": "2026-12-24T11:07",
+ "last_check": "2026-12-24T20:04",
+ "last_run": "2026-12-24T20:04",
  "last_round_seen": 461,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
-   "seconds": 2,
+   "seconds": 1,
    "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 5e387b915a3cdd6d4781881cc867edd31546b068804b93455a6f4ab65d49c9db\n"
   },
   {
@@ -32,7 +32,7 @@
   {
    "step": "next_round",
    "status": "ok",
-   "seconds": 22,
+   "seconds": 20,
    "tail": ": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Trades\": {\n   \"last_date\": \"2026-10-01\",\n   \"forecast\": 476.0,\n   \"low\": 420,\n   \"high\": 532,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  },\n  \"Transport\": {\n   \"last_date\": \"2026-10-28\",\n   \"forecast\": 477.0,\n   \"low\": 421,\n   \"high\": 533,\n   \"method\": \"repeat last\",\n   \"post_rescore_rounds_seen\": false\n  }\n }\n}\n"
   },
   {
@@ -50,404 +50,404 @@
   {
    "step": "simulation A seed 7",
    "status": "ok",
-   "seconds": 140,
+   "seconds": 123,
    "tail": ""
   },
   {
    "step": "simulation B seed 7",
    "status": "ok",
-   "seconds": 141,
+   "seconds": 121,
    "tail": ""
   },
   {
    "step": "simulation worst seed 7",
    "status": "ok",
-   "seconds": 104,
+   "seconds": 89,
    "tail": ""
   },
   {
    "step": "simulation best seed 7",
    "status": "ok",
-   "seconds": 103,
+   "seconds": 87,
    "tail": ""
   },
   {
    "step": "simulation A seed 11",
    "status": "ok",
-   "seconds": 142,
+   "seconds": 122,
    "tail": ""
   },
   {
    "step": "simulation B seed 11",
    "status": "ok",
-   "seconds": 138,
+   "seconds": 123,
    "tail": ""
   },
   {
    "step": "simulation worst seed 11",
    "status": "ok",
-   "seconds": 99,
+   "seconds": 93,
    "tail": ""
   },
   {
    "step": "simulation best seed 11",
    "status": "ok",
-   "seconds": 100,
+   "seconds": 92,
    "tail": ""
   },
   {
    "step": "simulation A seed 12",
    "status": "ok",
-   "seconds": 139,
+   "seconds": 126,
    "tail": ""
   },
   {
    "step": "simulation B seed 12",
    "status": "ok",
-   "seconds": 138,
+   "seconds": 123,
    "tail": ""
   },
   {
    "step": "simulation worst seed 12",
    "status": "ok",
-   "seconds": 102,
+   "seconds": 89,
    "tail": ""
   },
   {
    "step": "simulation best seed 12",
    "status": "ok",
-   "seconds": 102,
+   "seconds": 89,
    "tail": ""
   },
   {
    "step": "simulation A seed 13",
    "status": "ok",
-   "seconds": 137,
+   "seconds": 124,
    "tail": ""
   },
   {
    "step": "simulation B seed 13",
    "status": "ok",
-   "seconds": 138,
+   "seconds": 124,
    "tail": ""
   },
   {
    "step": "simulation worst seed 13",
    "status": "ok",
-   "seconds": 99,
+   "seconds": 92,
    "tail": ""
   },
   {
    "step": "simulation best seed 13",
    "status": "ok",
-   "seconds": 102,
+   "seconds": 92,
    "tail": ""
   },
   {
    "step": "simulation A seed 14",
    "status": "ok",
-   "seconds": 138,
+   "seconds": 127,
    "tail": ""
   },
   {
    "step": "simulation B seed 14",
    "status": "ok",
-   "seconds": 138,
+   "seconds": 126,
    "tail": ""
   },
   {
    "step": "simulation worst seed 14",
    "status": "ok",
-   "seconds": 102,
+   "seconds": 92,
    "tail": ""
   },
   {
    "step": "simulation best seed 14",
    "status": "ok",
-   "seconds": 105,
+   "seconds": 92,
    "tail": ""
-  },
-  {
-   "step": "replay s7",
-   "status": "ok",
-   "seconds": 131,
-   "tail": "rounds 118\n"
-  },
-  {
-   "step": "replay s13",
-   "status": "ok",
-   "seconds": 131,
-   "tail": "rounds 118\n"
   },
   {
    "step": "replay s11",
    "status": "ok",
-   "seconds": 134,
+   "seconds": 114,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay s12",
    "status": "ok",
-   "seconds": 134,
+   "seconds": 116,
+   "tail": "rounds 118\n"
+  },
+  {
+   "step": "replay s7",
+   "status": "ok",
+   "seconds": 116,
+   "tail": "rounds 118\n"
+  },
+  {
+   "step": "replay s13",
+   "status": "ok",
+   "seconds": 117,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay s14",
    "status": "ok",
-   "seconds": 98,
+   "seconds": 84,
    "tail": "rounds 118\n"
   },
   {
    "step": "replay B s11",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 112,
    "tail": ""
   },
   {
    "step": "replay B s12",
    "status": "ok",
-   "seconds": 129,
+   "seconds": 115,
    "tail": ""
   },
   {
    "step": "replay B s13",
    "status": "ok",
-   "seconds": 130,
+   "seconds": 116,
    "tail": ""
   },
   {
    "step": "replay B s7",
    "status": "ok",
-   "seconds": 130,
+   "seconds": 117,
    "tail": ""
   },
   {
    "step": "replay B s14",
    "status": "ok",
-   "seconds": 93,
+   "seconds": 84,
    "tail": ""
   },
   {
    "step": "challenger stream_splits_2025 s7",
    "status": "ok",
-   "seconds": 127,
+   "seconds": 112,
    "tail": ""
   },
   {
    "step": "challenger stream_splits_2025 s11",
    "status": "ok",
-   "seconds": 131,
+   "seconds": 116,
    "tail": ""
   },
   {
    "step": "challenger calibrated_m2_3 s7",
    "status": "ok",
-   "seconds": 131,
+   "seconds": 116,
    "tail": ""
   },
   {
    "step": "challenger calibrated_m2_3 s11",
    "status": "ok",
-   "seconds": 132,
+   "seconds": 116,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy s7",
    "status": "ok",
-   "seconds": 131,
+   "seconds": 114,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy s11",
    "status": "ok",
-   "seconds": 130,
+   "seconds": 113,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy_high s11",
    "status": "ok",
-   "seconds": 130,
+   "seconds": 113,
    "tail": ""
   },
   {
    "step": "challenger fsw_offer_policy_high s7",
    "status": "ok",
-   "seconds": 133,
+   "seconds": 116,
    "tail": ""
   },
   {
    "step": "challenger no_french_convert s7",
    "status": "ok",
-   "seconds": 115,
+   "seconds": 100,
    "tail": ""
   },
   {
    "step": "challenger no_french_convert s11",
    "status": "ok",
-   "seconds": 116,
+   "seconds": 102,
    "tail": ""
   },
   {
    "step": "challenger start_2015 s7",
    "status": "ok",
-   "seconds": 311,
+   "seconds": 273,
    "tail": ""
   },
   {
    "step": "challenger start_2015 s11",
    "status": "ok",
-   "seconds": 311,
-   "tail": ""
-  },
-  {
-   "step": "challenger no_occ_learn s11",
-   "status": "ok",
-   "seconds": 129,
+   "seconds": 274,
    "tail": ""
   },
   {
    "step": "challenger no_occ_learn s7",
    "status": "ok",
-   "seconds": 133,
+   "seconds": 118,
+   "tail": ""
+  },
+  {
+   "step": "challenger no_occ_learn s11",
+   "status": "ok",
+   "seconds": 117,
    "tail": ""
   },
   {
    "step": "challenger start_2015_official s11",
    "status": "ok",
-   "seconds": 360,
+   "seconds": 320,
    "tail": ""
   },
   {
    "step": "challenger start_2015_official s7",
    "status": "ok",
-   "seconds": 386,
-   "tail": ""
-  },
-  {
-   "step": "challenger occ_learn_by_stream s11",
-   "status": "ok",
-   "seconds": 128,
+   "seconds": 340,
    "tail": ""
   },
   {
    "step": "challenger occ_learn_by_stream s7",
    "status": "ok",
-   "seconds": 132,
+   "seconds": 115,
+   "tail": ""
+  },
+  {
+   "step": "challenger occ_learn_by_stream s11",
+   "status": "ok",
+   "seconds": 116,
    "tail": ""
   },
   {
    "step": "challenger no_learn_post_A s7",
    "status": "ok",
-   "seconds": 130,
+   "seconds": 117,
    "tail": ""
   },
   {
    "step": "challenger no_learn_post_A s11",
    "status": "ok",
-   "seconds": 127,
-   "tail": ""
-  },
-  {
-   "step": "challenger converters_any_stream s11",
-   "status": "ok",
-   "seconds": 129,
+   "seconds": 114,
    "tail": ""
   },
   {
    "step": "challenger converters_any_stream s7",
    "status": "ok",
-   "seconds": 132,
+   "seconds": 117,
+   "tail": ""
+  },
+  {
+   "step": "challenger converters_any_stream s11",
+   "status": "ok",
+   "seconds": 116,
    "tail": ""
   },
   {
    "step": "challenger lmi_official s7",
    "status": "ok",
-   "seconds": 130,
+   "seconds": 119,
    "tail": ""
   },
   {
    "step": "challenger lmi_official s11",
    "status": "ok",
-   "seconds": 133,
-   "tail": ""
-  },
-  {
-   "step": "challenger lmi_official_q25 s11",
-   "status": "ok",
-   "seconds": 128,
+   "seconds": 117,
    "tail": ""
   },
   {
    "step": "challenger lmi_official_q25 s7",
    "status": "ok",
-   "seconds": 131,
+   "seconds": 116,
+   "tail": ""
+  },
+  {
+   "step": "challenger lmi_official_q25 s11",
+   "status": "ok",
+   "seconds": 114,
    "tail": ""
   },
   {
    "step": "challenger arrival_post s7",
    "status": "ok",
-   "seconds": 129,
+   "seconds": 120,
    "tail": ""
   },
   {
    "step": "challenger arrival_post s11",
    "status": "ok",
-   "seconds": 132,
-   "tail": ""
-  },
-  {
-   "step": "challenger fr_lang2 s7",
-   "status": "ok",
-   "seconds": 130,
+   "seconds": 116,
    "tail": ""
   },
   {
    "step": "challenger fr_lang2 s11",
    "status": "ok",
-   "seconds": 129,
+   "seconds": 115,
+   "tail": ""
+  },
+  {
+   "step": "challenger fr_lang2 s7",
+   "status": "ok",
+   "seconds": 117,
    "tail": ""
   },
   {
    "step": "challenger hc_fr_04 s7",
    "status": "ok",
-   "seconds": 124,
+   "seconds": 119,
    "tail": ""
   },
   {
    "step": "challenger hc_fr_04 s11",
    "status": "ok",
-   "seconds": 129,
+   "seconds": 121,
    "tail": ""
   },
   {
    "step": "challenger pnp_floor s11",
    "status": "ok",
-   "seconds": 126,
+   "seconds": 115,
    "tail": ""
   },
   {
    "step": "challenger pnp_floor s7",
    "status": "ok",
-   "seconds": 128,
+   "seconds": 118,
    "tail": ""
   },
   {
    "step": "challenger arrival_w_yr s7",
    "status": "ok",
-   "seconds": 119,
+   "seconds": 104,
    "tail": ""
   },
   {
    "step": "challenger arrival_w_yr s11",
    "status": "ok",
-   "seconds": 108,
+   "seconds": 100,
    "tail": ""
   },
   {
    "step": "method tests",
    "status": "ok",
-   "seconds": 1,
-   "tail": "7}, 'median_last4': {'n': 4, 'mae': 45.0, 'p80': 76.0, 'ms': 2431.6}, 'last_size_adj': {'n': 12, 'mae': 21.9, 'p80': 48.3, 'ms': 816.1}, 'ensemble': {'n': 10, 'mae': 28.3, 'p80': 54.0, 'ms': 1247.9}, 'simulation': {'n': 9, 'mae': 100.5, 'p80': 255.6, 'ms': 22290.9}, 'avg_sim_ens': {'n': 7, 'mae': 47.3, 'p80': 121.0, 'ms': 4034.4}, 'avg_sim_size': {'n': 7, 'mae': 43.5, 'p80': 122.3, 'ms': 3985.6}}\n"
+   "seconds": 0,
+   "tail": "7}, 'median_last4': {'n': 4, 'mae': 45.0, 'p80': 76.0, 'ms': 2431.6}, 'last_size_adj': {'n': 12, 'mae': 23.4, 'p80': 48.1, 'ms': 901.5}, 'ensemble': {'n': 10, 'mae': 28.3, 'p80': 54.0, 'ms': 1247.9}, 'simulation': {'n': 9, 'mae': 100.5, 'p80': 255.6, 'ms': 22290.9}, 'avg_sim_ens': {'n': 7, 'mae': 47.3, 'p80': 121.0, 'ms': 4034.4}, 'avg_sim_size': {'n': 7, 'mae': 45.0, 'p80': 122.3, 'ms': 4023.8}}\n"
   },
   {
    "step": "pool fit",
@@ -465,7 +465,7 @@
    "step": "method selector",
    "status": "ok",
    "seconds": 0,
-   "tail": "METHOD SELECTOR: 1 events, 0 switches\n - PNP: \"combo_pnp\" beats \"mean_last3\" by the strict bar (25.75 vs 31.0 average miss on 42 retrospective rounds). No automatic switch: frozen pre-draw paired evidence is required.\n"
+   "tail": "METHOD SELECTOR: 0 events, 0 switches\n"
   },
   {
    "step": "learn_weights",
@@ -506,7 +506,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2026-12-24T09:56",
+ "last_feed_ok": "2026-12-24T19:00",
  "pending_rebuild": false,
  "healthcare_combined_available": true,
  "method_review": {

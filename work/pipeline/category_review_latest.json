@@ -68,16 +68,16 @@
       "2025": {
        "rounds": 5,
        "baseline_mae": 2.7,
-       "challenger_mae": 5.660000000000002
+       "challenger_mae": 9.3
       },
       "2026": {
        "rounds": 3,
        "baseline_mae": 1.8666666666666742,
-       "challenger_mae": 7.600000000000004
+       "challenger_mae": 7.466666666666678
       }
      },
      "baseline_mae": 2.387500000000003,
-     "challenger_mae": 6.387500000000003,
+     "challenger_mae": 8.612500000000004,
      "eligible_for_review_rule": true
     },
     {
@@ -125,16 +125,16 @@
       "2025": {
        "rounds": 5,
        "baseline_mae": 2.7,
-       "challenger_mae": 3.2999999999999887
+       "challenger_mae": 5.039999999999997
       },
       "2026": {
        "rounds": 3,
        "baseline_mae": 1.8666666666666742,
-       "challenger_mae": 2.8666666666666742
+       "challenger_mae": 2.7333333333333294
       }
      },
      "baseline_mae": 2.387500000000003,
-     "challenger_mae": 3.1374999999999957,
+     "challenger_mae": 4.174999999999997,
      "eligible_for_review_rule": true
     },
     {
@@ -265,16 +265,16 @@
       "2025": {
        "rounds": 9,
        "baseline_mae": 0.7555555555555631,
-       "challenger_mae": 3.577777777777783
+       "challenger_mae": 5.23333333333333
       },
       "2026": {
        "rounds": 19,
        "baseline_mae": 1.115789473684204,
-       "challenger_mae": 6.9315789473684175
+       "challenger_mae": 6.984210526315786
       }
      },
      "baseline_mae": 0.999999999999998,
-     "challenger_mae": 5.853571428571428,
+     "challenger_mae": 6.421428571428568,
      "eligible_for_review_rule": true
     },
     {
@@ -322,16 +322,16 @@
       "2025": {
        "rounds": 9,
        "baseline_mae": 0.7555555555555631,
-       "challenger_mae": 1.9333333333333182
+       "challenger_mae": 2.7111111111111024
       },
       "2026": {
        "rounds": 19,
        "baseline_mae": 1.115789473684204,
-       "challenger_mae": 3.7368421052631637
+       "challenger_mae": 3.75789473684211
       }
      },
      "baseline_mae": 0.999999999999998,
-     "challenger_mae": 3.157142857142856,
+     "challenger_mae": 3.4214285714285717,
      "eligible_for_review_rule": true
     }
    ],
@@ -405,16 +405,16 @@
       "2025": {
        "rounds": 6,
        "baseline_mae": 6.23333333333333,
-       "challenger_mae": 25.51666666666667
+       "challenger_mae": 29.916666666666668
       },
       "2026": {
        "rounds": 11,
        "baseline_mae": 4.6090909090909085,
-       "challenger_mae": 16.790909090909096
+       "challenger_mae": 16.818181818181817
       }
      },
      "baseline_mae": 5.182352941176468,
-     "challenger_mae": 19.87058823529412,
+     "challenger_mae": 21.441176470588236,
      "eligible_for_review_rule": true
     },
     {
@@ -462,16 +462,16 @@
       "2025": {
        "rounds": 6,
        "baseline_mae": 6.23333333333333,
-       "challenger_mae": 12.866666666666665
+       "challenger_mae": 15.066666666666654
       },
       "2026": {
        "rounds": 11,
        "baseline_mae": 4.6090909090909085,
-       "challenger_mae": 8.718181818181817
+       "challenger_mae": 8.736363636363633
       }
      },
      "baseline_mae": 5.182352941176468,
-     "challenger_mae": 10.182352941176468,
+     "challenger_mae": 10.97058823529411,
      "eligible_for_review_rule": true
     }
    ],
@@ -526,16 +526,16 @@
       "2025": {
        "rounds": 19,
        "baseline_mae": 28.48421052631578,
-       "challenger_mae": 35.18947368421052
+       "challenger_mae": 37.78421052631579
       },
       "2026": {
        "rounds": 23,
        "baseline_mae": 33.08695652173913,
-       "challenger_mae": 30.31739130434783
+       "challenger_mae": 30.317391304347833
       }
      },
      "baseline_mae": 31.0047619047619,
-     "challenger_mae": 32.52142857142857,
+     "challenger_mae": 33.695238095238096,
      "eligible_for_review_rule": true
     },
     {
@@ -602,16 +602,16 @@
       "2025": {
        "rounds": 4,
        "baseline_mae": 16.67500000000001,
-       "challenger_mae": 12.275000000000006
+       "challenger_mae": 12.125
       },
       "2026": {
        "rounds": 5,
        "baseline_mae": 24.760000000000037,
-       "challenger_mae": 17.900000000000023
+       "challenger_mae": 17.880000000000017
       }
      },
      "baseline_mae": 21.166666666666693,
-     "challenger_mae": 15.400000000000015,
+     "challenger_mae": 15.322222222222232,
      "eligible_for_review_rule": true
     },
     {
@@ -659,16 +659,16 @@
       "2025": {
        "rounds": 19,
        "baseline_mae": 28.48421052631578,
-       "challenger_mae": 25.563157894736833
+       "challenger_mae": 25.547368421052624
       },
       "2026": {
        "rounds": 23,
        "baseline_mae": 33.08695652173913,
-       "challenger_mae": 25.9
+       "challenger_mae": 25.904347826086955
       }
      },
      "baseline_mae": 31.0047619047619,
-     "challenger_mae": 25.747619047619043,
+     "challenger_mae": 25.74285714285714,
      "eligible_for_review_rule": true
     },
     {
@@ -678,16 +678,16 @@
       "2025": {
        "rounds": 19,
        "baseline_mae": 28.48421052631578,
-       "challenger_mae": 25.563157894736833
+       "challenger_mae": 25.547368421052624
       },
       "2026": {
        "rounds": 23,
        "baseline_mae": 33.08695652173913,
-       "challenger_mae": 25.9
+       "challenger_mae": 25.904347826086955
       }
      },
      "baseline_mae": 31.0047619047619,
-     "challenger_mae": 25.747619047619043,
+     "challenger_mae": 25.74285714285714,
      "eligible_for_review_rule": true
     }
    ],
@@ -761,16 +761,16 @@
       "2025": {
        "rounds": 1,
        "baseline_mae": 3.0,
-       "challenger_mae": 66.30000000000001
+       "challenger_mae": 72.0
       },
       "2026": {
        "rounds": 2,
        "baseline_mae": 20.69999999999999,
-       "challenger_mae": 7.849999999999994
+       "challenger_mae": 7.649999999999977
       }
      },
      "baseline_mae": 14.799999999999992,
-     "challenger_mae": 27.333333333333332,
+     "challenger_mae": 29.099999999999984,
      "eligible_for_review_rule": true
     },
     {
@@ -818,16 +818,16 @@
       "2025": {
        "rounds": 1,
        "baseline_mae": 3.0,
-       "challenger_mae": 31.600000000000023
+       "challenger_mae": 34.5
       },
       "2026": {
        "rounds": 2,
        "baseline_mae": 20.69999999999999,
-       "challenger_mae": 7.150000000000006
+       "challenger_mae": 7.25
       }
      },
      "baseline_mae": 14.799999999999992,
-     "challenger_mae": 15.300000000000011,
+     "challenger_mae": 16.333333333333332,
      "eligible_for_review_rule": true
     }
    ],
@@ -843,11 +843,11 @@
      "by_year": {
       "2026": {
        "rounds": 2,
-       "baseline_mae": 37.95,
+       "baseline_mae": 37.89999999999999,
        "challenger_mae": 39.5
       }
      },
-     "baseline_mae": 37.95,
+     "baseline_mae": 37.89999999999999,
      "challenger_mae": 39.5,
      "eligible_for_review_rule": false
     },
@@ -857,11 +857,11 @@
      "by_year": {
       "2026": {
        "rounds": 2,
-       "baseline_mae": 37.95,
+       "baseline_mae": 37.89999999999999,
        "challenger_mae": 39.5
       }
      },
-     "baseline_mae": 37.95,
+     "baseline_mae": 37.89999999999999,
      "challenger_mae": 39.5,
      "eligible_for_review_rule": false
     },
@@ -871,11 +871,11 @@
      "by_year": {
       "2026": {
        "rounds": 2,
-       "baseline_mae": 37.95,
+       "baseline_mae": 37.89999999999999,
        "challenger_mae": 236.3
       }
      },
-     "baseline_mae": 37.95,
+     "baseline_mae": 37.89999999999999,
      "challenger_mae": 236.3,
      "eligible_for_review_rule": false
     },
@@ -885,11 +885,11 @@
      "by_year": {
       "2026": {
        "rounds": 2,
-       "baseline_mae": 37.95,
+       "baseline_mae": 37.89999999999999,
        "challenger_mae": 110.9
       }
      },
-     "baseline_mae": 37.95,
+     "baseline_mae": 37.89999999999999,
      "challenger_mae": 110.9,
      "eligible_for_review_rule": false
     },
@@ -899,12 +899,12 @@
      "by_year": {
       "2026": {
        "rounds": 2,
-       "baseline_mae": 37.95,
-       "challenger_mae": 113.0
+       "baseline_mae": 37.89999999999999,
+       "challenger_mae": 113.05000000000001
       }
      },
-     "baseline_mae": 37.95,
-     "challenger_mae": 113.0,
+     "baseline_mae": 37.89999999999999,
+     "challenger_mae": 113.05000000000001,
      "eligible_for_review_rule": false
     }
    ],
@@ -920,11 +920,11 @@
      "by_year": {
       "2026": {
        "rounds": 2,
-       "baseline_mae": 20.0,
+       "baseline_mae": 19.94999999999999,
        "challenger_mae": 20.0
       }
      },
-     "baseline_mae": 20.0,
+     "baseline_mae": 19.94999999999999,
      "challenger_mae": 20.0,
      "eligible_for_review_rule": false
     },
@@ -934,11 +934,11 @@
      "by_year": {
       "2026": {
        "rounds": 2,
-       "baseline_mae": 20.0,
+       "baseline_mae": 19.94999999999999,
        "challenger_mae": 20.0
       }
      },
-     "baseline_mae": 20.0,
+     "baseline_mae": 19.94999999999999,
      "challenger_mae": 20.0,
      "eligible_for_review_rule": false
     }
@@ -990,11 +990,11 @@
      "by_year": {
       "2025": {
        "rounds": 1,
-       "baseline_mae": 2.6999999999999886,
+       "baseline_mae": 17.0,
        "challenger_mae": 17.0
       }
      },
-     "baseline_mae": 2.6999999999999886,
+     "baseline_mae": 17.0,
      "challenger_mae": 17.0,
      "eligible_for_review_rule": false
     },
@@ -1004,11 +1004,11 @@
      "by_year": {
       "2025": {
        "rounds": 1,
-       "baseline_mae": 2.6999999999999886,
+       "baseline_mae": 17.0,
        "challenger_mae": 17.0
       }
      },
-     "baseline_mae": 2.6999999999999886,
+     "baseline_mae": 17.0,
      "challenger_mae": 17.0,
      "eligible_for_review_rule": false
     },
@@ -1018,11 +1018,11 @@
      "by_year": {
       "2025": {
        "rounds": 1,
-       "baseline_mae": 2.6999999999999886,
+       "baseline_mae": 17.0,
        "challenger_mae": 0.8000000000000114
       }
      },
-     "baseline_mae": 2.6999999999999886,
+     "baseline_mae": 17.0,
      "challenger_mae": 0.8000000000000114,
      "eligible_for_review_rule": false
     },
@@ -1032,11 +1032,11 @@
      "by_year": {
       "2025": {
        "rounds": 1,
-       "baseline_mae": 2.6999999999999886,
+       "baseline_mae": 17.0,
        "challenger_mae": 8.100000000000023
       }
      },
-     "baseline_mae": 2.6999999999999886,
+     "baseline_mae": 17.0,
      "challenger_mae": 8.100000000000023,
      "eligible_for_review_rule": false
     },
@@ -1046,12 +1046,12 @@
      "by_year": {
       "2025": {
        "rounds": 1,
-       "baseline_mae": 2.6999999999999886,
-       "challenger_mae": 0.8999999999999773
+       "baseline_mae": 17.0,
+       "challenger_mae": 8.100000000000023
       }
      },
-     "baseline_mae": 2.6999999999999886,
-     "challenger_mae": 0.8999999999999773,
+     "baseline_mae": 17.0,
+     "challenger_mae": 8.100000000000023,
      "eligible_for_review_rule": false
     }
    ],
@@ -1067,11 +1067,11 @@
      "by_year": {
       "2026": {
        "rounds": 2,
-       "baseline_mae": 12.699999999999989,
+       "baseline_mae": 12.599999999999994,
        "challenger_mae": 23.5
       }
      },
-     "baseline_mae": 12.699999999999989,
+     "baseline_mae": 12.599999999999994,
      "challenger_mae": 23.5,
      "eligible_for_review_rule": false
     },
@@ -1081,11 +1081,11 @@
      "by_year": {
       "2026": {
        "rounds": 2,
-       "baseline_mae": 12.699999999999989,
+       "baseline_mae": 12.599999999999994,
        "challenger_mae": 34.349999999999994
       }
      },
-     "baseline_mae": 12.699999999999989,
+     "baseline_mae": 12.599999999999994,
      "challenger_mae": 34.349999999999994,
      "eligible_for_review_rule": false
     },
@@ -1109,11 +1109,11 @@
      "by_year": {
       "2026": {
        "rounds": 2,
-       "baseline_mae": 12.699999999999989,
+       "baseline_mae": 12.599999999999994,
        "challenger_mae": 23.5
       }
      },
-     "baseline_mae": 12.699999999999989,
+     "baseline_mae": 12.599999999999994,
      "challenger_mae": 23.5,
      "eligible_for_review_rule": false
     },
@@ -1123,11 +1123,11 @@
      "by_year": {
       "2026": {
        "rounds": 1,
-       "baseline_mae": 21.5,
+       "baseline_mae": 21.30000000000001,
        "challenger_mae": 42.0
       }
      },
-     "baseline_mae": 21.5,
+     "baseline_mae": 21.30000000000001,
      "challenger_mae": 42.0,
      "eligible_for_review_rule": false
     },
@@ -1137,11 +1137,11 @@
      "by_year": {
       "2026": {
        "rounds": 1,
-       "baseline_mae": 21.5,
+       "baseline_mae": 21.30000000000001,
        "challenger_mae": 41.0
       }
      },
-     "baseline_mae": 21.5,
+     "baseline_mae": 21.30000000000001,
      "challenger_mae": 41.0,
      "eligible_for_review_rule": false
     },
@@ -1151,12 +1151,12 @@
      "by_year": {
       "2026": {
        "rounds": 1,
-       "baseline_mae": 21.5,
-       "challenger_mae": 31.80000000000001
+       "baseline_mae": 21.30000000000001,
+       "challenger_mae": 31.600000000000023
       }
      },
-     "baseline_mae": 21.5,
-     "challenger_mae": 31.80000000000001,
+     "baseline_mae": 21.30000000000001,
+     "challenger_mae": 31.600000000000023,
      "eligible_for_review_rule": false
     }
    ],
@@ -1207,7 +1207,7 @@
   }
  ],
  "flags": [
-  "PNP: \"avg_sim_size\" beats the method in use (\"mean_last3\") in every year (average miss 15.4 vs 21.2 on 9 paired rounds)",
+  "PNP: \"avg_sim_size\" beats the method in use (\"mean_last3\") in every year (average miss 15.3 vs 21.2 on 9 paired rounds)",
   "PNP: \"ev_min\" beats the method in use (\"mean_last3\") in every year (average miss 26.9 vs 31.0 on 42 paired rounds)",
   "PNP: \"size_gap_eq\" beats the method in use (\"mean_last3\") in every year (average miss 25.9 vs 31.0 on 42 paired rounds)",
   "PNP: \"combo_pnp\" beats the method in use (\"mean_last3\") in every year (average miss 25.7 vs 31.0 on 42 paired rounds)",
