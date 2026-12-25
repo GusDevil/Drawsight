@@ -21,7 +21,7 @@ class CategoryReviewTests(unittest.TestCase):
     def test_category_results_use_only_complete_configured_replays(self):
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)
-            for directory in ("pipeline", "sandbox/data", "ee_model/data", "bt25"):
+            for directory in ("pipeline", "sandbox/data", "ee_model/data", "bt25", "bt3"):
                 (work / directory).mkdir(parents=True)
             shutil.copy(ROOT / "work/pipeline/category_tests.py", work / "pipeline")
             shutil.copy(ROOT / "work/pipeline/category_replay.py", work / "pipeline")
@@ -30,6 +30,7 @@ class CategoryReviewTests(unittest.TestCase):
             shutil.copy(ROOT / "work/pipeline/size_gap_eq.py", work / "pipeline")
             shutil.copy(ROOT / "work/pipeline/combos.py", work / "pipeline")
             shutil.copy(ROOT / "work/ee_model/data/ircc_rounds.csv", work / "ee_model/data")
+            shutil.copy(ROOT / "work/bt3/hc_features_pool.csv", work / "bt3")
             for filename in ("bt2025_withdata.csv", "bt2026_withdata.csv"):
                 shutil.copy(ROOT / "work/bt25" / filename, work / "bt25")
             for seed in (7, 11):
