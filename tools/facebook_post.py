@@ -25,8 +25,10 @@ PAGES = {'CEC': 'cec-draws.html', 'French': 'french-draws.html', 'Healthcare': '
 RECENT_DAYS = 7    # only rounds this recent are posted, so a first run never floods the Page with history
 MAX_POSTS = 3
 QUEUE_FILE = Path(__file__).resolve().parent.parent / 'content/queue.json'
-MORNING, EVENING = range(8, 12), range(17, 21)   # planned-post windows, Toronto time
-SECOND_SLOT_AT = 10   # a second daily planned post opens once this many approved posts are waiting
+MORNING, MIDDAY, AFTERNOON, EVENING, LATE = range(8, 12), range(12, 15), range(15, 17), range(17, 21), range(19, 21)   # Toronto
+# Mornings carry the forecast post (Monday: the outlook); planned explainers go midday and evening, and in the
+# afternoon too once this many verified posts wait. Planned posts stop when the day has DAILY_MAX posts.
+THIRD_SLOT_AT, DAILY_MAX, LOW_SUPPLY = 20, 5, 14
 FEED = ('facebook', 'instagram', 'threads', 'bluesky')   # explainers go to the feed platforms, not the Telegram alerts
 WEEK_MIN_CHANCE = 0.3
 FONTS = Path(__file__).resolve().parent.parent / 'site/assets/fonts'
@@ -78,8 +80,8 @@ def week_post(monday, items):
 
 
 def week_review(rounds, scorecard, now):
-    """Friday evening: the week's IRCC rounds with how each forecast did (only when there were rounds)."""
-    if now.isoweekday() != 5 or now.hour not in EVENING: return []
+    """Friday evening, after the evening explainer: the week's IRCC rounds with how each forecast did (only when there were rounds)."""
+    if now.isoweekday() != 5 or now.hour not in LATE: return []
     monday = now.date() - timedelta(days=now.weekday())
     held = sorted((r for r in rounds if monday <= date.fromisoformat(r['date']) <= now.date()), key=lambda r: r['n'])
     if not held: return []
@@ -95,6 +97,95 @@ def week_review(rounds, scorecard, now):
                "Source: IRCC. Forecasts are estimates, not guarantees. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
     item = {'label': 'Week in review', 'title': f'Express Entry this week ({len(held)} round{"s" if len(held) != 1 else ""})',
             'points': points, 'source_line': 'Source: IRCC rounds; forecasts saved before each round. Not immigration advice.'}
+    return [(tag, caption, lambda: explainer_card(item), HOME + 'record.html')]
+
+
+DESK_MIN = 0.15   # categories below this chance are not featured
+_desk_values = {}
+
+
+def timing_facts(rounds, rtype, today):
+    """Plain facts from IRCC's round history: days since the last round of this type and the median gap between recent ones."""
+    dates = sorted(date.fromisoformat(r['date']) for r in rounds if r.get('type') == rtype)
+    if not dates: return None
+    recent = dates[-7:]
+    gaps = sorted((b - a).days for a, b in zip(recent, recent[1:]))
+    median = gaps[len(gaps) // 2] if gaps else None
+    return (today - dates[-1]).days, median
+
+
+def why_line(name, facts):
+    if not facts: return f'IRCC has not held a {name} round in the history DrawSight tracks.'
+    since, median = facts
+    return (f"IRCC's last {name} round was {since} days ago" + (f"; recent ones came a median {median} days apart." if median else '.'))
+
+
+def forecast_desk(week, rounds, now):
+    """One forecast post a day (Tuesday to Sunday mornings; Monday has the outlook). In a draw week (a round at least
+    50% likely), 'Draw watch' lists the chances still left this week; otherwise a 'Category spotlight' rotates through
+    the categories by chance, for next week from Friday on. Each explains its chance with IRCC timing facts."""
+    if now.isoweekday() == 1 or now.hour not in MORNING or not week: return []
+
+    def likely(wk, key):
+        out = []
+        for e in sorted(wk.get('expected', []), key=lambda e: -(e.get(key) or 0)):
+            row = headline_row(e.get('forecast') or {})
+            if (e.get(key) or 0) >= DESK_MIN and row:
+                out.append(dict(type=e['type'], name=e['name'], chance=e[key], size=row['size'], cutoff=round(row['cutoff']), low=row['low'], high=row['high']))
+        return out
+    # Tuesday-Thursday: this week while rounds are still likely; otherwise (and Friday-Sunday) the coming week
+    cats, upcoming, wk = likely(week.get('this_week') or {}, 'p_now'), False, week.get('this_week') or {}
+    if now.isoweekday() >= 5 or not cats:
+        wk, upcoming = week.get('next_week') or {}, True
+        cats = likely(wk, 'p_before_week')
+    if not cats: return []
+    today = now.date()
+    when = f"the week of {day(wk['monday'])}" if upcoming and wk.get('monday') else 'the rest of this week'
+    tail = ("Chances are DrawSight estimates from the timing of IRCC's past rounds; IRCC does not announce round dates. Forecasts are estimates, "
+            "not guarantees. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+    if not upcoming and cats[0]['chance'] >= 0.5:   # draw week: the list of what is still likely; otherwise one category in depth
+        tag = f'Draw watch: {day(today.isoformat())}'
+        lines = [f"{c['name']}: {round(c['chance'] * 100)}% chance; expected cutoff about {c['cutoff']} for {c['size']:,} invitations (likely {c['low']} to {c['high']})." for c in cats[:4]]
+        why = why_line(cats[0]['name'], timing_facts(rounds, cats[0]['type'], today))
+        caption = f"{tag}\nThe Express Entry rounds still likely in {when}:\n" + '\n'.join(lines) + f"\nWhy: {why}\nEvery category, round size and your score's chances are in the first comment.\n" + tail
+        points = [f"{c['name']}: {round(c['chance'] * 100)}%, cutoff about {c['cutoff']} ({c['low']}–{c['high']})" for c in cats[:4]]
+        item = {'label': 'Draw watch', 'title': f'Rounds still likely in {when}', 'points': points,
+                'source_line': 'DrawSight forecasts from IRCC round data. Not immigration advice.'}
+        link = HOME + 'forecasts.html'
+    else:
+        c = cats[today.toordinal() % len(cats)]   # rotate through the likely categories day by day
+        tag = f"Category spotlight: {c['name']}, {day(today.isoformat())}"
+        why = why_line(c['name'], timing_facts(rounds, c['type'], today))
+        caption = (f"{tag}\n{round(c['chance'] * 100)}% chance of a {c['name']} round in {when}. If IRCC holds one with {c['size']:,} invitations, "
+                   f"DrawSight expects a cutoff of about {c['cutoff']} (likely {c['low']} to {c['high']}).\nWhy: {why}\n"
+                   "This category's forecasts and history are in the first comment.\n" + tail)
+        item = {'label': 'Category spotlight', 'title': c['name'], 'points': [
+            f"{round(c['chance'] * 100)}% chance of a round in {when}", f"Expected cutoff about {c['cutoff']} (likely {c['low']}–{c['high']})",
+            f"If IRCC invites {c['size']:,} candidates", why], 'source_line': 'DrawSight forecasts from IRCC round data. Not immigration advice.'}
+        link = HOME + PAGES.get(c['type'], 'forecasts.html')
+    _desk_values[tag] = cats
+    return [(tag, caption, lambda: explainer_card(item), link)]
+
+
+def month_record(scorecard, now):
+    """Early each month (days 1-7, late evening): last month's live forecast record, misses included."""
+    if now.day > 7 or now.hour not in LATE: return []
+    first = now.date().replace(day=1); last_month_end = first - timedelta(days=1); start = last_month_end.replace(day=1)
+    calls = [c for c in scorecard.get('live', []) if c.get('forecast') is not None and c.get('actual') is not None
+             and start.isoformat() <= c['date'] <= last_month_end.isoformat()]
+    if not calls: return []
+    month = f'{start:%B} {start.year}'
+    errs = [abs(c['actual'] - c['forecast']) for c in calls]
+    within5, inside = sum(e <= 5 for e in errs), sum(bool(c.get('in_range')) for c in calls)
+    tag = f'Forecast record: {month}'
+    worst = max(calls, key=lambda c: abs(c['actual'] - c['forecast']))
+    points = [f"{len(calls)} rounds forecast before IRCC held them", f"{within5} within 5 points of the actual cutoff",
+              f"{inside} inside our stated range", f"Average miss: {sum(errs) / len(errs):.1f} points; largest: round #{worst['round']} ({abs(worst['actual'] - worst['forecast']):.0f} points)"]
+    caption = (f"{tag}\nHow DrawSight's forecasts did against IRCC's actual cutoffs in {month}: " + '; '.join(points) + ".\n"
+               "We publish every forecast before the round and every miss after it. The full track record is in the first comment.\n"
+               "Source: IRCC rounds; forecasts saved before each round. DrawSight is independent: not IRCC, and not immigration advice.")
+    item = {'label': 'Our track record', 'title': f'Forecast record: {month}', 'points': points,
+            'source_line': 'IRCC rounds vs forecasts saved before each round. Not immigration advice.'}
     return [(tag, caption, lambda: explainer_card(item), HOME + 'record.html')]
 
 
@@ -138,20 +229,20 @@ def last_label(queue, entries, text='message'):
     return None
 
 
+def ready_items(queue, posted_text, now, platform='facebook'):
+    return [it for it in queue if it.get('approved') and it['after'] <= now.date().isoformat()
+            and it['tag'] not in posted_text and platform in it.get('platforms', FEED)]
+
+
 def queue_due(queue, posted_text, entries, now, platform='facebook', text='message', when='created_time', demand=None):
-    """The planned post for this run, if any: one a day in the morning window (Monday: evening, after the outlook),
-    a second in the evening once enough approved posts are waiting; never one already posted; never the same kind
-    (label) twice in a row when another is available; higher priority first, then queue order."""
-    ready = [it for it in queue if it.get('approved') and it['after'] <= now.date().isoformat()
-             and it['tag'] not in posted_text and platform in it.get('platforms', FEED)]
-    if not ready: return []
-    cap = 2 if len(ready) >= SECOND_SLOT_AT else 1
-    done = planned_today(entries, [q['tag'] for q in queue], now, text, when)
-    monday = now.isoweekday() == 1
-    if now.hour in MORNING: allowed = 0 if monday else 1
-    elif now.hour in EVENING: allowed = 1 if monday else cap
-    else: allowed = 0
-    if done >= allowed: return []
+    """The planned post for this run, if any: one midday and one in the evening, a third in the afternoon once
+    THIRD_SLOT_AT approved posts wait; none once the day has DAILY_MAX posts; never one already posted; never the
+    same kind (label) twice in a row when another is available; higher priority (plus demand) first, then queue order."""
+    ready = ready_items(queue, posted_text, now, platform)
+    if not ready or planned_today(entries, [''], now, text, when) >= DAILY_MAX: return []
+    active = [MIDDAY, EVENING] + ([AFTERNOON] if len(ready) >= THIRD_SLOT_AT else [])   # never filler: slots follow the supply
+    allowed = sum(now.hour >= w.start for w in active) if any(now.hour in w for w in active) else 0
+    if planned_today(entries, [q['tag'] for q in queue], now, text, when) >= allowed: return []
     prev = last_label(queue, entries, text)
     demand = demand or {}
     boost = lambda it: min(sum(demand.get(t, 0) for t in it.get('topics', [])), 5) * 0.4   # what people are asking about
@@ -237,6 +328,8 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     todo += [t for t in news_posts(now, platform) if t[0] not in posted]   # IRCC announcements go out immediately
     todo += [t for t in pool_post(load('pool.json'), now) if t[0] not in posted]   # new IRCC pool data, immediately
     todo += [t for t in week_review(load('rounds.json'), load('scorecard.json'), now) if t[0] not in posted]   # Friday recap
+    todo += [t for t in forecast_desk(load('week.json'), load('rounds.json'), now) if t[0] not in posted]   # daily forecast post
+    todo += [t for t in month_record(load('scorecard.json'), now) if t[0] not in posted]   # monthly accuracy report
     queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
     for it in queue_due(queue, posted, entries, now, platform, text, when, demand_counts(now) if queue else None):
         why = held(it['sources'])

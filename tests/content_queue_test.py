@@ -20,21 +20,25 @@ class QueueRules(unittest.TestCase):
 
     def test_daily_windows_and_cap(self):
         q = [self.item, {**self.item, 'tag': 'Planned B', 'label': 'Myth or fact'}]
-        tue_9 = datetime(2026, 12, 29, 9, 30)
-        self.assertEqual([i['tag'] for i in queue_due(q, '', [], tue_9)], ['Planned A'])
-        self.assertEqual(queue_due(q, '', [self.entry('Planned A', tue_9)], datetime(2026, 12, 29, 10)), [])  # one in the morning
-        self.assertEqual(queue_due(q, '', [self.entry('Planned A', tue_9)], datetime(2026, 12, 29, 18)), [])  # cap 1: no evening post
-        self.assertEqual(queue_due(q, '', [], datetime(2026, 12, 29, 14)), [])                                 # between windows
-        self.assertEqual(queue_due(q, '', [], datetime(2027, 1, 2, 9))[0]['tag'], 'Planned A')                # weekends post too
-        self.assertEqual(queue_due(q, '', [], datetime(2027, 1, 4, 9)), [])                                    # Monday morning: outlook
-        self.assertEqual(queue_due(q, '', [], datetime(2027, 1, 4, 18))[0]['tag'], 'Planned A')               # Monday evening
-        self.assertEqual(queue_due([{**self.item, 'approved': False}], '', [], tue_9), [])
-        self.assertEqual(queue_due([{**self.item, 'after': '2027-01-05'}], '', [], tue_9), [])
+        tue = lambda h: datetime(2026, 12, 29, h, 23)
+        self.assertEqual(queue_due(q, '', [], tue(9)), [])                                           # mornings: the forecast post
+        self.assertEqual([i['tag'] for i in queue_due(q, '', [], tue(12))], ['Planned A'])          # midday
+        self.assertEqual(queue_due(q, '', [self.entry('Planned A', tue(12))], tue(13)), [])          # one midday
+        self.assertEqual(queue_due(q, '', [self.entry('Planned A', tue(12))], tue(15)), [])          # no afternoon post on a short queue
+        self.assertEqual(len(queue_due(q, 'Planned A', [self.entry('Planned A', tue(12))], tue(17))), 1)   # evening
+        self.assertEqual(queue_due(q, '', [], datetime(2027, 1, 2, 13))[0]['tag'], 'Planned A')      # weekends post too
+        self.assertEqual(queue_due(q, '', [], datetime(2027, 1, 4, 13))[0]['tag'], 'Planned A')      # Monday midday too
+        self.assertEqual(queue_due([{**self.item, 'approved': False}], '', [], tue(12)), [])
+        self.assertEqual(queue_due([{**self.item, 'after': '2027-01-05'}], '', [], tue(12)), [])
 
-    def test_second_slot_opens_with_a_full_queue(self):
-        q = [{**self.item, 'tag': f'Planned {i}'} for i in range(11)]
-        tue_9 = datetime(2026, 12, 29, 9)
-        self.assertEqual(len(queue_due(q, 'Planned 0', [self.entry('Planned 0', tue_9)], datetime(2026, 12, 29, 18))), 1)
+    def test_third_slot_only_with_a_deep_queue_and_never_past_five_a_day(self):
+        tue = lambda h: datetime(2026, 12, 29, h, 23)
+        midday = [self.entry('P0', tue(12))]
+        deep = [{**self.item, 'tag': f'P{i}'} for i in range(21)]
+        self.assertEqual(len(queue_due(deep, 'P0', midday, tue(15))), 1)                             # afternoon opens with 20+ waiting
+        self.assertEqual(queue_due(deep[:12], 'P0', midday, tue(15)), [])                            # not with 11 waiting
+        busy = midday + [self.entry(f'Round #{n}', tue(10)) for n in (1, 2, 3)] + [self.entry('Draw watch', tue(9))]
+        self.assertEqual(queue_due(deep, 'P0', busy, tue(17)), [])                                   # 5 already today: no more planned
 
     def test_variety_and_priority(self):
         q = [{**self.item, 'tag': 'Guide 2'}, {**self.item, 'tag': 'Myth 1', 'label': 'Myth or fact'},
@@ -42,12 +46,12 @@ class QueueRules(unittest.TestCase):
         yesterday = [self.entry('Planned A', datetime(2026, 12, 28, 18))]
         q_with_prev = q + [self.item]
         # yesterday was a Guide: the urgent guide still wins on priority (5-1.5 > 3), otherwise the myth beats the plain guide
-        self.assertEqual(queue_due(q_with_prev, 'Planned A', yesterday, datetime(2026, 12, 29, 9))[0]['tag'], 'Urgent')
-        self.assertEqual(queue_due(q_with_prev[:2] + [self.item], 'Planned A', yesterday, datetime(2026, 12, 29, 9))[0]['tag'], 'Myth 1')
+        self.assertEqual(queue_due(q_with_prev, 'Planned A', yesterday, datetime(2026, 12, 29, 13))[0]['tag'], 'Urgent')
+        self.assertEqual(queue_due(q_with_prev[:2] + [self.item], 'Planned A', yesterday, datetime(2026, 12, 29, 13))[0]['tag'], 'Myth 1')
 
     def test_demand_boosts_what_people_ask_about(self):
         q = [{**self.item, 'tag': 'CRS guide', 'topics': ['crs']}, {**self.item, 'tag': 'Funds guide', 'topics': ['funds']}]
-        tue_9 = datetime(2026, 12, 29, 9)
+        tue_9 = datetime(2026, 12, 29, 13)
         self.assertEqual(queue_due(q, '', [], tue_9)[0]['tag'], 'CRS guide')                              # queue order
         self.assertEqual(queue_due(q, '', [], tue_9, demand={'funds': 3})[0]['tag'], 'Funds guide')       # people are asking
         self.assertEqual(topics_of('How much money do I need in the bank?'), ['funds'])
@@ -56,7 +60,7 @@ class QueueRules(unittest.TestCase):
 
     def test_platform_routing(self):
         q = [{**self.item, 'platforms': ['facebook']}]
-        tue_9 = datetime(2026, 12, 29, 9)
+        tue_9 = datetime(2026, 12, 29, 13)
         self.assertEqual(len(queue_due(q, '', [], tue_9, platform='facebook')), 1)
         self.assertEqual(queue_due(q, '', [], tue_9, platform='instagram'), [])
         self.assertEqual(queue_due([self.item], '', [], tue_9, platform='telegram'), [])   # explainers never go to alerts
@@ -140,12 +144,55 @@ class WeekReview(unittest.TestCase):
         rounds = [{'n': 470, 'date': '2027-01-05', 'name': 'Canadian Experience Class', 'size': 3000, 'cutoff': 520, 'type': 'CEC'},
                   {'n': 469, 'date': '2026-12-30', 'name': 'Provincial Nominee Program', 'size': 700, 'cutoff': 710, 'type': 'PNP'}]
         sc = {'live': [{'round': 470, 'forecast': 516.4}]}
-        posts = week_review(rounds, sc, datetime(2027, 1, 8, 18))
+        posts = week_review(rounds, sc, datetime(2027, 1, 8, 19))
         self.assertEqual(len(posts), 1)
         tag, caption, card, link = posts[0]
         self.assertTrue(tag.startswith('Week in review: week of January 4, 2027'))
         self.assertIn('Round #470', caption); self.assertNotIn('#469', caption)   # only this week's rounds
         self.assertIn('our forecast 516', caption)
         self.assertEqual(week_review(rounds, sc, datetime(2027, 1, 8, 10)), [])   # evenings only
-        self.assertEqual(week_review(rounds, sc, datetime(2027, 1, 15, 18)), [])  # no rounds that week
+        self.assertEqual(week_review(rounds, sc, datetime(2027, 1, 15, 19)), [])  # no rounds that week
         self.assertTrue(card().startswith(b'\x89PNG'))
+
+
+class ForecastDesk(unittest.TestCase):
+    def week(self, p_now, p_next):
+        fc = {'rows': [{'size': 3000, 'cutoff': 520.4, 'low': 510, 'high': 531}]}
+        return {'this_week': {'monday': '2027-01-04', 'expected': [{'type': 'CEC', 'name': 'Canadian Experience Class', 'p_now': p_now, 'forecast': fc},
+                                                                   {'type': 'PNP', 'name': 'Provincial Nominee Program', 'p_now': p_now / 2, 'forecast': fc}]},
+                'next_week': {'monday': '2027-01-11', 'expected': [{'type': 'CEC', 'name': 'Canadian Experience Class', 'p_before_week': p_next, 'forecast': fc},
+                                                                   {'type': 'French', 'name': 'French-language proficiency', 'p_before_week': p_next, 'forecast': fc}]}}
+
+    rounds = [{'n': i, 'date': d, 'type': 'CEC'} for i, d in enumerate(['2026-11-10', '2026-11-24', '2026-12-08', '2026-12-22'])]
+
+    def test_draw_week_lists_chances_left_and_explains(self):
+        from tools.facebook_post import forecast_desk
+        tag, caption, card, link = forecast_desk(self.week(0.8, 0.5), self.rounds, datetime(2027, 1, 5, 9))[0]
+        self.assertTrue(tag.startswith('Draw watch:'))
+        self.assertIn('Canadian Experience Class: 80% chance', caption)
+        self.assertIn("IRCC's last Canadian Experience Class round was 14 days ago; recent ones came a median 14 days apart.", caption)
+        self.assertIn('IRCC does not announce round dates', caption)
+        self.assertTrue(card().startswith(b'\x89PNG'))
+
+    def test_off_week_and_weekends_spotlight_one_category_of_the_coming_week(self):
+        from tools.facebook_post import forecast_desk
+        tag, caption, _, link = forecast_desk(self.week(0.05, 0.6), self.rounds, datetime(2027, 1, 6, 9))[0]
+        self.assertTrue(tag.startswith('Category spotlight:'))
+        self.assertIn('week of January 11, 2027', caption)
+        sat = forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 9, 9))[0][0]
+        sun = forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 10, 9))[0][0]
+        self.assertTrue(sat.startswith('Category spotlight:') and sun.startswith('Category spotlight:'))
+        self.assertNotEqual(sat.split(',')[0], sun.split(',')[0])   # a different category each day
+        self.assertEqual(forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 4, 9)), [])   # Monday: the outlook
+        self.assertEqual(forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 5, 15)), [])  # mornings only
+
+    def test_monthly_record_includes_misses(self):
+        from tools.facebook_post import month_record
+        sc = {'live': [{'round': 1, 'date': '2026-12-02', 'actual': 520, 'forecast': 518, 'in_range': True},
+                       {'round': 2, 'date': '2026-12-16', 'actual': 424, 'forecast': 400.1, 'in_range': False},
+                       {'round': 3, 'date': '2027-01-03', 'actual': 500, 'forecast': 501, 'in_range': True}]}
+        tag, caption, _, link = month_record(sc, datetime(2027, 1, 2, 19))[0]
+        self.assertEqual(tag, 'Forecast record: December 2026')
+        self.assertIn('2 rounds forecast', caption); self.assertIn('1 within 5 points', caption)
+        self.assertIn('largest: round #2 (24 points)', caption)
+        self.assertEqual(month_record(sc, datetime(2027, 1, 12, 19)), [])
