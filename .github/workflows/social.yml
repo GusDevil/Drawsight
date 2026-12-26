@@ -75,7 +75,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
-        run: python3 tools/telegram_post.py --site site
+        run: python3 tools/telegram_post.py --site site ${{ inputs.launch && '--launch' || '' }}
       - name: Keep Reel packs for posting by hand (TikTok)
         if: hashFiles('packs/*.mp4') != ''
         uses: actions/upload-artifact@v7

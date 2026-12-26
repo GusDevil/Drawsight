@@ -15,7 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from facebook_post import after_post, plan, track  # noqa: E402
 from instagram_post import state  # noqa: E402
 
-ALERTS = ('Round #', 'Week of', 'IRCC update', 'Draw watch', "Next week's forecast")   # the channel is for alerts; explainers stay on the feed platforms
+ALERTS = ('Round #', 'Week of', 'IRCC update', 'Draw watch', "Next week's forecast", 'Category spotlight',
+          'Latest Express Entry cutoffs', 'Week in review', 'Forecast record')   # rounds, forecasts, IRCC news and the record   # the channel is for alerts; explainers stay on the feed platforms
 KEEP = 200
 
 
@@ -42,7 +43,7 @@ def bot(method, token, fields=None, photo=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--site', default='site'); ap.add_argument('--check', action='store_true')
+    ap = argparse.ArgumentParser(); ap.add_argument('--site', default='site'); ap.add_argument('--check', action='store_true'); ap.add_argument('--launch', action='store_true')
     a = ap.parse_args()
     token, channel = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip(), os.environ.get('TELEGRAM_CHANNEL', '').strip()
     if a.check:
@@ -54,7 +55,7 @@ def main():
         return 0
     ready = bool(token and channel)
     done = (state('telegram') if ready else {}).get('posted', [])
-    todo = [t for t in plan(a.site, '\n'.join(d['tag'] for d in done), done, datetime.now(), text='tag', when='at', platform='telegram') if t[0].startswith(ALERTS)]
+    todo = [t for t in plan(a.site, '\n'.join(d['tag'] for d in done), done, datetime.now(), text='tag', when='at', platform='telegram', launch=a.launch) if t[0].startswith(ALERTS)]
     if not todo: print('Nothing new to post on Telegram.')
     failed = 0
     for tag, caption, card, link in todo:
