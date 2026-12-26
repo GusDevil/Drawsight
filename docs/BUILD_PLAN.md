@@ -175,7 +175,9 @@ it is held until re-verified.
 - [ ] Threads (same Meta app, Threads use case): 250 posts/24 h, 1,000 replies/24 h, 500 chars, max 5
       links. One test post to confirm visibility before App Review.
 - [ ] Telegram channel: bot as admin, alerts only.
-- [ ] Bluesky: app password; reply only when someone tags or replies to us (opt-in rule).
+- [~] Bluesky (built 2026-12-25, `tools/bluesky_post.py`, step in `machine.yml`, manual `bluesky-check.yml`): same plan as
+      Facebook; 300-char text with title, link facet and independence line, full caption as alt text; never replies.
+      Waits on owner: account + app password as secrets BLUESKY_HANDLE, BLUESKY_APP_PASSWORD.
 - [~] Comment handling and scam hiding on each platform, reusing `classify`. Facebook and Instagram live
       (2026-12-25; replies end "(Automated reply.)"); Threads/Bluesky/Telegram when those are built.
 

@@ -361,6 +361,16 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/instagram_post.py --site site
+      - name: Post new rounds to Bluesky
+        # same plan as Facebook and Instagram; posts nothing until the Bluesky secrets exist; never replies (opt-in rule)
+        if: always() && steps.save_results.outcome == 'success'
+        continue-on-error: true
+        env:
+          TZ: America/Toronto
+          GH_TOKEN: ${{ github.token }}
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+        run: python3 tools/bluesky_post.py --site site
       - name: Schedule snapshot follow-up
         if: always() && github.ref == 'refs/heads/main' && github.event.inputs.snapshot_followup != 'true' && steps.pool_observation.outputs.changed == 'true' && steps.save_results.outcome == 'success'
         env:
