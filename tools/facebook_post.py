@@ -48,7 +48,7 @@ def round_post(r, call=None):
         lines.append(f"DrawSight's forecast before the round: {round(call['forecast'])} "
                      f"({miss} point{'' if miss == 1 else 's'} off, {'inside' if call.get('in_range') else 'outside'} our range).")
     lines += ['Where do you stand for the next round? Forecasts and score chances for every category are in the first comment.',
-              'Source: IRCC. Forecasts are estimates, not guarantees.']
+              'Source: IRCC. Forecasts are estimates, not guarantees. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.']
     return '\n'.join(lines)
 
 
@@ -67,7 +67,7 @@ def week_post(monday, items):
     lines += [f"{i['name']}: {round(i['chance'] * 100)}% chance of a round; expected cutoff about {i['cutoff']} "
               f"for {i['size']:,} invitations (likely {i['low']} to {i['high']})." for i in items]
     lines += ["Every category, round size and your score's chances are in the first comment.",
-              'Forecasts are estimates from past IRCC rounds, not guarantees.']
+              'Forecasts are estimates from past IRCC rounds, not guarantees. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.']
     return '\n'.join(lines)
 
 

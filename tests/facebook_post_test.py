@@ -22,6 +22,7 @@ class FacebookPostTest(unittest.TestCase):
         self.assertIn('6,000 invitations, lowest score invited 424.', m)
         self.assertIn('forecast before the round: 400 (24 points off, outside our range)', m)
         self.assertIn('Source: IRCC', m)
+        self.assertIn('not immigration advice', m)
         self.assertNotIn('forecast before the round', round_post(R[1], S['live'][1]))
 
     def test_only_recent_unposted_rounds_in_order(self):
