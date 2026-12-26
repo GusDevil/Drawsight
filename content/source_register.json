@@ -21,5 +21,8 @@
     "ircc_crs_criteria",
     "ircc_express_entry_changes",
     "ircc_high_wage"
+  ],
+  "site_proof_of_funds": [
+    "ircc_proof_of_funds"
   ]
 }

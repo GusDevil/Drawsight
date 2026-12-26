@@ -101,5 +101,24 @@
     "after": "2027-01-05",
     "checked": "Dec 25, 2026",
     "approved": true
+  },
+  {
+    "tag": "Express Entry proof of funds: how much you need",
+    "label": "Guide",
+    "title": "Proof of funds: how much you need",
+    "points": [
+      "Needed for Federal Skilled Worker and Federal Skilled Trades applicants",
+      "Not needed for Canadian Experience Class, or with a valid job offer while authorized to work in Canada",
+      "Minimum for 1 person: $15,263; for 4 people: $28,362 (IRCC, updated July 7, 2025)",
+      "Borrowed money and property equity don't count"
+    ],
+    "caption": "Express Entry proof of funds: how much you need\nFederal Skilled Worker and Federal Skilled Trades applicants must show settlement funds: $15,263 for one person and $28,362 for a family of four, according to IRCC's table updated July 7, 2025. Canadian Experience Class applicants, and people authorized to work in Canada with a valid job offer, don't need it.\nThe full table, what counts and what the bank letter must show are in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "proof-of-funds.html",
+    "sources": [
+      "ircc_proof_of_funds"
+    ],
+    "after": "2027-01-05",
+    "checked": "Dec 25, 2026",
+    "approved": true
   }
 ]
