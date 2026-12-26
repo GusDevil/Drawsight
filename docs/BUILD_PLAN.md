@@ -201,14 +201,16 @@ it is held until re-verified.
 
 ## Stage 6 - Measurement and learning
 
-- [ ] Collect per-post results (reach, sends/shares, saves, watch time, link clicks) from each platform.
+- [~] Collect per-post results (built 2026-12-25, `tools/social_report.py`, step in `social.yml`): every evening 21:00
+      Toronto, Facebook reactions/comments/shares and Instagram reach/saved/shares/views/total_interactions go to
+      `state/insights.json` (90 days). Still to add: link clicks, Threads/Bluesky results, Reels watch time.
 - [ ] Tag links per platform/post; measure post -> visit -> calculator use.
 - [ ] Bandit testing (mostly exploit, some explore) over time slots, formats and design variants within
       the design system; compare like with like, per person reached; adopt only after held-out weeks win.
 - [ ] Fatigue guard: lower frequency when reach per post or follower growth falls or hides/unfollows rise.
 - [~] Demand signals: repeated comment questions built 2026-12-25 (Facebook + Instagram -> `state/demand.json` -> queue
       boost). Still to add: forecasts, calendar windows, page visits.
-- [ ] Weekly report to the owner.
+- [x] Weekly report to the owner: Sundays, a `social-report` issue ranking the week's posts (shares and saves weigh most).
 
 ## Stage 7 - Approval and paid platforms
 
