@@ -165,7 +165,8 @@
           "Compare with cutoffs from the same kind of round"
         ]
       }
-    ]
+    ],
+    "hook": "Four parts, one new factor since November 3, and how to work out your own score. Swipe for the details."
   },
   {
     "tag": "Express Entry proof of funds: how much you need",
@@ -225,7 +226,8 @@
           "A joint account with a spouse coming with you counts"
         ]
       }
-    ]
+    ],
+    "hook": "Who needs it, how much for your family size, and what counts. Swipe for the details."
   },
   {
     "tag": "Messages \"from IRCC\" on social media? Read this",

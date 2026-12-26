@@ -166,7 +166,8 @@ def queued(it):
 
 def carousel_cards(it):
     n = len(it['slides'])
-    return [explainer_card(it)] + [explainer_card({'label': f"{it['label']}  ·  {i}/{n}", 'title': sl['title'], 'points': sl['points'],
+    cover = {**it, 'points': [it.get('hook') or 'Swipe for the details']}   # a cover, so slide 1 never repeats the summary
+    return [explainer_card(cover)] + [explainer_card({'label': f"{it['label']}  ·  {i}/{n}", 'title': sl['title'], 'points': sl['points'],
                                                    'checked': it['checked']}) for i, sl in enumerate(it['slides'], 1)]
 
 
