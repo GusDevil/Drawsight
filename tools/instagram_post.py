@@ -19,8 +19,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facebook_post import GOLD, INK, MAX_REPLIES, COMMENT_DAYS, QUEUE_FILE, classify, due, graph, posted_today_from, queue_due, queued, round_card  # noqa: E402
-from policy_watch import held, is_held  # noqa: E402
+from facebook_post import GOLD, INK, MAX_REPLIES, COMMENT_DAYS, classify, graph, plan, round_card  # noqa: E402
 
 HASHTAGS = '#ExpressEntry #CanadaImmigration #CRSscore'   # Instagram allows at most 5 hashtags per post
 CARDS_BASE = os.environ.get('CARDS_BASE_URL', 'https://expressentrydrawsight.com').rstrip('/')
@@ -139,21 +138,12 @@ def main():
         graph('GET', f'{ig}/content_publishing_limit', token, fields='quota_usage')
         print('Publishing permission works. Nothing was posted.')
         return 0
-    load = lambda f: json.load(open(f'{a.site}/data/{f}'))
     ig, posted, media = None, '', []
     if ready:
         ig = ig_account(page, token)
         media = graph('GET', f'{ig}/media', token, fields='id,caption,timestamp', limit=25).get('data', [])
         posted = '\n'.join(m.get('caption', '') for m in media)
-    todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, datetime.now())
-    queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
-    today = posted_today_from(media, [q['tag'] for q in queue], datetime.now(), text='caption', when='timestamp')
-    for it in queue_due(queue, posted, today, datetime.now()):
-        why = held(it['sources'])
-        if why: print(f"Planned post '{it['tag']}' paused:", why)
-        else: todo.append(queued(it))
-    if any(t[0].startswith('Week of') for t in todo) and (why := is_held('facebook_week_ahead')):
-        print('Week ahead post paused:', why); todo = [t for t in todo if not t[0].startswith('Week of')]
+    todo = plan(a.site, posted, media, datetime.now(), text='caption', when='timestamp')
     if not todo: print('Nothing new to post on Instagram.')
     failed = 0
     for tag, caption, card, _link in todo:

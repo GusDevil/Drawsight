@@ -117,6 +117,23 @@ def queued(it):
     return (it['tag'], it['caption'], lambda: explainer_card(it), HOME + it['link'])
 
 
+def plan(site, posted, entries, now, text='message', when='created_time'):
+    """Everything due on one platform: new rounds, the Monday outlook and today's planned post, minus anything
+    paused by an open policy hold. `posted`/`entries` are that platform's own recent posts (the record of what went out)."""
+    from policy_watch import held, is_held  # an official page changed and is not yet re-verified: dependent posts wait
+    load = lambda f: json.load(open(f'{site}/data/{f}'))
+    todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, now)
+    queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
+    for it in queue_due(queue, posted, posted_today_from(entries, [q['tag'] for q in queue], now, text, when), now):
+        why = held(it['sources'])
+        if why: print(f"Planned post '{it['tag']}' paused:", why)
+        else: todo.append(queued(it))
+    if any(t[0].startswith('Week of') for t in todo) and (why := is_held('facebook_week_ahead')):
+        print('Week ahead post paused:', why)
+        todo = [t for t in todo if not t[0].startswith('Week of')]
+    return todo
+
+
 # ---------- picture cards ----------
 
 def font(size, bold=False):
@@ -293,7 +310,6 @@ def main():
             graph('GET', f"{post['id']}/comments", token, fields='id,message,from{id}', limit=1)
             print('Reading comments works.')
         return 0
-    load = lambda f: json.load(open(f'{a.site}/data/{f}'))
     posted, posts = '', []
     if page and token:
         try:
@@ -304,18 +320,7 @@ def main():
                 alert('facebook-token', 'Facebook Page token refused: posting stopped', f'{e}\n\n' + TOKEN_HELP)
             raise
         posted = '\n'.join(p.get('message', '') for p in posts)
-    todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, datetime.now())
-    queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
-    from policy_watch import held, is_held  # an official page changed and is not yet re-verified: dependent posts wait
-    for it in queue_due(queue, posted, posted_today_from(posts, [q['tag'] for q in queue], datetime.now()), datetime.now()):
-        why = held(it['sources'])
-        if why: print(f"Planned post '{it['tag']}' paused:", why)
-        else: todo.append(queued(it))
-    if any(tag.startswith('Week of') for tag, *_ in todo):
-        hold = is_held('facebook_week_ahead')
-        if hold:
-            print('Week ahead post paused:', hold)
-            todo = [t for t in todo if not t[0].startswith('Week of')]
+    todo = plan(a.site, posted, posts, datetime.now())
     failed = 0
     if not todo: print('Nothing new to post.')
     for tag, caption, card, link in todo:
