@@ -39,8 +39,9 @@ class FacebookPostTest(unittest.TestCase):
         self.assertEqual(due([], S, W, '', datetime(2027, 1, 4, 14)), [])
         self.assertEqual(due([], S, W, '', datetime(2027, 1, 5, 9)), [])
 
-    def test_week_items_use_the_headline_size_and_skip_unlikely_rounds(self):
-        self.assertEqual(week_items(W), [dict(name='Canadian Experience Class', chance=0.61, size=6000, cutoff=548, low=541, high=556)])
+    def test_week_items_list_every_round_with_the_headline_size(self):
+        self.assertEqual(week_items(W), [dict(type=None, name='Canadian Experience Class', chance=0.61, size=6000, cutoff=548, low=541, high=556),
+                                         dict(type=None, name='Healthcare and social services', chance=0.22, size=3500, cutoff=496, low=488, high=509)])
 
     def test_cards_render(self):
         for data in (round_card(R[0], S['live'][0]), round_card(R[1]), week_card(W['monday'], week_items(W))):

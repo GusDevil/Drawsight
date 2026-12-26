@@ -31,14 +31,14 @@ class QueueRules(unittest.TestCase):
         self.assertEqual(queue_due([{**self.item, 'approved': False}], '', [], tue(12)), [])
         self.assertEqual(queue_due([{**self.item, 'after': '2027-01-05'}], '', [], tue(12)), [])
 
-    def test_third_slot_only_with_a_deep_queue_and_never_past_five_a_day(self):
+    def test_third_slot_only_with_a_deep_queue_and_no_fixed_daily_cap(self):
         tue = lambda h: datetime(2026, 12, 29, h, 23)
         midday = [self.entry('P0', tue(12))]
         deep = [{**self.item, 'tag': f'P{i}'} for i in range(21)]
         self.assertEqual(len(queue_due(deep, 'P0', midday, tue(15))), 1)                             # afternoon opens with 20+ waiting
         self.assertEqual(queue_due(deep[:12], 'P0', midday, tue(15)), [])                            # not with 11 waiting
         busy = midday + [self.entry(f'Round #{n}', tue(10)) for n in (1, 2, 3)] + [self.entry('Draw watch', tue(9))]
-        self.assertEqual(queue_due(deep, 'P0', busy, tue(17)), [])                                   # 5 already today: no more planned
+        self.assertEqual(len(queue_due(deep, 'P0', busy, tue(17))), 1)                              # no fixed daily cap (owner, 2026-12-26)
 
     def test_durable_log_stops_repeats_and_evergreen_guides_return_after_8_weeks(self):
         q = [{**self.item, 'tag': 'Old guide'}, {**self.item, 'tag': 'Evergreen guide', 'evergreen': True}]
@@ -188,7 +188,8 @@ class ForecastDesk(unittest.TestCase):
         from tools.facebook_post import forecast_desk
         tag, caption, card, link = forecast_desk(self.week(0.8, 0.5), self.rounds, datetime(2027, 1, 5, 9))[0]
         self.assertTrue(tag.startswith('Draw watch:'))
-        self.assertIn('Canadian Experience Class: 80% chance', caption)
+        self.assertIn('Canadian Experience Class: 80% ·', caption)
+        self.assertIn('Provincial Nominee Program: 40% ·', caption)   # every kind of round, not just the likeliest
         self.assertIn("IRCC's last Canadian Experience Class round was 14 days ago; recent ones came a median 14 days apart.", caption)
         self.assertIn('IRCC does not announce round dates', caption)
         self.assertTrue(card().startswith(b'\x89PNG'))
@@ -228,9 +229,9 @@ class NextWeekAndReels(unittest.TestCase):
     def test_full_next_week_forecast_every_evening_outside_draw_weeks(self):
         from tools.facebook_post import next_week_forecast
         tag, caption, card, link = next_week_forecast(self.week(0.1), datetime(2027, 1, 6, 19, 23))[0]
-        self.assertEqual(tag, "Next week's forecast, January 6, 2027")
+        self.assertEqual(tag, "Next week's forecast, every category, January 6, 2027")
         self.assertIn('week of January 11, 2027', caption)
-        self.assertIn('Canadian Experience Class: 60% chance', caption)
+        self.assertIn('Canadian Experience Class: 60% ·', caption)
         self.assertEqual(next_week_forecast(self.week(0.8), datetime(2027, 1, 6, 19)), [])       # draw week: the Draw watch covers it
         self.assertEqual(len(next_week_forecast(self.week(0.8), datetime(2027, 1, 8, 19))), 1)   # Friday on: always next week
         self.assertEqual(next_week_forecast(self.week(0.1), datetime(2027, 1, 4, 19)), [])       # Monday: the outlook
@@ -346,7 +347,7 @@ class Launch(unittest.TestCase):
             launched = [t[0] for t in fb.plan('site', '', [], night, launch=True)]
         self.assertEqual([t for t in normal if not t.startswith(('Round #', 'IRCC update'))], [])
         self.assertTrue(any(t.startswith(('Category spotlight', 'Draw watch')) for t in launched))
-        self.assertIn("Next week's forecast, December 26, 2026", launched)
+        self.assertIn("Next week's forecast, every category, December 26, 2026", launched)
         self.assertTrue(any(t in {i['tag'] for i in QUEUE} for t in launched))
         guide = next(t for t in launched if t in {i['tag'] for i in QUEUE})
         with mock.patch.object(fb, '_news', []), mock.patch.object(fb, 'demand_counts', lambda now: {}), \

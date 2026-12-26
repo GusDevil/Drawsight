@@ -34,10 +34,10 @@ QUEUE_FILE = Path(__file__).resolve().parent.parent / 'content/queue.json'
 MORNING, MIDDAY, AFTERNOON, EVENING = range(8, 12), range(12, 15), range(15, 17), range(17, 21)   # Toronto time
 FULL_WEEK, LATE = range(19, 20), range(20, 21)   # next week's full forecast, then Friday/monthly recaps
 # Mornings carry the forecast post (Monday: the outlook); planned explainers go midday and evening, and in the
-# afternoon too once this many verified posts wait. Planned posts stop when the day has DAILY_MAX posts.
-THIRD_SLOT_AT, DAILY_MAX, LOW_SUPPLY = 20, 5, 14
+# afternoon too once this many verified posts wait. No fixed daily cap (owner, 2026-12-26): only the fatigue guard lowers
+# it, when results show reach per post falling.
+THIRD_SLOT_AT, DAILY_MAX, LOW_SUPPLY = 20, None, 14
 FEED = ('facebook', 'instagram', 'threads', 'bluesky')   # explainers go to the feed platforms, not the Telegram alerts
-WEEK_MIN_CHANCE = 0.3
 FONTS = Path(__file__).resolve().parent.parent / 'site/assets/fonts'
 INK, PAPER, GOLD, SOFT, GREEN, RED = '#0F2347', '#F7F5F0', '#DCA744', '#B9C3D3', '#096A5C', '#B42318'
 
@@ -85,20 +85,24 @@ def round_post(r, call=None):
     return '\n'.join(lines)
 
 
-def week_items(week):
+def week_items(week, key='p_before_week'):
+    """Every kind of round in the forecast, most likely first: never a partial list (owner rule: no half-baked posts)."""
     out = []
-    for e in sorted(week.get('expected', []), key=lambda e: -(e.get('p_before_week') or 0)):
+    for e in sorted(week.get('expected', []), key=lambda e: -(e.get(key) or 0)):
         row = headline_row(e.get('forecast') or {})
-        if (e.get('p_before_week') or 0) >= WEEK_MIN_CHANCE and row:
-            out.append(dict(name=e['name'], chance=e['p_before_week'], size=row['size'], cutoff=round(row['cutoff']),
+        if row:
+            out.append(dict(type=e.get('type'), name=e['name'], chance=e.get(key) or 0, size=row['size'], cutoff=round(row['cutoff']),
                             low=row['low'], high=row['high']))
-    return out[:4]
+    return out
+
+
+def forecast_line(i):
+    return f"{i['name']}: {round(i['chance'] * 100)}% · cutoff about {i['cutoff']} ({i['low']}–{i['high']}) · {i['size']:,} invitations"
 
 
 def week_post(monday, items):
-    lines = [f'Week of {day(monday)}: the Express Entry rounds we expect']
-    lines += [f"{i['name']}: {round(i['chance'] * 100)}% chance of a round; expected cutoff about {i['cutoff']} "
-              f"for {i['size']:,} invitations (likely {i['low']} to {i['high']})." for i in items]
+    lines = [f'Week of {day(monday)}: every kind of Express Entry round, with its chance and expected cutoff']
+    lines += [forecast_line(i) for i in items]
     lines += ["Every category, round size and your score's chances are in the first comment.",
               'Forecasts are estimates from past IRCC rounds, not guarantees. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.']
     return '\n'.join(lines)
@@ -190,10 +194,11 @@ def forecast_desk(week, rounds, now):
             "not guarantees. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
     if not upcoming and cats[0]['chance'] >= 0.5:   # draw week: the list of what is still likely; otherwise one category in depth
         tag = f'Draw watch: {day(today.isoformat())}'
-        lines = [f"{c['name']}: {round(c['chance'] * 100)}% chance; expected cutoff about {c['cutoff']} for {c['size']:,} invitations (likely {c['low']} to {c['high']})." for c in cats[:4]]
+        every = week_items(week.get('this_week') or {}, 'p_now')   # the full list, not just the likeliest
+        lines = [forecast_line(c) for c in every]
         why = why_line(cats[0]['name'], timing_facts(rounds, cats[0]['type'], today))
-        caption = f"{tag}\nThe Express Entry rounds still likely in {when}:\n" + '\n'.join(lines) + f"\nWhy: {why}\nEvery category, round size and your score's chances are in the first comment.\n" + tail
-        make = lambda: chances_card('Draw watch', f'Still likely {when}'.replace('likely the ', 'likely: '), cats)
+        caption = f"{tag}\nEvery kind of Express Entry round and its chance in {when}:\n" + '\n'.join(lines) + f"\nWhy: {why}\nEvery category, round size and your score's chances are in the first comment.\n" + tail
+        make = lambda: chance_cards('Draw watch', f'Chances {when}'.replace('Chances the ', 'Chances: '), every)
         link = HOME + 'forecasts.html'
     else:
         c = cats[today.toordinal() % len(cats)]   # rotate through the likely categories day by day
@@ -220,7 +225,7 @@ def next_week_forecast(week, now, previous=None, rounds=()):
     wk = week.get('next_week') or {}
     items = week_items(wk)
     if not wk.get('monday') or not items: return []
-    tag = f"Next week's forecast, {day(now.date().isoformat())}"
+    tag = f"Next week's forecast, every category, {day(now.date().isoformat())}"
     changes = []
     for i in items:
         was = (previous or {}).get(i['name'])
@@ -228,13 +233,14 @@ def next_week_forecast(week, now, previous=None, rounds=()):
             changes.append(f"{i['name']}: chance {round(was[0] * 100)}% to {round(i['chance'] * 100)}%, cutoff about {was[1]} to {i['cutoff']}")
     change_line = ('Changed since our last forecast: ' + '; '.join(changes) + '.') if changes else (
         'No change of 5 points of chance or 3 points of cutoff since our last forecast.' if previous else '')
-    caption = week_post(wk['monday'], items).replace(f"Week of {day(wk['monday'])}: the Express Entry rounds we expect",
-                                                      f"{tag}\nThe Express Entry rounds we expect in the week of {day(wk['monday'])}:")
+    caption = week_post(wk['monday'], items).replace(f"Week of {day(wk['monday'])}: every kind of Express Entry round, with its chance and expected cutoff",
+                                                      f"{tag}\nEvery kind of Express Entry round in the week of {day(wk['monday'])}, with its chance and expected cutoff:")
+    assert caption.startswith(tag)
     if change_line: caption = caption.replace("\nEvery category", f"\n{change_line}\nEvery category", 1)
     if extra := same_week_line(rounds, date.fromisoformat(wk['monday'])):
         caption = caption.replace("\nEvery category", f"\n{extra.strip()}\nEvery category", 1)
     _desk_values['next_week'] = {i['name']: [i['chance'], i['cutoff']] for i in items}
-    return [(tag, caption, lambda: chances_card('Next week in Express Entry', f"Week of {day(wk['monday'])}", items), HOME + 'forecasts.html')]
+    return [(tag, caption, lambda: chance_cards('Next week in Express Entry', f"Week of {day(wk['monday'])}", items), HOME + 'forecasts.html')]
 
 
 def cutoff_board(rounds, now):
@@ -377,12 +383,13 @@ def ready_items(queue, posted_text, now, platform='facebook', log=None):
 
 def queue_due(queue, posted_text, entries, now, platform='facebook', text='message', when='created_time', demand=None, log=None, learned=None):
     """The planned post for this run, if any: one midday and one in the evening, a third in the afternoon once
-    THIRD_SLOT_AT approved posts wait; none once the day has DAILY_MAX posts; never one already posted; never the
+    THIRD_SLOT_AT approved posts wait; none past the fatigue guard's cap, if results set one; never one already posted; never the
     same kind (label) twice in a row when another is available; higher priority (plus demand) first, then queue order."""
     queue = queue + reel_items(queue, posted_text, entries, now, text, when, log, platform)
     ready = ready_items(queue, posted_text, now, platform, log)
     learned = learned or {}
-    if not ready or planned_today(entries, [''], now, text, when) >= learned.get('daily_max', {}).get(platform, DAILY_MAX): return []
+    cap = learned.get('daily_max', {}).get(platform, DAILY_MAX)
+    if not ready or (cap and planned_today(entries, [''], now, text, when) >= cap): return []
     first = AFTERNOON if learned.get('slot', {}).get(platform) == 'afternoon' else MIDDAY   # results showed guides do better then
     active = [first, EVENING] + ([AFTERNOON] if first != AFTERNOON and len(ready) >= THIRD_SLOT_AT and now.isoweekday() != 7 else [])   # Sunday afternoon: cutoff board
     allowed = sum(now.hour >= w.start for w in active) if any(now.hour in w for w in active) else 0
@@ -632,7 +639,8 @@ def chances_card(label, heading, items, note='Forecasts are estimates, not guara
     y = 245
     for i in items[:4]:
         pct = f"{round(i['chance'] * 100)}%"
-        d.text((80, y), fitted(d, i['name'], font(42, True), 760, 1)[0], font=font(42, True), fill=PAPER)
+        size = next((z for z in (42, 38, 34, 30) if d.textlength(i['name'], font=font(z, True)) <= 760), 30)   # full name, smaller if long
+        d.text((80, y + (42 - size) // 2), fitted(d, i['name'], font(size, True), 760, 1)[0], font=font(size, True), fill=PAPER)
         d.text((1000, y), pct, font=font(42, True), fill=GOLD, anchor='ra')
         chance_bar(d, 80, y + 60, 920, i['chance'])
         d.text((80, y + 92), f"Cutoff about {i['cutoff']} (likely {i['low']}–{i['high']})  ·  {i['size']:,} invitations", font=font(32), fill=SOFT)
@@ -641,8 +649,15 @@ def chances_card(label, heading, items, note='Forecasts are estimates, not guara
     return png(im)
 
 
+def chance_cards(label, heading, items):
+    """All kinds of round, 4 per card: one card, or a carousel when there are more."""
+    pages = [items[i:i + 4] for i in range(0, len(items), 4)] or [[]]
+    if len(pages) == 1: return chances_card(label, heading, pages[0])
+    return [chances_card(label, f'{heading}  ({k} of {len(pages)})', p) for k, p in enumerate(pages, 1)]
+
+
 def week_card(monday, items):
-    return chances_card('This week in Express Entry', f'Week of {day(monday)}', items)
+    return chance_cards('This week in Express Entry', f'Week of {day(monday)}', items)
 
 
 def spotlight_card(c, when, history):
@@ -820,8 +835,8 @@ def graph(verb, path, token, files=None, **params):
             body += f'--{b}\r\nContent-Disposition: form-data; name="{k}"; filename="{name}"\r\nContent-Type: {kind}\r\n\r\n'.encode() + data + b'\r\n'
         req = urllib.request.Request(f'{GRAPH}/{path}', data=body + f'--{b}--\r\n'.encode(), method='POST',
                                      headers={'Content-Type': f'multipart/form-data; boundary={b}'})
-    elif verb == 'POST':
-        req = urllib.request.Request(f'{GRAPH}/{path}', data=urllib.parse.urlencode(params).encode(), method='POST')
+    elif verb in ('POST', 'DELETE'):
+        req = urllib.request.Request(f'{GRAPH}/{path}', data=urllib.parse.urlencode(params).encode(), method=verb)
     else:
         req = urllib.request.Request(f'{GRAPH}/{path}?{urllib.parse.urlencode(params)}')
     try:

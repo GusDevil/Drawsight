@@ -22,3 +22,19 @@ class Captions(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Sending(unittest.TestCase):
+    def test_albums_and_long_text_are_sent_whole(self):
+        from unittest import mock
+        import tools.telegram_post as tp
+        calls = []
+        with mock.patch.object(tp, 'bot', lambda method, token, fields=None, photo=None, files=None: calls.append((method, fields, files))):
+            tp.send('t', '@c', [b'1', b'2', b'3'], 'Title\n' + 'x' * 1500)
+        self.assertEqual([c[0] for c in calls], ['sendMediaGroup', 'sendMessage'])
+        self.assertEqual(len(calls[0][2]), 3)
+        self.assertEqual(len(calls[1][1]['text']), len('Title\n') + 1500)
+        calls.clear()
+        with mock.patch.object(tp, 'bot', lambda method, token, fields=None, photo=None, files=None: calls.append((method, fields, files))):
+            tp.send('t', '@c', [b'1'], 'short')
+        self.assertEqual([c[0] for c in calls], ['sendPhoto'])

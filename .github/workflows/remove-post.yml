@@ -1,0 +1,28 @@
+name: remove-post
+# Run by hand to take down a duplicate or superseded post everywhere (Facebook, Instagram, Telegram) by its exact first line.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Exact first line of the post to remove'
+        required: true
+      dry_run:
+        description: 'Only list what would be removed'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install pillow==13.0.0
+      - run: python3 tools/remove_post.py --tag "$TAG" ${{ inputs.dry_run && '--dry-run' || '' }}

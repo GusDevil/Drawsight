@@ -25,13 +25,16 @@ def tg_caption(caption, link):
     return text if link in text else f'{text}\n{link}'
 
 
-def bot(method, token, fields=None, photo=None):
+def bot(method, token, fields=None, photo=None, files=None):
     url = f'https://api.telegram.org/bot{token}/{method}'
-    if photo:
+    files = files or ({'photo': photo} if photo else None)
+    if files:
         b = uuid.uuid4().hex; body = b''
         for k, v in (fields or {}).items():
             body += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
-        body += f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="card.png"\r\nContent-Type: image/png\r\n\r\n'.encode() + photo + f'\r\n--{b}--\r\n'.encode()
+        for k, data in files.items():
+            body += f'--{b}\r\nContent-Disposition: form-data; name="{k}"; filename="{k}.png"\r\nContent-Type: image/png\r\n\r\n'.encode() + data + b'\r\n'
+        body += f'--{b}--\r\n'.encode()
         req = urllib.request.Request(url, data=body, headers={'Content-Type': f'multipart/form-data; boundary={b}'})
     else:
         req = urllib.request.Request(url, data=json.dumps(fields or {}).encode(), headers={'Content-Type': 'application/json'})
@@ -40,6 +43,18 @@ def bot(method, token, fields=None, photo=None):
             return json.load(r)['result']
     except urllib.error.HTTPError as e:  # Telegram's reason, never the bot token
         raise RuntimeError(f"Telegram refused {method}: HTTP {e.code} {json.loads(e.read() or b'{}').get('description', '')}") from None
+
+
+def send(token, channel, cards, text):
+    """Every card (an album when there are several) and the whole text: captions over Telegram's 1,024 characters go in
+    a message right after the pictures, never cut short."""
+    short = text if len(text) <= 1024 else text.split('\n')[0]
+    if len(cards) == 1:
+        bot('sendPhoto', token, {'chat_id': channel, 'caption': short}, photo=cards[0])
+    else:
+        media = [{'type': 'photo', 'media': f'attach://p{i}', **({'caption': short} if i == 0 else {})} for i in range(len(cards[:10]))]
+        bot('sendMediaGroup', token, {'chat_id': channel, 'media': json.dumps(media)}, files={f'p{i}': c for i, c in enumerate(cards[:10])})
+    if short != text: bot('sendMessage', token, {'chat_id': channel, 'text': text[:4096], 'link_preview_options': {'is_disabled': True}})
 
 
 def main():
@@ -63,7 +78,7 @@ def main():
             print(f'Telegram not set up; would post {tag}:\n{tg_caption(caption, link)}\n'); continue
         try:
             cards = card()
-            bot('sendPhoto', token, {'chat_id': channel, 'caption': tg_caption(caption, track(link, 'tg', tag, datetime.now()))[:1024]}, photo=cards[0] if isinstance(cards, list) else cards)
+            send(token, channel, cards if isinstance(cards, list) else [cards], tg_caption(caption, track(link, 'tg', tag, datetime.now())))
             done = (done + [{'tag': tag, 'at': datetime.now().astimezone().isoformat()}])[-KEEP:]
             state('telegram', {'posted': done})
             print('Posted to Telegram:', tag); after_post(tag, 'telegram')

@@ -227,7 +227,12 @@ Daily rhythm (Toronto time; hourly runs post at :23):
 - Afternoon 15-16: a third planned post only when 20+ verified posts wait (never on Sunday: cutoff board).
 - 19:xx: next week's full forecast outside draw weeks and Fri-Sun (not on outlook Mondays).
 - 20:xx: Friday week in review (only if rounds happened); monthly forecast record (days 1-7, not Friday); Jan 3 year review.
-- Immediate, any time: rounds, IRCC news, new pool data. Planned posts stop when the day has 5 posts.
+- Immediate, any time: rounds, IRCC news, new pool data. No fixed daily cap (owner, 2026-12-26): the fatigue guard lowers
+  the cap only if results show reach per post falling.
+- Complete forecasts only (owner rule, 2026-12-26): the Monday outlook, Draw watch and next week's forecast list every kind of
+  round with its chance and expected cutoff (4 per card, as a carousel); Telegram gets every card and the whole text.
+- Superseded or duplicate posts are taken down with `.github/workflows/remove-post.yml` (exact first line; Facebook,
+  Instagram, recent Telegram).
 - Supply: fewer posts, never weaker ones; an alert (`content-supply`) opens at 21:00 if fewer than 14 verified posts wait.
 - Durable post log (`state/posted.json`, per platform, planned posts only): platforms only show ~25 recent posts, so
   without it a guide would repeat after a week. If the log can't be read, planned posts wait that run.
