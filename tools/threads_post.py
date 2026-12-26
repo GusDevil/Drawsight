@@ -100,7 +100,7 @@ def main():
             jpeg = to_jpeg(to_portrait(cards[0] if isinstance(cards, list) else cards))   # shortcut: first card only, Threads carousels later
             publish(f"v1.0/{me['id']}", token, host(jpeg, card_key(tag, jpeg)), thread_text(caption, track(link, 'th', tag, datetime.now())))
             print('Posted to Threads:', tag); after_post(tag, 'threads')
-        except RuntimeError as e:
+        except (RuntimeError, ValueError) as e:   # one bad post never stops the others
             print(e); failed += 1
     return 1 if failed else 0
 

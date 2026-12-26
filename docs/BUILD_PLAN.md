@@ -22,7 +22,8 @@ Status key: `[x]` done and live, `[~]` built but waiting on an owner step, `[ ]`
    - no Government of Canada symbols (Canada wordmark, Arms, flag symbol); recreate screens as our own
      mock-ups instead of filming canada.ca or a real IRCC account;
    - label AI-made media where a platform requires it; disclose that replies are automated;
-   - a one-time review of the content rules by an immigration lawyer before video is monetized at scale.
+   - general information only, never advice about one person's case, and nobody pays us for anything (IRPA s.91 key
+     words: "a person", "for consideration"); a lawyer review is optional, not required (owner has none).
 5. Platform rules: no engagement bait, no bought engagement, no duplicate Pages or fake accounts, no
    reposting others' content, no auto-posting in Facebook Groups, no mass-produced pages (Google
    "scaled content abuse").
@@ -61,7 +62,8 @@ Secrets in use (names only): `FB_PAGE_ID`, `FB_PAGE_TOKEN`, `SOURCE_ARCHIVE_*`. 
 - [ ] Instagram account type must be Business (not Creator) for Stories by API; if Stories fail in the social.yml log
       ("Story not posted"), switch the professional account type to Business in Instagram settings.
 - [ ] Google Cloud project + YouTube channel; submit the YouTube API audit early (stage 5).
-- [ ] Book a one-time immigration-lawyer review of the content rules before monetized video.
+- [ ] Optional, not a blocker (owner has no lawyer; 2026-12-26): ask IRCC in writing whether ad-funded general
+      information counts as "consideration" under IRPA s.91; Claude can draft the question. Safeguards stay in place.
 
 ### Page token (never-expiring) - used by Facebook and Instagram
 
@@ -170,8 +172,7 @@ it is held until re-verified.
 - [x] Approval queue: every queue item carries `approved`; only approved items post. New items are written and verified in a
       Claude session, shown to the owner, then set approved. (A machine writer, if added, must set approved=false.); post log; one pause switch for everything; daily
       summary to the owner.
-- [ ] Optional machine-written explainers (needs an Anthropic API key and owner budget cap): drafts only,
-      approval required.
+- [x] Machine-written explainers (built 2026-12-26, off until the API key): see Next session item 0.
 - [ ] Ready-to-post packs (video/image + caption) for platforms that cannot be automated (WhatsApp
       Channel, TikTok until approved).
 - [ ] Growth pieces: forecast-vs-actual on every draw post; "send to a friend" card designs; optional
@@ -247,11 +248,14 @@ it is held until re-verified.
 
 ## Next session: start here
 
-0. Owner decision pending (asked 2026-12-26): build the self-sufficient writer + verifier (Claude API in GitHub Actions):
-   drafts guides only from official page text the monitor fetches; every number and sentence must match a word-for-word
-   quote of the page; an independent second check; discard on any doubt; re-verifies held guides and releases holds
-   when every claim still matches. Email-first approval for the first 20 drafts, automatic after 20 clean in a row.
-   Needs ANTHROPIC_API_KEY as a GitHub secret and a spending cap set by the owner in the Anthropic Console.
+0. Writer and checker BUILT 2026-12-26 (`tools/writer.py`, `.github/workflows/writer.yml`, tests `tests/writer_test.py`),
+   off until the owner adds the ANTHROPIC_API_KEY secret (planned Jan 1) and sets a spending cap in the Anthropic Console.
+   Every 3 hours: applies `draft-approved` / `draft-rejected` labels; re-checks open policy holds with two models (Opus
+   writes, Sonnet checks; WRITER_MODEL / CHECKER_MODEL env to change), releases a hold only when both say nothing is
+   affected, pulls affected queued posts, keeps the hold when site pages or forecast posts are affected; writes a new guide
+   when fewer than 14 verified posts wait (4 a week max) from one watched official page, with word-for-word quotes,
+   numbers backed by quotes, banned wording, card fit and an independent check. Drafts need approval until 20 in a row
+   are approved, then publish automatically (owner can still label `draft-rejected`). First live run: check its log.
 1. Check the first posts went out on Facebook and Instagram (social.yml runs, the Page, @drawsight): Sat Dec 26 Category
    spotlight (morning), next week's forecast (19:xx), Sunday cutoff board (15:xx), explainers from Dec 27; Stories; the
    first "Video:" Reel (CRS guide, 3+ days after its carousel); `state/insights.json` and `state/clicks.json`.

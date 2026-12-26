@@ -179,9 +179,9 @@ def main():
                 try:  # the same card as a Story, so followers see the day's forecast and news first
                     j = story(cards); publish(ig, token, host(j, card_key(f'{tag}-story', j)), '', story=True)
                     print('Story posted:', tag)
-                except RuntimeError as e:
+                except (RuntimeError, ValueError) as e:
                     print('Story not posted:', e)
-        except RuntimeError as e:
+        except (RuntimeError, ValueError) as e:   # one bad post never stops the others
             print(e); failed += 1
     if ready:
         try:

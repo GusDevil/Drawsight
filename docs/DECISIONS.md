@@ -24,7 +24,8 @@ Facts change: re-check any platform rule or price before building on it, and upd
 - Since 2026-10-28: $5,000 base penalty for paid advice/representation without authorization, $15,000 for knowingly
   helping false or misleading information, up to $1.5 million combined; rules apply to "anyone who gives advice or
   representation for payment". IRCC does not define "consideration": ad revenue for general content is an open
-  question, so a one-time immigration-lawyer review is required before monetized video scales.
+  question. Owner has no access to a lawyer (2026-12-26): not a blocker. We stay clear of both key words (never advice
+  to a person; nobody pays us for anything), and an optional written question to IRCC can be drafted on request.
   https://www.canada.ca/en/immigration-refugees-citizenship/corporate/partners-service-providers/break-rules-advice-representation.html
 - Canada.ca content: non-commercial reproduction allowed with conditions; commercial use needs permission. The
   Canada wordmark, Arms of Canada and flag symbol may not be reproduced without written authorization. Therefore:
@@ -237,3 +238,5 @@ Daily rhythm (Toronto time; hourly runs post at :23):
   300-char text + alt caption; Threads 500-char text; Instagram 4:5 card (+ Story for forecasts, rounds, news).
 - Runs: `.github/workflows/social.yml` hourly at :23 and after each machine run; concurrency group `social`.
 - Writes: content is written and verified in Claude sessions against IRCC (zero errors), then queued with sources.
+  From the API key on (Jan 1), the machine's writer (`tools/writer.py`) also drafts from official page text with automatic
+  quote, number, wording and fit checks plus an independent model check, and re-checks paused content.

@@ -181,7 +181,7 @@ def forecast_desk(week, rounds, now):
         why = why_line(cats[0]['name'], timing_facts(rounds, cats[0]['type'], today))
         caption = f"{tag}\nThe Express Entry rounds still likely in {when}:\n" + '\n'.join(lines) + f"\nWhy: {why}\nEvery category, round size and your score's chances are in the first comment.\n" + tail
         points = [f"{c['name']}: {round(c['chance'] * 100)}%, cutoff about {c['cutoff']} ({c['low']}–{c['high']})" for c in cats[:4]]
-        item = {'label': 'Draw watch', 'title': f'Rounds still likely in {when}', 'points': points,
+        item = {'label': 'Draw watch', 'fit': True, 'title': f'Rounds still likely in {when}', 'points': points,
                 'source_line': 'DrawSight forecasts from IRCC round data. Not immigration advice.'}
         link = HOME + 'forecasts.html'
     else:
@@ -191,7 +191,7 @@ def forecast_desk(week, rounds, now):
         caption = (f"{tag}\n{round(c['chance'] * 100)}% chance of a {c['name']} round in {when}. If IRCC holds one with {c['size']:,} invitations, "
                    f"DrawSight expects a cutoff of about {c['cutoff']} (likely {c['low']} to {c['high']}).\nWhy: {why}\n"
                    "This category's forecasts and history are in the first comment.\n" + tail)
-        item = {'label': 'Category spotlight', 'title': c['name'], 'points': [
+        item = {'label': 'Category spotlight', 'fit': True, 'title': c['name'], 'points': [
             f"{round(c['chance'] * 100)}% chance of a round in {when}", f"Expected cutoff about {c['cutoff']} (likely {c['low']}–{c['high']})",
             f"If IRCC invites {c['size']:,} candidates", why], 'source_line': 'DrawSight forecasts from IRCC round data. Not immigration advice.'}
         link = HOME + PAGES.get(c['type'], 'forecasts.html')
@@ -419,7 +419,7 @@ def news_posts(now, platform):
         caption = (f"{tag}\n{summary}\nRead IRCC's official announcement: the link is in the first comment. "
                    "We'll explain what it means on our What's changed page once we have checked the details.\n"
                    "Source: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
-        item = {'label': 'IRCC update', 'title': i['title'][:150], 'points': [summary] if summary else [],
+        item = {'label': 'IRCC update', 'fit': True, 'title': i['title'][:150], 'points': [summary] if summary else [],
                 'source_line': f"Source: IRCC news release, {day(i['published'][:10])}. Not immigration advice."}
         out.append((tag, caption, lambda item=item: explainer_card(item), i['link']))
     return out
@@ -589,14 +589,25 @@ def week_card(monday, items):
     return png(im)
 
 
+def fitted(d, text, f, width, lines=3):
+    """Machine-made text (IRCC titles and summaries) shortened at a word with an ellipsis to fit; the full text is in the caption."""
+    out = wrap(d, text, f, width)
+    while len(out) > lines and ' ' in text:
+        text = text.rsplit(' ', 1)[0].rstrip(',;:') ; out = wrap(d, text + '…', f, width)
+    return out
+
+
 def explainer_card(it):
     im, d = canvas(it['label'])
     y = 140
-    for line in wrap(d, it['title'], font(64, True), 920)[:3]:
+    title = fitted(d, it['title'], font(64, True), 920) if it.get('fit') else wrap(d, it['title'], font(64, True), 920)
+    if len(title) > 3 or len(it['points']) > 4: raise ValueError(f"Card text overflows (title or points): {it['title'][:60]}")   # never clip
+    for line in title:
         d.text((80, y), line, font=font(64, True), fill=PAPER); y += 78
     y += 30
-    for point in it['points'][:4]:
-        lines = wrap(d, point, font(38), 860)[:3]
+    for point in it['points']:
+        lines = fitted(d, point, font(38), 860) if it.get('fit') else wrap(d, point, font(38), 860)
+        if len(lines) > 3: raise ValueError(f"Card text overflows (a point is over 3 lines): {it['title'][:60]}")
         d.ellipse([80, y + 14, 96, y + 30], fill=GOLD)
         for line in lines:
             d.text((120, y), line, font=font(38), fill=PAPER); y += 48
@@ -807,7 +818,7 @@ def main():
             else:
                 post = graph('POST', f'{page}/photos', token, files={'source': ('card.png', cards)}, caption=caption)
             print('Posted', tag); after_post(tag, 'facebook')
-        except RuntimeError as e:
+        except (RuntimeError, ValueError) as e:   # one bad post never stops the others
             print(e); failed += 1; continue
         try:  # the link goes in the first comment, which Facebook's feed favours over links in the post itself
             msg = (f'Official IRCC announcement: {link}' if 'canada.ca' in link else f'Forecasts and your score chances: {link}' if re.search(r'(-draws|forecasts)\.html', link) else f'Our full forecast record: {link}' if 'record.html' in link else f'Details and official IRCC links: {link}')

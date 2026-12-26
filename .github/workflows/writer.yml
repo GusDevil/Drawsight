@@ -1,0 +1,34 @@
+name: writer
+# The machine's own writer and checker (tools/writer.py). Does nothing until the ANTHROPIC_API_KEY secret exists.
+on:
+  schedule:
+    - cron: '41 */3 * * *'   # every 3 hours: approvals, paused content re-checks, new guides when supply runs low
+  workflow_dispatch:
+permissions:
+  contents: write   # saves content/queue.json changes
+  issues: write     # draft issues, hold comments, alerts
+  id-token: write   # private machine state on the site Worker
+concurrency:
+  group: writer
+  cancel-in-progress: false
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: America/Toronto
+      GH_TOKEN: ${{ github.token }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: pip install pillow==13.0.0
+      - name: Write and check
+        run: python3 tools/writer.py
+      - name: Save queue changes
+        run: |
+          git diff --quiet content/queue.json && exit 0
+          git config user.name machine; git config user.email machine@users.noreply.github.com
+          git add content/queue.json && git commit -q -m "Writer: queue update"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q && exit 0; sleep 15; done; exit 1

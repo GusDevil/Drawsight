@@ -91,7 +91,7 @@ def main():
             xrpc('com.atproto.repo.createRecord', session['accessJwt'], body={
                 'repo': session['did'], 'collection': 'app.bsky.feed.post', 'record': record(tag, caption, track(link, 'bs', tag, datetime.now()), blobs, datetime.now(timezone.utc))})
             print('Posted to Bluesky:', tag); after_post(tag, 'bluesky')
-        except RuntimeError as e:
+        except (RuntimeError, ValueError) as e:   # one bad post never stops the others
             print(e); failed += 1
     return 1 if failed else 0
 

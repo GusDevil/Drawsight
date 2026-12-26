@@ -66,7 +66,7 @@ def main():
             done = (done + [{'tag': tag, 'at': datetime.now().astimezone().isoformat()}])[-KEEP:]
             state('telegram', {'posted': done})
             print('Posted to Telegram:', tag); after_post(tag, 'telegram')
-        except RuntimeError as e:
+        except (RuntimeError, ValueError) as e:   # one bad post never stops the others
             print(e); failed += 1
     return 1 if failed else 0
 
