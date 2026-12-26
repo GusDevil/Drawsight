@@ -17,7 +17,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facebook_post import plan  # noqa: E402
+from facebook_post import plan, track  # noqa: E402
 
 PDS = 'https://bsky.social/xrpc'
 MAX_TEXT = 300
@@ -89,7 +89,7 @@ def main():
             blobs = [xrpc('com.atproto.repo.uploadBlob', session['accessJwt'], raw=jpeg_under_limit(c), ctype='image/jpeg')['blob']
                      for c in (cards if isinstance(cards, list) else [cards])[:4]]   # Bluesky allows up to 4 pictures
             xrpc('com.atproto.repo.createRecord', session['accessJwt'], body={
-                'repo': session['did'], 'collection': 'app.bsky.feed.post', 'record': record(tag, caption, link, blobs, datetime.now(timezone.utc))})
+                'repo': session['did'], 'collection': 'app.bsky.feed.post', 'record': record(tag, caption, track(link, 'bs', tag, datetime.now()), blobs, datetime.now(timezone.utc))})
             print('Posted to Bluesky:', tag)
         except RuntimeError as e:
             print(e); failed += 1

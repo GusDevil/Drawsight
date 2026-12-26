@@ -29,6 +29,8 @@ jobs:
         with:
           ref: main   # the latest rounds and forecasts the machine saved
       - run: pip install pillow==13.0.0
+      - name: Video tools (Reels)
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Watch IRCC news
         continue-on-error: true
         run: python3 tools/policy_watch.py --news

@@ -7,34 +7,45 @@ interactions (IG media insights). On Sundays it also opens a `social-report` Git
 ranked by how much they were shared and saved, which GitHub emails to the owner. Never posts anything publicly.
 Usage: social_report.py [--force] [--weekly]
 """
-import argparse, os, sys
-from datetime import datetime, timedelta, timezone
+import argparse, os, re, sys
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facebook_post import graph  # noqa: E402
+from facebook_post import graph, kind_of  # noqa: E402
 import machine_state  # noqa: E402
 
 IG_METRICS = 'reach,saved,shares,views,total_interactions'
-KEEP_DAYS = 90
+KEEP_DAYS = 60   # one record per post (latest numbers) keeps the state well under its 256 KB cap
+
+
+def tagged(row, fmt):
+    """What the brain learns from: kind of post, format, and the hour it went out (Toronto)."""
+    hour = datetime.fromisoformat(row['at'].replace('+0000', '+00:00')).astimezone().hour
+    return {**row, 'kind': kind_of(row['title']), 'format': fmt, 'slot': 'morning' if hour < 12 else 'midday' if hour < 15 else 'afternoon' if hour < 17 else 'evening'}
 
 
 def fb_results(page, token, since):
-    posts = graph('GET', f'{page}/posts', token, limit=50, since=int(since.timestamp()),
-                  fields='id,message,created_time,shares,reactions.summary(total_count),comments.summary(total_count)').get('data', [])
-    return [{'platform': 'facebook', 'id': p['id'], 'title': (p.get('message') or '').split('\n')[0][:120], 'at': p['created_time'],
-             'reactions': p.get('reactions', {}).get('summary', {}).get('total_count', 0),
-             'comments': p.get('comments', {}).get('summary', {}).get('total_count', 0),
-             'shares': (p.get('shares') or {}).get('count', 0)} for p in posts]
+    base = 'id,message,created_time,shares,reactions.summary(total_count),comments.summary(total_count)'
+    try:
+        posts = graph('GET', f'{page}/posts', token, limit=50, since=int(since.timestamp()), fields=base + ',attachments{media_type}').get('data', [])
+    except RuntimeError:   # format is a nice-to-have; results are not
+        posts = graph('GET', f'{page}/posts', token, limit=50, since=int(since.timestamp()), fields=base).get('data', [])
+    fmt = lambda p: {'photo': 'image', 'album': 'carousel', 'video': 'reel'}.get(((p.get('attachments') or {}).get('data') or [{}])[0].get('media_type'), 'image')
+    return [tagged({'platform': 'facebook', 'id': p['id'], 'title': (p.get('message') or '').split('\n')[0][:120], 'at': p['created_time'],
+                    'reactions': p.get('reactions', {}).get('summary', {}).get('total_count', 0),
+                    'comments': p.get('comments', {}).get('summary', {}).get('total_count', 0),
+                    'shares': (p.get('shares') or {}).get('count', 0)}, fmt(p)) for p in posts]
 
 
 def ig_results(page, token, since):
     acct = graph('GET', page, token, fields='instagram_business_account').get('instagram_business_account')
     if not acct: return []
     out = []
-    for m in graph('GET', f"{acct['id']}/media", token, fields='id,caption,timestamp', limit=50).get('data', []):
+    for m in graph('GET', f"{acct['id']}/media", token, fields='id,caption,timestamp,media_type,media_product_type', limit=50).get('data', []):
         if datetime.fromisoformat(m['timestamp'].replace('+0000', '+00:00')) < since: continue
-        row = {'platform': 'instagram', 'id': m['id'], 'title': (m.get('caption') or '').split('\n')[0][:120], 'at': m['timestamp']}
+        fmt = 'reel' if m.get('media_product_type') == 'REELS' else 'carousel' if m.get('media_type') == 'CAROUSEL_ALBUM' else 'image'
+        row = tagged({'platform': 'instagram', 'id': m['id'], 'title': (m.get('caption') or '').split('\n')[0][:120], 'at': m['timestamp']}, fmt)
         try:
             for metric in graph('GET', f"{m['id']}/insights", token, metric=IG_METRICS).get('data', []):
                 row[metric['name']] = (metric.get('values') or [{}])[0].get('value', 0)
@@ -44,19 +55,74 @@ def ig_results(page, token, since):
     return out
 
 
+SRC = {'facebook': 'fb', 'instagram': 'ig', 'threads': 'th', 'bluesky': 'bs', 'telegram': 'tg'}
+
+
+def add_visits(rows, clicks):
+    """Website visits counted by the site's /go/ links, credited to the post they came from (platform, kind and
+    day). Two posts of the same kind on one platform and day share their visits equally."""
+    totals = {}
+    for day in clicks.values():
+        for key, n in day.items():
+            src, post, _page = key.split('/', 2)
+            totals[(src, post)] = totals.get((src, post), 0) + n
+    groups = {}
+    for r in rows:
+        post = f"{re.sub(r'[^a-z0-9]+', '-', r.get('kind', kind_of(r['title'])).lower()).strip('-')}-{r['at'][5:7]}{r['at'][8:10]}"
+        groups.setdefault((SRC.get(r['platform'], ''), post), []).append(r)
+    for key, rs in groups.items():
+        for r in rs: r['visits'] = round(totals.get(key, 0) / len(rs), 1)
+    return rows
+
+
 def score(r):
-    """Shares and saves weigh most (they reach new people); per person reached when reach is known."""
-    s = 3 * r.get('shares', 0) + 2 * r.get('saved', 0) + r.get('comments', 0) + 0.5 * r.get('reactions', 0)
+    """Website visits weigh most (the goal), then shares and saves (they reach new people); per 100 people reached when reach is known."""
+    s = 4 * r.get('visits', 0) + 3 * r.get('shares', 0) + 2 * r.get('saved', 0) + r.get('comments', 0) + 0.5 * r.get('reactions', 0)
     return s / r['reach'] * 100 if r.get('reach') else s
 
 
-def weekly_issue(rows, today):
+def breakdown(rows, keys, heading):
+    """Average score per group, so formats, kinds and times can be compared (small groups are flagged)."""
+    groups = _groups(rows, keys)
+    out = [f'**{heading}**', '', '| ' + ' | '.join(k.title() for k in keys) + ' | Posts | Average score |', '|' + '---|' * (len(keys) + 2)]
+    for g, sc in sorted(groups.items(), key=lambda x: -sum(x[1]) / len(x[1])):
+        out.append('| ' + ' | '.join(g) + f" | {len(sc)}{' (too few to judge)' if len(sc) < 3 else ''} | {sum(sc) / len(sc):.1f} |")
+    return out
+
+
+def held_out(history, keys, min_posts=3):
+    """Ian's rule: a group counts as better only if it led on earlier weeks AND still leads on the latest week,
+    which it was not picked from. Returns (group, earlier average, latest average) or None."""
+    days = sorted(r['at'][:10] for r in history)
+    if not days or (date.fromisoformat(days[-1]) - date.fromisoformat(days[0])).days < 21: return None   # three weeks of results first
+    cut = (date.fromisoformat(days[-1]) - timedelta(days=6)).isoformat()
+    avg = lambda rs: {g: sum(v) / len(v) for g, v in _groups(rs, keys).items() if len(v) >= min_posts}
+    early, late = avg([r for r in history if r['at'][:10] < cut]), avg([r for r in history if r['at'][:10] >= cut])
+    if not early or not late: return None
+    best = max(early, key=early.get)
+    return (best, early[best], late[best]) if best in late and late[best] == max(late.values()) else None
+
+
+def _groups(rows, keys):
+    groups = {}
+    for r in rows: groups.setdefault(tuple(r.get(k, '?') for k in keys), []).append(score(r))
+    return groups
+
+
+def weekly_issue(rows, today, history=()):
     rows = sorted(rows, key=score, reverse=True)
-    lines = [f"Posts from the 7 days to {today}, best first (shares and saves weigh most; Instagram scores are per 100 people reached).", '',
-             '| Platform | Post | Reach | Shares | Saves | Comments | Reactions | Score |', '|---|---|---|---|---|---|---|---|']
+    lines = [f"Posts from the 7 days to {today}, best first (website visits weigh most, then shares and saves; Instagram scores are per 100 people reached).", '',
+             '| Platform | Post | Visits | Reach | Shares | Saves | Comments | Reactions | Score |', '|---|---|---|---|---|---|---|---|---|']
     for r in rows:
-        lines.append(f"| {r['platform']} | {r['title'].replace('|', '/')} | {r.get('reach', '')} | {r.get('shares', 0)} | {r.get('saved', '')} | "
+        lines.append(f"| {r['platform']} | {r['title'].replace('|', '/')} | {r.get('visits', '')} | {r.get('reach', '')} | {r.get('shares', 0)} | {r.get('saved', '')} | "
                      f"{r.get('comments', '')} | {r.get('reactions', '')} | {score(r):.1f} |")
+    lines += ['', f"Website visits from social links this week: {sum(r.get('visits', 0) for r in rows):.0f} (Instagram's bio link counts as ig/bio)."]
+    lines += ['', *breakdown(rows, ('platform', 'kind', 'format'), 'By kind and format'), '', *breakdown(rows, ('platform', 'slot'), 'By time of day'),
+              '', '**Held-out check (adopted only if it led before and still leads on the latest week)**', '']
+    for keys, what in ((('platform', 'kind', 'format'), 'format'), (('platform', 'slot'), 'time of day')):
+        win = held_out(list(history), keys)
+        lines.append(f"- Best {what}: {' / '.join(win[0])} (earlier average {win[1]:.1f}, latest week {win[2]:.1f}); ready to adopt." if win
+                     else f"- Best {what}: not enough evidence yet (needs 3 weeks and a leader that holds on the latest week).")
     lines += ['', 'The brain does not change any rule from one week of results; changes are adopted only after they win on later weeks.']
     return {'title': f'Weekly social report: week to {today}', 'body': '\n'.join(lines), 'labels': ['social-report']}
 
@@ -72,14 +138,23 @@ def main():
         print('Social report not set up.'); return 0
     since = datetime.now(timezone.utc) - timedelta(days=7)
     rows = fb_results(page, token, since) + ig_results(page, token, since)
-    st = machine_state.state('insights')
-    history = [h for h in st.get('days', []) if h['date'] >= (now.date() - timedelta(days=KEEP_DAYS)).isoformat() and h['date'] != now.date().isoformat()]
-    machine_state.state('insights', {'days': history + [{'date': now.date().isoformat(), 'posts': rows}]})
+    try:
+        add_visits(rows, machine_state.state('clicks') or {})
+    except RuntimeError as e:
+        print('Website visits unavailable:', e)
+    st = machine_state.state('insights') or {}
+    posts = st.get('posts', {})
+    for h in st.get('days', []):   # the earlier layout (daily snapshots), folded into one record per post
+        for r in h.get('posts', []): posts.setdefault(f"{r['platform']}:{r['id']}", r)
+    posts.update({f"{r['platform']}:{r['id']}": r for r in rows})   # newest numbers win
+    keep = (datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)).isoformat()[:10]
+    posts = {k: r for k, r in posts.items() if r['at'][:10] >= keep}
+    machine_state.state('insights', {'posts': posts})
     print(f'Saved results for {len(rows)} posts.')
     if a.weekly or now.isoweekday() == 7:
         import urllib.error
         from policy_watch import gh, repo
-        issue = weekly_issue(rows, now.date().isoformat())
+        issue = weekly_issue(rows, now.date().isoformat(), posts.values())
         if any(i['title'] == issue['title'] for i in gh('GET', f'/repos/{repo()}/issues?labels=social-report&state=all&per_page=10') or []):
             return 0
         try: gh('POST', f'/repos/{repo()}/labels', {'name': 'social-report', 'color': '096a5c', 'description': 'Weekly social results'})

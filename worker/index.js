@@ -156,10 +156,37 @@ async function state(request, env, path, keys = githubJwks) {
   return new Response(null, {status: 204});
 }
 
-export { publicData, verifyGithubToken, cards, state };
+// Social links go through /go/<platform>/<post>/<page>: one click is counted (for the machine's results report) and
+// the visitor lands on the page. Only our own pages are allowed (no open redirect); link-preview robots are not counted.
+const GO_PATH = /^\/go\/(fb|ig|th|bs|tg)\/([a-z0-9-]{1,40})\/([a-z0-9-]{0,60}(?:\.html)?)$/;
+const ROBOT = /bot|crawl|spider|slurp|facebookexternalhit|facebot|preview|whatsapp|telegram|bluesky|cardyb|embedly|curl|python/i;
+const CLICK_DAYS = 60;
+
+async function go(request, env, path, ctx) {
+  const m = GO_PATH.exec(path);
+  if (!m) return Response.redirect(new URL('/', request.url).toString(), 302);
+  const [, src, post, page] = m;
+  const target = new URL('/' + page, request.url);
+  target.search = new URLSearchParams({utm_source: src, utm_medium: 'social', utm_campaign: post}).toString();
+  if (env.CARDS && !ROBOT.test(request.headers.get('user-agent') || '')) {
+    // shortcut: read-modify-write can drop a click when two land at once; fine at this volume, use a Durable Object if traffic grows
+    const count = (async () => {
+      const object = await env.CARDS.get('state/clicks.json');
+      const clicks = object ? JSON.parse(await new Response(object.body).text()) : {};
+      const day = new Date().toISOString().slice(0, 10), key = `${src}/${post}/${page}`;
+      clicks[day] = clicks[day] || {}; clicks[day][key] = (clicks[day][key] || 0) + 1;
+      for (const d of Object.keys(clicks).sort().slice(0, -CLICK_DAYS)) delete clicks[d];
+      await env.CARDS.put('state/clicks.json', JSON.stringify(clicks), {httpMetadata: {contentType: 'application/json'}});
+    })().catch(error => console.error('Click not counted', error));
+    if (ctx && ctx.waitUntil) ctx.waitUntil(count); else await count;
+  }
+  return new Response(null, {status: 302, headers: {location: target.toString(), 'cache-control': 'private, no-store'}});
+}
+
+export { publicData, verifyGithubToken, cards, state, go };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === '/geo') {
       const cf = request.cf || {};
@@ -173,6 +200,7 @@ export default {
     path = path.replace(/\/+/g, '/');
     if (path.startsWith('/cards/')) return cards(request, env, path);
     if (path.startsWith('/state/')) return state(request, env, path);
+    if (path.startsWith('/go/')) return go(request, env, path, ctx);
     if (path === '/meta.json') path = '/data/meta.json';
     if (path.startsWith('/data/')) {
       const name = path.slice('/data/'.length);

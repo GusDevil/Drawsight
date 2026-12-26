@@ -144,14 +144,14 @@ class WeekReview(unittest.TestCase):
         rounds = [{'n': 470, 'date': '2027-01-05', 'name': 'Canadian Experience Class', 'size': 3000, 'cutoff': 520, 'type': 'CEC'},
                   {'n': 469, 'date': '2026-12-30', 'name': 'Provincial Nominee Program', 'size': 700, 'cutoff': 710, 'type': 'PNP'}]
         sc = {'live': [{'round': 470, 'forecast': 516.4}]}
-        posts = week_review(rounds, sc, datetime(2027, 1, 8, 19))
+        posts = week_review(rounds, sc, datetime(2027, 1, 8, 20))
         self.assertEqual(len(posts), 1)
         tag, caption, card, link = posts[0]
         self.assertTrue(tag.startswith('Week in review: week of January 4, 2027'))
         self.assertIn('Round #470', caption); self.assertNotIn('#469', caption)   # only this week's rounds
         self.assertIn('our forecast 516', caption)
         self.assertEqual(week_review(rounds, sc, datetime(2027, 1, 8, 10)), [])   # evenings only
-        self.assertEqual(week_review(rounds, sc, datetime(2027, 1, 15, 19)), [])  # no rounds that week
+        self.assertEqual(week_review(rounds, sc, datetime(2027, 1, 15, 20)), [])  # no rounds that week
         self.assertTrue(card().startswith(b'\x89PNG'))
 
 
@@ -191,8 +191,96 @@ class ForecastDesk(unittest.TestCase):
         sc = {'live': [{'round': 1, 'date': '2026-12-02', 'actual': 520, 'forecast': 518, 'in_range': True},
                        {'round': 2, 'date': '2026-12-16', 'actual': 424, 'forecast': 400.1, 'in_range': False},
                        {'round': 3, 'date': '2027-01-03', 'actual': 500, 'forecast': 501, 'in_range': True}]}
-        tag, caption, _, link = month_record(sc, datetime(2027, 1, 2, 19))[0]
+        tag, caption, _, link = month_record(sc, datetime(2027, 1, 2, 20))[0]
         self.assertEqual(tag, 'Forecast record: December 2026')
         self.assertIn('2 rounds forecast', caption); self.assertIn('1 within 5 points', caption)
         self.assertIn('largest: round #2 (24 points)', caption)
-        self.assertEqual(month_record(sc, datetime(2027, 1, 12, 19)), [])
+        self.assertEqual(month_record(sc, datetime(2027, 1, 12, 20)), [])
+
+
+class NextWeekAndReels(unittest.TestCase):
+    fc = {'rows': [{'size': 3000, 'cutoff': 520.4, 'low': 510, 'high': 531}]}
+
+    def week(self, p_now):
+        return {'this_week': {'monday': '2027-01-04', 'expected': [{'type': 'CEC', 'name': 'Canadian Experience Class', 'p_now': p_now}]},
+                'next_week': {'monday': '2027-01-11', 'expected': [{'type': 'CEC', 'name': 'Canadian Experience Class', 'p_before_week': 0.6, 'forecast': self.fc}]}}
+
+    def test_full_next_week_forecast_every_evening_outside_draw_weeks(self):
+        from tools.facebook_post import next_week_forecast
+        tag, caption, card, link = next_week_forecast(self.week(0.1), datetime(2027, 1, 6, 19, 23))[0]
+        self.assertEqual(tag, "Next week's forecast, January 6, 2027")
+        self.assertIn('week of January 11, 2027', caption)
+        self.assertIn('Canadian Experience Class: 60% chance', caption)
+        self.assertEqual(next_week_forecast(self.week(0.8), datetime(2027, 1, 6, 19)), [])       # draw week: the Draw watch covers it
+        self.assertEqual(len(next_week_forecast(self.week(0.8), datetime(2027, 1, 8, 19))), 1)   # Friday on: always next week
+        self.assertEqual(next_week_forecast(self.week(0.1), datetime(2027, 1, 4, 19)), [])       # Monday: the outlook
+        self.assertEqual(next_week_forecast(self.week(0.1), datetime(2027, 1, 6, 17)), [])       # evening slot is the explainer's
+        moved = next_week_forecast(self.week(0.1), datetime(2027, 1, 7, 19), {'Canadian Experience Class': [0.5, 515]})[0][1]
+        self.assertIn('Changed since our last forecast: Canadian Experience Class: chance 50% to 60%, cutoff about 515 to 520', moved)
+        same = next_week_forecast(self.week(0.1), datetime(2027, 1, 7, 19), {'Canadian Experience Class': [0.59, 519]})[0][1]
+        self.assertIn('No change of 5 points of chance or 3 points of cutoff', same)
+
+    def test_carousel_guides_become_reels_three_days_later_on_meta_only(self):
+        guide = {'tag': 'Guide X', 'label': 'Guide', 'after': '2026-12-20', 'approved': True, 'caption': 'Guide X\nbody',
+                 'slides': [{'title': 's', 'points': ['p']}], 'checked': 'Dec 25, 2026', 'title': 'Guide X', 'points': ['p'], 'link': 'x.html'}
+        posted = lambda d: [{'message': 'Guide X\nbody', 'created_time': datetime(2026, 12, d, 12).astimezone().isoformat()}]
+        self.assertEqual(queue_due([guide], 'Guide X', posted(28), datetime(2026, 12, 29, 13)), [])            # 1 day after: wait
+        reel = queue_due([guide], 'Guide X', posted(25), datetime(2026, 12, 29, 13))[0]
+        self.assertEqual((reel['tag'], reel['format'], reel['label']), ('Video: Guide X', 'reel', 'Guide video'))
+        self.assertEqual(queue_due([guide], 'Guide X', posted(25), datetime(2026, 12, 29, 13), platform='threads'), [])
+        self.assertEqual(queue_due([guide], 'Guide X\nVideo: Guide X', posted(25), datetime(2026, 12, 29, 13)), [])   # once
+
+    @unittest.skipUnless(__import__('shutil').which('ffmpeg'), 'ffmpeg not installed')
+    def test_reel_meets_meta_specs(self):
+        import subprocess, tempfile
+        from tools.facebook_post import reel_video
+        it = next(i for i in QUEUE if i.get('slides'))
+        with tempfile.NamedTemporaryFile(suffix='.mp4') as f:
+            f.write(reel_video(it)); f.flush()
+            info = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', f.name],
+                                             capture_output=True, text=True, check=True).stdout)
+        v = next(s for s in info['streams'] if s['codec_type'] == 'video'); a = next(s for s in info['streams'] if s['codec_type'] == 'audio')
+        self.assertEqual((v['codec_name'], v['width'], v['height'], v['pix_fmt'], v['r_frame_rate']), ('h264', 1080, 1920, 'yuv420p', '30/1'))
+        self.assertEqual((a['codec_name'], a['sample_rate'], a['channels']), ('aac', '48000', 2))
+        self.assertTrue(3 <= float(info['format']['duration']) <= 90)
+
+    def test_links_to_our_pages_are_counted_and_official_links_are_not(self):
+        from tools.facebook_post import track
+        now = datetime(2027, 1, 5, 9)
+        self.assertEqual(track('https://expressentrydrawsight.com/forecasts.html', 'fb', 'Draw watch: January 5, 2027', now),
+                         'https://expressentrydrawsight.com/go/fb/forecast-0105/forecasts.html')
+        self.assertEqual(track('https://expressentrydrawsight.com/whats-changed.html#crs-november-2026', 'bs', 'Myth: x', now),
+                         'https://expressentrydrawsight.com/go/bs/guide-0105/whats-changed.html#crs-november-2026')
+        self.assertEqual(track('https://www.canada.ca/en/x.html', 'fb', 'IRCC update: y', now), 'https://www.canada.ca/en/x.html')
+
+    def test_story_picture_is_a_9_16_jpeg(self):
+        import io
+        from PIL import Image
+        from tools.reels import story
+        from tools.facebook_post import explainer_card
+        im = Image.open(io.BytesIO(story(explainer_card({'label': 'L', 'title': 'T', 'points': ['p'], 'checked': 'today'}))))
+        self.assertEqual((im.format, im.size), ('JPEG', (1080, 1920)))
+
+
+class ReferencePosts(unittest.TestCase):
+    rounds = [{'n': 1, 'date': '2026-12-02', 'type': 'CEC', 'size': 6000, 'cutoff': 547},
+              {'n': 2, 'date': '2026-12-09', 'type': 'PNP', 'size': 772, 'cutoff': 707},
+              {'n': 3, 'date': '2026-12-16', 'type': 'CEC', 'size': 3000, 'cutoff': 540},
+              {'n': 4, 'date': '2025-06-01', 'type': 'STEM', 'size': 500, 'cutoff': 480}]
+
+    def test_sunday_cutoff_board_lists_the_latest_round_of_each_kind(self):
+        from tools.facebook_post import cutoff_board
+        tag, caption, cards, link = cutoff_board(self.rounds, datetime(2026, 12, 27, 15, 23))[0]
+        self.assertIn('Canadian Experience Class: 540 on December 16, 2026 (3,000 invited)', caption)
+        self.assertNotIn('547', caption); self.assertNotIn('STEM', caption)   # older round of a kind, and kinds not seen in a year
+        self.assertLess(caption.index('Canadian Experience'), caption.index('Provincial'))   # newest first
+        self.assertEqual(len(cards()), 2)
+        self.assertEqual(cutoff_board(self.rounds, datetime(2026, 12, 26, 15)), [])   # Sundays only
+
+    def test_year_review_counts_rounds_and_invitations(self):
+        from tools.facebook_post import year_review
+        tag, caption, cards, link = year_review(self.rounds, datetime(2027, 1, 3, 20, 23))[0]
+        self.assertEqual(tag, 'Express Entry in 2026: the full year')
+        self.assertIn('3 rounds and 9,772 invitations to apply', caption)
+        self.assertIn('Canadian Experience Class: 9,000 invitations', caption)
+        self.assertEqual(year_review(self.rounds, datetime(2027, 1, 4, 20)), [])

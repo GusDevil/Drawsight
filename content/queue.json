@@ -449,5 +449,139 @@
     "topics": [
       "french"
     ]
+  },
+  {
+    "tag": "Federal Skilled Worker: the 67-point test",
+    "label": "Guide",
+    "title": "Federal Skilled Worker: the 67-point test",
+    "points": [
+      "Six factors, scored out of 100: you need 67 or more",
+      "At least 1 year of continuous paid skilled work (TEER 0, 1, 2 or 3) in the last 10 years",
+      "CLB 7 or higher in all four language abilities",
+      "Passing makes you eligible; invitations then go by CRS score"
+    ],
+    "hook": "Six factors, 100 points, a pass mark of 67. Swipe for the details.",
+    "slides": [
+      {
+        "title": "Six factors, 100 points (1 of 2)",
+        "points": [
+          "Language: up to 28 (first official language 24, second 4)",
+          "Education: up to 25",
+          "Skilled work experience: up to 15"
+        ]
+      },
+      {
+        "title": "Six factors, 100 points (2 of 2)",
+        "points": [
+          "Age: up to 12",
+          "Arranged employment: up to 10",
+          "Adaptability: up to 10",
+          "Pass mark: 67"
+        ]
+      },
+      {
+        "title": "How some factors score",
+        "points": [
+          "Age 18 to 35: 12 points, falling to 0 at 47 and older",
+          "Experience: 1 year scores 9 points; 6 years or more scores 15",
+          "Below CLB 7 in any language ability: not eligible to apply"
+        ]
+      },
+      {
+        "title": "Before you apply",
+        "points": [
+          "Foreign education needs an Educational Credential Assessment (ECA)",
+          "The work must be paid: 1 year continuous, or 1,560 hours in total",
+          "Proof of funds is needed unless you can legally work in Canada and have a valid job offer"
+        ]
+      }
+    ],
+    "caption": "Federal Skilled Worker: the 67-point test\nTo be eligible for the Federal Skilled Worker Program, IRCC scores you out of 100 on six factors: language (up to 28), education (up to 25), skilled work experience (up to 15), age (up to 12), arranged employment (up to 10) and adaptability (up to 10). You need 67 or more.\nYou also need at least 1 year of continuous paid skilled work (TEER 0, 1, 2 or 3) in the last 10 years, or 1,560 hours in total, and CLB 7 or higher in all four language abilities. Foreign education needs an Educational Credential Assessment.\nPassing makes you eligible to enter the pool; invitations then go by CRS score.\nSource: IRCC, Federal Skilled Worker Program page (modified November 18, 2026). The full guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "express-entry-programs.html#fsw",
+    "sources": [
+      "ircc_fsw_requirements",
+      "ircc_crs_criteria"
+    ],
+    "after": "2026-12-27",
+    "checked": "Dec 26, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "eligibility"
+    ]
+  },
+  {
+    "tag": "Federal Skilled Trades: the basics",
+    "label": "Guide",
+    "title": "Federal Skilled Trades: the basics",
+    "points": [
+      "At least 2 years of skilled trades work in the last 5 years",
+      "CLB 5 for speaking and listening, CLB 4 for reading and writing",
+      "A job offer or a certificate of qualification",
+      "No education requirement; work done while studying doesn't count"
+    ],
+    "caption": "Federal Skilled Trades: the basics\nThe Federal Skilled Trades Program is for people qualified in a skilled trade. You need at least 2 years of skilled trades work in the last 5 years, language test results of at least CLB 5 for speaking and listening and CLB 4 for reading and writing, and either a job offer or a certificate of qualification.\nThere is no education requirement, and work experience gained while studying doesn't count.\nSource: IRCC, Federal Skilled Trades Program page. Details are in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "express-entry-programs.html#fst",
+    "sources": [
+      "ircc_fst_requirements"
+    ],
+    "after": "2026-12-27",
+    "checked": "Dec 26, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "trades",
+      "eligibility"
+    ]
+  },
+  {
+    "tag": "What the tie-breaking rule means in a round",
+    "label": "Guide",
+    "title": "What the tie-breaking rule means",
+    "points": [
+      "Each round has a cutoff score and a tie-breaking date and time",
+      "Several candidates can have exactly the cutoff score",
+      "Among them, IRCC invites those who submitted their profile before the tie-breaking time",
+      "IRCC's rounds of invitations page lists both for every round"
+    ],
+    "caption": "What the tie-breaking rule means in a round\nWhen several candidates share the lowest score invited in a round, IRCC uses the time each one submitted their Express Entry profile: those who submitted before the round's tie-breaking date and time are invited.\nIRCC's rounds of invitations page lists the cutoff score and the tie-breaking rule for every round.\nSource: IRCC, rounds of invitations page (modified December 21, 2026). Forecasts for the next rounds are in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "forecasts.html",
+    "sources": [
+      "ircc_rounds_page"
+    ],
+    "after": "2026-12-28",
+    "checked": "Dec 26, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "crs",
+      "timing"
+    ]
+  },
+  {
+    "tag": "Why cutoffs differ so much from round to round",
+    "label": "Guide",
+    "title": "Why cutoffs differ so much between rounds",
+    "points": [
+      "Each round invites a different group: one program, one category, or provincial nominees",
+      "A provincial nomination adds 600 points, so nominee rounds have far higher cutoffs",
+      "Category rounds rank only candidates who meet that category's criteria",
+      "So compare your score with rounds of the kind you qualify for"
+    ],
+    "caption": "Why cutoffs differ so much from round to round\nIRCC's rounds don't all invite from the same group. Some are for one program (like the Canadian Experience Class), some for one category (like French-language proficiency or healthcare), and some for provincial nominees.\nA provincial nomination adds 600 CRS points, which is why nominee rounds have far higher cutoffs. Category rounds rank only the candidates who meet that category's criteria.\nSo a cutoff only tells you something about rounds of that kind. Every category's recent cutoffs and forecasts are in the first comment.\nSource: IRCC (rounds of invitations, CRS criteria, category-based selection).\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "forecasts.html",
+    "sources": [
+      "ircc_rounds_page",
+      "ircc_crs_criteria",
+      "ircc_category_selection"
+    ],
+    "after": "2026-12-28",
+    "checked": "Dec 26, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "crs",
+      "pnp"
+    ]
   }
 ]

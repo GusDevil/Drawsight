@@ -5,7 +5,7 @@ const fs = require('node:fs');
 (async () => {
   const source = fs.readFileSync('worker/index.js');
   const mod = await import('data:text/javascript;base64,' + source.toString('base64'));
-  const {verifyGithubToken, cards, state} = mod;
+  const {verifyGithubToken, cards, state, go} = mod;
   const pair = await crypto.subtle.generateKey({name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256'}, true, ['sign', 'verify']);
   const jwk = {...await crypto.subtle.exportKey('jwk', pair.publicKey), kid: 'k1'};
   const keys = async () => [jwk];
@@ -51,5 +51,17 @@ const fs = require('node:fs');
   assert.deepEqual(await (await st(req('GET', '/state/new.json', await token(good)), '/state/new.json')).json(), {});
   assert.equal((await st(req('PUT', '/state/telegram.json', await token(good), 'not json'), '/state/telegram.json')).status, 400);
   assert.equal((await st(req('GET', '/state/../x.json', await token(good)), '/state/../x.json')).status, 404);
+  // social links: counted once per human click, robots not counted, only our own pages
+  const click = (path, ua = 'Mozilla/5.0') => go(new Request('https://example.test' + path, {headers: {'user-agent': ua}}), env, path);
+  let r = await click('/go/fb/forecast-1226/forecasts.html');
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('location'), 'https://example.test/forecasts.html?utm_source=fb&utm_medium=social&utm_campaign=forecast-1226');
+  await click('/go/fb/forecast-1226/forecasts.html');
+  await click('/go/fb/forecast-1226/forecasts.html', 'facebookexternalhit/1.1');
+  const day = Object.values(JSON.parse(store.get('state/clicks.json')))[0];
+  assert.equal(day['fb/forecast-1226/forecasts.html'], 2);
+  assert.equal((await click('/go/fb/x/https:%2F%2Fevil.example')).headers.get('location'), 'https://example.test/');
+  assert.equal((await click('/go/zz/x/index.html')).headers.get('location'), 'https://example.test/');
+  assert.equal((await click('/go/ig/bio/')).headers.get('location'), 'https://example.test/?utm_source=ig&utm_medium=social&utm_campaign=bio');
   console.log('worker cards ok');
 })().catch(e => { console.error(e); process.exit(1); });

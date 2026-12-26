@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Vertical videos (Reels) and Story pictures from DrawSight's own cards.
+
+A Reel is the carousel's cards, one after another, on a 9:16 frame, with every line of text inside the area that
+both Reels (clear of the top 14% and bottom 35%) and the 4:5 feed preview show. Each card stays on screen long
+enough to read. The sound track is silent (no music rights to manage); text is the message.
+Specs met (Meta, checked 2026-12-26): MP4 with the moov atom first, H.264 4:2:0, closed GOP of 2 s, 30 fps,
+1080x1920, AAC stereo 48 kHz 128 kbps, 3-90 seconds (Facebook Page reels; Instagram allows longer).
+"""
+import io, subprocess, tempfile
+from pathlib import Path
+
+from PIL import Image
+
+INK = (15, 35, 71)
+W, H, FPS, FADE = 1080, 1920, 30, 0.4
+CARD_SIZE, CARD_TOP = 960, 287   # 287-1247: inside both the Reels safe area and the 4:5 feed crop
+
+
+def frame(png):
+    """A square card centred in the safe area of a 9:16 frame."""
+    card = Image.open(io.BytesIO(png)).convert('RGB').resize((CARD_SIZE, CARD_SIZE), Image.LANCZOS)
+    im = Image.new('RGB', (W, H), INK); im.paste(card, ((W - CARD_SIZE) // 2, CARD_TOP))
+    return im
+
+
+def story(png):
+    """A Story picture (JPEG, 9:16) of one card."""
+    out = io.BytesIO(); frame(png).save(out, 'JPEG', quality=92); return out.getvalue()
+
+
+def seconds_for(words):
+    """Time to read a card: 2.5 s plus a quarter second a word, 3 to 7 s."""
+    return max(3.0, min(7.0, 2.5 + 0.25 * words))
+
+
+def reel(cards, words):
+    """MP4 bytes: `cards` are PNG bytes, `words` the number of words on each (sets how long it stays)."""
+    durs = [seconds_for(w) for w in words]
+    total = sum(durs) - FADE * (len(durs) - 1)
+    if not 3 <= total <= 90: raise ValueError(f'Reel would last {total:.1f} s; Page reels must be 3-90 s.')
+    with tempfile.TemporaryDirectory() as tmp:
+        args = ['ffmpeg', '-y', '-loglevel', 'error']
+        for i, (c, d) in enumerate(zip(cards, durs)):
+            p = Path(tmp) / f'{i}.png'; frame(c).save(p)
+            args += ['-loop', '1', '-framerate', str(FPS), '-t', f'{d:.2f}', '-i', str(p)]
+        args += ['-f', 'lavfi', '-t', f'{total:.2f}', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000']
+        chain, last, offset = [], '[0:v]', 0.0
+        for i in range(1, len(cards)):
+            offset += durs[i - 1] - FADE
+            chain.append(f'{last}[{i}:v]xfade=transition=slideleft:duration={FADE}:offset={offset:.2f}[v{i}]'); last = f'[v{i}]'
+        chain.append(f'{last}format=yuv420p[out]')
+        out = Path(tmp) / 'reel.mp4'
+        args += ['-filter_complex', ';'.join(chain), '-map', '[out]', '-map', f'{len(cards)}:a',
+                 '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'high', '-r', str(FPS), '-g', str(2 * FPS),
+                 '-keyint_min', str(2 * FPS), '-sc_threshold', '0', '-b:v', '5M', '-maxrate', '8M', '-bufsize', '10M',
+                 '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-ac', '2', '-t', f'{total:.2f}', '-movflags', '+faststart', str(out)]
+        subprocess.run(args, check=True)
+        return out.read_bytes()

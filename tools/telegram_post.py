@@ -12,10 +12,10 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facebook_post import plan  # noqa: E402
+from facebook_post import plan, track  # noqa: E402
 from instagram_post import state  # noqa: E402
 
-ALERTS = ('Round #', 'Week of', 'IRCC update')   # the channel is for alerts; explainers stay on the feed platforms
+ALERTS = ('Round #', 'Week of', 'IRCC update', 'Draw watch', "Next week's forecast")   # the channel is for alerts; explainers stay on the feed platforms
 KEEP = 200
 
 
@@ -62,7 +62,7 @@ def main():
             print(f'Telegram not set up; would post {tag}:\n{tg_caption(caption, link)}\n'); continue
         try:
             cards = card()
-            bot('sendPhoto', token, {'chat_id': channel, 'caption': tg_caption(caption, link)[:1024]}, photo=cards[0] if isinstance(cards, list) else cards)
+            bot('sendPhoto', token, {'chat_id': channel, 'caption': tg_caption(caption, track(link, 'tg', tag, datetime.now()))[:1024]}, photo=cards[0] if isinstance(cards, list) else cards)
             done = (done + [{'tag': tag, 'at': datetime.now().astimezone().isoformat()}])[-KEEP:]
             state('telegram', {'posted': done})
             print('Posted to Telegram:', tag)

@@ -20,7 +20,8 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from machine_state import CARDS_BASE, OIDC_VARS, oidc_token, state  # noqa: E402,F401
-from facebook_post import GOLD, INK, MAX_REPLIES, COMMENT_DAYS, classify, graph, plan, record_demand, round_card, topics_of  # noqa: E402
+from facebook_post import GOLD, GRAPH, INK, MAX_REPLIES, COMMENT_DAYS, after_post, classify, graph, plan, record_demand, round_card, rupload, topics_of  # noqa: E402
+from reels import story  # noqa: E402
 
 HASHTAGS = '#ExpressEntry #CanadaImmigration #CRSscore'   # Instagram allows at most 5 hashtags per post
 
@@ -72,20 +73,37 @@ def ig_account(page, token):
     return acct['id']
 
 
-def publish(ig, token, image_url, caption, wait=2, tries=15):
-    """One picture, or a carousel when `image_url` is a list (each picture a carousel item, then one carousel post)."""
-    if isinstance(image_url, list):
+STORY_TAGS = ('Round #', 'Draw watch', 'Category spotlight', 'Week of', "Next week's forecast", 'IRCC update')  # followers' daily look
+
+
+def publish_reel(ig, token, video, caption):
+    """A Reel, sent straight to Meta (resumable upload), shown in Feed and Reels."""
+    c = graph('POST', f'{ig}/media', token, media_type='REELS', upload_type='resumable', caption=caption, share_to_feed='true')
+    rupload(f"https://rupload.facebook.com/ig-api-upload/{GRAPH.rsplit('/', 1)[1]}/{c['id']}", token, video)
+    return finish(ig, token, c['id'], wait=5, tries=60)
+
+
+def publish(ig, token, image_url, caption, wait=2, tries=15, story=False):
+    """One picture, or a carousel when `image_url` is a list (each picture a carousel item, then one carousel post);
+    with story=True, one picture as a Story (24 hours, followers first)."""
+    if story:
+        container = graph('POST', f'{ig}/media', token, image_url=image_url, media_type='STORIES')['id']
+    elif isinstance(image_url, list):
         children = [graph('POST', f'{ig}/media', token, image_url=u, is_carousel_item='true')['id'] for u in image_url]
         container = graph('POST', f'{ig}/media', token, media_type='CAROUSEL', children=','.join(children), caption=caption)['id']
     else:
         container = graph('POST', f'{ig}/media', token, image_url=image_url, caption=caption)['id']
+    return finish(ig, token, container, wait, tries)
+
+
+def finish(ig, token, container, wait, tries):
     for _ in range(tries):  # Instagram fetches and processes the picture before it can be published
         status = graph('GET', container, token, fields='status_code').get('status_code')
         if status == 'FINISHED': break
-        if status in ('ERROR', 'EXPIRED'): raise RuntimeError(f'Instagram could not process the picture ({status}).')
+        if status in ('ERROR', 'EXPIRED'): raise RuntimeError(f'Instagram could not process the media ({status}).')
         time.sleep(wait)
     else:
-        raise RuntimeError('Instagram took too long to process the picture.')
+        raise RuntimeError('Instagram took too long to process the media.')
     return graph('POST', f'{ig}/media_publish', token, creation_id=container)['id']
 
 
@@ -150,10 +168,19 @@ def main():
             print(f'Instagram not set up; would post {tag}:\n{ig_caption(caption)}\n'); continue
         try:
             cards = card()
-            jpegs = [to_jpeg(to_portrait(c)) for c in (cards if isinstance(cards, list) else [cards])]
-            urls = [host(j, card_key(f'{tag}-{i}', j)) for i, j in enumerate(jpegs)]
-            publish(ig, token, urls if isinstance(cards, list) else urls[0], ig_caption(caption))
-            print('Posted to Instagram:', tag)
+            if isinstance(cards, dict):
+                publish_reel(ig, token, cards['video'], ig_caption(caption))
+            else:
+                jpegs = [to_jpeg(to_portrait(c)) for c in (cards if isinstance(cards, list) else [cards])]
+                urls = [host(j, card_key(f'{tag}-{i}', j)) for i, j in enumerate(jpegs)]
+                publish(ig, token, urls if isinstance(cards, list) else urls[0], ig_caption(caption))
+            print('Posted to Instagram:', tag); after_post(tag)
+            if tag.startswith(STORY_TAGS) and not isinstance(cards, (dict, list)):
+                try:  # the same card as a Story, so followers see the day's forecast and news first
+                    j = story(cards); publish(ig, token, host(j, card_key(f'{tag}-story', j)), '', story=True)
+                    print('Story posted:', tag)
+                except RuntimeError as e:
+                    print('Story not posted:', e)
         except RuntimeError as e:
             print(e); failed += 1
     if ready:
