@@ -172,12 +172,16 @@ def graph(method, path, token, files=None, **params):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--site', default='site'); ap.add_argument('--preview', default='')
-    ap.add_argument('--check', action='store_true', help='only confirm the Page key works; posts nothing')
+    ap.add_argument('--check', action='store_true', help='confirm the Page key and picture upload work; nothing is shown on the Page')
     a = ap.parse_args()
     page, token = os.environ.get('FB_PAGE_ID', '').strip(), os.environ.get('FB_PAGE_TOKEN', '').strip()
     if a.check:
         if not (page and token): raise SystemExit('FB_PAGE_ID and FB_PAGE_TOKEN are not set.')
-        print('Connected to Facebook Page:', graph('GET', page, token, fields='name').get('name')); return 0
+        print('Connected to Facebook Page:', graph('GET', page, token, fields='name').get('name'))
+        last = json.load(open(f'{a.site}/data/rounds.json'))[-1]  # proves the card renders here and uploads, without showing it
+        photo = graph('POST', f'{page}/photos', token, files={'source': ('card.png', round_card(last))}, published='false')
+        graph('POST', photo['id'], token, method='delete')
+        print('Test picture uploaded unpublished and deleted: posting works.'); return 0
     load = lambda f: json.load(open(f'{a.site}/data/{f}'))
     posted = ''
     if page and token:

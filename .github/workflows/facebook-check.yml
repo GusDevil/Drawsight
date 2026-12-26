@@ -1,5 +1,5 @@
 name: facebook-check
-# Run by hand after adding the FB_PAGE_ID and FB_PAGE_TOKEN secrets: confirms the Page key works and posts nothing.
+# Run by hand after adding the FB_PAGE_ID and FB_PAGE_TOKEN secrets: confirms the Page key and a picture upload work (uploaded unpublished, then deleted).
 on:
   workflow_dispatch:
 permissions:
