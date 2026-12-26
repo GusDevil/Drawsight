@@ -217,7 +217,7 @@ class ParallelReplayTests(unittest.TestCase):
                     stat = Path(f"/proc/{pid}/stat")
                     try:
                         status = stat.read_text().split()[2]
-                    except FileNotFoundError:
+                    except (FileNotFoundError, ProcessLookupError):   # gone between the lookup and the read: stopped
                         break
                     if status == "Z":
                         break
