@@ -24,5 +24,12 @@
   ],
   "site_proof_of_funds": [
     "ircc_proof_of_funds"
+  ],
+  "site_express_entry_documents": [
+    "ircc_ee_documents",
+    "ircc_proof_of_funds"
+  ],
+  "site_immigration_scams": [
+    "ircc_representative_penalties"
   ]
 }

@@ -120,5 +120,43 @@
     "after": "2027-01-05",
     "checked": "Dec 25, 2026",
     "approved": true
+  },
+  {
+    "tag": "Messages \"from IRCC\" on social media? Read this",
+    "label": "Stay safe",
+    "title": "A message \"from IRCC\" on social media?",
+    "points": [
+      "IRCC says it will never start a conversation with you through social media",
+      "Be wary of guaranteed or faster immigration offers",
+      "You never have to pay anyone to apply: IRCC's forms and instructions are free",
+      "If you pay for help, check the person is authorized first"
+    ],
+    "caption": "Messages \"from IRCC\" on social media? Read this\nIRCC says it will never start a conversation with you through social media, and offers of guaranteed or faster immigration are a common scam sign. You can apply yourself with IRCC's free forms and instructions.\nHow to spot scams and check a representative, with IRCC's links, is in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "immigration-scams.html",
+    "sources": [
+      "ircc_representative_penalties"
+    ],
+    "after": "2027-01-05",
+    "checked": "Dec 25, 2026",
+    "approved": true
+  },
+  {
+    "tag": "Express Entry documents to start gathering now",
+    "label": "Guide",
+    "title": "Express Entry documents to start gathering",
+    "points": [
+      "Passport, language test results and proof of education (or a credential assessment)",
+      "Proof of work experience, and a job offer if you have one",
+      "Police certificates and, unless exempt, proof of funds",
+      "A provincial nomination if you applied to a provincial program"
+    ],
+    "caption": "Express Entry documents to start gathering now\nIRCC lists the documents you may need for Express Entry, from your passport and language results to police certificates and proof of funds. Some take time to get, so it helps to start early.\nThe full list with IRCC's official link is in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "express-entry-documents.html",
+    "sources": [
+      "ircc_ee_documents"
+    ],
+    "after": "2027-01-05",
+    "checked": "Dec 25, 2026",
+    "approved": true
   }
 ]
