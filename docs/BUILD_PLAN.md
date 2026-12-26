@@ -107,11 +107,11 @@ it is held until re-verified.
       200,000 (details pending); Oct 28 penalties for unauthorized paid representatives; 2027 categories
       only proposed (consultation Aug 4 - Sep 1 2026). Confirm Federal High Skilled 2027 target in IRCC's
       supplementary table before publishing it.
-- [ ] Guides, each sourced and dated, owner reviews once before first publication: how to calculate CRS
-      (factor by factor), eligibility per program incl. FSW 67-point grid, creating a profile, finding your
+- [~] Guides, each sourced and dated, owner reviews once before first publication. Done 2026-12-25: how to
+      calculate CRS (`site/how-to-calculate-crs.html`, queued as a post from 2027-01-05). Still to write: eligibility per program incl. FSW 67-point grid, creating a profile, finding your
       NOC, proof of funds, education credential assessment, language scores to points, tie-break rule,
       category eligibility, after an invitation, staying safe from fake consultants, glossary.
-- [ ] Each guide registered in `content/source_register.json`.
+- [x] Each guide registered in `content/source_register.json` (site_ entries are listed in policy-watch issues for re-checking).
 
 ## Stage 3 - Content engine, design system and packaging
 

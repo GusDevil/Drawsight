@@ -80,5 +80,26 @@
     "after": "2026-12-29",
     "checked": "Dec 25, 2026",
     "approved": true
+  },
+  {
+    "tag": "How your CRS score adds up in 2026",
+    "label": "Guide",
+    "title": "How your CRS score adds up",
+    "points": [
+      "Core factors: up to 530 points with a spouse or partner, 570 without",
+      "Spouse or partner factors: up to 40, and skill transferability: up to 100",
+      "New Labour Market Integration factor: Canadian work experience or a high-wage job offer, not both",
+      "Additional points up to 600, including 600 for a provincial nomination"
+    ],
+    "caption": "How your CRS score adds up in 2026\nYour Express Entry score has four parts: core factors, spouse or partner factors, skill transferability and additional points. Since November 3, 2026, Canadian work experience or a high-wage job offer counts under a new Labour Market Integration factor, and only one of the two is used.\nThe step-by-step guide, IRCC's official links and the CRS calculator are in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "how-to-calculate-crs.html",
+    "sources": [
+      "ircc_crs_criteria",
+      "ircc_express_entry_changes",
+      "ircc_high_wage"
+    ],
+    "after": "2027-01-05",
+    "checked": "Dec 25, 2026",
+    "approved": true
   }
 ]

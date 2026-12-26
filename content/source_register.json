@@ -1,10 +1,25 @@
 {
-  "_about": "Content item -> official source ids (see work/model_lab/source_monitor.py SOURCES) it relies on. An open policy-hold issue on any listed source pauses the item. Round cards rely only on IRCC's rounds feed, so they are never paused.",
+  "_about": "Content item -> official source ids (see work/model_lab/source_monitor.py SOURCES) it relies on. An open policy-hold issue on any listed source pauses the item. Round cards rely only on IRCC's rounds feed, so they are never paused. Items starting with site_ are site pages: they are never paused automatically, but a policy-watch issue lists them so they get re-checked.",
   "facebook_week_ahead": [
     "ircc_crs_criteria",
     "ircc_category_selection",
     "ircc_express_entry_changes",
     "ircc_high_wage",
     "ircc_ee_ministerial_instructions"
+  ],
+  "site_whats_changed": [
+    "ircc_express_entry_changes",
+    "ircc_crs_criteria",
+    "ircc_high_wage",
+    "ircc_category_selection",
+    "ircc_representative_penalties",
+    "ircc_levels",
+    "ircc_levels_supplementary_2027",
+    "ircc_category_consultations_2026"
+  ],
+  "site_how_to_calculate_crs": [
+    "ircc_crs_criteria",
+    "ircc_express_entry_changes",
+    "ircc_high_wage"
   ]
 }

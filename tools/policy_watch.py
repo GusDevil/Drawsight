@@ -119,6 +119,15 @@ def marker(key, sources=()):
     return f'<!-- {WATCH} key={key} sources={",".join(sources)} -->'
 
 
+def affected_line(source_id):
+    try:
+        reg = json.loads(REGISTER.read_text())
+    except (OSError, ValueError):
+        return ''
+    hits = sorted(k for k, v in reg.items() if not k.startswith('_') and source_id in v)
+    return f"Re-check: {', '.join(f'`{h}`' for h in hits)}.\n\n" if hits else ''
+
+
 def change_issue(source, new_sha, added, removed):
     kind = kind_of(added + removed) if (added or removed) else 'unknown'
     hold = kind not in ('other', 'unknown') or (kind == 'unknown' and source['id'] in HOLD_ON_UNKNOWN)
@@ -126,6 +135,7 @@ def change_issue(source, new_sha, added, removed):
     body = (f"**{source['topic']}** changed on the official page.\n\nSource: {source['url']}\nType: `{kind}`\n\n"
             + (f"### Added\n{quote(added)}\n\n### Removed\n{quote(removed)}\n\n" if kind != 'unknown' else
                "The previous version of the page was not saved, so the change could not be shown. Open the page and compare.\n\n")
+            + affected_line(source['id'])
             + ("**Content that relies on this page is paused** until this issue is closed. Re-verify it against the page, update it if needed, then close the issue.\n"
                if hold else "Nothing is paused. Close this issue once reviewed.\n")
             + "\nDetected automatically by DrawSight's policy watch. It never changes forecasts or site text.\n"

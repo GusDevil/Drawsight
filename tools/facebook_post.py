@@ -331,7 +331,7 @@ def main():
         except RuntimeError as e:
             print(e); failed += 1; continue
         try:  # the link goes in the first comment, which Facebook's feed favours over links in the post itself
-            graph('POST', f"{post.get('post_id') or post['id']}/comments", token, message=(f'Details and official IRCC links: {link}' if 'whats-changed' in link else f'Forecasts and your score chances: {link}'))
+            graph('POST', f"{post.get('post_id') or post['id']}/comments", token, message=(f'Details and official IRCC links: {link}' if any(k in link for k in ('whats-changed', 'how-to-')) else f'Forecasts and your score chances: {link}'))
         except RuntimeError as e:
             print('Posted without the link comment:', e)
     if page and token:

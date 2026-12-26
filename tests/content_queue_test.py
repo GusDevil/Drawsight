@@ -37,7 +37,6 @@ class QueueRules(unittest.TestCase):
 
 class QueueContent(unittest.TestCase):
     def test_every_item_is_complete_sourced_and_safe(self):
-        page = (ROOT / 'site/whats-changed.html').read_text()
         ids = {s['id'] for s in SOURCES} | {'ircc_news'}
         tags = [i['tag'] for i in QUEUE]
         self.assertEqual(len(tags), len(set(tags)))
@@ -47,8 +46,9 @@ class QueueContent(unittest.TestCase):
             self.assertIn('in the first comment.', it['caption'])
             self.assertNotIn('first comment', ig_caption(it['caption']))
             self.assertTrue(set(it['sources']) <= ids and it['sources'], it['tag'])
-            anchor = it['link'].split('#')[1]
-            self.assertIn(f'id="{anchor}"', page, it['tag'])
+            target, _, anchor = it['link'].partition('#')
+            self.assertTrue((ROOT / 'site' / target).is_file(), it['tag'])
+            if anchor: self.assertIn(f'id="{anchor}"', (ROOT / 'site' / target).read_text(), it['tag'])
             self.assertRegex(it['after'], r'^\d{4}-\d{2}-\d{2}$')
             self.assertTrue(explainer_card(it).startswith(b'\x89PNG'))
 
