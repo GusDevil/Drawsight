@@ -134,6 +134,18 @@ SOURCES = (
         "format": "html",
     },
     {
+        "id": "ircc_ee_ministerial_instructions",
+        "topic": "Express Entry ministerial instructions and amendments",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-application-management-system.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_processing_times",
+        "topic": "processing times tool page",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/check-processing-times.html",
+        "format": "html",
+    },
+    {
         "id": "ontario_pnp",
         "topic": "Ontario immigrant nomination program",
         "url": "https://www.ontario.ca/page/ontario-immigrant-nominee-program-oinp",
