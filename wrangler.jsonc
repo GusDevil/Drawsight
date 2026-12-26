@@ -16,6 +16,8 @@
   ],
   // Heartbeat (worker/index.js): starts the posting run and machine checks that GitHub's own schedule dropped.
   "triggers": { "crons": ["*/30 * * * *"] },
+  // Keep values added in the Cloudflare dashboard when a commit redeploys (the heartbeat key, even if saved as text).
+  "keep_vars": true,
   "routes": [
     { "pattern": "expressentrydrawsight.com", "custom_domain": true },
     { "pattern": "www.expressentrydrawsight.com", "custom_domain": true }
