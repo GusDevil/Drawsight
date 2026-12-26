@@ -514,7 +514,7 @@
       "ircc_fsw_requirements",
       "ircc_rounds_page"
     ],
-    "after": "2026-12-27",
+    "after": "2026-12-26",
     "checked": "Dec 26, 2026",
     "approved": true,
     "priority": 3,
@@ -539,7 +539,7 @@
       "ircc_fst_requirements",
       "ircc_language_tests"
     ],
-    "after": "2026-12-27",
+    "after": "2026-12-26",
     "checked": "Dec 26, 2026",
     "approved": true,
     "priority": 3,
@@ -564,7 +564,7 @@
     "sources": [
       "ircc_rounds_page"
     ],
-    "after": "2026-12-28",
+    "after": "2026-12-26",
     "checked": "Dec 26, 2026",
     "approved": true,
     "priority": 3,
@@ -592,7 +592,7 @@
       "ircc_crs_criteria",
       "ircc_category_selection"
     ],
-    "after": "2026-12-28",
+    "after": "2026-12-26",
     "checked": "Dec 26, 2026",
     "approved": true,
     "priority": 3,
@@ -644,7 +644,7 @@
     "sources": [
       "ircc_language_tests"
     ],
-    "after": "2026-12-29",
+    "after": "2026-12-26",
     "checked": "Dec 26, 2026",
     "approved": true,
     "priority": 3,
@@ -698,7 +698,7 @@
     "sources": [
       "ircc_eca"
     ],
-    "after": "2026-12-30",
+    "after": "2026-12-26",
     "checked": "Dec 26, 2026",
     "approved": true,
     "priority": 3,
@@ -750,7 +750,7 @@
     "sources": [
       "ircc_apply_pr"
     ],
-    "after": "2026-12-31",
+    "after": "2026-12-26",
     "checked": "Dec 26, 2026",
     "approved": true,
     "priority": 3,
@@ -774,7 +774,7 @@
     "sources": [
       "ircc_submit_profile"
     ],
-    "after": "2027-01-01",
+    "after": "2026-12-26",
     "checked": "Dec 26, 2026",
     "approved": true,
     "priority": 3,

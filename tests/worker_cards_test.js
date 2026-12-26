@@ -5,7 +5,7 @@ const fs = require('node:fs');
 (async () => {
   const source = fs.readFileSync('worker/index.js');
   const mod = await import('data:text/javascript;base64,' + source.toString('base64'));
-  const {verifyGithubToken, cards, state, go} = mod;
+  const {verifyGithubToken, cards, state, go, hit} = mod;
   const pair = await crypto.subtle.generateKey({name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256'}, true, ['sign', 'verify']);
   const jwk = {...await crypto.subtle.exportKey('jwk', pair.publicKey), kid: 'k1'};
   const keys = async () => [jwk];
@@ -63,5 +63,15 @@ const fs = require('node:fs');
   assert.equal((await click('/go/fb/x/https:%2F%2Fevil.example')).headers.get('location'), 'https://example.test/');
   assert.equal((await click('/go/zz/x/index.html')).headers.get('location'), 'https://example.test/');
   assert.equal((await click('/go/ig/bio/')).headers.get('location'), 'https://example.test/?utm_source=ig&utm_medium=social&utm_campaign=bio');
+  // anonymous visit totals: views and calculator uses by source; robots, bad input and other methods are not counted
+  const beacon = (body, ua = 'Mozilla/5.0', method = 'POST') => hit(new Request('https://example.test/hit', {method, body: method === 'POST' ? body : undefined, headers: {'user-agent': ua}}), env);
+  assert.equal((await beacon(JSON.stringify({e: 'view', p: 'calculator', s: 'fb'}))).status, 204);
+  await beacon(JSON.stringify({e: 'calc', p: 'calculator', s: 'fb'}));
+  await beacon(JSON.stringify({e: 'view', p: 'calculator', s: 'evil.example'}));
+  await beacon(JSON.stringify({e: 'view', p: '../x', s: 'fb'}));
+  await beacon(JSON.stringify({e: 'view', p: 'index', s: 'ig'}), 'Googlebot');
+  assert.equal((await beacon('', 'Mozilla/5.0', 'GET')).status, 405);
+  const v = Object.values(JSON.parse(store.get('state/visits.json')))[0];
+  assert.deepEqual(v, {'view/calculator/fb': 1, 'calc/calculator/fb': 1, 'view/calculator/other': 1});
   console.log('worker cards ok');
 })().catch(e => { console.error(e); process.exit(1); });

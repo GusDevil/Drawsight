@@ -17,6 +17,7 @@ from facebook_post import graph, kind_of  # noqa: E402
 import machine_state  # noqa: E402
 
 IG_METRICS = 'reach,saved,shares,views,total_interactions'
+FB_REACH = 'post_total_media_view_unique'   # Graph API v25 replacement for post_impressions_unique
 TORONTO = ZoneInfo('America/Toronto')
 KEEP_DAYS = 60   # one record per post (latest numbers) keeps the state well under its 256 KB cap
 
@@ -34,10 +35,17 @@ def fb_results(page, token, since):
     except RuntimeError:   # format is a nice-to-have; results are not
         posts = graph('GET', f'{page}/posts', token, limit=50, since=int(since.timestamp()), fields=base).get('data', [])
     fmt = lambda p: {'photo': 'image', 'album': 'carousel', 'video': 'reel'}.get(((p.get('attachments') or {}).get('data') or [{}])[0].get('media_type'), 'image')
-    return [tagged({'platform': 'facebook', 'id': p['id'], 'title': (p.get('message') or '').split('\n')[0][:120], 'at': p['created_time'],
+    rows = [tagged({'platform': 'facebook', 'id': p['id'], 'title': (p.get('message') or '').split('\n')[0][:120], 'at': p['created_time'],
                     'reactions': p.get('reactions', {}).get('summary', {}).get('total_count', 0),
                     'comments': p.get('comments', {}).get('summary', {}).get('total_count', 0),
                     'shares': (p.get('shares') or {}).get('count', 0)}, fmt(p)) for p in posts]
+    for r in rows:   # reach: Meta's replacement for post reach since 2026 (unique people who viewed the post's media)
+        try:
+            data = graph('GET', f"{r['id']}/insights", token, metric=FB_REACH).get('data', [])
+            r['reach'] = (data[0].get('values') or [{}])[0].get('value', 0) if data else 0
+        except RuntimeError as e:
+            print('Facebook reach unavailable:', str(e)[:120]); break
+    return rows
 
 
 def ig_results(page, token, since):
@@ -57,7 +65,7 @@ def ig_results(page, token, since):
     return out
 
 
-SRC = {'facebook': 'fb', 'instagram': 'ig', 'threads': 'th', 'bluesky': 'bs', 'telegram': 'tg'}
+SRC = {'facebook': 'fb', 'instagram': 'ig', 'threads': 'th', 'bluesky': 'bs', 'telegram': 'tg', 'youtube': 'yt', 'tiktok': 'tt'}
 
 
 def add_visits(rows, clicks):
@@ -110,7 +118,7 @@ def learn(history, today):
     - slot and format for guides per platform, only when held_out() says the leader held on the latest week
       (like is compared with like: guides with guides);
     - a fatigue guard: if the median reach per post of the last 14 days is under 70% of the 14 days before (10+ posts
-      each), the day's cap drops to 4 posts, under 50% to 3; it lifts by itself when reach recovers."""
+      each), the day's cap drops to 4 posts, under 50% to 3; it lifts by itself when reach recovers (Facebook and Instagram)."""
     out = {'slot': {}, 'format': {}, 'daily_max': {}, 'as_of': today}
     for platform in ('facebook', 'instagram'):
         guides = [r for r in history if r.get('platform') == platform and r.get('kind') == 'guide']
@@ -158,7 +166,25 @@ def readiness(followers, rows):
     return lines
 
 
-def weekly_issue(rows, today, history=(), followers=None):
+def site_use(visits, today):
+    """Last 7 days of anonymous site totals: page views and calculator uses by where the visit came from."""
+    since = (date.fromisoformat(today) - timedelta(days=7)).isoformat()
+    by = {}
+    for d, counts in visits.items():
+        if d < since: continue
+        for key, n in counts.items():
+            event, _page, src = key.split('/', 2)
+            by.setdefault(src, {'view': 0, 'calc': 0})[event] = by.setdefault(src, {'view': 0, 'calc': 0}).get(event, 0) + n
+    names = {'fb': 'Facebook', 'ig': 'Instagram', 'th': 'Threads', 'bs': 'Bluesky', 'tg': 'Telegram', 'yt': 'YouTube', 'tt': 'TikTok',
+             'direct': 'Direct or search', 'other': 'Other'}
+    lines = ['**Website use (anonymous totals, last 7 days)**', '', '| From | Page views | Calculator uses | Uses per 100 views |', '|---|---|---|---|']
+    for src, c in sorted(by.items(), key=lambda x: -x[1]['view']):
+        lines.append(f"| {names.get(src, src)} | {c['view']:,} | {c['calc']:,} | {100 * c['calc'] / c['view']:.1f} |" if c['view'] else
+                     f"| {names.get(src, src)} | 0 | {c['calc']:,} | |")
+    return lines if by else ['**Website use**: no counts yet.']
+
+
+def weekly_issue(rows, today, history=(), followers=None, visits=None):
     rows = sorted(rows, key=score, reverse=True)
     lines = [f"Posts from the 7 days to {today}, best first (website visits weigh most, then shares and saves; Instagram scores are per 100 people reached).", '',
              '| Platform | Post | Visits | Reach | Shares | Saves | Comments | Reactions | Score |', '|---|---|---|---|---|---|---|---|---|']
@@ -172,7 +198,7 @@ def weekly_issue(rows, today, history=(), followers=None):
         win = held_out(list(history), keys)
         lines.append(f"- Best {what}: {' / '.join(win[0])} (earlier average {win[1]:.1f}, latest week {win[2]:.1f}); ready to adopt." if win
                      else f"- Best {what}: not enough evidence yet (needs 3 weeks and a leader that holds on the latest week).")
-    lines += ['', *readiness(followers or {}, rows)]
+    lines += ['', *site_use(visits or {}, today), '', *readiness(followers or {}, rows)]
     lines += ['', 'The brain does not change any rule from one week of results; changes are adopted only after they win on later weeks.']
     return {'title': f'Weekly social report: week to {today}', 'body': '\n'.join(lines), 'labels': ['social-report']}
 
@@ -209,7 +235,9 @@ def main():
     if a.weekly or now.isoweekday() == 7:
         import urllib.error
         from policy_watch import gh, repo
-        issue = weekly_issue(rows, now.date().isoformat(), posts.values(), followers)
+        try: visits = machine_state.state('visits') or {}
+        except RuntimeError as e: print('Site totals unavailable:', e); visits = {}
+        issue = weekly_issue(rows, now.date().isoformat(), posts.values(), followers, visits)
         if any(i['title'] == issue['title'] for i in gh('GET', f'/repos/{repo()}/issues?labels=social-report&state=all&per_page=10') or []):
             return 0
         try: gh('POST', f'/repos/{repo()}/labels', {'name': 'social-report', 'color': '096a5c', 'description': 'Weekly social results'})

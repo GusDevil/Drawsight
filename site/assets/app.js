@@ -1,5 +1,6 @@
 /* Shared page code: layout, data loading, formatting, charts, ads and consent.
-   Each page sets <body data-page="..."> and the matching render function runs. No framework, no tracking. */
+   Each page sets <body data-page="..."> and the matching render function runs. No framework, no tracking of people:
+   only anonymous daily totals of page views and calculator uses (see count). */
 (function () {
   'use strict';
   const SITE = {
@@ -383,9 +384,20 @@
     const t = `<b>About the pool simulation.</b> This model uses fictional profiles based on published data and assumptions, not IRCC's real candidate records. Some inputs are dated or incomplete. Matching published score bands does not verify individual profiles, and future results may differ.`;
     return short ? `<details class="small muted" style="margin-top:8px"><summary>What is the pool simulation?</summary><p style="margin-top:6px">${t.replace('<b>About the pool simulation.</b> ', '')}</p></details>` : `<div class="note">${t}</div>`;
   }
-  window.DS = {simNote, SITE, $, $$, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvited, pInvitedRound, typeName, confLabel, Phi, DAYS, MON, wireTabs, headerHtml, nextCards};
+  // Anonymous totals: no cookies, no identifiers. The social platform that brought the visit (utm_source on the landing
+  // page) is kept in this tab's sessionStorage so a calculator use later in the same visit is credited to it.
+  function count(event) {
+    try {
+      const q = new URLSearchParams(location.search).get('utm_source');
+      if (q) sessionStorage.setItem('ds_src', q);
+      const page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index';
+      if (navigator.sendBeacon) navigator.sendBeacon('/hit', JSON.stringify({e: event, p: page, s: sessionStorage.getItem('ds_src') || 'direct'}));
+    } catch (e) {}
+  }
+  window.DS = {count, simNote, SITE, $, $$, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvited, pInvitedRound, typeName, confLabel, Phi, DAYS, MON, wireTabs, headerHtml, nextCards};
   document.addEventListener('DOMContentLoaded', () => {
     shell();
+    count('view');
     const fn = window.PAGES && window.PAGES[document.body.dataset.page];
     if (fn) fn().then(() => fillAds()).catch(err => {
       console.error(err);

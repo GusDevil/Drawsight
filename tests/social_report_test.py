@@ -1,6 +1,6 @@
 import unittest
 
-from tools.social_report import add_visits, held_out, kind_of, readiness, score, tagged, weekly_issue
+from tools.social_report import add_visits, held_out, kind_of, readiness, score, site_use, tagged, weekly_issue
 
 
 class Report(unittest.TestCase):
@@ -29,6 +29,11 @@ class Report(unittest.TestCase):
                                      [{'format': 'reel', 'views': 900}, {'format': 'image'}]))
         self.assertIn('Facebook: 160 followers (+60 this week)', lines)
         self.assertIn('Reels this week: 1, 900 Instagram views', lines)
+
+    def test_site_use_by_source(self):
+        lines = '\n'.join(site_use({'2027-01-09': {'view/calculator/fb': 40, 'calc/calculator/fb': 10, 'view/index/direct': 5},
+                                     '2026-12-01': {'view/index/fb': 999}}, '2027-01-10'))
+        self.assertIn('| Facebook | 40 | 10 | 25.0 |', lines); self.assertNotIn('999', lines)
 
     def test_posts_are_tagged_for_learning(self):
         r = tagged({'title': "Next week's forecast, January 6, 2027", 'at': '2027-01-06T19:23:00-05:00'}, 'image')

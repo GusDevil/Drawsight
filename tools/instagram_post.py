@@ -137,7 +137,7 @@ def answer_ig_comments(ig, token, username, media, now):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--site', default='site'); ap.add_argument('--check', action='store_true')
+    ap = argparse.ArgumentParser(); ap.add_argument('--site', default='site'); ap.add_argument('--check', action='store_true'); ap.add_argument('--launch', action='store_true')
     a = ap.parse_args()
     page, token = os.environ.get('FB_PAGE_ID', '').strip(), os.environ.get('FB_PAGE_TOKEN', '').strip()
     ready = bool(page and token) and all(os.environ.get(v) for v in OIDC_VARS)
@@ -159,7 +159,7 @@ def main():
         ig = ig_account(page, token)
         media = graph('GET', f'{ig}/media', token, fields='id,caption,timestamp', limit=25).get('data', [])
         posted = '\n'.join(m.get('caption', '') for m in media)
-    todo = plan(a.site, posted, media, datetime.now(), text='caption', when='timestamp', platform='instagram')
+    todo = plan(a.site, posted, media, datetime.now(), text='caption', when='timestamp', platform='instagram', launch=a.launch)
     if not todo: print('Nothing new to post on Instagram.')
     failed = 0
     for tag, caption, card, _link in todo:
@@ -169,6 +169,7 @@ def main():
             cards = card()
             if isinstance(cards, dict):
                 publish_reel(ig, token, cards['video'], ig_caption(caption))
+                from reels import save_pack; save_pack(tag, caption, cards['video'])
             else:
                 jpegs = [to_jpeg(to_portrait(c)) for c in (cards if isinstance(cards, list) else [cards])]
                 urls = [host(j, card_key(f'{tag}-{i}', j)) for i, j in enumerate(jpegs)]

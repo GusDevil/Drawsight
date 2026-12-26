@@ -312,3 +312,63 @@ class ReferencePosts(unittest.TestCase):
         self.assertIn('3 rounds and 9,772 invitations to apply', caption)
         self.assertIn('Canadian Experience Class: 9,000 invitations', caption)
         self.assertEqual(year_review(self.rounds, datetime(2027, 1, 4, 20)), [])
+
+
+class ContextAwareness(unittest.TestCase):
+    def test_same_dates_in_past_years_only_when_unusual(self):
+        from datetime import date
+        from tools.facebook_post import same_week_line
+        rounds = [{'date': d} for d in ('2024-01-09', '2025-01-08', '2026-01-07', '2025-12-23')]
+        self.assertEqual(same_week_line(rounds, date(2027, 1, 4)), '')              # rounds every year: nothing unusual to say
+        self.assertIn('(December 21 to December 27)', same_week_line(rounds, date(2026, 12, 21)))
+        self.assertIn('IRCC held rounds in 1 of them', same_week_line(rounds, date(2026, 12, 21)))
+
+    def test_planned_posts_on_a_freshly_announced_topic_wait(self):
+        from unittest import mock
+        import tools.facebook_post as fb
+        q = [{'tag': 'Funds guide', 'label': 'Guide', 'after': '2026-12-20', 'approved': True, 'topics': ['funds'], 'sources': ['x'],
+              'caption': 'Funds guide\\nx', 'link': 'proof-of-funds.html', 'title': 'Funds', 'points': ['p'], 'checked': 'today'}]
+        news = [{'title': 'Proof of funds amounts updated', 'summary': 'New settlement funds for Express Entry.', 'link': 'https://www.canada.ca/x', 'published': '2026-12-29'}]
+        with mock.patch.object(fb, '_news', news), mock.patch.object(fb.json, 'load', side_effect=lambda f: q if 'queue' in f.name else json.loads(open(f.name).read())), \
+             mock.patch.object(fb, 'QUEUE_FILE', fb.Path(fb.QUEUE_FILE)), mock.patch.object(fb, 'demand_counts', lambda now: {}):
+            todo = fb.plan('site', '', [], datetime(2026, 12, 29, 13, 23))
+        self.assertNotIn('Funds guide', [t[0] for t in todo])
+
+
+class Launch(unittest.TestCase):
+    def test_launch_posts_forecast_next_week_and_a_guide_whatever_the_hour(self):
+        from unittest import mock
+        import tools.facebook_post as fb
+        with mock.patch.object(fb, '_news', []), mock.patch.object(fb, 'demand_counts', lambda now: {}), \
+             mock.patch.object(fb, 'forecast_history', lambda now, save=None: None):
+            night = datetime(2026, 12, 26, 2, 15)
+            normal = [t[0] for t in fb.plan('site', '', [], night)]
+            launched = [t[0] for t in fb.plan('site', '', [], night, launch=True)]
+        self.assertEqual([t for t in normal if not t.startswith(('Round #', 'IRCC update'))], [])
+        self.assertTrue(any(t.startswith(('Category spotlight', 'Draw watch')) for t in launched))
+        self.assertIn("Next week's forecast, December 26, 2026", launched)
+        self.assertTrue(any(t in {i['tag'] for i in QUEUE} for t in launched))
+
+    def test_reel_pack_saved_once_without_links(self):
+        import tempfile, os
+        from tools.reels import save_pack
+        with tempfile.TemporaryDirectory() as d:
+            save_pack('Video: Guide X', 'Video: Guide X\nDetails are in the first comment.\nSource: IRCC.', b'mp4', folder=d)
+            save_pack('Video: Guide X', 'changed', b'other', folder=d)
+            self.assertEqual(open(os.path.join(d, 'video-guide-x.mp4'), 'rb').read(), b'mp4')
+            self.assertNotIn('first comment', open(os.path.join(d, 'video-guide-x.txt')).read())
+
+
+class VideoOnlyAndLaunchDay(unittest.TestCase):
+    item = {'tag': 'Planned A', 'label': 'Guide', 'after': '2026-12-20', 'approved': True}
+
+    def test_youtube_gets_every_guide_reel_straight_away_and_never_again(self):
+        deck = {**self.item, 'tag': 'Deck', 'slides': [{'title': 't', 'points': ['p']}], 'evergreen': True, 'caption': 'Deck\nx'}
+        got = queue_due([deck], '', [], datetime(2026, 12, 29, 13), platform='youtube')
+        self.assertEqual((got[0]['tag'], got[0]['evergreen']), ('Video: Deck', False))
+        self.assertEqual(queue_due([self.item], '', [], datetime(2026, 12, 29, 13), platform='youtube'), [])   # cards never go to YouTube
+
+    def test_a_night_launch_adds_to_the_day(self):
+        q = [self.item, {**self.item, 'tag': 'Planned B', 'label': 'Myth'}]
+        launch = [{'message': 'Planned A\nx', 'created_time': datetime(2026, 12, 26, 2, 30).astimezone().isoformat()}]
+        self.assertEqual(queue_due(q, 'Planned A', launch, datetime(2026, 12, 26, 12, 23))[0]['tag'], 'Planned B')   # midday still posts

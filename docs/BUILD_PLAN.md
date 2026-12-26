@@ -137,7 +137,11 @@ it is held until re-verified.
       Myth or Fact, data-story chart, Reel. Feed 4:5 1080x1350 with text inside the centred 3:4 grid
       crop; Reels/Stories 9:16 1080x1920, key text clear of ~14% top / 35% bottom / 6% sides (confirm on
       Meta's own page) and inside the 4:5 middle; captions burned into video; alt text everywhere.
-- [ ] Automatic design QA before posting: overflow, safe zones, minimum sizes, WCAG contrast (4.5:1 text,
+- [x] Design QA BUILT 2026-12-26 (`tests/design_qa_test.py`): WCAG AA contrast for every text colour pair, cards refuse to clip
+      text (machine text is shortened with an ellipsis instead), Reel/Story safe areas. No OCR read-back: card numbers are drawn
+      from data, not typed. New designs live: chance bars (Draw watch, weekly and next-week cards) and a category card with the
+      last 8 IRCC cutoffs.
+- [ ] (rest of) Automatic design QA before posting: overflow, safe zones, minimum sizes, WCAG contrast (4.5:1 text,
       3:1 large), colour-blind simulation, phone-size check, OCR read-back of every number and date
       against source data (any mismatch blocks the post), vision review of new templates.
 - [x] Daily rhythm for 3-5 posts a day (2026-12-26, DECISIONS.md "Format and algorithm rulebook"): morning forecast post,
@@ -157,6 +161,8 @@ it is held until re-verified.
       "when is the next round likely" (forecast, with uncertainty), recent and coming changes ("What's changed"),
       score guides (calculator), myth-busting of current rumours, staying-safe posts, data stories (pool updates,
       track record), and year-end / year-ahead pieces at the turn of the year. Rank them with the demand signals.
+- [~] Context awareness BUILT 2026-12-26 (part): planned guides sharing a topic with a fresh IRCC announcement wait up to 2 days;
+      forecast posts add how often IRCC held rounds over the same dates in each of the last 3 years when that's unusual.
 - [ ] Context awareness: every planning run reads what is happening now and re-ranks or pauses planned posts:
       new IRCC releases and policy-watch issues, rounds just held, holiday periods (no "next round" hype when IRCC
       usually pauses; check against round history first), known calendar windows (category announcements,
@@ -211,8 +217,16 @@ it is held until re-verified.
       Facebook `video_reels` start/upload/finish, Instagram REELS resumable upload; social.yml installs ffmpeg if missing.
       First live Reel not yet seen: check the social.yml log the first time a "Video:" post is due.
 - [x] Instagram Stories for rounds, forecasts and IRCC news (same card, 9:16 JPEG), built 2026-12-26.
-- [ ] YouTube uploader in dry-run until the audit passes (unaudited uploads are locked private with no
+- [x] YouTube Shorts uploader BUILT 2026-12-26 (`tools/youtube_post.py`, step in social.yml, manual `youtube-check.yml`), off until
+      YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET / YOUTUBE_REFRESH_TOKEN exist. Every guide's Reel goes as a Short (never re-uploaded);
+      YOUTUBE_PRIVACY stays `private` until the owner switches it to `public`. Owner: Google Cloud project, OAuth client with
+      youtube.upload + youtube.readonly scopes, OAuth app set to "In production" (Testing tokens expire in 7 days). The helper
+      reported YouTube's revision history (Nov 2, 2026) says unverified projects' uploads are no longer locked private: check.
+      Category 27 (Education) not confirmed with a live videoCategories call.
+- [ ] (old) YouTube uploader in dry-run until the audit passes (unaudited uploads are locked private with no
       appeal); Google OAuth app "In production" so tokens do not expire every 7 days.
+- [x] TikTok manual packs BUILT 2026-12-26: each Reel that posts is saved with a link-free caption as a `reel-packs-<run>`
+      artifact on the social.yml run (14 days), ready to upload by hand.
 - [ ] TikTok via an already-audited scheduler or the manual pack (TikTok rejects tools that only post to
       your own accounts).
 
@@ -222,6 +236,9 @@ it is held until re-verified.
 - [~] Collect per-post results (built 2026-12-25, `tools/social_report.py`, step in `social.yml`): every evening 21:00
       Toronto, Facebook reactions/comments/shares and Instagram reach/saved/shares/views/total_interactions go to
       `state/insights.json` (90 days). Still to add: link clicks, Threads/Bluesky results, Reels watch time.
+- [x] Site use BUILT 2026-12-26: `/hit` on the Worker counts anonymous page views and first calculator use per visit by source
+      (`state/visits.json`; no cookies, IDs or IPs; privacy page updated); Sunday report shows views and calculator uses per
+      100 views by platform.
 - [x] Tag links per platform/post (2026-12-26): Worker `/go/<platform>/<kind-MMDD>/<page>` counts visits into
       `state/clicks.json` (robots excluded, own pages only) and redirects with UTM tags. Still: visit -> calculator use.
 - [~] Held-out check built into the Sunday report (`held_out`: led on earlier weeks and still leads on the latest week,
@@ -256,6 +273,11 @@ it is held until re-verified.
    when fewer than 14 verified posts wait (4 a week max) from one watched official page, with word-for-word quotes,
    numbers backed by quotes, banned wording, card fit and an independent check. Drafts need approval until 20 in a row
    are approved, then publish automatically (owner can still label `draft-rejected`). First live run: check its log.
+0b. Owner asked (2026-12-26) to be reminded on Monday Dec 28 about the email list (item 10: double opt-in, CASL
+   consent/identification/unsubscribe within 10 business days, sending service account and a mailing address or PO box).
+   A reminder is scheduled. Do not build it before the owner's okay.
+0c. Launch 2026-12-26 ~01:45 Toronto: social.yml dispatched with launch=true (forecast, next week's forecast, a guide,
+   Stories now); posts before 8:00 don't use up the day's slots, so the normal schedule continued.
 1. Check the first posts went out on Facebook and Instagram (social.yml runs, the Page, @drawsight): Sat Dec 26 Category
    spotlight (morning), next week's forecast (19:xx), Sunday cutoff board (15:xx), explainers from Dec 27; Stories; the
    first "Video:" Reel (CRS guide, 3+ days after its carousel); `state/insights.json` and `state/clicks.json`.
@@ -290,3 +312,6 @@ it is held until re-verified.
 - 2026-12-26 (later): writer and checker (off until ANTHROPIC_API_KEY, planned Jan 1); 8 new guides, independently fact-checked
   by a separate agent against canada.ca with all corrections applied; durable post log and evergreen rotation; learning
   adoption and fatigue guard; Facebook Page Stories; Reel progress bar; what-next questions; 5 new official sources.
+- 2026-12-26 (night): site use counts, new forecast card designs, design QA, Facebook reach (post_total_media_view_unique),
+  stale-topic waits, same-dates history, YouTube Shorts uploader (off), TikTok packs, launch switch; whole verified library
+  eligible from Dec 26; launched live on the owner's word.

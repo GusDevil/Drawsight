@@ -4,12 +4,17 @@ name: social
 # secrets exist), answers questions, hides service sellers and checks IRCC's news feed. Runs never overlap, so
 # nothing posts twice. Posting failures never block anything else.
 on:
+  workflow_dispatch:
+    inputs:
+      launch:
+        description: "Post today's forecast, next week's forecast and a guide now, whatever the hour"
+        type: boolean
+        default: false
   workflow_run:
     workflows: [machine]
     types: [completed]
   schedule:
     - cron: '23 * * * *'
-  workflow_dispatch:
 permissions:
   contents: read
   issues: write     # policy-watch and machine-alert issues, and reading policy holds
@@ -39,18 +44,26 @@ jobs:
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
-        run: python3 tools/facebook_post.py --site site
+        run: python3 tools/facebook_post.py --site site ${{ inputs.launch && '--launch' || '' }}
       - name: Instagram
         continue-on-error: true
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
-        run: python3 tools/instagram_post.py --site site
+        run: python3 tools/instagram_post.py --site site ${{ inputs.launch && '--launch' || '' }}
       - name: Threads
         continue-on-error: true
         env:
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
         run: python3 tools/threads_post.py --site site
+      - name: YouTube
+        continue-on-error: true
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY: private
+        run: python3 tools/youtube_post.py --site site
       - name: Bluesky
         continue-on-error: true
         env:
@@ -63,6 +76,13 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
         run: python3 tools/telegram_post.py --site site
+      - name: Keep Reel packs for posting by hand (TikTok)
+        if: hashFiles('packs/*.mp4') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: reel-packs-${{ github.run_id }}
+          path: packs/
+          retention-days: 14
       - name: Measure results (evenings) and weekly report (Sundays)
         continue-on-error: true
         env:

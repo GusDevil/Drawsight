@@ -1,0 +1,21 @@
+name: youtube-check
+# Run by hand after adding the YouTube secrets: refreshes the token and names the channel. Nothing is uploaded.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TZ: America/Toronto
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install pillow==13.0.0
+      - name: Check the YouTube connection
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python3 tools/youtube_post.py --check

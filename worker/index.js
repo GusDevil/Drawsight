@@ -158,7 +158,7 @@ async function state(request, env, path, keys = githubJwks) {
 
 // Social links go through /go/<platform>/<post>/<page>: one click is counted (for the machine's results report) and
 // the visitor lands on the page. Only our own pages are allowed (no open redirect); link-preview robots are not counted.
-const GO_PATH = /^\/go\/(fb|ig|th|bs|tg)\/([a-z0-9-]{1,40})\/([a-z0-9-]{0,60}(?:\.html)?)$/;
+const GO_PATH = /^\/go\/(fb|ig|th|bs|tg|yt|tt)\/([a-z0-9-]{1,40})\/([a-z0-9-]{0,60}(?:\.html)?)$/;
 const ROBOT = /bot|crawl|spider|slurp|facebookexternalhit|facebot|preview|whatsapp|telegram|bluesky|cardyb|embedly|curl|python/i;
 const CLICK_DAYS = 60;
 
@@ -183,7 +183,34 @@ async function go(request, env, path, ctx) {
   return new Response(null, {status: 302, headers: {location: target.toString(), 'cache-control': 'private, no-store'}});
 }
 
-export { publicData, verifyGithubToken, cards, state, go };
+// Anonymous site totals: a page view or a calculator use adds 1 to a daily count (no cookies, no IDs, no IP kept), with the
+// social platform that brought the visit, so the machine can see which posts bring useful visits, not just clicks.
+const HIT_EVENTS = new Set(['view', 'calc']);
+const HIT_SOURCES = new Set(['fb', 'ig', 'th', 'bs', 'tg', 'yt', 'tt', 'direct']);
+
+async function hit(request, env, ctx) {
+  if (request.method !== 'POST') return new Response('Method not allowed', {status: 405});
+  const text = (await request.text()).slice(0, 300);
+  let body; try { body = JSON.parse(text); } catch { return new Response(null, {status: 204}); }
+  const page = String(body.p || ''), event = String(body.e || '');
+  if (!HIT_EVENTS.has(event) || !/^[a-z0-9-]{1,40}$/.test(page) || !env.CARDS || ROBOT.test(request.headers.get('user-agent') || '')) {
+    return new Response(null, {status: 204});
+  }
+  const src = HIT_SOURCES.has(String(body.s)) ? String(body.s) : 'other';
+  // shortcut: read-modify-write can drop a count when two land at once; move to Workers Analytics Engine or D1 past ~30k views a day
+  const add = (async () => {
+    const object = await env.CARDS.get('state/visits.json');
+    const visits = object ? JSON.parse(await new Response(object.body).text()) : {};
+    const day = new Date().toISOString().slice(0, 10), key = `${event}/${page}/${src}`;
+    visits[day] = visits[day] || {}; visits[day][key] = (visits[day][key] || 0) + 1;
+    for (const d of Object.keys(visits).sort().slice(0, -CLICK_DAYS)) delete visits[d];
+    await env.CARDS.put('state/visits.json', JSON.stringify(visits), {httpMetadata: {contentType: 'application/json'}});
+  })().catch(error => console.error('Visit not counted', error));
+  if (ctx && ctx.waitUntil) ctx.waitUntil(add); else await add;
+  return new Response(null, {status: 204, headers: {'cache-control': 'no-store'}});
+}
+
+export { publicData, verifyGithubToken, cards, state, go, hit };
 
 export default {
   async fetch(request, env, ctx) {
@@ -201,6 +228,7 @@ export default {
     if (path.startsWith('/cards/')) return cards(request, env, path);
     if (path.startsWith('/state/')) return state(request, env, path);
     if (path.startsWith('/go/')) return go(request, env, path, ctx);
+    if (path === '/hit') return hit(request, env, ctx);
     if (path === '/meta.json') path = '/data/meta.json';
     if (path.startsWith('/data/')) {
       const name = path.slice('/data/'.length);

@@ -58,3 +58,15 @@ def reel(cards, words):
                  '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-ac', '2', '-t', f'{total:.2f}', '-movflags', '+faststart', str(out)]
         subprocess.run(args, check=True)
         return out.read_bytes()
+
+
+def save_pack(tag, caption, video, folder='packs'):
+    """A ready-to-post pack for platforms posted by hand (TikTok until an approved route exists): the Reel and its caption
+    (no links; 'link in bio'), saved for the workflow to keep as a downloadable artifact. Once per Reel."""
+    import re
+    from instagram_post import ig_caption
+    name = re.sub(r'[^a-z0-9]+', '-', tag.lower()).strip('-')[:60]
+    out = Path(folder); out.mkdir(exist_ok=True)
+    if (out / f'{name}.mp4').exists(): return
+    (out / f'{name}.mp4').write_bytes(video)
+    (out / f'{name}.txt').write_text(ig_caption(caption) + '\n')

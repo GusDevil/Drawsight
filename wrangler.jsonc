@@ -7,7 +7,7 @@
   "assets": {
     "directory": "./site",
     "binding": "ASSETS",
-    "run_worker_first": ["/geo", "/meta.json", "/data/*", "/cards/*", "/state/*", "/go/*"],
+    "run_worker_first": ["/geo", "/meta.json", "/data/*", "/cards/*", "/state/*", "/go/*", "/hit"],
     "not_found_handling": "404-page"
   },
   // Social cards for Instagram and other platforms (served at /cards/, uploads only from this repo's GitHub Actions).
