@@ -4,8 +4,10 @@
 Two kinds of post, each a picture card with a short caption and the site link in the first comment:
 - every new IRCC round: its result and how DrawSight's forecast before it did;
 - every Monday morning: the rounds expected that week, with each one's chance and forecast cutoff.
+It also answers questions in comments with the matching DrawSight page (never personal advice) and hides comments
+selling immigration services. A comment the Page has already replied to or hidden is never handled again.
 Needs FB_PAGE_ID and FB_PAGE_TOKEN (a long-lived Page access token with pages_manage_posts, pages_read_engagement,
-pages_show_list and pages_manage_engagement). Without them it posts nothing and saves previews in --preview.
+pages_show_list, pages_manage_engagement and pages_read_user_content). Without them it posts nothing and saves previews in --preview.
 The Page's own recent posts are the record of what was posted (each carries "Round #N" or "Week of ..."), so a
 failed or repeated run never posts the same thing twice.
 Usage: facebook_post.py [--check] [--site site] [--preview DIR]
@@ -146,6 +148,66 @@ def week_card(monday, items):
     return png(im)
 
 
+# ---------- comments ----------
+
+SCAM = re.compile(r'whats\s?app|telegram|wa\.me|t\.me/|\+\d[\d\s().-]{7,}\d|\b\d{3}[\s.-]?\d{3}[\s.-]?\d{4}\b|'  # contact channels, phones
+                  r'\b(dm|inbox|message|contact|call|text) (me|us)\b|apply through (me|us)|our (agency|consultancy|office)|'
+                  r'we (can )?help you (get|with)', re.I)  # people selling services
+QUESTION = re.compile(r'\?|^\s*(how|when|what|will|can|could|is|are|does|do|should|where|which|why|any)\b', re.I)
+PERSONAL = re.compile(r"\b(will i|would i|should i|am i|do i (have|stand|qualify)|my chances|my (crs|score|points) (is|are|of)|"
+                      r"i (have|got|scored) (a |an )?\d)", re.I)  # asking about their own case
+TOPICS = [(r'health|nurs|caregiver|doctor|physician', 'healthcare-draws.html', 'the latest healthcare forecasts and draw history'),
+          (r'french|fran[cç]ais|francophone|\btef\b|\btcf\b', 'french-draws.html', 'the latest French-language forecasts and draw history'),
+          (r'\bpnp\b|provinc|nominat', 'pnp-draws.html', 'the latest PNP forecasts and draw history'),
+          (r'\bcec\b|canadian experience', 'cec-draws.html', 'the latest CEC forecasts and draw history'),
+          (r'\bstem\b', 'stem-draws.html', 'the latest STEM forecasts and draw history'),
+          (r'trade', 'trade-draws.html', 'the latest trades forecasts and draw history'),
+          (r'calculat|\bcrs\b|points|score', 'calculator.html', 'the CRS score calculator')]
+NOT_ADVICE = 'DrawSight is independent: not IRCC, and not immigration advice.'
+COMMENT_DAYS, MAX_REPLIES = 7, 10
+
+
+def classify(text):
+    """('hide', None) for service selling, ('reply', text) for a question, ('skip', None) otherwise."""
+    if not text or not text.strip(): return 'skip', None
+    if SCAM.search(text): return 'hide', None
+    if not QUESTION.search(text): return 'skip', None
+    url, what = HOME + 'forecasts.html', 'the latest forecasts for every category'
+    for pat, page, desc in TOPICS:
+        if re.search(pat, text, re.I):
+            url, what = HOME + page, desc; break
+    if PERSONAL.search(text):
+        return 'reply', (f"We can't advise on individual cases, but you can compare your score with the expected cutoffs here: {url} "
+                         f"Enter your score in the CRS calculator ({HOME}calculator.html) and the forecasts show your chance in each round. "
+                         "For advice on your own profile, please speak with a licensed immigration consultant (CICC register) "
+                         f"or a lawyer. {NOT_ADVICE}")
+    return 'reply', f"Thanks for asking! You'll find {what} here: {url} {NOT_ADVICE}"
+
+
+def comment_actions(comments, page_id):
+    """Turn a post's top-level comments into (comment id, action, reply) for those not handled yet."""
+    out = []
+    for c in comments:
+        if (c.get('from') or {}).get('id') == page_id or c.get('is_hidden'): continue          # our own, or already hidden
+        if any((r.get('from') or {}).get('id') == page_id for r in (c.get('comments') or {}).get('data', [])): continue  # answered
+        action, reply = classify(c.get('message', ''))
+        if action != 'skip': out.append((c['id'], action, reply))
+    return out
+
+
+def answer_comments(page, token, posts, now):
+    done = 0
+    for post in posts:
+        if datetime.fromisoformat(post['created_time'][:19]) < now - timedelta(days=COMMENT_DAYS): continue
+        comments = graph('GET', f"{post['id']}/comments", token, filter='toplevel', limit=50,
+                         fields='id,message,is_hidden,from{id},comments.limit(25){from{id}}').get('data', [])
+        for cid, action, reply in comment_actions(comments, page):
+            if done >= MAX_REPLIES: return
+            if action == 'hide': graph('POST', cid, token, is_hidden='true'); print('Hid a comment selling services')
+            else: graph('POST', f'{cid}/comments', token, message=reply); print('Answered a question')
+            done += 1
+
+
 # ---------- Facebook ----------
 
 def graph(verb, path, token, files=None, **params):
@@ -181,14 +243,19 @@ def main():
         last = json.load(open(f'{a.site}/data/rounds.json'))[-1]  # proves the card renders here and uploads, without showing it
         photo = graph('POST', f'{page}/photos', token, files={'source': ('card.png', round_card(last))}, published='false')
         graph('POST', photo['id'], token, method='delete')
-        print('Test picture uploaded unpublished and deleted: posting works.'); return 0
+        print('Test picture uploaded unpublished and deleted: posting works.')
+        for post in graph('GET', f'{page}/posts', token, fields='id', limit=1).get('data', []):  # read-only
+            graph('GET', f"{post['id']}/comments", token, fields='id,message,from{id}', limit=1)
+            print('Reading comments works.')
+        return 0
     load = lambda f: json.load(open(f'{a.site}/data/{f}'))
-    posted = ''
+    posted, posts = '', []
     if page and token:
-        posted = '\n'.join(p.get('message', '') for p in graph('GET', f'{page}/posts', token, fields='message', limit=25).get('data', []))
+        posts = graph('GET', f'{page}/posts', token, fields='id,message,created_time', limit=25).get('data', [])
+        posted = '\n'.join(p.get('message', '') for p in posts)
     todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, datetime.now())
-    if not todo: print('Nothing new to post.'); return 0
     failed = 0
+    if not todo: print('Nothing new to post.')
     for tag, caption, card, link in todo:
         if not (page and token):
             print(f'Facebook not set up; would post {tag}:\n{caption}\n')
@@ -205,6 +272,11 @@ def main():
             graph('POST', f"{post.get('post_id') or post['id']}/comments", token, message=f'Forecasts and your score chances: {link}')
         except RuntimeError as e:
             print('Posted without the link comment:', e)
+    if page and token:
+        try:
+            answer_comments(page, token, posts, datetime.now())
+        except RuntimeError as e:  # comments never stop the posts
+            print('Comment handling stopped:', e)
     return 1 if failed else 0
 
 

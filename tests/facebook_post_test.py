@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime
 
-from tools.facebook_post import due, round_card, round_post, week_card, week_items
+from tools.facebook_post import classify, comment_actions, due, round_card, round_post, week_card, week_items
 
 R = [{'n': 460, 'date': '2026-12-16', 'type': 'French', 'name': 'French language proficiency', 'size': 6000, 'cutoff': 424},
      {'n': 461, 'date': '2026-12-17', 'type': 'Researchers', 'name': 'Researchers', 'size': 500, 'cutoff': 518},
@@ -45,6 +45,27 @@ class FacebookPostTest(unittest.TestCase):
     def test_cards_render(self):
         for data in (round_card(R[0], S['live'][0]), round_card(R[1]), week_card(W['monday'], week_items(W))):
             self.assertTrue(data.startswith(b'\x89PNG'))
+
+
+    def test_comment_replies_link_the_right_page_and_never_advise(self):
+        a, r = classify('When is the next healthcare draw?')
+        self.assertEqual(a, 'reply'); self.assertIn('healthcare-draws.html', r); self.assertIn('not immigration advice', r)
+        a, r = classify('My CRS is 480, will I get invited in the French draw?')
+        self.assertIn("can't advise on individual cases", r); self.assertIn('french-draws.html', r); self.assertIn('licensed', r)
+        self.assertEqual(classify('Thanks for the update!'), ('skip', None))
+
+    def test_service_sellers_are_hidden_but_honest_questions_are_not(self):
+        for t in ('For PR help WhatsApp +254 712 345 678', 'DM me for guaranteed ITA', 'call 416-555-1234'):
+            self.assertEqual(classify(t)[0], 'hide', t)
+        for t in ('Is an ITA guaranteed at 500?', 'Round #461 on 2026-12-17 was 518?'):
+            self.assertEqual(classify(t)[0], 'reply', t)
+
+    def test_each_comment_is_handled_once(self):
+        cs = [{'id': 'a', 'message': 'Any CEC draw soon?'},
+              {'id': 'b', 'message': 'Any CEC draw soon?', 'comments': {'data': [{'from': {'id': 'P'}}]}},  # already answered
+              {'id': 'c', 'message': 'Forecasts: https://x', 'from': {'id': 'P'}},                            # our own link comment
+              {'id': 'd', 'message': 'WhatsApp me', 'is_hidden': True}]                                       # already hidden
+        self.assertEqual([(i, act) for i, act, _ in comment_actions(cs, 'P')], [('a', 'reply')])
 
 
 if __name__ == '__main__':
