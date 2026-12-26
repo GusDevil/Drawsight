@@ -1,0 +1,169 @@
+# DrawSight social and content build plan
+
+Living plan for the social media, content and accuracy build agreed with the owner on 2026-12-25.
+Whoever continues this work (a new Claude session or GitHub Copilot) starts here, works top to bottom,
+and ticks boxes in this file in the same commit as the work. Read `.github/copilot-instructions.md` first.
+
+Status key: `[x]` done and live, `[~]` built but waiting on an owner step, `[ ]` not started.
+
+## Non-negotiable rules
+
+1. Zero errors. Every factual sentence links to an official source (IRCC / Government of Canada first) and
+   carries the date it was checked. Numbers are read from the source, never typed by hand.
+2. Never biased toward the outcome anyone would like. Forecast claims show their real uncertainty.
+3. A model, timing or format change is adopted only if it beats the current rule on data it was not
+   fitted to (held-out weeks). Policy news never changes forecasts or model weights automatically.
+4. Legal line (owner is not an RCIC; this is not legal advice, see the 2026-12-25 discussion):
+   - general information for everyone only; never advice about one person's case;
+   - never charge, accept tips, sell "premium" help or take referral fees for helping individuals;
+   - never help anyone put false information on a profile;
+   - "DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice." on posts;
+   - no Government of Canada symbols (Canada wordmark, Arms, flag symbol); recreate screens as our own
+     mock-ups instead of filming canada.ca or a real IRCC account;
+   - label AI-made media where a platform requires it; disclose that replies are automated;
+   - a one-time review of the content rules by an immigration lawyer before video is monetized at scale.
+5. Platform rules: no engagement bait, no bought engagement, no duplicate Pages or fake accounts, no
+   reposting others' content, no auto-posting in Facebook Groups, no mass-produced pages (Google
+   "scaled content abuse").
+6. Repo is public: no secrets, no private IRCC data (RTS xlsx, NOC-level counts), no owner personal details.
+7. Do not push while a `machine` workflow run is in progress. Do not force-push or rewrite history.
+8. No access workaround for IRCC (relays, headless browsers) and no circumventing robots.txt, logins or
+   paywalls. The Wayback Machine is off limits.
+9. Ship only finished, tested pieces to `main`, so a stop mid-build never breaks the live machine.
+
+## What already exists (do not rebuild)
+
+| Piece | Where | Notes |
+|---|---|---|
+| Draw detection, forecasts, site build | `.github/workflows/machine.yml`, `work/pipeline/` | every 30 min weekdays; full rebuild ~70 min when identity inputs change |
+| Official source monitor (31 sources, sha256 change detection) | `work/model_lab/source_monitor.py` | runs daily inside `research-cycle.yml`; approved hosts only |
+| Facebook posting (round cards, Monday "Week ahead") | `tools/facebook_post.py`, step in `machine.yml` | Pillow 1080x1080 cards, link in first comment |
+| Facebook comment replies and scam hiding | `tools/facebook_post.py` (`classify`, `answer_comments`) | max 10 actions per run |
+| Facebook connection check | `.github/workflows/facebook-check.yml` | manual |
+| Site guides | `site/*.html` (calculator, crs-cutoff-guide, express-entry-process, readiness, 6 category pages) | |
+
+Secrets in use (names only): `FB_PAGE_ID`, `FB_PAGE_TOKEN`, `SOURCE_ARCHIVE_*`.
+
+## Owner steps (no code)
+
+- [ ] Set the Meta app "EXPRESS ENTRY DRAW SIGHT" to Live. Until then Page posts are visible only to app
+      roles. First automatic post: Monday 2027-01-04 outlook.
+- [ ] Rename the Page to "DrawSight - Canada Express Entry Draw Forecasts"; picture, cover, About text
+      with the independence line, "Learn more" button, pinned post.
+- [ ] Test contact@expressentrydrawsight.com forwarding.
+- [ ] Instagram: professional account, linked to the Page (needed for stage 4).
+- [ ] Google Cloud project + YouTube channel; submit the YouTube API audit early (stage 5).
+- [ ] Book a one-time immigration-lawyer review of the content rules before monetized video.
+
+## Stage 1 - Accuracy engine ("Policy watch")
+
+Goal: a real change on a watched official page reaches the owner the same day, and content that relies on
+it is held until re-verified.
+
+- [ ] Read what changed, not just that it changed: extract the main text of changed HTML sources from the
+      before/after snapshots, drop cosmetic lines ("Date modified", build numbers, whitespace), diff.
+- [ ] Sort each meaningful change: `crs_rules`, `category`, `program_rules`, `numbers`, `draws`, `other`.
+- [ ] New IRCC news releases detected from the Atom feed every machine run (30 min), filtered to
+      Express Entry / permanent residence / CRS / categories / levels / PNP / representatives.
+- [ ] Alert: one GitHub issue per change (label `policy-watch`), stating source, link, type, added and
+      removed text. GitHub notifies the owner by email. Issues double as the de-duplication state.
+- [ ] Hold: `content/source_register.json` maps each content item to the sources it relies on. An open
+      issue labelled `policy-hold` on one of those sources pauses that content; closing the issue after
+      re-verification releases it. The Monday outlook is held on CRS-rule or category changes.
+- [ ] Widen sources (each checked as official and allowed first): proof of funds, processing times,
+      Canada Gazette ministerial instructions, provincial Express Entry streams beyond Ontario,
+      language-test equivalency tables. Include the provincial data collection discussed 2026-12-25.
+- [ ] Tests for text extraction, cosmetic filter, classification, news filter, de-duplication and hold.
+
+## Stage 2 - Guide library and "What's changed" hub (needs a Claude session: every sentence is verified)
+
+- [ ] "What's changed" page with three labelled sections: In effect / Confirmed coming / Proposed.
+      Seed facts (verified 2026-12-25): Nov 3 2026 CRS changes (Labour Market Integration factor, job
+      offer points back, no LMIA needed, LMIA adds no points, FSW/FST offers any TEER 0-3, select "positive
+      LMIA" workaround); Nov 17 researchers changes; Nov 5 2027-2029 levels plan (380,000 PR/year,
+      economic >64%, PNP and AIP up, francophone 9.5/10.5/12%); one-time 2027 transition for up to
+      200,000 (details pending); Oct 28 penalties for unauthorized paid representatives; 2027 categories
+      only proposed (consultation Aug 4 - Sep 1 2026). Confirm Federal High Skilled 2027 target in IRCC's
+      supplementary table before publishing it.
+- [ ] Guides, each sourced and dated, owner reviews once before first publication: how to calculate CRS
+      (factor by factor), eligibility per program incl. FSW 67-point grid, creating a profile, finding your
+      NOC, proof of funds, education credential assessment, language scores to points, tie-break rule,
+      category eligibility, after an invitation, staying safe from fake consultants, glossary.
+- [ ] Each guide registered in `content/source_register.json`.
+
+## Stage 3 - Content engine, design system and packaging
+
+- [ ] Design system sheet: navy/gold, Atkinson Hyperlegible, type scale with phone minimums, spacing grid,
+      colour-blind-safe up/down colours, chart style matching the site, own icons, fixed date + source +
+      mark on factual cards. Owner approves samples before the live look changes.
+- [ ] One renderer for stills and video (Remotion `renderStill` + video), Pillow cards kept as fallback.
+- [ ] Templates: Draw Day card, Week Ahead, Policy Watch, guide carousel (cover, steps, "check yours"),
+      Myth or Fact, data-story chart, Reel. Feed 4:5 1080x1350 with text inside the centred 3:4 grid
+      crop; Reels/Stories 9:16 1080x1920, key text clear of ~14% top / 35% bottom / 6% sides (confirm on
+      Meta's own page) and inside the 4:5 middle; captions burned into video; alt text everywhere.
+- [ ] Automatic design QA before posting: overflow, safe zones, minimum sizes, WCAG contrast (4.5:1 text,
+      3:1 large), colour-blind simulation, phone-size check, OCR read-back of every number and date
+      against source data (any mismatch blocks the post), vision review of new templates.
+- [ ] Series and timing rules: events post immediately; follow-ups ("what it means" 2-4 h later, "check
+      your score" next day); weekly quotas per series; priority news > draw > follow-up > scheduled >
+      evergreen; daily cap; no filler; candidate scoring (urgency, reach of impact, demand, freshness,
+      learned format performance).
+- [ ] Starting Facebook week (Toronto time): Monday outlook; Tue-Thu one guide alternating ~08:00 and
+      ~12:00; Friday Myth or Fact / data story; light Saturday, nothing Sunday. Start 1/day, rise to 2/day
+      as the library grows. Instagram 3-5 feed posts/week to start.
+- [ ] Approval queue for policy posts (first months); post log; one pause switch for everything; daily
+      summary to the owner.
+- [ ] Optional machine-written explainers (needs an Anthropic API key and owner budget cap): drafts only,
+      approval required.
+- [ ] Ready-to-post packs (video/image + caption) for platforms that cannot be automated (WhatsApp
+      Channel, TikTok until approved).
+- [ ] Growth pieces: forecast-vs-actual on every draw post; "send to a friend" card designs; optional
+      faster IRCC polling only in forecast draw windows (owner approval); optional on-device "my score vs
+      latest cutoff" share card on the calculator (site change, owner approval).
+
+## Stage 4 - Free platforms
+
+- [ ] Image host: Cloudflare R2 bucket on a custom subdomain (e.g. cards.expressentrydrawsight.com), not
+      r2.dev. Upload with the S3 API.
+- [ ] Instagram: container + publish via Graph API, `image_url` from R2; 100 API posts / 24 h; feed 4:5.
+- [ ] Threads (same Meta app, Threads use case): 250 posts/24 h, 1,000 replies/24 h, 500 chars, max 5
+      links. One test post to confirm visibility before App Review.
+- [ ] Telegram channel: bot as admin, alerts only.
+- [ ] Bluesky: app password; reply only when someone tags or replies to us (opt-in rule).
+- [ ] Comment handling and scam hiding on each platform, reusing `classify`.
+
+## Stage 5 - Video
+
+- [ ] Remotion templates: draw (8-20 s), outlook, accuracy, explainers; captions; mock-up screens only.
+- [ ] Reels on Facebook and Instagram.
+- [ ] YouTube uploader in dry-run until the audit passes (unaudited uploads are locked private with no
+      appeal); Google OAuth app "In production" so tokens do not expire every 7 days.
+- [ ] TikTok via an already-audited scheduler or the manual pack (TikTok rejects tools that only post to
+      your own accounts).
+
+## Stage 6 - Measurement and learning
+
+- [ ] Collect per-post results (reach, sends/shares, saves, watch time, link clicks) from each platform.
+- [ ] Tag links per platform/post; measure post -> visit -> calculator use.
+- [ ] Bandit testing (mostly exploit, some explore) over time slots, formats and design variants within
+      the design system; compare like with like, per person reached; adopt only after held-out weeks win.
+- [ ] Fatigue guard: lower frequency when reach per post or follower growth falls or hides/unfollows rise.
+- [ ] Demand signals: forecasts, policy changes, calendar windows, repeated comment questions, page visits.
+- [ ] Weekly report to the owner.
+
+## Stage 7 - Approval and paid platforms
+
+- [ ] YouTube Shorts once the audit passes.
+- [ ] X on an owner-set monthly cap (pay-per-use: $0.015 per post, $0.20 with a link, USD, Feb 2026 pricing).
+- [ ] LinkedIn Page if the Community Management API review approves; manual otherwise.
+- [ ] TikTok when a route is approved.
+
+## Other open items from earlier work
+
+- Stage-1 readiness checks from the blueprint (awaiting owner yes).
+- Owner: ATI informal request email; GitHub Support purge request for old commits.
+- One unpublished test photo left on the Facebook Page by a failed check run (not public).
+
+## Log
+
+- 2026-12-25: plan written. Facebook posting and comment handling already live.
