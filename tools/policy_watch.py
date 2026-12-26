@@ -207,6 +207,21 @@ def open_new(issues_to_open, dry=False):
     return opened
 
 
+def alert(key, title, body):
+    """Open one `machine-alert` issue (GitHub emails the owner) unless an open one with this key exists. Never raises."""
+    if not (os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')):
+        print('Alert (not sent, no token):', title); return False
+    try:
+        if key in keys_in(gh('GET', f'/repos/{repo()}/issues?labels=machine-alert&state=open&per_page=100') or []): return False
+        try: gh('POST', f'/repos/{repo()}/labels', {'name': 'machine-alert', 'color': 'b60205', 'description': 'The machine needs the owner'})
+        except urllib.error.HTTPError as e:
+            if e.code != 422: raise
+        gh('POST', f'/repos/{repo()}/issues', {'title': title, 'body': f'{body}\n\n{marker(key)}', 'labels': ['machine-alert']})
+        print('Alert opened:', title); return True
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        print('Alert could not be opened:', e); return False
+
+
 def from_report(state_dir):
     report = json.loads((state_dir / 'latest_report.json').read_text())
     snap = lambda sha: (state_dir / 'snapshots' / sha).read_bytes() if sha and (state_dir / 'snapshots' / sha).is_file() else None

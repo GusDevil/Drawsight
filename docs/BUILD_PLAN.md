@@ -52,9 +52,25 @@ Secrets in use (names only): `FB_PAGE_ID`, `FB_PAGE_TOKEN`, `SOURCE_ARCHIVE_*`.
 - [ ] Rename the Page to "DrawSight - Canada Express Entry Draw Forecasts"; picture, cover, About text
       with the independence line, "Learn more" button, pinned post.
 - [ ] Test contact@expressentrydrawsight.com forwarding.
-- [ ] Instagram: professional account, linked to the Page (needed for stage 4).
+- [~] Instagram: professional account (done 2026-12-25), linked to the Page (needed for stage 4).
 - [ ] Google Cloud project + YouTube channel; submit the YouTube API audit early (stage 5).
 - [ ] Book a one-time immigration-lawyer review of the content rules before monetized video.
+
+### Page token (never-expiring) - used by Facebook and Instagram
+
+The token stored on 2026-12-25 expired the same day (found by instagram-check), so it was a short-lived token.
+A Page token taken from a long-lived user token does not expire:
+1. developers.facebook.com/tools/explorer: app "EXPRESS ENTRY DRAW SIGHT"; Get User Access Token with
+   pages_manage_posts, pages_read_engagement, pages_manage_engagement, pages_manage_metadata, pages_show_list,
+   pages_read_user_content, business_management, instagram_basic, instagram_content_publish; in the dialog allow the
+   DrawSight Page and its Instagram account.
+2. Click the blue "i" next to the token, then "Open in Access Token Tool"; at the bottom click "Extend Access Token"
+   (a 60-day user token). Copy it.
+3. Back in the Explorer, paste that token in the Access Token field and run GET `me/accounts?fields=name,access_token`.
+   Copy the DrawSight Page's `access_token`.
+4. Check it in the Access Token Debugger: Type Page, Expires Never, scopes include the Instagram permissions.
+5. GitHub: Settings > Secrets and variables > Actions > FB_PAGE_TOKEN > Update. Never paste it in chat.
+6. Run facebook-check and instagram-check. A refused token opens a `machine-alert` issue (emailed to the owner).
 
 ## Stage 1 - Accuracy engine ("Policy watch")
 

@@ -164,6 +164,7 @@ TOPICS = [(r'health|nurs|caregiver|doctor|physician', 'healthcare-draws.html', '
           (r'trade', 'trade-draws.html', 'the latest trades forecasts and draw history'),
           (r'calculat|\bcrs\b|points|score', 'calculator.html', 'the CRS score calculator')]
 NOT_ADVICE = 'DrawSight is independent: not IRCC, and not immigration advice.'
+TOKEN_HELP = "The Facebook Page token was refused, so DrawSight cannot post to Facebook or Instagram until it is replaced. Make a new never-expiring Page token (steps in docs/BUILD_PLAN.md, 'Page token'), update the FB_PAGE_TOKEN secret, run the facebook-check workflow, then close this issue."
 COMMENT_DAYS, MAX_REPLIES = 7, 10
 
 
@@ -251,7 +252,13 @@ def main():
     load = lambda f: json.load(open(f'{a.site}/data/{f}'))
     posted, posts = '', []
     if page and token:
-        posts = graph('GET', f'{page}/posts', token, fields='id,message,created_time', limit=25).get('data', [])
+        try:
+            posts = graph('GET', f'{page}/posts', token, fields='id,message,created_time', limit=25).get('data', [])
+        except RuntimeError as e:
+            if 'access token' in str(e).lower():
+                from policy_watch import alert
+                alert('facebook-token', 'Facebook Page token refused: posting stopped', f'{e}\n\n' + TOKEN_HELP)
+            raise
         posted = '\n'.join(p.get('message', '') for p in posts)
     todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, datetime.now())
     if any(tag.startswith('Week of') for tag, *_ in todo):
