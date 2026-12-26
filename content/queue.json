@@ -223,5 +223,154 @@
       "eligibility",
       "cec"
     ]
+  },
+  {
+    "tag": "Myth: an LMIA still adds CRS points",
+    "label": "Myth or fact",
+    "title": "Myth: an LMIA still adds CRS points",
+    "points": [
+      "Since November 3, 2026, an LMIA no longer adds CRS points or priority",
+      "A job offer no longer needs an LMIA to count for eligibility or points",
+      "Job offer points depend on a high-wage occupation: 100, 70 or 50 points",
+      "Canadian work experience or a job offer counts, not both"
+    ],
+    "caption": "Myth: an LMIA still adds CRS points\nFact: since November 3, 2026, having a Labour Market Impact Assessment (LMIA) no longer gives extra CRS points or priority, and a qualifying job offer no longer needs one. Job offer points now depend on the offer being in a high-wage occupation.\nThe details and IRCC's official links are in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "whats-changed.html#crs-november-2026",
+    "sources": [
+      "ircc_express_entry_changes",
+      "ircc_crs_criteria"
+    ],
+    "after": "2026-12-26",
+    "checked": "Dec 25, 2026",
+    "approved": true,
+    "priority": 4,
+    "topics": [
+      "changes",
+      "crs"
+    ]
+  },
+  {
+    "tag": "What counts as a high-wage occupation for CRS points?",
+    "label": "Guide",
+    "title": "What is a high-wage occupation?",
+    "points": [
+      "IRCC keeps a list of high-wage occupations based on wage data from the previous 3 years",
+      "A job offer earns 100 points at twice the median wage, 70 at 1.5 times, 50 at 1.3 times",
+      "Canadian experience in a high-wage occupation can add up to 70 points",
+      "Who qualifies can change when IRCC updates the list"
+    ],
+    "caption": "What counts as a high-wage occupation for CRS points?\nSince November 3, 2026, the CRS rewards Canadian work experience or a job offer in a high-wage occupation. IRCC keeps the list of high-wage occupations, based on wage data from the previous three years.\nThe details and IRCC's official links are in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "how-to-calculate-crs.html#labour-market-integration",
+    "sources": [
+      "ircc_high_wage",
+      "ircc_crs_criteria"
+    ],
+    "after": "2026-12-26",
+    "checked": "Dec 25, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "crs",
+      "changes"
+    ]
+  },
+  {
+    "tag": "Researchers: Express Entry category changes from November 17",
+    "label": "What's changed",
+    "title": "Researchers category: what changed on Nov 17",
+    "points": [
+      "New eligibility rules for the researchers category took effect on November 17, 2026",
+      "Professors and lecturers (NOC 41200): stipend-funded work can now count",
+      "Teaching and research assistants (NOC 41201) are no longer eligible for the category",
+      "Check IRCC's category page for the full rules"
+    ],
+    "caption": "Researchers: Express Entry category changes from November 17\nIRCC changed eligibility for its Researchers with Canadian work experience category on November 17, 2026: stipend-funded work can now count for university professors and lecturers, and post-secondary teaching and research assistants are no longer eligible.\nThe details and IRCC's official links are in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "whats-changed.html#researchers-november-2026",
+    "sources": [
+      "ircc_express_entry_changes",
+      "ircc_category_selection"
+    ],
+    "after": "2026-12-26",
+    "checked": "Dec 25, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "changes",
+      "stem"
+    ]
+  },
+  {
+    "tag": "Up to 200,000 people in Canada may get a path to PR in 2027",
+    "label": "What's coming",
+    "title": "A one-time path to PR in 2027",
+    "points": [
+      "Announced with the 2027-2029 levels plan on November 5, 2026",
+      "Up to 200,000 people already living in Canada, in two cohorts",
+      "Workers cohort: up to 100,000, identified by provinces and territories",
+      "IRCC has not published the full rules yet"
+    ],
+    "caption": "Up to 200,000 people in Canada may get a path to PR in 2027\nWith the 2027-2029 levels plan, IRCC announced a time-limited measure to help up to 200,000 people already living in Canada become permanent residents in 2027, in a workers cohort and a humanitarian cohort. The rules are not published yet.\nThe details and IRCC's official links are in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "whats-changed.html#levels-2027-2029",
+    "sources": [
+      "ircc_levels",
+      "ircc_levels_supplementary_2027",
+      "ircc_news"
+    ],
+    "after": "2026-12-26",
+    "checked": "Dec 25, 2026",
+    "approved": true,
+    "priority": 4,
+    "topics": [
+      "timing",
+      "pnp"
+    ]
+  },
+  {
+    "tag": "Canadian Experience Class: what work does not count",
+    "label": "Guide",
+    "title": "CEC: what work doesn't count",
+    "points": [
+      "Work while studying full-time, including co-op terms",
+      "Self-employment (with an exception for some physicians)",
+      "Volunteer work and unpaid internships",
+      "Work done without authorization to work in Canada"
+    ],
+    "caption": "Canadian Experience Class: what work does not count\nThe Canadian Experience Class needs at least 1 year of paid skilled work in Canada (TEER 0 to 3) in the 3 years before you apply, while authorized to work. Some work does not count, according to IRCC.\nThe details and IRCC's official links are in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "express-entry-programs.html#cec",
+    "sources": [
+      "ircc_cec_requirements"
+    ],
+    "after": "2026-12-26",
+    "checked": "Dec 25, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "cec",
+      "eligibility"
+    ]
+  },
+  {
+    "tag": "French speakers and Express Entry: what the 2027-2029 plan says",
+    "label": "What's coming",
+    "title": "French speakers: what the 2027-2029 plan says",
+    "points": [
+      "French-speaking immigration outside Quebec: 9.5% of admissions in 2027",
+      "Rising to 10.5% in 2028 and 12% in 2029",
+      "Strong French can add up to 50 additional CRS points",
+      "See recent French-language rounds and forecasts on DrawSight"
+    ],
+    "caption": "French speakers and Express Entry: what the 2027-2029 plan says\nIRCC's 2027-2029 levels plan sets French-speaking immigration outside Quebec at 9.5% of permanent resident admissions in 2027, rising to 12% in 2029. Strong French can also add up to 50 additional CRS points.\nThe details and IRCC's official links are in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "french-draws.html",
+    "sources": [
+      "ircc_levels",
+      "ircc_crs_criteria"
+    ],
+    "after": "2026-12-26",
+    "checked": "Dec 25, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "french"
+    ]
   }
 ]

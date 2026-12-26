@@ -289,6 +289,7 @@ def explainer_card(it):
         for line in lines:
             d.text((120, y), line, font=font(38), fill=PAPER); y += 48
         y += 22
+    if y > 915: raise ValueError(f"Card text overflows into the footer: {it['title'][:60]}")   # design QA: never clip text
     d.text((80, 955), it.get('source_line') or f"Source: IRCC, checked {it['checked']}. Not immigration advice.", font=font(30), fill=SOFT, anchor='ls')
     return png(im)
 
