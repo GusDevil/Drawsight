@@ -96,7 +96,8 @@ def main():
     failed = 0
     for tag, caption, card, link in todo:
         try:
-            jpeg = to_jpeg(to_portrait(card()))
+            cards = card()
+            jpeg = to_jpeg(to_portrait(cards[0] if isinstance(cards, list) else cards))   # shortcut: first card only, Threads carousels later
             publish(f"v1.0/{me['id']}", token, host(jpeg, card_key(tag, jpeg)), thread_text(caption, link))
             print('Posted to Threads:', tag)
         except RuntimeError as e:

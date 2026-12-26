@@ -85,6 +85,11 @@ class QueueContent(unittest.TestCase):
             if anchor: self.assertIn(f'id="{anchor}"', (ROOT / 'site' / target).read_text(), it['tag'])
             self.assertRegex(it['after'], r'^\d{4}-\d{2}-\d{2}$')
             self.assertTrue(explainer_card(it).startswith(b'\x89PNG'))
+            if it.get('slides'):
+                from tools.facebook_post import carousel_cards
+                cards = carousel_cards(it)
+                self.assertEqual(len(cards), len(it['slides']) + 1)
+                self.assertLessEqual(len(cards), 10)   # Instagram carousels hold at most 10
             known = {t for t, _ in DEMAND_TOPICS}
             self.assertTrue(it.get('topics') and set(it['topics']) <= known, it['tag'])
 

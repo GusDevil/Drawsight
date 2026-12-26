@@ -61,7 +61,8 @@ def main():
         if not ready:
             print(f'Telegram not set up; would post {tag}:\n{tg_caption(caption, link)}\n'); continue
         try:
-            bot('sendPhoto', token, {'chat_id': channel, 'caption': tg_caption(caption, link)[:1024]}, photo=card())
+            cards = card()
+            bot('sendPhoto', token, {'chat_id': channel, 'caption': tg_caption(caption, link)[:1024]}, photo=cards[0] if isinstance(cards, list) else cards)
             done = (done + [{'tag': tag, 'at': datetime.now().astimezone().isoformat()}])[-KEEP:]
             state('telegram', {'posted': done})
             print('Posted to Telegram:', tag)

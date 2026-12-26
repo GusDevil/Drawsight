@@ -73,7 +73,12 @@ def ig_account(page, token):
 
 
 def publish(ig, token, image_url, caption, wait=2, tries=15):
-    container = graph('POST', f'{ig}/media', token, image_url=image_url, caption=caption)['id']
+    """One picture, or a carousel when `image_url` is a list (each picture a carousel item, then one carousel post)."""
+    if isinstance(image_url, list):
+        children = [graph('POST', f'{ig}/media', token, image_url=u, is_carousel_item='true')['id'] for u in image_url]
+        container = graph('POST', f'{ig}/media', token, media_type='CAROUSEL', children=','.join(children), caption=caption)['id']
+    else:
+        container = graph('POST', f'{ig}/media', token, image_url=image_url, caption=caption)['id']
     for _ in range(tries):  # Instagram fetches and processes the picture before it can be published
         status = graph('GET', container, token, fields='status_code').get('status_code')
         if status == 'FINISHED': break
@@ -144,8 +149,10 @@ def main():
         if not ready:
             print(f'Instagram not set up; would post {tag}:\n{ig_caption(caption)}\n'); continue
         try:
-            jpeg = to_jpeg(to_portrait(card()))
-            publish(ig, token, host(jpeg, card_key(tag, jpeg)), ig_caption(caption))
+            cards = card()
+            jpegs = [to_jpeg(to_portrait(c)) for c in (cards if isinstance(cards, list) else [cards])]
+            urls = [host(j, card_key(f'{tag}-{i}', j)) for i, j in enumerate(jpegs)]
+            publish(ig, token, urls if isinstance(cards, list) else urls[0], ig_caption(caption))
             print('Posted to Instagram:', tag)
         except RuntimeError as e:
             print(e); failed += 1

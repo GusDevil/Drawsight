@@ -55,6 +55,15 @@ class Publishing(unittest.TestCase):
             self.assertEqual(ig.publish('ig1', 't', 'https://cards.example/x.jpg', 'cap', wait=0), 'm1')
         self.assertEqual(calls, [('POST', 'ig1/media'), ('GET', 'c1'), ('GET', 'c1'), ('POST', 'ig1/media_publish')])
 
+    def test_carousel_items_then_one_carousel_post(self):
+        calls = []
+        replies = iter([{'id': 'i1'}, {'id': 'i2'}, {'id': 'c1'}, {'status_code': 'FINISHED'}, {'id': 'm1'}])
+        def fake(verb, path, token, **kw):
+            calls.append((verb, path, kw.get('media_type'), kw.get('is_carousel_item'))); return next(replies)
+        with mock.patch.object(ig, 'graph', fake):
+            self.assertEqual(ig.publish('ig1', 't', ['https://x/1.jpg', 'https://x/2.jpg'], 'cap', wait=0), 'm1')
+        self.assertEqual(calls[:3], [('POST', 'ig1/media', None, 'true'), ('POST', 'ig1/media', None, 'true'), ('POST', 'ig1/media', 'CAROUSEL', None)])
+
     def test_processing_error_stops(self):
         replies = iter([{'id': 'c1'}, {'status_code': 'ERROR'}])
         with mock.patch.object(ig, 'graph', lambda *a, **k: next(replies)):

@@ -58,7 +58,7 @@ def record(tag, caption, link, blob, now):
     text, (a, b) = post_text(tag, link)
     return {'$type': 'app.bsky.feed.post', 'text': text, 'createdAt': now.isoformat().replace('+00:00', 'Z'), 'langs': ['en'],
             'facets': [{'index': {'byteStart': a, 'byteEnd': b}, 'features': [{'$type': 'app.bsky.richtext.facet#link', 'uri': link}]}],
-            'embed': {'$type': 'app.bsky.embed.images', 'images': [{'image': blob, 'alt': caption[:2000]}]}}
+            'embed': {'$type': 'app.bsky.embed.images', 'images': [{'image': b, 'alt': caption[:2000]} for b in (blob if isinstance(blob, list) else [blob])]}}
 
 
 def main():
@@ -85,9 +85,11 @@ def main():
         if not session:
             print(f'Bluesky not set up; would post {tag}:\n{post_text(tag, link)[0]}\n'); continue
         try:
-            blob = xrpc('com.atproto.repo.uploadBlob', session['accessJwt'], raw=jpeg_under_limit(card()), ctype='image/jpeg')['blob']
+            cards = card()
+            blobs = [xrpc('com.atproto.repo.uploadBlob', session['accessJwt'], raw=jpeg_under_limit(c), ctype='image/jpeg')['blob']
+                     for c in (cards if isinstance(cards, list) else [cards])[:4]]   # Bluesky allows up to 4 pictures
             xrpc('com.atproto.repo.createRecord', session['accessJwt'], body={
-                'repo': session['did'], 'collection': 'app.bsky.feed.post', 'record': record(tag, caption, link, blob, datetime.now(timezone.utc))})
+                'repo': session['did'], 'collection': 'app.bsky.feed.post', 'record': record(tag, caption, link, blobs, datetime.now(timezone.utc))})
             print('Posted to Bluesky:', tag)
         except RuntimeError as e:
             print(e); failed += 1

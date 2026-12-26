@@ -159,8 +159,15 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
 
 
 def queued(it):
-    """A queue item as a post (tag, caption, card maker, link)."""
-    return (it['tag'], it['caption'], lambda: explainer_card(it), HOME + it['link'])
+    """A queue item as a post (tag, caption, card maker, link). Items with `slides` become carousels: the maker
+    returns a list of cards (summary first, then one card per slide), which every poster handles."""
+    return (it['tag'], it['caption'], (lambda: carousel_cards(it)) if it.get('slides') else (lambda: explainer_card(it)), HOME + it['link'])
+
+
+def carousel_cards(it):
+    n = len(it['slides'])
+    return [explainer_card(it)] + [explainer_card({'label': f"{it['label']}  ·  {i}/{n}", 'title': sl['title'], 'points': sl['points'],
+                                                   'checked': it['checked']}) for i, sl in enumerate(it['slides'], 1)]
 
 
 NEWS_POST = re.compile(r'express entry|comprehensive ranking|\bcrs\b|category-based|invitations? to apply|immigration levels|'
@@ -482,7 +489,13 @@ def main():
                 (Path(a.preview) / f"{re.sub(r'[^A-Za-z0-9]+', '-', tag)}.png").write_bytes(card())
             continue
         try:
-            post = graph('POST', f'{page}/photos', token, files={'source': ('card.png', card())}, caption=caption)
+            cards = card()
+            if isinstance(cards, list):  # carousel: unpublished photos attached to one post
+                ids = [graph('POST', f'{page}/photos', token, files={'source': ('card.png', c)}, published='false')['id'] for c in cards]
+                post = graph('POST', f'{page}/feed', token, message=caption,
+                             **{f'attached_media[{i}]': json.dumps({'media_fbid': x}) for i, x in enumerate(ids)})
+            else:
+                post = graph('POST', f'{page}/photos', token, files={'source': ('card.png', cards)}, caption=caption)
             print('Posted', tag)
         except RuntimeError as e:
             print(e); failed += 1; continue

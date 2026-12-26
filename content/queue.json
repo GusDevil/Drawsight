@@ -127,6 +127,44 @@
     "priority": 3,
     "topics": [
       "crs"
+    ],
+    "slides": [
+      {
+        "title": "The four parts of your score",
+        "points": [
+          "Core factors: up to 530 points with a spouse or partner, 570 without",
+          "Spouse or partner factors: up to 40",
+          "Skill transferability: up to 100",
+          "Additional points: up to 600"
+        ]
+      },
+      {
+        "title": "Labour Market Integration (since Nov 3, 2026)",
+        "points": [
+          "Canadian work experience or a high-wage job offer counts, not both",
+          "Experience: up to 140 points with a spouse or partner, 150 without",
+          "High-wage job offer: 100, 70 or 50 points",
+          "No LMIA needed, and an LMIA adds no points"
+        ]
+      },
+      {
+        "title": "Additional points",
+        "points": [
+          "Provincial or territorial nomination: 600",
+          "Strong French: 25 or 50",
+          "Post-secondary education in Canada: 15 or 30",
+          "A brother or sister in Canada: 15"
+        ]
+      },
+      {
+        "title": "Work out your own score",
+        "points": [
+          "Gather your age, education, language results and work history",
+          "Convert test results to CLB or NCLC levels",
+          "Pick one Labour Market Integration option",
+          "Compare with cutoffs from the same kind of round"
+        ]
+      }
     ]
   },
   {
@@ -150,6 +188,43 @@
     "priority": 3,
     "topics": [
       "funds"
+    ],
+    "slides": [
+      {
+        "title": "Who needs proof of funds",
+        "points": [
+          "Federal Skilled Worker and Federal Skilled Trades applicants",
+          "Not needed for the Canadian Experience Class",
+          "Not needed if you are authorized to work in Canada and have a valid job offer"
+        ]
+      },
+      {
+        "title": "How much you need (CAD)",
+        "points": [
+          "1 person: $15,263",
+          "2 people: $19,001",
+          "3 people: $23,360",
+          "4 people: $28,362"
+        ]
+      },
+      {
+        "title": "Bigger families (CAD)",
+        "points": [
+          "5 people: $32,168",
+          "6 people: $36,280",
+          "7 people: $40,392",
+          "Each additional person: $4,112"
+        ]
+      },
+      {
+        "title": "What counts",
+        "points": [
+          "Available when you apply and when your visa is issued",
+          "Not borrowed from another person",
+          "Property equity does not count",
+          "A joint account with a spouse coming with you counts"
+        ]
+      }
     ]
   },
   {

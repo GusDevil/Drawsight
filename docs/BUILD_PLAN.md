@@ -125,6 +125,8 @@ it is held until re-verified.
 - [ ] One renderer for stills and video (Remotion `renderStill` + video), Pillow cards kept as fallback.
 - [~] Interim (2026-12-25): Instagram posts every card in 4:5 (1080x1350, `to_portrait`), text inside the 3:4 grid
       area; Facebook keeps 1:1. Explainer card template (`explainer_card`) for planned posts.
+- [~] Carousels (2026-12-25): queue items with `slides` post as Facebook multi-photo posts, Instagram carousels
+      (max 10) and up to 4 Bluesky pictures; Threads/Telegram use the first card. CRS and proof-of-funds guides have slides.
 - [ ] Templates: Draw Day card, Week Ahead, Policy Watch, guide carousel (cover, steps, "check yours"),
       Myth or Fact, data-story chart, Reel. Feed 4:5 1080x1350 with text inside the centred 3:4 grid
       crop; Reels/Stories 9:16 1080x1920, key text clear of ~14% top / 35% bottom / 6% sides (confirm on
