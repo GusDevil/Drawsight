@@ -32,15 +32,19 @@ def instagram(page, token, tag, dry):
     return gone
 
 
-def telegram(token, channel, tag, dry):
-    """Recent channel posts reach the bot as updates (about 24 hours); older ones must be deleted in the app."""
+def telegram(token, channel, tag, dry, log=None):
+    """The machine's own posts by the message ids it saved when it sent them (log: its Telegram post log); posts made in the app
+    reach the bot as updates (about 24 hours). Telegram lets a bot delete its channel posts for 48 hours; older ones go in the app."""
     from telegram_post import bot
-    gone = 0
+    found = [i for d in (log or []) if d.get('tag') == tag for i in d.get('ids', [])]
     for u in bot('getUpdates', token, {'allowed_updates': ['channel_post']}):
         post = u.get('channel_post') or {}
         if first(post.get('caption') or post.get('text')) == tag and ('@' + (post.get('chat') or {}).get('username', '')).lower() == channel.lower():
-            if not dry: bot('deleteMessage', token, {'chat_id': channel, 'message_id': post['message_id']})
-            print(('Would remove' if dry else 'Removed'), 'Telegram message', post['message_id']); gone += 1
+            found.append(post['message_id'])
+    gone = 0
+    for message_id in dict.fromkeys(found):
+        if not dry: bot('deleteMessage', token, {'chat_id': channel, 'message_id': message_id})
+        print(('Would remove' if dry else 'Removed'), 'Telegram message', message_id); gone += 1
     return gone
 
 
@@ -56,7 +60,12 @@ def main():
         n += instagram(page, token, tag, a.dry_run)
     tg, ch = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip(), os.environ.get('TELEGRAM_CHANNEL', '').strip()
     if tg and ch:
-        try: n += telegram(tg, ch, tag, a.dry_run)
+        try:
+            from instagram_post import state
+            log = (state('telegram') or {}).get('posted', [])
+        except Exception as e:   # without the log only posts seen as updates can be found
+            print('Telegram post log unreadable:', e); log = []
+        try: n += telegram(tg, ch, tag, a.dry_run, log)
         except RuntimeError as e: print('Telegram:', e)
     print(f'{n} post(s) matched "{tag}".')
     return 0

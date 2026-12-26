@@ -252,6 +252,16 @@ import pandas as pd
 T = pd.read_csv(f'{W}/ee_model/data/ircc_rounds.csv', parse_dates=['date']).sort_values(['date', 'round'])
 last = T.iloc[-1]
 fresh = T[T['round'] > int(st.get('last_round_seen', last['round']))]
+# ---- 1b. draw-week grid: follow IRCC when its draw weeks move to the other fortnight (as over the 2024 and 2025 New Year breaks) ----
+if len(fresh):
+    import draw_grid as DG
+    with open(f'{L}/config.json') as f: grid_cfg = json.load(f)
+    moved = DG.follow(T.date, grid_cfg.get('draw_grid_anchor', '2026-11-23'))
+    if moved:
+        print(f"GRID MOVED {grid_cfg.get('draw_grid_anchor')} -> {moved}"); grid_cfg['draw_grid_anchor'] = moved
+        grid_cfg['draw_grid_since'] = str((pd.Timestamp(moved) - pd.Timedelta(days=14)).date())   # the first week of the new fortnight
+        with open(f'{L}/config.json', 'w') as f: json.dump(grid_cfg, f, indent=1)
+        st['grid_moved'] = dict(to=moved, at=NOW())
 
 # ---- 2. learn ----
 if len(fresh):

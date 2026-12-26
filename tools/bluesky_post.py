@@ -79,7 +79,7 @@ def main():
     entries = [{'text': seen(r), 'createdAt': r.get('createdAt', '')} for r in feed]
     posted = '\n'.join(e['text'] for e in entries)
     todo = plan(a.site, posted, entries, datetime.now(), text='text', when='createdAt', platform='bluesky')
-    if not todo: print('Nothing new to post on Bluesky.')
+    if not todo: print('Nothing new to post on Bluesky.' + ('' if session else ' (Bluesky is not set up yet.)'))
     failed = 0
     for tag, caption, card, link in todo:
         if not session:

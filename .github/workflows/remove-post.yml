@@ -12,6 +12,7 @@ on:
         default: false
 permissions:
   contents: read
+  id-token: write   # reads the machine's Telegram post log (message ids) on the site Worker
 jobs:
   remove:
     runs-on: ubuntu-latest

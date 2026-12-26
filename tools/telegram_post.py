@@ -45,16 +45,22 @@ def bot(method, token, fields=None, photo=None, files=None):
         raise RuntimeError(f"Telegram refused {method}: HTTP {e.code} {json.loads(e.read() or b'{}').get('description', '')}") from None
 
 
+def ids(result):
+    """Message ids from a send result (one message, or an album's list), kept so remove_post can delete them later."""
+    return [m['message_id'] for m in (result if isinstance(result, list) else [result]) if isinstance(m, dict) and 'message_id' in m]
+
+
 def send(token, channel, cards, text):
     """Every card (an album when there are several) and the whole text: captions over Telegram's 1,024 characters go in
-    a message right after the pictures, never cut short."""
+    a message right after the pictures, never cut short. Returns the message ids."""
     short = text if len(text) <= 1024 else text.split('\n')[0]
     if len(cards) == 1:
-        bot('sendPhoto', token, {'chat_id': channel, 'caption': short}, photo=cards[0])
+        sent = ids(bot('sendPhoto', token, {'chat_id': channel, 'caption': short}, photo=cards[0]))
     else:
         media = [{'type': 'photo', 'media': f'attach://p{i}', **({'caption': short} if i == 0 else {})} for i in range(len(cards[:10]))]
-        bot('sendMediaGroup', token, {'chat_id': channel, 'media': json.dumps(media)}, files={f'p{i}': c for i, c in enumerate(cards[:10])})
-    if short != text: bot('sendMessage', token, {'chat_id': channel, 'text': text[:4096], 'link_preview_options': {'is_disabled': True}})
+        sent = ids(bot('sendMediaGroup', token, {'chat_id': channel, 'media': json.dumps(media)}, files={f'p{i}': c for i, c in enumerate(cards[:10])}))
+    if short != text: sent += ids(bot('sendMessage', token, {'chat_id': channel, 'text': text[:4096], 'link_preview_options': {'is_disabled': True}}))
+    return sent
 
 
 def main():
@@ -79,12 +85,12 @@ def main():
         try:
             quiz = next((q for q in json.load(open(QUEUE_FILE)) if q['tag'] == tag and q.get('options')), None) if tag.startswith('Quiz: ') else None
             if quiz:   # Telegram's own quiz poll: people answer in the channel and see the explanation
-                bot('sendPoll', token, {'chat_id': channel, 'question': quiz['title'][:300], 'options': [{'text': o[:100]} for o in quiz['options']],
-                                        'type': 'quiz', 'correct_option_id': quiz['answer'], 'explanation': quiz['explanation'][:200], 'is_anonymous': True})
+                sent = ids(bot('sendPoll', token, {'chat_id': channel, 'question': quiz['title'][:300], 'options': [{'text': o[:100]} for o in quiz['options']],
+                                                   'type': 'quiz', 'correct_option_id': quiz['answer'], 'explanation': quiz['explanation'][:200], 'is_anonymous': True}))
             else:
                 cards = card()
-                send(token, channel, cards if isinstance(cards, list) else [cards], tg_caption(caption, track(link, 'tg', tag, datetime.now())))
-            done = (done + [{'tag': tag, 'at': datetime.now().astimezone().isoformat()}])[-KEEP:]
+                sent = send(token, channel, cards if isinstance(cards, list) else [cards], tg_caption(caption, track(link, 'tg', tag, datetime.now())))
+            done = (done + [{'tag': tag, 'at': datetime.now().astimezone().isoformat(), 'ids': sent}])[-KEEP:]
             state('telegram', {'posted': done})
             print('Posted to Telegram:', tag); after_post(tag, 'telegram')
         except (RuntimeError, ValueError) as e:   # one bad post never stops the others

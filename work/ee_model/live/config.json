@@ -48,6 +48,7 @@
  "p_cec_before_hc": 0.5,
  "p_cec_before_hc_note": "Dec 2 2026: 0.73 (3 of 3 2026 healthcare rounds had a CEC round days before) lowered to 0.5: no CEC round since Oct 15 (7 weeks) while PNP, French, Transport and STEM rounds resumed after Nov 3. Independent review 2 flagged it; worth ~0.3 points on the healthcare cutoff.",
  "draw_grid_anchor": "2026-11-23",
+ "draw_grid_since": "2025-01-06",
  "hc_selection_inflation": 1.26,
  "hc_selection_inflation_note": "nested LOO RMSE incl. model selection (3.64) / LOO RMSE of the chosen spec (2.88), Nov 25 2026 test on 10 rounds",
  "weekcall_prior_strength": 8,

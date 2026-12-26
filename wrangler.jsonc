@@ -14,6 +14,8 @@
   "r2_buckets": [
     { "binding": "CARDS", "bucket_name": "drawsight-cards" }
   ],
+  // Heartbeat (worker/index.js): starts the posting run and machine checks that GitHub's own schedule dropped.
+  "triggers": { "crons": ["*/30 * * * *"] },
   "routes": [
     { "pattern": "expressentrydrawsight.com", "custom_domain": true },
     { "pattern": "www.expressentrydrawsight.com", "custom_domain": true }

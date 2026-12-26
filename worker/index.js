@@ -210,7 +210,44 @@ async function hit(request, env, ctx) {
   return new Response(null, {status: 204, headers: {'cache-control': 'no-store'}});
 }
 
-export { publicData, verifyGithubToken, cards, state, go, hit };
+// ---------- heartbeat: GitHub drops scheduled runs under load (Dec 25-26 2026: 0 of 5 hourly social slots and 2 of 22 weekday machine
+// slots ran), so every 30 minutes this starts the posting run when it has not run for 55 minutes, and a machine check in the machine's
+// weekday hours when the machine has not run for 40. Does nothing until the GH_DISPATCH_TOKEN secret exists (a fine-grained token for
+// this repository only, Actions: read and write). Only starts runs; never passes secrets or content.
+const GH_API = 'https://api.github.com/repos/GusDevil/Drawsight/actions/workflows';
+const BUSY = new Set(['queued', 'in_progress', 'waiting', 'pending', 'requested']);
+const toronto = now => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'America/Toronto', weekday: 'short', hour: 'numeric', hourCycle: 'h23'})
+    .formatToParts(now).map(x => [x.type, x.value]));
+  return {weekday: p.weekday, hour: Number(p.hour)};
+};
+const BEAT = [
+  {file: 'social.yml', minutes: 55, inputs: {}, when: () => true},
+  // the machine's own schedule: every 30 minutes, 8:00 to 22:30 Toronto time, Monday to Friday
+  {file: 'machine.yml', minutes: 40, inputs: {mode: 'check'},
+   when: now => { const t = toronto(now); return !['Sat', 'Sun'].includes(t.weekday) && t.hour >= 8 && t.hour <= 22; }},
+];
+
+async function heartbeat(env, now = new Date(), fetchFn = fetch) {
+  if (!env.GH_DISPATCH_TOKEN) return [];
+  const headers = {authorization: `Bearer ${env.GH_DISPATCH_TOKEN}`, accept: 'application/vnd.github+json',
+    'user-agent': 'drawsight-heartbeat', 'x-github-api-version': '2022-11-28'};
+  const started = [];
+  for (const job of BEAT) {
+    if (!job.when(now)) continue;
+    const res = await fetchFn(`${GH_API}/${job.file}/runs?per_page=1`, {headers});
+    if (!res.ok) { console.error('Heartbeat could not read runs', job.file, res.status); continue; }
+    const run = ((await res.json()).workflow_runs || [])[0];
+    if (run && (BUSY.has(run.status) || now - new Date(run.created_at) < job.minutes * 60000)) continue;
+    const sent = await fetchFn(`${GH_API}/${job.file}/dispatches`, {method: 'POST', headers: {...headers, 'content-type': 'application/json'},
+      body: JSON.stringify({ref: 'main', inputs: job.inputs})});
+    if (sent.status === 204) started.push(job.file);
+    else console.error('Heartbeat could not start', job.file, sent.status);
+  }
+  return started;
+}
+
+export { publicData, verifyGithubToken, cards, state, go, hit, heartbeat };
 
 export default {
   async fetch(request, env, ctx) {
@@ -257,5 +294,8 @@ export default {
       }
     }
     return env.ASSETS.fetch(request);
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(heartbeat(env, new Date(event.scheduledTime)));
   },
 };

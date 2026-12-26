@@ -62,6 +62,10 @@ Secrets in use (names only): `FB_PAGE_ID`, `FB_PAGE_TOKEN`, `SOURCE_ARCHIVE_*`. 
 - [ ] Instagram account type must be Business (not Creator) for Stories by API; if Stories fail in the social.yml log
       ("Story not posted"), switch the professional account type to Business in Instagram settings.
 - [ ] Google Cloud project + YouTube channel; submit the YouTube API audit early (stage 5).
+- [ ] Heartbeat key (2026-12-26): GitHub drops scheduled runs under load, so the site Worker starts them every 30 minutes
+      once it has a key. GitHub > Settings > Developer settings > Fine-grained tokens: repository GusDevil/Drawsight only,
+      permission Actions: Read and write, no other permission. Save it in Cloudflare > Workers & Pages > drawsight >
+      Settings > Variables and Secrets as a Secret named GH_DISPATCH_TOKEN. Never paste it in chat.
 - [ ] Optional, not a blocker (owner has no lawyer; 2026-12-26): ask IRCC in writing whether ad-funded general
       information counts as "consideration" under IRPA s.91; Claude can draft the question. Safeguards stay in place.
 
@@ -315,3 +319,8 @@ it is held until re-verified.
 - 2026-12-26 (night): site use counts, new forecast card designs, design QA, Facebook reach (post_total_media_view_unique),
   stale-topic waits, same-dates history, YouTube Shorts uploader (off), TikTok packs, launch switch; whole verified library
   eligible from Dec 26; launched live on the owner's word.
+- 2026-12-26 (tune-up): draw-week grid follows IRCC when two draw weeks in a row land on the other fortnight (replay since 2023:
+  80 of 99 draw weeks on the grid vs 57 fixed) with an alert; in-between weeks state the fact (4 of 51 had a round since
+  Jan 6 2025) since per-category chances for them scored no better than none; Researchers in the week call; Worker heartbeat
+  for dropped GitHub schedules (needs GH_DISPATCH_TOKEN); bot-started machine runs start posting; Telegram message ids kept
+  so remove-post can delete them; research evidence cache saved and restored from one path.

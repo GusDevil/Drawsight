@@ -684,7 +684,7 @@
         <div class="you-bar">${y ? `<div><span class="muted small">Your CRS score</span><div class="you-score num">${y}</div></div><div class="you-cats"><span class="muted small">You look eligible for</span><div>${(youCats() || []).length ? [...new Set(youCats())].map(c => `<span class="pill">${esc(typeName(c))}</span>`).join(' ') : '<span class="small">Add your occupation in the calculator to see your categories.</span>'}</div></div><a class="btn" href="calculator.html">Update</a>`
           : `<div><b>Where do you stand?</b><div class="small muted">Work out your CRS score with the Nov 2026 rules and see which programs and categories you qualify for. Every forecast on this page then shows your chance.</div></div><a class="btn primary" href="calculator.html">Calculate my score and eligibility</a>`}</div>
         <section class="week" aria-label="This week, day by day">
-          <div class="week-head"><h2>${wk.in_progress ? 'This draw week' : 'Next draw week'}</h2><span class="small muted">Chances saved before the week: ${esc(wk.call_made_at ? fmtDate(wk.call_made_at.slice(0, 10), 'y') : 'none')}${wk.in_progress ? ', adjusted for days passed' : ''}. View updated ${esc(String(w.made_at).replace('T', ' '))} Toronto time; within-day timing is approximate.</span></div>
+          <div class="week-head"><h2>${wk.in_progress ? (wk.grid_week === false ? 'This week' : 'This draw week') : 'Next draw week'}</h2><span class="small muted">Chances saved before the week: ${esc(wk.call_made_at ? fmtDate(wk.call_made_at.slice(0, 10), 'y') : 'none')}${wk.in_progress ? ', adjusted for days passed' : ''}. View updated ${esc(String(w.made_at).replace('T', ' '))} Toronto time; within-day timing is approximate.</span></div>
           ${weekStrip(wk, today, {context: modelContext})}
           <div class="legend"><span><span class="key c"></span>Confirmed by IRCC</span><span><span class="key f"></span>Forecast</span>${y ? '<span><span class="key y"></span>Your score</span>' : ''}</div>
           <p class="small muted" style="margin-top:8px">${esc(w.note)}</p>
@@ -692,7 +692,7 @@
 
         <h2 id="forecasts-now">Still possible this week</h2>
         <p class="muted">Chance of at least one round of each type before the week ends, and the cutoff if it runs. Open <b>How we got this</b> for the numbers behind each line.</p>
-        <div class="rows" id="exp">${rest.map((e, i) => forecastRow(e, wk, fc.healthcare, i, 'this week', modelContext)).join('') || '<p>No more rounds expected this week.</p>'}</div>
+        <div class="rows" id="exp">${rest.map((e, i) => forecastRow(e, wk, fc.healthcare, i, 'this week', modelContext)).join('') || (wk.between && !wk.call_made_at ? `<p>This is not one of the expected draw weeks, so no chances were saved for it. Since ${esc(fmtDate(wk.between.since, 'y'))}, ${wk.between.with_rounds} of ${wk.between.weeks} such in-between weeks had at least one round.</p>` : '<p>No more rounds expected this week.</p>')}</div>
         ${simNote(true)}
         ${unlikely.length ? `<p class="small muted" style="margin-top:10px">Less likely this week (under 5% each): ${unlikely.map(e => `${esc(typeName(e.type))} ${pct(e.p_now)}`).join(', ')}. <a href="forecasts.html">Their forecasts</a></p>` : ''}` : ''}
 

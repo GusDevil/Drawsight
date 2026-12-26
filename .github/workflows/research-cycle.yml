@@ -100,16 +100,18 @@ jobs:
         if: always() && steps.cycle.outcome != 'skipped' && steps.schedule.outputs.run == 'true'
         run: |
           if [ -d "$RUNNER_TEMP/official-source-evidence/observations" ]; then
+            # the cache must be saved from the same path it is restored to, or it never restores (it was saved from another folder)
+            rm -rf "$RUNNER_TEMP/cached-source-evidence"
             python -m work.model_lab.source_evidence_import \
               --input-dir "$RUNNER_TEMP/official-source-evidence" \
-              --state-dir "$RUNNER_TEMP/verified-source-evidence"
+              --state-dir "$RUNNER_TEMP/cached-source-evidence"
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Save verified evidence cache
         if: always() && steps.cache_prepare.outputs.ready == 'true'
         uses: actions/cache/save@v4
         with:
-          path: ${{ runner.temp }}/verified-source-evidence
+          path: ${{ runner.temp }}/cached-source-evidence
           key: research-source-evidence-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Archive official evidence to private storage
         if: always() && steps.schedule.outputs.run == 'true'

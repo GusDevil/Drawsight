@@ -408,6 +408,15 @@ jobs:
             gh label create improvement --color 0E6B5C --force >/dev/null 2>&1 || true
             gh issue create --label improvement --title "Method improvement review needed ($AT)" --body "The weekly retrospective re-test flagged candidate(s). Review the machine run's privately archived diagnostics; this is not prospective promotion evidence. Automatic method switching is paused." || true
           fi
+      - name: Alert if IRCC's draw weeks moved to the other fortnight
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          MOVED=$(grep -m1 "^GRID MOVED" run.log 2>/dev/null || true)
+          [ -n "$MOVED" ] || exit 0
+          gh label create improvement --color 0E6B5C --force >/dev/null 2>&1 || true
+          gh issue create --label improvement --title "Draw weeks moved: ${MOVED#GRID MOVED }" --body "IRCC's last two draw weeks were both off the 14-day draw-week grid and 14 days apart, so the machine moved the grid (draw_grid_anchor in work/ee_model/live/config.json). Week calls, the simulation calendar and the site now use the new fortnight. Check that the next rounds confirm it." || true
       - name: Fail when machine state is not healthy
         if: always() && steps.machine.outcome != 'skipped'
         run: |
@@ -439,3 +448,9 @@ jobs:
           The site keeps showing the last good forecasts. Detailed diagnostics are stored privately; review them before changing the model." || true
             fi
           fi
+      - name: Start the posting run after a run started by the fallback
+        # A run started with this workflow's own token does not trigger social's workflow_run, so ask for it here.
+        if: always() && github.actor == 'github-actions[bot]' && steps.save_results.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run social.yml --repo "$GITHUB_REPOSITORY" --ref main || true

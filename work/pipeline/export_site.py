@@ -15,6 +15,7 @@ OUT = f'{stage.name}/data'; os.makedirs(OUT)
 TODAY = pd.Timestamp(sys.argv[sys.argv.index('--today') + 1]) if '--today' in sys.argv else pd.Timestamp(datetime.datetime.now().date())
 NOW = datetime.datetime.now().strftime('%Y-%m-%dT%H:%M')
 GRID = pd.Timestamp(json.load(open(f'{L}/config.json')).get('draw_grid_anchor', '2026-11-23'))
+GRID_SINCE = pd.Timestamp(json.load(open(f'{L}/config.json')).get('draw_grid_since', '2025-01-06'))   # first week of the grid's fortnight
 
 def jload(p, default=None):
     try: return json.load(open(p))
@@ -545,6 +546,12 @@ SLOPE = -15.658
 def monday(d): d = pd.Timestamp(d); return (d - pd.Timedelta(days=d.weekday())).normalize()
 def grid_week(d):
     return ((monday(d) - GRID).days // 7) % 2 == 0
+def between_weeks(mon):
+    """Weeks off the draw-week grid since its fortnight began, before this one, and how many had a round (a fact shown in such
+    weeks; per-category chances for them scored no better than none over 2025-26, so none are given)."""
+    ws = [w for w in pd.date_range(monday(GRID_SINCE), mon - pd.Timedelta(days=7), freq='7D') if not grid_week(w)]
+    ran = {monday(d) for d in T.date}
+    return dict(since=str(monday(GRID_SINCE).date()), weeks=len(ws), with_rounds=sum(w in ran for w in ws))
 H_ALL = [json.loads(l) for l in open(f'{L}/forecast_history.jsonl') if l.strip()]
 def weekcall_for(mon):
     c = [h for h in H_ALL if h.get('type') == 'weekcall' and h.get('week_start') == str(mon.date()) and pd.Timestamp(h['made_at']) < mon]
@@ -742,7 +749,8 @@ def build_week(mon, live=True):
         if e['type'] == 'Healthcare' and live: hc_week(e, mon)
         if TODAY <= fri: calendar_fix(e, mon)
     return dict(monday=str(mon.date()), friday=str(fri.date()), grid_week=grid_week(mon), in_progress=in_progress, closed_days=IC.week_notes(mon),
-                happened=happened, expected=exp, call_made_at=call['made_at'] if call else None)
+                happened=happened, expected=exp, call_made_at=call['made_at'] if call else None,
+                between=None if grid_week(mon) else between_weeks(mon))
 collect_live()
 this_mon = monday(TODAY)
 cur = build_week(this_mon)

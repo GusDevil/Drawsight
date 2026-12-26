@@ -168,7 +168,7 @@ worst corner learned post-reform arrivals at 0.25 instead of 1.0.
 |---|---|---|---|
 | `french_gap_days` | 24 (Dec 23) | Derived | Mean gap of IRCC French rounds in the 12 months to the last round; recomputed each run (forecast.py recent_sizes). |
 | `french_size` | 5,000 (Dec 23) | Derived | Median French round size, same 12 months. |
-| `draw_week_grid` | 14 days from 2026-11-23 | Derived | 70 of 73 rounds in 2026 fell in these weeks (40 of 43 since June). The 3 that did not are the latest (Dec 14-17): watch whether IRCC has moved off the two-week cycle. |
+| `draw_week_grid` | 14 days from 2026-11-23 | Derived | 70 of 73 rounds in 2026 fell in these weeks (40 of 43 since June). The 3 that did not are the latest (Dec 14-17). The machine now follows a move by itself: two draw weeks in a row on the other fortnight, 14 days apart, move the grid and open an issue (work/pipeline/draw_grid.py; replay since 2023: 80 of 99 draw weeks on the grid vs 57 fixed). |
 | `in_week_order` | PNP Mon, CEC Tue, physicians Wed, healthcare Thu | Assumption | Order from 2026 (physicians the day before each healthcare round, 3 of 3; CEC earlier in the week). The weekday itself is a convention: healthcare fell on a Friday in 2 of 3 2026 rounds, on a Thursday in 2 of 10 since 2025. |
 | `cec_size` | 2,500 (Dec 23) | Derived | Median IRCC CEC size, same 12 months (was a typed 3,000; mean 3,355, latest 6,000). A 6,000 CEC round instead lowers the simulated 3,500 healthcare cutoff by ~3 points (Dec 23 scenarios). |
 | `physicians_size` | every eligible | Derived | Every 2026 physicians round invited every eligible physician. |
@@ -196,6 +196,7 @@ worst corner learned post-reform arrivals at 0.25 instead of 1.0.
 | `p_cec_pause_continue_2wk` | 0.7 | Off | Judgment; same condition as p_cec_before_hc. |
 | `p_cec_pause_continue_2wk_note` | text | Off | Note. |
 | `draw_grid_anchor` | 2026-11-23 | Derived | See draw_week_grid. |
+| `draw_grid_since` | 2025-01-06 | Derived | First week of the current fortnight (IRCC moved to it over the 2024-25 New Year break); moved with the anchor. Counts the in-between weeks shown on the site (4 of 51 had a round by Dec 21 2026). |
 | `hc_selection_inflation` | 1.26 | Derived | Nested leave-one-out RMSE incl. model selection / plain LOO RMSE on IRCC healthcare rounds. |
 | `hc_selection_inflation_note` | text | Off | Note. |
 | `weekcall_prior_strength` | 8 | Assumption | Prior pseudo-rounds in the week call; Brier 0.101 vs 0.103 for plain rates. |

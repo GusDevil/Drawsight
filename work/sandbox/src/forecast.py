@@ -4,7 +4,8 @@ sys.path.insert(0, '/home/claude/work/sandbox/src'); import run as RN, engine as
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', 'pipeline')); import ircc_calendar as IC
 from simulation_capacity import SIZES
 FR_MODE = 'fortnight'
-GRID_ANCHOR = '2026-11-23'   # Monday of a draw week; IRCC's 2026 draw weeks fall on a 14-day grid from here (config draw_grid_anchor)
+# Monday of a draw week on IRCC's 14-day grid; run_pipeline moves it in config when IRCC's draw weeks move to the other fortnight
+GRID_ANCHOR = json.load(open('/home/claude/work/ee_model/live/config.json')).get('draw_grid_anchor', '2026-11-23')
 def supported_cutoff(pool, day, kind, size, eligible):
     if size > eligible:
         raise ValueError(f'{kind}: requested {size} invitations but only {eligible} simulated candidates are eligible')

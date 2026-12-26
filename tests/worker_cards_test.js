@@ -5,7 +5,7 @@ const fs = require('node:fs');
 (async () => {
   const source = fs.readFileSync('worker/index.js');
   const mod = await import('data:text/javascript;base64,' + source.toString('base64'));
-  const {verifyGithubToken, cards, state, go, hit} = mod;
+  const {verifyGithubToken, cards, state, go, hit, heartbeat} = mod;
   const pair = await crypto.subtle.generateKey({name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256'}, true, ['sign', 'verify']);
   const jwk = {...await crypto.subtle.exportKey('jwk', pair.publicKey), kid: 'k1'};
   const keys = async () => [jwk];
@@ -73,5 +73,24 @@ const fs = require('node:fs');
   assert.equal((await beacon('', 'Mozilla/5.0', 'GET')).status, 405);
   const v = Object.values(JSON.parse(store.get('state/visits.json')))[0];
   assert.deepEqual(v, {'view/calculator/fb': 1, 'calc/calculator/fb': 1, 'view/calculator/other': 1});
+  // heartbeat: starts only stale, idle workflows, and only with its token
+  const calls = [];
+  const fakeGitHub = runs => async (url, init = {}) => {
+    calls.push([init.method || 'GET', url.split('/workflows/')[1]]);
+    if (init.method === 'POST') return new Response(null, {status: 204});
+    const file = url.split('/workflows/')[1].split('/')[0];
+    return new Response(JSON.stringify({workflow_runs: runs[file] ? [runs[file]] : []}));
+  };
+  const tue = new Date('2026-12-29T15:00:00Z');   // Tuesday 10:00 Toronto
+  assert.deepEqual(await heartbeat({}, tue, fakeGitHub({})), []);
+  assert.equal(calls.length, 0, 'no token: no calls');
+  const old = {status: 'completed', created_at: '2026-12-29T13:00:00Z'};
+  assert.deepEqual(await heartbeat({GH_DISPATCH_TOKEN: 't'}, tue, fakeGitHub({'social.yml': old, 'machine.yml': old})), ['social.yml', 'machine.yml']);
+  const fresh = {status: 'completed', created_at: '2026-12-29T14:40:00Z'}, busy = {status: 'in_progress', created_at: '2026-12-29T12:00:00Z'};
+  assert.deepEqual(await heartbeat({GH_DISPATCH_TOKEN: 't'}, tue, fakeGitHub({'social.yml': fresh, 'machine.yml': busy})), []);
+  const sat = new Date('2026-12-26T15:00:00Z');   // Saturday: the machine keeps its own weekend schedule
+  assert.deepEqual(await heartbeat({GH_DISPATCH_TOKEN: 't'}, sat, fakeGitHub({'social.yml': {status: 'completed', created_at: '2026-12-26T12:00:00Z'}})), ['social.yml']);
+  const night = new Date('2026-12-30T05:00:00Z');   // Wednesday 00:00 Toronto
+  assert.deepEqual(await heartbeat({GH_DISPATCH_TOKEN: 't'}, night, fakeGitHub({})), ['social.yml']);
   console.log('worker cards ok');
 })().catch(e => { console.error(e); process.exit(1); });

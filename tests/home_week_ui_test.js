@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-async function render(now, nextWeek, happened = [{n: 1, date: '2026-12-09', type: 'CEC', size: 2000, cutoff: 510}]) {
+async function render(now, nextWeek, happened = [{n: 1, date: '2026-12-09', type: 'CEC', size: 2000, cutoff: 510}], thisWeek = {}) {
   class Clock extends Date {
     constructor(...args) { super(...(args.length ? args : [now])); }
   }
@@ -10,7 +10,7 @@ async function render(now, nextWeek, happened = [{n: 1, date: '2026-12-09', type
   const week = {
     today: '2026-12-11', made_at: '2026-12-11T22:00', note: 'Forecast',
     this_week: {monday: '2026-12-07', friday: '2026-12-11', in_progress: true,
-      expected: [], happened},
+      expected: [], happened, ...thisWeek},
     next_week: nextWeek
   };
   const addDays = (d, n) => {
@@ -52,5 +52,10 @@ async function render(now, nextWeek, happened = [{n: 1, date: '2026-12-09', type
   const staleCurrent = await render('2026-12-21T17:00:00Z', next);
   assert.match(staleCurrent, /<h2>Expected draw week: 2026-12-21/);
   assert.match(staleCurrent, /view has not yet been updated today/i);
+  const between = await render('2026-12-15T17:00:00Z', next, [], {monday: '2026-12-14', friday: '2026-12-18', grid_week: false,
+    between: {since: '2025-01-06', weeks: 50, with_rounds: 3}});
+  assert.match(between, /<h2>This week<\/h2>/);
+  assert.match(between, /not one of the expected draw weeks, so no chances were saved for it\. Since 2025-01-06, 3 of 50 such in-between weeks/);
+  assert.doesNotMatch(between, /No more rounds expected this week/);
   console.log('Home draw-week rollover passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });

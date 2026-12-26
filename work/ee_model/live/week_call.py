@@ -3,7 +3,7 @@
 Model (per round type, IRCC rounds since Jan 2025, draw weeks only):
   P(type runs in a draw week) = smoothed share of past draw weeks in which it ran, given how many draw weeks have passed since it last
   ran (buckets 1, 2, 3-4, 5-8, 9+), shrunk toward the type's overall rate (prior strength A). 2026 weeks count double (recent practice).
-  "any_other_category" = a category not in the list runs (e.g. Researchers, Agriculture, a new 2027 category).
+  "any_other_category" = a category not in the list runs (e.g. Agriculture, a new 2027 category).
 Next draw week = next Monday on the 14-day grid (config draw_grid_anchor) after as_of.
 Writes live/weekcall_latest.json and logs {"type": "weekcall", "week_start", "probs"} to forecast_history.jsonl (scored by score.py)."""
 import sys, os, json, numpy as np, pandas as pd
@@ -13,7 +13,8 @@ asof = pd.Timestamp(args[0]) if args else pd.Timestamp.today().normalize()
 CFG = json.load(open(f"{L}/config.json"))
 T = pd.read_csv(f"{B}/ee_model/data/ircc_rounds.csv", parse_dates=["date"]).sort_values(["date", "round"])
 T = T[T.date <= asof]   # a past-dated run sees only rounds published by its as-of date
-TYPES = ["PNP", "CEC", "French", "Healthcare", "Physicians", "STEM", "Trades", "Education", "SeniorManagers", "Transport", "Military"]
+TYPES = ["PNP", "CEC", "French", "Healthcare", "Physicians", "STEM", "Trades", "Education", "SeniorManagers", "Transport", "Military",
+         "Researchers"]   # every category the site forecasts (Researchers: first round Dec 17 2026)
 A = float(CFG.get("weekcall_prior_strength", 3.0))
 BUCKETS = [(1, 1), (2, 2), (3, 4), (5, 8), (9, 999)]
 def bucket(k): return next(i for i, (a, b) in enumerate(BUCKETS) if a <= k <= b)
