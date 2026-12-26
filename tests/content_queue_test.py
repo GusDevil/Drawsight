@@ -48,6 +48,17 @@ class QueueRules(unittest.TestCase):
         later = datetime(2027, 1, 26, 13)                                                                # 8 weeks on
         self.assertEqual([i['tag'] for i in queue_due(q, '', [], later, log=log)], ['Evergreen guide'])
 
+    def test_learned_rules_change_slot_format_and_cap(self):
+        tue = lambda h: datetime(2026, 12, 29, h, 23)
+        q = [{**self.item, 'tag': 'Card'}, {**self.item, 'tag': 'Deck', 'slides': [{'title': 't', 'points': ['p']}]}]
+        self.assertEqual(queue_due(q, '', [], tue(13))[0]['tag'], 'Card')                                      # queue order
+        self.assertEqual(queue_due(q, '', [], tue(13), learned={'format': {'facebook': 'carousel'}})[0]['tag'], 'Deck')
+        afternoon = {'slot': {'facebook': 'afternoon'}}
+        self.assertEqual(queue_due(q, '', [], tue(13), learned=afternoon), [])                                  # midday moved
+        self.assertEqual(len(queue_due(q, '', [], tue(15), learned=afternoon)), 1)
+        four = [self.entry(f'Round #{n}', tue(9)) for n in range(4)]
+        self.assertEqual(queue_due(q, '', four, tue(13), learned={'daily_max': {'facebook': 4}}), [])           # fatigue guard
+
     def test_variety_and_priority(self):
         q = [{**self.item, 'tag': 'Guide 2'}, {**self.item, 'tag': 'Myth 1', 'label': 'Myth or fact'},
              {**self.item, 'tag': 'Urgent', 'label': 'Guide', 'priority': 5}]

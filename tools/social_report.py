@@ -105,6 +105,27 @@ def held_out(history, keys, min_posts=3):
     return (best, early[best], late[best]) if best in late and late[best] == max(late.values()) else None
 
 
+def learn(history, today):
+    """What the planner adopts (state/learned.json), recomputed every evening from all kept results:
+    - slot and format for guides per platform, only when held_out() says the leader held on the latest week
+      (like is compared with like: guides with guides);
+    - a fatigue guard: if the median reach per post of the last 14 days is under 70% of the 14 days before (10+ posts
+      each), the day's cap drops to 4 posts, under 50% to 3; it lifts by itself when reach recovers."""
+    out = {'slot': {}, 'format': {}, 'daily_max': {}, 'as_of': today}
+    for platform in ('facebook', 'instagram'):
+        guides = [r for r in history if r.get('platform') == platform and r.get('kind') == 'guide']
+        for key in ('slot', 'format'):
+            win = held_out(guides, (key,))
+            if win: out[key][platform] = win[0][0]
+        reach = sorted((r['at'][:10], r['reach']) for r in history if r.get('platform') == platform and r.get('reach'))
+        cut1, cut0 = (date.fromisoformat(today) - timedelta(days=14)).isoformat(), (date.fromisoformat(today) - timedelta(days=28)).isoformat()
+        last, prev = [v for d, v in reach if cut1 <= d < today], [v for d, v in reach if cut0 <= d < cut1]
+        if len(last) >= 10 and len(prev) >= 10:
+            ratio = sorted(last)[len(last) // 2] / max(sorted(prev)[len(prev) // 2], 1)
+            if ratio < 0.7: out['daily_max'][platform] = 3 if ratio < 0.5 else 4
+    return out
+
+
 def _groups(rows, keys):
     groups = {}
     for r in rows: groups.setdefault(tuple(r.get(k, '?') for k in keys), []).append(score(r))
@@ -152,6 +173,9 @@ def main():
     keep = (datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)).isoformat()[:10]
     posts = {k: r for k, r in posts.items() if r['at'][:10] >= keep}
     machine_state.state('insights', {'posts': posts})
+    learned = learn(list(posts.values()), now.date().isoformat())
+    machine_state.state('learned', learned)
+    print('Adopted:', {k: v for k, v in learned.items() if v and k != 'as_of'} or 'nothing yet (needs 3 weeks of results)')
     print(f'Saved results for {len(rows)} posts.')
     if a.weekly or now.isoweekday() == 7:
         import urllib.error

@@ -44,3 +44,18 @@ class Report(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Learning(unittest.TestCase):
+    def test_learn_adopts_only_held_out_winners_and_guards_fatigue(self):
+        from tools.social_report import learn
+        def post(day, fmt, slot, shares, reach=100):
+            return {'platform': 'instagram', 'kind': 'guide', 'format': fmt, 'slot': slot, 'at': f'2027-01-{day:02d}T12:00:00',
+                    'reach': reach, 'shares': shares}
+        rows = ([post(d, 'reel', 'evening', 6) for d in (1, 3, 5, 8, 10)] + [post(d, 'carousel', 'midday', 1) for d in (2, 4, 6, 9, 11)] +
+                [post(d, 'reel', 'evening', 7) for d in (23, 24, 25)] + [post(d, 'carousel', 'midday', 2) for d in (23, 24, 26)])
+        out = learn(rows, '2027-01-27')
+        self.assertEqual((out['format'], out['slot']), ({'instagram': 'reel'}, {'instagram': 'evening'}))
+        self.assertEqual(out['daily_max'], {})
+        tired = [post(d, 'image', 'evening', 1, 1000) for d in range(1, 15)] + [post(d, 'image', 'evening', 1, 400) for d in range(15, 29)]
+        self.assertEqual(learn(tired, '2027-01-29')['daily_max'], {'instagram': 3})

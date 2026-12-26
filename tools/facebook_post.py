@@ -355,20 +355,24 @@ def ready_items(queue, posted_text, now, platform='facebook', log=None):
             and platform in it.get('platforms', FEED) and unposted(it)]
 
 
-def queue_due(queue, posted_text, entries, now, platform='facebook', text='message', when='created_time', demand=None, log=None):
+def queue_due(queue, posted_text, entries, now, platform='facebook', text='message', when='created_time', demand=None, log=None, learned=None):
     """The planned post for this run, if any: one midday and one in the evening, a third in the afternoon once
     THIRD_SLOT_AT approved posts wait; none once the day has DAILY_MAX posts; never one already posted; never the
     same kind (label) twice in a row when another is available; higher priority (plus demand) first, then queue order."""
     queue = queue + reel_items(queue, posted_text, entries, now, text, when, log)
     ready = ready_items(queue, posted_text, now, platform, log)
-    if not ready or planned_today(entries, [''], now, text, when) >= DAILY_MAX: return []
-    active = [MIDDAY, EVENING] + ([AFTERNOON] if len(ready) >= THIRD_SLOT_AT and now.isoweekday() != 7 else [])   # Sunday afternoon: cutoff board
+    learned = learned or {}
+    if not ready or planned_today(entries, [''], now, text, when) >= learned.get('daily_max', {}).get(platform, DAILY_MAX): return []
+    first = AFTERNOON if learned.get('slot', {}).get(platform) == 'afternoon' else MIDDAY   # results showed guides do better then
+    active = [first, EVENING] + ([AFTERNOON] if first != AFTERNOON and len(ready) >= THIRD_SLOT_AT and now.isoweekday() != 7 else [])   # Sunday afternoon: cutoff board
     allowed = sum(now.hour >= w.start for w in active) if any(now.hour in w for w in active) else 0
     if planned_today(entries, [q['tag'] for q in queue], now, text, when) >= allowed: return []
     prev = last_label(queue, entries, text)
     demand = demand or {}
     boost = lambda it: min(sum(demand.get(t, 0) for t in it.get('topics', [])), 5) * 0.4   # what people are asking about
-    return [max(ready, key=lambda it: (it.get('priority', 3) + boost(it) - (1.5 if prev and it.get('label') == prev else 0), -ready.index(it)))]
+    fmt = lambda it: 'reel' if it.get('format') == 'reel' else 'carousel' if it.get('slides') else 'image'
+    proven = lambda it: 1 if learned.get('format', {}).get(platform) == fmt(it) else 0   # the format that held up in results
+    return [max(ready, key=lambda it: (it.get('priority', 3) + boost(it) + proven(it) - (1.5 if prev and it.get('label') == prev else 0), -ready.index(it)))]
 
 
 def queued(it):
@@ -481,6 +485,16 @@ def post_log(platform):
         return None
 
 
+def learned_rules():
+    """What the results report adopted (state/learned.json); empty until 3 weeks of results exist or outside the workflow."""
+    try:
+        import machine_state
+        return machine_state.state('learned') or {} if machine_state.available() else {}
+    except Exception as e:
+        print(f'Learned rules unavailable: {e}')
+        return {}
+
+
 def after_post(tag, platform='facebook'):
     """Record a planned post in the durable log; remember what a next-week forecast said, so tomorrow's can say what changed."""
     if tag.startswith("Next week's forecast") and _desk_values.get('next_week'):
@@ -520,7 +534,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
         from policy_watch import alert   # fewer posts, never weaker ones: ask for more verified content
         alert('content-supply', 'Fewer than 14 verified posts are waiting', 'The machine posts fewer planned posts rather than weaker ones. '
               'Write and verify more guides (content/queue.json) so it can keep 3-5 posts a day.')
-    for it in queue_due(queue, posted, entries, now, platform, text, when, demand_counts(now) if queue else None, log):
+    for it in queue_due(queue, posted, entries, now, platform, text, when, demand_counts(now) if queue else None, log, learned_rules() if queue else None):
         why = held(it['sources'])
         if why: print(f"Planned post '{it['tag']}' paused:", why)
         else: todo.append(queued(it))
