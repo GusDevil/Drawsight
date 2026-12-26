@@ -36,6 +36,9 @@ jobs:
       - run: pip install pillow==13.0.0
       - name: Video tools (Reels)
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Heartbeat health
+        continue-on-error: true
+        run: python3 tools/heartbeat_status.py
       - name: Watch IRCC news
         continue-on-error: true
         run: python3 tools/policy_watch.py --news

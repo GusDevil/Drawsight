@@ -92,5 +92,11 @@ const fs = require('node:fs');
   assert.deepEqual(await heartbeat({GH_DISPATCH_TOKEN: 't'}, sat, fakeGitHub({'social.yml': {status: 'completed', created_at: '2026-12-26T12:00:00Z'}})), ['social.yml']);
   const night = new Date('2026-12-30T05:00:00Z');   // Wednesday 00:00 Toronto
   assert.deepEqual(await heartbeat({GH_DISPATCH_TOKEN: 't'}, night, fakeGitHub({})), ['social.yml']);
+  const kept = {};
+  const bucket = {put: async (key, body) => { kept[key] = JSON.parse(body); }};
+  await heartbeat({CARDS: bucket}, tue, fakeGitHub({}));
+  assert.deepEqual(kept['state/heartbeat.json'], {at: '2026-12-29T15:00:00.000Z', key: false, checks: [], started: []});
+  await heartbeat({CARDS: bucket, GH_DISPATCH_TOKEN: 't'}, sat, fakeGitHub({'social.yml': {status: 'completed', created_at: '2026-12-26T12:00:00Z'}}));
+  assert.deepEqual(kept['state/heartbeat.json'].checks, [{file: 'social.yml', read: 200, minutes_since: 180, start: 204}]);
   console.log('worker cards ok');
 })().catch(e => { console.error(e); process.exit(1); });

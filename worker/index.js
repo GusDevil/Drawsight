@@ -229,21 +229,29 @@ const BEAT = [
 ];
 
 async function heartbeat(env, now = new Date(), fetchFn = fetch) {
-  if (!env.GH_DISPATCH_TOKEN) return [];
-  const headers = {authorization: `Bearer ${env.GH_DISPATCH_TOKEN}`, accept: 'application/vnd.github+json',
-    'user-agent': 'drawsight-heartbeat', 'x-github-api-version': '2022-11-28'};
-  const started = [];
-  for (const job of BEAT) {
-    if (!job.when(now)) continue;
-    const res = await fetchFn(`${GH_API}/${job.file}/runs?per_page=1`, {headers});
-    if (!res.ok) { console.error('Heartbeat could not read runs', job.file, res.status); continue; }
-    const run = ((await res.json()).workflow_runs || [])[0];
-    if (run && (BUSY.has(run.status) || now - new Date(run.created_at) < job.minutes * 60000)) continue;
-    const sent = await fetchFn(`${GH_API}/${job.file}/dispatches`, {method: 'POST', headers: {...headers, 'content-type': 'application/json'},
-      body: JSON.stringify({ref: 'main', inputs: job.inputs})});
-    if (sent.status === 204) started.push(job.file);
-    else console.error('Heartbeat could not start', job.file, sent.status);
+  const started = [], checks = [];
+  if (env.GH_DISPATCH_TOKEN) {
+    const headers = {authorization: `Bearer ${env.GH_DISPATCH_TOKEN}`, accept: 'application/vnd.github+json',
+      'user-agent': 'drawsight-heartbeat', 'x-github-api-version': '2022-11-28'};
+    for (const job of BEAT) {
+      if (!job.when(now)) continue;
+      const res = await fetchFn(`${GH_API}/${job.file}/runs?per_page=1`, {headers});
+      const check = {file: job.file, read: res.status};
+      checks.push(check);
+      if (!res.ok) { console.error('Heartbeat could not read runs', job.file, res.status); continue; }
+      const run = ((await res.json()).workflow_runs || [])[0];
+      if (run) check.minutes_since = Math.round((now - new Date(run.created_at)) / 60000);
+      if (run && (BUSY.has(run.status) || now - new Date(run.created_at) < job.minutes * 60000)) continue;
+      const sent = await fetchFn(`${GH_API}/${job.file}/dispatches`, {method: 'POST', headers: {...headers, 'content-type': 'application/json'},
+        body: JSON.stringify({ref: 'main', inputs: job.inputs})});
+      check.start = sent.status;
+      if (sent.status === 204) started.push(job.file);
+      else console.error('Heartbeat could not start', job.file, sent.status);
+    }
   }
+  // the posting run reads this (private machine state) and warns when ticks stop, the key is missing or GitHub refuses it
+  if (env.CARDS) await env.CARDS.put('state/heartbeat.json', JSON.stringify({at: now.toISOString(), key: !!env.GH_DISPATCH_TOKEN, checks, started}),
+    {httpMetadata: {contentType: 'application/json'}}).catch(error => console.error('Heartbeat not recorded', error));
   return started;
 }
 
