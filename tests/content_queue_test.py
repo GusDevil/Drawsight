@@ -203,6 +203,8 @@ class ForecastDesk(unittest.TestCase):
         sun = forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 10, 9), sat)[0][0]   # Saturday's is in the recent posts
         self.assertTrue(sat.startswith('Category spotlight:') and sun.startswith('Category spotlight:'))
         self.assertNotEqual(sat.split(',')[0], sun.split(',')[0])   # a different category each day
+        again = forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 9, 10), sat)[0][0]
+        self.assertEqual(again, sat)   # a later run the same morning picks the same spotlight, so it is not posted twice
         self.assertEqual(forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 4, 9)), [])   # Monday: the outlook
         self.assertEqual(len(forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 11, 9))), 1)   # a Monday with no outlook still gets one
         self.assertEqual(forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 5, 15)), [])  # mornings only

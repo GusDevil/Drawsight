@@ -202,7 +202,9 @@ def forecast_desk(week, rounds, now, posted_text=''):
         make = lambda: chance_cards('Draw watch', f'Chances {when}'.replace('Chances the ', 'Chances: '), every)
         link = HOME + 'forecasts.html'
     else:
-        recent = [c for c in cats if f"Category spotlight: {c['name']}," not in posted_text]   # featured in the last ~25 posts: wait
+        # featured on an earlier day in the last ~25 posts: wait. Today's own spotlights don't count, so every run of the morning
+        # picks the same category and the post goes out once (a 9:01 run on Dec 26 2026 posted a second spotlight)
+        recent = [c for c in cats if not re.search(rf"Category spotlight: {re.escape(c['name'])}, (?!{re.escape(day(today.isoformat()))})", posted_text)]
         c = recent[0] if recent else cats[today.toordinal() % len(cats)]   # the next likely round first, then the others in turn
         tag = f"Category spotlight: {c['name']}, {day(today.isoformat())}"
         why = why_line(c['name'], timing_facts(rounds, c['type'], today))
