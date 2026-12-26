@@ -5,7 +5,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), '..
 from simulation_capacity import SIZES
 FR_MODE = 'fortnight'
 # Monday of a draw week on IRCC's 14-day grid; run_pipeline moves it in config when IRCC's draw weeks move to the other fortnight
-GRID_ANCHOR = json.load(open('/home/claude/work/ee_model/live/config.json')).get('draw_grid_anchor', '2026-11-23')
+GRID_ANCHOR = json.load(open(os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', 'ee_model', 'live', 'config.json'))).get(
+    'draw_grid_anchor', '2026-11-23')
 def supported_cutoff(pool, day, kind, size, eligible):
     if size > eligible:
         raise ValueError(f'{kind}: requested {size} invitations but only {eligible} simulated candidates are eligible')
