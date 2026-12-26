@@ -132,6 +132,8 @@ Posts go live as soon as the work is finished.
   news feed (`news_posts`: title, IRCC's summary, official link, no interpretation; all feed platforms + Telegram).
   New IRCC pool data (`pool_post`: totals from IRCC's score bands and the change since the previous snapshot,
   posted while the snapshot is under 10 days old).
+- Automatic recurring posts from our own data: Monday outlook (forecasts), Friday-evening week in review (`week_review`:
+  the week's rounds with the forecast saved before each; only when rounds happened).
   Changes found on official pages are verified first (zero-error rule), then explained in a queued post.
 - Decides: `tools/facebook_post.py` `plan()` + `queue_due()`: events first (rounds immediately, Monday outlook),
   then one planned post a day (morning; Monday evening), a second slot in the evening once 10 approved posts wait,

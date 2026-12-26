@@ -127,3 +127,20 @@ class PoolPosts(unittest.TestCase):
         self.assertTrue(link.endswith('pool.html'))
         self.assertEqual(pool_post(pool, datetime(2027, 2, 1, 9)), [])   # stale snapshots are not posted
         self.assertTrue(card().startswith(b'\x89PNG'))
+
+
+class WeekReview(unittest.TestCase):
+    def test_friday_evening_recap_of_the_weeks_rounds(self):
+        from tools.facebook_post import week_review
+        rounds = [{'n': 470, 'date': '2027-01-05', 'name': 'Canadian Experience Class', 'size': 3000, 'cutoff': 520, 'type': 'CEC'},
+                  {'n': 469, 'date': '2026-12-30', 'name': 'Provincial Nominee Program', 'size': 700, 'cutoff': 710, 'type': 'PNP'}]
+        sc = {'live': [{'round': 470, 'forecast': 516.4}]}
+        posts = week_review(rounds, sc, datetime(2027, 1, 8, 18))
+        self.assertEqual(len(posts), 1)
+        tag, caption, card, link = posts[0]
+        self.assertTrue(tag.startswith('Week in review: week of January 4, 2027'))
+        self.assertIn('Round #470', caption); self.assertNotIn('#469', caption)   # only this week's rounds
+        self.assertIn('our forecast 516', caption)
+        self.assertEqual(week_review(rounds, sc, datetime(2027, 1, 8, 10)), [])   # evenings only
+        self.assertEqual(week_review(rounds, sc, datetime(2027, 1, 15, 18)), [])  # no rounds that week
+        self.assertTrue(card().startswith(b'\x89PNG'))

@@ -77,6 +77,27 @@ def week_post(monday, items):
     return '\n'.join(lines)
 
 
+def week_review(rounds, scorecard, now):
+    """Friday evening: the week's IRCC rounds with how each forecast did (only when there were rounds)."""
+    if now.isoweekday() != 5 or now.hour not in EVENING: return []
+    monday = now.date() - timedelta(days=now.weekday())
+    held = sorted((r for r in rounds if monday <= date.fromisoformat(r['date']) <= now.date()), key=lambda r: r['n'])
+    if not held: return []
+    calls = {c['round']: c for c in scorecard.get('live', [])}
+    tag = f'Week in review: week of {day(monday.isoformat())}'
+    lines, points = [], []
+    for r in held[:4]:
+        c = calls.get(r['n']) or {}
+        miss = f", our forecast {round(c['forecast'])}" if c.get('forecast') is not None else ''
+        lines.append(f"Round #{r['n']} ({r['name']}): {r['size']:,} invitations, lowest score {r['cutoff']}{miss}.")
+        points.append(f"#{r['n']} {r['name']}: {r['size']:,} invited, cutoff {r['cutoff']}{miss}")
+    caption = (f"{tag}\n" + '\n'.join(lines) + "\nEvery round and our full forecast record are in the first comment.\n"
+               "Source: IRCC. Forecasts are estimates, not guarantees. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+    item = {'label': 'Week in review', 'title': f'Express Entry this week ({len(held)} round{"s" if len(held) != 1 else ""})',
+            'points': points, 'source_line': 'Source: IRCC rounds; forecasts saved before each round. Not immigration advice.'}
+    return [(tag, caption, lambda: explainer_card(item), HOME + 'record.html')]
+
+
 def due(rounds, scorecard, week, posted_text, now):
     """Posts still to make, as (tag, caption, card maker, link)."""
     calls = {c['round']: c for c in scorecard.get('live', [])}
@@ -207,6 +228,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, now)
     todo += [t for t in news_posts(now, platform) if t[0] not in posted]   # IRCC announcements go out immediately
     todo += [t for t in pool_post(load('pool.json'), now) if t[0] not in posted]   # new IRCC pool data, immediately
+    todo += [t for t in week_review(load('rounds.json'), load('scorecard.json'), now) if t[0] not in posted]   # Friday recap
     queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
     for it in queue_due(queue, posted, entries, now, platform, text, when, demand_counts(now) if queue else None):
         why = held(it['sources'])
@@ -465,7 +487,7 @@ def main():
         except RuntimeError as e:
             print(e); failed += 1; continue
         try:  # the link goes in the first comment, which Facebook's feed favours over links in the post itself
-            graph('POST', f"{post.get('post_id') or post['id']}/comments", token, message=(f'Official IRCC announcement: {link}' if 'canada.ca' in link else f'Forecasts and your score chances: {link}' if re.search(r'(-draws|forecasts)\.html', link) else f'Details and official IRCC links: {link}'))
+            graph('POST', f"{post.get('post_id') or post['id']}/comments", token, message=(f'Official IRCC announcement: {link}' if 'canada.ca' in link else f'Forecasts and your score chances: {link}' if re.search(r'(-draws|forecasts)\.html', link) else f'Our full forecast record: {link}' if 'record.html' in link else f'Details and official IRCC links: {link}'))
         except RuntimeError as e:
             print('Posted without the link comment:', e)
     if page and token:
