@@ -38,12 +38,14 @@ Status key: `[x]` done and live, `[~]` built but waiting on an owner step, `[ ]`
 |---|---|---|
 | Draw detection, forecasts, site build | `.github/workflows/machine.yml`, `work/pipeline/` | every 30 min weekdays; full rebuild ~70 min when identity inputs change |
 | Official source monitor (31 sources, sha256 change detection) | `work/model_lab/source_monitor.py` | runs daily inside `research-cycle.yml`; approved hosts only |
-| Facebook posting (round cards, Monday "Week ahead") | `tools/facebook_post.py`, step in `machine.yml` | Pillow 1080x1080 cards, link in first comment |
+| Posting machine (all platforms) | `.github/workflows/social.yml` (hourly, every day, and after each machine run) | runs every poster; each waits for its secrets |
+| Facebook posting (round cards, Monday outlook, planned posts) | `tools/facebook_post.py` (`plan`, `queue_due`) | Pillow 1080x1080 cards, link in first comment |
 | Facebook comment replies and scam hiding | `tools/facebook_post.py` (`classify`, `answer_comments`) | max 10 actions per run |
 | Facebook connection check | `.github/workflows/facebook-check.yml` | manual |
 | Site guides | `site/*.html` (calculator, crs-cutoff-guide, express-entry-process, readiness, 6 category pages) | |
 
-Secrets in use (names only): `FB_PAGE_ID`, `FB_PAGE_TOKEN`, `SOURCE_ARCHIVE_*`.
+Secrets in use (names only): `FB_PAGE_ID`, `FB_PAGE_TOKEN`, `SOURCE_ARCHIVE_*`. Waiting (owner adds when he chooses):
+`THREADS_TOKEN`, `BLUESKY_HANDLE`, `BLUESKY_APP_PASSWORD`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL`.
 
 ## Owner steps (no code)
 
@@ -224,5 +226,7 @@ it is held until re-verified.
 
 - 2026-12-25: plan written. Facebook posting and comment handling already live.
 - 2026-12-25: stage 1 policy watch built (`tools/policy_watch.py`, `tests/policy_watch_test.py`, `content/source_register.json`): page text diffs in the daily research cycle, IRCC news every machine run, issues labelled `policy-watch` / `policy-hold`, Monday outlook paused by open holds. Next: widen sources.
+- 2026-12-25: posting moved to `social.yml` (hourly, daily); planned posts daily with variety, priority, second slot and
+  platform routing; queue of 9 posts starts Sat Dec 26 09:00. Owner's brain brief recorded in DECISIONS.md.
 - 2026-12-25: What's changed page and planned-post queue live; first explainers queued for Tue Dec 29 onward.
 - 2026-12-25: six IRCC pages added to the monitor; Instagram poster built (square cards reused until the 4:5 templates of stage 3).

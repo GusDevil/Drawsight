@@ -96,3 +96,41 @@ https://www.canada.ca/en/immigration-refugees-citizenship/corporate/transparency
 Proof of funds: 1 person $15,263 CAD ("Updated July 7, 2025" on the IRCC page, checked 2026-12-25).
 Categories for 2025 and 2026 were announced in February; February 2027 is a likely window, not a promise.
 Some sites headline the 2027 consultation as "Canada announces 4 new categories": that is a proposal, not a decision.
+
+## Owner's brief for the strategy brain (2026-12-25, in the owner's words, lightly punctuated)
+
+"We post daily. We diversify our posting content so as not to be redundant, except where needed. The content is based
+on what people are interested in on that day, what is expected, what is relevant to what is happening out in the
+world, what is useful, what is important and all other things. We need something on GitHub that looks out for what is
+happening in the world in relation to us and the government and news, and what people who are our potential users are
+looking for, what is engaging for them, what is important to them, what information they want, clarification they
+need, problems they face that we might help with, and everything IRCC and the Canadian government on matters related
+to what we are about, while keeping us on the good side of the law strictly, as we are not an RCIC. We need a brain to
+make all these decisions, plus scheduling, using research it has done about our specific interests and all that
+relates to it; it finds out how best to make content based on what its research shows, how to schedule posts and
+prioritize posts by what fits where, when and why, what it will answer, relevance at the time, etc. We also need to be
+well equipped with all the knowledge we need, up to date, factual, verifiable and official, and the algorithms that
+manage social media, strategy, engagement and everything else social media must be the best of the best. We are new
+pages: we need to build a following fast, and a huge one, so we must provide well-packaged information, be consistent,
+post more and more often, to create authenticity and reliability, make a name for ourselves fast and earn the public's
+trust. We need to create excellent content: we can't do anything bare minimum, we are building a brand. We also need
+the strategy manager to decide where all posts go, on which platform, and what goes where."
+
+Platform order (owner, 2026-12-25): Facebook and Instagram first. Backends for Threads, Bluesky, Telegram (and later
+others) are built and wait for their secrets; the owner says when to switch each on. Finish everything else first.
+Posts go live as soon as the work is finished.
+
+## How the brain works today (and what is still to build)
+
+- Listens: IRCC news feed (hourly, every day), 39 official pages (daily text diffs), comments on our own posts.
+  Still to build: demand signals from comment topics and site visits; a calendar of known windows; other lawful
+  listening (official sources, platform APIs within their terms; never scraping or rumours).
+- Decides: `tools/facebook_post.py` `plan()` + `queue_due()`: events first (rounds immediately, Monday outlook),
+  then one planned post a day (morning; Monday evening), a second slot in the evening once 10 approved posts wait,
+  higher `priority` first, never the same `label` twice in a row unless outranked (penalty 1.5), holds respected.
+  Still to build: scoring by demand and relevance (urgency decay, who it affects, freshness), learned format and
+  timing weights from results (stage 6), quiet-period and context re-ranking (stage 3 items).
+- Routes: each queue item may list `platforms` (default facebook, instagram, threads, bluesky); Telegram gets alerts
+  only (rounds, outlook); Bluesky gets 300-char text + alt caption; Threads 500-char text; Instagram 4:5 card.
+- Runs: `.github/workflows/social.yml` hourly at :23 and after each machine run; concurrency group `social`.
+- Writes: content is written and verified in Claude sessions against IRCC (zero errors), then queued with sources.
