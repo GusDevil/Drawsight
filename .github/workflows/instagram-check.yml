@@ -1,0 +1,24 @@
+name: instagram-check
+# Run by hand after linking Instagram and adding the image-host secrets: confirms the Instagram account, an image-host
+# upload (then deleted) and the publishing permission. Nothing is posted.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install pillow==13.0.0
+      - name: Check Instagram and the image host
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CARDS_BASE_URL: ${{ secrets.CARDS_BASE_URL }}
+        run: python3 tools/instagram_post.py --check

@@ -1,0 +1,51 @@
+import io
+import unittest
+from unittest import mock
+
+from PIL import Image
+
+import tools.instagram_post as ig
+from tools.facebook_post import round_card, round_post, week_post
+
+ROUND = {'n': 999, 'date': '2026-12-20', 'name': 'Canadian Experience Class', 'size': 3000, 'cutoff': 520, 'type': 'CEC'}
+
+
+class Captions(unittest.TestCase):
+    def test_links_point_to_bio_and_hashtags_stay_within_limit(self):
+        for caption in (round_post(ROUND), week_post('2027-01-04', [dict(name='CEC', chance=0.6, size=3000, cutoff=520, low=510, high=530)])):
+            out = ig.ig_caption(caption)
+            self.assertNotIn('first comment', out)
+            self.assertIn('link in bio', out)
+            self.assertIn('not immigration advice', out)
+            self.assertLessEqual(out.count('#'), 5)
+
+
+class Pictures(unittest.TestCase):
+    def test_card_becomes_jpeg_of_same_size_with_stable_key(self):
+        png = round_card(ROUND)
+        jpeg = ig.to_jpeg(png)
+        im = Image.open(io.BytesIO(jpeg))
+        self.assertEqual(im.format, 'JPEG'); self.assertEqual(im.size, Image.open(io.BytesIO(png)).size)
+        self.assertRegex(ig.card_key('Round #999', jpeg), r'^cards/round-999-[0-9a-f]{10}\.jpg$')
+        self.assertEqual(ig.card_key('Round #999', jpeg), ig.card_key('Round #999', jpeg))
+
+
+class Publishing(unittest.TestCase):
+    def test_waits_for_processing_then_publishes(self):
+        calls = []
+        replies = iter([{'id': 'c1'}, {'status_code': 'IN_PROGRESS'}, {'status_code': 'FINISHED'}, {'id': 'm1'}])
+        def fake(verb, path, token, **kw):
+            calls.append((verb, path)); return next(replies)
+        with mock.patch.object(ig, 'graph', fake):
+            self.assertEqual(ig.publish('ig1', 't', 'https://cards.example/x.jpg', 'cap', wait=0), 'm1')
+        self.assertEqual(calls, [('POST', 'ig1/media'), ('GET', 'c1'), ('GET', 'c1'), ('POST', 'ig1/media_publish')])
+
+    def test_processing_error_stops(self):
+        replies = iter([{'id': 'c1'}, {'status_code': 'ERROR'}])
+        with mock.patch.object(ig, 'graph', lambda *a, **k: next(replies)):
+            with self.assertRaises(RuntimeError):
+                ig.publish('ig1', 't', 'https://cards.example/x.jpg', 'cap', wait=0)
+
+
+if __name__ == '__main__':
+    unittest.main()

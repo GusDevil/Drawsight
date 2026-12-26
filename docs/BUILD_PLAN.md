@@ -125,9 +125,12 @@ it is held until re-verified.
 
 ## Stage 4 - Free platforms
 
-- [ ] Image host: Cloudflare R2 bucket on a custom subdomain (e.g. cards.expressentrydrawsight.com), not
+- [~] Image host: Cloudflare R2 bucket on a custom subdomain (e.g. cards.expressentrydrawsight.com), not
       r2.dev. Upload with the S3 API.
-- [ ] Instagram: container + publish via Graph API, `image_url` from R2; 100 API posts / 24 h; feed 4:5.
+- [~] Instagram (built 2026-12-25, `tools/instagram_post.py`, step in `machine.yml`, manual `instagram-check.yml`;
+      waits on owner setup: professional account linked to the Page, Page token with instagram_basic +
+      instagram_content_publish, R2 bucket + custom domain + secrets R2_ENDPOINT, R2_BUCKET, R2_ACCESS_KEY_ID,
+      R2_SECRET_ACCESS_KEY, CARDS_BASE_URL): container + publish via Graph API, `image_url` from R2; 100 API posts / 24 h; feed 4:5.
 - [ ] Threads (same Meta app, Threads use case): 250 posts/24 h, 1,000 replies/24 h, 500 chars, max 5
       links. One test post to confirm visibility before App Review.
 - [ ] Telegram channel: bot as admin, alerts only.
@@ -170,3 +173,4 @@ it is held until re-verified.
 
 - 2026-12-25: plan written. Facebook posting and comment handling already live.
 - 2026-12-25: stage 1 policy watch built (`tools/policy_watch.py`, `tests/policy_watch_test.py`, `content/source_register.json`): page text diffs in the daily research cycle, IRCC news every machine run, issues labelled `policy-watch` / `policy-hold`, Monday outlook paused by open holds. Next: widen sources.
+- 2026-12-25: six IRCC pages added to the monitor; Instagram poster built (square cards reused until the 4:5 templates of stage 3).
