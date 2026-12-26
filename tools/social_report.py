@@ -125,6 +125,8 @@ def learn(history, today):
         for key in ('slot', 'format'):
             win = held_out(guides, (key,))
             if win: out[key][platform] = win[0][0]
+        win = held_out([r for r in history if r.get('platform') == platform and r.get('kind') == 'quiz'], ('slot',))
+        if win: out.setdefault('quiz_slot', {})[platform] = win[0][0]   # where quizzes do best
         reach = sorted((r['at'][:10], r['reach']) for r in history if r.get('platform') == platform and r.get('reach'))
         cut1, cut0 = (date.fromisoformat(today) - timedelta(days=14)).isoformat(), (date.fromisoformat(today) - timedelta(days=28)).isoformat()
         last, prev = [v for d, v in reach if cut1 <= d < today], [v for d, v in reach if cut0 <= d < cut1]

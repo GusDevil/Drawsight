@@ -235,6 +235,10 @@ Daily rhythm (Toronto time; hourly runs post at :23):
   returns as a Reel 1 day after its post; a forecast Reel every afternoon (15:xx: the week's chances, every category);
   a Reel of each round an hour after its picture; a Reel of the Sunday cutoff board (16:xx); every feed post is also a
   Story on Facebook and Instagram. Reels go to Facebook, Instagram and YouTube (when on); TikTok packs by hand.
+- Interactive posts (owner, 2026-12-26): quizzes from verified facts (label Quiz; question card, swipe for the answer with
+  the official source; a Reel version pauses before the answer); evening to start, at most one a day, the slot that wins in
+  results takes over (`learned.quiz_slot`); on Telegram they are native quiz polls. Story polls and stickers can't be
+  published through Meta's API (owner can add one by hand). The writer can draft quizzes from Jan 1 under the same checks.
 - Around a round (the brain's own sequence, from the owner's example, improved): the result goes out at once with our
   forecast beside it (round card); a Reel of it follows an hour later; once the machine has re-forecast with the new round
   (week.json made_at on or after the round date, so numbers are never stale) it posts "What's next after round #N": every

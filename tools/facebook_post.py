@@ -49,7 +49,7 @@ def day(iso):
 
 KINDS = (('Round #', 'round result'), ('Draw watch', 'forecast'), ('Category spotlight', 'forecast'), ("Next week's forecast", 'forecast'),
          ('Week of', 'forecast'), ('Week in review', 'track record'), ('Forecast record', 'track record'), ('IRCC update', 'IRCC news'),
-         ('Express Entry pool', 'pool data'), ("What's next after round", 'forecast'), ('Latest Express Entry cutoffs', 'cutoffs'), ('Express Entry in ', 'track record'),
+         ('Quiz: ', 'quiz'), ('Video: Quiz: ', 'quiz'), ('Express Entry pool', 'pool data'), ("What's next after round", 'forecast'), ('Latest Express Entry cutoffs', 'cutoffs'), ('Express Entry in ', 'track record'),
          ('Video: Express Entry chances', 'forecast'), ('Video: Round #', 'round result'), ('Video: Latest Express Entry cutoffs', 'cutoffs'), ('Video: ', 'guide'))
 
 
@@ -425,6 +425,12 @@ def reel_items(queue, posted_text, entries, now, text='message', when='created_t
     return out
 
 
+def learned_quiz_hours(learned, platform):
+    """Quizzes go in the evening to start (people browse at leisure); a slot that wins in results replaces it."""
+    slot = ((learned or {}).get('quiz_slot') or {}).get(platform)
+    return {'midday': MIDDAY, 'afternoon': AFTERNOON, 'night': NIGHT}.get(slot, EVENING)
+
+
 def ready_items(queue, posted_text, now, platform='facebook', log=None):
     """Approved, due, for this platform, and not posted: neither among the platform's recent posts nor in the machine's
     durable post log, except evergreen guides whose last run was REPEAT_DAYS or more ago."""
@@ -443,6 +449,8 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     same kind (label) twice in a row when another is available; higher priority (plus demand) first, then queue order."""
     queue = queue + reel_items(queue, posted_text, entries, now, text, when, log, platform)
     ready = ready_items(queue, posted_text, now, platform, log)
+    quiz_today = planned_today(entries, [q['tag'] for q in queue if q.get('options')], now, text, when)
+    ready = [it for it in ready if not it.get('options') or (now.hour in learned_quiz_hours(learned, platform) and not quiz_today)]
     learned = learned or {}
     cap = learned.get('daily_max', {}).get(platform, DAILY_MAX)
     if not ready or (cap and planned_today(entries, [''], now, text, when) >= cap): return []
@@ -466,7 +474,18 @@ def queued(it):
     if it.get('question'):   # a genuine question about what to explain next (never "comment YES" bait, never about anyone's own case)
         it = {**it, 'caption': it['caption'].replace('\nSource:', f"\n{it['question']}\nSource:", 1)}
     if it.get('format') == 'reel': return (it['tag'], it['caption'], lambda: {'video': reel_video(it)}, HOME + it['link'])
+    if it.get('options'): return (it['tag'], it['caption'], lambda: quiz_cards(it), HOME + it['link'])
     return (it['tag'], it['caption'], (lambda: carousel_cards(it)) if it.get('slides') else (lambda: explainer_card(it)), HOME + it['link'])
+
+
+def quiz_cards(it):
+    """An interactive quiz: the question with its options, then (swipe) the answer and why, from the official page."""
+    letters = 'ABCD'
+    q = {'label': 'Quiz  ·  swipe for the answer', 'title': it['title'], 'checked': it['checked'], 'fit': False,
+         'points': [f"{letters[i]}. {o}" for i, o in enumerate(it['options'])]}
+    a = {'label': 'Answer', 'title': f"{letters[it['answer']]}. {it['options'][it['answer']]}", 'checked': it['checked'],
+         'points': [it['explanation']]}
+    return [explainer_card(q), explainer_card(a)]
 
 
 def with_end_card(cards, words, checked):
@@ -478,7 +497,9 @@ def with_end_card(cards, words, checked):
 
 
 def reel_video(it):
-    """A guide as a Reel: a carousel's cards (cover without "swipe"), or a single card."""
+    """A guide as a Reel: a carousel's cards (cover without "swipe"), a quiz (question, a pause to guess, the answer), or a single card."""
+    if it.get('options'):
+        return with_end_card(quiz_cards(it), [len(f"{it['title']} {' '.join(it['options'])}".split()) + 8, len(it['explanation'].split())], it['checked'])
     if not it.get('slides'):
         return with_end_card([explainer_card(it)], [len(f"{it['title']} {' '.join(it['points'])}".split())], it['checked'])
     texts = [f"{it['title']} {it.get('hook', '')}"] + [f"{sl['title']} {' '.join(sl['points'])}" for sl in it['slides']]

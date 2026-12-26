@@ -783,5 +783,242 @@
       "crs"
     ],
     "evergreen": true
+  },
+  {
+    "tag": "Quiz: the Federal Skilled Worker pass mark",
+    "label": "Quiz",
+    "title": "What is the Federal Skilled Worker pass mark, out of 100?",
+    "options": [
+      "60 points",
+      "67 points",
+      "70 points",
+      "75 points"
+    ],
+    "answer": 1,
+    "explanation": "67 or more, and you must meet all the other minimum requirements, to qualify. IRCC scores six factors out of 100.",
+    "points": [
+      "A. 60 points",
+      "B. 67 points",
+      "C. 70 points",
+      "D. 75 points"
+    ],
+    "caption": "Quiz: the Federal Skilled Worker pass mark\nWhat is the Federal Skilled Worker pass mark, out of 100?\nA. 60 points\nB. 67 points\nC. 70 points\nD. 75 points\nSwipe for the answer.\nSource: IRCC, Federal Skilled Worker Program page. The full guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "express-entry-programs.html#fsw",
+    "sources": [
+      "ircc_fsw_requirements"
+    ],
+    "after": "2026-12-26",
+    "checked": "Dec 26, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "eligibility"
+    ],
+    "evergreen": true,
+    "platforms": [
+      "facebook",
+      "instagram",
+      "threads",
+      "bluesky",
+      "telegram"
+    ]
+  },
+  {
+    "tag": "Quiz: how long language test results last",
+    "label": "Quiz",
+    "title": "How old can your language test results be for Express Entry?",
+    "options": [
+      "Under 1 year",
+      "Under 2 years",
+      "Under 3 years",
+      "Under 5 years"
+    ],
+    "answer": 1,
+    "explanation": "Under 2 years, both when you complete your profile and when you apply. Applications with expired results are refused.",
+    "points": [
+      "A. Under 1 year",
+      "B. Under 2 years",
+      "C. Under 3 years",
+      "D. Under 5 years"
+    ],
+    "caption": "Quiz: how long language test results last\nHow old can your language test results be for Express Entry?\nA. Under 1 year\nB. Under 2 years\nC. Under 3 years\nD. Under 5 years\nSwipe for the answer.\nSource: IRCC, language test page. The full guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "how-to-calculate-crs.html",
+    "sources": [
+      "ircc_language_tests"
+    ],
+    "after": "2026-12-26",
+    "checked": "Dec 26, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "crs",
+      "eligibility"
+    ],
+    "evergreen": true,
+    "platforms": [
+      "facebook",
+      "instagram",
+      "threads",
+      "bluesky",
+      "telegram"
+    ]
+  },
+  {
+    "tag": "Quiz: how long an ECA lasts",
+    "label": "Quiz",
+    "title": "How old can an Educational Credential Assessment (ECA) be?",
+    "options": [
+      "Under 1 year",
+      "Under 2 years",
+      "Under 3 years",
+      "Under 5 years"
+    ],
+    "answer": 3,
+    "explanation": "Under 5 years, both when you complete your profile and when you submit your application.",
+    "points": [
+      "A. Under 1 year",
+      "B. Under 2 years",
+      "C. Under 3 years",
+      "D. Under 5 years"
+    ],
+    "caption": "Quiz: how long an ECA lasts\nHow old can an Educational Credential Assessment (ECA) be?\nA. Under 1 year\nB. Under 2 years\nC. Under 3 years\nD. Under 5 years\nSwipe for the answer.\nSource: IRCC, education assessment page. The full guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "express-entry-documents.html",
+    "sources": [
+      "ircc_eca"
+    ],
+    "after": "2026-12-26",
+    "checked": "Dec 26, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "documents"
+    ],
+    "evergreen": true,
+    "platforms": [
+      "facebook",
+      "instagram",
+      "threads",
+      "bluesky",
+      "telegram"
+    ]
+  },
+  {
+    "tag": "Quiz: how long an invitation stays valid",
+    "label": "Quiz",
+    "title": "How many days is an Express Entry invitation to apply valid for?",
+    "options": [
+      "30 days",
+      "45 days",
+      "60 days",
+      "90 days"
+    ],
+    "answer": 2,
+    "explanation": "60 days. If you neither apply nor decline in time, it expires and your profile is removed from the pool.",
+    "points": [
+      "A. 30 days",
+      "B. 45 days",
+      "C. 60 days",
+      "D. 90 days"
+    ],
+    "caption": "Quiz: how long an invitation stays valid\nHow many days is an Express Entry invitation to apply valid for?\nA. 30 days\nB. 45 days\nC. 60 days\nD. 90 days\nSwipe for the answer.\nSource: IRCC, apply for permanent residence page. The full guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "express-entry-documents.html",
+    "sources": [
+      "ircc_apply_pr"
+    ],
+    "after": "2026-12-26",
+    "checked": "Dec 26, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "documents"
+    ],
+    "evergreen": true,
+    "platforms": [
+      "facebook",
+      "instagram",
+      "threads",
+      "bluesky",
+      "telegram"
+    ]
+  },
+  {
+    "tag": "Quiz: what a provincial nomination adds",
+    "label": "Quiz",
+    "title": "How many CRS points does a provincial or territorial nomination add?",
+    "options": [
+      "200 points",
+      "300 points",
+      "500 points",
+      "600 points"
+    ],
+    "answer": 3,
+    "explanation": "600 points, under the CRS additional points. That's why Provincial Nominee Program rounds have far higher cutoffs.",
+    "points": [
+      "A. 200 points",
+      "B. 300 points",
+      "C. 500 points",
+      "D. 600 points"
+    ],
+    "caption": "Quiz: what a provincial nomination adds\nHow many CRS points does a provincial or territorial nomination add?\nA. 200 points\nB. 300 points\nC. 500 points\nD. 600 points\nSwipe for the answer.\nSource: IRCC, CRS criteria page. The full guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "how-to-calculate-crs.html",
+    "sources": [
+      "ircc_crs_criteria"
+    ],
+    "after": "2026-12-26",
+    "checked": "Dec 26, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "crs",
+      "pnp"
+    ],
+    "evergreen": true,
+    "platforms": [
+      "facebook",
+      "instagram",
+      "threads",
+      "bluesky",
+      "telegram"
+    ]
+  },
+  {
+    "tag": "Quiz: which English test counts",
+    "label": "Quiz",
+    "title": "Which of these English tests does IRCC accept for Express Entry?",
+    "options": [
+      "IELTS Academic",
+      "CELPIP-General",
+      "TOEFL iBT",
+      "Duolingo English Test"
+    ],
+    "answer": 1,
+    "explanation": "CELPIP-General. IRCC also accepts IELTS General Training (not Academic) and PTE Core for English.",
+    "points": [
+      "A. IELTS Academic",
+      "B. CELPIP-General",
+      "C. TOEFL iBT",
+      "D. Duolingo English Test"
+    ],
+    "caption": "Quiz: which English test counts\nWhich of these English tests does IRCC accept for Express Entry?\nA. IELTS Academic\nB. CELPIP-General\nC. TOEFL iBT\nD. Duolingo English Test\nSwipe for the answer.\nSource: IRCC, language test page. The full guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "how-to-calculate-crs.html",
+    "sources": [
+      "ircc_language_tests"
+    ],
+    "after": "2026-12-26",
+    "checked": "Dec 26, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "crs",
+      "eligibility"
+    ],
+    "evergreen": true,
+    "platforms": [
+      "facebook",
+      "instagram",
+      "threads",
+      "bluesky",
+      "telegram"
+    ]
   }
 ]

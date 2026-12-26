@@ -12,11 +12,11 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facebook_post import after_post, plan, track  # noqa: E402
+from facebook_post import QUEUE_FILE, after_post, plan, track  # noqa: E402
 from instagram_post import state  # noqa: E402
 
 ALERTS = ('Round #', 'Week of', 'IRCC update', 'Draw watch', "Next week's forecast", 'Category spotlight',
-          'Latest Express Entry cutoffs', 'Week in review', 'Forecast record', "What's next after round")   # rounds, forecasts, IRCC news and the record   # the channel is for alerts; explainers stay on the feed platforms
+          'Latest Express Entry cutoffs', 'Week in review', 'Forecast record', "What's next after round", 'Quiz: ')   # quizzes as native polls   # rounds, forecasts, IRCC news and the record   # the channel is for alerts; explainers stay on the feed platforms
 KEEP = 200
 
 
@@ -77,8 +77,13 @@ def main():
         if not ready:
             print(f'Telegram not set up; would post {tag}:\n{tg_caption(caption, link)}\n'); continue
         try:
-            cards = card()
-            send(token, channel, cards if isinstance(cards, list) else [cards], tg_caption(caption, track(link, 'tg', tag, datetime.now())))
+            quiz = next((q for q in json.load(open(QUEUE_FILE)) if q['tag'] == tag and q.get('options')), None) if tag.startswith('Quiz: ') else None
+            if quiz:   # Telegram's own quiz poll: people answer in the channel and see the explanation
+                bot('sendPoll', token, {'chat_id': channel, 'question': quiz['title'][:300], 'options': [{'text': o[:100]} for o in quiz['options']],
+                                        'type': 'quiz', 'correct_option_id': quiz['answer'], 'explanation': quiz['explanation'][:200], 'is_anonymous': True})
+            else:
+                cards = card()
+                send(token, channel, cards if isinstance(cards, list) else [cards], tg_caption(caption, track(link, 'tg', tag, datetime.now())))
             done = (done + [{'tag': tag, 'at': datetime.now().astimezone().isoformat()}])[-KEEP:]
             state('telegram', {'posted': done})
             print('Posted to Telegram:', tag); after_post(tag, 'telegram')

@@ -432,3 +432,34 @@ class AfterRound(unittest.TestCase):
         self.assertIn('Provincial Nominee Program', forecast_desk(week, [], datetime(2027, 1, 8, 9))[0][0])
         posted = 'Category spotlight: Provincial Nominee Program, January 8, 2027'
         self.assertIn('Canadian Experience Class', forecast_desk(week, [], datetime(2027, 1, 9, 9), posted)[0][0])
+
+
+class Quizzes(unittest.TestCase):
+    def test_quiz_cards_and_evening_once_a_day(self):
+        from tools.facebook_post import quiz_cards
+        quiz = next(i for i in QUEUE if i.get('options'))
+        q, a = quiz_cards(quiz)
+        self.assertTrue(q.startswith(b'\x89PNG') and a.startswith(b'\x89PNG'))
+        self.assertTrue(0 <= quiz['answer'] < len(quiz['options']) <= 4 and len(quiz['explanation']) <= 200)
+        guide = {'tag': 'G', 'label': 'Guide', 'after': '2026-12-20', 'approved': True, 'priority': 1}
+        qz = {**quiz, 'after': '2026-12-20', 'priority': 9}
+        self.assertEqual(queue_due([guide, qz], '', [], datetime(2026, 12, 29, 13))[0]['tag'], 'G')            # midday: no quiz
+        self.assertEqual(queue_due([guide, qz], '', [], datetime(2026, 12, 29, 17, 23))[0]['tag'], qz['tag'])  # evening: quiz
+        done = [{'message': qz['tag'] + '\nx', 'created_time': datetime(2026, 12, 29, 17, 23).astimezone().isoformat()}]
+        qz2 = {**qz, 'tag': 'Quiz: another'}
+        got = queue_due([guide, qz, qz2], qz['tag'], done, datetime(2026, 12, 29, 21, 23), learned={'quiz_slot': {'facebook': 'night'}})
+        self.assertNotIn('Quiz: another', [g['tag'] for g in got])   # one quiz a day
+
+    def test_telegram_gets_a_native_quiz_poll(self):
+        from unittest import mock
+        import tools.telegram_post as tp
+        quiz = next(i for i in QUEUE if i.get('options'))
+        calls = []
+        fake_bot = lambda method, token, fields=None, photo=None, files=None: calls.append((method, fields)) or {}
+        with mock.patch.object(tp, 'bot', fake_bot), mock.patch.object(tp, 'state', lambda n, d=None: {'posted': []} if d is None else d), \
+             mock.patch.object(tp, 'plan', lambda *a, **k: [(quiz['tag'], quiz['caption'], lambda: [b'x'], 'https://expressentrydrawsight.com/x')]), \
+             mock.patch.object(tp, 'after_post', lambda *a: None), mock.patch.dict('os.environ', {'TELEGRAM_BOT_TOKEN': 't', 'TELEGRAM_CHANNEL': '@c'}), \
+             mock.patch('sys.argv', ['telegram_post.py']):
+            tp.main()
+        self.assertEqual(calls[0][0], 'sendPoll')
+        self.assertEqual((calls[0][1]['type'], calls[0][1]['correct_option_id']), ('quiz', quiz['answer']))
