@@ -229,6 +229,12 @@ Daily rhythm (Toronto time; hourly runs post at :23):
 - 20:xx: Friday week in review (only if rounds happened); monthly forecast record (days 1-7, not Friday); Jan 3 year review.
 - Immediate, any time: rounds, IRCC news, new pool data. No fixed daily cap (owner, 2026-12-26): the fatigue guard lowers
   the cap only if results show reach per post falling.
+- At least 4-5 posts a day, more when the strategist has verified supply (owner, 2026-12-26): planned slots midday and
+  evening, afternoon with 20+ waiting, 21:xx with 30+ waiting; no fixed cap.
+- More Reels and Stories (owner, 2026-12-26: they reach the most people and carry most payouts): every guide (cards too)
+  returns as a Reel 1 day after its post; a forecast Reel every afternoon (15:xx: the week's chances, every category);
+  a Reel of each round an hour after its picture; a Reel of the Sunday cutoff board (16:xx); every feed post is also a
+  Story on Facebook and Instagram. Reels go to Facebook, Instagram and YouTube (when on); TikTok packs by hand.
 - Complete forecasts only (owner rule, 2026-12-26): the Monday outlook, Draw watch and next week's forecast list every kind of
   round with its chance and expected cutoff (4 per card, as a carousel); Telegram gets every card and the whole text.
 - Superseded or duplicate posts are taken down with `.github/workflows/remove-post.yml` (exact first line; Facebook,

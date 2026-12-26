@@ -43,7 +43,7 @@ class QueueRules(unittest.TestCase):
     def test_durable_log_stops_repeats_and_evergreen_guides_return_after_8_weeks(self):
         q = [{**self.item, 'tag': 'Old guide'}, {**self.item, 'tag': 'Evergreen guide', 'evergreen': True}]
         tue = datetime(2026, 12, 29, 13)
-        log = {'Old guide': '2026-12-01', 'Evergreen guide': '2026-12-01'}
+        log = {'Old guide': '2026-12-01', 'Evergreen guide': '2026-12-01', 'Video: Old guide': '2026-12-02', 'Video: Evergreen guide': '2027-01-20'}
         self.assertEqual(queue_due(q, '', [], tue, log=log), [])                                        # scrolled out of view, still not repeated
         later = datetime(2027, 1, 26, 13)                                                                # 8 weeks on
         self.assertEqual([i['tag'] for i in queue_due(q, '', [], later, log=log)], ['Evergreen guide'])
@@ -241,11 +241,11 @@ class NextWeekAndReels(unittest.TestCase):
         same = next_week_forecast(self.week(0.1), datetime(2027, 1, 7, 19), {'Canadian Experience Class': [0.59, 519]})[0][1]
         self.assertIn('No change of 5 points of chance or 3 points of cutoff', same)
 
-    def test_carousel_guides_become_reels_three_days_later_on_meta_only(self):
+    def test_guides_become_reels_a_day_later_on_reel_platforms_only(self):
         guide = {'tag': 'Guide X', 'label': 'Guide', 'after': '2026-12-20', 'approved': True, 'caption': 'Guide X\nbody',
                  'slides': [{'title': 's', 'points': ['p']}], 'checked': 'Dec 25, 2026', 'title': 'Guide X', 'points': ['p'], 'link': 'x.html'}
         posted = lambda d: [{'message': 'Guide X\nbody', 'created_time': datetime(2026, 12, d, 12).astimezone().isoformat()}]
-        self.assertEqual(queue_due([guide], 'Guide X', posted(28), datetime(2026, 12, 29, 13)), [])            # 1 day after: wait
+        self.assertEqual(queue_due([guide], 'Guide X', posted(29), datetime(2026, 12, 29, 13)), [])            # same day: wait
         reel = queue_due([guide], 'Guide X', posted(25), datetime(2026, 12, 29, 13))[0]
         self.assertEqual((reel['tag'], reel['format'], reel['label']), ('Video: Guide X', 'reel', 'Guide video'))
         self.assertEqual(queue_due([guide], 'Guide X', posted(25), datetime(2026, 12, 29, 13), platform='threads'), [])
@@ -372,9 +372,36 @@ class VideoOnlyAndLaunchDay(unittest.TestCase):
         deck = {**self.item, 'tag': 'Deck', 'slides': [{'title': 't', 'points': ['p']}], 'evergreen': True, 'caption': 'Deck\nx'}
         got = queue_due([deck], '', [], datetime(2026, 12, 29, 13), platform='youtube')
         self.assertEqual((got[0]['tag'], got[0]['evergreen']), ('Video: Deck', False))
-        self.assertEqual(queue_due([self.item], '', [], datetime(2026, 12, 29, 13), platform='youtube'), [])   # cards never go to YouTube
+        card = {**self.item, 'caption': 'Planned A\nx', 'title': 'A', 'points': ['p'], 'checked': 'x'}
+        self.assertEqual(queue_due([card], '', [], datetime(2026, 12, 29, 13), platform='youtube')[0]['tag'], 'Video: Planned A')   # single-card guides too
 
     def test_a_night_launch_adds_to_the_day(self):
         q = [self.item, {**self.item, 'tag': 'Planned B', 'label': 'Myth'}]
         launch = [{'message': 'Planned A\nx', 'created_time': datetime(2026, 12, 26, 2, 30).astimezone().isoformat()}]
         self.assertEqual(queue_due(q, 'Planned A', launch, datetime(2026, 12, 26, 12, 23))[0]['tag'], 'Planned B')   # midday still posts
+
+
+class MoreVideo(unittest.TestCase):
+    def test_daily_forecast_reel_goes_to_reel_platforms_only(self):
+        from unittest import mock
+        import tools.facebook_post as fb
+        with mock.patch.object(fb, '_news', []), mock.patch.object(fb, 'demand_counts', lambda now: {}), \
+             mock.patch.object(fb, 'forecast_history', lambda now, save=None: None):
+            fbk = [t for t in fb.plan('site', '', [], datetime(2026, 12, 27, 15, 23)) if t[0].startswith('Video: Express Entry chances')]
+            thr = [t for t in fb.plan('site', '', [], datetime(2026, 12, 27, 15, 23), platform='threads') if t[0].startswith('Video:')]
+        self.assertEqual(len(fbk), 1); self.assertEqual(thr, [])
+        self.assertIn('Trades: ', fbk[0][1])   # every kind of round in the caption
+
+    @unittest.skipUnless(__import__('shutil').which('ffmpeg'), 'ffmpeg not installed')
+    def test_single_card_guide_reel_renders(self):
+        from tools.facebook_post import reel_video
+        it = next(i for i in QUEUE if not i.get('slides'))
+        self.assertTrue(reel_video(it)[4:8] == b'ftyp')
+
+    def test_night_slot_opens_only_with_a_deep_queue(self):
+        item = {'tag': 'P', 'label': 'Guide', 'after': '2026-12-20', 'approved': True}
+        deep = [{**item, 'tag': f'P{i}'} for i in range(34)]   # 31 still waiting after today's 3
+        night = datetime(2026, 12, 29, 21, 23)
+        posted = [{'message': f'P{i}\nx', 'created_time': datetime(2026, 12, 29, h, 23).astimezone().isoformat()} for i, h in ((0, 12), (1, 15), (2, 17))]
+        self.assertEqual(len(queue_due(deep, 'P0 P1 P2', posted, night)), 1)
+        self.assertEqual(queue_due(deep[:25], 'P0 P1 P2', posted, night), [])

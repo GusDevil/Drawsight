@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from machine_state import CARDS_BASE, OIDC_VARS, oidc_token, state  # noqa: E402,F401
-from facebook_post import GOLD, GRAPH, INK, MAX_REPLIES, COMMENT_DAYS, STORY_TAGS, after_post, classify, graph, plan, record_demand, round_card, rupload, topics_of  # noqa: E402
+from facebook_post import GOLD, GRAPH, INK, MAX_REPLIES, COMMENT_DAYS, after_post, classify, graph, plan, record_demand, round_card, rupload, topics_of  # noqa: E402
 from reels import story  # noqa: E402
 
 HASHTAGS = '#ExpressEntry #CanadaImmigration #CRSscore'   # Instagram allows at most 5 hashtags per post
@@ -175,9 +175,9 @@ def main():
                 urls = [host(j, card_key(f'{tag}-{i}', j)) for i, j in enumerate(jpegs)]
                 publish(ig, token, urls if isinstance(cards, list) else urls[0], ig_caption(caption))
             print('Posted to Instagram:', tag); after_post(tag, 'instagram')
-            if tag.startswith(STORY_TAGS) and not isinstance(cards, (dict, list)):
-                try:  # the same card as a Story, so followers see the day's forecast and news first
-                    j = story(cards); publish(ig, token, host(j, card_key(f'{tag}-story', j)), '', story=True)
+            if not isinstance(cards, dict):
+                try:  # every feed post also as a Story (first card), so followers see it first
+                    j = story(cards[0] if isinstance(cards, list) else cards); publish(ig, token, host(j, card_key(f'{tag}-story', j)), '', story=True)
                     print('Story posted:', tag)
                 except (RuntimeError, ValueError) as e:
                     print('Story not posted:', e)

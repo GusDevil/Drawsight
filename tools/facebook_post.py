@@ -31,12 +31,12 @@ PAGES = {'CEC': 'cec-draws.html', 'French': 'french-draws.html', 'Healthcare': '
 RECENT_DAYS = 7    # only rounds this recent are posted, so a first run never floods the Page with history
 MAX_POSTS = 3
 QUEUE_FILE = Path(__file__).resolve().parent.parent / 'content/queue.json'
-MORNING, MIDDAY, AFTERNOON, EVENING = range(8, 12), range(12, 15), range(15, 17), range(17, 21)   # Toronto time
+MORNING, MIDDAY, AFTERNOON, EVENING, NIGHT = range(8, 12), range(12, 15), range(15, 17), range(17, 21), range(21, 23)   # Toronto time
 FULL_WEEK, LATE = range(19, 20), range(20, 21)   # next week's full forecast, then Friday/monthly recaps
 # Mornings carry the forecast post (Monday: the outlook); planned explainers go midday and evening, and in the
 # afternoon too once this many verified posts wait. No fixed daily cap (owner, 2026-12-26): only the fatigue guard lowers
 # it, when results show reach per post falling.
-THIRD_SLOT_AT, DAILY_MAX, LOW_SUPPLY = 20, None, 14
+THIRD_SLOT_AT, FOURTH_SLOT_AT, DAILY_MAX, LOW_SUPPLY = 20, 30, None, 14   # at least 4-5 posts a day; more as supply allows
 FEED = ('facebook', 'instagram', 'threads', 'bluesky')   # explainers go to the feed platforms, not the Telegram alerts
 FONTS = Path(__file__).resolve().parent.parent / 'site/assets/fonts'
 INK, PAPER, GOLD, SOFT, GREEN, RED = '#0F2347', '#F7F5F0', '#DCA744', '#B9C3D3', '#096A5C', '#B42318'
@@ -49,7 +49,8 @@ def day(iso):
 
 KINDS = (('Round #', 'round result'), ('Draw watch', 'forecast'), ('Category spotlight', 'forecast'), ("Next week's forecast", 'forecast'),
          ('Week of', 'forecast'), ('Week in review', 'track record'), ('Forecast record', 'track record'), ('IRCC update', 'IRCC news'),
-         ('Express Entry pool', 'pool data'), ('Latest Express Entry cutoffs', 'cutoffs'), ('Express Entry in ', 'track record'), ('Video: ', 'guide'))
+         ('Express Entry pool', 'pool data'), ('Latest Express Entry cutoffs', 'cutoffs'), ('Express Entry in ', 'track record'),
+         ('Video: Express Entry chances', 'forecast'), ('Video: Round #', 'round result'), ('Video: Latest Express Entry cutoffs', 'cutoffs'), ('Video: ', 'guide'))
 
 
 def kind_of(title):
@@ -282,6 +283,36 @@ def year_review(rounds, now):
     return [(tag, caption, lambda: carousel_cards(item), HOME + 'record.html')]
 
 
+def video_events(week, rounds, scorecard, posted_text, now):
+    """Reels made from the day's data (owner: more Reels; they reach the most people): the week's chances every afternoon,
+    each round's result an hour after its picture, and the cutoff board on Sunday afternoon."""
+    out, today = [], now.date().isoformat()
+    if now.hour in AFTERNOON and week:
+        draw = any((e.get('p_now') or 0) >= 0.5 for e in (week.get('this_week') or {}).get('expected', [])) and now.isoweekday() < 5
+        wk, key = ((week.get('this_week') or {}), 'p_now') if draw else ((week.get('next_week') or {}), 'p_before_week')
+        items = week_items(wk, key)
+        if items and wk.get('monday'):
+            tag = f"Video: Express Entry chances, week of {day(wk['monday'])}, {day(today)}"
+            caption = (f"{tag}\nEvery kind of Express Entry round and its chance in the week of {day(wk['monday'])}:\n" + '\n'.join(forecast_line(i) for i in items) +
+                       "\nEvery category and your score's chances are in the first comment.\nChances are DrawSight estimates from the timing of IRCC's past rounds; "
+                       "IRCC does not announce round dates. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+            cards = lambda items=items, wk=wk: chance_cards('Chances this week' if draw else 'Chances next week', f"Week of {day(wk['monday'])}", items)
+            out.append((tag, caption, lambda c=cards, items=items: {'video': with_end_card(c() if isinstance(c(), list) else [c()],
+                        [12] * len(range(0, len(items), 4)), day(today))}, HOME + 'forecasts.html'))
+    calls = {c['round']: c for c in (scorecard or {}).get('live', [])}
+    for r in rounds:
+        if date.fromisoformat(r['date']) >= now.date() - timedelta(days=RECENT_DAYS) and re.search(rf"Round #{r['n']}\b", posted_text) \
+                and f"Video: Round #{r['n']}" not in posted_text:
+            out.append((f"Video: Round #{r['n']}", f"Video: {round_post(r, calls.get(r['n']))}",
+                        lambda r=r: {'video': with_end_card([round_card(r, calls.get(r['n']))], [14], day(today))}, HOME + PAGES.get(r['type'], 'forecasts.html')))
+    if now.isoweekday() == 7 and now.hour == 16:
+        board = cutoff_board(rounds, now.replace(hour=15))
+        if board:
+            tag, caption, cards, link = board[0]
+            out.append(('Video: ' + tag, 'Video: ' + caption, lambda c=cards: {'video': with_end_card(c(), [14] * len(c()), day(today))}, link))
+    return out
+
+
 def month_record(scorecard, now):
     """Early each month (days 1-7, late evening): last month's live forecast record, misses included."""
     if now.day > 7 or now.isoweekday() == 5 or now.hour not in LATE: return []   # Fridays at this hour: the week review
@@ -337,9 +368,8 @@ def last_label(queue, entries, text='message'):
     return None
 
 
-REEL_AFTER_DAYS, REEL_PLATFORMS = 3, ('facebook', 'instagram', 'youtube')
+REEL_AFTER_DAYS, REEL_PLATFORMS = 1, ('facebook', 'instagram', 'youtube')   # owner: more Reels, sooner (reach and payouts)
 VIDEO_ONLY = ('youtube',)   # platforms that only take videos: every guide's Reel is offered there straight away
-STORY_TAGS = ('Round #', 'Draw watch', 'Category spotlight', 'Week of', "Next week's forecast", 'IRCC update')   # also posted as Stories
 REPEAT_DAYS = 56   # an evergreen guide can run again 8 weeks after it last ran on that platform, if its sources are unchanged
 
 
@@ -355,16 +385,16 @@ def reel_items(queue, posted_text, entries, now, text='message', when='created_t
     least REEL_AFTER_DAYS after the carousel went out on that platform, so followers don't get the same thing twice in a row."""
     out, log = [], log or {}
     for it in queue:
-        if not (it.get('slides') and it.get('approved')): continue
+        if not it.get('approved'): continue
         if platform in VIDEO_ONLY:   # no carousel goes there first; never re-uploaded (not evergreen)
-            out.append({**it, 'tag': f"Video: {it['tag']}", 'caption': f"Video: {it['caption']}", 'label': f"{it['label']} video",
+            out.append({**it, 'tag': f"Video: {it['tag']}", 'caption': f"Video: {it.get('caption', it['tag'])}", 'label': f"{it['label']} video",
                         'platforms': [platform], 'format': 'reel', 'evergreen': False})
             continue
         if it['tag'] not in posted_text and it['tag'] not in log: continue
         firsts = [t.date() for e in entries if it['tag'] in (e.get(text) or '') and not (e.get(text) or '').startswith('Video: ')
                   if (t := local_time(e, when))] + ([date.fromisoformat(log[it['tag']])] if it['tag'] in log else [])
         if firsts and max(firsts) > now.date() - timedelta(days=REEL_AFTER_DAYS): continue
-        out.append({**it, 'tag': f"Video: {it['tag']}", 'caption': f"Video: {it['caption']}", 'label': f"{it['label']} video",
+        out.append({**it, 'tag': f"Video: {it['tag']}", 'caption': f"Video: {it.get('caption', it['tag'])}", 'label': f"{it['label']} video",
                     'platforms': [p for p in it.get('platforms', FEED) if p in REEL_PLATFORMS], 'format': 'reel'})
     return out
 
@@ -391,7 +421,8 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     cap = learned.get('daily_max', {}).get(platform, DAILY_MAX)
     if not ready or (cap and planned_today(entries, [''], now, text, when) >= cap): return []
     first = AFTERNOON if learned.get('slot', {}).get(platform) == 'afternoon' else MIDDAY   # results showed guides do better then
-    active = [first, EVENING] + ([AFTERNOON] if first != AFTERNOON and len(ready) >= THIRD_SLOT_AT and now.isoweekday() != 7 else [])   # Sunday afternoon: cutoff board
+    active = [first, EVENING] + ([AFTERNOON] if first != AFTERNOON and len(ready) >= THIRD_SLOT_AT and now.isoweekday() != 7 else []) \
+             + ([NIGHT] if len(ready) >= FOURTH_SLOT_AT else [])   # Sunday afternoon: cutoff board; 21:xx is morning in South Asia
     allowed = sum(now.hour >= w.start for w in active) if any(now.hour in w for w in active) else 0
     in_slots = [e for e in entries if (ts := local_time(e, when)) and ts.hour >= MORNING.start]   # a night-time launch adds to the day
     if planned_today(in_slots, [q['tag'] for q in queue], now, text, when) >= allowed: return []
@@ -412,14 +443,21 @@ def queued(it):
     return (it['tag'], it['caption'], (lambda: carousel_cards(it)) if it.get('slides') else (lambda: explainer_card(it)), HOME + it['link'])
 
 
-def reel_video(it):
-    """The carousel's cards as a Reel, ending on a DrawSight card; each card stays long enough to read."""
+def with_end_card(cards, words, checked):
+    """MP4: the cards, each long enough to read, then a DrawSight card."""
     from reels import reel
-    end = {'label': 'DrawSight', 'title': 'Free Express Entry forecasts and guides', 'checked': it['checked'],
+    end = {'label': 'DrawSight', 'title': 'Free Express Entry forecasts and guides', 'checked': checked,
            'points': ['expressentrydrawsight.com', 'Independent: not IRCC, not the Government of Canada, and not immigration advice']}
-    texts = [f"{it['title']} {it.get('hook', '')}"] + [f"{sl['title']} {' '.join(sl['points'])}" for sl in it['slides']] + ['end card']
+    return reel(cards + [explainer_card(end)], words + [12])
+
+
+def reel_video(it):
+    """A guide as a Reel: a carousel's cards (cover without "swipe"), or a single card."""
+    if not it.get('slides'):
+        return with_end_card([explainer_card(it)], [len(f"{it['title']} {' '.join(it['points'])}".split())], it['checked'])
+    texts = [f"{it['title']} {it.get('hook', '')}"] + [f"{sl['title']} {' '.join(sl['points'])}" for sl in it['slides']]
     cover = explainer_card({**it, 'points': [re.sub(r'\s*Swipe[^.]*\.', '', it.get('hook') or '').strip() or it['title']]})   # no "swipe" in a video
-    return reel([cover] + carousel_cards(it)[1:] + [explainer_card(end)], [len(t.split()) for t in texts])
+    return with_end_card([cover] + carousel_cards(it)[1:], [len(t.split()) for t in texts], it['checked'])
 
 
 def carousel_cards(it):
@@ -556,6 +594,8 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     todo += [t for t in month_record(load('scorecard.json'), now) if t[0] not in posted]   # monthly accuracy report
     todo += [t for t in cutoff_board(load('rounds.json'), now) if t[0] not in posted]   # Sunday reference card
     todo += [t for t in year_review(load('rounds.json'), now) if t[0] not in posted]   # January 3
+    if platform in REEL_PLATFORMS:   # Reels only where video goes
+        todo += [t for t in video_events(load('week.json'), load('rounds.json'), load('scorecard.json'), posted, now) if t[0] not in posted]
     prev = forecast_history(now) if at(19).hour in FULL_WEEK else None
     todo += [t for t in next_week_forecast(load('week.json'), at(19), prev, load('rounds.json')) if t[0] not in posted]   # outside draw weeks
     queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
@@ -921,10 +961,10 @@ def main():
             else:
                 post = graph('POST', f'{page}/photos', token, files={'source': ('card.png', cards)}, caption=caption)
             print('Posted', tag); after_post(tag, 'facebook')
-            if tag.startswith(STORY_TAGS) and not isinstance(cards, (dict, list)):
-                try:  # the same card as a Page Story (a story photo must be a fresh, unpublished upload)
+            if not isinstance(cards, dict):
+                try:  # every feed post also as a Page Story, first card (a story photo must be a fresh, unpublished upload)
                     from reels import story
-                    photo = graph('POST', f'{page}/photos', token, files={'source': ('story.jpg', story(cards))}, published='false')
+                    photo = graph('POST', f'{page}/photos', token, files={'source': ('story.jpg', story(cards[0] if isinstance(cards, list) else cards))}, published='false')
                     graph('POST', f'{page}/photo_stories', token, photo_id=photo['id']); print('Story posted:', tag)
                 except (RuntimeError, ValueError) as e:
                     print('Story not posted:', e)
