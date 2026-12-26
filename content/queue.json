@@ -468,8 +468,8 @@
     "points": [
       "Six factors, scored out of 100: you need 67 or more",
       "At least 1 year of continuous paid skilled work (TEER 0, 1, 2 or 3) in the last 10 years",
-      "CLB 7 or higher in all four language abilities",
-      "Passing makes you eligible; invitations then go by CRS score"
+      "CLB 7 or higher in all four abilities in your first official language",
+      "Score 67+ and meet all other requirements: you may qualify; invitations then go by CRS rank"
     ],
     "hook": "Six factors, 100 points, a pass mark of 67. Swipe for the details.",
     "slides": [
@@ -495,7 +495,7 @@
         "points": [
           "Age 18 to 35: 12 points, falling to 0 at 47 and older",
           "Experience: 1 year scores 9 points; 6 years or more scores 15",
-          "Below CLB 7 in any language ability: not eligible to apply"
+          "Below CLB 7 in any ability in your first official language: not eligible to apply"
         ]
       },
       {
@@ -507,11 +507,12 @@
         ]
       }
     ],
-    "caption": "Federal Skilled Worker: the 67-point test\nTo be eligible for the Federal Skilled Worker Program, IRCC scores you out of 100 on six factors: language (up to 28), education (up to 25), skilled work experience (up to 15), age (up to 12), arranged employment (up to 10) and adaptability (up to 10). You need 67 or more.\nYou also need at least 1 year of continuous paid skilled work (TEER 0, 1, 2 or 3) in the last 10 years, or 1,560 hours in total, and CLB 7 or higher in all four language abilities. Foreign education needs an Educational Credential Assessment.\nPassing makes you eligible to enter the pool; invitations then go by CRS score.\nSource: IRCC, Federal Skilled Worker Program page (modified November 18, 2026). The full guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "caption": "Federal Skilled Worker: the 67-point test\nTo be eligible for the Federal Skilled Worker Program, IRCC scores you out of 100 on six factors: language (up to 28), education (up to 25), skilled work experience (up to 15), age (up to 12), arranged employment (up to 10) and adaptability (up to 10). You need 67 or more.\nYou also need at least 1 year of continuous paid skilled work (TEER 0, 1, 2 or 3) in the last 10 years, or 1,560 hours in total, and CLB 7 or higher in all four abilities in your first official language. Foreign education needs an Educational Credential Assessment.\nIf you score 67 or more and meet all the other minimum requirements, you may qualify and can submit a profile to the pool; invitations then go by CRS rank.\nSource: IRCC, Federal Skilled Worker Program page (modified November 18, 2026). The full guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
     "link": "express-entry-programs.html#fsw",
     "sources": [
+      "ircc_crs_criteria",
       "ircc_fsw_requirements",
-      "ircc_crs_criteria"
+      "ircc_rounds_page"
     ],
     "after": "2026-12-27",
     "checked": "Dec 26, 2026",
@@ -527,15 +528,16 @@
     "label": "Guide",
     "title": "Federal Skilled Trades: the basics",
     "points": [
-      "At least 2 years of skilled trades work in the last 5 years",
+      "At least 2 years of full-time skilled trades work (or 3,120 hours) in the last 5 years",
       "CLB 5 for speaking and listening, CLB 4 for reading and writing",
-      "A job offer or a certificate of qualification",
+      "A valid full-time job offer for at least 1 year, or a certificate of qualification",
       "No education requirement; work done while studying doesn't count"
     ],
-    "caption": "Federal Skilled Trades: the basics\nThe Federal Skilled Trades Program is for people qualified in a skilled trade. You need at least 2 years of skilled trades work in the last 5 years, language test results of at least CLB 5 for speaking and listening and CLB 4 for reading and writing, and either a job offer or a certificate of qualification.\nThere is no education requirement, and work experience gained while studying doesn't count.\nSource: IRCC, Federal Skilled Trades Program page. Details are in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "caption": "Federal Skilled Trades: the basics\nThe Federal Skilled Trades Program is for people qualified in a skilled trade. You need at least 2 years of full-time skilled trades work (or 3,120 hours) in the last 5 years, language test results of at least CLB 5 for speaking and listening and CLB 4 for reading and writing, and either a valid full-time job offer for at least 1 year or a certificate of qualification.\nThere is no education requirement, and work experience gained while studying doesn't count.\nSource: IRCC, Federal Skilled Trades Program and language test pages. Details are in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
     "link": "express-entry-programs.html#fst",
     "sources": [
-      "ircc_fst_requirements"
+      "ircc_fst_requirements",
+      "ircc_language_tests"
     ],
     "after": "2026-12-27",
     "checked": "Dec 26, 2026",
@@ -552,12 +554,12 @@
     "label": "Guide",
     "title": "What the tie-breaking rule means",
     "points": [
-      "Each round has a cutoff score and a tie-breaking date and time",
+      "Recent rounds list a cutoff score and a tie-breaking date and time",
       "Several candidates can have exactly the cutoff score",
-      "Among them, IRCC invites those who submitted their profile before the tie-breaking time",
-      "IRCC's rounds of invitations page lists both for every round"
+      "Among them, IRCC bases the cut-off on the date and time they submitted their profiles",
+      "IRCC's rounds of invitations page shows both for the latest round"
     ],
-    "caption": "What the tie-breaking rule means in a round\nWhen several candidates share the lowest score invited in a round, IRCC uses the time each one submitted their Express Entry profile: those who submitted before the round's tie-breaking date and time are invited.\nIRCC's rounds of invitations page lists the cutoff score and the tie-breaking rule for every round.\nSource: IRCC, rounds of invitations page (modified December 21, 2026). Forecasts for the next rounds are in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "caption": "What the tie-breaking rule means in a round\nWhen several candidates share the lowest score invited in a round, IRCC says the cut-off is based on the date and time they submitted their Express Entry profiles; each recent round lists that date and time as its tie-breaking rule.\nIRCC's rounds of invitations page shows the cutoff score and the tie-breaking rule for the latest round.\nSource: IRCC, rounds of invitations page (modified December 21, 2026). Forecasts for the next rounds are in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
     "link": "forecasts.html",
     "sources": [
       "ircc_rounds_page"
@@ -578,12 +580,12 @@
     "label": "Guide",
     "title": "Why cutoffs differ so much between rounds",
     "points": [
-      "Each round invites a different group: one program, one category, or provincial nominees",
+      "Rounds can be general, for one program (including provincial nominees), or for one category",
       "A provincial nomination adds 600 points, so nominee rounds have far higher cutoffs",
       "Category rounds rank only candidates who meet that category's criteria",
-      "So compare your score with rounds of the kind you qualify for"
+      "So a cutoff is only comparable with rounds of the same kind"
     ],
-    "caption": "Why cutoffs differ so much from round to round\nIRCC's rounds don't all invite from the same group. Some are for one program (like the Canadian Experience Class), some for one category (like French-language proficiency or healthcare), and some for provincial nominees.\nA provincial nomination adds 600 CRS points, which is why nominee rounds have far higher cutoffs. Category rounds rank only the candidates who meet that category's criteria.\nSo a cutoff only tells you something about rounds of that kind. Every category's recent cutoffs and forecasts are in the first comment.\nSource: IRCC (rounds of invitations, CRS criteria, category-based selection).\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "caption": "Why cutoffs differ so much from round to round\nIRCC's rounds don't all invite from the same group. Some are general (open to candidates eligible for any of the 3 programs), some are for one program (like the Canadian Experience Class or provincial nominees), and some for one category (like French-language proficiency or healthcare and social services occupations).\nA provincial nomination adds 600 CRS points, which is why nominee rounds have far higher cutoffs. Category rounds rank only the candidates who meet that category's criteria.\nSo a cutoff only tells you something about rounds of that kind. Every category's recent cutoffs and forecasts are in the first comment.\nSource: IRCC (rounds of invitations, CRS criteria, category-based selection).\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
     "link": "forecasts.html",
     "sources": [
       "ircc_rounds_page",
@@ -691,7 +693,7 @@
         ]
       }
     ],
-    "caption": "Educational Credential Assessment (ECA): who needs one\nIf your education was completed outside Canada, you need an ECA to use it for Federal Skilled Worker eligibility or to earn education points. A spouse's or common-law partner's foreign education can also earn points if they're coming with you. Canadian degrees, diplomas and certificates need no assessment.\nThe ECA must be less than 5 years old when you complete your profile and when you submit your application. IRCC lists the designated organizations, including World Education Services, the International Credential Assessment Service of Canada and IQAS, plus professional bodies for doctors, pharmacists and architects.\nSource: IRCC, education assessment page. The documents guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "caption": "Educational Credential Assessment (ECA): who needs one\nIf your education was completed outside Canada, you need an ECA to use it for Federal Skilled Worker eligibility or to earn education points. A spouse's or common-law partner's foreign education can also earn points if they're coming with you. Canadian degrees, diplomas and certificates need no assessment.\nThe ECA must be less than 5 years old when you complete your profile and when you submit your application. IRCC lists the designated organizations, including World Education Services, the International Credential Assessment Service of Canada and IQAS, plus professional bodies for physicians, pharmacists and architects.\nSource: IRCC, education assessment page. The documents guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
     "link": "express-entry-documents.html",
     "sources": [
       "ircc_eca"
@@ -714,7 +716,7 @@
       "The invitation to apply is valid for 60 days",
       "Miss it without declining: it expires and your profile leaves the pool",
       "Decline: you go back into the pool, with no guarantee of another invitation",
-      "The system accepts the application only with all checklist documents and fees"
+      "You can't submit without all required documents and fields; at least the processing fees are paid on submission"
     ],
     "hook": "What happens in the 60 days after an invitation. Swipe for the details.",
     "slides": [
@@ -743,7 +745,7 @@
         ]
       }
     ],
-    "caption": "Got an Express Entry invitation? Your 60 days\nAn invitation to apply is valid for 60 days. If you neither apply nor decline in that time, it expires and your profile is removed from the pool. If you decline, you go back into the pool for future rounds, with no guarantee of another invitation.\nMost applicants need police certificates and proof of funds as well as copies of their profile documents, a medical exam from a panel physician (family members too, even those not coming), and the processing, right of permanent residence and biometrics fees. The system accepts the application only once every checklist document is uploaded and the fees are paid.\nSource: IRCC, apply for permanent residence page (modified November 18, 2026). The documents guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "caption": "Got an Express Entry invitation? Your 60 days\nAn invitation to apply is valid for 60 days. If you neither apply nor decline in that time, it expires and your profile is removed from the pool. If you decline, you go back into the pool for future rounds, with no guarantee of another invitation.\nMost applicants need police certificates and proof of funds as well as copies of their profile documents, a medical exam from a panel physician (family members too, even those not coming), and the processing, right of permanent residence and biometrics fees. The system won't let you submit until all required documents are uploaded and all mandatory fields are filled in, and you must pay at least the processing fees when you submit.\nSource: IRCC, apply for permanent residence page (modified November 18, 2026). The documents guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
     "link": "express-entry-documents.html",
     "sources": [
       "ircc_apply_pr"
