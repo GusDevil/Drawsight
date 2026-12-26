@@ -49,7 +49,8 @@ def reel(cards, words):
         for i in range(1, len(cards)):
             offset += durs[i - 1] - FADE
             chain.append(f'{last}[{i}:v]xfade=transition=slideleft:duration={FADE}:offset={offset:.2f}[v{i}]'); last = f'[v{i}]'
-        chain.append(f'{last}format=yuv420p[out]')
+        # a thin gold bar fills under the card as the video plays: viewers see how long is left (helps them finish)
+        chain.append(f'color=c=0xDCA744:s={W}x10:r={FPS}[bar];{last}[bar]overlay=x=-w+w*t/{total:.2f}:y={CARD_TOP + CARD_SIZE + 12}:shortest=1,format=yuv420p[out]')
         out = Path(tmp) / 'reel.mp4'
         args += ['-filter_complex', ';'.join(chain), '-map', '[out]', '-map', f'{len(cards)}:a',
                  '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'high', '-r', str(FPS), '-g', str(2 * FPS),

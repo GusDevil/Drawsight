@@ -318,6 +318,7 @@ def last_label(queue, entries, text='message'):
 
 
 REEL_AFTER_DAYS, REEL_PLATFORMS = 3, ('facebook', 'instagram')
+STORY_TAGS = ('Round #', 'Draw watch', 'Category spotlight', 'Week of', "Next week's forecast", 'IRCC update')   # also posted as Stories
 REPEAT_DAYS = 56   # an evergreen guide can run again 8 weeks after it last ran on that platform, if its sources are unchanged
 
 
@@ -378,6 +379,8 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
 def queued(it):
     """A queue item as a post (tag, caption, card maker, link). Items with `slides` become carousels: the maker
     returns a list of cards (summary first, then one card per slide), which every poster handles."""
+    if it.get('question'):   # a genuine question about what to explain next (never "comment YES" bait, never about anyone's own case)
+        it = {**it, 'caption': it['caption'].replace('\nSource:', f"\n{it['question']}\nSource:", 1)}
     if it.get('format') == 'reel': return (it['tag'], it['caption'], lambda: {'video': reel_video(it)}, HOME + it['link'])
     return (it['tag'], it['caption'], (lambda: carousel_cards(it)) if it.get('slides') else (lambda: explainer_card(it)), HOME + it['link'])
 
@@ -745,7 +748,8 @@ def graph(verb, path, token, files=None, **params):
         for k, v in params.items():
             body += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
         for k, (name, data) in files.items():
-            body += f'--{b}\r\nContent-Disposition: form-data; name="{k}"; filename="{name}"\r\nContent-Type: image/png\r\n\r\n'.encode() + data + b'\r\n'
+            kind = 'image/jpeg' if name.endswith('.jpg') else 'image/png'
+            body += f'--{b}\r\nContent-Disposition: form-data; name="{k}"; filename="{name}"\r\nContent-Type: {kind}\r\n\r\n'.encode() + data + b'\r\n'
         req = urllib.request.Request(f'{GRAPH}/{path}', data=body + f'--{b}--\r\n'.encode(), method='POST',
                                      headers={'Content-Type': f'multipart/form-data; boundary={b}'})
     elif verb == 'POST':
@@ -832,6 +836,13 @@ def main():
             else:
                 post = graph('POST', f'{page}/photos', token, files={'source': ('card.png', cards)}, caption=caption)
             print('Posted', tag); after_post(tag, 'facebook')
+            if tag.startswith(STORY_TAGS) and not isinstance(cards, (dict, list)):
+                try:  # the same card as a Page Story (a story photo must be a fresh, unpublished upload)
+                    from reels import story
+                    photo = graph('POST', f'{page}/photos', token, files={'source': ('story.jpg', story(cards))}, published='false')
+                    graph('POST', f'{page}/photo_stories', token, photo_id=photo['id']); print('Story posted:', tag)
+                except (RuntimeError, ValueError) as e:
+                    print('Story not posted:', e)
         except (RuntimeError, ValueError) as e:   # one bad post never stops the others
             print(e); failed += 1; continue
         try:  # the link goes in the first comment, which Facebook's feed favours over links in the post itself

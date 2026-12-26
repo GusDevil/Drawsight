@@ -167,7 +167,8 @@
         ]
       }
     ],
-    "hook": "Four parts, one new factor since November 3, and how to work out your own score. Swipe for the details."
+    "hook": "Four parts, one new factor since November 3, and how to work out your own score. Swipe for the details.",
+    "question": "Which part of the CRS score would you like explained next?"
   },
   {
     "tag": "Express Entry proof of funds: how much you need",
@@ -277,7 +278,8 @@
     "topics": [
       "documents"
     ],
-    "evergreen": true
+    "evergreen": true,
+    "question": "Which document would you like a guide on next?"
   },
   {
     "tag": "Who can apply for Express Entry? The 3 programs",
@@ -304,7 +306,8 @@
       "eligibility",
       "cec"
     ],
-    "evergreen": true
+    "evergreen": true,
+    "question": "Which program would you like a deeper guide on?"
   },
   {
     "tag": "Myth: an LMIA still adds CRS points",
@@ -567,7 +570,8 @@
       "crs",
       "timing"
     ],
-    "evergreen": true
+    "evergreen": true,
+    "question": "What else about rounds of invitations would you like explained?"
   },
   {
     "tag": "Why cutoffs differ so much from round to round",
@@ -646,7 +650,8 @@
       "crs",
       "eligibility"
     ],
-    "evergreen": true
+    "evergreen": true,
+    "question": "Which test's score table should we explain next?"
   },
   {
     "tag": "Educational Credential Assessment (ECA): who needs one",

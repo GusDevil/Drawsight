@@ -273,6 +273,14 @@ class NextWeekAndReels(unittest.TestCase):
                          'https://expressentrydrawsight.com/go/bs/guide-0105/whats-changed.html#crs-november-2026')
         self.assertEqual(track('https://www.canada.ca/en/x.html', 'fb', 'IRCC update: y', now), 'https://www.canada.ca/en/x.html')
 
+    def test_genuine_question_goes_before_the_source_line(self):
+        from tools.facebook_post import queued
+        it = next(i for i in QUEUE if i.get('question'))
+        caption = queued(it)[1]
+        self.assertLess(caption.index(it['question']), caption.index('\nSource:'))
+        self.assertNotIn(it['question'], it['caption'])                    # the queue itself is unchanged
+        self.assertNotRegex(it['question'].lower(), r'comment (yes|below)|your (score|case|profile)')
+
     def test_story_picture_is_a_9_16_jpeg(self):
         import io
         from PIL import Image

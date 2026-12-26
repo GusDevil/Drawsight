@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from machine_state import CARDS_BASE, OIDC_VARS, oidc_token, state  # noqa: E402,F401
-from facebook_post import GOLD, GRAPH, INK, MAX_REPLIES, COMMENT_DAYS, after_post, classify, graph, plan, record_demand, round_card, rupload, topics_of  # noqa: E402
+from facebook_post import GOLD, GRAPH, INK, MAX_REPLIES, COMMENT_DAYS, STORY_TAGS, after_post, classify, graph, plan, record_demand, round_card, rupload, topics_of  # noqa: E402
 from reels import story  # noqa: E402
 
 HASHTAGS = '#ExpressEntry #CanadaImmigration #CRSscore'   # Instagram allows at most 5 hashtags per post
@@ -73,7 +73,6 @@ def ig_account(page, token):
     return acct['id']
 
 
-STORY_TAGS = ('Round #', 'Draw watch', 'Category spotlight', 'Week of', "Next week's forecast", 'IRCC update')  # followers' daily look
 
 
 def publish_reel(ig, token, video, caption):
