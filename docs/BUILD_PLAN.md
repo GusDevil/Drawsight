@@ -262,11 +262,16 @@ it is held until re-verified.
 2. Content supply: 19 verified items + Reels of the guides with slides cover about 10-12 days at 2 planned posts a day.
    Write and verify more (NOC/TEER, language test scores and CLB, after an invitation, profile validity, ECA, CRS
    additional points detail, category criteria) before the `content-supply` alert. Every fact checked on canada.ca.
-3. Learning: after 3 weeks of results, let held-out winners change slot order and format choice automatically.
-4. Reel design: motion and a stronger opening frame (first 3 seconds decide watch time); test against the plain version.
+3. Learning BUILT 2026-12-26 (`social_report.learn` -> `state/learned.json`, read by `queue_due`): held-out winners for guides
+   change the first slot (afternoon) and give the winning format +1 priority; fatigue guard lowers the day cap to 4 (reach
+   per post under 70% of the previous 14 days) or 3 (under 50%), Instagram only (Facebook reach not collected yet).
+   Check the first `Adopted:` line in the evening social.yml log after ~3 weeks.
+4. Reel design: progress bar added 2026-12-26; still to try: motion and a stronger opening frame, tested against the plain version.
    Then the playbook's to-do list in DECISIONS.md (trial Reels, collab posts, genuine questions, follower time zones).
-5. Facebook Page Stories (photo_stories) for forecasts; Threads/Bluesky video.
-6. Remaining sources: Canada Gazette, provincial EE streams, language-test equivalency; provincial data collection.
+5. Facebook Page Stories BUILT 2026-12-26 (photo_stories, same tags as Instagram Stories). Still: Threads/Bluesky video.
+6. Sources added 2026-12-26: ECA, apply after an invitation, submit a profile, BC PNP skills, Alberta AAIP (44 sources; hosts
+   approved in source_monitor.fetch). Still: other provinces/territories (check robots.txt first), provincial data collection.
+   Language-test equivalency is covered by `ircc_language_tests`; Ministerial Instructions by `ircc_ee_ministerial_instructions`.
 7. Threads, Bluesky, Telegram: built; switch on only when the owner says (steps in DECISIONS.md and chat).
 
 ## Log
@@ -282,3 +287,6 @@ it is held until re-verified.
   and low-supply alert; Reels (FB + IG) from guide carousels; IG Stories; click-counted links via the Worker; results
   tagged by kind/format/slot with a held-out check; 4 new verified guides (FSW 67 points, FST basics, tie-break rule,
   why cutoffs differ). Format and algorithm rulebook with sources in DECISIONS.md.
+- 2026-12-26 (later): writer and checker (off until ANTHROPIC_API_KEY, planned Jan 1); 8 new guides, independently fact-checked
+  by a separate agent against canada.ca with all corrections applied; durable post log and evergreen rotation; learning
+  adoption and fatigue guard; Facebook Page Stories; Reel progress bar; what-next questions; 5 new official sources.

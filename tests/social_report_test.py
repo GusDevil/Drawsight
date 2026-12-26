@@ -1,6 +1,6 @@
 import unittest
 
-from tools.social_report import add_visits, held_out, kind_of, score, tagged, weekly_issue
+from tools.social_report import add_visits, held_out, kind_of, readiness, score, tagged, weekly_issue
 
 
 class Report(unittest.TestCase):
@@ -23,6 +23,12 @@ class Report(unittest.TestCase):
         add_visits(rows, {'2027-01-05': {'fb/forecast-0105/forecasts.html': 9, 'fb/guide-0105/proof-of-funds.html': 4, 'ig/bio/': 3}})
         self.assertEqual([r['visits'] for r in rows], [9, 2.0, 2.0])
         self.assertGreater(score({'visits': 1}), score({'shares': 1}))
+
+    def test_monetization_readiness_shows_followers_growth_and_reels(self):
+        lines = '\n'.join(readiness({'2027-01-03': {'facebook': 100, 'instagram': 50}, '2027-01-10': {'facebook': 160, 'instagram': 80}},
+                                     [{'format': 'reel', 'views': 900}, {'format': 'image'}]))
+        self.assertIn('Facebook: 160 followers (+60 this week)', lines)
+        self.assertIn('Reels this week: 1, 900 Instagram views', lines)
 
     def test_posts_are_tagged_for_learning(self):
         r = tagged({'title': "Next week's forecast, January 6, 2027", 'at': '2027-01-06T19:23:00-05:00'}, 'image')

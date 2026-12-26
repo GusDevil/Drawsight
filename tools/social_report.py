@@ -132,7 +132,33 @@ def _groups(rows, keys):
     return groups
 
 
-def weekly_issue(rows, today, history=()):
+def audience(page, token):
+    """Followers per platform today (growth toward platform monetization thresholds, and a plain health check)."""
+    out = {}
+    try: out['facebook'] = graph('GET', page, token, fields='followers_count').get('followers_count')
+    except RuntimeError as e: print('Facebook followers unavailable:', e)
+    try:
+        acct = graph('GET', page, token, fields='instagram_business_account').get('instagram_business_account')
+        if acct: out['instagram'] = graph('GET', acct['id'], token, fields='followers_count').get('followers_count')
+    except RuntimeError as e: print('Instagram followers unavailable:', e)
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def readiness(followers, rows):
+    """Monetization readiness (nothing is switched on; owner decides, and the 'consideration' question is revisited first):
+    audience size and growth, and how many Reels went out and were viewed this week. Thresholds are not hard-coded
+    because platforms change and don't all publish them; the owner checks eligibility in each platform's dashboard."""
+    days = sorted(followers)
+    now, week = (followers[days[-1]] if days else {}), (followers.get(next((d for d in days if d >= (date.fromisoformat(days[-1]) - timedelta(days=7)).isoformat()), ''), {}) if days else {})
+    lines = ['**Monetization readiness (not switched on)**', '']
+    for p in ('facebook', 'instagram'):
+        if p in now: lines.append(f"- {p.title()}: {now[p]:,} followers ({now[p] - week.get(p, now[p]):+,} this week)")
+    reels = [r for r in rows if r.get('format') == 'reel']
+    lines.append(f"- Reels this week: {len(reels)}, {sum(r.get('views', 0) for r in reels):,} Instagram views. Reels carry most platform payouts; ours are original with no licensed music, which payout programs require.")
+    return lines
+
+
+def weekly_issue(rows, today, history=(), followers=None):
     rows = sorted(rows, key=score, reverse=True)
     lines = [f"Posts from the 7 days to {today}, best first (website visits weigh most, then shares and saves; Instagram scores are per 100 people reached).", '',
              '| Platform | Post | Visits | Reach | Shares | Saves | Comments | Reactions | Score |', '|---|---|---|---|---|---|---|---|---|']
@@ -146,6 +172,7 @@ def weekly_issue(rows, today, history=()):
         win = held_out(list(history), keys)
         lines.append(f"- Best {what}: {' / '.join(win[0])} (earlier average {win[1]:.1f}, latest week {win[2]:.1f}); ready to adopt." if win
                      else f"- Best {what}: not enough evidence yet (needs 3 weeks and a leader that holds on the latest week).")
+    lines += ['', *readiness(followers or {}, rows)]
     lines += ['', 'The brain does not change any rule from one week of results; changes are adopted only after they win on later weeks.']
     return {'title': f'Weekly social report: week to {today}', 'body': '\n'.join(lines), 'labels': ['social-report']}
 
@@ -172,7 +199,9 @@ def main():
     posts.update({f"{r['platform']}:{r['id']}": r for r in rows})   # newest numbers win
     keep = (datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)).isoformat()[:10]
     posts = {k: r for k, r in posts.items() if r['at'][:10] >= keep}
-    machine_state.state('insights', {'posts': posts})
+    followers = {d: v for d, v in (st.get('followers') or {}).items() if d >= keep}
+    followers[now.date().isoformat()] = audience(page, token)
+    machine_state.state('insights', {'posts': posts, 'followers': followers})
     learned = learn(list(posts.values()), now.date().isoformat())
     machine_state.state('learned', learned)
     print('Adopted:', {k: v for k, v in learned.items() if v and k != 'as_of'} or 'nothing yet (needs 3 weeks of results)')
@@ -180,7 +209,7 @@ def main():
     if a.weekly or now.isoweekday() == 7:
         import urllib.error
         from policy_watch import gh, repo
-        issue = weekly_issue(rows, now.date().isoformat(), posts.values())
+        issue = weekly_issue(rows, now.date().isoformat(), posts.values(), followers)
         if any(i['title'] == issue['title'] for i in gh('GET', f'/repos/{repo()}/issues?labels=social-report&state=all&per_page=10') or []):
             return 0
         try: gh('POST', f'/repos/{repo()}/labels', {'name': 'social-report', 'color': '096a5c', 'description': 'Weekly social results'})

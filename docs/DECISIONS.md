@@ -199,6 +199,26 @@ To do (each checked against the platform's own documentation before building):
 - Fatigue guard: fewer posts if reach per post or follows fall, hides or unfollows rise.
 - Facebook Groups: owner takes part by hand (automation there is punished).
 
+Monetization map (researched 2026-12-26; nothing switched on, nothing earns yet; owner decides when):
+- Facebook Content Monetization pays for Reels, Stories, photos and text posts in one program (Meta, Mar 2026:
+  https://about.fb.com/news/2026/03/creator-fast-track-grow-your-audience-earn-money-on-facebook/); about 60% of 2025
+  payouts went to Reels (Buffer). Canada is eligible (secondary sources); thresholds on followers, watch time and original
+  content apply; the dashboard shows an "earnings rate" per 1,000 qualified views. Creator Fast Track (US/Canada) is for
+  creators with 100k+ followers elsewhere who have not posted a Facebook reel in six months: not for us.
+- Instagram Ads on Reels pays eligible creators by monetization-eligible plays; reels with licensed music are not eligible
+  (Instagram Help Center). Ours use no music.
+- YouTube Shorts: Partner Program needs 1,000 subscribers + 10 million Shorts views in 90 days today; from Feb 1, 2027 new
+  channels need 20 million (or 8,000 watch hours); Shorts revenue share 45% (YouTube support / blog). Needs the Google
+  Cloud project and API audit first (stage 7).
+- What this means for distribution: the formats that reach the most people (Reels) are also where most platform payouts
+  go, so the reach-first plan already lines up. Every Reel we make (9:16, under 90 s, original, no licensed music) also
+  fits YouTube Shorts and TikTok when those accounts exist. The website's own ads stay the main earner: traffic first.
+- Built: followers per platform kept daily (`state/insights.json`), and a "Monetization readiness" section in the Sunday
+  report (followers and weekly growth, Reels posted and viewed). Earnings per 1,000 views will join the score once a
+  platform's API exposes it and monetization is on.
+- Switch-on checklist (owner): revisit the IRPA s.91 "consideration" question; turn on each program in its dashboard;
+  privacy page sections for ads; Meta's social-issue ad rules apply only to paid boosts.
+
 Daily rhythm (Toronto time; hourly runs post at :23):
 - Morning 8-11: Monday outlook (when the Monday opens a forecast week); every other day the forecast post (Draw watch in a draw week Tue-Thu, otherwise a Category
   spotlight of the coming week, rotating daily). Each says when IRCC last held that kind of round and how far apart

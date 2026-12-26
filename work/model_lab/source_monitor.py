@@ -164,6 +164,18 @@ SOURCES = (
         "format": "html",
     },
     {
+        "id": "bc_pnp_skills",
+        "topic": "British Columbia nominee program skills streams and the Express Entry BC option",
+        "url": "https://www.welcomebc.ca/Immigrate-to-B-C/Skills-Immigration",
+        "format": "html",
+    },
+    {
+        "id": "alberta_aaip",
+        "topic": "Alberta Advantage Immigration Program streams, including the Alberta Express Entry Stream",
+        "url": "https://www.alberta.ca/live-permanently-in-alberta",
+        "format": "html",
+    },
+    {
         "id": "ontario_pnp",
         "topic": "Ontario immigrant nomination program",
         "url": "https://www.ontario.ca/page/ontario-immigrant-nominee-program-oinp",
@@ -281,7 +293,7 @@ SOURCES = (
 )
 GAPS = [
     "Federal CRS, all program and category rules are not comprehensively covered.",
-    "Provincial and territorial nomination sources beyond Ontario and nomination allocations are not comprehensively covered.",
+    "Provincial and territorial nomination sources beyond Ontario, British Columbia and Alberta, and nomination allocations, are not comprehensively covered.",
     "Other pool releases, processing times, the Canada Gazette and labour statistics are not comprehensively covered.",
     "A byte-level page change does not establish a policy change or quantify its effect.",
     "Full Statistics Canada table archives exceed the configured capture limit; only bounded WDS metadata and aggregate coordinates are captured.",
@@ -302,7 +314,7 @@ def fetch(url):
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme != "https" or parsed.hostname not in {
         "www.canada.ca", "www.ircc.canada.ca", "open.canada.ca", "api.io.canada.ca",
-        "www.ontario.ca", "www.statcan.gc.ca", "www150.statcan.gc.ca"
+        "www.ontario.ca", "www.welcomebc.ca", "www.alberta.ca", "www.statcan.gc.ca", "www150.statcan.gc.ca"
     }:
         raise ValueError(f"Unapproved official source URL: {url}")
     body = None
