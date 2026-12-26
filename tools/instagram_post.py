@@ -174,7 +174,7 @@ def main():
                 jpegs = [to_jpeg(to_portrait(c)) for c in (cards if isinstance(cards, list) else [cards])]
                 urls = [host(j, card_key(f'{tag}-{i}', j)) for i, j in enumerate(jpegs)]
                 publish(ig, token, urls if isinstance(cards, list) else urls[0], ig_caption(caption))
-            print('Posted to Instagram:', tag); after_post(tag)
+            print('Posted to Instagram:', tag); after_post(tag, 'instagram')
             if tag.startswith(STORY_TAGS) and not isinstance(cards, (dict, list)):
                 try:  # the same card as a Story, so followers see the day's forecast and news first
                     j = story(cards); publish(ig, token, host(j, card_key(f'{tag}-story', j)), '', story=True)

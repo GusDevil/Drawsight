@@ -76,7 +76,8 @@
     "priority": 4,
     "topics": [
       "scams"
-    ]
+    ],
+    "evergreen": true
   },
   {
     "tag": "Canada's immigration plan for 2027 to 2029",
@@ -227,7 +228,8 @@
         ]
       }
     ],
-    "hook": "Who needs it, how much for your family size, and what counts. Swipe for the details."
+    "hook": "Who needs it, how much for your family size, and what counts. Swipe for the details.",
+    "evergreen": true
   },
   {
     "tag": "Messages \"from IRCC\" on social media? Read this",
@@ -250,7 +252,8 @@
     "priority": 3,
     "topics": [
       "scams"
-    ]
+    ],
+    "evergreen": true
   },
   {
     "tag": "Express Entry documents to start gathering now",
@@ -273,7 +276,8 @@
     "priority": 2,
     "topics": [
       "documents"
-    ]
+    ],
+    "evergreen": true
   },
   {
     "tag": "Who can apply for Express Entry? The 3 programs",
@@ -299,7 +303,8 @@
     "topics": [
       "eligibility",
       "cec"
-    ]
+    ],
+    "evergreen": true
   },
   {
     "tag": "Myth: an LMIA still adds CRS points",
@@ -324,7 +329,8 @@
     "topics": [
       "changes",
       "crs"
-    ]
+    ],
+    "evergreen": true
   },
   {
     "tag": "What counts as a high-wage occupation for CRS points?",
@@ -349,7 +355,8 @@
     "topics": [
       "crs",
       "changes"
-    ]
+    ],
+    "evergreen": true
   },
   {
     "tag": "Researchers: Express Entry category changes from November 17",
@@ -424,7 +431,8 @@
     "topics": [
       "cec",
       "eligibility"
-    ]
+    ],
+    "evergreen": true
   },
   {
     "tag": "French speakers and Express Entry: what the 2027-2029 plan says",
@@ -508,7 +516,8 @@
     "priority": 3,
     "topics": [
       "eligibility"
-    ]
+    ],
+    "evergreen": true
   },
   {
     "tag": "Federal Skilled Trades: the basics",
@@ -532,7 +541,8 @@
     "topics": [
       "trades",
       "eligibility"
-    ]
+    ],
+    "evergreen": true
   },
   {
     "tag": "What the tie-breaking rule means in a round",
@@ -556,7 +566,8 @@
     "topics": [
       "crs",
       "timing"
-    ]
+    ],
+    "evergreen": true
   },
   {
     "tag": "Why cutoffs differ so much from round to round",
@@ -582,6 +593,7 @@
     "topics": [
       "crs",
       "pnp"
-    ]
+    ],
+    "evergreen": true
   }
 ]

@@ -40,6 +40,14 @@ class QueueRules(unittest.TestCase):
         busy = midday + [self.entry(f'Round #{n}', tue(10)) for n in (1, 2, 3)] + [self.entry('Draw watch', tue(9))]
         self.assertEqual(queue_due(deep, 'P0', busy, tue(17)), [])                                   # 5 already today: no more planned
 
+    def test_durable_log_stops_repeats_and_evergreen_guides_return_after_8_weeks(self):
+        q = [{**self.item, 'tag': 'Old guide'}, {**self.item, 'tag': 'Evergreen guide', 'evergreen': True}]
+        tue = datetime(2026, 12, 29, 13)
+        log = {'Old guide': '2026-12-01', 'Evergreen guide': '2026-12-01'}
+        self.assertEqual(queue_due(q, '', [], tue, log=log), [])                                        # scrolled out of view, still not repeated
+        later = datetime(2027, 1, 26, 13)                                                                # 8 weeks on
+        self.assertEqual([i['tag'] for i in queue_due(q, '', [], later, log=log)], ['Evergreen guide'])
+
     def test_variety_and_priority(self):
         q = [{**self.item, 'tag': 'Guide 2'}, {**self.item, 'tag': 'Myth 1', 'label': 'Myth or fact'},
              {**self.item, 'tag': 'Urgent', 'label': 'Guide', 'priority': 5}]
@@ -184,6 +192,7 @@ class ForecastDesk(unittest.TestCase):
         self.assertTrue(sat.startswith('Category spotlight:') and sun.startswith('Category spotlight:'))
         self.assertNotEqual(sat.split(',')[0], sun.split(',')[0])   # a different category each day
         self.assertEqual(forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 4, 9)), [])   # Monday: the outlook
+        self.assertEqual(len(forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 11, 9))), 1)   # a Monday with no outlook still gets one
         self.assertEqual(forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 5, 15)), [])  # mornings only
 
     def test_monthly_record_includes_misses(self):

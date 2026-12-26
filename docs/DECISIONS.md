@@ -170,16 +170,46 @@ How the machine decides (built):
   kind/format and by time of day, and a held-out check: a format or time counts as better only if it led on earlier
   weeks and still leads on the latest week (needs 3 weeks). Adoption into the rules is a later step (stage 6).
 
+Algorithm playbook (owner request 2026-12-26: work with the ranking systems so they push our posts to more people):
+Built and running:
+- Original work only (our forecasts, IRCC data, our cards): both Meta apps favour originals and demote reposts.
+- Signals each format is built for: carousels for saves and time spent (hook on slide 1, every slide stands alone),
+  Reels for watch time and reach to non-followers (each card stays long enough to read; cover frame is the hook),
+  reference cards people send to each other (cutoff board, forecasts) for sends per reach. No share/tag/vote bait.
+- Consistency: a forecast post every morning, explainers midday and evening, the same series on the same days.
+- Speed on events: rounds and IRCC news go out the first hourly run after they appear.
+- Conversation: comments answered automatically every run (general information, never case advice; scams hidden),
+  which keeps threads active in the first hours.
+- Followers first: Stories for each day's forecast, rounds and news (Instagram's ranking uses how often people
+  interact with an account).
+- Search: first caption line says the topic in the words people search ("Express Entry", "CRS", "draw", the category),
+  up to 5 hashtags on Instagram, alt text on images.
+- Links where they don't cost reach (first comment on Facebook, bio on Instagram), counted so traffic decides.
+- Measure and adopt: results by kind/format/slot, website visits weigh most, held-out rule before any change.
+To do (each checked against the platform's own documentation before building):
+- Instagram trial Reels (shown to non-followers first) if the Content Publishing API offers them.
+- Collab posts with reputable Canadian immigration accounts (API `collaborators`; partners chosen by the owner).
+- A genuine question at the end of some explainers (Metricool 2026: questions draw 37% more comments); never
+  "comment YES"-style bait, never asking people to post their own case.
+- Pinned posts on the profile (owner, by hand): "How DrawSight forecasts work" and the latest cutoff board.
+- Posting times per follower time zone once Insights show where followers are.
+- Fatigue guard: fewer posts if reach per post or follows fall, hides or unfollows rise.
+- Facebook Groups: owner takes part by hand (automation there is punished).
+
 Daily rhythm (Toronto time; hourly runs post at :23):
-- Morning 8-11: Monday outlook; Tue-Sun the forecast post (Draw watch in a draw week Tue-Thu, otherwise a Category
+- Morning 8-11: Monday outlook (when the Monday opens a forecast week); every other day the forecast post (Draw watch in a draw week Tue-Thu, otherwise a Category
   spotlight of the coming week, rotating daily). Each says when IRCC last held that kind of round and how far apart
   recent ones came, and that IRCC does not announce round dates.
 - Midday 12-14 and evening 17-20: planned explainers (guides, myths, safety, changes, Reels).
 - Afternoon 15-16: a third planned post only when 20+ verified posts wait (never on Sunday: cutoff board).
-- 19:xx: next week's full forecast outside draw weeks and Fri-Sun (not Monday).
+- 19:xx: next week's full forecast outside draw weeks and Fri-Sun (not on outlook Mondays).
 - 20:xx: Friday week in review (only if rounds happened); monthly forecast record (days 1-7, not Friday); Jan 3 year review.
 - Immediate, any time: rounds, IRCC news, new pool data. Planned posts stop when the day has 5 posts.
 - Supply: fewer posts, never weaker ones; an alert (`content-supply`) opens at 21:00 if fewer than 14 verified posts wait.
+- Durable post log (`state/posted.json`, per platform, planned posts only): platforms only show ~25 recent posts, so
+  without it a guide would repeat after a week. If the log can't be read, planned posts wait that run.
+- Evergreen rotation: items marked `evergreen` (timeless guides; not news or year-named titles) may run again 8 weeks
+  after their last run on that platform, only while their sources are unchanged (policy holds apply).
 
 ## How the brain works today (and what is still to build)
 

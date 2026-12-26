@@ -146,11 +146,17 @@ def why_line(name, facts):
     return (f"IRCC's last {name} round was {since} days ago" + (f"; recent ones came a median {median} days apart." if median else '.'))
 
 
+
+def outlook_day(week, now):
+    """Mondays that open a forecast week carry the outlook; other Mondays (holiday weeks) get the daily forecast posts."""
+    return now.isoweekday() == 1 and ((week or {}).get('this_week') or {}).get('monday') == now.date().isoformat()
+
+
 def forecast_desk(week, rounds, now):
-    """One forecast post a day (Tuesday to Sunday mornings; Monday has the outlook). In a draw week (a round at least
+    """One forecast post every morning (on a Monday that opens a forecast week, the outlook instead). In a draw week (a round at least
     50% likely), 'Draw watch' lists the chances still left this week; otherwise a 'Category spotlight' rotates through
     the categories by chance, for next week from Friday on. Each explains its chance with IRCC timing facts."""
-    if now.isoweekday() == 1 or now.hour not in MORNING or not week: return []
+    if outlook_day(week, now) or now.hour not in MORNING or not week: return []
 
     def likely(wk, key):
         out = []
@@ -195,8 +201,8 @@ def forecast_desk(week, rounds, now):
 
 def next_week_forecast(week, now, previous=None):
     """Every evening outside a draw week (and every Friday to Sunday): the full forecast for the coming week, with
-    what changed since the last one. Monday has the outlook; in a draw week the morning Draw watch covers it."""
-    if now.isoweekday() == 1 or now.hour not in FULL_WEEK or not week: return []
+    what changed since the last one. Not on outlook Mondays; in a draw week the morning Draw watch covers it."""
+    if outlook_day(week, now) or now.hour not in FULL_WEEK or not week: return []
     this_week = [e for e in (week.get('this_week') or {}).get('expected', []) if (e.get('p_now') or 0) >= 0.5]
     if now.isoweekday() < 5 and this_week: return []
     wk = week.get('next_week') or {}
@@ -312,6 +318,7 @@ def last_label(queue, entries, text='message'):
 
 
 REEL_AFTER_DAYS, REEL_PLATFORMS = 3, ('facebook', 'instagram')
+REPEAT_DAYS = 56   # an evergreen guide can run again 8 weeks after it last ran on that platform, if its sources are unchanged
 
 
 def local_time(e, when):
@@ -321,31 +328,39 @@ def local_time(e, when):
         return None
 
 
-def reel_items(queue, posted_text, entries, now, text='message', when='created_time'):
+def reel_items(queue, posted_text, entries, now, text='message', when='created_time', log=None):
     """Each carousel guide also becomes a Reel (Reels reach the most people who don't follow us yet), offered at
     least REEL_AFTER_DAYS after the carousel went out on that platform, so followers don't get the same thing twice in a row."""
     out = []
     for it in queue:
-        if not (it.get('slides') and it.get('approved')) or it['tag'] not in posted_text: continue
-        firsts = [t for e in entries if it['tag'] in (e.get(text) or '') and not (e.get(text) or '').startswith('Video: ')
-                  if (t := local_time(e, when))]
-        if firsts and min(firsts).date() > now.date() - timedelta(days=REEL_AFTER_DAYS): continue
+        log = log or {}
+        if not (it.get('slides') and it.get('approved')) or (it['tag'] not in posted_text and it['tag'] not in log): continue
+        firsts = [t.date() for e in entries if it['tag'] in (e.get(text) or '') and not (e.get(text) or '').startswith('Video: ')
+                  if (t := local_time(e, when))] + ([date.fromisoformat(log[it['tag']])] if it['tag'] in log else [])
+        if firsts and max(firsts) > now.date() - timedelta(days=REEL_AFTER_DAYS): continue
         out.append({**it, 'tag': f"Video: {it['tag']}", 'caption': f"Video: {it['caption']}", 'label': f"{it['label']} video",
                     'platforms': [p for p in it.get('platforms', FEED) if p in REEL_PLATFORMS], 'format': 'reel'})
     return out
 
 
-def ready_items(queue, posted_text, now, platform='facebook'):
+def ready_items(queue, posted_text, now, platform='facebook', log=None):
+    """Approved, due, for this platform, and not posted: neither among the platform's recent posts nor in the machine's
+    durable post log, except evergreen guides whose last run was REPEAT_DAYS or more ago."""
+    log = log or {}
+    def unposted(it):
+        if it['tag'] in posted_text: return False
+        last = log.get(it['tag'])
+        return not last or (it.get('evergreen') and date.fromisoformat(last) <= now.date() - timedelta(days=REPEAT_DAYS))
     return [it for it in queue if it.get('approved') and it['after'] <= now.date().isoformat()
-            and it['tag'] not in posted_text and platform in it.get('platforms', FEED)]
+            and platform in it.get('platforms', FEED) and unposted(it)]
 
 
-def queue_due(queue, posted_text, entries, now, platform='facebook', text='message', when='created_time', demand=None):
+def queue_due(queue, posted_text, entries, now, platform='facebook', text='message', when='created_time', demand=None, log=None):
     """The planned post for this run, if any: one midday and one in the evening, a third in the afternoon once
     THIRD_SLOT_AT approved posts wait; none once the day has DAILY_MAX posts; never one already posted; never the
     same kind (label) twice in a row when another is available; higher priority (plus demand) first, then queue order."""
-    queue = queue + reel_items(queue, posted_text, entries, now, text, when)
-    ready = ready_items(queue, posted_text, now, platform)
+    queue = queue + reel_items(queue, posted_text, entries, now, text, when, log)
+    ready = ready_items(queue, posted_text, now, platform, log)
     if not ready or planned_today(entries, [''], now, text, when) >= DAILY_MAX: return []
     active = [MIDDAY, EVENING] + ([AFTERNOON] if len(ready) >= THIRD_SLOT_AT and now.isoweekday() != 7 else [])   # Sunday afternoon: cutoff board
     allowed = sum(now.hour >= w.start for w in active) if any(now.hour in w for w in active) else 0
@@ -455,10 +470,31 @@ def forecast_history(now, save=None):
         return None
 
 
-def after_post(tag):
-    """Remember what a next-week forecast said, so tomorrow's can say what changed."""
+def post_log(platform):
+    """The machine's durable record of planned posts per platform ({tag: last date}). Recent posts read from a platform
+    only reach back a few days, so without this a guide would run again once it scrolled out of view."""
+    try:
+        import machine_state
+        return (machine_state.state('posted') or {}).get(platform, {}) if machine_state.available() else {}
+    except Exception as e:
+        print(f'Post log unavailable: {e}')
+        return None
+
+
+def after_post(tag, platform='facebook'):
+    """Record a planned post in the durable log; remember what a next-week forecast said, so tomorrow's can say what changed."""
     if tag.startswith("Next week's forecast") and _desk_values.get('next_week'):
         forecast_history(datetime.now(), save=_desk_values['next_week'])
+    queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
+    if tag.startswith('Video: ') or any(it['tag'] == tag for it in queue):
+        try:
+            import machine_state
+            if not machine_state.available(): return
+            log = machine_state.state('posted') or {}
+            log.setdefault(platform, {})[tag] = date.today().isoformat()
+            machine_state.state('posted', log)
+        except Exception as e:   # the post is out; a missed log entry only risks a repeat, so say so loudly
+            print(f'WARNING: post log not updated for {tag}: {e}')
 
 
 def plan(site, posted, entries, now, text='message', when='created_time', platform='facebook'):
@@ -477,11 +513,14 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     prev = forecast_history(now) if now.hour in FULL_WEEK else None
     todo += [t for t in next_week_forecast(load('week.json'), now, prev) if t[0] not in posted]   # outside draw weeks
     queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
-    if platform == 'facebook' and now.hour == 21 and len(ready_items(queue, posted, now)) < LOW_SUPPLY:
+    log = post_log(platform) if queue else {}
+    if log is None:   # without the durable log a guide could repeat: planned posts wait, everything else still goes
+        print('Planned posts skipped this run: the post log could not be read.'); queue = []
+    if platform == 'facebook' and now.hour == 21 and queue and len(ready_items(queue, posted, now, platform, log)) < LOW_SUPPLY:
         from policy_watch import alert   # fewer posts, never weaker ones: ask for more verified content
         alert('content-supply', 'Fewer than 14 verified posts are waiting', 'The machine posts fewer planned posts rather than weaker ones. '
               'Write and verify more guides (content/queue.json) so it can keep 3-5 posts a day.')
-    for it in queue_due(queue, posted, entries, now, platform, text, when, demand_counts(now) if queue else None):
+    for it in queue_due(queue, posted, entries, now, platform, text, when, demand_counts(now) if queue else None, log):
         why = held(it['sources'])
         if why: print(f"Planned post '{it['tag']}' paused:", why)
         else: todo.append(queued(it))
@@ -767,7 +806,7 @@ def main():
                              **{f'attached_media[{i}]': json.dumps({'media_fbid': x}) for i, x in enumerate(ids)})
             else:
                 post = graph('POST', f'{page}/photos', token, files={'source': ('card.png', cards)}, caption=caption)
-            print('Posted', tag); after_post(tag)
+            print('Posted', tag); after_post(tag, 'facebook')
         except RuntimeError as e:
             print(e); failed += 1; continue
         try:  # the link goes in the first comment, which Facebook's feed favours over links in the post itself

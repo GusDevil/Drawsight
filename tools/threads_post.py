@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facebook_post import plan, track  # noqa: E402
+from facebook_post import after_post, plan, track  # noqa: E402
 from instagram_post import card_key, host, state, to_jpeg, to_portrait  # noqa: E402
 
 API = 'https://graph.threads.net'
@@ -99,7 +99,7 @@ def main():
             cards = card()
             jpeg = to_jpeg(to_portrait(cards[0] if isinstance(cards, list) else cards))   # shortcut: first card only, Threads carousels later
             publish(f"v1.0/{me['id']}", token, host(jpeg, card_key(tag, jpeg)), thread_text(caption, track(link, 'th', tag, datetime.now())))
-            print('Posted to Threads:', tag)
+            print('Posted to Threads:', tag); after_post(tag, 'threads')
         except RuntimeError as e:
             print(e); failed += 1
     return 1 if failed else 0

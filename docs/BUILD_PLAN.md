@@ -255,6 +255,7 @@ it is held until re-verified.
    additional points detail, category criteria) before the `content-supply` alert. Every fact checked on canada.ca.
 3. Learning: after 3 weeks of results, let held-out winners change slot order and format choice automatically.
 4. Reel design: motion and a stronger opening frame (first 3 seconds decide watch time); test against the plain version.
+   Then the playbook's to-do list in DECISIONS.md (trial Reels, collab posts, genuine questions, follower time zones).
 5. Facebook Page Stories (photo_stories) for forecasts; Threads/Bluesky video.
 6. Remaining sources: Canada Gazette, provincial EE streams, language-test equivalency; provincial data collection.
 7. Threads, Bluesky, Telegram: built; switch on only when the owner says (steps in DECISIONS.md and chat).
