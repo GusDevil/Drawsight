@@ -348,6 +348,11 @@ class Launch(unittest.TestCase):
         self.assertTrue(any(t.startswith(('Category spotlight', 'Draw watch')) for t in launched))
         self.assertIn("Next week's forecast, December 26, 2026", launched)
         self.assertTrue(any(t in {i['tag'] for i in QUEUE} for t in launched))
+        guide = next(t for t in launched if t in {i['tag'] for i in QUEUE})
+        with mock.patch.object(fb, '_news', []), mock.patch.object(fb, 'demand_counts', lambda now: {}), \
+             mock.patch.object(fb, 'forecast_history', lambda now, save=None: None):
+            again = [t[0] for t in fb.plan('site', guide, [{'message': guide + '\nx', 'created_time': night.astimezone().isoformat()}], night, launch=True)]
+        self.assertFalse(any(t in {i['tag'] for i in QUEUE} for t in again))   # a second launch the same day adds no second guide
 
     def test_reel_pack_saved_once_without_links(self):
         import tempfile, os

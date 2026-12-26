@@ -560,6 +560,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
         alert('content-supply', 'Fewer than 14 verified posts are waiting', 'The machine posts fewer planned posts rather than weaker ones. '
               'Write and verify more guides (content/queue.json) so it can keep 3-5 posts a day.')
     fresh = {t for i in (_news or []) for t in topics_of(i['title'] + ' ' + i['summary']) if t != 'general'}
+    if launch and planned_today(entries, [q['tag'] for q in queue], now, text, when): queue = []   # one launch guide a day, even if run twice
     for it in queue_due([q for q in queue if not set(q.get('topics', [])) & fresh], posted, entries, at(12), platform, text, when,
                         demand_counts(now) if queue else None, log, learned_rules() if queue else None):   # same topic as a fresh IRCC announcement: waits up to 2 days
         why = held(it['sources'])
