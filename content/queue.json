@@ -158,5 +158,26 @@
     "after": "2027-01-05",
     "checked": "Dec 25, 2026",
     "approved": true
+  },
+  {
+    "tag": "Who can apply for Express Entry? The 3 programs",
+    "label": "Guide",
+    "title": "Who can apply for Express Entry?",
+    "points": [
+      "Federal Skilled Worker: 1 year of skilled work in 10 years, CLB 7 or higher, 67 of 100 points",
+      "Canadian Experience Class: 1 year of skilled work in Canada in the last 3 years",
+      "Federal Skilled Trades: 2 years in a skilled trade in 5 years, plus a job offer or certificate",
+      "You must qualify for at least one to enter the pool"
+    ],
+    "caption": "Who can apply for Express Entry? The 3 programs\nTo enter the Express Entry pool you must qualify for the Federal Skilled Worker program, the Canadian Experience Class or the Federal Skilled Trades program. Each has its own work experience, language and education rules.\nThe minimum requirements of all three, with IRCC's official links, are in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "express-entry-programs.html",
+    "sources": [
+      "ircc_fsw_requirements",
+      "ircc_cec_requirements",
+      "ircc_fst_requirements"
+    ],
+    "after": "2027-01-05",
+    "checked": "Dec 25, 2026",
+    "approved": true
   }
 ]

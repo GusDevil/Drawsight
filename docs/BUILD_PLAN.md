@@ -109,8 +109,8 @@ it is held until re-verified.
       supplementary table before publishing it.
 - [~] Guides, each sourced and dated, owner reviews once before first publication. Done 2026-12-25: how to
       calculate CRS (`site/how-to-calculate-crs.html`) proof of funds (`site/proof-of-funds.html`), documents
-      (`site/express-entry-documents.html`) and scams (`site/immigration-scams.html`), all queued as posts from
-      2027-01-05. Still to write: eligibility per program incl. FSW 67-point grid, creating a profile, finding your
+      (`site/express-entry-documents.html`) scams (`site/immigration-scams.html`) and programs
+      (`site/express-entry-programs.html`), all queued as posts from 2027-01-05. Still to write: eligibility per program incl. FSW 67-point grid, creating a profile, finding your
       NOC, proof of funds, education credential assessment, language scores to points, tie-break rule,
       category eligibility, after an invitation, staying safe from fake consultants, glossary.
 - [x] Each guide registered in `content/source_register.json` (site_ entries are listed in policy-watch issues for re-checking).

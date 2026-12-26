@@ -31,5 +31,11 @@
   ],
   "site_immigration_scams": [
     "ircc_representative_penalties"
+  ],
+  "site_express_entry_programs": [
+    "ircc_fsw_requirements",
+    "ircc_cec_requirements",
+    "ircc_fst_requirements",
+    "ircc_language_tests"
   ]
 }
