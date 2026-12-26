@@ -254,6 +254,12 @@ def main():
         posts = graph('GET', f'{page}/posts', token, fields='id,message,created_time', limit=25).get('data', [])
         posted = '\n'.join(p.get('message', '') for p in posts)
     todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, datetime.now())
+    if any(tag.startswith('Week of') for tag, *_ in todo):
+        from policy_watch import is_held  # an official rule page changed and is not yet re-verified: the outlook waits
+        hold = is_held('facebook_week_ahead')
+        if hold:
+            print('Week ahead post paused:', hold)
+            todo = [t for t in todo if not t[0].startswith('Week of')]
     failed = 0
     if not todo: print('Nothing new to post.')
     for tag, caption, card, link in todo:

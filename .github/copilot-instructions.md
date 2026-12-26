@@ -24,8 +24,8 @@ commit as the work. Keep the plan's log line current.
   Secrets live in GitHub Actions secrets and are referenced by name only.
 - No access workarounds for IRCC or any site (no relays, headless browsers, robots.txt or login
   circumvention, no Wayback Machine).
-- Every new rule, parser or branch gets a test in `tests/`. Run `python -m pytest -q tests` (and the JS
-  tests the `tests.yml` workflow runs) before pushing.
+- Every new rule, parser or branch gets a test in `tests/`. Run `python -m unittest discover -s tests -p '*_test.py'`
+  (and the JS tests the `tests.yml` workflow runs) before pushing.
 - Do not push while a `machine` workflow run is in progress. No force-push or history rewrite.
 - Smallest complete change: reuse existing helpers (`work/model_lab/source_monitor.py` for fetching
   official sources, `tools/facebook_post.py` for Meta Graph calls, cards and comment classification).

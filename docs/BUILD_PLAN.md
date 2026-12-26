@@ -60,20 +60,20 @@ Secrets in use (names only): `FB_PAGE_ID`, `FB_PAGE_TOKEN`, `SOURCE_ARCHIVE_*`.
 Goal: a real change on a watched official page reaches the owner the same day, and content that relies on
 it is held until re-verified.
 
-- [ ] Read what changed, not just that it changed: extract the main text of changed HTML sources from the
+- [x] Read what changed, not just that it changed: extract the main text of changed HTML sources from the
       before/after snapshots, drop cosmetic lines ("Date modified", build numbers, whitespace), diff.
-- [ ] Sort each meaningful change: `crs_rules`, `category`, `program_rules`, `numbers`, `draws`, `other`.
-- [ ] New IRCC news releases detected from the Atom feed every machine run (30 min), filtered to
+- [x] Sort each meaningful change: `crs_rules`, `category`, `program_rules`, `numbers`, `draws`, `other`.
+- [x] New IRCC news releases detected from the Atom feed every machine run (30 min), filtered to
       Express Entry / permanent residence / CRS / categories / levels / PNP / representatives.
-- [ ] Alert: one GitHub issue per change (label `policy-watch`), stating source, link, type, added and
+- [x] Alert: one GitHub issue per change (label `policy-watch`), stating source, link, type, added and
       removed text. GitHub notifies the owner by email. Issues double as the de-duplication state.
-- [ ] Hold: `content/source_register.json` maps each content item to the sources it relies on. An open
+- [x] Hold: `content/source_register.json` maps each content item to the sources it relies on. An open
       issue labelled `policy-hold` on one of those sources pauses that content; closing the issue after
       re-verification releases it. The Monday outlook is held on CRS-rule or category changes.
 - [ ] Widen sources (each checked as official and allowed first): proof of funds, processing times,
       Canada Gazette ministerial instructions, provincial Express Entry streams beyond Ontario,
       language-test equivalency tables. Include the provincial data collection discussed 2026-12-25.
-- [ ] Tests for text extraction, cosmetic filter, classification, news filter, de-duplication and hold.
+- [x] Tests for text extraction, cosmetic filter, classification, news filter, de-duplication and hold.
 
 ## Stage 2 - Guide library and "What's changed" hub (needs a Claude session: every sentence is verified)
 
@@ -167,3 +167,4 @@ it is held until re-verified.
 ## Log
 
 - 2026-12-25: plan written. Facebook posting and comment handling already live.
+- 2026-12-25: stage 1 policy watch built (`tools/policy_watch.py`, `tests/policy_watch_test.py`, `content/source_register.json`): page text diffs in the daily research cycle, IRCC news every machine run, issues labelled `policy-watch` / `policy-hold`, Monday outlook paused by open holds. Next: widen sources.

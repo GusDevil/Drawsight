@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  issues: write   # policy watch opens issues for real changes on official pages
 
 concurrency:
   group: research-cycle
@@ -78,6 +79,13 @@ jobs:
             exit 0
           fi
           exit "$code"
+      - name: Open policy-watch issues for real page changes
+        # compares the before/after text of each changed official page; cosmetic edits are ignored
+        if: always() && steps.cycle.outcome == 'success' && steps.schedule.outputs.run == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/policy_watch.py --report "$RUNNER_TEMP/official-source-evidence"
       - name: Preserve reports and captured evidence
         if: always() && steps.schedule.outputs.run == 'true'
         uses: actions/upload-artifact@v4

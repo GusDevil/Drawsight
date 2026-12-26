@@ -341,7 +341,15 @@ jobs:
           TZ: America/Toronto
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}   # reads policy-hold issues
         run: python3 tools/facebook_post.py --site site
+      - name: Watch IRCC news
+        # opens a policy-watch issue (emailed to the owner) for each new relevant IRCC release; never blocks the machine
+        if: always() && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/policy_watch.py --news
       - name: Schedule snapshot follow-up
         if: always() && github.ref == 'refs/heads/main' && github.event.inputs.snapshot_followup != 'true' && steps.pool_observation.outputs.changed == 'true' && steps.save_results.outcome == 'success'
         env:

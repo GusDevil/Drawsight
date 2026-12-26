@@ -1,0 +1,4 @@
+{
+  "_about": "Content item -> official source ids (see work/model_lab/source_monitor.py SOURCES) it relies on. An open policy-hold issue on any listed source pauses the item. Round cards rely only on IRCC's rounds feed, so they are never paused.",
+  "facebook_week_ahead": ["ircc_crs_criteria", "ircc_category_selection", "ircc_express_entry_changes", "ircc_high_wage"]
+}
