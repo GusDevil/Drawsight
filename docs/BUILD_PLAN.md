@@ -57,6 +57,9 @@ Secrets in use (names only): `FB_PAGE_ID`, `FB_PAGE_TOKEN`, `SOURCE_ARCHIVE_*`. 
 - [x] Instagram: professional account @drawsight, linked to the Page; never-expiring Page token with Facebook
       and Instagram permissions saved 2026-12-25 (facebook-check and instagram-check pass). Meta asks to re-confirm
       data access around 2027-03-26; a refused token opens a `machine-alert` issue.
+- [ ] Instagram bio link: set it to https://expressentrydrawsight.com/go/ig/bio/ (counts visits from the bio).
+- [ ] Instagram account type must be Business (not Creator) for Stories by API; if Stories fail in the social.yml log
+      ("Story not posted"), switch the professional account type to Business in Instagram settings.
 - [ ] Google Cloud project + YouTube channel; submit the YouTube API audit early (stage 5).
 - [ ] Book a one-time immigration-lawyer review of the content rules before monetized video.
 
@@ -127,21 +130,27 @@ it is held until re-verified.
       area; Facebook keeps 1:1. Explainer card template (`explainer_card`) for planned posts.
 - [~] Carousels (2026-12-25): queue items with `slides` post as Facebook multi-photo posts, Instagram carousels
       (max 10) and up to 4 Bluesky pictures; Threads/Telegram use the first card. CRS and proof-of-funds guides have slides.
-- [ ] Templates: Draw Day card, Week Ahead, Policy Watch, guide carousel (cover, steps, "check yours"),
+- [~] Templates (2026-12-26: Reel 9:16 from cards in `tools/reels.py`, Story 9:16, cutoff board carousel, Draw watch and
+      spotlight cards). Still: Draw Day card, Week Ahead, Policy Watch, guide carousel (cover, steps, "check yours"),
       Myth or Fact, data-story chart, Reel. Feed 4:5 1080x1350 with text inside the centred 3:4 grid
       crop; Reels/Stories 9:16 1080x1920, key text clear of ~14% top / 35% bottom / 6% sides (confirm on
       Meta's own page) and inside the 4:5 middle; captions burned into video; alt text everywhere.
 - [ ] Automatic design QA before posting: overflow, safe zones, minimum sizes, WCAG contrast (4.5:1 text,
       3:1 large), colour-blind simulation, phone-size check, OCR read-back of every number and date
       against source data (any mismatch blocks the post), vision review of new templates.
-- [ ] Series and timing rules: events post immediately; follow-ups ("what it means" 2-4 h later, "check
+- [x] Daily rhythm for 3-5 posts a day (2026-12-26, DECISIONS.md "Format and algorithm rulebook"): morning forecast post,
+      midday + evening explainers, afternoon only with 20+ waiting, 19:xx next week's full forecast outside draw weeks,
+      20:xx recaps; events immediate; day cap 5 for planned posts; low-supply alert.
+- [~] Series and timing rules: events post immediately; follow-ups ("what it means" 2-4 h later, "check
       your score" next day); weekly quotas per series; priority news > draw > follow-up > scheduled >
       evergreen; daily cap; no filler; candidate scoring (urgency, reach of impact, demand, freshness,
       learned format performance).
-- [ ] Starting Facebook week (Toronto time): Monday outlook; Tue-Thu one guide alternating ~08:00 and
+- [x] (superseded by the daily rhythm above) Starting Facebook week (Toronto time): Monday outlook; Tue-Thu one guide alternating ~08:00 and
       ~12:00; Friday Myth or Fact / data story; light Saturday, nothing Sunday. Start 1/day, rise to 2/day
       as the library grows. Instagram 3-5 feed posts/week to start.
-- [ ] Quiet-period playbook (owner request 2026-12-25): when no round is expected soon (from `week.json` and the
+- [~] Quiet-period playbook (owner request 2026-12-25). Built 2026-12-26: Category spotlight every morning, next
+      week's full forecast every evening with what changed, Sunday cutoff board, Jan 3 year review, monthly record.
+      Original text: when no round is expected soon (from `week.json` and the
       forecast calendar), keep the normal cadence with no filler, using what people want most at that moment:
       "when is the next round likely" (forecast, with uncertainty), recent and coming changes ("What's changed"),
       score guides (calculator), myth-busting of current rumours, staying-safe posts, data stories (pool updates,
@@ -196,7 +205,11 @@ it is held until re-verified.
 ## Stage 5 - Video
 
 - [ ] Remotion templates: draw (8-20 s), outlook, accuracy, explainers; captions; mock-up screens only.
-- [ ] Reels on Facebook and Instagram.
+- [x] Reels on Facebook and Instagram (built 2026-12-26): each guide with `slides` returns as a Reel 3+ days after its
+      carousel (`reel_items`, tag "Video: ..."); `tools/reels.py` renders 1080x1920 H.264/AAC (Meta specs checked);
+      Facebook `video_reels` start/upload/finish, Instagram REELS resumable upload; social.yml installs ffmpeg if missing.
+      First live Reel not yet seen: check the social.yml log the first time a "Video:" post is due.
+- [x] Instagram Stories for rounds, forecasts and IRCC news (same card, 9:16 JPEG), built 2026-12-26.
 - [ ] YouTube uploader in dry-run until the audit passes (unaudited uploads are locked private with no
       appeal); Google OAuth app "In production" so tokens do not expire every 7 days.
 - [ ] TikTok via an already-audited scheduler or the manual pack (TikTok rejects tools that only post to
@@ -204,10 +217,14 @@ it is held until re-verified.
 
 ## Stage 6 - Measurement and learning
 
+- [x] Results tagged with kind, format and time slot; one record per post (60 days); website visits credited (2026-12-26).
 - [~] Collect per-post results (built 2026-12-25, `tools/social_report.py`, step in `social.yml`): every evening 21:00
       Toronto, Facebook reactions/comments/shares and Instagram reach/saved/shares/views/total_interactions go to
       `state/insights.json` (90 days). Still to add: link clicks, Threads/Bluesky results, Reels watch time.
-- [ ] Tag links per platform/post; measure post -> visit -> calculator use.
+- [x] Tag links per platform/post (2026-12-26): Worker `/go/<platform>/<kind-MMDD>/<page>` counts visits into
+      `state/clicks.json` (robots excluded, own pages only) and redirects with UTM tags. Still: visit -> calculator use.
+- [~] Held-out check built into the Sunday report (`held_out`: led on earlier weeks and still leads on the latest week,
+      3 weeks minimum). Still: feed adopted winners back into the slot/format rules automatically.
 - [ ] Bandit testing (mostly exploit, some explore) over time slots, formats and design variants within
       the design system; compare like with like, per person reached; adopt only after held-out weeks win.
 - [ ] Fatigue guard: lower frequency when reach per post or follower growth falls or hides/unfollows rise.
@@ -230,15 +247,17 @@ it is held until re-verified.
 
 ## Next session: start here
 
-1. Check the first posts went out (Sat Dec 26 09:00 and 18:00 Toronto) on Facebook and Instagram: social.yml runs, the
-   Page and @drawsight. Check `state/insights.json` was written Saturday 21:xx and the Monday outlook on Jan 4.
-2. Video (stage 5): Remotion or ffmpeg 9:16 Reels from cards; extend the Worker host to .mp4; Instagram REELS; Facebook
-   video_reels. Decide which posts become Reels so formats alternate rather than repeat.
-3. More verified guides and queue items (NOC/TEER, tie-break rule, language test scores, after an invitation) to keep
-   at least 10 approved posts waiting (keeps the second daily slot open).
-4. Learning loop (stage 6) once 3-4 weeks of results exist: bandit over time slots and formats, held-out adoption.
-5. Remaining sources: Canada Gazette, provincial EE streams, language-test equivalency; provincial data collection.
-6. Threads, Bluesky, Telegram: built; switch on only when the owner says (steps in DECISIONS.md and chat).
+1. Check the first posts went out on Facebook and Instagram (social.yml runs, the Page, @drawsight): Sat Dec 26 Category
+   spotlight (morning), next week's forecast (19:xx), Sunday cutoff board (15:xx), explainers from Dec 27; Stories; the
+   first "Video:" Reel (CRS guide, 3+ days after its carousel); `state/insights.json` and `state/clicks.json`.
+2. Content supply: 19 verified items + Reels of the guides with slides cover about 10-12 days at 2 planned posts a day.
+   Write and verify more (NOC/TEER, language test scores and CLB, after an invitation, profile validity, ECA, CRS
+   additional points detail, category criteria) before the `content-supply` alert. Every fact checked on canada.ca.
+3. Learning: after 3 weeks of results, let held-out winners change slot order and format choice automatically.
+4. Reel design: motion and a stronger opening frame (first 3 seconds decide watch time); test against the plain version.
+5. Facebook Page Stories (photo_stories) for forecasts; Threads/Bluesky video.
+6. Remaining sources: Canada Gazette, provincial EE streams, language-test equivalency; provincial data collection.
+7. Threads, Bluesky, Telegram: built; switch on only when the owner says (steps in DECISIONS.md and chat).
 
 ## Log
 
@@ -248,3 +267,8 @@ it is held until re-verified.
   platform routing; queue of 9 posts starts Sat Dec 26 09:00. Owner's brain brief recorded in DECISIONS.md.
 - 2026-12-25: What's changed page and planned-post queue live; first explainers queued for Tue Dec 29 onward.
 - 2026-12-25: six IRCC pages added to the monitor; Instagram poster built (square cards reused until the 4:5 templates of stage 3).
+- 2026-12-26: daily forecast desk (Draw watch / Category spotlight with IRCC timing facts), next week's full forecast
+  nightly with changes, monthly forecast record, Sunday cutoff board, Jan 3 year review; 3-5 posts a day with a day cap
+  and low-supply alert; Reels (FB + IG) from guide carousels; IG Stories; click-counted links via the Worker; results
+  tagged by kind/format/slot with a held-out check; 4 new verified guides (FSW 67 points, FST basics, tie-break rule,
+  why cutoffs differ). Format and algorithm rulebook with sources in DECISIONS.md.

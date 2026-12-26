@@ -120,6 +120,67 @@ Platform order (owner, 2026-12-25): Facebook and Instagram first. Backends for T
 others) are built and wait for their secrets; the owner says when to switch each on. Finish everything else first.
 Posts go live as soon as the work is finished.
 
+## Format and algorithm rulebook (researched 2026-12-26; starting rules, our own results take over)
+
+Owner's goals (2026-12-26): 3-5 posts a day for a strong presence, never half-baked, diluted, unverified or misleading;
+work with each platform's ranking to reach as many people as possible; "most importantly everything funnels traffic
+to the website".
+
+What the research says (sources checked 2026-12-26):
+- Instagram ranking: watch time, likes per reach and sends per reach are the three signals Mosseri names; likes weigh a
+  little more for followers, sends a little more for non-followers (Buffer and Sprout Social guides quoting Mosseri:
+  https://buffer.com/resources/instagram-algorithms/ , https://sproutsocial.com/insights/instagram-algorithm/).
+  Originality enforcement reported extended to photos and carousels (Apr 2026, SocialPilot; secondary source).
+- Instagram formats: Reels reach 2.25x single images and 1.36x carousels; carousels get 109% more engagement per person
+  reached than Reels (Buffer 2026, 45M+ posts: https://buffer.com/resources/data-best-content-format-social-media/).
+  Carousels get 9x the saves of single images; Instagram re-serves carousels from a later slide (Metricool 2026 study,
+  24.3M posts: https://metricool.com/press-release-instagram-study-2026/). Single images are the weakest for reach.
+- Carousel length: studies disagree (10 slides best, Socialinsider via SEJ; 7-10 slides +17%, PostEverywhere; no
+  effect inside the same account, Sociavault). Rule: as many slides as the content needs, never padded; slide 1 is a
+  hook; every slide stands alone (it may be shown first).
+- Facebook formats: Reels lead engagement rate in 2026 (Socialinsider benchmarks), but images have the highest reach
+  rate and Reels underperform on reach for Pages (Socialinsider, Aug 2026); Emplifi finds link and photo posts lead
+  median interactions. Link posts have the lowest engagement (0.05%). Meta is testing a limit of 2 organic link posts
+  a month for some Pages without Meta Verified; links in comments are not limited (TechCrunch, Dec 2025;
+  https://techcrunch.com/2025/12/17/facebook-is-testing-a-link-posting-limit-for-professional-accounts-and-pages).
+- Timing studies disagree (Buffer 2026: Facebook Thursday 9 a.m., mornings strongest, Instagram 9 a.m. and 6 p.m.
+  weekdays; Sprout: Tue-Wed 12-8 p.m.; Iconosquare: evenings, weekend evenings strongest). Our slots cover the
+  morning, midday and evening; the held-out check decides later.
+- Engagement bait (asking for shares, tags, votes) is demoted by Meta: we never ask for shares; we make posts worth
+  sending (forecast numbers, reference cards, myth-busting).
+
+How the machine decides (built):
+| Content | Facebook | Instagram | Why |
+|---|---|---|---|
+| Round result (immediate) | single card + link in first comment | 4:5 card + Story | speed matters; Stories reach followers first |
+| Daily forecast (Draw watch / Category spotlight) | single card | 4:5 card + Story | daily habit; data people send to each other |
+| Next week's full forecast (evenings outside draw weeks, Fri-Sun) | single card | 4:5 card + Story | owner request; says what changed |
+| IRCC news (immediate) | card + official link in comment | card + Story | trust and speed |
+| Guides with depth | multi-photo post | carousel | saves and engagement per reach |
+| The same guides, 3+ days later | Reel | Reel (feed + Reels tab) | Reels reach the most non-followers |
+| Cutoff board (Sundays), track record (Fri, monthly), year review (Jan 3) | carousel or card | carousel or card | reference people keep; original data |
+- Links: never in the Facebook post body (link limit test, lowest reach); first comment on Facebook, "link in bio" on
+  Instagram (bio link should be https://expressentrydrawsight.com/go/ig/bio/), in the text on Threads/Bluesky/Telegram.
+- Traffic funnel: every link to our site goes through `/go/<platform>/<kind-MMDD>/<page>` on the Worker, which counts
+  the visit (robots excluded, only our own pages, anchors kept) in `state/clicks.json` and redirects with UTM tags.
+  The results report credits visits to the post they came from and weighs them most (score = 4 x visits + 3 x shares
+  + 2 x saves + comments + 0.5 x reactions, per 100 reached when reach is known).
+- Captions name the page the reader gets ("forecasts and your score's chances are in the first comment").
+- Learning: every post's results are kept with its kind, format and time slot; the Sunday report shows averages by
+  kind/format and by time of day, and a held-out check: a format or time counts as better only if it led on earlier
+  weeks and still leads on the latest week (needs 3 weeks). Adoption into the rules is a later step (stage 6).
+
+Daily rhythm (Toronto time; hourly runs post at :23):
+- Morning 8-11: Monday outlook; Tue-Sun the forecast post (Draw watch in a draw week Tue-Thu, otherwise a Category
+  spotlight of the coming week, rotating daily). Each says when IRCC last held that kind of round and how far apart
+  recent ones came, and that IRCC does not announce round dates.
+- Midday 12-14 and evening 17-20: planned explainers (guides, myths, safety, changes, Reels).
+- Afternoon 15-16: a third planned post only when 20+ verified posts wait (never on Sunday: cutoff board).
+- 19:xx: next week's full forecast outside draw weeks and Fri-Sun (not Monday).
+- 20:xx: Friday week in review (only if rounds happened); monthly forecast record (days 1-7, not Friday); Jan 3 year review.
+- Immediate, any time: rounds, IRCC news, new pool data. Planned posts stop when the day has 5 posts.
+- Supply: fewer posts, never weaker ones; an alert (`content-supply`) opens at 21:00 if fewer than 14 verified posts wait.
+
 ## How the brain works today (and what is still to build)
 
 - Listens: IRCC news feed (hourly, every day), 39 official pages (daily text diffs), comments on our own posts.
@@ -135,12 +196,14 @@ Posts go live as soon as the work is finished.
 - Automatic recurring posts from our own data: Monday outlook (forecasts), Friday-evening week in review (`week_review`:
   the week's rounds with the forecast saved before each; only when rounds happened).
   Changes found on official pages are verified first (zero-error rule), then explained in a queued post.
-- Decides: `tools/facebook_post.py` `plan()` + `queue_due()`: events first (rounds immediately, Monday outlook),
-  then one planned post a day (morning; Monday evening), a second slot in the evening once 10 approved posts wait,
-  higher `priority` first, never the same `label` twice in a row unless outranked (penalty 1.5), holds respected.
+- Decides: `tools/facebook_post.py` `plan()` + `queue_due()`: events first, then the daily rhythm in the rulebook above
+  (midday + evening explainers, afternoon only with a deep queue, day cap 5), higher `priority` (+ demand) first,
+  never the same `label` twice in a row unless outranked (penalty 1.5), holds respected; guides with slides come back
+  as Reels after 3 days (`reel_items`).
   Still to build: scoring by demand and relevance (urgency decay, who it affects, freshness), learned format and
   timing weights from results (stage 6), quiet-period and context re-ranking (stage 3 items).
-- Routes: each queue item may list `platforms` (default facebook, instagram, threads, bluesky); Telegram gets alerts
-  only (rounds, outlook); Bluesky gets 300-char text + alt caption; Threads 500-char text; Instagram 4:5 card.
+- Routes: each queue item may list `platforms` (default facebook, instagram, threads, bluesky); Reels go to Facebook and
+  Instagram only; Telegram gets alerts only (rounds, outlook, Draw watch, next week's forecast, IRCC news); Bluesky gets
+  300-char text + alt caption; Threads 500-char text; Instagram 4:5 card (+ Story for forecasts, rounds, news).
 - Runs: `.github/workflows/social.yml` hourly at :23 and after each machine run; concurrency group `social`.
 - Writes: content is written and verified in Claude sessions against IRCC (zero errors), then queued with sources.
