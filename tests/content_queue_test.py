@@ -91,3 +91,23 @@ class QueueContent(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class NewsPosts(unittest.TestCase):
+    def test_ircc_announcements_post_immediately_and_only_when_relevant(self):
+        from unittest import mock
+        import tools.facebook_post as fb
+        items = [{'title': 'Canada announces 2027 Express Entry categories', 'link': 'https://www.canada.ca/en/news/a.html',
+                  'published': '2027-02-10T14:00:00+00:00', 'summary': 'New category-based selection priorities for 2027.'},
+                 {'title': 'Minister visits a museum', 'link': 'https://www.canada.ca/en/news/b.html',
+                  'published': '2027-02-10T15:00:00+00:00', 'summary': 'A visit.'}]
+        fb._news = None
+        with mock.patch('policy_watch.fetch', lambda url: b''), mock.patch('policy_watch.news_items', lambda data, now, days: items):
+            posts = fb.news_posts(datetime(2027, 2, 10, 12), 'facebook')
+        fb._news = None
+        self.assertEqual([p[0] for p in posts], ['IRCC update: Canada announces 2027 Express Entry categories'])
+        tag, caption, card, link = posts[0]
+        self.assertEqual(link, 'https://www.canada.ca/en/news/a.html')
+        self.assertIn('not immigration advice', caption)
+        self.assertNotIn('first comment', ig_caption(caption))
+        self.assertTrue(card().startswith(b'\x89PNG'))

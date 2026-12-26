@@ -127,6 +127,10 @@ Posts go live as soon as the work is finished.
   private log `state/demand.json`; the brain boosts queue items whose `topics` were asked about in the last 14 days
   (+0.4 per question, capped at +2). Still to build: site-visit signals; a calendar of known windows; other lawful
   listening (official sources, platform APIs within their terms; never scraping or rumours).
+- Immediate (owner, 2026-12-25: IRCC updates go out as soon as they are available): new rounds with the forecast
+  comparison (posted right after the machine run that detects them); IRCC's own Express Entry announcements from the
+  news feed (`news_posts`: title, IRCC's summary, official link, no interpretation; all feed platforms + Telegram).
+  Changes found on official pages are verified first (zero-error rule), then explained in a queued post.
 - Decides: `tools/facebook_post.py` `plan()` + `queue_due()`: events first (rounds immediately, Monday outlook),
   then one planned post a day (morning; Monday evening), a second slot in the evening once 10 approved posts wait,
   higher `priority` first, never the same `label` twice in a row unless outranked (penalty 1.5), holds respected.

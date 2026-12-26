@@ -142,12 +142,43 @@ def queued(it):
     return (it['tag'], it['caption'], lambda: explainer_card(it), HOME + it['link'])
 
 
+NEWS_POST = re.compile(r'express entry|comprehensive ranking|\bcrs\b|category-based|invitations? to apply|immigration levels|'
+                       r'levels plan|provincial nominee|unauthori[sz]ed (paid )?(immigration )?(advice|representative)', re.I)
+_news = None
+
+
+def news_posts(now, platform):
+    """IRCC's own Express Entry announcements from the last two days, posted as soon as they appear: the title,
+    IRCC's own summary and the official link, nothing interpreted (explanations follow once verified)."""
+    global _news
+    if platform not in FEED + ('telegram',): return []
+    if _news is None:
+        from policy_watch import SOURCES, fetch, news_items
+        try:
+            src = next(s for s in SOURCES if s['id'] == 'ircc_news')
+            _news = [i for i in news_items(fetch(src['url']), now.astimezone(), days=2) if NEWS_POST.search(i['title'] + ' ' + i['summary'])]
+        except Exception as e:  # the feed being down never stops other posts
+            print('IRCC news feed unavailable:', e); _news = []
+    out = []
+    for i in _news:
+        tag = f"IRCC update: {i['title'][:150]}"
+        summary = i['summary'][:400].rsplit(' ', 1)[0] + ('…' if len(i['summary']) > 400 else '')
+        caption = (f"{tag}\n{summary}\nRead IRCC's official announcement: the link is in the first comment. "
+                   "We'll explain what it means on our What's changed page once we have checked the details.\n"
+                   "Source: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+        item = {'label': 'IRCC update', 'title': i['title'][:150], 'points': [summary] if summary else [],
+                'checked': datetime.fromisoformat(i['published']).strftime('%b %-d, %Y')}
+        out.append((tag, caption, lambda item=item: explainer_card(item), i['link']))
+    return out
+
+
 def plan(site, posted, entries, now, text='message', when='created_time', platform='facebook'):
     """Everything due on one platform: new rounds, the Monday outlook and today's planned post, minus anything
     paused by an open policy hold. `posted`/`entries` are that platform's own recent posts (the record of what went out)."""
     from policy_watch import held, is_held  # an official page changed and is not yet re-verified: dependent posts wait
     load = lambda f: json.load(open(f'{site}/data/{f}'))
     todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, now)
+    todo += [t for t in news_posts(now, platform) if t[0] not in posted]   # IRCC announcements go out immediately
     queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
     for it in queue_due(queue, posted, entries, now, platform, text, when, demand_counts(now) if queue else None):
         why = held(it['sources'])
@@ -405,7 +436,7 @@ def main():
         except RuntimeError as e:
             print(e); failed += 1; continue
         try:  # the link goes in the first comment, which Facebook's feed favours over links in the post itself
-            graph('POST', f"{post.get('post_id') or post['id']}/comments", token, message=(f'Forecasts and your score chances: {link}' if re.search(r'(-draws|forecasts)\.html', link) else f'Details and official IRCC links: {link}'))
+            graph('POST', f"{post.get('post_id') or post['id']}/comments", token, message=(f'Official IRCC announcement: {link}' if 'canada.ca' in link else f'Forecasts and your score chances: {link}' if re.search(r'(-draws|forecasts)\.html', link) else f'Details and official IRCC links: {link}'))
         except RuntimeError as e:
             print('Posted without the link comment:', e)
     if page and token:

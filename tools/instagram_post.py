@@ -27,6 +27,7 @@ HASHTAGS = '#ExpressEntry #CanadaImmigration #CRSscore'   # Instagram allows at 
 
 def ig_caption(caption):
     """Instagram captions cannot carry links, so the Facebook 'first comment' line points to the bio link instead."""
+    caption = caption.replace('the link is in the first comment.', 'search its title on canada.ca.')  # an IRCC release
     caption = re.sub(r'(are|is) in the first comment\.', r'\1 on the site: link in bio.', caption)
     return f'{caption}\n\n{HASHTAGS}'
 

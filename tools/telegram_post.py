@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from facebook_post import plan  # noqa: E402
 from instagram_post import state  # noqa: E402
 
-ALERTS = ('Round #', 'Week of')   # the channel is for alerts; explainers stay on the feed platforms
+ALERTS = ('Round #', 'Week of', 'IRCC update')   # the channel is for alerts; explainers stay on the feed platforms
 KEEP = 200
 
 

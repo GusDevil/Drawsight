@@ -16,7 +16,7 @@ class Captions(unittest.TestCase):
         self.assertTrue(round_post(ROUND).startswith('New Express Entry round: Round #999') and 'Round #999' in out)
 
     def test_only_alerts(self):
-        self.assertTrue('Round #5'.startswith(ALERTS) and 'Week of Jan 4'.startswith(ALERTS))
+        self.assertTrue('Round #5'.startswith(ALERTS) and 'Week of Jan 4'.startswith(ALERTS) and 'IRCC update: x'.startswith(ALERTS))
         self.assertFalse('Express Entry changed on November 3, 2026'.startswith(ALERTS))
 
 
