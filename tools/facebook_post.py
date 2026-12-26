@@ -148,7 +148,7 @@ def week_card(monday, items):
 
 # ---------- Facebook ----------
 
-def graph(method, path, token, files=None, **params):
+def graph(verb, path, token, files=None, **params):
     params['access_token'] = token
     if files:  # multipart upload for a picture
         b = uuid.uuid4().hex; body = b''
@@ -158,7 +158,7 @@ def graph(method, path, token, files=None, **params):
             body += f'--{b}\r\nContent-Disposition: form-data; name="{k}"; filename="{name}"\r\nContent-Type: image/png\r\n\r\n'.encode() + data + b'\r\n'
         req = urllib.request.Request(f'{GRAPH}/{path}', data=body + f'--{b}--\r\n'.encode(), method='POST',
                                      headers={'Content-Type': f'multipart/form-data; boundary={b}'})
-    elif method == 'POST':
+    elif verb == 'POST':
         req = urllib.request.Request(f'{GRAPH}/{path}', data=urllib.parse.urlencode(params).encode(), method='POST')
     else:
         req = urllib.request.Request(f'{GRAPH}/{path}?{urllib.parse.urlencode(params)}')
@@ -167,7 +167,7 @@ def graph(method, path, token, files=None, **params):
             return json.load(resp)
     except urllib.error.HTTPError as e:  # report Meta's reason, never the token
         err = json.loads(e.read() or b'{}').get('error', {})
-        raise RuntimeError(f"Facebook refused {method} {path}: HTTP {e.code} {err.get('message', '')}") from None
+        raise RuntimeError(f"Facebook refused {verb} {path}: HTTP {e.code} {err.get('message', '')}") from None
 
 
 def main():
