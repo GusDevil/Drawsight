@@ -133,12 +133,19 @@ def change_issue(source, new_sha, added, removed):
     return {'title': f"Policy watch: {source['topic']} page changed ({kind})", 'body': body, 'labels': [WATCH, HOLD] if hold else [WATCH]}
 
 
+HOLD_NEWS = re.compile(r'express entry|comprehensive ranking|\bcrs\b|categor', re.I)
+
+
 def news_issue(item):
+    """Express Entry news also holds queued posts that list `ircc_news` (time-sensitive claims) until reviewed."""
     key = 'news:' + hashlib.sha256(item['link'].encode()).hexdigest()[:16]
+    hold = bool(HOLD_NEWS.search(item['title'] + ' ' + item['summary']))
     body = (f"New IRCC release: **{item['title']}**\n\nPublished: {item['published']}\nLink: {item['link']}\n\n{item['summary'][:800]}\n\n"
             "Check whether it changes any DrawSight guide or post; if it does, update them and add the change to the "
-            "\"What's changed\" page with the official link. Close this issue once reviewed.\n\n" + marker(key))
-    return {'title': f"IRCC news: {item['title'][:180]}", 'body': body, 'labels': [WATCH]}
+            "\"What's changed\" page with the official link. Close this issue once reviewed.\n\n"
+            + ("Queued posts with time-sensitive claims are paused until this issue is closed.\n\n" if hold else "")
+            + marker(key, ['ircc_news'] if hold else []))
+    return {'title': f"IRCC news: {item['title'][:180]}", 'body': body, 'labels': [WATCH, HOLD] if hold else [WATCH]}
 
 
 # ---------- GitHub ----------
@@ -175,8 +182,13 @@ def held_sources(issues):
 
 
 def is_held(content_id):
-    """Why this content is paused, or ''. Fails safe: if holds cannot be read in CI, the content waits."""
-    needs = set(json.loads(REGISTER.read_text()).get(content_id, []))
+    """Why this registered content is paused, or ''."""
+    return held(json.loads(REGISTER.read_text()).get(content_id, []))
+
+
+def held(sources):
+    """Why content relying on these sources is paused, or ''. Fails safe: if holds cannot be read in CI, it waits."""
+    needs = set(sources)
     if not needs: return ''
     if not (os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')): return ''  # local dry run
     try:

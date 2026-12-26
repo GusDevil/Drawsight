@@ -19,8 +19,8 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facebook_post import due, graph, round_card  # noqa: E402
-from policy_watch import is_held  # noqa: E402
+from facebook_post import QUEUE_FILE, due, graph, posted_today_from, queue_due, queued, round_card  # noqa: E402
+from policy_watch import held, is_held  # noqa: E402
 
 HASHTAGS = '#ExpressEntry #CanadaImmigration #CRSscore'   # Instagram allows at most 5 hashtags per post
 CARDS_BASE = os.environ.get('CARDS_BASE_URL', 'https://expressentrydrawsight.com').rstrip('/')
@@ -29,7 +29,7 @@ OIDC_VARS = ('ACTIONS_ID_TOKEN_REQUEST_URL', 'ACTIONS_ID_TOKEN_REQUEST_TOKEN')
 
 def ig_caption(caption):
     """Instagram captions cannot carry links, so the Facebook 'first comment' line points to the bio link instead."""
-    caption = caption.replace('are in the first comment.', 'are on the site: link in bio.')
+    caption = re.sub(r'(are|is) in the first comment\.', r'\1 on the site: link in bio.', caption)
     return f'{caption}\n\n{HASHTAGS}'
 
 
@@ -102,11 +102,18 @@ def main():
         print('Publishing permission works. Nothing was posted.')
         return 0
     load = lambda f: json.load(open(f'{a.site}/data/{f}'))
-    ig, posted = None, ''
+    ig, posted, media = None, '', []
     if ready:
         ig = ig_account(page, token)
-        posted = '\n'.join(m.get('caption', '') for m in graph('GET', f'{ig}/media', token, fields='caption', limit=25).get('data', []))
+        media = graph('GET', f'{ig}/media', token, fields='caption,timestamp', limit=25).get('data', [])
+        posted = '\n'.join(m.get('caption', '') for m in media)
     todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, datetime.now())
+    queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
+    today = posted_today_from(media, [q['tag'] for q in queue], datetime.now(), text='caption', when='timestamp')
+    for it in queue_due(queue, posted, today, datetime.now()):
+        why = held(it['sources'])
+        if why: print(f"Planned post '{it['tag']}' paused:", why)
+        else: todo.append(queued(it))
     if any(t[0].startswith('Week of') for t in todo) and (why := is_held('facebook_week_ahead')):
         print('Week ahead post paused:', why); todo = [t for t in todo if not t[0].startswith('Week of')]
     if not todo: print('Nothing new to post on Instagram.')

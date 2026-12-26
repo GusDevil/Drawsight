@@ -99,7 +99,7 @@ it is held until re-verified.
 
 ## Stage 2 - Guide library and "What's changed" hub (needs a Claude session: every sentence is verified)
 
-- [ ] "What's changed" page with three labelled sections: In effect / Confirmed coming / Proposed.
+- [x] (live 2026-12-25, `site/whats-changed.html`) "What's changed" page with three labelled sections: In effect / Confirmed coming / Proposed.
       Seed facts (verified 2026-12-25): Nov 3 2026 CRS changes (Labour Market Integration factor, job
       offer points back, no LMIA needed, LMIA adds no points, FSW/FST offers any TEER 0-3, select "positive
       LMIA" workaround); Nov 17 researchers changes; Nov 5 2027-2029 levels plan (380,000 PR/year,
@@ -144,6 +144,12 @@ it is held until re-verified.
       levels plan, consultations), comment questions and site visits; a planned post that a new event makes
       stale or tone-deaf is pulled. External trending topics are used only when they are about Express Entry or
       Canadian immigration and come from a reliable source; never rumours.
+- [x] Planned-post queue (2026-12-25): `content/queue.json` items (tag, label, title, points, caption, link,
+      sources, after, checked, approved) post as explainer cards on Facebook and Instagram, at most one a day,
+      Tue-Fri 08:00-13:00 Toronto, never twice, paused by open holds on their sources; Express Entry news holds
+      items that list `ircc_news` (time-sensitive claims). Tests: `tests/content_queue_test.py`. First four posts
+      queued from 2026-12-29. Daily cap: 1 planned post/day now, 2/day once the guide library can fill it; news
+      (rounds) never counts against the cap; max 3 posts per run.
 - [ ] Approval queue for policy posts (first months); post log; one pause switch for everything; daily
       summary to the owner.
 - [ ] Optional machine-written explainers (needs an Anthropic API key and owner budget cap): drafts only,
@@ -204,4 +210,5 @@ it is held until re-verified.
 
 - 2026-12-25: plan written. Facebook posting and comment handling already live.
 - 2026-12-25: stage 1 policy watch built (`tools/policy_watch.py`, `tests/policy_watch_test.py`, `content/source_register.json`): page text diffs in the daily research cycle, IRCC news every machine run, issues labelled `policy-watch` / `policy-hold`, Monday outlook paused by open holds. Next: widen sources.
+- 2026-12-25: What's changed page and planned-post queue live; first explainers queued for Tue Dec 29 onward.
 - 2026-12-25: six IRCC pages added to the monitor; Instagram poster built (square cards reused until the 4:5 templates of stage 3).

@@ -1,0 +1,84 @@
+[
+  {
+    "tag": "Express Entry changed on November 3, 2026",
+    "label": "What's changed",
+    "title": "Express Entry changed on November 3",
+    "points": [
+      "New CRS points for Canadian work experience or a job offer in a high-wage occupation",
+      "Job offer points are back, and the job offer no longer needs an LMIA",
+      "Having an LMIA no longer gives extra points or priority",
+      "FSW and FST job offers can be in any eligible TEER 0, 1, 2 or 3 job"
+    ],
+    "caption": "Express Entry changed on November 3, 2026\nIRCC added a Labour Market Integration factor to the CRS and brought back job offer points, and a job offer no longer needs an LMIA. Scores already in the pool were recalculated.\nCheck where your score stands now: details, the official IRCC links and the CRS calculator are in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "whats-changed.html#crs-november-2026",
+    "sources": [
+      "ircc_express_entry_changes",
+      "ircc_crs_criteria",
+      "ircc_high_wage"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 25, 2026",
+    "approved": true
+  },
+  {
+    "tag": "Have the 2027 Express Entry categories been announced?",
+    "label": "Myth or fact",
+    "title": "Have the 2027 Express Entry categories been announced?",
+    "points": [
+      "Not yet. IRCC consulted the public on ideas from August 4 to September 1, 2026",
+      "No 2027 categories have been announced (checked December 25, 2026)",
+      "Headlines saying \"announced\" are describing proposals",
+      "The 2025 and 2026 categories were announced in February"
+    ],
+    "caption": "Have the 2027 Express Entry categories been announced?\nNot yet. IRCC ran a public consultation on 2027 category ideas from August 4 to September 1, 2026, but no 2027 categories have been announced. Treat \"new categories announced\" headlines as proposals until IRCC publishes them.\nWhat is in effect, what is confirmed and what is only proposed: details are in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "whats-changed.html#categories-2027",
+    "sources": [
+      "ircc_category_consultations_2026",
+      "ircc_category_selection",
+      "ircc_express_entry_changes",
+      "ircc_news"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 25, 2026",
+    "approved": true
+  },
+  {
+    "tag": "Paying for immigration help? Check this first",
+    "label": "Stay safe",
+    "title": "Paying for immigration help? Check this first",
+    "points": [
+      "Only authorized representatives can charge for immigration advice",
+      "Since October 28, 2026, IRCC can fine unauthorized paid advice ($5,000 base amount)",
+      "Family, friends and others who don't charge can still help you",
+      "Check that a representative is authorized before you pay"
+    ],
+    "caption": "Paying for immigration help? Check this first\nOnly authorized representatives, such as licensed consultants and lawyers, can charge for immigration advice, and since October 28, 2026 IRCC can fine people who give paid advice without authorization. You never have to pay anyone to apply.\nHow to check a representative, with IRCC's official links: details are in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "whats-changed.html#penalties-october-2026",
+    "sources": [
+      "ircc_representative_penalties"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 25, 2026",
+    "approved": true
+  },
+  {
+    "tag": "Canada's immigration plan for 2027 to 2029",
+    "label": "What's coming",
+    "title": "Canada's immigration plan for 2027 to 2029",
+    "points": [
+      "380,000 new permanent residents in each of 2027, 2028 and 2029",
+      "Economic immigration kept above 64% of the total",
+      "More room for provincial nominees and the Atlantic program",
+      "French-speaking immigration outside Quebec: 9.5% in 2027, rising to 12% in 2029"
+    ],
+    "caption": "Canada's immigration plan for 2027 to 2029\nIRCC's levels plan, announced November 5, 2026, keeps permanent resident admissions at 380,000 a year, with more room for provincial nominees and a rising share of French-speaking immigrants outside Quebec. A one-time measure for up to 200,000 people already in Canada is planned for 2027; its rules are not published yet.\nThe details and IRCC's official links are in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "whats-changed.html#levels-2027-2029",
+    "sources": [
+      "ircc_levels",
+      "ircc_levels_supplementary_2027"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 25, 2026",
+    "approved": true
+  }
+]

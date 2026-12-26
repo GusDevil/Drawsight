@@ -24,6 +24,9 @@ PAGES = {'CEC': 'cec-draws.html', 'French': 'french-draws.html', 'Healthcare': '
          'PNP': 'pnp-draws.html', 'STEM': 'stem-draws.html', 'Trades': 'trade-draws.html'}
 RECENT_DAYS = 7    # only rounds this recent are posted, so a first run never floods the Page with history
 MAX_POSTS = 3
+QUEUE_FILE = Path(__file__).resolve().parent.parent / 'content/queue.json'
+QUEUE_DAYS = {2, 3, 4, 5}   # Tue-Fri: Monday carries the outlook, weekends stay quiet
+QUEUE_HOURS = range(8, 13)  # one planned post a day, in the morning window (Toronto time)
 WEEK_MIN_CHANCE = 0.3
 FONTS = Path(__file__).resolve().parent.parent / 'site/assets/fonts'
 INK, PAPER, GOLD, SOFT, GREEN, RED = '#0F2347', '#F7F5F0', '#DCA744', '#B9C3D3', '#096A5C', '#B42318'
@@ -89,6 +92,31 @@ def due(rounds, scorecard, week, posted_text, now):
     return out[:MAX_POSTS]
 
 
+def queue_due(queue, posted_text, posted_today, now):
+    """The next approved planned post, at most one a day, Tue-Fri mornings; never one already posted."""
+    if posted_today or now.isoweekday() not in QUEUE_DAYS or now.hour not in QUEUE_HOURS:
+        return []
+    return [it for it in queue if it.get('approved') and it['after'] <= now.date().isoformat()
+            and it['tag'] not in posted_text][:1]
+
+
+def posted_today_from(entries, tags, now, text='message', when='created_time'):
+    """True if a planned post (one of `tags`) already went out today, local time."""
+    for e in entries:
+        try:
+            ts = datetime.fromisoformat(e.get(when, '').replace('Z', '+00:00').replace('+0000', '+00:00')).astimezone()
+        except ValueError:
+            continue
+        if ts.date() == now.date() and any(t in (e.get(text) or '') for t in tags):
+            return True
+    return False
+
+
+def queued(it):
+    """A queue item as a post (tag, caption, card maker, link)."""
+    return (it['tag'], it['caption'], lambda: explainer_card(it), HOME + it['link'])
+
+
 # ---------- picture cards ----------
 
 def font(size, bold=False):
@@ -145,6 +173,22 @@ def week_card(monday, items):
         d.text((80, y + 108), f"for {i['size']:,} invitations, likely {i['low']}–{i['high']}", font=font(36), fill=SOFT)
         y += 180
     d.text((80, 955), 'Forecasts are estimates, not guarantees.', font=font(30), fill=SOFT, anchor='ls')
+    return png(im)
+
+
+def explainer_card(it):
+    im, d = canvas(it['label'])
+    y = 140
+    for line in wrap(d, it['title'], font(64, True), 920)[:3]:
+        d.text((80, y), line, font=font(64, True), fill=PAPER); y += 78
+    y += 30
+    for point in it['points'][:4]:
+        lines = wrap(d, point, font(38), 860)[:3]
+        d.ellipse([80, y + 14, 96, y + 30], fill=GOLD)
+        for line in lines:
+            d.text((120, y), line, font=font(38), fill=PAPER); y += 48
+        y += 22
+    d.text((80, 955), f"Source: IRCC, checked {it['checked']}. Not immigration advice.", font=font(30), fill=SOFT, anchor='ls')
     return png(im)
 
 
@@ -261,8 +305,13 @@ def main():
             raise
         posted = '\n'.join(p.get('message', '') for p in posts)
     todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, datetime.now())
+    queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
+    from policy_watch import held, is_held  # an official page changed and is not yet re-verified: dependent posts wait
+    for it in queue_due(queue, posted, posted_today_from(posts, [q['tag'] for q in queue], datetime.now()), datetime.now()):
+        why = held(it['sources'])
+        if why: print(f"Planned post '{it['tag']}' paused:", why)
+        else: todo.append(queued(it))
     if any(tag.startswith('Week of') for tag, *_ in todo):
-        from policy_watch import is_held  # an official rule page changed and is not yet re-verified: the outlook waits
         hold = is_held('facebook_week_ahead')
         if hold:
             print('Week ahead post paused:', hold)
@@ -282,7 +331,7 @@ def main():
         except RuntimeError as e:
             print(e); failed += 1; continue
         try:  # the link goes in the first comment, which Facebook's feed favours over links in the post itself
-            graph('POST', f"{post.get('post_id') or post['id']}/comments", token, message=f'Forecasts and your score chances: {link}')
+            graph('POST', f"{post.get('post_id') or post['id']}/comments", token, message=(f'Details and official IRCC links: {link}' if 'whats-changed' in link else f'Forecasts and your score chances: {link}'))
         except RuntimeError as e:
             print('Posted without the link comment:', e)
     if page and token:

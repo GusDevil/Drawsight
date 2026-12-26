@@ -94,7 +94,10 @@ class News(unittest.TestCase):
         items = news_items(ATOM.encode(), datetime(2026, 12, 25, 12, tzinfo=timezone.utc))
         self.assertEqual([i['title'] for i in items], ['Canada announces 2027 Express Entry categories'])
         issue = news_issue(items[0])
-        self.assertEqual(issue['labels'], [WATCH])
+        self.assertEqual(issue['labels'], [WATCH, HOLD])  # Express Entry news pauses time-sensitive queued posts
+        self.assertIn('sources=ircc_news', issue['body'])
+        other = news_issue({'title': 'Permanent residence update', 'link': 'https://www.canada.ca/x', 'published': '', 'summary': 'Levels.'})
+        self.assertEqual(other['labels'], [WATCH])
         self.assertIn('https://www.canada.ca/en/news/a.html', issue['body'])
 
 
