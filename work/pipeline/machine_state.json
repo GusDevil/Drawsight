@@ -90,8 +90,16 @@
  "pending_rebuild": false,
  "healthcare_combined_available": true,
  "method_review": {
-  "at": "2026-12-19T14:13",
-  "flags": [],
+  "at": "2026-12-26T14:34",
+  "flags": [
+   "PNP: \"avg_sim_size\" beats the method in use (\"mean_last3\") in every year (average miss 15.3 vs 21.2 on 9 paired rounds)",
+   "PNP: \"ev_min\" beats the method in use (\"mean_last3\") in every year (average miss 26.9 vs 31.0 on 42 paired rounds)",
+   "PNP: \"size_gap_eq\" beats the method in use (\"mean_last3\") in every year (average miss 25.9 vs 31.0 on 42 paired rounds)",
+   "PNP: \"combo_pnp\" beats the method in use (\"mean_last3\") in every year (average miss 25.7 vs 31.0 on 42 paired rounds)",
+   "PNP: \"combo_pnp_guard\" beats the method in use (\"mean_last3\") in every year (average miss 25.7 vs 31.0 on 42 paired rounds)",
+   "PNP: new method \"blend(simulation, last_size_adj)\" beats the method in use (\"mean_last3\") in every year (average miss 18.4 vs 25.97 on 6 rounds, nested walk-forward)",
+   "PNP: new method \"blend(simulation, repeat_last)\" beats the method in use (\"mean_last3\") in every year (average miss 18.69 vs 25.97 on 6 rounds, nested walk-forward)"
+  ],
   "ran_ok": true
  }
 }

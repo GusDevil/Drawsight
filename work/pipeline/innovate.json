@@ -1,88 +1,88 @@
 {
- "at": "2026-12-19T14:13",
+ "at": "2026-12-26T14:34",
  "types": {
   "CEC": {
    "in_use": "simulation",
-   "tried": 17,
-   "tested": 17,
+   "tried": 18,
+   "tested": 18,
    "best": [
     {
      "name": "blend(simulation, ensemble)",
-     "n": 27,
-     "mae": 0.95,
-     "in_use_mae": 1.04,
+     "n": 24,
+     "mae": 1.01,
+     "in_use_mae": 1.0,
      "by_year": {
       "2025": [
-       0.63,
-       0.78
+       0.79,
+       0.77
       ],
       "2026": [
-       1.11,
-       1.17
-      ]
-     }
-    },
-    {
-     "name": "blend(simulation, last_size_adj)",
-     "n": 28,
-     "mae": 1.21,
-     "in_use_mae": 1.09,
-     "by_year": {
-      "2025": [
-       0.93,
-       0.78
-      ],
-      "2026": [
-       1.35,
-       1.24
-      ]
-     }
-    },
-    {
-     "name": "blend(simulation, repeat_last)",
-     "n": 28,
-     "mae": 1.33,
-     "in_use_mae": 1.09,
-     "by_year": {
-      "2025": [
-       1.34,
-       0.78
-      ],
-      "2026": [
-       1.32,
-       1.24
+       1.08,
+       1.08
       ]
      }
     },
     {
      "name": "blend(simulation, mean_last3)",
-     "n": 28,
-     "mae": 1.42,
-     "in_use_mae": 1.09,
+     "n": 25,
+     "mae": 1.03,
+     "in_use_mae": 1.03,
      "by_year": {
       "2025": [
-       2.12,
-       0.78
+       0.77,
+       0.77
       ],
       "2026": [
-       1.09,
-       1.24
+       1.12,
+       1.12
+      ]
+     }
+    },
+    {
+     "name": "blend(simulation, repeat_last)",
+     "n": 25,
+     "mae": 1.04,
+     "in_use_mae": 1.03,
+     "by_year": {
+      "2025": [
+       0.92,
+       0.77
+      ],
+      "2026": [
+       1.08,
+       1.12
+      ]
+     }
+    },
+    {
+     "name": "blend(simulation, last_size_adj)",
+     "n": 25,
+     "mae": 1.05,
+     "in_use_mae": 1.03,
+     "by_year": {
+      "2025": [
+       0.86,
+       0.77
+      ],
+      "2026": [
+       1.12,
+       1.12
       ]
      }
     },
     {
      "name": "bias_fix(simulation)",
-     "n": 28,
-     "mae": 1.85,
-     "in_use_mae": 1.09,
+     "n": 25,
+     "mae": 1.08,
+     "in_use_mae": 1.03,
      "by_year": {
       "2025": [
-       2.56,
-       0.78
+       0.82,
+       0.77
       ],
       "2026": [
-       1.51,
-       1.24
+       1.16,
+       1.12
       ]
      }
     }
@@ -90,86 +90,86 @@
   },
   "French": {
    "in_use": "avg_sim_ens",
-   "tried": 17,
-   "tested": 17,
+   "tried": 18,
+   "tested": 18,
    "best": [
     {
-     "name": "blend(simulation, mean_last3)",
-     "n": 15,
-     "mae": 4.43,
-     "in_use_mae": 4.05,
+     "name": "blend(simulation, ensemble)",
+     "n": 14,
+     "mae": 3.92,
+     "in_use_mae": 3.77,
      "by_year": {
       "2025": [
-       5.03,
-       5.4
+       1.17,
+       0.7
       ],
       "2026": [
-       4.28,
-       3.72
+       4.67,
+       4.61
+      ]
+     }
+    },
+    {
+     "name": "shrunk_bias_fix(simulation, ensemble)",
+     "n": 14,
+     "mae": 4.33,
+     "in_use_mae": 3.77,
+     "by_year": {
+      "2025": [
+       3.16,
+       0.7
+      ],
+      "2026": [
+       4.65,
+       4.61
       ]
      }
     },
     {
      "name": "blend(simulation, last_size_adj)",
-     "n": 15,
-     "mae": 4.97,
-     "in_use_mae": 4.05,
+     "n": 14,
+     "mae": 4.38,
+     "in_use_mae": 3.77,
      "by_year": {
       "2025": [
-       7.62,
-       5.4
+       1.55,
+       0.7
       ],
       "2026": [
-       4.31,
-       3.72
+       5.15,
+       4.61
       ]
      }
     },
     {
-     "name": "blend(simulation, ensemble)",
-     "n": 15,
-     "mae": 5.18,
-     "in_use_mae": 4.05,
+     "name": "blend(simulation, mean_last3)",
+     "n": 14,
+     "mae": 4.42,
+     "in_use_mae": 3.77,
      "by_year": {
       "2025": [
-       8.66,
-       5.4
+       2.55,
+       0.7
       ],
       "2026": [
-       4.31,
-       3.72
+       4.93,
+       4.61
       ]
      }
     },
     {
-     "name": "blend(ensemble, last_size_adj)",
-     "n": 15,
-     "mae": 5.44,
-     "in_use_mae": 4.05,
+     "name": "blend(simulation, repeat_last)",
+     "n": 14,
+     "mae": 4.43,
+     "in_use_mae": 3.77,
      "by_year": {
       "2025": [
-       0.97,
-       5.4
+       1.7,
+       0.7
       ],
       "2026": [
-       6.56,
-       3.72
-      ]
-     }
-    },
-    {
-     "name": "blend(ensemble, repeat_last)",
-     "n": 15,
-     "mae": 5.44,
-     "in_use_mae": 4.05,
-     "by_year": {
-      "2025": [
-       0.97,
-       5.4
-      ],
-      "2026": [
-       6.56,
-       3.72
+       5.18,
+       4.61
       ]
      }
     }
@@ -177,38 +177,22 @@
   },
   "Healthcare": {
    "in_use": "avg_sim_ens",
-   "tried": 17,
-   "tested": 16,
+   "tried": 18,
+   "tested": 11,
    "best": [
-    {
-     "name": "blend(simulation, ensemble)",
-     "n": 7,
-     "mae": 2.91,
-     "in_use_mae": 2.9,
-     "by_year": {
-      "2025": [
-       2.61,
-       2.62
-      ],
-      "2026": [
-       3.3,
-       3.27
-      ]
-     }
-    },
     {
      "name": "blend(ensemble, mean_last3)",
      "n": 7,
      "mae": 3.3,
-     "in_use_mae": 2.9,
+     "in_use_mae": 2.61,
      "by_year": {
       "2025": [
        2.58,
-       2.62
+       3.17
       ],
       "2026": [
        4.27,
-       3.27
+       1.87
       ]
      }
     },
@@ -216,47 +200,63 @@
      "name": "blend(ensemble, repeat_last)",
      "n": 7,
      "mae": 3.3,
-     "in_use_mae": 2.9,
+     "in_use_mae": 2.61,
      "by_year": {
       "2025": [
        2.58,
-       2.62
+       3.17
       ],
       "2026": [
        4.27,
-       3.27
+       1.87
       ]
      }
     },
     {
-     "name": "blend(simulation, mean_last3)",
+     "name": "blend(ensemble, last_size_adj)",
      "n": 7,
-     "mae": 3.55,
-     "in_use_mae": 2.9,
+     "mae": 3.42,
+     "in_use_mae": 2.61,
      "by_year": {
       "2025": [
-       4.44,
-       2.62
+       2.58,
+       3.17
       ],
       "2026": [
-       2.37,
-       3.27
+       4.56,
+       1.87
       ]
      }
     },
     {
-     "name": "blend(simulation, repeat_last)",
+     "name": "bias_fix(ensemble)",
      "n": 7,
-     "mae": 4.09,
-     "in_use_mae": 2.9,
+     "mae": 4.84,
+     "in_use_mae": 2.61,
      "by_year": {
       "2025": [
-       4.75,
-       2.62
+       6.89,
+       3.17
       ],
       "2026": [
-       3.2,
-       3.27
+       2.12,
+       1.87
+      ]
+     }
+    },
+    {
+     "name": "blend(last_size_adj, repeat_last)",
+     "n": 7,
+     "mae": 5.23,
+     "in_use_mae": 2.61,
+     "by_year": {
+      "2025": [
+       5.3,
+       3.17
+      ],
+      "2026": [
+       5.13,
+       1.87
       ]
      }
     }
@@ -264,91 +264,94 @@
   },
   "PNP": {
    "in_use": "mean_last3",
-   "tried": 17,
-   "tested": 17,
+   "tried": 18,
+   "tested": 18,
    "best": [
     {
-     "name": "blend(simulation, mean_last3)",
-     "n": 7,
-     "mae": 20.37,
-     "in_use_mae": 24.11,
-     "by_year": {
-      "2025": [
-       22.5,
-       22.5
-      ],
-      "2026": [
-       19.52,
-       24.76
-      ]
-     }
-    },
-    {
      "name": "blend(simulation, last_size_adj)",
-     "n": 7,
-     "mae": 27.03,
-     "in_use_mae": 24.11,
+     "n": 6,
+     "mae": 18.4,
+     "in_use_mae": 25.97,
      "by_year": {
       "2025": [
-       46.7,
-       22.5
+       4.77,
+       32.0
       ],
       "2026": [
-       19.16,
-       24.76
-      ]
-     }
-    },
-    {
-     "name": "blend(simulation, ensemble)",
-     "n": 7,
-     "mae": 27.54,
-     "in_use_mae": 24.11,
-     "by_year": {
-      "2025": [
-       47.0,
-       22.5
-      ],
-      "2026": [
-       19.75,
+       21.13,
        24.76
       ]
      }
     },
     {
      "name": "blend(simulation, repeat_last)",
-     "n": 7,
-     "mae": 28.0,
-     "in_use_mae": 24.11,
+     "n": 6,
+     "mae": 18.69,
+     "in_use_mae": 25.97,
      "by_year": {
       "2025": [
-       47.0,
-       22.5
+       5.4,
+       32.0
       ],
       "2026": [
-       20.4,
+       21.35,
        24.76
       ]
      }
     },
     {
-     "name": "blend(ensemble, mean_last3)",
-     "n": 37,
-     "mae": 29.94,
-     "in_use_mae": 29.4,
+     "name": "blend(simulation, ensemble)",
+     "n": 6,
+     "mae": 22.01,
+     "in_use_mae": 25.97,
      "by_year": {
       "2025": [
-       29.32,
-       28.37
+       5.34,
+       32.0
       ],
       "2026": [
-       30.41,
-       30.19
+       25.34,
+       24.76
+      ]
+     }
+    },
+    {
+     "name": "bias_fix(simulation)",
+     "n": 6,
+     "mae": 24.35,
+     "in_use_mae": 25.97,
+     "by_year": {
+      "2025": [
+       6.67,
+       32.0
+      ],
+      "2026": [
+       27.89,
+       24.76
+      ]
+     }
+    },
+    {
+     "name": "blend(simulation, mean_last3)",
+     "n": 6,
+     "mae": 24.65,
+     "in_use_mae": 25.97,
+     "by_year": {
+      "2025": [
+       17.9,
+       32.0
+      ],
+      "2026": [
+       26.0,
+       24.76
       ]
      }
     }
    ]
   }
  },
- "flags": []
+ "flags": [
+  "PNP: new method \"blend(simulation, last_size_adj)\" beats the method in use (\"mean_last3\") in every year (average miss 18.4 vs 25.97 on 6 rounds, nested walk-forward)",
+  "PNP: new method \"blend(simulation, repeat_last)\" beats the method in use (\"mean_last3\") in every year (average miss 18.69 vs 25.97 on 6 rounds, nested walk-forward)"
+ ]
 }
