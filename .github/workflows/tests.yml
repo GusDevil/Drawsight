@@ -92,6 +92,8 @@ jobs:
         run: node tests/public_data_artifact_test.js
       - name: Run production data boundary check tests
         run: node tests/production_data_boundary_test.js
+      - name: Run social card host tests
+        run: node tests/worker_cards_test.js
       - name: Verify live production data boundary
         if: github.event_name == 'workflow_dispatch' && inputs.production_boundary
         run: node .github/scripts/verify-public-data-boundary.js https://expressentrydrawsight.com
