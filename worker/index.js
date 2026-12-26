@@ -60,7 +60,77 @@ async function publicData(name, data) {
   return data;
 }
 
-export { publicData };
+// ---------- social cards: images for Instagram and other platforms, stored in the drawsight-cards R2 bucket ----------
+// Anyone may read a card. Only this repository's GitHub Actions on main may upload or delete one: the request carries a
+// GitHub OIDC token, checked here against GitHub's published keys, so no shared secret exists anywhere.
+const GH_ISSUER = 'https://token.actions.githubusercontent.com';
+const CARD_AUDIENCE = 'drawsight-cards';
+const REPO_ID = '1490621621';   // GusDevil/Drawsight (stable across renames)
+const CARD_PATH = /^\/cards\/[a-z0-9][a-z0-9-]{0,120}\.jpg$/;
+const MAX_CARD_BYTES = 8 * 1024 * 1024;
+let githubKeys = null, githubKeysAt = 0;
+
+function b64url(text) {
+  text = text.replace(/-/g, '+').replace(/_/g, '/');
+  while (text.length % 4) text += '=';
+  return Uint8Array.from(atob(text), c => c.charCodeAt(0));
+}
+
+async function verifyGithubToken(auth, keys, now = Date.now() / 1000) {
+  const m = /^Bearer ([\w-]+)\.([\w-]+)\.([\w-]+)$/.exec(auth || '');
+  if (!m) return false;
+  let header, claims;
+  try {
+    header = JSON.parse(new TextDecoder().decode(b64url(m[1])));
+    claims = JSON.parse(new TextDecoder().decode(b64url(m[2])));
+  } catch { return false; }
+  if (header.alg !== 'RS256') return false;
+  const find = list => list.find(k => k.kid === header.kid && k.kty === 'RSA');
+  const jwk = find(await keys()) || find(await keys(true));   // unknown key id: GitHub may have rotated its keys
+  if (!jwk) return false;
+  const key = await crypto.subtle.importKey('jwk', {kty: 'RSA', n: jwk.n, e: jwk.e, alg: 'RS256', ext: true},
+    {name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256'}, false, ['verify']);
+  const signed = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64url(m[3]), new TextEncoder().encode(m[1] + '.' + m[2]));
+  return signed && claims.iss === GH_ISSUER && claims.aud === CARD_AUDIENCE && String(claims.repository_id) === REPO_ID
+    && claims.ref === 'refs/heads/main' && typeof claims.exp === 'number' && claims.exp > now && (claims.nbf || 0) <= now + 60;
+}
+
+async function githubJwks(refresh = false) {
+  if (!githubKeys || (refresh && Date.now() - githubKeysAt > 600000)) {   // refetch at most every 10 minutes
+    githubKeysAt = Date.now();
+    const response = await fetch(GH_ISSUER + '/.well-known/jwks', {headers: {accept: 'application/json'}});
+    if (!response.ok) throw new Error('GitHub keys unavailable');
+    githubKeys = (await response.json()).keys || [];
+  }
+  return githubKeys;
+}
+
+async function cards(request, env, path, keys = githubJwks) {
+  if (!env.CARDS) return new Response('Cards unavailable', {status: 503});
+  if (!CARD_PATH.test(path)) return new Response('Not found', {status: 404});
+  const key = path.slice(1);
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    const object = await env.CARDS.get(key);
+    if (!object) return new Response('Not found', {status: 404});
+    return new Response(request.method === 'HEAD' ? null : object.body, {headers: {
+      'content-type': 'image/jpeg', 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff'}});
+  }
+  if (request.method !== 'PUT' && request.method !== 'DELETE') return new Response('Method not allowed', {status: 405});
+  const auth = request.headers.get('authorization');
+  let ok = false;
+  try { ok = await verifyGithubToken(auth, keys); }
+  catch { return new Response('Cannot verify', {status: 503}); }
+  if (!ok) return new Response('Forbidden', {status: 403});
+  if (request.method === 'DELETE') { await env.CARDS.delete(key); return new Response(null, {status: 204}); }
+  const body = new Uint8Array(await request.arrayBuffer());
+  if (!body.length || body.length > MAX_CARD_BYTES || body[0] !== 0xFF || body[1] !== 0xD8 || body[2] !== 0xFF) {
+    return new Response('A JPEG card is required', {status: 400});
+  }
+  await env.CARDS.put(key, body, {httpMetadata: {contentType: 'image/jpeg'}});
+  return new Response(null, {status: 201});
+}
+
+export { publicData, verifyGithubToken, cards };
 
 export default {
   async fetch(request, env) {
@@ -75,6 +145,7 @@ export default {
     try { path = decodeURIComponent(url.pathname); }
     catch { return new Response('Invalid path', {status: 400}); }
     path = path.replace(/\/+/g, '/');
+    if (path.startsWith('/cards/')) return cards(request, env, path);
     if (path === '/meta.json') path = '/data/meta.json';
     if (path.startsWith('/data/')) {
       const name = path.slice('/data/'.length);

@@ -1,6 +1,7 @@
 # DrawSight social and content build plan
 
 Living plan for the social media, content and accuracy build agreed with the owner on 2026-12-25.
+Every decision, fact and source behind it is in `docs/DECISIONS.md`: read both before working.
 Whoever continues this work (a new Claude session or GitHub Copilot) starts here, works top to bottom,
 and ticks boxes in this file in the same commit as the work. Read `.github/copilot-instructions.md` first.
 
@@ -136,12 +137,12 @@ it is held until re-verified.
 
 ## Stage 4 - Free platforms
 
-- [~] Image host: Cloudflare R2 bucket on a custom subdomain (e.g. cards.expressentrydrawsight.com), not
-      r2.dev. Upload with the S3 API.
+- [x] Image host (2026-12-25): R2 bucket `drawsight-cards` served by the site Worker at
+      https://expressentrydrawsight.com/cards/<name>.jpg. Uploads/deletes only with a GitHub OIDC token from this
+      repo's main branch (verified in `worker/index.js`, tested in `tests/worker_cards_test.js`); no upload key exists.
 - [~] Instagram (built 2026-12-25, `tools/instagram_post.py`, step in `machine.yml`, manual `instagram-check.yml`;
       waits on owner setup: professional account linked to the Page, Page token with instagram_basic +
-      instagram_content_publish, R2 bucket + custom domain + secrets R2_ENDPOINT, R2_BUCKET, R2_ACCESS_KEY_ID,
-      R2_SECRET_ACCESS_KEY, CARDS_BASE_URL): container + publish via Graph API, `image_url` from R2; 100 API posts / 24 h; feed 4:5.
+      instagram_content_publish replacing FB_PAGE_TOKEN): container + publish via Graph API, `image_url` from R2; 100 API posts / 24 h; feed 4:5.
 - [ ] Threads (same Meta app, Threads use case): 250 posts/24 h, 1,000 replies/24 h, 500 chars, max 5
       links. One test post to confirm visibility before App Review.
 - [ ] Telegram channel: bot as admin, alerts only.

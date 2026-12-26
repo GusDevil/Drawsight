@@ -28,6 +28,7 @@ permissions:
   actions: write
   contents: write
   issues: write
+  id-token: write   # Instagram cards: proves uploads to the image host come from this repo
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -359,11 +360,6 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           GH_TOKEN: ${{ github.token }}
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          CARDS_BASE_URL: ${{ secrets.CARDS_BASE_URL }}
         run: python3 tools/instagram_post.py --site site
       - name: Schedule snapshot follow-up
         if: always() && github.ref == 'refs/heads/main' && github.event.inputs.snapshot_followup != 'true' && steps.pool_observation.outputs.changed == 'true' && steps.save_results.outcome == 'success'

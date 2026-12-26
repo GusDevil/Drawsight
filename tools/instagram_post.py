@@ -2,17 +2,17 @@
 """Post the same DrawSight cards to Instagram, after the Facebook step of each machine run.
 
 Instagram's API only takes a public image address, so each card is saved as a JPEG to the DrawSight image host
-(a Cloudflare R2 bucket on its own subdomain) and Instagram fetches it from there. What to post comes from the same
+(the site Worker's /cards/ path, backed by the drawsight-cards R2 bucket) and Instagram fetches it from there. Uploads
+are authorised with this workflow's GitHub OIDC token, which the Worker verifies, so no upload key exists. What to post comes from the same
 rules as Facebook (tools/facebook_post.py `due`, including policy holds); the account's own recent captions are the
 record of what was posted, so nothing goes out twice and a post that failed is retried on the next run.
 
 Needs FB_PAGE_ID and FB_PAGE_TOKEN (the Page token, which must also carry instagram_basic and
-instagram_content_publish), an Instagram professional account linked to the Page, and the image host:
-R2_ENDPOINT, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and CARDS_BASE_URL (e.g. https://cards.expressentrydrawsight.com).
-Without them it posts nothing and prints what it would post.
+instagram_content_publish), an Instagram professional account linked to the Page, and the workflow permission
+id-token: write. Without them it posts nothing and prints what it would post.
 Usage: instagram_post.py [--check] [--site site]
 """
-import argparse, hashlib, io, json, os, re, subprocess, sys, tempfile, time
+import argparse, hashlib, io, json, os, re, sys, time, urllib.error, urllib.request
 from datetime import datetime
 from pathlib import Path
 
@@ -23,7 +23,8 @@ from facebook_post import due, graph, round_card  # noqa: E402
 from policy_watch import is_held  # noqa: E402
 
 HASHTAGS = '#ExpressEntry #CanadaImmigration #CRSscore'   # Instagram allows at most 5 hashtags per post
-HOST_VARS = ('R2_ENDPOINT', 'R2_BUCKET', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'CARDS_BASE_URL')
+CARDS_BASE = os.environ.get('CARDS_BASE_URL', 'https://expressentrydrawsight.com').rstrip('/')
+OIDC_VARS = ('ACTIONS_ID_TOKEN_REQUEST_URL', 'ACTIONS_ID_TOKEN_REQUEST_TOKEN')
 
 
 def ig_caption(caption):
@@ -43,20 +44,25 @@ def card_key(tag, jpeg):
     return f"cards/{re.sub(r'[^a-z0-9]+', '-', tag.lower()).strip('-')}-{hashlib.sha256(jpeg).hexdigest()[:10]}.jpg"
 
 
-def aws(*args):
-    env = {**os.environ, 'AWS_ACCESS_KEY_ID': os.environ['R2_ACCESS_KEY_ID'], 'AWS_SECRET_ACCESS_KEY': os.environ['R2_SECRET_ACCESS_KEY'],
-           'AWS_DEFAULT_REGION': 'auto', 'AWS_EC2_METADATA_DISABLED': 'true'}
-    r = subprocess.run(['aws', 's3', *args, '--endpoint-url', os.environ['R2_ENDPOINT'], '--no-progress'],
-                       env=env, capture_output=True, text=True, timeout=120)
-    if r.returncode: raise RuntimeError(f'Image host refused aws s3 {args[0]}: {r.stderr.strip()[-300:]}')  # never prints keys
+def oidc_token():
+    """A short-lived GitHub OIDC token for audience drawsight-cards; the Worker accepts uploads only with it."""
+    url, tok = (os.environ.get(v, '') for v in OIDC_VARS)
+    if not (url and tok): raise RuntimeError('No GitHub OIDC token: the workflow needs permission id-token: write.')
+    req = urllib.request.Request(url + '&audience=drawsight-cards', headers={'Authorization': f'bearer {tok}'})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.load(r)['value']
 
 
-def host(jpeg, key):
-    """Upload to the image host and return its public address."""
-    with tempfile.NamedTemporaryFile(suffix='.jpg') as f:
-        f.write(jpeg); f.flush()
-        aws('cp', f.name, f"s3://{os.environ['R2_BUCKET']}/{key}", '--content-type', 'image/jpeg', '--cache-control', 'public, max-age=31536000')
-    return f"{os.environ['CARDS_BASE_URL'].rstrip('/')}/{key}"
+def host(jpeg, key, method='PUT'):
+    """Upload (or delete) a card on the image host and return its public address."""
+    url = f'{CARDS_BASE}/{key}'
+    req = urllib.request.Request(url, data=jpeg if method == 'PUT' else None, method=method, headers={
+        'Authorization': f'Bearer {oidc_token()}', 'Content-Type': 'image/jpeg', 'User-Agent': 'DrawSight-cards'})
+    try:
+        urllib.request.urlopen(req, timeout=60).close()
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f'Image host refused {method} {key}: HTTP {e.code} {e.read()[:200].decode(errors="replace")}') from None
+    return url
 
 
 def ig_account(page, token):
@@ -81,14 +87,17 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--site', default='site'); ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
     page, token = os.environ.get('FB_PAGE_ID', '').strip(), os.environ.get('FB_PAGE_TOKEN', '').strip()
-    ready = bool(page and token) and all(os.environ.get(v, '').strip() for v in HOST_VARS)
+    ready = bool(page and token) and all(os.environ.get(v) for v in OIDC_VARS)
     if a.check:
-        if not ready: raise SystemExit('Missing: ' + ', '.join(v for v in ('FB_PAGE_ID', 'FB_PAGE_TOKEN', *HOST_VARS) if not os.environ.get(v, '').strip()))
+        jpeg = to_jpeg(round_card(json.load(open(f'{a.site}/data/rounds.json'))[-1]))
+        url = host(jpeg, card_key('check', jpeg))
+        with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'DrawSight-cards'}), timeout=30) as r:
+            assert r.read() == jpeg, 'the image host returned different bytes'
+        host(jpeg, card_key('check', jpeg), method='DELETE')
+        print('Image host works: uploaded, read back publicly and deleted', url)
+        if not (page and token): raise SystemExit('FB_PAGE_ID and FB_PAGE_TOKEN are not set.')
         ig = ig_account(page, token)
         print('Connected to Instagram account:', graph('GET', ig, token, fields='username').get('username'))
-        jpeg = to_jpeg(round_card(json.load(open(f'{a.site}/data/rounds.json'))[-1]))
-        key = card_key('check', jpeg); print('Image host works:', host(jpeg, key))
-        aws('rm', f"s3://{os.environ['R2_BUCKET']}/{key}")
         graph('GET', f'{ig}/content_publishing_limit', token, fields='quota_usage')
         print('Publishing permission works. Nothing was posted.')
         return 0

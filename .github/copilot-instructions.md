@@ -3,7 +3,7 @@
 DrawSight (expressentrydrawsight.com) is a public, self-updating Express Entry forecast site with a
 `machine` workflow that detects IRCC draws, rebuilds forecasts and posts to social media.
 
-Start every task by reading `docs/BUILD_PLAN.md`. Work on the next unticked item, and tick it in the same
+Start every task by reading `docs/BUILD_PLAN.md` and `docs/DECISIONS.md`. Work on the next unticked item, and tick it in the same
 commit as the work. Keep the plan's log line current.
 
 ## Rules

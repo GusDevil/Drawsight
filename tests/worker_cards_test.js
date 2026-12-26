@@ -1,0 +1,48 @@
+// Social cards on the Worker: public reads, and uploads only with a valid GitHub OIDC token for this repo's main branch.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+(async () => {
+  const source = fs.readFileSync('worker/index.js');
+  const mod = await import('data:text/javascript;base64,' + source.toString('base64'));
+  const {verifyGithubToken, cards} = mod;
+  const pair = await crypto.subtle.generateKey({name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256'}, true, ['sign', 'verify']);
+  const jwk = {...await crypto.subtle.exportKey('jwk', pair.publicKey), kid: 'k1'};
+  const keys = async () => [jwk];
+  const enc = obj => Buffer.from(JSON.stringify(obj)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const good = {iss: 'https://token.actions.githubusercontent.com', aud: 'drawsight-cards', repository_id: '1490621621', ref: 'refs/heads/main', exp: now + 300};
+  async function token(claims, kid = 'k1', key = pair.privateKey) {
+    const head = enc({alg: 'RS256', kid}), body = enc(claims);
+    const sig = Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(head + '.' + body))).toString('base64url');
+    return `Bearer ${head}.${body}.${sig}`;
+  }
+  assert.equal(await verifyGithubToken(await token(good), keys), true);
+  for (const bad of [{aud: 'other'}, {repository_id: '1'}, {ref: 'refs/heads/feature'}, {exp: now - 1}, {iss: 'https://evil.example'}]) {
+    assert.equal(await verifyGithubToken(await token({...good, ...bad}), keys), false, JSON.stringify(bad));
+  }
+  const other = await crypto.subtle.generateKey({name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256'}, true, ['sign']);
+  assert.equal(await verifyGithubToken(await token(good, 'k1', other.privateKey), keys), false, 'forged signature');
+  assert.equal(await verifyGithubToken('Bearer nonsense', keys), false);
+  assert.equal(await verifyGithubToken(null, keys), false);
+
+  const store = new Map();
+  const env = {CARDS: {
+    async get(k) { return store.has(k) ? {body: store.get(k)} : null; },
+    async put(k, v) { store.set(k, v); }, async delete(k) { store.delete(k); }}};
+  const jpeg = new Uint8Array([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
+  const req = (method, path, auth, body) => new Request('https://example.test' + path, {method, body, headers: auth ? {authorization: auth} : {}});
+  const call = (r, path) => cards(r, env, path, keys);
+  assert.equal((await call(req('PUT', '/cards/round-999-abc.jpg', null, jpeg), '/cards/round-999-abc.jpg')).status, 403);
+  assert.equal((await call(req('PUT', '/cards/round-999-abc.jpg', await token(good), new Uint8Array([1, 2])), '/cards/round-999-abc.jpg')).status, 400);
+  assert.equal((await call(req('PUT', '/cards/round-999-abc.jpg', await token(good), jpeg), '/cards/round-999-abc.jpg')).status, 201);
+  const got = await call(req('GET', '/cards/round-999-abc.jpg'), '/cards/round-999-abc.jpg');
+  assert.equal(got.status, 200); assert.equal(got.headers.get('content-type'), 'image/jpeg');
+  for (const path of ['/cards/../data/machine.json', '/cards/x.png', '/cards/UP.jpg', '/cards/a/b.jpg']) {
+    assert.equal((await call(req('GET', path), path)).status, 404, path);
+  }
+  assert.equal((await call(req('DELETE', '/cards/round-999-abc.jpg', await token(good)), '/cards/round-999-abc.jpg')).status, 204);
+  assert.equal((await call(req('GET', '/cards/round-999-abc.jpg'), '/cards/round-999-abc.jpg')).status, 404);
+  assert.equal((await cards(req('GET', '/cards/a.jpg'), {}, '/cards/a.jpg', keys)).status, 503);
+  console.log('worker cards ok');
+})().catch(e => { console.error(e); process.exit(1); });

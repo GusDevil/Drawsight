@@ -7,9 +7,13 @@
   "assets": {
     "directory": "./site",
     "binding": "ASSETS",
-    "run_worker_first": ["/geo", "/meta.json", "/data/*"],
+    "run_worker_first": ["/geo", "/meta.json", "/data/*", "/cards/*"],
     "not_found_handling": "404-page"
   },
+  // Social cards for Instagram and other platforms (served at /cards/, uploads only from this repo's GitHub Actions).
+  "r2_buckets": [
+    { "binding": "CARDS", "bucket_name": "drawsight-cards" }
+  ],
   "routes": [
     { "pattern": "expressentrydrawsight.com", "custom_domain": true },
     { "pattern": "www.expressentrydrawsight.com", "custom_domain": true }
