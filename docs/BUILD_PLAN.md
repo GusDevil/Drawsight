@@ -247,6 +247,11 @@ it is held until re-verified.
 
 ## Next session: start here
 
+0. Owner decision pending (asked 2026-12-26): build the self-sufficient writer + verifier (Claude API in GitHub Actions):
+   drafts guides only from official page text the monitor fetches; every number and sentence must match a word-for-word
+   quote of the page; an independent second check; discard on any doubt; re-verifies held guides and releases holds
+   when every claim still matches. Email-first approval for the first 20 drafts, automatic after 20 clean in a row.
+   Needs ANTHROPIC_API_KEY as a GitHub secret and a spending cap set by the owner in the Anthropic Console.
 1. Check the first posts went out on Facebook and Instagram (social.yml runs, the Page, @drawsight): Sat Dec 26 Category
    spotlight (morning), next week's forecast (19:xx), Sunday cutoff board (15:xx), explainers from Dec 27; Stories; the
    first "Video:" Reel (CRS guide, 3+ days after its carousel); `state/insights.json` and `state/clicks.json`.
