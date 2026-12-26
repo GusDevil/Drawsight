@@ -166,15 +166,19 @@ it is held until re-verified.
 
 ## Stage 4 - Free platforms
 
-- [x] Image host (2026-12-25): R2 bucket `drawsight-cards` served by the site Worker at
+- [x] Image host and private state (2026-12-25): R2 bucket `drawsight-cards`; cards served by the site Worker at
       https://expressentrydrawsight.com/cards/<name>.jpg. Uploads/deletes only with a GitHub OIDC token from this
       repo's main branch (verified in `worker/index.js`, tested in `tests/worker_cards_test.js`); no upload key exists.
+      Private machine state at `/state/<name>.json` (read and write need the same OIDC token).
 - [x] Instagram (live 2026-12-25; built, `tools/instagram_post.py`, step in `machine.yml`, manual `instagram-check.yml`;
       waits on owner setup: professional account linked to the Page, Page token with instagram_basic +
       instagram_content_publish replacing FB_PAGE_TOKEN): container + publish via Graph API, `image_url` from R2; 100 API posts / 24 h; feed 4:5.
 - [ ] Threads (same Meta app, Threads use case): 250 posts/24 h, 1,000 replies/24 h, 500 chars, max 5
       links. One test post to confirm visibility before App Review.
-- [ ] Telegram channel: bot as admin, alerts only.
+- [~] Telegram channel (built 2026-12-25, `tools/telegram_post.py`, step in `machine.yml`, manual `telegram-check.yml`):
+      draw alerts only (rounds and the Monday outlook); what was posted is kept in private state on the Worker
+      (`/state/telegram.json`, GitHub OIDC only). Waits on owner: channel, bot via @BotFather as channel admin,
+      secrets TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL.
 - [~] Bluesky (built 2026-12-25, `tools/bluesky_post.py`, step in `machine.yml`, manual `bluesky-check.yml`): same plan as
       Facebook; 300-char text with title, link facet and independence line, full caption as alt text; never replies.
       Waits on owner: account + app password as secrets BLUESKY_HANDLE, BLUESKY_APP_PASSWORD.

@@ -75,6 +75,18 @@ def host(jpeg, key, method='PUT'):
     return url
 
 
+def state(name, data=None):
+    """Read (data=None) or write private machine state kept by the site Worker; needs the workflow's OIDC token."""
+    req = urllib.request.Request(f'{CARDS_BASE}/state/{name}.json', method='GET' if data is None else 'PUT',
+                                 data=None if data is None else json.dumps(data).encode(),
+                                 headers={'Authorization': f'Bearer {oidc_token()}', 'Content-Type': 'application/json', 'User-Agent': 'DrawSight-state'})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r) if data is None else data
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f'State store refused {name}: HTTP {e.code}') from None
+
+
 def ig_account(page, token):
     acct = graph('GET', page, token, fields='instagram_business_account').get('instagram_business_account')
     if not acct: raise RuntimeError('No Instagram professional account is linked to the Facebook Page.')

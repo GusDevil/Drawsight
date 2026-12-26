@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Draw alerts for the DrawSight Telegram channel: each new IRCC round and the Monday outlook, as the same cards.
+
+A bot cannot read a channel's history, so what was posted is kept in the machine's private state on the site
+Worker (state/telegram.json, readable only with this workflow's GitHub OIDC token). Policy holds apply as elsewhere.
+Needs TELEGRAM_BOT_TOKEN (from @BotFather) and TELEGRAM_CHANNEL (e.g. @drawsight), with the bot an admin of the
+channel allowed to post. Without them it posts nothing and prints what it would post.
+Usage: telegram_post.py [--check] [--site site]
+"""
+import argparse, json, os, re, sys, urllib.error, urllib.request, uuid
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from facebook_post import plan  # noqa: E402
+from instagram_post import state  # noqa: E402
+
+ALERTS = ('Round #', 'Week of')   # the channel is for alerts; explainers stay on the feed platforms
+KEEP = 200
+
+
+def tg_caption(caption, link):
+    text = re.sub(r'(are|is) in the first comment\.', rf'\1 here: {link}', caption)
+    return text if link in text else f'{text}\n{link}'
+
+
+def bot(method, token, fields=None, photo=None):
+    url = f'https://api.telegram.org/bot{token}/{method}'
+    if photo:
+        b = uuid.uuid4().hex; body = b''
+        for k, v in (fields or {}).items():
+            body += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+        body += f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="card.png"\r\nContent-Type: image/png\r\n\r\n'.encode() + photo + f'\r\n--{b}--\r\n'.encode()
+        req = urllib.request.Request(url, data=body, headers={'Content-Type': f'multipart/form-data; boundary={b}'})
+    else:
+        req = urllib.request.Request(url, data=json.dumps(fields or {}).encode(), headers={'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)['result']
+    except urllib.error.HTTPError as e:  # Telegram's reason, never the bot token
+        raise RuntimeError(f"Telegram refused {method}: HTTP {e.code} {json.loads(e.read() or b'{}').get('description', '')}") from None
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('--site', default='site'); ap.add_argument('--check', action='store_true')
+    a = ap.parse_args()
+    token, channel = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip(), os.environ.get('TELEGRAM_CHANNEL', '').strip()
+    if a.check:
+        if not (token and channel): raise SystemExit('TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL are not set.')
+        me, chat = bot('getMe', token), bot('getChat', token, {'chat_id': channel})
+        member = bot('getChatMember', token, {'chat_id': channel, 'user_id': me['id']})
+        print(f"Bot @{me['username']} in {chat.get('title')}: {member['status']}, can post: {member.get('can_post_messages')}")
+        print('Machine state:', 'ok' if isinstance(state('telegram'), dict) else 'unreadable', '(nothing was posted)')
+        return 0
+    ready = bool(token and channel)
+    done = (state('telegram') if ready else {}).get('posted', [])
+    todo = [t for t in plan(a.site, '\n'.join(d['tag'] for d in done), done, datetime.now(), text='tag', when='at') if t[0].startswith(ALERTS)]
+    if not todo: print('Nothing new to post on Telegram.')
+    failed = 0
+    for tag, caption, card, link in todo:
+        if not ready:
+            print(f'Telegram not set up; would post {tag}:\n{tg_caption(caption, link)}\n'); continue
+        try:
+            bot('sendPhoto', token, {'chat_id': channel, 'caption': tg_caption(caption, link)[:1024]}, photo=card())
+            done = (done + [{'tag': tag, 'at': datetime.now().astimezone().isoformat()}])[-KEEP:]
+            state('telegram', {'posted': done})
+            print('Posted to Telegram:', tag)
+        except RuntimeError as e:
+            print(e); failed += 1
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

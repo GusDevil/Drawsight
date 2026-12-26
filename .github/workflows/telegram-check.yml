@@ -1,0 +1,20 @@
+name: telegram-check
+# Run by hand after adding TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL: confirms the bot can post in the channel and the
+# machine's private state store works. Nothing is posted.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write   # reads the machine's private state on the site Worker
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install pillow==13.0.0
+      - name: Check the Telegram bot and channel
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+        run: python3 tools/telegram_post.py --check

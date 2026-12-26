@@ -130,7 +130,33 @@ async function cards(request, env, path, keys = githubJwks) {
   return new Response(null, {status: 201});
 }
 
-export { publicData, verifyGithubToken, cards };
+// Private machine state (e.g. what was already posted where a platform cannot be read back), also in the
+// drawsight-cards bucket under state/. Every read and write needs the same GitHub OIDC token as card uploads.
+const STATE_PATH = /^\/state\/[a-z0-9][a-z0-9-]{0,60}\.json$/;
+const MAX_STATE_BYTES = 256 * 1024;
+
+async function state(request, env, path, keys = githubJwks) {
+  if (!env.CARDS) return new Response('State unavailable', {status: 503});
+  if (!STATE_PATH.test(path)) return new Response('Not found', {status: 404});
+  if (!['GET', 'PUT'].includes(request.method)) return new Response('Method not allowed', {status: 405});
+  let ok = false;
+  try { ok = await verifyGithubToken(request.headers.get('authorization'), keys); }
+  catch { return new Response('Cannot verify', {status: 503}); }
+  if (!ok) return new Response('Forbidden', {status: 403});
+  const key = path.slice(1);
+  const headers = {'content-type': 'application/json', 'cache-control': 'private, no-store'};
+  if (request.method === 'GET') {
+    const object = await env.CARDS.get(key);
+    return object ? new Response(object.body, {headers}) : new Response('{}', {headers});
+  }
+  const body = await request.text();
+  if (body.length > MAX_STATE_BYTES) return new Response('Too large', {status: 413});
+  try { JSON.parse(body); } catch { return new Response('JSON required', {status: 400}); }
+  await env.CARDS.put(key, body, {httpMetadata: {contentType: 'application/json'}});
+  return new Response(null, {status: 204});
+}
+
+export { publicData, verifyGithubToken, cards, state };
 
 export default {
   async fetch(request, env) {
@@ -146,6 +172,7 @@ export default {
     catch { return new Response('Invalid path', {status: 400}); }
     path = path.replace(/\/+/g, '/');
     if (path.startsWith('/cards/')) return cards(request, env, path);
+    if (path.startsWith('/state/')) return state(request, env, path);
     if (path === '/meta.json') path = '/data/meta.json';
     if (path.startsWith('/data/')) {
       const name = path.slice('/data/'.length);
