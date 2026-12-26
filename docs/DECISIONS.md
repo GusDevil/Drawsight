@@ -123,7 +123,9 @@ Posts go live as soon as the work is finished.
 ## How the brain works today (and what is still to build)
 
 - Listens: IRCC news feed (hourly, every day), 39 official pages (daily text diffs), comments on our own posts.
-  Still to build: demand signals from comment topics and site visits; a calendar of known windows; other lawful
+  Demand signals (built): topics of questions answered on Facebook and Instagram (`topics_of`, 13 topics) go to the
+  private log `state/demand.json`; the brain boosts queue items whose `topics` were asked about in the last 14 days
+  (+0.4 per question, capped at +2). Still to build: site-visit signals; a calendar of known windows; other lawful
   listening (official sources, platform APIs within their terms; never scraping or rumours).
 - Decides: `tools/facebook_post.py` `plan()` + `queue_due()`: events first (rounds immediately, Monday outlook),
   then one planned post a day (morning; Monday evening), a second slot in the evening once 10 approved posts wait,

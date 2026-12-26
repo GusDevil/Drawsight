@@ -19,11 +19,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facebook_post import GOLD, INK, MAX_REPLIES, COMMENT_DAYS, classify, graph, plan, round_card  # noqa: E402
+from machine_state import CARDS_BASE, OIDC_VARS, oidc_token, state  # noqa: E402,F401
+from facebook_post import GOLD, INK, MAX_REPLIES, COMMENT_DAYS, classify, graph, plan, record_demand, round_card, topics_of  # noqa: E402
 
 HASHTAGS = '#ExpressEntry #CanadaImmigration #CRSscore'   # Instagram allows at most 5 hashtags per post
-CARDS_BASE = os.environ.get('CARDS_BASE_URL', 'https://expressentrydrawsight.com').rstrip('/')
-OIDC_VARS = ('ACTIONS_ID_TOKEN_REQUEST_URL', 'ACTIONS_ID_TOKEN_REQUEST_TOKEN')
 
 
 def ig_caption(caption):
@@ -54,15 +53,6 @@ def card_key(tag, jpeg):
     return f"cards/{re.sub(r'[^a-z0-9]+', '-', tag.lower()).strip('-')}-{hashlib.sha256(jpeg).hexdigest()[:10]}.jpg"
 
 
-def oidc_token():
-    """A short-lived GitHub OIDC token for audience drawsight-cards; the Worker accepts uploads only with it."""
-    url, tok = (os.environ.get(v, '') for v in OIDC_VARS)
-    if not (url and tok): raise RuntimeError('No GitHub OIDC token: the workflow needs permission id-token: write.')
-    req = urllib.request.Request(url + '&audience=drawsight-cards', headers={'Authorization': f'bearer {tok}'})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.load(r)['value']
-
-
 def host(jpeg, key, method='PUT'):
     """Upload (or delete) a card on the image host and return its public address."""
     url = f'{CARDS_BASE}/{key}'
@@ -73,18 +63,6 @@ def host(jpeg, key, method='PUT'):
     except urllib.error.HTTPError as e:
         raise RuntimeError(f'Image host refused {method} {key}: HTTP {e.code} {e.read()[:200].decode(errors="replace")}') from None
     return url
-
-
-def state(name, data=None):
-    """Read (data=None) or write private machine state kept by the site Worker; needs the workflow's OIDC token."""
-    req = urllib.request.Request(f'{CARDS_BASE}/state/{name}.json', method='GET' if data is None else 'PUT',
-                                 data=None if data is None else json.dumps(data).encode(),
-                                 headers={'Authorization': f'Bearer {oidc_token()}', 'Content-Type': 'application/json', 'User-Agent': 'DrawSight-state'})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return json.load(r) if data is None else data
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f'State store refused {name}: HTTP {e.code}') from None
 
 
 def ig_account(page, token):
@@ -118,18 +96,21 @@ def ig_comment_actions(comments, username):
 
 def answer_ig_comments(ig, token, username, media, now):
     """Answer questions with the matching page and hide service sellers on recent posts (same rules as Facebook)."""
-    done = 0
+    done, asked = 0, []
     for m in media:
+        if done >= MAX_REPLIES: break
         try:
             if datetime.fromisoformat(m['timestamp'].replace('+0000', '+00:00')) < now - timedelta(days=COMMENT_DAYS): continue
         except (KeyError, ValueError):
             continue
         comments = graph('GET', f"{m['id']}/comments", token, fields='id,text,username,hidden,replies{username}', limit=50).get('data', [])
+        texts = {c['id']: c.get('text', '') for c in comments}
         for cid, action, reply in ig_comment_actions(comments, username):
-            if done >= MAX_REPLIES: return
+            if done >= MAX_REPLIES: break
             if action == 'hide': graph('POST', cid, token, hide='true'); print('Hid an Instagram comment selling services')
-            else: graph('POST', f'{cid}/replies', token, message=reply); print('Answered an Instagram question')
+            else: graph('POST', f'{cid}/replies', token, message=reply); print('Answered an Instagram question'); asked += topics_of(texts.get(cid))
             done += 1
+    record_demand(asked, now)
 
 
 def main():

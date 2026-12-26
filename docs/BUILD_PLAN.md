@@ -206,7 +206,8 @@ it is held until re-verified.
 - [ ] Bandit testing (mostly exploit, some explore) over time slots, formats and design variants within
       the design system; compare like with like, per person reached; adopt only after held-out weeks win.
 - [ ] Fatigue guard: lower frequency when reach per post or follower growth falls or hides/unfollows rise.
-- [ ] Demand signals: forecasts, policy changes, calendar windows, repeated comment questions, page visits.
+- [~] Demand signals: repeated comment questions built 2026-12-25 (Facebook + Instagram -> `state/demand.json` -> queue
+      boost). Still to add: forecasts, calendar windows, page visits.
 - [ ] Weekly report to the owner.
 
 ## Stage 7 - Approval and paid platforms

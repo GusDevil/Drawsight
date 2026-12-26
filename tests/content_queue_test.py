@@ -4,7 +4,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from tools.facebook_post import explainer_card, posted_today_from, queue_due
+from tools.facebook_post import DEMAND_TOPICS, explainer_card, posted_today_from, queue_due, topics_of
 from tools.instagram_post import ig_caption
 from work.model_lab.source_monitor import SOURCES
 
@@ -45,6 +45,15 @@ class QueueRules(unittest.TestCase):
         self.assertEqual(queue_due(q_with_prev, 'Planned A', yesterday, datetime(2026, 12, 29, 9))[0]['tag'], 'Urgent')
         self.assertEqual(queue_due(q_with_prev[:2] + [self.item], 'Planned A', yesterday, datetime(2026, 12, 29, 9))[0]['tag'], 'Myth 1')
 
+    def test_demand_boosts_what_people_ask_about(self):
+        q = [{**self.item, 'tag': 'CRS guide', 'topics': ['crs']}, {**self.item, 'tag': 'Funds guide', 'topics': ['funds']}]
+        tue_9 = datetime(2026, 12, 29, 9)
+        self.assertEqual(queue_due(q, '', [], tue_9)[0]['tag'], 'CRS guide')                              # queue order
+        self.assertEqual(queue_due(q, '', [], tue_9, demand={'funds': 3})[0]['tag'], 'Funds guide')       # people are asking
+        self.assertEqual(topics_of('How much money do I need in the bank?'), ['funds'])
+        self.assertIn('timing', topics_of('When is the next draw?'))
+        self.assertEqual(topics_of('hello'), ['general'])
+
     def test_platform_routing(self):
         q = [{**self.item, 'platforms': ['facebook']}]
         tue_9 = datetime(2026, 12, 29, 9)
@@ -76,6 +85,8 @@ class QueueContent(unittest.TestCase):
             if anchor: self.assertIn(f'id="{anchor}"', (ROOT / 'site' / target).read_text(), it['tag'])
             self.assertRegex(it['after'], r'^\d{4}-\d{2}-\d{2}$')
             self.assertTrue(explainer_card(it).startswith(b'\x89PNG'))
+            known = {t for t, _ in DEMAND_TOPICS}
+            self.assertTrue(it.get('topics') and set(it['topics']) <= known, it['tag'])
 
 
 if __name__ == '__main__':

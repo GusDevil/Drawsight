@@ -117,7 +117,7 @@ def last_label(queue, entries, text='message'):
     return None
 
 
-def queue_due(queue, posted_text, entries, now, platform='facebook', text='message', when='created_time'):
+def queue_due(queue, posted_text, entries, now, platform='facebook', text='message', when='created_time', demand=None):
     """The planned post for this run, if any: one a day in the morning window (Monday: evening, after the outlook),
     a second in the evening once enough approved posts are waiting; never one already posted; never the same kind
     (label) twice in a row when another is available; higher priority first, then queue order."""
@@ -132,7 +132,9 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     else: allowed = 0
     if done >= allowed: return []
     prev = last_label(queue, entries, text)
-    return [max(ready, key=lambda it: (it.get('priority', 3) - (1.5 if prev and it.get('label') == prev else 0), -ready.index(it)))]
+    demand = demand or {}
+    boost = lambda it: min(sum(demand.get(t, 0) for t in it.get('topics', [])), 5) * 0.4   # what people are asking about
+    return [max(ready, key=lambda it: (it.get('priority', 3) + boost(it) - (1.5 if prev and it.get('label') == prev else 0), -ready.index(it)))]
 
 
 def queued(it):
@@ -147,7 +149,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     load = lambda f: json.load(open(f'{site}/data/{f}'))
     todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, now)
     queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
-    for it in queue_due(queue, posted, entries, now, platform, text, when):
+    for it in queue_due(queue, posted, entries, now, platform, text, when, demand_counts(now) if queue else None):
         why = held(it['sources'])
         if why: print(f"Planned post '{it['tag']}' paused:", why)
         else: todo.append(queued(it))
@@ -247,6 +249,47 @@ TOPICS = [(r'health|nurs|caregiver|doctor|physician', 'healthcare-draws.html', '
           (r'\bstem\b', 'stem-draws.html', 'the latest STEM forecasts and draw history'),
           (r'trade', 'trade-draws.html', 'the latest trades forecasts and draw history'),
           (r'calculat|\bcrs\b|points|score', 'calculator.html', 'the CRS score calculator')]
+DEMAND_TOPICS = [('healthcare', r'health|nurs|caregiver|doctor|physician'), ('french', r'french|fran[cç]ais|francophone|\btef\b|\btcf\b'),
+                 ('pnp', r'\bpnp\b|provinc|nominat'), ('cec', r'\bcec\b|canadian experience'), ('stem', r'\bstem\b'),
+                 ('trades', r'trade'), ('funds', r'proof of funds|settlement fund|bank|money'),
+                 ('documents', r'document|police|passport|\beca\b|credential'), ('scams', r'consultant|agent|scam|fraud|lawyer'),
+                 ('eligibility', r'eligib|qualif|\bfsw\b|\bfst\b|program'), ('changes', r'lmia|job offer|categor|new rule|change'),
+                 ('crs', r'calculat|\bcrs\b|points|score'), ('timing', r'when|next draw|next round')]
+DEMAND_DAYS, DEMAND_KEEP = 14, 500
+
+
+def topics_of(text):
+    """What a question is about, for the brain's demand signals (several topics can apply)."""
+    return [t for t, pat in DEMAND_TOPICS if re.search(pat, text or '', re.I)] or ['general']
+
+
+def record_demand(topics, now):
+    """Add the topics of questions just answered to the machine's private demand log (best effort)."""
+    import machine_state
+    if not topics or not machine_state.available(): return
+    try:
+        log = machine_state.state('demand').get('asked', [])
+        log += [{'topic': t, 'at': now.date().isoformat()} for t in topics]
+        machine_state.state('demand', {'asked': log[-DEMAND_KEEP:]})
+    except (RuntimeError, OSError, ValueError) as e:
+        print('Demand log not updated:', e)
+
+
+def demand_counts(now):
+    """Questions per topic over the last two weeks, from the private demand log; {} when unavailable."""
+    import machine_state
+    if not machine_state.available(): return {}
+    try:
+        log = machine_state.state('demand').get('asked', [])
+    except (RuntimeError, OSError, ValueError):
+        return {}
+    since = (now.date() - timedelta(days=DEMAND_DAYS)).isoformat()
+    out = {}
+    for e in log:
+        if e.get('at', '') >= since: out[e['topic']] = out.get(e['topic'], 0) + 1
+    return out
+
+
 NOT_ADVICE = 'DrawSight is independent: not IRCC, and not immigration advice. (Automated reply.)'
 TOKEN_HELP = "The Facebook Page token was refused, so DrawSight cannot post to Facebook or Instagram until it is replaced. Make a new never-expiring Page token (steps in docs/BUILD_PLAN.md, 'Page token'), update the FB_PAGE_TOKEN secret, run the facebook-check workflow, then close this issue."
 COMMENT_DAYS, MAX_REPLIES = 7, 10
@@ -281,16 +324,19 @@ def comment_actions(comments, page_id):
 
 
 def answer_comments(page, token, posts, now):
-    done = 0
+    done, asked, texts = 0, [], {}
     for post in posts:
+        if done >= MAX_REPLIES: break
         if datetime.fromisoformat(post['created_time'][:19]) < now - timedelta(days=COMMENT_DAYS): continue
         comments = graph('GET', f"{post['id']}/comments", token, filter='toplevel', limit=50,
                          fields='id,message,is_hidden,from{id},comments.limit(25){from{id}}').get('data', [])
+        texts.update({c['id']: c.get('message', '') for c in comments})
         for cid, action, reply in comment_actions(comments, page):
-            if done >= MAX_REPLIES: return
+            if done >= MAX_REPLIES: break
             if action == 'hide': graph('POST', cid, token, is_hidden='true'); print('Hid a comment selling services')
-            else: graph('POST', f'{cid}/comments', token, message=reply); print('Answered a question')
+            else: graph('POST', f'{cid}/comments', token, message=reply); print('Answered a question'); asked.append(cid)
             done += 1
+    record_demand([t for cid in asked for t in topics_of(texts.get(cid, ''))], now)
 
 
 # ---------- Facebook ----------

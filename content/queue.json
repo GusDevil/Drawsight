@@ -19,7 +19,11 @@
     "after": "2026-12-26",
     "checked": "Dec 25, 2026",
     "approved": true,
-    "priority": 5
+    "priority": 5,
+    "topics": [
+      "changes",
+      "crs"
+    ]
   },
   {
     "tag": "Have the 2027 Express Entry categories been announced?",
@@ -42,7 +46,14 @@
     "after": "2026-12-26",
     "checked": "Dec 25, 2026",
     "approved": true,
-    "priority": 4
+    "priority": 4,
+    "topics": [
+      "changes",
+      "healthcare",
+      "stem",
+      "trades",
+      "french"
+    ]
   },
   {
     "tag": "Paying for immigration help? Check this first",
@@ -62,7 +73,10 @@
     "after": "2026-12-26",
     "checked": "Dec 25, 2026",
     "approved": true,
-    "priority": 4
+    "priority": 4,
+    "topics": [
+      "scams"
+    ]
   },
   {
     "tag": "Canada's immigration plan for 2027 to 2029",
@@ -83,7 +97,12 @@
     "after": "2026-12-26",
     "checked": "Dec 25, 2026",
     "approved": true,
-    "priority": 4
+    "priority": 4,
+    "topics": [
+      "timing",
+      "pnp",
+      "french"
+    ]
   },
   {
     "tag": "How your CRS score adds up in 2026",
@@ -105,7 +124,10 @@
     "after": "2026-12-26",
     "checked": "Dec 25, 2026",
     "approved": true,
-    "priority": 3
+    "priority": 3,
+    "topics": [
+      "crs"
+    ]
   },
   {
     "tag": "Express Entry proof of funds: how much you need",
@@ -125,7 +147,10 @@
     "after": "2026-12-26",
     "checked": "Dec 25, 2026",
     "approved": true,
-    "priority": 3
+    "priority": 3,
+    "topics": [
+      "funds"
+    ]
   },
   {
     "tag": "Messages \"from IRCC\" on social media? Read this",
@@ -145,7 +170,10 @@
     "after": "2026-12-26",
     "checked": "Dec 25, 2026",
     "approved": true,
-    "priority": 3
+    "priority": 3,
+    "topics": [
+      "scams"
+    ]
   },
   {
     "tag": "Express Entry documents to start gathering now",
@@ -165,7 +193,10 @@
     "after": "2026-12-26",
     "checked": "Dec 25, 2026",
     "approved": true,
-    "priority": 2
+    "priority": 2,
+    "topics": [
+      "documents"
+    ]
   },
   {
     "tag": "Who can apply for Express Entry? The 3 programs",
@@ -187,6 +218,10 @@
     "after": "2026-12-26",
     "checked": "Dec 25, 2026",
     "approved": true,
-    "priority": 3
+    "priority": 3,
+    "topics": [
+      "eligibility",
+      "cec"
+    ]
   }
 ]
