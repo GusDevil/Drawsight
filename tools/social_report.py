@@ -9,6 +9,7 @@ Usage: social_report.py [--force] [--weekly]
 """
 import argparse, os, re, sys
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -16,12 +17,13 @@ from facebook_post import graph, kind_of  # noqa: E402
 import machine_state  # noqa: E402
 
 IG_METRICS = 'reach,saved,shares,views,total_interactions'
+TORONTO = ZoneInfo('America/Toronto')
 KEEP_DAYS = 60   # one record per post (latest numbers) keeps the state well under its 256 KB cap
 
 
 def tagged(row, fmt):
     """What the brain learns from: kind of post, format, and the hour it went out (Toronto)."""
-    hour = datetime.fromisoformat(row['at'].replace('+0000', '+00:00')).astimezone().hour
+    hour = datetime.fromisoformat(row['at'].replace('+0000', '+00:00')).astimezone(TORONTO).hour
     return {**row, 'kind': kind_of(row['title']), 'format': fmt, 'slot': 'morning' if hour < 12 else 'midday' if hour < 15 else 'afternoon' if hour < 17 else 'evening'}
 
 
