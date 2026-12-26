@@ -200,7 +200,7 @@ class ForecastDesk(unittest.TestCase):
         self.assertTrue(tag.startswith('Category spotlight:'))
         self.assertIn('week of January 11, 2027', caption)
         sat = forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 9, 9))[0][0]
-        sun = forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 10, 9))[0][0]
+        sun = forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 10, 9), sat)[0][0]   # Saturday's is in the recent posts
         self.assertTrue(sat.startswith('Category spotlight:') and sun.startswith('Category spotlight:'))
         self.assertNotEqual(sat.split(',')[0], sun.split(',')[0])   # a different category each day
         self.assertEqual(forecast_desk(self.week(0.8, 0.6), self.rounds, datetime(2027, 1, 4, 9)), [])   # Monday: the outlook
@@ -405,3 +405,30 @@ class MoreVideo(unittest.TestCase):
         posted = [{'message': f'P{i}\nx', 'created_time': datetime(2026, 12, 29, h, 23).astimezone().isoformat()} for i, h in ((0, 12), (1, 15), (2, 17))]
         self.assertEqual(len(queue_due(deep, 'P0 P1 P2', posted, night)), 1)
         self.assertEqual(queue_due(deep[:25], 'P0 P1 P2', posted, night), [])
+
+
+class AfterRound(unittest.TestCase):
+    week = {'made_at': '2027-01-06T15:00', 'this_week': {'monday': '2027-01-04', 'expected': [
+        {'type': 'PNP', 'name': 'Provincial Nominee Program', 'p_now': 0.7, 'forecast': {'rows': [{'size': 700, 'cutoff': 710.2, 'low': 690, 'high': 730}]}},
+        {'type': 'CEC', 'name': 'Canadian Experience Class', 'p_now': 0.0, 'forecast': {'rows': [{'size': 3000, 'cutoff': 520.0, 'low': 510, 'high': 531}]}}]},
+        'next_week': {'monday': '2027-01-11', 'expected': []}}
+    rounds = [{'n': 470, 'date': '2027-01-06', 'type': 'CEC', 'name': 'Canadian Experience Class', 'size': 3000, 'cutoff': 518}]
+
+    def test_recalculated_chances_follow_the_result(self):
+        from tools.facebook_post import after_round
+        self.assertEqual(after_round(self.week, self.rounds, '', datetime(2027, 1, 6, 16)), [])                 # result first
+        tag, caption, cards, link = after_round(self.week, self.rounds, 'Round #470 result', datetime(2027, 1, 6, 16))[0]
+        self.assertEqual(tag, "What's next after round #470")
+        self.assertIn('Canadian Experience Class: 0%', caption); self.assertIn('Most likely next: Provincial Nominee Program (70%)', caption)
+        stale = {**self.week, 'made_at': '2027-01-05T15:00'}
+        self.assertEqual(after_round(stale, self.rounds, 'Round #470', datetime(2027, 1, 6, 16)), [])           # waits for the re-forecast
+
+    def test_spotlight_features_the_next_likely_round_first(self):
+        from tools.facebook_post import forecast_desk
+        fc = {'rows': [{'size': 3000, 'cutoff': 520.4, 'low': 510, 'high': 531}]}
+        week = {'this_week': {'expected': []}, 'next_week': {'monday': '2027-01-11', 'expected': [
+            {'type': 'CEC', 'name': 'Canadian Experience Class', 'p_before_week': 0.3, 'forecast': fc},
+            {'type': 'PNP', 'name': 'Provincial Nominee Program', 'p_before_week': 0.9, 'forecast': fc}]}}
+        self.assertIn('Provincial Nominee Program', forecast_desk(week, [], datetime(2027, 1, 8, 9))[0][0])
+        posted = 'Category spotlight: Provincial Nominee Program, January 8, 2027'
+        self.assertIn('Canadian Experience Class', forecast_desk(week, [], datetime(2027, 1, 9, 9), posted)[0][0])

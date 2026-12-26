@@ -49,7 +49,7 @@ def day(iso):
 
 KINDS = (('Round #', 'round result'), ('Draw watch', 'forecast'), ('Category spotlight', 'forecast'), ("Next week's forecast", 'forecast'),
          ('Week of', 'forecast'), ('Week in review', 'track record'), ('Forecast record', 'track record'), ('IRCC update', 'IRCC news'),
-         ('Express Entry pool', 'pool data'), ('Latest Express Entry cutoffs', 'cutoffs'), ('Express Entry in ', 'track record'),
+         ('Express Entry pool', 'pool data'), ("What's next after round", 'forecast'), ('Latest Express Entry cutoffs', 'cutoffs'), ('Express Entry in ', 'track record'),
          ('Video: Express Entry chances', 'forecast'), ('Video: Round #', 'round result'), ('Video: Latest Express Entry cutoffs', 'cutoffs'), ('Video: ', 'guide'))
 
 
@@ -131,7 +131,7 @@ def week_review(rounds, scorecard, now):
 
 
 DESK_MIN = 0.15   # categories below this chance are not featured
-FORECAST_TAGS = ('Week of', 'Draw watch', 'Category spotlight', "Next week's forecast")   # held together with the outlook's sources
+FORECAST_TAGS = ('Week of', 'Draw watch', 'Category spotlight', "Next week's forecast", "What's next after round")   # held together with the outlook's sources
 _desk_values = {}
 
 
@@ -170,7 +170,7 @@ def outlook_day(week, now):
     return now.isoweekday() == 1 and ((week or {}).get('this_week') or {}).get('monday') == now.date().isoformat()
 
 
-def forecast_desk(week, rounds, now):
+def forecast_desk(week, rounds, now, posted_text=''):
     """One forecast post every morning (on a Monday that opens a forecast week, the outlook instead). In a draw week (a round at least
     50% likely), 'Draw watch' lists the chances still left this week; otherwise a 'Category spotlight' rotates through
     the categories by chance, for next week from Friday on. Each explains its chance with IRCC timing facts."""
@@ -202,7 +202,8 @@ def forecast_desk(week, rounds, now):
         make = lambda: chance_cards('Draw watch', f'Chances {when}'.replace('Chances the ', 'Chances: '), every)
         link = HOME + 'forecasts.html'
     else:
-        c = cats[today.toordinal() % len(cats)]   # rotate through the likely categories day by day
+        recent = [c for c in cats if f"Category spotlight: {c['name']}," not in posted_text]   # featured in the last ~25 posts: wait
+        c = recent[0] if recent else cats[today.toordinal() % len(cats)]   # the next likely round first, then the others in turn
         tag = f"Category spotlight: {c['name']}, {day(today.isoformat())}"
         why = why_line(c['name'], timing_facts(rounds, c['type'], today))
         caption = (f"{tag}\n{round(c['chance'] * 100)}% chance of a {c['name']} round in {when}. If IRCC holds one with {c['size']:,} invitations, "
@@ -310,6 +311,31 @@ def video_events(week, rounds, scorecard, posted_text, now):
         if board:
             tag, caption, cards, link = board[0]
             out.append(('Video: ' + tag, 'Video: ' + caption, lambda c=cards: {'video': with_end_card(c(), [14] * len(c()), day(today))}, link))
+    return out
+
+
+def after_round(week, rounds, posted_text, now):
+    """After a round: once its result is out (with our forecast beside it), the recalculated chances for every kind of
+    round, posted in the next run once the machine has re-forecast with the new round included."""
+    out = []
+    made = (week or {}).get('made_at', '')[:10]
+    for r in sorted(rounds, key=lambda r: r['n']):
+        if date.fromisoformat(r['date']) < now.date() - timedelta(days=2) or made < r['date']: continue
+        if not re.search(rf"Round #{r['n']}\b", posted_text): continue   # the result goes first
+        rest = (week.get('this_week') or {})
+        draw_left = any((e.get('p_now') or 0) > 0 for e in rest.get('expected', [])) and now.isoweekday() < 5
+        wk, key, when = (rest, 'p_now', 'the rest of this week') if draw_left else ((week.get('next_week') or {}), 'p_before_week', None)
+        items = week_items(wk, key)
+        if not items or not wk.get('monday'): continue
+        when = when or f"the week of {day(wk['monday'])}"
+        tag = f"What's next after round #{r['n']}"
+        top = items[0]
+        caption = (f"{tag}\nIRCC's round #{r['n']} ({r['name']}, {day(r['date'])}) is now in our forecasts. Updated chances for {when}:\n" +
+                   '\n'.join(forecast_line(i) for i in items) + f"\nMost likely next: {top['name']} ({round(top['chance'] * 100)}%).\n"
+                   "Every category and your score's chances are in the first comment.\nChances are DrawSight estimates from the timing of IRCC's past rounds; "
+                   "IRCC does not announce round dates. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+        out.append((tag, caption, lambda items=items, r=r, when=when: chance_cards(f"After round #{r['n']}", f"Chances for {when}".replace('for the rest', 'rest'), items),
+                    HOME + 'forecasts.html'))
     return out
 
 
@@ -590,7 +616,8 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     todo += [t for t in news_posts(now, platform) if t[0] not in posted]   # IRCC announcements go out immediately
     todo += [t for t in pool_post(load('pool.json'), now) if t[0] not in posted]   # new IRCC pool data, immediately
     todo += [t for t in week_review(load('rounds.json'), load('scorecard.json'), now) if t[0] not in posted]   # Friday recap
-    todo += [t for t in forecast_desk(load('week.json'), load('rounds.json'), at(9)) if t[0] not in posted]   # daily forecast post
+    todo += [t for t in forecast_desk(load('week.json'), load('rounds.json'), at(9), posted) if t[0] not in posted]   # daily forecast post
+    todo += [t for t in after_round(load('week.json'), load('rounds.json'), posted, now) if t[0] not in posted]   # recalculated chances after a round
     todo += [t for t in month_record(load('scorecard.json'), now) if t[0] not in posted]   # monthly accuracy report
     todo += [t for t in cutoff_board(load('rounds.json'), now) if t[0] not in posted]   # Sunday reference card
     todo += [t for t in year_review(load('rounds.json'), now) if t[0] not in posted]   # January 3

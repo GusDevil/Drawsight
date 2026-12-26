@@ -16,7 +16,7 @@ from facebook_post import after_post, plan, track  # noqa: E402
 from instagram_post import state  # noqa: E402
 
 ALERTS = ('Round #', 'Week of', 'IRCC update', 'Draw watch', "Next week's forecast", 'Category spotlight',
-          'Latest Express Entry cutoffs', 'Week in review', 'Forecast record')   # rounds, forecasts, IRCC news and the record   # the channel is for alerts; explainers stay on the feed platforms
+          'Latest Express Entry cutoffs', 'Week in review', 'Forecast record', "What's next after round")   # rounds, forecasts, IRCC news and the record   # the channel is for alerts; explainers stay on the feed platforms
 KEEP = 200
 
 

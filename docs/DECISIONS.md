@@ -235,6 +235,11 @@ Daily rhythm (Toronto time; hourly runs post at :23):
   returns as a Reel 1 day after its post; a forecast Reel every afternoon (15:xx: the week's chances, every category);
   a Reel of each round an hour after its picture; a Reel of the Sunday cutoff board (16:xx); every feed post is also a
   Story on Facebook and Instagram. Reels go to Facebook, Instagram and YouTube (when on); TikTok packs by hand.
+- Around a round (the brain's own sequence, from the owner's example, improved): the result goes out at once with our
+  forecast beside it (round card); a Reel of it follows an hour later; once the machine has re-forecast with the new round
+  (week.json made_at on or after the round date, so numbers are never stale) it posts "What's next after round #N": every
+  kind of round's updated chance for the rest of the week (or next week), and the most likely next. Before a draw week, the
+  daily spotlight features the most likely round first, then the others in turn (never the same one two days running).
 - Complete forecasts only (owner rule, 2026-12-26): the Monday outlook, Draw watch and next week's forecast list every kind of
   round with its chance and expected cutoff (4 per card, as a carousel); Telegram gets every card and the whole text.
 - Superseded or duplicate posts are taken down with `.github/workflows/remove-post.yml` (exact first line; Facebook,
