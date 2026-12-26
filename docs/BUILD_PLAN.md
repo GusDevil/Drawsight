@@ -113,6 +113,17 @@ it is held until re-verified.
 - [ ] Starting Facebook week (Toronto time): Monday outlook; Tue-Thu one guide alternating ~08:00 and
       ~12:00; Friday Myth or Fact / data story; light Saturday, nothing Sunday. Start 1/day, rise to 2/day
       as the library grows. Instagram 3-5 feed posts/week to start.
+- [ ] Quiet-period playbook (owner request 2026-12-25): when no round is expected soon (from `week.json` and the
+      forecast calendar), keep the normal cadence with no filler, using what people want most at that moment:
+      "when is the next round likely" (forecast, with uncertainty), recent and coming changes ("What's changed"),
+      score guides (calculator), myth-busting of current rumours, staying-safe posts, data stories (pool updates,
+      track record), and year-end / year-ahead pieces at the turn of the year. Rank them with the demand signals.
+- [ ] Context awareness: every planning run reads what is happening now and re-ranks or pauses planned posts:
+      new IRCC releases and policy-watch issues, rounds just held, holiday periods (no "next round" hype when IRCC
+      usually pauses; check against round history first), known calendar windows (category announcements,
+      levels plan, consultations), comment questions and site visits; a planned post that a new event makes
+      stale or tone-deaf is pulled. External trending topics are used only when they are about Express Entry or
+      Canadian immigration and come from a reliable source; never rumours.
 - [ ] Approval queue for policy posts (first months); post log; one pause switch for everything; daily
       summary to the owner.
 - [ ] Optional machine-written explainers (needs an Anthropic API key and owner budget cap): drafts only,
