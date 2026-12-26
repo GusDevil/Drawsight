@@ -54,7 +54,7 @@ def main():
         return 0
     ready = bool(token and channel)
     done = (state('telegram') if ready else {}).get('posted', [])
-    todo = [t for t in plan(a.site, '\n'.join(d['tag'] for d in done), done, datetime.now(), text='tag', when='at') if t[0].startswith(ALERTS)]
+    todo = [t for t in plan(a.site, '\n'.join(d['tag'] for d in done), done, datetime.now(), text='tag', when='at', platform='telegram') if t[0].startswith(ALERTS)]
     if not todo: print('Nothing new to post on Telegram.')
     failed = 0
     for tag, caption, card, link in todo:

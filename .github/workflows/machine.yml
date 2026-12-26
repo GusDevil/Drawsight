@@ -28,7 +28,6 @@ permissions:
   actions: write
   contents: write
   issues: write
-  id-token: write   # Instagram cards: proves uploads to the image host come from this repo
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -334,62 +333,6 @@ jobs:
             if [ "$i" -lt 3 ]; then sleep 5; fi
           done
           exit 1
-      - name: Post new rounds to Facebook
-        # never blocks the machine; posts nothing until the Page secrets exist
-        if: always() && steps.save_results.outcome == 'success'
-        continue-on-error: true
-        env:
-          TZ: America/Toronto
-          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
-          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
-          GH_TOKEN: ${{ github.token }}   # reads policy-hold issues
-        run: python3 tools/facebook_post.py --site site
-      - name: Watch IRCC news
-        # opens a policy-watch issue (emailed to the owner) for each new relevant IRCC release; never blocks the machine
-        if: always() && github.ref == 'refs/heads/main'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 tools/policy_watch.py --news
-      - name: Post new rounds to Instagram
-        # same cards as Facebook, hosted on the DrawSight image host; posts nothing until the Instagram secrets exist
-        if: always() && steps.save_results.outcome == 'success'
-        continue-on-error: true
-        env:
-          TZ: America/Toronto
-          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
-          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
-          GH_TOKEN: ${{ github.token }}
-        run: python3 tools/instagram_post.py --site site
-      - name: Post new rounds to Bluesky
-        # same plan as Facebook and Instagram; posts nothing until the Bluesky secrets exist; never replies (opt-in rule)
-        if: always() && steps.save_results.outcome == 'success'
-        continue-on-error: true
-        env:
-          TZ: America/Toronto
-          GH_TOKEN: ${{ github.token }}
-          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
-          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
-        run: python3 tools/bluesky_post.py --site site
-      - name: Post draw alerts to Telegram
-        # rounds and the Monday outlook; posts nothing until the Telegram secrets exist
-        if: always() && steps.save_results.outcome == 'success'
-        continue-on-error: true
-        env:
-          TZ: America/Toronto
-          GH_TOKEN: ${{ github.token }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
-        run: python3 tools/telegram_post.py --site site
-      - name: Post new rounds to Threads
-        # same plan as Facebook; refreshes the Threads token weekly in private state; posts nothing until THREADS_TOKEN exists
-        if: always() && steps.save_results.outcome == 'success'
-        continue-on-error: true
-        env:
-          TZ: America/Toronto
-          GH_TOKEN: ${{ github.token }}
-          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
-        run: python3 tools/threads_post.py --site site
       - name: Schedule snapshot follow-up
         if: always() && github.ref == 'refs/heads/main' && github.event.inputs.snapshot_followup != 'true' && steps.pool_observation.outputs.changed == 'true' && steps.save_results.outcome == 'success'
         env:

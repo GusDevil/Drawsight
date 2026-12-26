@@ -16,9 +16,10 @@
       "ircc_crs_criteria",
       "ircc_high_wage"
     ],
-    "after": "2026-12-29",
+    "after": "2026-12-26",
     "checked": "Dec 25, 2026",
-    "approved": true
+    "approved": true,
+    "priority": 5
   },
   {
     "tag": "Have the 2027 Express Entry categories been announced?",
@@ -38,9 +39,10 @@
       "ircc_express_entry_changes",
       "ircc_news"
     ],
-    "after": "2026-12-29",
+    "after": "2026-12-26",
     "checked": "Dec 25, 2026",
-    "approved": true
+    "approved": true,
+    "priority": 4
   },
   {
     "tag": "Paying for immigration help? Check this first",
@@ -57,9 +59,10 @@
     "sources": [
       "ircc_representative_penalties"
     ],
-    "after": "2026-12-29",
+    "after": "2026-12-26",
     "checked": "Dec 25, 2026",
-    "approved": true
+    "approved": true,
+    "priority": 4
   },
   {
     "tag": "Canada's immigration plan for 2027 to 2029",
@@ -77,9 +80,10 @@
       "ircc_levels",
       "ircc_levels_supplementary_2027"
     ],
-    "after": "2026-12-29",
+    "after": "2026-12-26",
     "checked": "Dec 25, 2026",
-    "approved": true
+    "approved": true,
+    "priority": 4
   },
   {
     "tag": "How your CRS score adds up in 2026",
@@ -98,9 +102,10 @@
       "ircc_express_entry_changes",
       "ircc_high_wage"
     ],
-    "after": "2027-01-05",
+    "after": "2026-12-26",
     "checked": "Dec 25, 2026",
-    "approved": true
+    "approved": true,
+    "priority": 3
   },
   {
     "tag": "Express Entry proof of funds: how much you need",
@@ -117,9 +122,10 @@
     "sources": [
       "ircc_proof_of_funds"
     ],
-    "after": "2027-01-05",
+    "after": "2026-12-26",
     "checked": "Dec 25, 2026",
-    "approved": true
+    "approved": true,
+    "priority": 3
   },
   {
     "tag": "Messages \"from IRCC\" on social media? Read this",
@@ -136,9 +142,10 @@
     "sources": [
       "ircc_representative_penalties"
     ],
-    "after": "2027-01-05",
+    "after": "2026-12-26",
     "checked": "Dec 25, 2026",
-    "approved": true
+    "approved": true,
+    "priority": 3
   },
   {
     "tag": "Express Entry documents to start gathering now",
@@ -155,9 +162,10 @@
     "sources": [
       "ircc_ee_documents"
     ],
-    "after": "2027-01-05",
+    "after": "2026-12-26",
     "checked": "Dec 25, 2026",
-    "approved": true
+    "approved": true,
+    "priority": 2
   },
   {
     "tag": "Who can apply for Express Entry? The 3 programs",
@@ -176,8 +184,9 @@
       "ircc_cec_requirements",
       "ircc_fst_requirements"
     ],
-    "after": "2027-01-05",
+    "after": "2026-12-26",
     "checked": "Dec 25, 2026",
-    "approved": true
+    "approved": true,
+    "priority": 3
   }
 ]

@@ -13,23 +13,48 @@ QUEUE = json.loads((ROOT / 'content/queue.json').read_text())
 
 
 class QueueRules(unittest.TestCase):
-    item = {'tag': 'Planned A', 'after': '2026-12-29', 'approved': True}
+    item = {'tag': 'Planned A', 'label': 'Guide', 'after': '2026-12-29', 'approved': True}
 
-    def test_one_planned_post_on_weekday_mornings_only(self):
-        q = [self.item, {**self.item, 'tag': 'Planned B'}]
+    def entry(self, tag, when):
+        return {'message': f'{tag}\nmore', 'created_time': when.astimezone().isoformat()}
+
+    def test_daily_windows_and_cap(self):
+        q = [self.item, {**self.item, 'tag': 'Planned B', 'label': 'Myth or fact'}]
         tue_9 = datetime(2026, 12, 29, 9, 30)
-        self.assertEqual([i['tag'] for i in queue_due(q, '', False, tue_9)], ['Planned A'])
-        self.assertEqual([i['tag'] for i in queue_due(q, 'Planned A was posted', False, tue_9)], ['Planned B'])
-        self.assertEqual(queue_due(q, '', True, tue_9), [])                          # already one today
-        self.assertEqual(queue_due(q, '', False, datetime(2026, 12, 29, 15)), [])     # afternoon
-        self.assertEqual(queue_due(q, '', False, datetime(2026, 12, 28, 9)), [])      # Monday: outlook day
-        self.assertEqual(queue_due(q, '', False, datetime(2027, 1, 2, 9)), [])        # Saturday
-        self.assertEqual(queue_due([{**self.item, 'approved': False}], '', False, tue_9), [])
-        self.assertEqual(queue_due([{**self.item, 'after': '2027-01-05'}], '', False, tue_9), [])
+        self.assertEqual([i['tag'] for i in queue_due(q, '', [], tue_9)], ['Planned A'])
+        self.assertEqual(queue_due(q, '', [self.entry('Planned A', tue_9)], datetime(2026, 12, 29, 10)), [])  # one in the morning
+        self.assertEqual(queue_due(q, '', [self.entry('Planned A', tue_9)], datetime(2026, 12, 29, 18)), [])  # cap 1: no evening post
+        self.assertEqual(queue_due(q, '', [], datetime(2026, 12, 29, 14)), [])                                 # between windows
+        self.assertEqual(queue_due(q, '', [], datetime(2027, 1, 2, 9))[0]['tag'], 'Planned A')                # weekends post too
+        self.assertEqual(queue_due(q, '', [], datetime(2027, 1, 4, 9)), [])                                    # Monday morning: outlook
+        self.assertEqual(queue_due(q, '', [], datetime(2027, 1, 4, 18))[0]['tag'], 'Planned A')               # Monday evening
+        self.assertEqual(queue_due([{**self.item, 'approved': False}], '', [], tue_9), [])
+        self.assertEqual(queue_due([{**self.item, 'after': '2027-01-05'}], '', [], tue_9), [])
+
+    def test_second_slot_opens_with_a_full_queue(self):
+        q = [{**self.item, 'tag': f'Planned {i}'} for i in range(11)]
+        tue_9 = datetime(2026, 12, 29, 9)
+        self.assertEqual(len(queue_due(q, 'Planned 0', [self.entry('Planned 0', tue_9)], datetime(2026, 12, 29, 18))), 1)
+
+    def test_variety_and_priority(self):
+        q = [{**self.item, 'tag': 'Guide 2'}, {**self.item, 'tag': 'Myth 1', 'label': 'Myth or fact'},
+             {**self.item, 'tag': 'Urgent', 'label': 'Guide', 'priority': 5}]
+        yesterday = [self.entry('Planned A', datetime(2026, 12, 28, 18))]
+        q_with_prev = q + [self.item]
+        # yesterday was a Guide: the urgent guide still wins on priority (5-1.5 > 3), otherwise the myth beats the plain guide
+        self.assertEqual(queue_due(q_with_prev, 'Planned A', yesterday, datetime(2026, 12, 29, 9))[0]['tag'], 'Urgent')
+        self.assertEqual(queue_due(q_with_prev[:2] + [self.item], 'Planned A', yesterday, datetime(2026, 12, 29, 9))[0]['tag'], 'Myth 1')
+
+    def test_platform_routing(self):
+        q = [{**self.item, 'platforms': ['facebook']}]
+        tue_9 = datetime(2026, 12, 29, 9)
+        self.assertEqual(len(queue_due(q, '', [], tue_9, platform='facebook')), 1)
+        self.assertEqual(queue_due(q, '', [], tue_9, platform='instagram'), [])
+        self.assertEqual(queue_due([self.item], '', [], tue_9, platform='telegram'), [])   # explainers never go to alerts
 
     def test_posted_today_reads_local_dates(self):
         now = datetime(2026, 12, 29, 12)
-        posts = [{'message': 'Planned A\nmore', 'created_time': now.astimezone().isoformat()}]
+        posts = [self.entry('Planned A', now)]
         self.assertTrue(posted_today_from(posts, ['Planned A'], now))
         self.assertFalse(posted_today_from(posts, ['Planned B'], now))
         self.assertFalse(posted_today_from([{'message': 'Planned A', 'created_time': '2026-12-01T10:00:00+0000'}], ['Planned A'], now))

@@ -1,0 +1,63 @@
+name: social
+# DrawSight's posting machine: every hour, every day, and right after each forecast run. It posts new rounds, the
+# Monday outlook and the day's planned posts to every connected platform (each poster does nothing until its
+# secrets exist), answers questions, hides service sellers and checks IRCC's news feed. Runs never overlap, so
+# nothing posts twice. Posting failures never block anything else.
+on:
+  workflow_run:
+    workflows: [machine]
+    types: [completed]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write     # policy-watch and machine-alert issues, and reading policy holds
+  id-token: write   # proves card uploads and private state come from this repository
+concurrency:
+  group: social
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: America/Toronto
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main   # the latest rounds and forecasts the machine saved
+      - run: pip install pillow==13.0.0
+      - name: Watch IRCC news
+        continue-on-error: true
+        run: python3 tools/policy_watch.py --news
+      - name: Facebook
+        continue-on-error: true
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: python3 tools/facebook_post.py --site site
+      - name: Instagram
+        continue-on-error: true
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: python3 tools/instagram_post.py --site site
+      - name: Threads
+        continue-on-error: true
+        env:
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+        run: python3 tools/threads_post.py --site site
+      - name: Bluesky
+        continue-on-error: true
+        env:
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+        run: python3 tools/bluesky_post.py --site site
+      - name: Telegram
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+        run: python3 tools/telegram_post.py --site site

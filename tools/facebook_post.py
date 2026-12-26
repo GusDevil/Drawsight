@@ -25,8 +25,9 @@ PAGES = {'CEC': 'cec-draws.html', 'French': 'french-draws.html', 'Healthcare': '
 RECENT_DAYS = 7    # only rounds this recent are posted, so a first run never floods the Page with history
 MAX_POSTS = 3
 QUEUE_FILE = Path(__file__).resolve().parent.parent / 'content/queue.json'
-QUEUE_DAYS = {2, 3, 4, 5}   # Tue-Fri: Monday carries the outlook, weekends stay quiet
-QUEUE_HOURS = range(8, 13)  # one planned post a day, in the morning window (Toronto time)
+MORNING, EVENING = range(8, 12), range(17, 21)   # planned-post windows, Toronto time
+SECOND_SLOT_AT = 10   # a second daily planned post opens once this many approved posts are waiting
+FEED = ('facebook', 'instagram', 'threads', 'bluesky')   # explainers go to the feed platforms, not the Telegram alerts
 WEEK_MIN_CHANCE = 0.3
 FONTS = Path(__file__).resolve().parent.parent / 'site/assets/fonts'
 INK, PAPER, GOLD, SOFT, GREEN, RED = '#0F2347', '#F7F5F0', '#DCA744', '#B9C3D3', '#096A5C', '#B42318'
@@ -92,24 +93,46 @@ def due(rounds, scorecard, week, posted_text, now):
     return out[:MAX_POSTS]
 
 
-def queue_due(queue, posted_text, posted_today, now):
-    """The next approved planned post, at most one a day, Tue-Fri mornings; never one already posted."""
-    if posted_today or now.isoweekday() not in QUEUE_DAYS or now.hour not in QUEUE_HOURS:
-        return []
-    return [it for it in queue if it.get('approved') and it['after'] <= now.date().isoformat()
-            and it['tag'] not in posted_text][:1]
-
-
-def posted_today_from(entries, tags, now, text='message', when='created_time'):
-    """True if a planned post (one of `tags`) already went out today, local time."""
+def planned_today(entries, tags, now, text='message', when='created_time'):
+    """How many planned posts (entries containing one of `tags`) went out today, local time."""
+    n = 0
     for e in entries:
         try:
             ts = datetime.fromisoformat(e.get(when, '').replace('Z', '+00:00').replace('+0000', '+00:00')).astimezone()
         except ValueError:
             continue
-        if ts.date() == now.date() and any(t in (e.get(text) or '') for t in tags):
-            return True
-    return False
+        n += ts.date() == now.date() and any(t in (e.get(text) or '') for t in tags)
+    return n
+
+
+def posted_today_from(entries, tags, now, text='message', when='created_time'):
+    return planned_today(entries, tags, now, text, when) > 0
+
+
+def last_label(queue, entries, text='message'):
+    """Label of the most recent planned post (entries are newest first), so the next one can differ."""
+    for e in entries:
+        for it in queue:
+            if it['tag'] in (e.get(text) or ''): return it.get('label')
+    return None
+
+
+def queue_due(queue, posted_text, entries, now, platform='facebook', text='message', when='created_time'):
+    """The planned post for this run, if any: one a day in the morning window (Monday: evening, after the outlook),
+    a second in the evening once enough approved posts are waiting; never one already posted; never the same kind
+    (label) twice in a row when another is available; higher priority first, then queue order."""
+    ready = [it for it in queue if it.get('approved') and it['after'] <= now.date().isoformat()
+             and it['tag'] not in posted_text and platform in it.get('platforms', FEED)]
+    if not ready: return []
+    cap = 2 if len(ready) >= SECOND_SLOT_AT else 1
+    done = planned_today(entries, [q['tag'] for q in queue], now, text, when)
+    monday = now.isoweekday() == 1
+    if now.hour in MORNING: allowed = 0 if monday else 1
+    elif now.hour in EVENING: allowed = 1 if monday else cap
+    else: allowed = 0
+    if done >= allowed: return []
+    prev = last_label(queue, entries, text)
+    return [max(ready, key=lambda it: (it.get('priority', 3) - (1.5 if prev and it.get('label') == prev else 0), -ready.index(it)))]
 
 
 def queued(it):
@@ -117,14 +140,14 @@ def queued(it):
     return (it['tag'], it['caption'], lambda: explainer_card(it), HOME + it['link'])
 
 
-def plan(site, posted, entries, now, text='message', when='created_time'):
+def plan(site, posted, entries, now, text='message', when='created_time', platform='facebook'):
     """Everything due on one platform: new rounds, the Monday outlook and today's planned post, minus anything
     paused by an open policy hold. `posted`/`entries` are that platform's own recent posts (the record of what went out)."""
     from policy_watch import held, is_held  # an official page changed and is not yet re-verified: dependent posts wait
     load = lambda f: json.load(open(f'{site}/data/{f}'))
     todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, now)
     queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
-    for it in queue_due(queue, posted, posted_today_from(entries, [q['tag'] for q in queue], now, text, when), now):
+    for it in queue_due(queue, posted, entries, now, platform, text, when):
         why = held(it['sources'])
         if why: print(f"Planned post '{it['tag']}' paused:", why)
         else: todo.append(queued(it))

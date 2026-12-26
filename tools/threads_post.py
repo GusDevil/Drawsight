@@ -91,7 +91,7 @@ def main():
         print(f"Connected to Threads account @{me['username']}; publishing permission works. Nothing was posted.")
         return 0
     entries = call('GET', f"v1.0/{me['id']}/threads", token, fields='text,timestamp', limit=25).get('data', [])
-    todo = plan(a.site, '\n'.join(e.get('text', '') for e in entries), entries, datetime.now(), text='text', when='timestamp')
+    todo = plan(a.site, '\n'.join(e.get('text', '') for e in entries), entries, datetime.now(), text='text', when='timestamp', platform='threads')
     if not todo: print('Nothing new to post on Threads.')
     failed = 0
     for tag, caption, card, link in todo:

@@ -155,7 +155,7 @@ def main():
         ig = ig_account(page, token)
         media = graph('GET', f'{ig}/media', token, fields='id,caption,timestamp', limit=25).get('data', [])
         posted = '\n'.join(m.get('caption', '') for m in media)
-    todo = plan(a.site, posted, media, datetime.now(), text='caption', when='timestamp')
+    todo = plan(a.site, posted, media, datetime.now(), text='caption', when='timestamp', platform='instagram')
     if not todo: print('Nothing new to post on Instagram.')
     failed = 0
     for tag, caption, card, _link in todo:
