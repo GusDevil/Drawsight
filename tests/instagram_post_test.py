@@ -28,6 +28,7 @@ class Pictures(unittest.TestCase):
         self.assertEqual(im.format, 'JPEG'); self.assertEqual(im.size, Image.open(io.BytesIO(png)).size)
         self.assertRegex(ig.card_key('Round #999', jpeg), r'^cards/round-999-[0-9a-f]{10}\.jpg$')
         self.assertEqual(ig.card_key('Round #999', jpeg), ig.card_key('Round #999', jpeg))
+        self.assertEqual(Image.open(io.BytesIO(ig.to_portrait(png))).size, (1080, 1350))
 
 
 class Comments(unittest.TestCase):

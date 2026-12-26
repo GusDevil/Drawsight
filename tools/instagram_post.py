@@ -16,10 +16,10 @@ import argparse, hashlib, io, json, os, re, sys, time, urllib.error, urllib.requ
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facebook_post import MAX_REPLIES, COMMENT_DAYS, QUEUE_FILE, classify, due, graph, posted_today_from, queue_due, queued, round_card  # noqa: E402
+from facebook_post import GOLD, INK, MAX_REPLIES, COMMENT_DAYS, QUEUE_FILE, classify, due, graph, posted_today_from, queue_due, queued, round_card  # noqa: E402
 from policy_watch import held, is_held  # noqa: E402
 
 HASHTAGS = '#ExpressEntry #CanadaImmigration #CRSscore'   # Instagram allows at most 5 hashtags per post
@@ -38,6 +38,17 @@ def to_jpeg(png):
     out = io.BytesIO()
     Image.open(io.BytesIO(png)).convert('RGB').save(out, 'JPEG', quality=92)
     return out.getvalue()
+
+
+def to_portrait(png):
+    """A square card centred on a 4:5 (1080x1350) canvas: Instagram's tallest feed shape, with every line of text
+    inside the centred 3:4 area the profile grid shows."""
+    square = Image.open(io.BytesIO(png)).convert('RGB')
+    im = Image.new('RGB', (1080, 1350), INK); im.paste(square, (0, 135))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 135, 1080, 149], fill=INK)   # the square's own top rule moves to the top of the taller card
+    d.rectangle([0, 0, 1080, 14], fill=GOLD)
+    out = io.BytesIO(); im.save(out, 'PNG'); return out.getvalue()
 
 
 def card_key(tag, jpeg):
@@ -149,7 +160,7 @@ def main():
         if not ready:
             print(f'Instagram not set up; would post {tag}:\n{ig_caption(caption)}\n'); continue
         try:
-            jpeg = to_jpeg(card())
+            jpeg = to_jpeg(to_portrait(card()))
             publish(ig, token, host(jpeg, card_key(tag, jpeg)), ig_caption(caption))
             print('Posted to Instagram:', tag)
         except RuntimeError as e:
