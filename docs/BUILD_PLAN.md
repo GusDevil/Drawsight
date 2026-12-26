@@ -158,7 +158,8 @@ it is held until re-verified.
       items that list `ircc_news` (time-sensitive claims). Tests: `tests/content_queue_test.py`. First four posts
       queued from 2026-12-29. Daily cap: 1 planned post/day now, 2/day once the guide library can fill it; news
       (rounds) never counts against the cap; max 3 posts per run.
-- [ ] Approval queue for policy posts (first months); post log; one pause switch for everything; daily
+- [x] Approval queue: every queue item carries `approved`; only approved items post. New items are written and verified in a
+      Claude session, shown to the owner, then set approved. (A machine writer, if added, must set approved=false.); post log; one pause switch for everything; daily
       summary to the owner.
 - [ ] Optional machine-written explainers (needs an Anthropic API key and owner budget cap): drafts only,
       approval required.
@@ -226,6 +227,18 @@ it is held until re-verified.
 - Stage-1 readiness checks from the blueprint (awaiting owner yes).
 - Owner: ATI informal request email; GitHub Support purge request for old commits.
 - One unpublished test photo left on the Facebook Page by a failed check run (not public).
+
+## Next session: start here
+
+1. Check the first posts went out (Sat Dec 26 09:00 and 18:00 Toronto) on Facebook and Instagram: social.yml runs, the
+   Page and @drawsight. Check `state/insights.json` was written Saturday 21:xx and the Monday outlook on Jan 4.
+2. Video (stage 5): Remotion or ffmpeg 9:16 Reels from cards; extend the Worker host to .mp4; Instagram REELS; Facebook
+   video_reels. Decide which posts become Reels so formats alternate rather than repeat.
+3. More verified guides and queue items (NOC/TEER, tie-break rule, language test scores, after an invitation) to keep
+   at least 10 approved posts waiting (keeps the second daily slot open).
+4. Learning loop (stage 6) once 3-4 weeks of results exist: bandit over time slots and formats, held-out adoption.
+5. Remaining sources: Canada Gazette, provincial EE streams, language-test equivalency; provincial data collection.
+6. Threads, Bluesky, Telegram: built; switch on only when the owner says (steps in DECISIONS.md and chat).
 
 ## Log
 
