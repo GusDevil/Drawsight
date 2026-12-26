@@ -37,6 +37,14 @@ class Publishing(unittest.TestCase):
             self.assertEqual(th.current_token('seed-token', now + timedelta(days=2)), 'seed-token')    # too early
             self.assertEqual(th.current_token('seed-token', now + timedelta(days=8)), 'fresh')         # weekly refresh
             self.assertEqual(th.current_token('new-seed', now + timedelta(days=9)), 'new-seed')        # owner replaced it
+        store.clear()
+        with mock.patch.object(th, 'state', fake_state), mock.patch.object(th, 'call', lambda *a, **k: {'access_token': 'long-lived'}), \
+             mock.patch.dict('os.environ', {'THREADS_APP_SECRET': 's'}):
+            self.assertEqual(th.current_token('short-token', now), 'long-lived')                      # dashboard token swapped first
+        def refuse(*a, **k): raise RuntimeError('Threads refused GET access_token: HTTP 400')
+        store.clear()
+        with mock.patch.object(th, 'state', fake_state), mock.patch.object(th, 'call', refuse), mock.patch.dict('os.environ', {'THREADS_APP_SECRET': 's'}):
+            self.assertEqual(th.current_token('already-long', now), 'already-long')                   # already long-lived: kept
 
 
 if __name__ == '__main__':

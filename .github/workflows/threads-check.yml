@@ -16,5 +16,6 @@ jobs:
       - name: Check the Threads token
         env:
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          THREADS_APP_SECRET: ${{ secrets.THREADS_APP_SECRET }}
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/threads_post.py --check

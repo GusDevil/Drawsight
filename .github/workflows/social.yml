@@ -55,7 +55,8 @@ jobs:
         continue-on-error: true
         env:
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
-        run: python3 tools/threads_post.py --site site
+          THREADS_APP_SECRET: ${{ secrets.THREADS_APP_SECRET }}
+        run: python3 tools/threads_post.py --site site ${{ inputs.launch && '--launch' || '' }}
       - name: YouTube
         continue-on-error: true
         env:
