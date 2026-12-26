@@ -207,7 +207,7 @@ TOPICS = [(r'health|nurs|caregiver|doctor|physician', 'healthcare-draws.html', '
           (r'\bstem\b', 'stem-draws.html', 'the latest STEM forecasts and draw history'),
           (r'trade', 'trade-draws.html', 'the latest trades forecasts and draw history'),
           (r'calculat|\bcrs\b|points|score', 'calculator.html', 'the CRS score calculator')]
-NOT_ADVICE = 'DrawSight is independent: not IRCC, and not immigration advice.'
+NOT_ADVICE = 'DrawSight is independent: not IRCC, and not immigration advice. (Automated reply.)'
 TOKEN_HELP = "The Facebook Page token was refused, so DrawSight cannot post to Facebook or Instagram until it is replaced. Make a new never-expiring Page token (steps in docs/BUILD_PLAN.md, 'Page token'), update the FB_PAGE_TOKEN secret, run the facebook-check workflow, then close this issue."
 COMMENT_DAYS, MAX_REPLIES = 7, 10
 

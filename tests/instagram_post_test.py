@@ -30,6 +30,20 @@ class Pictures(unittest.TestCase):
         self.assertEqual(ig.card_key('Round #999', jpeg), ig.card_key('Round #999', jpeg))
 
 
+class Comments(unittest.TestCase):
+    def test_answers_questions_hides_sellers_and_skips_handled(self):
+        comments = [
+            {'id': '1', 'text': 'When is the next CEC draw?', 'username': 'a'},
+            {'id': '2', 'text': 'DM me on WhatsApp for guaranteed PR', 'username': 'b'},
+            {'id': '3', 'text': 'Nice post', 'username': 'c'},
+            {'id': '4', 'text': 'When is the next draw?', 'username': 'd', 'replies': {'data': [{'username': 'drawsight'}]}},
+            {'id': '5', 'text': 'Is this right?', 'username': 'drawsight'},
+            {'id': '6', 'text': 'Call me +1 416 555 0100', 'username': 'e', 'hidden': True}]
+        acts = ig.ig_comment_actions(comments, 'drawsight')
+        self.assertEqual([(c, a) for c, a, _ in acts], [('1', 'reply'), ('2', 'hide')])
+        self.assertIn('Automated reply', acts[0][2])
+
+
 class Publishing(unittest.TestCase):
     def test_waits_for_processing_then_publishes(self):
         calls = []

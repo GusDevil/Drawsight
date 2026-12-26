@@ -13,13 +13,13 @@ id-token: write. Without them it posts nothing and prints what it would post.
 Usage: instagram_post.py [--check] [--site site]
 """
 import argparse, hashlib, io, json, os, re, sys, time, urllib.error, urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facebook_post import QUEUE_FILE, due, graph, posted_today_from, queue_due, queued, round_card  # noqa: E402
+from facebook_post import MAX_REPLIES, COMMENT_DAYS, QUEUE_FILE, classify, due, graph, posted_today_from, queue_due, queued, round_card  # noqa: E402
 from policy_watch import held, is_held  # noqa: E402
 
 HASHTAGS = '#ExpressEntry #CanadaImmigration #CRSscore'   # Instagram allows at most 5 hashtags per post
@@ -83,6 +83,33 @@ def publish(ig, token, image_url, caption, wait=2, tries=15):
     return graph('POST', f'{ig}/media_publish', token, creation_id=container)['id']
 
 
+def ig_comment_actions(comments, username):
+    """(comment id, action, reply) for top-level comments not yet handled: never our own, hidden or already answered."""
+    out = []
+    for c in comments:
+        if c.get('username') == username or c.get('hidden'): continue
+        if any(r.get('username') == username for r in (c.get('replies') or {}).get('data', [])): continue
+        action, reply = classify(c.get('text', ''))
+        if action != 'skip': out.append((c['id'], action, reply))
+    return out
+
+
+def answer_ig_comments(ig, token, username, media, now):
+    """Answer questions with the matching page and hide service sellers on recent posts (same rules as Facebook)."""
+    done = 0
+    for m in media:
+        try:
+            if datetime.fromisoformat(m['timestamp'].replace('+0000', '+00:00')) < now - timedelta(days=COMMENT_DAYS): continue
+        except (KeyError, ValueError):
+            continue
+        comments = graph('GET', f"{m['id']}/comments", token, fields='id,text,username,hidden,replies{username}', limit=50).get('data', [])
+        for cid, action, reply in ig_comment_actions(comments, username):
+            if done >= MAX_REPLIES: return
+            if action == 'hide': graph('POST', cid, token, hide='true'); print('Hid an Instagram comment selling services')
+            else: graph('POST', f'{cid}/replies', token, message=reply); print('Answered an Instagram question')
+            done += 1
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--site', default='site'); ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
@@ -105,7 +132,7 @@ def main():
     ig, posted, media = None, '', []
     if ready:
         ig = ig_account(page, token)
-        media = graph('GET', f'{ig}/media', token, fields='caption,timestamp', limit=25).get('data', [])
+        media = graph('GET', f'{ig}/media', token, fields='id,caption,timestamp', limit=25).get('data', [])
         posted = '\n'.join(m.get('caption', '') for m in media)
     todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, datetime.now())
     queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
@@ -127,6 +154,11 @@ def main():
             print('Posted to Instagram:', tag)
         except RuntimeError as e:
             print(e); failed += 1
+    if ready:
+        try:
+            answer_ig_comments(ig, token, graph('GET', ig, token, fields='username').get('username'), media, datetime.now(timezone.utc))
+        except RuntimeError as e:  # comments never stop the posts
+            print('Instagram comment handling stopped:', e)
     return 1 if failed else 0
 
 

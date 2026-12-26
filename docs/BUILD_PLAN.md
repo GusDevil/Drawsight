@@ -174,7 +174,8 @@ it is held until re-verified.
       links. One test post to confirm visibility before App Review.
 - [ ] Telegram channel: bot as admin, alerts only.
 - [ ] Bluesky: app password; reply only when someone tags or replies to us (opt-in rule).
-- [ ] Comment handling and scam hiding on each platform, reusing `classify`.
+- [~] Comment handling and scam hiding on each platform, reusing `classify`. Facebook and Instagram live
+      (2026-12-25; replies end "(Automated reply.)"); Threads/Bluesky/Telegram when those are built.
 
 ## Stage 5 - Video
 
