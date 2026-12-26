@@ -1002,7 +1002,9 @@ def main():
                 rupload(session['upload_url'], token, cards['video'])
                 done = graph('POST', f'{page}/video_reels', token, video_id=session['video_id'], upload_phase='finish',
                              video_state='PUBLISHED', description=caption)
-                post = {'id': done.get('post_id') or session['video_id']}
+                # a Reel's post_id comes back bare; comments need the full page_post id (bare one: error #12)
+                pid = str(done.get('post_id') or '')
+                post = {'id': (pid if '_' in pid else f"{page}_{pid}") if pid else session['video_id']}
                 from reels import save_pack; save_pack(tag, caption, cards['video'])   # the same Reel, ready for TikTok by hand
             elif isinstance(cards, list):  # carousel: unpublished photos attached to one post
                 ids = [graph('POST', f'{page}/photos', token, files={'source': ('card.png', c)}, published='false')['id'] for c in cards]
