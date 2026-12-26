@@ -130,6 +130,8 @@ Posts go live as soon as the work is finished.
 - Immediate (owner, 2026-12-25: IRCC updates go out as soon as they are available): new rounds with the forecast
   comparison (posted right after the machine run that detects them); IRCC's own Express Entry announcements from the
   news feed (`news_posts`: title, IRCC's summary, official link, no interpretation; all feed platforms + Telegram).
+  New IRCC pool data (`pool_post`: totals from IRCC's score bands and the change since the previous snapshot,
+  posted while the snapshot is under 10 days old).
   Changes found on official pages are verified first (zero-error rule), then explained in a queued post.
 - Decides: `tools/facebook_post.py` `plan()` + `queue_due()`: events first (rounds immediately, Monday outlook),
   then one planned post a day (morning; Monday evening), a second slot in the evening once 10 approved posts wait,

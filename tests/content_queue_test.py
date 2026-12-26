@@ -111,3 +111,19 @@ class NewsPosts(unittest.TestCase):
         self.assertIn('not immigration advice', caption)
         self.assertNotIn('first comment', ig_caption(caption))
         self.assertTrue(card().startswith(b'\x89PNG'))
+
+
+class PoolPosts(unittest.TestCase):
+    def test_new_pool_snapshot_posts_with_totals_and_change(self):
+        from tools.facebook_post import pool_post
+        pool = {'latest': {'asof': '2027-01-10', 'bands': {'601-1200': 500, '501-600': 40000, '491-500': 11000, '481-490': 12000, '0-300': 1000}},
+                'series': [{'date': '2027-01-03', 'total': 64000}, {'date': '2027-01-10', 'total': 64500}]}
+        posts = pool_post(pool, datetime(2027, 1, 12, 9))
+        self.assertEqual(len(posts), 1)
+        tag, caption, card, link = posts[0]
+        self.assertIn('64,500 candidates', caption)
+        self.assertIn('40,500 with a CRS score above 500', caption)
+        self.assertIn('Up 500 since', caption)
+        self.assertTrue(link.endswith('pool.html'))
+        self.assertEqual(pool_post(pool, datetime(2027, 2, 1, 9)), [])   # stale snapshots are not posted
+        self.assertTrue(card().startswith(b'\x89PNG'))

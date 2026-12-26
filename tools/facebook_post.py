@@ -167,9 +167,36 @@ def news_posts(now, platform):
                    "We'll explain what it means on our What's changed page once we have checked the details.\n"
                    "Source: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
         item = {'label': 'IRCC update', 'title': i['title'][:150], 'points': [summary] if summary else [],
-                'checked': datetime.fromisoformat(i['published']).strftime('%b %-d, %Y')}
+                'source_line': f"Source: IRCC news release, {day(i['published'][:10])}. Not immigration advice."}
         out.append((tag, caption, lambda item=item: explainer_card(item), i['link']))
     return out
+
+
+POOL_DAYS = 10   # a new pool snapshot is posted only while it is this fresh
+
+
+def pool_post(pool, now):
+    """IRCC's latest published pool distribution, posted as soon as the machine has it: totals straight from IRCC's
+    score bands, and the change since the previous snapshot."""
+    latest, series = pool.get('latest') or {}, pool.get('series') or []
+    asof = latest.get('asof')
+    if not asof or date.fromisoformat(asof) < now.date() - timedelta(days=POOL_DAYS): return []
+    bands = latest.get('bands', {})
+    total = sum(bands.values())
+    above = bands.get('601-1200', 0) + bands.get('501-600', 0)
+    prev = next((x for x in reversed(series) if x['date'] < asof and x.get('total')), None)
+    tag = f'Express Entry pool on {day(asof)}'
+    lines = [f'{total:,} candidates in the pool', f"{above:,} with a CRS score above 500 ({bands.get('601-1200', 0):,} above 600)",
+             f"{bands.get('491-500', 0):,} between 491 and 500, and {bands.get('481-490', 0):,} between 481 and 490"]
+    if prev:
+        change = total - prev['total']
+        lines.append(f"{'Up' if change > 0 else 'Down'} {abs(change):,} since {day(prev['date'])}" if change else f"Unchanged since {day(prev['date'])}")
+    caption = (f"{tag}\nIRCC's latest published distribution: " + '; '.join(lines) + '.\n'
+               "Where does your score sit? The full distribution and the CRS calculator are in the first comment.\n"
+               "Source: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+    item = {'label': 'Pool update', 'title': f'The Express Entry pool on {day(asof)}', 'points': lines,
+            'source_line': f'Source: IRCC pool data as of {day(asof)}. Not immigration advice.'}
+    return [(tag, caption, lambda: explainer_card(item), HOME + 'pool.html')]
 
 
 def plan(site, posted, entries, now, text='message', when='created_time', platform='facebook'):
@@ -179,6 +206,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     load = lambda f: json.load(open(f'{site}/data/{f}'))
     todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, now)
     todo += [t for t in news_posts(now, platform) if t[0] not in posted]   # IRCC announcements go out immediately
+    todo += [t for t in pool_post(load('pool.json'), now) if t[0] not in posted]   # new IRCC pool data, immediately
     queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
     for it in queue_due(queue, posted, entries, now, platform, text, when, demand_counts(now) if queue else None):
         why = held(it['sources'])
@@ -261,7 +289,7 @@ def explainer_card(it):
         for line in lines:
             d.text((120, y), line, font=font(38), fill=PAPER); y += 48
         y += 22
-    d.text((80, 955), f"Source: IRCC, checked {it['checked']}. Not immigration advice.", font=font(30), fill=SOFT, anchor='ls')
+    d.text((80, 955), it.get('source_line') or f"Source: IRCC, checked {it['checked']}. Not immigration advice.", font=font(30), fill=SOFT, anchor='ls')
     return png(im)
 
 
