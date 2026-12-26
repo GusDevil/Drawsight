@@ -381,6 +381,15 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
         run: python3 tools/telegram_post.py --site site
+      - name: Post new rounds to Threads
+        # same plan as Facebook; refreshes the Threads token weekly in private state; posts nothing until THREADS_TOKEN exists
+        if: always() && steps.save_results.outcome == 'success'
+        continue-on-error: true
+        env:
+          TZ: America/Toronto
+          GH_TOKEN: ${{ github.token }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+        run: python3 tools/threads_post.py --site site
       - name: Schedule snapshot follow-up
         if: always() && github.ref == 'refs/heads/main' && github.event.inputs.snapshot_followup != 'true' && steps.pool_observation.outputs.changed == 'true' && steps.save_results.outcome == 'success'
         env:

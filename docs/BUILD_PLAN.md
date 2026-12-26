@@ -173,8 +173,11 @@ it is held until re-verified.
 - [x] Instagram (live 2026-12-25; built, `tools/instagram_post.py`, step in `machine.yml`, manual `instagram-check.yml`;
       waits on owner setup: professional account linked to the Page, Page token with instagram_basic +
       instagram_content_publish replacing FB_PAGE_TOKEN): container + publish via Graph API, `image_url` from R2; 100 API posts / 24 h; feed 4:5.
-- [ ] Threads (same Meta app, Threads use case): 250 posts/24 h, 1,000 replies/24 h, 500 chars, max 5
-      links. One test post to confirm visibility before App Review.
+- [~] Threads (built 2026-12-25, `tools/threads_post.py`, step in `machine.yml`, manual `threads-check.yml`): same plan;
+      500-char text with link; token seeded from THREADS_TOKEN and refreshed weekly in private state (Threads tokens
+      last 60 days, refreshable once 24 h old). Waits on owner: Threads use case with threads_basic and
+      threads_content_publish, owner's Threads account as tester, long-lived token as THREADS_TOKEN. Limits: 250
+      posts/24 h, 1,000 replies/24 h, 500 chars, max 5 links. First post confirms visibility before App Review.
 - [~] Telegram channel (built 2026-12-25, `tools/telegram_post.py`, step in `machine.yml`, manual `telegram-check.yml`):
       draw alerts only (rounds and the Monday outlook); what was posted is kept in private state on the Worker
       (`/state/telegram.json`, GitHub OIDC only). Waits on owner: channel, bot via @BotFather as channel admin,

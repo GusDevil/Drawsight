@@ -1,0 +1,20 @@
+name: threads-check
+# Run by hand after adding THREADS_TOKEN: confirms the Threads account and publishing permission. Nothing is posted.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write   # keeps the refreshed Threads token in the machine's private state
+  issues: write     # a refused token opens a machine-alert issue
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install pillow==13.0.0
+      - name: Check the Threads token
+        env:
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/threads_post.py --check
