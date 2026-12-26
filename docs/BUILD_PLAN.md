@@ -70,7 +70,9 @@ it is held until re-verified.
 - [x] Hold: `content/source_register.json` maps each content item to the sources it relies on. An open
       issue labelled `policy-hold` on one of those sources pauses that content; closing the issue after
       re-verification releases it. The Monday outlook is held on CRS-rule or category changes.
-- [ ] Widen sources (each checked as official and allowed first): proof of funds, processing times,
+- [~] Widen sources (each checked as official and allowed first). Added 2026-12-25 and verified as official
+      IRCC pages: proof of funds, Express Entry documents, levels plan, 2027-2029 supplementary targets,
+      representative penalties, 2027 category consultation. Still to add: processing times,
       Canada Gazette ministerial instructions, provincial Express Entry streams beyond Ontario,
       language-test equivalency tables. Include the provincial data collection discussed 2026-12-25.
 - [x] Tests for text extraction, cosmetic filter, classification, news filter, de-duplication and hold.

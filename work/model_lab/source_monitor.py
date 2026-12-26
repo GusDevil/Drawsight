@@ -98,6 +98,42 @@ SOURCES = (
         "format": "atom",
     },
     {
+        "id": "ircc_proof_of_funds",
+        "topic": "Express Entry proof of funds amounts",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/proof-funds.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_ee_documents",
+        "topic": "Express Entry documents needed after an invitation",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_levels",
+        "topic": "immigration levels plan",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/corporate-initiatives/levels/",
+        "format": "html",
+    },
+    {
+        "id": "ircc_levels_supplementary_2027",
+        "topic": "2027-2029 levels plan targets by program",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/immigration-system/levels/supplementary-immigration-levels-2027-2029.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_representative_penalties",
+        "topic": "penalties for unauthorized paid immigration advice",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/partners-service-providers/break-rules-advice-representation.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_category_consultations_2026",
+        "topic": "consultation on 2027 Express Entry categories",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/transparency/consultations/2026-consultations-express-entry-selection.html",
+        "format": "html",
+    },
+    {
         "id": "ontario_pnp",
         "topic": "Ontario immigrant nomination program",
         "url": "https://www.ontario.ca/page/ontario-immigrant-nominee-program-oinp",
@@ -216,7 +252,7 @@ SOURCES = (
 GAPS = [
     "Federal CRS, all program and category rules are not comprehensively covered.",
     "Provincial and territorial nomination sources beyond Ontario and nomination allocations are not comprehensively covered.",
-    "Immigration levels plans, other pool releases, processing changes and labour statistics are not comprehensively covered.",
+    "Other pool releases, processing times, the Canada Gazette and labour statistics are not comprehensively covered.",
     "A byte-level page change does not establish a policy change or quantify its effect.",
     "Full Statistics Canada table archives exceed the configured capture limit; only bounded WDS metadata and aggregate coordinates are captured.",
 ]
