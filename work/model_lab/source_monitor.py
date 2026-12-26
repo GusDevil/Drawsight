@@ -140,6 +140,24 @@ SOURCES = (
         "format": "html",
     },
     {
+        "id": "ircc_eca",
+        "topic": "educational credential assessment for Express Entry",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/education-assessed.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_apply_pr",
+        "topic": "applying for permanent residence after an Express Entry invitation",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/apply-permanent-residence.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_submit_profile",
+        "topic": "submitting and updating an Express Entry profile",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/submit-profile.html",
+        "format": "html",
+    },
+    {
         "id": "ircc_processing_times",
         "topic": "processing times tool page",
         "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/check-processing-times.html",

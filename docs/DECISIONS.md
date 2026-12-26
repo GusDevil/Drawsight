@@ -26,6 +26,8 @@ Facts change: re-check any platform rule or price before building on it, and upd
   representation for payment". IRCC does not define "consideration": ad revenue for general content is an open
   question. Owner has no access to a lawyer (2026-12-26): not a blocker. We stay clear of both key words (never advice
   to a person; nobody pays us for anything), and an optional written question to IRCC can be drafted on request.
+  Owner 2026-12-26: videos and everything else go ahead now; nothing earns money yet. The "consideration" question is
+  revisited only when monetization is switched on (site ads or platform payouts).
   https://www.canada.ca/en/immigration-refugees-citizenship/corporate/partners-service-providers/break-rules-advice-representation.html
 - Canada.ca content: non-commercial reproduction allowed with conditions; commercial use needs permission. The
   Canada wordmark, Arms of Canada and flag symbol may not be reproduced without written authorization. Therefore:

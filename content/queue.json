@@ -595,5 +595,186 @@
       "pnp"
     ],
     "evergreen": true
+  },
+  {
+    "tag": "Language tests for Express Entry: which ones count",
+    "label": "Guide",
+    "title": "Language tests for Express Entry",
+    "points": [
+      "English: CELPIP-General, IELTS General Training, or PTE Core",
+      "French: TEF Canada or TCF Canada",
+      "Results must be under 2 years old when you complete your profile and when you apply",
+      "Applications with expired results are refused"
+    ],
+    "hook": "Five accepted tests, a 2-year limit, and the minimum level for each program. Swipe for the details.",
+    "slides": [
+      {
+        "title": "The accepted tests",
+        "points": [
+          "CELPIP: the General test only",
+          "IELTS: General Training only; One Skill Retake isn't accepted",
+          "PTE Core",
+          "French: TEF Canada and TCF Canada"
+        ]
+      },
+      {
+        "title": "Minimum levels by program",
+        "points": [
+          "Canadian Experience Class: CLB/NCLC 7 for TEER 0 or 1 jobs, 5 for TEER 2 or 3",
+          "Federal Skilled Worker: CLB/NCLC 7 in all four abilities (first official language)",
+          "Federal Skilled Trades: 5 for speaking and listening, 4 for reading and writing"
+        ]
+      },
+      {
+        "title": "If your results will expire",
+        "points": [
+          "Retest, apply before they expire, or decline the invitation and rejoin the pool",
+          "Applications with expired results are refused"
+        ]
+      }
+    ],
+    "caption": "Language tests for Express Entry: which ones count\nIRCC accepts three English tests (CELPIP-General, IELTS General Training and PTE Core) and two French tests (TEF Canada and TCF Canada). IELTS One Skill Retake isn't accepted.\nResults must be less than 2 years old both when you complete your Express Entry profile and when you submit your permanent residence application; applications with expired results are refused.\nMinimum levels: Canadian Experience Class CLB/NCLC 7 for TEER 0 or 1 jobs and 5 for TEER 2 or 3; Federal Skilled Worker CLB/NCLC 7 in all four abilities in the first official language; Federal Skilled Trades 5 for speaking and listening, 4 for reading and writing.\nSource: IRCC, language test page (modified October 16, 2026). How language scores add CRS points is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "how-to-calculate-crs.html",
+    "sources": [
+      "ircc_language_tests"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 26, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "crs",
+      "eligibility"
+    ],
+    "evergreen": true
+  },
+  {
+    "tag": "Educational Credential Assessment (ECA): who needs one",
+    "label": "Guide",
+    "title": "Who needs an Educational Credential Assessment?",
+    "points": [
+      "Education completed outside Canada, if you need it for Federal Skilled Worker eligibility or for points",
+      "A spouse's or partner's foreign education can earn points too, if they're coming with you",
+      "The ECA must be under 5 years old when you complete your profile and when you apply",
+      "Canadian degrees, diplomas and certificates need no assessment"
+    ],
+    "hook": "Who needs one, who can do it, and how long it lasts. Swipe for the details.",
+    "slides": [
+      {
+        "title": "Designated organizations",
+        "points": [
+          "Comparative Education Service (University of Toronto School of Continuing Studies)",
+          "International Credential Assessment Service of Canada",
+          "World Education Services",
+          "International Qualifications Assessment Service (IQAS)"
+        ]
+      },
+      {
+        "title": "Also designated",
+        "points": [
+          "International Credential Evaluation Service (BCIT)",
+          "Medical Council of Canada: specialists and family physicians",
+          "Pharmacy Examining Board of Canada: pharmacists, if a licence is needed",
+          "Canadian Architectural Certification Board: architects, if a licence is needed"
+        ]
+      },
+      {
+        "title": "Validity",
+        "points": [
+          "Under 5 years old when you complete your profile",
+          "Still under 5 years old when you submit your application"
+        ]
+      }
+    ],
+    "caption": "Educational Credential Assessment (ECA): who needs one\nIf your education was completed outside Canada, you need an ECA to use it for Federal Skilled Worker eligibility or to earn education points. A spouse's or common-law partner's foreign education can also earn points if they're coming with you. Canadian degrees, diplomas and certificates need no assessment.\nThe ECA must be less than 5 years old when you complete your profile and when you submit your application. IRCC lists the designated organizations, including World Education Services, the International Credential Assessment Service of Canada and IQAS, plus professional bodies for doctors, pharmacists and architects.\nSource: IRCC, education assessment page. The documents guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "express-entry-documents.html",
+    "sources": [
+      "ircc_eca"
+    ],
+    "after": "2026-12-30",
+    "checked": "Dec 26, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "documents",
+      "eligibility"
+    ],
+    "evergreen": true
+  },
+  {
+    "tag": "Got an Express Entry invitation? Your 60 days",
+    "label": "Guide",
+    "title": "After an invitation: your 60 days",
+    "points": [
+      "The invitation to apply is valid for 60 days",
+      "Miss it without declining: it expires and your profile leaves the pool",
+      "Decline: you go back into the pool, with no guarantee of another invitation",
+      "The system accepts the application only with all checklist documents and fees"
+    ],
+    "hook": "What happens in the 60 days after an invitation. Swipe for the details.",
+    "slides": [
+      {
+        "title": "Documents most people need",
+        "points": [
+          "Copies of the documents used for your profile, plus a personalized checklist",
+          "Police certificates and proof of funds (most applicants)",
+          "Certified translations of documents not in English or French"
+        ]
+      },
+      {
+        "title": "Medical exam",
+        "points": [
+          "An immigration medical exam from a panel physician",
+          "Family members need exams too, even those not coming to Canada",
+          "It must be valid when you apply and when you become a permanent resident"
+        ]
+      },
+      {
+        "title": "Fees",
+        "points": [
+          "Processing fee, right of permanent residence fee, and biometrics fee",
+          "Paid by debit or credit card in your IRCC secure account",
+          "Incomplete applications: the processing fee and, if paid, the right of permanent residence fee are refunded"
+        ]
+      }
+    ],
+    "caption": "Got an Express Entry invitation? Your 60 days\nAn invitation to apply is valid for 60 days. If you neither apply nor decline in that time, it expires and your profile is removed from the pool. If you decline, you go back into the pool for future rounds, with no guarantee of another invitation.\nMost applicants need police certificates and proof of funds as well as copies of their profile documents, a medical exam from a panel physician (family members too, even those not coming), and the processing, right of permanent residence and biometrics fees. The system accepts the application only once every checklist document is uploaded and the fees are paid.\nSource: IRCC, apply for permanent residence page (modified November 18, 2026). The documents guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "express-entry-documents.html",
+    "sources": [
+      "ircc_apply_pr"
+    ],
+    "after": "2026-12-31",
+    "checked": "Dec 26, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "documents"
+    ],
+    "evergreen": true
+  },
+  {
+    "tag": "Your Express Entry profile: the 60-day limit and keeping it current",
+    "label": "Guide",
+    "title": "Keeping your Express Entry profile current",
+    "points": [
+      "You have 60 days to complete and submit your profile, or you start again",
+      "Update it when things change: a new job offer, a new language test, marriage or divorce, a child",
+      "A profile can become ineligible: expired test results or ECA, too little money, or work that no longer qualifies",
+      "You start in your IRCC secure account"
+    ],
+    "caption": "Your Express Entry profile: the 60-day limit and keeping it current\nOnce you start an Express Entry profile, you have 60 days to complete and submit it; otherwise you have to start again.\nYou must update your profile when your situation changes, for example a new career, a job offer, a new language test, marriage or divorce, or having or adopting a child. A profile can become ineligible if language test results or the ECA expire, if you no longer have enough funds, or if your work experience no longer meets the program's requirements.\nSource: IRCC, submit a profile page (modified November 18, 2026). How each change affects your CRS score is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "how-to-calculate-crs.html",
+    "sources": [
+      "ircc_submit_profile"
+    ],
+    "after": "2027-01-01",
+    "checked": "Dec 26, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "eligibility",
+      "crs"
+    ],
+    "evergreen": true
   }
 ]
