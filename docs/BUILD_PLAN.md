@@ -47,12 +47,14 @@ Secrets in use (names only): `FB_PAGE_ID`, `FB_PAGE_TOKEN`, `SOURCE_ARCHIVE_*`.
 
 ## Owner steps (no code)
 
-- [ ] Set the Meta app "EXPRESS ENTRY DRAW SIGHT" to Live. Until then Page posts are visible only to app
+- [x] Set the Meta app "EXPRESS ENTRY DRAW SIGHT" to Live (done 2026-12-25). Until then Page posts are visible only to app
       roles. First automatic post: Monday 2027-01-04 outlook.
 - [ ] Rename the Page to "DrawSight - Canada Express Entry Draw Forecasts"; picture, cover, About text
       with the independence line, "Learn more" button, pinned post.
 - [ ] Test contact@expressentrydrawsight.com forwarding.
-- [~] Instagram: professional account (done 2026-12-25), linked to the Page (needed for stage 4).
+- [x] Instagram: professional account @drawsight, linked to the Page; never-expiring Page token with Facebook
+      and Instagram permissions saved 2026-12-25 (facebook-check and instagram-check pass). Meta asks to re-confirm
+      data access around 2027-03-26; a refused token opens a `machine-alert` issue.
 - [ ] Google Cloud project + YouTube channel; submit the YouTube API audit early (stage 5).
 - [ ] Book a one-time immigration-lawyer review of the content rules before monetized video.
 
@@ -156,7 +158,7 @@ it is held until re-verified.
 - [x] Image host (2026-12-25): R2 bucket `drawsight-cards` served by the site Worker at
       https://expressentrydrawsight.com/cards/<name>.jpg. Uploads/deletes only with a GitHub OIDC token from this
       repo's main branch (verified in `worker/index.js`, tested in `tests/worker_cards_test.js`); no upload key exists.
-- [~] Instagram (built 2026-12-25, `tools/instagram_post.py`, step in `machine.yml`, manual `instagram-check.yml`;
+- [x] Instagram (live 2026-12-25; built, `tools/instagram_post.py`, step in `machine.yml`, manual `instagram-check.yml`;
       waits on owner setup: professional account linked to the Page, Page token with instagram_basic +
       instagram_content_publish replacing FB_PAGE_TOKEN): container + publish via Graph API, `image_url` from R2; 100 API posts / 24 h; feed 4:5.
 - [ ] Threads (same Meta app, Threads use case): 250 posts/24 h, 1,000 replies/24 h, 500 chars, max 5
