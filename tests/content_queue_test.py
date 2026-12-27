@@ -465,3 +465,56 @@ class Quizzes(unittest.TestCase):
             tp.main()
         self.assertEqual(calls[0][0], 'sendPoll')
         self.assertEqual((calls[0][1]['type'], calls[0][1]['correct_option_id']), ('quiz', quiz['answer']))
+
+
+class ForecastFill(unittest.TestCase):
+    week = {'this_week': {'monday': '2026-12-28', 'expected': []},
+            'next_week': {'monday': '2027-01-04', 'expected': [
+                {'type': 'PNP', 'name': 'Provincial Nominee Program', 'p_before_week': 0.897,
+                 'forecast': {'rows': [{'size': 772, 'cutoff': 707.3, 'low': 604, 'high': 811}], 'models_size': 772}}]}}
+
+    def test_numbers_come_from_the_latest_forecast_for_the_posts_week(self):
+        from tools.facebook_post import with_forecast
+        it = {'tag': 'T', 'week': '2027-01-04', 'caption': 'T\n{chance:PNP} chance, cutoff about {cutoff:PNP} if {size:PNP} are invited', 'points': ['{chance:PNP}']}
+        out = with_forecast(it, self.week)
+        self.assertEqual(out['caption'], 'T\n90% chance, cutoff about 707 if 772 are invited')
+        self.assertEqual(out['points'], ['90%'])
+        self.assertIsNone(with_forecast({**it, 'week': '2027-01-11'}, self.week))                     # that week's forecast is gone
+        self.assertIsNone(with_forecast({**it, 'caption': 'T {chance:CEC}'}, self.week))              # category missing: wait
+        plain = {'tag': 'P', 'caption': 'P'}
+        self.assertIs(with_forecast(plain, self.week), plain)
+
+    def test_until_stops_a_dated_post(self):
+        item = {'tag': 'Dated', 'label': 'Checklist', 'after': '2027-01-02', 'until': '2027-01-03', 'approved': True}
+        self.assertEqual(len(queue_due([item], '', [], datetime(2027, 1, 2, 13))), 1)
+        self.assertEqual(queue_due([item], '', [], datetime(2027, 1, 4, 13)), [])
+
+    def test_every_dated_forecast_item_can_be_filled_now(self):
+        from tools.facebook_post import FILL, carousel_cards, explainer_card, with_forecast
+        week = json.loads((ROOT / 'site/data/week.json').read_text())
+        for it in QUEUE:
+            if FILL.search(json.dumps(it)):
+                self.assertTrue(it.get('week') and it.get('until'), it['tag'])
+                filled = with_forecast(it, week)
+                if filled is None: continue   # the forecast has moved past this item's week
+                self.assertIsNone(FILL.search(json.dumps(filled)))
+                self.assertTrue(explainer_card(filled).startswith(b'\x89PNG'))
+                if filled.get('slides'): self.assertTrue(all(c.startswith(b'\x89PNG') for c in carousel_cards(filled)))
+
+    def test_reels_of_a_dated_post_do_not_jump_the_queue(self):
+        from tools.facebook_post import reel_items
+        item = {'tag': 'Dated', 'label': 'Guide', 'after': '2026-12-29', 'approved': True, 'priority': 9}
+        now = datetime(2026, 12, 31, 13)
+        reel = reel_items([item], 'Dated', [], now, log={'Dated': '2026-12-29'})
+        self.assertEqual([r['priority'] for r in reel], [5])
+        self.assertEqual([r['priority'] for r in reel_items([item], '', [], now, platform='youtube')], [5])   # VIDEO_ONLY too
+
+    def test_extra_posts_go_out_on_top_of_the_days_plan(self):
+        tue = lambda h: datetime(2026, 12, 29, h, 23)
+        plain = {'tag': 'Planned A', 'label': 'Guide', 'after': '2026-12-26', 'approved': True}
+        extra = {'tag': 'Dated', 'label': 'Guide', 'after': '2026-12-29', 'approved': True, 'priority': 9, 'extra': True}
+        q = [plain, extra]
+        self.assertEqual(queue_due(q, '', [], tue(12))[0]['tag'], 'Dated')
+        out = [{'message': 'Dated\nx', 'created_time': tue(12).astimezone().isoformat()}]
+        self.assertEqual(queue_due(q, 'Dated', out, tue(13))[0]['tag'], 'Planned A')    # the usual midday post still goes
+        self.assertEqual(queue_due([plain, {**extra, 'after': '2026-12-30'}], '', [], tue(12))[0]['tag'], 'Planned A')

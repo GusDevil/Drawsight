@@ -1,5 +1,190 @@
 [
   {
+    "tag": "Week of January 4: your 5-point Express Entry checklist",
+    "label": "Checklist",
+    "title": "Week of January 4: your 5-point checklist",
+    "week": "2027-01-04",
+    "until": "2027-01-03",
+    "points": [
+      "Provincial Nominee Program round: {chance:PNP} chance",
+      "Canadian Experience Class round: {chance:CEC} chance",
+      "5 things to check before the week starts",
+      "IRCC does not announce round dates"
+    ],
+    "caption": "Week of January 4: your 5-point Express Entry checklist\nDrawSight's latest forecast gives a {chance:PNP} chance of a Provincial Nominee Program round and {chance:CEC} for the Canadian Experience Class that week. Five things to check before it starts:\n1. Your CRS score: a birthday or another year of work experience can change your points\n2. Your language test: results must be less than 2 years old\n3. Your ECA: it must be less than 5 years old\n4. Your category: see whether your job is on one of IRCC's lists\n5. Our final forecast update before the week begins\nSave this for later. The full checklist, IRCC's official links and the readiness planner are in the first comment.\nForecasts are estimates, not guarantees. Source: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "readiness.html",
+    "sources": [
+      "ircc_crs_criteria",
+      "ircc_language_tests",
+      "ircc_eca",
+      "ircc_category_selection",
+      "ircc_submit_profile"
+    ],
+    "after": "2027-01-02",
+    "checked": "Dec 27, 2026",
+    "approved": true,
+    "priority": 9,
+    "topics": [
+      "timing",
+      "crs",
+      "documents"
+    ],
+    "slides": [
+      {
+        "title": "The week of January 4",
+        "points": [
+          "Provincial Nominee Program round: {chance:PNP} chance, cutoff about {cutoff:PNP} if {size:PNP} are invited",
+          "Canadian Experience Class round: {chance:CEC} chance, cutoff about {cutoff:CEC} if {size:CEC} are invited",
+          "DrawSight estimates, not guarantees",
+          "IRCC does not announce round dates"
+        ]
+      },
+      {
+        "title": "1. Your CRS score",
+        "points": [
+          "CRS points change with your age, year by year",
+          "Another year of work experience can add points",
+          "Recalculate with the CRS calculator",
+          "Update your profile when things change"
+        ]
+      },
+      {
+        "title": "2-3. Your test results and ECA",
+        "points": [
+          "Language test results must be less than 2 years old",
+          "ECA reports must be less than 5 years old",
+          "Both rules apply when you complete your profile",
+          "and again when you apply for permanent residence"
+        ]
+      },
+      {
+        "title": "4. Your category",
+        "points": [
+          "IRCC has 10 Express Entry categories",
+          "Most need 12 months of work in a listed job in the past 3 years",
+          "French-language proficiency needs NCLC 7 in all 4 abilities",
+          "Check IRCC's lists for your job"
+        ]
+      },
+      {
+        "title": "5. Our final forecast",
+        "points": [
+          "We update every forecast after each machine run",
+          "Monday's outlook opens the week",
+          "Follow DrawSight so you see it before any round"
+        ]
+      }
+    ],
+    "hook": "{chance:PNP} chance of a PNP round and {chance:CEC} for CEC. 5 checks before the week starts.",
+    "extra": true
+  },
+  {
+    "tag": "Express Entry going into 2027: which round could be yours?",
+    "label": "Guide",
+    "title": "12 kinds of Express Entry rounds: where do you fit?",
+    "points": [
+      "2 program rounds: Provincial Nominee Program and Canadian Experience Class",
+      "10 categories from IRCC, most based on your job",
+      "Each category also needs you to qualify for an Express Entry program",
+      "IRCC has not announced its 2027 categories yet"
+    ],
+    "caption": "Express Entry going into 2027: which round could be yours?\nDrawSight forecasts 12 kinds of Express Entry rounds. Two are program rounds: the Provincial Nominee Program and the Canadian Experience Class. The other 10 are IRCC's current categories, from Healthcare and social services occupations to STEM and French-language proficiency. IRCC has not announced its 2027 categories yet (checked December 27, 2026).\nSwipe to find where you fit. Our free eligibility check, with each category's rules and IRCC's official link, is in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "calculator.html",
+    "sources": [
+      "ircc_category_selection",
+      "ircc_category_consultations_2026",
+      "ircc_pnp_express_entry",
+      "ircc_cec_requirements",
+      "ircc_news"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 27, 2026",
+    "approved": true,
+    "priority": 9,
+    "topics": [
+      "changes",
+      "healthcare",
+      "stem",
+      "trades",
+      "french",
+      "pnp",
+      "cec"
+    ],
+    "slides": [
+      {
+        "title": "The 2 program rounds",
+        "points": [
+          "Provincial Nominee Program: for candidates nominated by a province or territory",
+          "A nomination adds 600 CRS points",
+          "Canadian Experience Class: for skilled work experience in Canada"
+        ]
+      },
+      {
+        "title": "Job categories: Canada or abroad",
+        "points": [
+          "Healthcare and social services occupations",
+          "Science, Technology, Engineering and Math (STEM) occupations",
+          "Trade occupations",
+          "Education occupations"
+        ]
+      },
+      {
+        "title": "One more job category, and the rule",
+        "points": [
+          "Transport occupations",
+          "These need 12 months of full-time work in a listed job in the past 3 years",
+          "It doesn't have to be continuous",
+          "Part-time work counts if it adds up to the same amount"
+        ]
+      },
+      {
+        "title": "Canadian work experience categories",
+        "points": [
+          "Physicians with Canadian work experience",
+          "Senior managers with Canadian work experience",
+          "Researchers with Canadian work experience",
+          "Here the 12 months of work must be in Canada"
+        ]
+      },
+      {
+        "title": "Two more categories",
+        "points": [
+          "French-language proficiency: NCLC 7 or higher in all 4 abilities, any job",
+          "Skilled military recruits: with an offer from the Canadian Forces Recruiting Group",
+          "Our forecasts cover every one of these round types"
+        ]
+      }
+    ],
+    "hook": "2 program rounds and 10 categories. See which ones match your experience.",
+    "question": "Which category would you like us to explain in depth next?",
+    "extra": true
+  },
+  {
+    "tag": "IRCC's new penalties for paid immigration advice, explained",
+    "label": "Stay safe",
+    "title": "IRCC's new penalties for paid immigration advice",
+    "points": [
+      "In force since October 28, 2026",
+      "$5,000 base penalty: paid advice without authorization",
+      "$15,000 base penalty: knowingly giving false or misleading information",
+      "Penalties can add up to a maximum of $1.5 million"
+    ],
+    "caption": "IRCC's new penalties for paid immigration advice, explained\nSince October 28, 2026, IRCC can fine paid representatives who break the rules, including people who give paid advice without authorization. The base penalty is $5,000 for paid advice without authorization and $15,000 for knowingly giving false or misleading information on an applicant's behalf, and penalties can add up to a maximum of $1.5 million. IRCC's advice: confirm a representative is authorized before you pay.\nHow to check a representative, with IRCC's official links: details are in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "immigration-scams.html#check",
+    "sources": [
+      "ircc_representative_penalties",
+      "ircc_news"
+    ],
+    "after": "2026-12-30",
+    "checked": "Dec 27, 2026",
+    "approved": true,
+    "priority": 9,
+    "topics": [
+      "scams"
+    ],
+    "extra": true
+  },
+  {
     "tag": "Express Entry changed on November 3, 2026",
     "label": "What's changed",
     "title": "Express Entry changed on November 3",

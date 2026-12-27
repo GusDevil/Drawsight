@@ -416,14 +416,15 @@ def reel_items(queue, posted_text, entries, now, text='message', when='created_t
         if not it.get('approved'): continue
         if platform in VIDEO_ONLY:   # no carousel goes there first; never re-uploaded (not evergreen)
             out.append({**it, 'tag': f"Video: {it['tag']}", 'caption': f"Video: {it.get('caption', it['tag'])}", 'label': f"{it['label']} video",
-                        'platforms': [platform], 'format': 'reel', 'evergreen': False})
+                        'platforms': [platform], 'format': 'reel', 'evergreen': False, 'priority': min(it.get('priority', 3), 5)})
             continue
         if it['tag'] not in posted_text and it['tag'] not in log: continue
         firsts = [t.date() for e in entries if it['tag'] in (e.get(text) or '') and not (e.get(text) or '').startswith('Video: ')
                   if (t := local_time(e, when))] + ([date.fromisoformat(log[it['tag']])] if it['tag'] in log else [])
         if firsts and max(firsts) > now.date() - timedelta(days=REEL_AFTER_DAYS): continue
         out.append({**it, 'tag': f"Video: {it['tag']}", 'caption': f"Video: {it.get('caption', it['tag'])}", 'label': f"{it['label']} video",
-                    'platforms': [p for p in it.get('platforms', FEED) if p in REEL_PLATFORMS], 'format': 'reel'})
+                    'platforms': [p for p in it.get('platforms', FEED) if p in REEL_PLATFORMS], 'format': 'reel',
+                    'priority': min(it.get('priority', 3), 5)})   # a post dated to its day (priority 9) doesn't make its Reel jump the queue
     return out
 
 
@@ -441,7 +442,7 @@ def ready_items(queue, posted_text, now, platform='facebook', log=None):
         if it['tag'] in posted_text: return False
         last = log.get(it['tag'])
         return not last or (it.get('evergreen') and date.fromisoformat(last) <= now.date() - timedelta(days=REPEAT_DAYS))
-    return [it for it in queue if it.get('approved') and it['after'] <= now.date().isoformat()
+    return [it for it in queue if it.get('approved') and it['after'] <= now.date().isoformat() <= it.get('until', '9999-12-31')
             and platform in it.get('platforms', FEED) and unposted(it)]
 
 
@@ -457,17 +458,36 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     cap = learned.get('daily_max', {}).get(platform, DAILY_MAX)
     if not ready or (cap and planned_today(entries, [''], now, text, when) >= cap): return []
     first = AFTERNOON if learned.get('slot', {}).get(platform) == 'afternoon' else MIDDAY   # results showed guides do better then
+    if now.hour in first and (extra := [it for it in ready if it.get('extra')]):   # owner, 2026-12-27: a dated post goes out on top of the day's plan
+        return [max(extra, key=lambda it: (it.get('priority', 3), -extra.index(it)))]
+    ready = [it for it in ready if not it.get('extra')]
+    if not ready: return []
     active = [first, EVENING] + ([AFTERNOON] if first != AFTERNOON and len(ready) >= THIRD_SLOT_AT and now.isoweekday() != 7 else []) \
              + ([NIGHT] if len(ready) >= FOURTH_SLOT_AT else [])   # Sunday afternoon: cutoff board; 21:xx is morning in South Asia
     allowed = sum(now.hour >= w.start for w in active) if any(now.hour in w for w in active) else 0
     in_slots = [e for e in entries if (ts := local_time(e, when)) and ts.hour >= MORNING.start]   # a night-time launch adds to the day
-    if planned_today(in_slots, [q['tag'] for q in queue], now, text, when) >= allowed: return []
-    prev = last_label(queue, entries, text)
+    if planned_today(in_slots, [q['tag'] for q in queue if not q.get('extra')], now, text, when) >= allowed: return []
+    prev = last_label([q for q in queue if not q.get('extra')], entries, text)   # extras don't change the day's plan
     demand = demand or {}
     boost = lambda it: min(sum(demand.get(t, 0) for t in it.get('topics', [])), 5) * 0.4   # what people are asking about
     fmt = lambda it: 'reel' if it.get('format') == 'reel' else 'carousel' if it.get('slides') else 'image'
     proven = lambda it: 1 if learned.get('format', {}).get(platform) == fmt(it) else 0   # the format that held up in results
     return [max(ready, key=lambda it: (it.get('priority', 3) + boost(it) + proven(it) - (1.5 if prev and it.get('label') == prev else 0), -ready.index(it)))]
+
+
+FILL = re.compile(r'\{(chance|cutoff|size):(\w+)\}')
+
+
+def with_forecast(it, week):
+    """A planned post that quotes the forecast ({chance:PNP}, {cutoff:CEC}) gets the latest numbers for its `week` when it
+    goes out, never numbers written days earlier. None (the post waits) if that week's forecast or a category is missing."""
+    text = json.dumps(it)
+    if not FILL.search(text): return it
+    wk, key = next(((w, k) for k, w in (('p_now', week.get('this_week') or {}), ('p_before_week', week.get('next_week') or {}))
+                    if w.get('monday') and w['monday'] == it.get('week')), (None, None))
+    vals = {i['type']: i for i in week_items(wk, key)} if wk else {}
+    if any(t not in vals for _, t in FILL.findall(text)): return None
+    return json.loads(FILL.sub(lambda m: f"{round(vals[m[2]]['chance'] * 100)}%" if m[1] == 'chance' else f"{vals[m[2]][m[1]]:,}", text))
 
 
 def queued(it):
@@ -658,11 +678,12 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
               'Write and verify more guides (content/queue.json) so it can keep 3-5 posts a day.')
     fresh = {t for i in (_news or []) for t in topics_of(i['title'] + ' ' + i['summary']) if t != 'general'}
     if launch and planned_today(entries, [q['tag'] for q in queue], now, text, when): queue = []   # one launch guide a day, even if run twice
-    for it in queue_due([q for q in queue if not set(q.get('topics', [])) & fresh], posted, entries, at(12), platform, text, when,
+    week = load('week.json')   # an item quoting a forecast that isn't there yet never takes a slot from another post
+    for it in queue_due([q for q in queue if not set(q.get('topics', [])) & fresh and with_forecast(q, week) is not None], posted, entries, at(12), platform, text, when,
                         demand_counts(now) if queue else None, log, learned_rules() if queue else None):   # same topic as a fresh IRCC announcement: waits up to 2 days
         why = held(it['sources'])
         if why: print(f"Planned post '{it['tag']}' paused:", why)
-        else: todo.append(queued(it))
+        else: todo.append(queued(with_forecast(it, week)))
     if any(t[0].startswith(FORECAST_TAGS) for t in todo) and (why := is_held('facebook_week_ahead')):
         print('Week ahead post paused:', why)
         todo = [t for t in todo if not t[0].startswith(FORECAST_TAGS)]
