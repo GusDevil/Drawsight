@@ -416,7 +416,7 @@ def reel_items(queue, posted_text, entries, now, text='message', when='created_t
         if not it.get('approved'): continue
         if platform in VIDEO_ONLY:   # no carousel goes there first; never re-uploaded (not evergreen)
             out.append({**it, 'tag': f"Video: {it['tag']}", 'caption': f"Video: {it.get('caption', it['tag'])}", 'label': f"{it['label']} video",
-                        'platforms': [platform], 'format': 'reel', 'evergreen': False})
+                        'platforms': [platform], 'format': 'reel', 'evergreen': False, 'priority': min(it.get('priority', 3), 5)})
             continue
         if it['tag'] not in posted_text and it['tag'] not in log: continue
         firsts = [t.date() for e in entries if it['tag'] in (e.get(text) or '') and not (e.get(text) or '').startswith('Video: ')
