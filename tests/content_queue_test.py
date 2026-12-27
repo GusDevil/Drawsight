@@ -475,9 +475,9 @@ class ForecastFill(unittest.TestCase):
 
     def test_numbers_come_from_the_latest_forecast_for_the_posts_week(self):
         from tools.facebook_post import with_forecast
-        it = {'tag': 'T', 'week': '2027-01-04', 'caption': 'T\n{chance:PNP} chance, cutoff about {cutoff:PNP}', 'points': ['{chance:PNP}']}
+        it = {'tag': 'T', 'week': '2027-01-04', 'caption': 'T\n{chance:PNP} chance, cutoff about {cutoff:PNP} if {size:PNP} are invited', 'points': ['{chance:PNP}']}
         out = with_forecast(it, self.week)
-        self.assertEqual(out['caption'], 'T\n90% chance, cutoff about 707')
+        self.assertEqual(out['caption'], 'T\n90% chance, cutoff about 707 if 772 are invited')
         self.assertEqual(out['points'], ['90%'])
         self.assertIsNone(with_forecast({**it, 'week': '2027-01-11'}, self.week))                     # that week's forecast is gone
         self.assertIsNone(with_forecast({**it, 'caption': 'T {chance:CEC}'}, self.week))              # category missing: wait

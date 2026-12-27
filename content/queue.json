@@ -33,8 +33,8 @@
       {
         "title": "The week of January 4",
         "points": [
-          "Provincial Nominee Program round: {chance:PNP} chance, cutoff about {cutoff:PNP} if it happens",
-          "Canadian Experience Class round: {chance:CEC} chance, cutoff about {cutoff:CEC} if it happens",
+          "Provincial Nominee Program round: {chance:PNP} chance, cutoff about {cutoff:PNP} if {size:PNP} are invited",
+          "Canadian Experience Class round: {chance:CEC} chance, cutoff about {cutoff:CEC} if {size:CEC} are invited",
           "DrawSight estimates, not guarantees",
           "IRCC does not announce round dates"
         ]
@@ -87,8 +87,8 @@
       "Each category also needs you to qualify for an Express Entry program",
       "IRCC has not announced its 2027 categories yet"
     ],
-    "caption": "Express Entry going into 2027: which round could be yours?\nDrawSight forecasts 12 kinds of Express Entry rounds. Two are program rounds: the Provincial Nominee Program and the Canadian Experience Class. The other 10 are IRCC's current categories, from Healthcare and social services occupations to STEM and French-language proficiency. IRCC has not announced its 2027 categories yet (checked December 27, 2026).\nSwipe to find where you fit. Every category's rules, IRCC's official links and our cutoff forecasts are in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
-    "link": "forecasts.html",
+    "caption": "Express Entry going into 2027: which round could be yours?\nDrawSight forecasts 12 kinds of Express Entry rounds. Two are program rounds: the Provincial Nominee Program and the Canadian Experience Class. The other 10 are IRCC's current categories, from Healthcare and social services occupations to STEM and French-language proficiency. IRCC has not announced its 2027 categories yet (checked December 27, 2026).\nSwipe to find where you fit. Our free eligibility check, with each category's rules and IRCC's official link, is in the first comment.\nSource: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "calculator.html",
     "sources": [
       "ircc_category_selection",
       "ircc_category_consultations_2026",

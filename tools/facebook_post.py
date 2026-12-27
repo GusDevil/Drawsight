@@ -471,7 +471,7 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     return [max(ready, key=lambda it: (it.get('priority', 3) + boost(it) + proven(it) - (1.5 if prev and it.get('label') == prev else 0), -ready.index(it)))]
 
 
-FILL = re.compile(r'\{(chance|cutoff):(\w+)\}')
+FILL = re.compile(r'\{(chance|cutoff|size):(\w+)\}')
 
 
 def with_forecast(it, week):
@@ -483,7 +483,7 @@ def with_forecast(it, week):
                     if w.get('monday') and w['monday'] == it.get('week')), (None, None))
     vals = {i['type']: i for i in week_items(wk, key)} if wk else {}
     if any(t not in vals for _, t in FILL.findall(text)): return None
-    return json.loads(FILL.sub(lambda m: f"{round(vals[m[2]]['chance'] * 100)}%" if m[1] == 'chance' else str(vals[m[2]]['cutoff']), text))
+    return json.loads(FILL.sub(lambda m: f"{round(vals[m[2]]['chance'] * 100)}%" if m[1] == 'chance' else f"{vals[m[2]][m[1]]:,}", text))
 
 
 def queued(it):
@@ -674,12 +674,12 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
               'Write and verify more guides (content/queue.json) so it can keep 3-5 posts a day.')
     fresh = {t for i in (_news or []) for t in topics_of(i['title'] + ' ' + i['summary']) if t != 'general'}
     if launch and planned_today(entries, [q['tag'] for q in queue], now, text, when): queue = []   # one launch guide a day, even if run twice
-    for it in queue_due([q for q in queue if not set(q.get('topics', [])) & fresh], posted, entries, at(12), platform, text, when,
+    week = load('week.json')   # an item quoting a forecast that isn't there yet never takes a slot from another post
+    for it in queue_due([q for q in queue if not set(q.get('topics', [])) & fresh and with_forecast(q, week) is not None], posted, entries, at(12), platform, text, when,
                         demand_counts(now) if queue else None, log, learned_rules() if queue else None):   # same topic as a fresh IRCC announcement: waits up to 2 days
         why = held(it['sources'])
         if why: print(f"Planned post '{it['tag']}' paused:", why)
-        elif (filled := with_forecast(it, load('week.json'))) is None: print(f"Planned post '{it['tag']}' waits: no forecast for the week of {it.get('week')}")
-        else: todo.append(queued(filled))
+        else: todo.append(queued(with_forecast(it, week)))
     if any(t[0].startswith(FORECAST_TAGS) for t in todo) and (why := is_held('facebook_week_ahead')):
         print('Week ahead post paused:', why)
         todo = [t for t in todo if not t[0].startswith(FORECAST_TAGS)]
