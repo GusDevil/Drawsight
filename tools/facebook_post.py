@@ -423,7 +423,8 @@ def reel_items(queue, posted_text, entries, now, text='message', when='created_t
                   if (t := local_time(e, when))] + ([date.fromisoformat(log[it['tag']])] if it['tag'] in log else [])
         if firsts and max(firsts) > now.date() - timedelta(days=REEL_AFTER_DAYS): continue
         out.append({**it, 'tag': f"Video: {it['tag']}", 'caption': f"Video: {it.get('caption', it['tag'])}", 'label': f"{it['label']} video",
-                    'platforms': [p for p in it.get('platforms', FEED) if p in REEL_PLATFORMS], 'format': 'reel'})
+                    'platforms': [p for p in it.get('platforms', FEED) if p in REEL_PLATFORMS], 'format': 'reel',
+                    'priority': min(it.get('priority', 3), 5)})   # a post dated to its day (priority 9) doesn't make its Reel jump the queue
     return out
 
 
@@ -441,7 +442,7 @@ def ready_items(queue, posted_text, now, platform='facebook', log=None):
         if it['tag'] in posted_text: return False
         last = log.get(it['tag'])
         return not last or (it.get('evergreen') and date.fromisoformat(last) <= now.date() - timedelta(days=REPEAT_DAYS))
-    return [it for it in queue if it.get('approved') and it['after'] <= now.date().isoformat()
+    return [it for it in queue if it.get('approved') and it['after'] <= now.date().isoformat() <= it.get('until', '9999-12-31')
             and platform in it.get('platforms', FEED) and unposted(it)]
 
 
@@ -468,6 +469,21 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     fmt = lambda it: 'reel' if it.get('format') == 'reel' else 'carousel' if it.get('slides') else 'image'
     proven = lambda it: 1 if learned.get('format', {}).get(platform) == fmt(it) else 0   # the format that held up in results
     return [max(ready, key=lambda it: (it.get('priority', 3) + boost(it) + proven(it) - (1.5 if prev and it.get('label') == prev else 0), -ready.index(it)))]
+
+
+FILL = re.compile(r'\{(chance|cutoff):(\w+)\}')
+
+
+def with_forecast(it, week):
+    """A planned post that quotes the forecast ({chance:PNP}, {cutoff:CEC}) gets the latest numbers for its `week` when it
+    goes out, never numbers written days earlier. None (the post waits) if that week's forecast or a category is missing."""
+    text = json.dumps(it)
+    if not FILL.search(text): return it
+    wk, key = next(((w, k) for k, w in (('p_now', week.get('this_week') or {}), ('p_before_week', week.get('next_week') or {}))
+                    if w.get('monday') and w['monday'] == it.get('week')), (None, None))
+    vals = {i['type']: i for i in week_items(wk, key)} if wk else {}
+    if any(t not in vals for _, t in FILL.findall(text)): return None
+    return json.loads(FILL.sub(lambda m: f"{round(vals[m[2]]['chance'] * 100)}%" if m[1] == 'chance' else str(vals[m[2]]['cutoff']), text))
 
 
 def queued(it):
@@ -662,7 +678,8 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
                         demand_counts(now) if queue else None, log, learned_rules() if queue else None):   # same topic as a fresh IRCC announcement: waits up to 2 days
         why = held(it['sources'])
         if why: print(f"Planned post '{it['tag']}' paused:", why)
-        else: todo.append(queued(it))
+        elif (filled := with_forecast(it, load('week.json'))) is None: print(f"Planned post '{it['tag']}' waits: no forecast for the week of {it.get('week')}")
+        else: todo.append(queued(filled))
     if any(t[0].startswith(FORECAST_TAGS) for t in todo) and (why := is_held('facebook_week_ahead')):
         print('Week ahead post paused:', why)
         todo = [t for t in todo if not t[0].startswith(FORECAST_TAGS)]
