@@ -508,3 +508,13 @@ class ForecastFill(unittest.TestCase):
         reel = reel_items([item], 'Dated', [], now, log={'Dated': '2026-12-29'})
         self.assertEqual([r['priority'] for r in reel], [5])
         self.assertEqual([r['priority'] for r in reel_items([item], '', [], now, platform='youtube')], [5])   # VIDEO_ONLY too
+
+    def test_extra_posts_go_out_on_top_of_the_days_plan(self):
+        tue = lambda h: datetime(2026, 12, 29, h, 23)
+        plain = {'tag': 'Planned A', 'label': 'Guide', 'after': '2026-12-26', 'approved': True}
+        extra = {'tag': 'Dated', 'label': 'Guide', 'after': '2026-12-29', 'approved': True, 'priority': 9, 'extra': True}
+        q = [plain, extra]
+        self.assertEqual(queue_due(q, '', [], tue(12))[0]['tag'], 'Dated')
+        out = [{'message': 'Dated\nx', 'created_time': tue(12).astimezone().isoformat()}]
+        self.assertEqual(queue_due(q, 'Dated', out, tue(13))[0]['tag'], 'Planned A')    # the usual midday post still goes
+        self.assertEqual(queue_due([plain, {**extra, 'after': '2026-12-30'}], '', [], tue(12))[0]['tag'], 'Planned A')

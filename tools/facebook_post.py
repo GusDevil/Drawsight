@@ -458,12 +458,16 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     cap = learned.get('daily_max', {}).get(platform, DAILY_MAX)
     if not ready or (cap and planned_today(entries, [''], now, text, when) >= cap): return []
     first = AFTERNOON if learned.get('slot', {}).get(platform) == 'afternoon' else MIDDAY   # results showed guides do better then
+    if now.hour in first and (extra := [it for it in ready if it.get('extra')]):   # owner, 2026-12-27: a dated post goes out on top of the day's plan
+        return [max(extra, key=lambda it: (it.get('priority', 3), -extra.index(it)))]
+    ready = [it for it in ready if not it.get('extra')]
+    if not ready: return []
     active = [first, EVENING] + ([AFTERNOON] if first != AFTERNOON and len(ready) >= THIRD_SLOT_AT and now.isoweekday() != 7 else []) \
              + ([NIGHT] if len(ready) >= FOURTH_SLOT_AT else [])   # Sunday afternoon: cutoff board; 21:xx is morning in South Asia
     allowed = sum(now.hour >= w.start for w in active) if any(now.hour in w for w in active) else 0
     in_slots = [e for e in entries if (ts := local_time(e, when)) and ts.hour >= MORNING.start]   # a night-time launch adds to the day
-    if planned_today(in_slots, [q['tag'] for q in queue], now, text, when) >= allowed: return []
-    prev = last_label(queue, entries, text)
+    if planned_today(in_slots, [q['tag'] for q in queue if not q.get('extra')], now, text, when) >= allowed: return []
+    prev = last_label([q for q in queue if not q.get('extra')], entries, text)   # extras don't change the day's plan
     demand = demand or {}
     boost = lambda it: min(sum(demand.get(t, 0) for t in it.get('topics', [])), 5) * 0.4   # what people are asking about
     fmt = lambda it: 'reel' if it.get('format') == 'reel' else 'carousel' if it.get('slides') else 'image'

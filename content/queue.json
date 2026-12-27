@@ -75,7 +75,8 @@
         ]
       }
     ],
-    "hook": "{chance:PNP} chance of a PNP round and {chance:CEC} for CEC. 5 checks before the week starts."
+    "hook": "{chance:PNP} chance of a PNP round and {chance:CEC} for CEC. 5 checks before the week starts.",
+    "extra": true
   },
   {
     "tag": "Express Entry going into 2027: which round could be yours?",
@@ -155,7 +156,8 @@
       }
     ],
     "hook": "2 program rounds and 10 categories. See which ones match your experience.",
-    "question": "Which category would you like us to explain in depth next?"
+    "question": "Which category would you like us to explain in depth next?",
+    "extra": true
   },
   {
     "tag": "IRCC's new penalties for paid immigration advice, explained",
@@ -179,7 +181,8 @@
     "priority": 9,
     "topics": [
       "scams"
-    ]
+    ],
+    "extra": true
   },
   {
     "tag": "Express Entry changed on November 3, 2026",
