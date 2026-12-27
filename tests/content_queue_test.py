@@ -500,3 +500,11 @@ class ForecastFill(unittest.TestCase):
                 self.assertIsNone(FILL.search(json.dumps(filled)))
                 self.assertTrue(explainer_card(filled).startswith(b'\x89PNG'))
                 if filled.get('slides'): self.assertTrue(all(c.startswith(b'\x89PNG') for c in carousel_cards(filled)))
+
+    def test_reels_of_a_dated_post_do_not_jump_the_queue(self):
+        from tools.facebook_post import reel_items
+        item = {'tag': 'Dated', 'label': 'Guide', 'after': '2026-12-29', 'approved': True, 'priority': 9}
+        now = datetime(2026, 12, 31, 13)
+        reel = reel_items([item], 'Dated', [], now, log={'Dated': '2026-12-29'})
+        self.assertEqual([r['priority'] for r in reel], [5])
+        self.assertEqual([r['priority'] for r in reel_items([item], '', [], now, platform='youtube')], [5])   # VIDEO_ONLY too
