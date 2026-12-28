@@ -66,6 +66,18 @@ def track(link, src, tag, now):
     return f'{HOME}go/{src}/{post}/{page}' + (f'#{anchor}' if anchor else '')
 
 
+def link_line(link, tag, now):
+    """The line that carries a post's link on Facebook (first comment on feed posts, end of the description on Reels)."""
+    kind = ('Official IRCC announcement' if 'canada.ca' in link else 'Forecasts and your score chances' if re.search(r'(-draws|forecasts)\.html', link)
+            else 'Our full forecast record' if 'record.html' in link else 'Details and official IRCC links')
+    return f'{kind}: {track(link, "fb", tag, now)}'
+
+
+def reel_description(caption, line):
+    """Facebook refuses comments on Reels, so a Reel carries its link line under the caption."""
+    return f"{caption.replace('in the first comment', 'below')}\n\n{line}"
+
+
 def headline_row(fc):
     rows = fc.get('rows') or []
     want = fc.get('models_size')
@@ -1018,8 +1030,7 @@ def main():
                 Path(a.preview).mkdir(parents=True, exist_ok=True)
                 (Path(a.preview) / f"{re.sub(r'[^A-Za-z0-9]+', '-', tag)}.png").write_bytes(card())
             continue
-        msg = (f'Official IRCC announcement: {link}' if 'canada.ca' in link else f'Forecasts and your score chances: {link}' if re.search(r'(-draws|forecasts)\.html', link) else f'Our full forecast record: {link}' if 'record.html' in link else f'Details and official IRCC links: {link}')
-        msg = msg.replace(link, track(link, 'fb', tag, datetime.now()))
+        msg = link_line(link, tag, datetime.now())
         try:
             cards = card()
             if isinstance(cards, dict):  # a Reel: start an upload session, send the video, publish
@@ -1027,7 +1038,7 @@ def main():
                 rupload(session['upload_url'], token, cards['video'])
                 # Facebook refuses comments on Reels, so the link goes in the description (owner, 2026-12-28: links in Reels with Meta One)
                 done = graph('POST', f'{page}/video_reels', token, video_id=session['video_id'], upload_phase='finish',
-                             video_state='PUBLISHED', description=f"{re.sub(r'in the first comment', 'below', caption)}\n\n{msg}")
+                             video_state='PUBLISHED', description=reel_description(caption, msg))
                 # a Reel's post_id comes back bare; comments need the full page_post id (bare one: error #12)
                 pid = str(done.get('post_id') or '')
                 post = {'id': (pid if '_' in pid else f"{page}_{pid}") if pid else session['video_id']}
