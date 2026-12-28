@@ -467,6 +467,16 @@ class Quizzes(unittest.TestCase):
         self.assertEqual((calls[0][1]['type'], calls[0][1]['correct_option_id']), ('quiz', quiz['answer']))
 
 
+class ReelLink(unittest.TestCase):
+    def test_a_reel_carries_its_tracked_link_below_the_caption(self):
+        from tools.facebook_post import HOME, link_line, reel_description
+        line = link_line(HOME + 'forecasts.html', 'Video: Guide A', datetime(2026, 12, 28, 12))
+        self.assertTrue(line.startswith('Forecasts and your score chances: ' + HOME + 'go/fb/'))
+        desc = reel_description('Video: Guide A\nDetails are in the first comment.\nSource: IRCC.', line)
+        self.assertNotIn('first comment', desc); self.assertIn('Details are below.', desc); self.assertTrue(desc.endswith(line))
+        self.assertEqual(link_line('https://www.canada.ca/x.html', 'T', datetime(2026, 12, 28)), 'Official IRCC announcement: https://www.canada.ca/x.html')
+
+
 class ForecastFill(unittest.TestCase):
     week = {'this_week': {'monday': '2026-12-28', 'expected': []},
             'next_week': {'monday': '2027-01-04', 'expected': [
