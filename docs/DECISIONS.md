@@ -231,6 +231,8 @@ Daily rhythm (Toronto time; hourly runs post at :23):
   the cap only if results show reach per post falling.
 - At least 4-5 posts a day, more when the strategist has verified supply (owner, 2026-12-26): planned slots midday and
   evening, afternoon with 20+ waiting, 21:xx with 30+ waiting; no fixed cap.
+  From Dec 29, 2026 this holds for Facebook, Threads, Bluesky, Telegram and YouTube; Instagram's feed follows the
+  playbook rule below (owner's plan, Dec 28, 2026).
 - More Reels and Stories (owner, 2026-12-26: they reach the most people and carry most payouts): every guide (cards too)
   returns as a Reel 1 day after its post; a forecast Reel every afternoon (15:xx: the week's chances, every category);
   a Reel of each round an hour after its picture; a Reel of the Sunday cutoff board (16:xx); every feed post is also a
@@ -251,6 +253,29 @@ Daily rhythm (Toronto time; hourly runs post at :23):
 - Supply: fewer posts, never weaker ones; an alert (`content-supply`) opens at 21:00 if fewer than 14 verified posts wait.
 - Durable post log (`state/posted.json`, per platform, planned posts only): platforms only show ~25 recent posts, so
   without it a guide would repeat after a week. If the log can't be read, planned posts wait that run.
+- Content playbook (owner's plan, Dec 28, 2026, Phase 2; `content/playbook.json`, `tools/playbook.py`): every post type
+  tagged with the moments it fits, who it's for, what it's for (reach, saves, trust, visits, follows), formats per
+  platform, starting score parts and per-platform volume, with entries ready for the planned types (Likely this week,
+  Invited? Your 60 days, Missed this one?, surprise-cutoff explainer, example characters, round stories, weekly journey).
+  Moments, read from the site data each run: round live (a round dated today), surprise (a round in the last 2 days
+  outside the range saved before it), round aftermath (1-2 days after a round: quizzes and myth posts wait), policy
+  change (IRCC news or a pool snapshot under 2 days old), build-up (a round 50%+ likely in the rest of this week, or
+  next week from Thursday), quiet. Score: useful now 30%, trust 25%, audience pull 20% (sends + saves per reach of that
+  type, learned nightly into `learned.pull` once a type has 3 posts; neutral until then), fresh 15% (same type not on the
+  feed in the last 7 days), platform fit 10%. Captions with urgency words are never picked: the score never rewards
+  worry. About 1 day in 5 the pick is the type with the fewest results (try something new), otherwise the best score.
+  Each post's type and moment is kept 30 days (`state/playbook.json`, Facebook and Instagram) and joins its results, so
+  the Sunday report shows results by playbook type.
+- Instagram feed (owner's plan, Dec 28, 2026: move toward the 6-9 feed posts a week the research found work best, from
+  7-11 a day; from Dec 29, 2026, Toronto time): round results, IRCC updates and owner-dated queue items (`extra` or
+  `at`) always go out and count toward the week. Everything else gets at most one pick a day, chosen by the playbook
+  score from every feed post the day can bring, at the weekday's slot hour (Mon 9:00, Tue-Fri 18:00, Sat 12:00,
+  Sun 15:00) or the first run after it, only while the rolling 7 days (from Dec 29) hold fewer than 7 feed posts, and
+  never the same type as the feed post before it. Only real news can take the week past 9. A candidate that loses
+  doesn't post on Instagram (it still posts on Facebook) and gets no Story; every feed post that goes out keeps its
+  Story. Reels: at most 2 a day, round Reels first and always. Instagram's media list is read 50 deep (with
+  media_product_type) so the 7 days are always covered; comment handling still reads the latest 25. An owner launch
+  (`--launch`) skips the gate. If the playbook can't be read, Instagram posts as before.
 - Evergreen rotation: items marked `evergreen` (timeless guides; not news or year-named titles) may run again 8 weeks
   after their last run on that platform, only while their sources are unchanged (policy holds apply).
 

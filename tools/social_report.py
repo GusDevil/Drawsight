@@ -7,14 +7,14 @@ interactions (IG media insights). On Sundays it also opens a `social-report` Git
 ranked by how much they were shared and saved, which GitHub emails to the owner. Never posts anything publicly.
 Usage: social_report.py [--force] [--weekly]
 """
-import argparse, os, re, sys
+import argparse, json, os, re, sys
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facebook_post import graph, kind_of  # noqa: E402
-import machine_state  # noqa: E402
+from facebook_post import QUEUE_FILE, graph, kind_of  # noqa: E402
+import machine_state, playbook  # noqa: E402
 
 IG_METRICS = 'reach,saved,shares,views,total_interactions'
 FB_REACH = 'post_total_media_view_unique'   # Graph API v25 replacement for post_impressions_unique
@@ -118,7 +118,9 @@ def learn(history, today):
     - slot and format for guides per platform, only when held_out() says the leader held on the latest week
       (like is compared with like: guides with guides);
     - a fatigue guard: if the median reach per post of the last 14 days is under 70% of the 14 days before (10+ posts
-      each), the day's cap drops to 4 posts, under 50% to 3; it lifts by itself when reach recovers (Facebook and Instagram)."""
+      each), the day's cap drops to 4 posts, under 50% to 3; it lifts by itself when reach recovers (Facebook and Instagram);
+    - audience pull per playbook post type (`pull`: sends + saves per reach, with the number of posts), which the playbook's
+      score uses once a type has 3 posts."""
     out = {'slot': {}, 'format': {}, 'daily_max': {}, 'as_of': today}
     for platform in ('facebook', 'instagram'):
         guides = [r for r in history if r.get('platform') == platform and r.get('kind') == 'guide']
@@ -133,6 +135,8 @@ def learn(history, today):
         if len(last) >= 10 and len(prev) >= 10:
             ratio = sorted(last)[len(last) // 2] / max(sorted(prev)[len(prev) // 2], 1)
             if ratio < 0.7: out['daily_max'][platform] = 3 if ratio < 0.5 else 4
+        try: out.setdefault('pull', {})[platform] = playbook.pull(history, platform)
+        except Exception as e: print('Audience pull not learned:', e)   # the other rules still adopt
     return out
 
 
@@ -194,7 +198,8 @@ def weekly_issue(rows, today, history=(), followers=None, visits=None):
         lines.append(f"| {r['platform']} | {r['title'].replace('|', '/')} | {r.get('visits', '')} | {r.get('reach', '')} | {r.get('shares', 0)} | {r.get('saved', '')} | "
                      f"{r.get('comments', '')} | {r.get('reactions', '')} | {score(r):.1f} |")
     lines += ['', f"Website visits from social links this week: {sum(r.get('visits', 0) for r in rows):.0f} (Instagram's bio link counts as ig/bio)."]
-    lines += ['', *breakdown(rows, ('platform', 'kind', 'format'), 'By kind and format'), '', *breakdown(rows, ('platform', 'slot'), 'By time of day'),
+    lines += ['', *breakdown(rows, ('platform', 'kind', 'format'), 'By kind and format'), '', *breakdown(rows, ('platform', 'ptype'), 'By playbook type'),
+              '', *breakdown(rows, ('platform', 'slot'), 'By time of day'),
               '', '**Held-out check (adopted only if it led before and still leads on the latest week)**', '']
     for keys, what in ((('platform', 'kind', 'format'), 'format'), (('platform', 'slot'), 'time of day')):
         win = held_out(list(history), keys)
@@ -220,6 +225,10 @@ def main():
         add_visits(rows, machine_state.state('clicks') or {})
     except RuntimeError as e:
         print('Website visits unavailable:', e)
+    try:   # each post's playbook type and the moment it went out in
+        playbook.tag_rows(rows, machine_state.state('playbook') or {}, json.loads(QUEUE_FILE.read_text()))
+    except Exception as e:
+        print('Post types unavailable:', e)
     st = machine_state.state('insights') or {}
     posts = st.get('posts', {})
     for h in st.get('days', []):   # the earlier layout (daily snapshots), folded into one record per post
