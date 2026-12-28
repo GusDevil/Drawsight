@@ -200,6 +200,8 @@ def weekly_issue(rows, today, history=(), followers=None, visits=None):
         win = held_out(list(history), keys)
         lines.append(f"- Best {what}: {' / '.join(win[0])} (earlier average {win[1]:.1f}, latest week {win[2]:.1f}); ready to adopt." if win
                      else f"- Best {what}: not enough evidence yet (needs 3 weeks and a leader that holds on the latest week).")
+    if tested := [r for r in rows if r.get('series')]:   # opening-card A/B tests (Phase 2): compare openings within a series
+        lines += ['', *breakdown(tested, ('platform', 'series', 'variant'), 'Opening cards (A/B), by series and opening')]
     lines += ['', *site_use(visits or {}, today), '', *readiness(followers or {}, rows)]
     lines += ['', 'The brain does not change any rule from one week of results; changes are adopted only after they win on later weeks.']
     return {'title': f'Weekly social report: week to {today}', 'body': '\n'.join(lines), 'labels': ['social-report']}
@@ -220,6 +222,11 @@ def main():
         add_visits(rows, machine_state.state('clicks') or {})
     except RuntimeError as e:
         print('Website visits unavailable:', e)
+    try:
+        import variants
+        variants.label(rows, machine_state.state('variants') or {})   # which opening each tested post used
+    except RuntimeError as e:
+        print('Opening variants unavailable:', e)
     st = machine_state.state('insights') or {}
     posts = st.get('posts', {})
     for h in st.get('days', []):   # the earlier layout (daily snapshots), folded into one record per post
