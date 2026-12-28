@@ -477,6 +477,18 @@ class ReelLink(unittest.TestCase):
         self.assertEqual(link_line('https://www.canada.ca/x.html', 'T', datetime(2026, 12, 28)), 'Official IRCC announcement: https://www.canada.ca/x.html')
 
 
+class ReelLive(unittest.TestCase):
+    def test_comments_wait_until_facebook_has_published_the_reel(self):
+        from tools.facebook_post import reel_live
+        steps = iter([{'video_status': 'processing', 'publishing_phase': {'status': 'not_started'}},
+                      {'video_status': 'processing', 'publishing_phase': {'status': 'in_progress'}},
+                      {'video_status': 'ready', 'publishing_phase': {'status': 'complete'}}])
+        naps = []
+        self.assertTrue(reel_live('v', 't', get=lambda: next(steps), sleep=naps.append)); self.assertEqual(len(naps), 2)
+        self.assertFalse(reel_live('v', 't', get=lambda: {'video_status': 'error'}, sleep=naps.append))
+        self.assertFalse(reel_live('v', 't', tries=3, get=lambda: {'video_status': 'processing'}, sleep=lambda s: None))
+
+
 class ForecastFill(unittest.TestCase):
     week = {'this_week': {'monday': '2026-12-28', 'expected': []},
             'next_week': {'monday': '2027-01-04', 'expected': [

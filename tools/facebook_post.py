@@ -12,7 +12,7 @@ The Page's own recent posts are the record of what was posted (each carries "Rou
 failed or repeated run never posts the same thing twice.
 Usage: facebook_post.py [--check] [--site site] [--preview DIR]
 """
-import argparse, io, json, os, re, sys, urllib.error, urllib.parse, urllib.request, uuid
+import argparse, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, uuid
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -969,7 +969,20 @@ def graph(verb, path, token, files=None, **params):
             return json.load(resp)
     except urllib.error.HTTPError as e:  # report Meta's reason, never the token
         err = json.loads(e.read() or b'{}').get('error', {})
-        raise RuntimeError(f"Facebook refused {verb} {path}: HTTP {e.code} {err.get('message', '')}") from None
+        code = f" (code {err.get('code')}, subcode {err.get('error_subcode')})" if err.get('code') else ''
+        raise RuntimeError(f"Facebook refused {verb} {path}: HTTP {e.code} {err.get('message', '')}{code}") from None
+
+
+def reel_live(video_id, token, tries=36, wait=5, get=None, sleep=time.sleep):
+    """A Reel exists as a post only once Facebook has processed and published it, which takes a while after the
+    finish call; a comment sent before then is refused as 'does not exist'. True once publishing is complete."""
+    get = get or (lambda: graph('GET', video_id, token, fields='status').get('status') or {})
+    for _ in range(tries):
+        st = get()
+        if (st.get('publishing_phase') or {}).get('status') == 'complete' or st.get('video_status') == 'published': return True
+        if st.get('video_status') == 'error' or 'error' in (st.get('processing_phase') or {}): return False
+        sleep(wait)
+    return False
 
 
 
@@ -1041,7 +1054,7 @@ def main():
                              video_state='PUBLISHED', description=reel_description(caption, msg))
                 # a Reel's post_id comes back bare; comments need the full page_post id (bare one: error #12)
                 pid = str(done.get('post_id') or '')
-                post = {'id': (pid if '_' in pid else f"{page}_{pid}") if pid else session['video_id']}
+                post = {'id': (pid if '_' in pid else f"{page}_{pid}") if pid else session['video_id'], 'video': session['video_id']}
                 from reels import save_pack; save_pack(tag, caption, cards['video'])   # the same Reel, ready for TikTok by hand
             elif isinstance(cards, list):  # carousel: unpublished photos attached to one post
                 ids = [graph('POST', f'{page}/photos', token, files={'source': ('card.png', c)}, published='false')['id'] for c in cards]
@@ -1059,11 +1072,18 @@ def main():
                     print('Story not posted:', e)
         except (RuntimeError, ValueError) as e:   # one bad post never stops the others
             print(e); failed += 1; continue
-        if isinstance(cards, dict): continue   # a Reel already carries the link in its description
-        try:  # the link goes in the first comment, which Facebook's feed favours over links in the post itself
-            graph('POST', f"{post.get('post_id') or post['id']}/comments", token, message=msg)
-        except RuntimeError as e:
-            print('Posted without the link comment:', e)
+        # the link goes in the first comment, which Facebook's feed favours over links in the post itself;
+        # a Reel also keeps it in its description until its comments are proven to work
+        targets = [post.get('post_id') or post['id']]
+        if isinstance(cards, dict):
+            if not reel_live(post['video'], token):
+                print('Reel not live yet; its link stays in the description only.'); continue
+            targets = list(dict.fromkeys(targets + [post['video']]))   # the Reel's post, then the video itself
+        for target in targets:
+            try:
+                graph('POST', f'{target}/comments', token, message=msg); print('Link comment posted.'); break
+            except RuntimeError as e:
+                print('Posted without the link comment:', e)
     if page and token:
         try:
             answer_comments(page, token, posts, datetime.now())
