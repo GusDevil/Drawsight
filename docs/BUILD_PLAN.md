@@ -270,9 +270,10 @@ it is held until re-verified.
 ## Next session: start here
 
 0. Writer and checker BUILT 2026-12-26 (`tools/writer.py`, `.github/workflows/writer.yml`, tests `tests/writer_test.py`),
-   off until the owner adds the ANTHROPIC_API_KEY secret (planned Jan 1) and sets a spending cap in the Anthropic Console.
-   Every 3 hours: applies `draft-approved` / `draft-rejected` labels; re-checks open policy holds with two models (Opus
-   writes, Sonnet checks; WRITER_MODEL / CHECKER_MODEL env to change), releases a hold only when both say nothing is
+   off until the owner saves the CLAUDE_CODE_OAUTH_TOKEN secret (made with `claude setup-token`; Claude Code on his Claude
+   Pro subscription, no API key or bill; shares his Pro usage, and a usage limit or sign-in error skips the run cleanly).
+   Every 3 hours: applies `draft-approved` / `draft-rejected` labels; re-checks open policy holds with two models (the
+   lighter CLAUDE_DAILY_MODEL writes, CLAUDE_REVIEW_MODEL checks; set in `.github/claude-models.env`), releases a hold only when both say nothing is
    affected, pulls affected queued posts, keeps the hold when site pages or forecast posts are affected; writes a new guide
    when fewer than 14 verified posts wait (4 a week max) from one watched official page, with word-for-word quotes,
    numbers backed by quotes, banned wording, card fit and an independent check. Drafts need approval until 20 in a row
@@ -313,7 +314,7 @@ it is held until re-verified.
   and low-supply alert; Reels (FB + IG) from guide carousels; IG Stories; click-counted links via the Worker; results
   tagged by kind/format/slot with a held-out check; 4 new verified guides (FSW 67 points, FST basics, tie-break rule,
   why cutoffs differ). Format and algorithm rulebook with sources in DECISIONS.md.
-- 2026-12-26 (later): writer and checker (off until ANTHROPIC_API_KEY, planned Jan 1); 8 new guides, independently fact-checked
+- 2026-12-26 (later): writer and checker (then planned on an API key; since moved to the Pro token, see item 0); 8 new guides, independently fact-checked
   by a separate agent against canada.ca with all corrections applied; durable post log and evergreen rotation; learning
   adoption and fatigue guard; Facebook Page Stories; Reel progress bar; what-next questions; 5 new official sources.
 - 2026-12-26 (night): site use counts, new forecast card designs, design QA, Facebook reach (post_total_media_view_unique),

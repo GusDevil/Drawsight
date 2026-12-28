@@ -1,5 +1,9 @@
 import json
+import os
+import stat
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from tools import writer
@@ -76,10 +80,6 @@ class Holds(unittest.TestCase):
 
 
 class Drafting(unittest.TestCase):
-    def test_off_without_a_key(self):
-        with mock.patch.dict('os.environ', {}, clear=True), mock.patch('sys.argv', ['writer.py']):
-            self.assertEqual(writer.main(), 0)
-
     def test_draft_queued_for_approval_then_automatic_after_20(self):
         draft = {**GOOD, 'body': 'IRCC says candidates who score 67 points or higher may qualify.'}
         passed = json.dumps({'verdict': 'pass', 'problems': []})
@@ -100,6 +100,90 @@ class Drafting(unittest.TestCase):
              mock.patch.object(writer, 'ask', side_effect=[json.dumps({**GOOD, 'body': 'Scores of 67 points or higher may qualify.'}),
                                                             json.dumps({'verdict': 'fail', 'problems': ['overstated']})]), \
              mock.patch.object(writer, 'demand_counts', lambda now: {}):
+            self.assertIsNone(writer.draft_guide(queue, {}, dry=False))
+        self.assertEqual(queue, [])
+
+
+# A stand-in for the `claude` CLI: records its arguments, stdin and environment, then answers as told (no network).
+FAKE = """#!/usr/bin/env python3
+import json, os, sys
+d = os.environ['FAKE_DIR']
+json.dump({'argv': sys.argv[1:], 'stdin': sys.stdin.read(), 'env': dict(os.environ), 'cwd': os.getcwd()}, open(d + '/call.json', 'w'))
+sys.stdout.write(open(d + '/answer.json').read()); sys.exit(int(open(d + '/exit').read()))
+"""
+
+
+class ClaudeCode(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        bin_ = Path(self.dir, 'claude'); bin_.write_text(FAKE); bin_.chmod(bin_.stat().st_mode | stat.S_IEXEC)
+        self.env = mock.patch.dict('os.environ', {'FAKE_DIR': self.dir, 'CLAUDE_CODE_OAUTH_TOKEN': 'tok', 'ANTHROPIC_API_KEY': 'paid-key'})
+        self.env.start(); self.addCleanup(self.env.stop)
+        for p in (mock.patch.object(writer, 'CLAUDE', str(bin_)), mock.patch.dict(writer.USED, {}, clear=True)):
+            p.start(); self.addCleanup(p.stop)
+
+    def answer(self, out, code=0):
+        Path(self.dir, 'answer.json').write_text(json.dumps(out)); Path(self.dir, 'exit').write_text(str(code))
+
+    def test_text_only_call_signed_in_with_the_pro_token(self):
+        self.answer({'type': 'result', 'subtype': 'success', 'is_error': False, 'stop_reason': 'end_turn', 'result': '{"ok": 1}',
+                     'modelUsage': {'claude-haiku-x': {'outputTokens': 9}}})
+        self.assertEqual(writer.ask('haiku', 'SYSTEM', 'the page'), '{"ok": 1}')
+        call = json.loads(Path(self.dir, 'call.json').read_text())
+        a = call['argv']
+        self.assertEqual((a[a.index('--model') + 1], a[a.index('--tools') + 1], a[a.index('--disallowedTools') + 1],
+                          a[a.index('--system-prompt') + 1], call['stdin']), ('haiku', '', '*', 'SYSTEM', 'the page'))
+        self.assertIn('-p', a); self.assertNotIn('--bare', a)            # bare mode would ignore the Pro token
+        self.assertEqual(call['env']['CLAUDE_CODE_OAUTH_TOKEN'], 'tok')
+        self.assertNotIn('ANTHROPIC_API_KEY', call['env'])               # a paid key would outrank the Pro token
+        self.assertNotEqual(Path(call['cwd']).resolve(), writer.ROOT)    # repo hooks or settings can't load
+        self.assertEqual(writer.USED, {'haiku': 'claude-haiku-x'})
+
+    def test_usage_limit_auth_errors_and_refusals_skip(self):
+        for out, code in (({'subtype': 'success', 'is_error': True, 'result': "You've hit your session limit"}, 1),
+                          ({'subtype': 'success', 'is_error': True, 'result': 'Login expired'}, 1),
+                          ({'subtype': 'success', 'is_error': False, 'stop_reason': 'refusal', 'result': ''}, 0),
+                          ({'subtype': 'error_during_execution', 'is_error': True}, 1)):
+            self.answer(out, code)
+            with self.assertRaises(writer.Skip): writer.ask('haiku', 's', 'u')
+        Path(self.dir, 'answer.json').write_text('not json')
+        with self.assertRaises(writer.Skip): writer.ask('haiku', 's', 'u')
+        with mock.patch.object(writer, 'CLAUDE', '/nonexistent/claude'), self.assertRaises(writer.Skip): writer.ask('haiku', 's', 'u')
+
+    def test_usage_limit_mid_hold_check_changes_nothing(self):
+        self.answer({'subtype': 'success', 'is_error': True, 'result': "You've hit your weekly limit"}, 1)
+        q = [{'tag': 'P', 'caption': 'P', 'sources': ['ircc_crs_criteria'], 'approved': True}]
+        issue = {'number': 7, 'body': 'Source: https://www.canada.ca/x.html\n<!-- sources=ircc_crs_criteria -->'}
+        writes = []
+        gh = lambda m, path, body=None: [issue] if m == 'GET' else writes.append((m, path))
+        st = {}
+        with mock.patch.object(writer, 'gh', gh), mock.patch.object(writer, 'fetch', lambda u: b'<main><p>page</p></main>'), \
+             mock.patch.object(writer.REGISTER.__class__, 'read_text', lambda self: '{}'), self.assertRaises(writer.Skip):
+            writer.check_holds(q, st, dry=False)
+        self.assertEqual((writes, q[0]['approved'], st.get('holds_checked')), ([], True, []))   # not pulled, not marked checked
+
+    def test_main_records_a_skip_and_exits_cleanly(self):
+        qf = Path(self.dir, 'queue.json'); qf.write_text('[]\n')
+        def stop(queue, st, dry): raise writer.Skip("You've hit your session limit")
+        with mock.patch.object(writer, 'QUEUE_FILE', qf), mock.patch.object(writer, 'gh', lambda *a, **k: []), \
+             mock.patch.object(writer, 'check_holds', stop), mock.patch.object(writer, 'draft_guide', lambda *a: self.fail('ran on')), \
+             mock.patch('sys.argv', ['writer.py']):
+            self.assertEqual(writer.main(), 0)
+        self.assertEqual(qf.read_text(), '[]\n')
+
+    def test_off_without_the_token_does_nothing(self):
+        with mock.patch.dict('os.environ', {}, clear=True), mock.patch.object(writer, 'gh', lambda *a, **k: self.fail('called GitHub')), \
+             mock.patch.object(writer, 'ask', lambda *a: self.fail('called Claude')), mock.patch('sys.argv', ['writer.py']):
+            self.assertEqual(writer.main(), 0)
+
+    def test_checker_on_the_same_model_as_the_writer_discards_the_draft(self):
+        draft = {**GOOD, 'body': 'IRCC says candidates who score 67 points or higher may qualify.'}
+        def ask(model, system, user):
+            writer.USED[model] = 'claude-sonnet-same'
+            return json.dumps(draft) if model == writer.WRITER_MODEL else json.dumps({'verdict': 'pass', 'problems': []})
+        queue = []
+        with mock.patch.object(writer, 'fetch', lambda u: PAGE.encode()), mock.patch.object(writer, 'page_lines', lambda b: PAGE.split('\n')), \
+             mock.patch.object(writer, 'ask', ask), mock.patch.object(writer, 'demand_counts', lambda now: {}):
             self.assertIsNone(writer.draft_guide(queue, {}, dry=False))
         self.assertEqual(queue, [])
 
