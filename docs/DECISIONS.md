@@ -280,5 +280,7 @@ Daily rhythm (Toronto time; hourly runs post at :23):
   300-char text + alt caption; Threads 500-char text; Instagram 4:5 card (+ Story for forecasts, rounds, news).
 - Runs: `.github/workflows/social.yml` hourly at :23 and after each machine run; concurrency group `social`.
 - Writes: content is written and verified in Claude sessions against IRCC (zero errors), then queued with sources.
-  From the API key on (Jan 1), the machine's writer (`tools/writer.py`) also drafts from official page text with automatic
-  quote, number, wording and fit checks plus an independent model check, and re-checks paused content.
+  Once the owner saves the CLAUDE_CODE_OAUTH_TOKEN secret (Claude Code signed in with his Claude Pro subscription, no API
+  bill), the machine's writer (`tools/writer.py`) also drafts from official page text with automatic quote, number,
+  wording and fit checks plus an independent model check, and re-checks paused content. Models: `.github/claude-models.env`
+  (lighter CLAUDE_DAILY_MODEL writes, CLAUDE_REVIEW_MODEL checks). A usage limit or sign-in error skips the run cleanly.
