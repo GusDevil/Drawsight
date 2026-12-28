@@ -1018,13 +1018,16 @@ def main():
                 Path(a.preview).mkdir(parents=True, exist_ok=True)
                 (Path(a.preview) / f"{re.sub(r'[^A-Za-z0-9]+', '-', tag)}.png").write_bytes(card())
             continue
+        msg = (f'Official IRCC announcement: {link}' if 'canada.ca' in link else f'Forecasts and your score chances: {link}' if re.search(r'(-draws|forecasts)\.html', link) else f'Our full forecast record: {link}' if 'record.html' in link else f'Details and official IRCC links: {link}')
+        msg = msg.replace(link, track(link, 'fb', tag, datetime.now()))
         try:
             cards = card()
             if isinstance(cards, dict):  # a Reel: start an upload session, send the video, publish
                 session = graph('POST', f'{page}/video_reels', token, upload_phase='start')
                 rupload(session['upload_url'], token, cards['video'])
+                # Facebook refuses comments on Reels, so the link goes in the description (owner, 2026-12-28: links in Reels with Meta One)
                 done = graph('POST', f'{page}/video_reels', token, video_id=session['video_id'], upload_phase='finish',
-                             video_state='PUBLISHED', description=caption)
+                             video_state='PUBLISHED', description=f"{re.sub(r'in the first comment', 'below', caption)}\n\n{msg}")
                 # a Reel's post_id comes back bare; comments need the full page_post id (bare one: error #12)
                 pid = str(done.get('post_id') or '')
                 post = {'id': (pid if '_' in pid else f"{page}_{pid}") if pid else session['video_id']}
@@ -1045,9 +1048,9 @@ def main():
                     print('Story not posted:', e)
         except (RuntimeError, ValueError) as e:   # one bad post never stops the others
             print(e); failed += 1; continue
+        if isinstance(cards, dict): continue   # a Reel already carries the link in its description
         try:  # the link goes in the first comment, which Facebook's feed favours over links in the post itself
-            msg = (f'Official IRCC announcement: {link}' if 'canada.ca' in link else f'Forecasts and your score chances: {link}' if re.search(r'(-draws|forecasts)\.html', link) else f'Our full forecast record: {link}' if 'record.html' in link else f'Details and official IRCC links: {link}')
-            graph('POST', f"{post.get('post_id') or post['id']}/comments", token, message=msg.replace(link, track(link, 'fb', tag, datetime.now())))
+            graph('POST', f"{post.get('post_id') or post['id']}/comments", token, message=msg)
         except RuntimeError as e:
             print('Posted without the link comment:', e)
     if page and token:
