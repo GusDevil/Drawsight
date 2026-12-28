@@ -487,6 +487,8 @@ class ReelLive(unittest.TestCase):
         self.assertTrue(reel_live('v', 't', get=lambda: next(steps), sleep=naps.append)); self.assertEqual(len(naps), 2)
         self.assertFalse(reel_live('v', 't', get=lambda: {'video_status': 'error'}, sleep=naps.append))
         self.assertFalse(reel_live('v', 't', tries=3, get=lambda: {'video_status': 'processing'}, sleep=lambda s: None))
+        def refused(): raise RuntimeError('Facebook refused GET v: HTTP 500')
+        self.assertFalse(reel_live('v', 't', get=refused, sleep=lambda s: None))
 
 
 class ForecastFill(unittest.TestCase):

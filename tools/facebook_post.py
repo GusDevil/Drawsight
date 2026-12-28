@@ -978,7 +978,10 @@ def reel_live(video_id, token, tries=36, wait=5, get=None, sleep=time.sleep):
     finish call; a comment sent before then is refused as 'does not exist'. True once publishing is complete."""
     get = get or (lambda: graph('GET', video_id, token, fields='status').get('status') or {})
     for _ in range(tries):
-        st = get()
+        try:
+            st = get()
+        except RuntimeError as e:   # a failed status check never stops the other posts; the description keeps the link
+            print('Reel status check failed:', e); return False
         if (st.get('publishing_phase') or {}).get('status') == 'complete' or st.get('video_status') == 'published': return True
         if st.get('video_status') == 'error' or 'error' in (st.get('processing_phase') or {}): return False
         sleep(wait)
