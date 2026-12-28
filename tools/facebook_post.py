@@ -422,7 +422,8 @@ def reel_items(queue, posted_text, entries, now, text='message', when='created_t
         firsts = [t.date() for e in entries if it['tag'] in (e.get(text) or '') and not (e.get(text) or '').startswith('Video: ')
                   if (t := local_time(e, when))] + ([date.fromisoformat(log[it['tag']])] if it['tag'] in log else [])
         if firsts and max(firsts) > now.date() - timedelta(days=REEL_AFTER_DAYS): continue
-        out.append({**it, 'tag': f"Video: {it['tag']}", 'caption': f"Video: {it.get('caption', it['tag'])}", 'label': f"{it['label']} video",
+        base = {k: v for k, v in it.items() if k not in ('at', 'extra')} if 'at' in it else it   # a post set for an hour is a one-off: its Reel joins the usual plan
+        out.append({**base, 'tag': f"Video: {it['tag']}", 'caption': f"Video: {it.get('caption', it['tag'])}", 'label': f"{it['label']} video",
                     'platforms': [p for p in it.get('platforms', FEED) if p in REEL_PLATFORMS], 'format': 'reel',
                     'priority': min(it.get('priority', 3), 5)})   # a post dated to its day (priority 9) doesn't make its Reel jump the queue
     return out
@@ -452,18 +453,19 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     same kind (label) twice in a row when another is available; higher priority (plus demand) first, then queue order."""
     queue = queue + reel_items(queue, posted_text, entries, now, text, when, log, platform)
     ready = ready_items(queue, posted_text, now, platform, log)
+    supply = len(ready)   # all verified content waiting, quizzes and posts set for a day or hour included, decides the extra slots
     quiz_today = planned_today(entries, [q['tag'] for q in queue if q.get('options')], now, text, when)
     ready = [it for it in ready if not it.get('options') or (now.hour in learned_quiz_hours(learned, platform) and not quiz_today)]
     learned = learned or {}
     cap = learned.get('daily_max', {}).get(platform, DAILY_MAX)
     if not ready or (cap and planned_today(entries, [''], now, text, when) >= cap): return []
     first = AFTERNOON if learned.get('slot', {}).get(platform) == 'afternoon' else MIDDAY   # results showed guides do better then
-    if now.hour in first and (extra := [it for it in ready if it.get('extra')]):   # owner, 2026-12-27: a dated post goes out on top of the day's plan
+    if extra := [it for it in ready if it.get('extra') and (now.hour >= it['at'] if 'at' in it else now.hour in first)]:   # owner, 2026-12-27: a dated post goes out on top of the day's plan; `at` (Toronto hour, owner 2026-12-28) sets its hour
         return [max(extra, key=lambda it: (it.get('priority', 3), -extra.index(it)))]
     ready = [it for it in ready if not it.get('extra')]
     if not ready: return []
-    active = [first, EVENING] + ([AFTERNOON] if first != AFTERNOON and len(ready) >= THIRD_SLOT_AT and now.isoweekday() != 7 else []) \
-             + ([NIGHT] if len(ready) >= FOURTH_SLOT_AT else [])   # Sunday afternoon: cutoff board; 21:xx is morning in South Asia
+    active = [first, EVENING] + ([AFTERNOON] if first != AFTERNOON and supply >= THIRD_SLOT_AT and now.isoweekday() != 7 else []) \
+             + ([NIGHT] if supply >= FOURTH_SLOT_AT else [])   # Sunday afternoon: cutoff board; 21:xx is morning in South Asia
     allowed = sum(now.hour >= w.start for w in active) if any(now.hour in w for w in active) else 0
     in_slots = [e for e in entries if (ts := local_time(e, when)) and ts.hour >= MORNING.start]   # a night-time launch adds to the day
     if planned_today(in_slots, [q['tag'] for q in queue if not q.get('extra')], now, text, when) >= allowed: return []

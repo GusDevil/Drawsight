@@ -4,7 +4,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from tools.facebook_post import DEMAND_TOPICS, explainer_card, posted_today_from, queue_due, topics_of
+from tools.facebook_post import DEMAND_TOPICS, explainer_card, posted_today_from, queue_due, reel_items, topics_of
 from tools.instagram_post import ig_caption
 from work.model_lab.source_monitor import SOURCES
 
@@ -508,6 +508,16 @@ class ForecastFill(unittest.TestCase):
         reel = reel_items([item], 'Dated', [], now, log={'Dated': '2026-12-29'})
         self.assertEqual([r['priority'] for r in reel], [5])
         self.assertEqual([r['priority'] for r in reel_items([item], '', [], now, platform='youtube')], [5])   # VIDEO_ONLY too
+
+    def test_a_post_set_for_an_hour_waits_for_it_and_its_reel_joins_the_usual_plan(self):
+        mon = lambda h: datetime(2026, 12, 28, h, 23)
+        plain = {'tag': 'Planned A', 'label': 'Guide', 'after': '2026-12-26', 'approved': True}
+        timed = {'tag': 'Timed', 'label': 'Guide', 'after': '2026-12-26', 'approved': True, 'extra': True, 'at': 14,
+                 'slides': [{'title': 't', 'points': ['p']}]}
+        self.assertEqual(queue_due([plain, timed], '', [], mon(12))[0]['tag'], 'Planned A')
+        self.assertEqual(queue_due([plain, timed], 'Planned A', [], mon(14))[0]['tag'], 'Timed')
+        reel = reel_items([timed], 'Timed', [{'message': 'Timed\nx', 'created_time': '2026-12-20T15:00:00+00:00'}], mon(10))[0]
+        self.assertNotIn('at', reel); self.assertNotIn('extra', reel)
 
     def test_extra_posts_go_out_on_top_of_the_days_plan(self):
         tue = lambda h: datetime(2026, 12, 29, h, 23)

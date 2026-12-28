@@ -353,7 +353,9 @@
       }
     ],
     "hook": "Four parts, one new factor since November 3, and how to work out your own score. Swipe for the details.",
-    "question": "Which part of the CRS score would you like explained next?"
+    "question": "Which part of the CRS score would you like explained next?",
+    "extra": true,
+    "at": 10
   },
   {
     "tag": "Express Entry proof of funds: how much you need",
@@ -415,7 +417,9 @@
       }
     ],
     "hook": "Who needs it, how much for your family size, and what counts. Swipe for the details.",
-    "evergreen": true
+    "evergreen": true,
+    "extra": true,
+    "at": 14
   },
   {
     "tag": "Messages \"from IRCC\" on social media? Read this",
@@ -439,7 +443,9 @@
     "topics": [
       "scams"
     ],
-    "evergreen": true
+    "evergreen": true,
+    "extra": true,
+    "at": 20
   },
   {
     "tag": "Express Entry documents to start gathering now",
