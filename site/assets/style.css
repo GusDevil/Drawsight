@@ -595,3 +595,18 @@ a.g-res:hover .g-go { opacity: 1; text-decoration: underline; }
 .g-cats { display: flex; flex-wrap: wrap; gap: 6px; }
 .g-cats .pill { min-height: 38px; font-size: 14px; }
 .g-cats .pill[aria-pressed="true"] { background: var(--you); border-color: var(--you); color: #fff; }
+/* follow links and email signup (footer, home and forecasts, alerts page) */
+.follow-links { display: inline-flex; flex-wrap: wrap; gap: 6px 14px; vertical-align: middle; }
+.follow-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.follow-links svg { width: 20px; height: 20px; flex: none; }
+.follow-cta { padding-bottom: 8px; }
+.footer-follow { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); max-width: 80ch; }
+.footer-follow b { color: var(--ink); }
+.signup { display: grid; gap: 8px; max-width: 60ch; margin: 12px 0; }
+.signup-row { display: flex; gap: 8px; }
+.signup-row input { flex: 1; min-width: 0; }
+.signup-consent { display: flex; align-items: flex-start; gap: 2px; }
+.signup-consent input { margin-top: 4px; flex: none; }
+.signup-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.signup-msg:empty { display: none; }
+.signup-msg { font-weight: 700; color: var(--ink); margin: 0; }

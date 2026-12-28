@@ -5,7 +5,7 @@ const fs = require('node:fs');
 (async () => {
   const source = fs.readFileSync('worker/index.js');
   const mod = await import('data:text/javascript;base64,' + source.toString('base64'));
-  const {verifyGithubToken, cards, state, go, hit, heartbeat} = mod;
+  const {verifyGithubToken, cards, state, go, hit, heartbeat, subscribe, unsubscribe, CONSENT} = mod;
   const pair = await crypto.subtle.generateKey({name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256'}, true, ['sign', 'verify']);
   const jwk = {...await crypto.subtle.exportKey('jwk', pair.publicKey), kid: 'k1'};
   const keys = async () => [jwk];
@@ -73,6 +73,78 @@ const fs = require('node:fs');
   assert.equal((await beacon('', 'Mozilla/5.0', 'GET')).status, 405);
   const v = Object.values(JSON.parse(store.get('state/visits.json')))[0];
   assert.deepEqual(v, {'view/calculator/fb': 1, 'calc/calculator/fb': 1, 'view/calculator/other': 1});
+
+  // email signup: strict input, same origin only, honeypot and robots ignored, duplicates kept once, no IP, unsubscribe by token
+  const r2 = new Map(); let etagN = 0, racing = 0;
+  const signupEnv = {CARDS: {
+    async get(k) { return r2.has(k) ? {body: r2.get(k).body, etag: r2.get(k).etag} : null; },
+    async put(k, body, opts = {}) {
+      if (racing > 0) { racing--; r2.set(k, {body: r2.get(k).body, etag: 'other-' + (++etagN)}); }   // someone else wrote first
+      if (opts.onlyIf && (!r2.has(k) || r2.get(k).etag !== opts.onlyIf.etagMatches)) return null;
+      r2.set(k, {body, etag: 'e' + (++etagN)}); return {};
+    }}};
+  const version = Object.keys(CONSENT)[0];
+  const form = fields => new URLSearchParams({email: 'Ana@Example.ca', consent: 'yes', v: version, page: '/forecasts.html', ...fields}).toString();
+  const signup = (body, {origin = 'https://example.test', ua = 'Mozilla/5.0', json = true, type = 'application/x-www-form-urlencoded', method = 'POST', env: e = signupEnv} = {}) => {
+    const url = new URL('https://example.test/subscribe');
+    const headers = {'user-agent': ua, 'content-type': type, ...(json ? {accept: 'application/json'} : {}), ...(origin ? {origin} : {})};
+    return subscribe(new Request(url, {method, body: method === 'POST' ? body : undefined, headers}), e, url);
+  };
+  const list = () => JSON.parse(r2.get('state/subscribers.json').body);
+  let res = await signup(form({}));
+  assert.equal(res.status, 200); assert.equal(res.headers.get('cache-control'), 'no-store');
+  const ok = await res.json();
+  assert.deepEqual(ok, {ok: true, message: "You're on the list. We'll start sending round alerts and weekly forecasts soon."});
+  const entry = list()['ana@example.ca'];
+  assert.deepEqual(Object.keys(entry).sort(), ['consent_at', 'consent_version', 'method', 'page', 'token']);
+  assert.equal(entry.consent_version, version); assert.equal(entry.page, '/forecasts.html'); assert.match(entry.token, /^[0-9a-f]{32}$/);
+  assert.ok(Math.abs(Date.parse(entry.consent_at) - Date.now()) < 60000);
+  res = await signup(form({email: 'ana@example.ca', page: '/evil"<x>'}));
+  assert.deepEqual(await res.json(), ok, 'a repeat signup reads the same as a new one');
+  assert.equal(list()['ana@example.ca'].token, entry.token, 'the first consent record is kept');
+  for (const [fields, why] of [[{consent: ''}, 'unticked'], [{v: '1999-01-01'}, 'unknown wording'], [{email: 'not-an-email'}, 'bad email'],
+    [{email: 'a@b'}, 'no dot'], [{email: 'x'.repeat(250) + '@b.ca'}, 'too long'], [{email: 'a b@c.ca'}, 'space'], [{email: '<script>@x.ca'}, 'markup']]) {
+    res = await signup(form(fields));
+    assert.equal(res.status, 400, why);
+    const body = await res.json();
+    assert.equal(body.ok, false, why); assert.doesNotMatch(JSON.stringify(body), /script|not-an-email|1999/, 'never echoes input');
+  }
+  assert.equal((await signup(form({}), {origin: 'https://evil.example'})).status, 403, 'other sites cannot post');
+  assert.equal((await signup(form({}), {origin: null})).status, 403, 'no origin and no same-origin fetch header');
+  assert.equal((await signup(JSON.stringify({email: 'a@b.ca'}), {type: 'application/json'})).status, 415);
+  assert.equal((await signup(form({email: 'big@example.ca', pad: 'x'.repeat(3000)}))).status, 413);
+  assert.equal((await signup(null, {method: 'GET'})).status, 405);
+  await signup(form({email: 'bot@example.ca', website: 'http://spam.example'}));
+  await signup(form({email: 'crawler@example.ca'}), {ua: 'Googlebot/2.1'});
+  assert.deepEqual(Object.keys(list()), ['ana@example.ca'], 'honeypot and robots are not stored');
+  res = await signup(form({email: 'ben@example.ca'}), {json: false});
+  assert.equal(res.status, 200); assert.match(res.headers.get('content-type'), /text\/html/);
+  assert.match(await res.text(), /You're on the list/);
+  racing = 2;   // two other writes land between read and write: the signup retries and nobody is dropped
+  assert.equal((await signup(form({email: 'cy@example.ca'}))).status, 200);
+  assert.deepEqual(Object.keys(list()).sort(), ['ana@example.ca', 'ben@example.ca', 'cy@example.ca']);
+  racing = 9;
+  assert.equal((await signup(form({email: 'dee@example.ca'}))).status, 503, 'gives up after five tries');
+  racing = 0;
+  assert.equal((await signup(form({}), {env: {}})).status, 503);
+  const fullEnv = {CARDS: {async get() { return {body: JSON.stringify(Object.fromEntries(Array.from({length: 5000}, (_, i) => [`u${i}@x.ca`, {}]))), etag: 'f'}; },
+    async put() { throw new Error('must not write'); }}};
+  assert.equal((await signup(form({email: 'new@example.ca'}), {env: fullEnv})).status, 503, 'the list is capped');
+  const leave = (token, method = 'POST') => { const url = new URL('https://example.test/unsubscribe?token=' + token); return unsubscribe(new Request(url, {method}), signupEnv, url); };
+  res = await leave(entry.token, 'GET');
+  assert.equal(res.status, 200); assert.match(await res.text(), /method="post"/); assert.ok(list()['ana@example.ca'], 'opening the link removes nobody');
+  assert.equal((await leave(entry.token)).status, 200);
+  assert.equal(list()['ana@example.ca'], undefined, 'unsubscribed');
+  assert.equal((await leave('f'.repeat(32))).status, 200, 'an unknown token reads the same');
+  assert.equal((await leave('nope')).status, 400);
+  assert.equal((await leave(entry.token, 'PUT')).status, 405);
+  // the forms show the exact consent wording the worker records
+  const appJs = fs.readFileSync('site/assets/app.js', 'utf8'), alerts = fs.readFileSync('site/alerts.html', 'utf8');
+  const shown = appJs.match(/consent: \{v: '([^']+)', text: '([^']+)'\}/);
+  assert.equal(CONSENT[shown[1]], shown[2], 'app.js consent wording differs from worker/index.js');
+  assert.ok(alerts.includes(`name="v" value="${shown[1]}"`) && alerts.includes(CONSENT[shown[1]]), 'alerts.html consent wording differs');
+  const wrangler = fs.readFileSync('wrangler.jsonc', 'utf8');
+  assert.ok(wrangler.includes('"/subscribe"') && wrangler.includes('"/unsubscribe"'), 'signup routes must run in the worker');
   // heartbeat: starts only stale, idle workflows, and only with its token
   const calls = [];
   const fakeGitHub = runs => async (url, init = {}) => {

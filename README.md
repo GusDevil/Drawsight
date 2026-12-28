@@ -50,6 +50,8 @@
   This GitHub-hosted check is separate from the machine job, but it is not an independent external uptime monitor.
 - `HOSTING-GUIDE.md`: how to put it online, AdSense, taxes, upkeep.
 - `tools/set_domain.py`: change the domain and contact email everywhere in one command.
+- `tools/set_social.py`: set the Telegram, Facebook and Instagram follow links (one place; empty shows no link). Email signups
+  are stored privately by the Worker's `/subscribe` route; see HOSTING-GUIDE.md, "Follow links and the email list".
 - Domain: expressentrydrawsight.com (contact@expressentrydrawsight.com).
 
 Run locally (Linux or Mac with Python 3.13): `pip install -r requirements.txt && bash setup_paths.sh && python3 work/pipeline/run_pipeline.py --refresh`

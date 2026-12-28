@@ -82,6 +82,21 @@ The site is already set up for **expressentrydrawsight.com** and **contact@expre
 
 Check: `https://expressentrydrawsight.com` opens the site with a padlock, and an email to contact@expressentrydrawsight.com arrives in your inbox.
 
+### Follow links and the email list
+
+- **Follow links** (Telegram, Facebook, Instagram) show in the footer of every page, on the home and forecasts pages and on
+  `alerts.html`. They live in one place, `social:` in `site/assets/app.js`. Set them, then commit and push:
+  `python3 tools/set_social.py --telegram https://t.me/<channel> --facebook https://www.facebook.com/<page> --instagram https://www.instagram.com/<account>/`
+  A platform you leave out keeps its address; `--facebook ""` removes one. An empty address shows no link at all.
+- **Email signups** go through `/subscribe` (worker/index.js) into the private `state/subscribers.json` in the `drawsight-cards`
+  R2 bucket (no new service or setting). Each entry keeps the email, when consent was given, the consent wording version, the page
+  and an unsubscribe token; no IP address. Only this repository's GitHub Actions can read it, through `/state/subscribers.json`.
+  The list is capped at 5,000 addresses. Nothing sends email yet: when sending starts, every email needs DrawSight's name, a mailing
+  address and contact details, and the link `https://expressentrydrawsight.com/unsubscribe?token=<the entry's token>`
+  (also usable as the one-click `List-Unsubscribe` address). Act on any unsubscribe by email within 10 business days (CASL).
+- **Changing the consent wording**: add a new version to `CONSENT` in worker/index.js (never edit an old one: it is the record of
+  what people agreed to), then use that version and text in `site/assets/app.js` and `site/alerts.html`. The tests check all three match.
+
 ## 5. Tell Google the site exists (10 minutes)
 
 1. search.google.com/search-console > **Add property > Domain** > your domain. Verify with the DNS record it shows
