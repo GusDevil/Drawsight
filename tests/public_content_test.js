@@ -241,5 +241,32 @@ const vm = require('node:vm');
   assert.match(main.innerHTML, /id="calculator-results"/);
   assert.match(main.innerHTML, /href="#calc"/);
   assert.match(main.innerHTML, /id="calc"/);
+  // follow links and email signup: in the footer of every page (built by app.js), empty addresses never become links
+  for (const file of fs.readdirSync('site').filter(name => name.endsWith('.html') && name !== '404.html')) {
+    assert.match(fs.readFileSync(`site/${file}`, 'utf8'), /<script src="assets\/app\.js\?v=\d+" defer><\/script>/, `${file}: no footer without app.js`);
+  }
+  const appSource = fs.readFileSync('site/assets/app.js', 'utf8');
+  assert.match(appSource, /<div class="footer-follow">\$\{followHtml\(\)/, 'footer must carry the follow links');
+  assert.match(appSource, /signupHtml\('ft'\)/, 'footer must carry the signup form');
+  assert.match(appSource, /<a href="alerts\.html">Email alerts<\/a><\/nav>/);
+  assert.ok(sitemap.includes('https://expressentrydrawsight.com/alerts.html'));
+  const followWindow = {};
+  vm.runInNewContext(appSource, {window: followWindow, location: {pathname: '/forecasts.html', search: ''},
+    document: {addEventListener() {}, querySelector: () => null, querySelectorAll: () => []}});
+  const {followHtml, signupHtml, SITE} = followWindow.DS;
+  Object.assign(SITE.social, {telegram: '', facebook: '', instagram: ''});
+  assert.equal(followHtml(), '', 'empty addresses render nothing');
+  SITE.social.telegram = 'https://t.me/example'; SITE.social.facebook = 'javascript:alert(1)';
+  const links = followHtml();
+  assert.equal((links.match(/<a /g) || []).length, 1);
+  assert.match(links, /<a href="https:\/\/t\.me\/example" rel="me noopener"><svg[^>]*aria-hidden="true"[\s\S]*<span>Telegram<\/span><\/a>/);
+  const signupForm = signupHtml('t');
+  assert.match(signupForm, /<form class="signup" method="post" action="\/subscribe"/, 'works without JavaScript');
+  assert.match(signupForm, /<input type="checkbox" name="consent" value="yes" required>/);
+  assert.doesNotMatch(signupForm, /checked/, 'consent box starts unticked');
+  assert.ok(signupForm.includes(SITE.consent.text) && /unsubscribe at any time/.test(SITE.consent.text) && /contact@/.test(SITE.consent.text));
+  assert.match(signupForm, /name="page" value="\/forecasts\.html"/);
+  assert.match(signupForm, /<label for="t-email">/);
+  assert.doesNotMatch(signupForm + fs.readFileSync('site/alerts.html', 'utf8'), /guarantee|don't miss|hurry|last chance/i, 'no promised outcomes or false urgency');
   console.log('Customer-facing explanations passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });
