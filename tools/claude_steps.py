@@ -19,6 +19,8 @@ a check that ran on the writer's model counts as failed):
    each with exactly the template line's numbers; the hook (owner's opening) and the end lines (source, not advice) stay
    as written. Saved in machine state reel_scripts by the template script's key; motion_reel.scripted() uses them at
    render time only if splice() and the Reel's own number guard pass again, otherwise the template lines.
+3b. reel_subtitles: the lines of posted Facebook Reels in each other live language (tools/subtitles.py), every number as in
+   the English, checked by the second model; saved in machine state 'subtitles', where the next Facebook run sends them.
 4. hook_variants: 2 alternative cover lines for approved English carousels that have none yet, numbers only from the item,
    checked by the second model, saved as the item's `hooks` (the A/B openings that rotate by day, facebook_post.cover_hook).
    The verified tag, caption and slides are never changed.
@@ -44,7 +46,7 @@ from writer import BANNED, Skip, norm, numbers, parse_json  # noqa: E402
 
 NOTES = ROOT / 'content/surprise_notes.json'
 SITE = ROOT / 'site'
-DEFAULTS = {'calls_per_run': 10, 'story_days': 2, 'stories_per_run': 3, 'story_retry_days': 7, 'reel_scripts_per_run': 4,
+DEFAULTS = {'calls_per_run': 10, 'story_days': 2, 'stories_per_run': 3, 'story_retry_days': 7, 'reel_scripts_per_run': 4, 'subtitle_lines_per_run': 40,
             'hook_items_per_run': 3, 'care_failed_runs': 5, 'care_changes': 6, 'keep_days': 14}
 LINKISH = re.compile(r'https?:|www\.|\.com\b|[@#]', re.I)
 
@@ -313,6 +315,42 @@ def reel_scripts(c):
     return 'ran'
 
 
+# ---------- 3b. Reel subtitles ----------
+
+SUBS = ("You translate the spoken lines of short DrawSight videos (an independent Express Entry information site: not IRCC, not "
+        "immigration advice) into subtitles. You get {\"<language code>\": [English lines]}. Translate every line into that language "
+        "(fr: Canadian French with IRCC's own French terms, e.g. Entrée express, note limite, ronde d'invitations; hi: Hindi in "
+        "Devanagari; zh: Simplified Chinese). Keep official names, acronyms and program names as IRCC writes them in that language "
+        "(in Hindi and Chinese keep them in English). Keep every number exactly; add, drop or soften nothing; short enough to read "
+        "as a subtitle. Answer only with JSON: {\"<language code>\": {\"<English line>\": \"<translation>\"}}.")
+
+
+def reel_subtitles(c):
+    """Subtitles for the Facebook Reels waiting in machine state 'subtitles' (tools/subtitles.py): each English line still
+    missing in a live language, translated with the same numbers and checked by the second model; a line that fails stays
+    missing and is asked again in a week (the Reel gets that language once all its lines pass)."""
+    import subtitles
+    state, tried = subtitles.load(get_state('subtitles')), recently(c, 'subs_tried')
+    want = {code: [t for t in lines if f'{code}:{t}' not in tried][:c.cfg['subtitle_lines_per_run']] for code, lines in subtitles.missing(state).items()}
+    want = {k: v for k, v in want.items() if v}
+    if not want: return 'idle'
+    got = parse_json(c.budget.ask(writer.WRITER_MODEL, SUBS, json.dumps(want, ensure_ascii=False)))
+    pieces = {}
+    for code, lines in want.items():
+        for i, t in enumerate(lines):
+            tried[f'{code}:{t}'] = c.now.date().isoformat()
+            new = (got.get(code) or {}).get(t)
+            if isinstance(new, str) and new.strip() and subtitles.numbers(new) == subtitles.numbers(t) and not LINKISH.search(new):
+                pieces[f'{code}:{i}'] = {'new': ' '.join(new.split()), 'original': t, 'note': f'a subtitle translation into {code}'}
+    ok = verified(c, pieces)
+    for k in ok:
+        code, i = k.split(':', 1)
+        state['tr'].setdefault(code, {})[want[code][int(i)]] = pieces[k]['new']
+    print(f"Reel subtitles: {len(ok)} of {sum(map(len, want.values()))} lines translated and checked.")
+    if not c.dry: put_state('subtitles', {**(get_state('subtitles') or {}), 'tr': state['tr']})   # pending is the posting runs' part
+    return 'ran'
+
+
 # ---------- 4. cover-line A/B variants ----------
 
 HOOKS = ("You write alternative cover lines for DrawSight carousels (an independent Express Entry information site: not IRCC, not "
@@ -492,7 +530,7 @@ def care_review(c, wk):
 
 # ---------- run ----------
 
-STEPS = (story_fills, surprise_notes, reel_scripts, hook_variants, care_failures, care_ircc, care_review)
+STEPS = (story_fills, surprise_notes, reel_scripts, reel_subtitles, hook_variants, care_failures, care_ircc, care_review)
 
 
 def run_all(queue, notes, st, dry=False, now=None, site=SITE, steps=STEPS):
