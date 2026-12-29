@@ -1,0 +1,34 @@
+{
+  "_about": "DrawSight's languages besides English. Chosen from IRCC's Express Entry Year-End Report 2024 (Table 15a: invitations by country of citizenship, the latest published, checked Dec 29, 2026) and Statistics Canada's 2021 census language data. Status: 'review' builds the pages with a 'not yet checked' notice, hidden from search engines, the language switch and the sitemap, and keeps this language's social posts and subtitles off; 'live' after a native speaker has checked every page and string (record who and when). 'planned' builds nothing. tools/build_languages.py reads this file.",
+  "pages": {
+    "index": {"kind": "hub"},
+    "calculator": {"kind": "calculator"},
+    "forecasts": {"kind": "forecasts"},
+    "immigration-scams": {"kind": "guide"},
+    "how-to-calculate-crs": {"kind": "guide"},
+    "crs-cutoff-guide": {"kind": "guide"},
+    "express-entry-programs": {"kind": "guide"},
+    "express-entry-process": {"kind": "guide"},
+    "express-entry-documents": {"kind": "guide"},
+    "proof-of-funds": {"kind": "guide"}
+  },
+  "languages": [
+    {"code": "fr", "locale": "fr-CA", "fb_locale": "fr_CA", "name": "Français", "english_name": "French", "dir": "ltr", "status": "review",
+     "why": "Canada's other official language; 25% of 2024 invitations went to candidates with French-language points; Cameroon (2nd), Morocco, Algeria and France are in the top 10 countries of citizenship.",
+     "reviewed_by": null, "reviewed_on": null},
+    {"code": "hi", "locale": "hi-IN", "fb_locale": "hi_IN", "name": "हिन्दी", "english_name": "Hindi", "dir": "ltr", "status": "review",
+     "why": "India is the top country of citizenship for invitations (43,004 of 98,903 in 2024); Hindi is India's most widely spoken language.",
+     "reviewed_by": null, "reviewed_on": null},
+    {"code": "zh", "locale": "zh-Hans", "fb_locale": "zh_CN", "name": "简体中文", "english_name": "Chinese (Simplified)", "dir": "ltr", "status": "review",
+     "why": "China is 4th for invitations in 2024 (3,689) and 3rd in 2022 and 2023.",
+     "reviewed_by": null, "reviewed_on": null},
+    {"code": "pa", "locale": "pa-IN", "fb_locale": "pa_IN", "name": "ਪੰਜਾਬੀ", "english_name": "Punjabi", "dir": "ltr", "status": "planned",
+     "why": "Many Indian candidates and their families in Canada speak Punjabi.", "reviewed_by": null, "reviewed_on": null},
+    {"code": "ar", "locale": "ar", "fb_locale": "ar_AR", "name": "العربية", "english_name": "Arabic", "dir": "rtl", "status": "planned",
+     "why": "Morocco (6th) and Algeria (7th) in 2024; many of these candidates also read French.", "reviewed_by": null, "reviewed_on": null},
+    {"code": "fa", "locale": "fa-IR", "fb_locale": "fa_IR", "name": "فارسی", "english_name": "Persian", "dir": "rtl", "status": "planned",
+     "why": "Iran is 8th in 2024 and 5th in 2022 and 2023.", "reviewed_by": null, "reviewed_on": null},
+    {"code": "ur", "locale": "ur-PK", "fb_locale": "ur_PK", "name": "اردو", "english_name": "Urdu", "dir": "rtl", "status": "planned",
+     "why": "Pakistan is 9th in 2024 and 7th in 2023.", "reviewed_by": null, "reviewed_on": null}
+  ]
+}

@@ -17,6 +17,18 @@
   };
   window.SITE = SITE;
 
+  // ---------- languages (i18n/languages.json; tools/build_languages.py writes the translated pages) ----------
+  // A translated page loads assets/i18n/<code>.js first, which sets DS_I18N and DS_T. English pages load neither,
+  // so T() gives back the English text unchanged and LIVE stays empty until a language is checked and live.
+  const I18N = window.DS_I18N || null;
+  const LANG = I18N ? I18N.lang : 'en';
+  const LOC = I18N ? I18N.locale : 'en-CA';
+  const T = window.DS_T || ((s, v) => v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s);
+  const UP = I18N ? '../' : '';   // translated pages sit one folder down (/fr/, /hi/, /zh/)
+  const link = h => !I18N || I18N.pages.includes(h.split(/[?#]/)[0].replace(/\.html$/, '')) ? h : UP + h;
+  // Live languages and the pages each has, written by tools/build_languages.py: [[code, name, [pages]], ...].
+  const LIVE = [];
+
   // ---------- helpers ----------
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
@@ -24,15 +36,16 @@
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const D = s => new Date(String(s).slice(0, 10) + 'T12:00:00Z');
-  const fmtDate = (s, opt) => { if (!s) return ''; const d = D(s); return (opt === 'day' ? DAYS[d.getUTCDay()].slice(0, 3) + ' ' : '') + MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + (opt === 'y' ? ', ' + d.getUTCFullYear() : ''); };
-  const fmtRange = (a, b) => { const x = D(a), y = D(b); return x.getUTCMonth() === y.getUTCMonth() ? `${MON[x.getUTCMonth()]} ${x.getUTCDate()} to ${y.getUTCDate()}, ${y.getUTCFullYear()}` : `${fmtDate(a)} to ${fmtDate(b, 'y')}`; };
+  const intlDate = (d, o) => new Intl.DateTimeFormat(LOC, Object.assign({timeZone: 'UTC', month: 'short', day: 'numeric'}, o)).format(d);
+  const fmtDate = (s, opt) => { if (!s) return ''; const d = D(s); if (I18N) return intlDate(d, Object.assign(opt === 'day' ? {weekday: 'short'} : {}, opt === 'y' ? {year: 'numeric'} : {})); return (opt === 'day' ? DAYS[d.getUTCDay()].slice(0, 3) + ' ' : '') + MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + (opt === 'y' ? ', ' + d.getUTCFullYear() : ''); };
+  const fmtRange = (a, b) => { const x = D(a), y = D(b); if (I18N) return new Intl.DateTimeFormat(LOC, {timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric'}).formatRange(x, y); return x.getUTCMonth() === y.getUTCMonth() ? `${MON[x.getUTCMonth()]} ${x.getUTCDate()} to ${y.getUTCDate()}, ${y.getUTCFullYear()}` : `${fmtDate(a)} to ${fmtDate(b, 'y')}`; };
   const pct = p => p == null ? '' : (p < 0.01 && p > 0 ? '<1%' : p > 0.99 && p < 1 ? '>99%' : Math.round(p * 100) + '%');
-  const n0 = x => x == null ? '' : Math.round(x).toLocaleString('en-CA');
-  const n1 = x => x == null ? '' : (Math.round(x * 10) / 10).toLocaleString('en-CA');
+  const n0 = x => x == null ? '' : Math.round(x).toLocaleString(LOC);
+  const n1 = x => x == null ? '' : (Math.round(x * 10) / 10).toLocaleString(LOC);
   const addDays = (s, k) => { const d = D(s); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); };
   const cache = {};
   async function data(name) {
-    if (!cache[name]) cache[name] = fetch('data/' + name + '.json', {cache: 'no-cache'}).then(r => {
+    if (!cache[name]) cache[name] = fetch(UP + 'data/' + name + '.json', {cache: 'no-cache'}).then(r => {
       if (name === 'challenger' && r.status === 204) return null;
       if (!r.ok) throw new Error(name + ' ' + r.status);
       return r.json();
@@ -96,10 +109,10 @@
     const tot = withP.reduce((t, r) => t + r.p_size, 0);
     return withP.reduce((t, r) => t + r.p_size * pInvited(score, r), 0) / tot;
   }
-  const typeName = t => ({Healthcare: 'Healthcare and social services', CEC: 'Canadian Experience Class', PNP: 'Provincial Nominee Program', French: 'French-language proficiency',
+  const typeName = t => T({Healthcare: 'Healthcare and social services', CEC: 'Canadian Experience Class', PNP: 'Provincial Nominee Program', French: 'French-language proficiency',
     STEM: 'STEM', Trades: 'Trades', Education: 'Education', Transport: 'Transport', Physicians: 'Physicians (Canadian experience)', SeniorManagers: 'Senior managers (Canadian experience)',
     Researchers: 'Researchers (Canadian experience)', Military: 'Skilled military recruits', General: 'General', FSW: 'Federal Skilled Worker', FST: 'Federal Skilled Trades', Agriculture: 'Agriculture (retired)'}[t] || t);
-  const confLabel = c => ({high: 'Tested model', medium: 'Partly tested', low: 'Rough guide', none: 'Not modelled'}[c] || c);
+  const confLabel = c => T({high: 'Tested model', medium: 'Partly tested', low: 'Rough guide', none: 'Not modelled'}[c] || c);
 
   // ---------- ruler: CRS scale with forecast band, centre, your score ----------
   function ruler(row, you, opts) {
@@ -169,16 +182,16 @@
   const NAV = [['index.html', 'This week'], ['forecasts.html', 'Forecasts'], ['calculator.html', 'CRS & eligibility'], ['explore.html', 'Draw explorer'], ['lookback.html', 'Look back'],
                ['pool.html', 'The pool'], ['record.html', 'Track record'], ['how.html', 'How it works']];
   function statusHtml(m) {
-    const rev = (m.review || []).length ? '<span class="flag">Some forecasts are under review.</span>' : '';
-    return `<span class="indep">Independent. Not IRCC or the Government of Canada.</span><span>Latest IRCC round: <b>#${m.last_round.n}</b> ${esc(typeName(m.last_round.type))}, ${fmtDate(m.last_round.date, 'y')}, cutoff <b>${m.last_round.cutoff}</b></span><span>Model updated ${esc(fmtDate(m.updated.slice(0, 10)))} at ${esc(m.updated.slice(11, 16))} ET</span>${rev}${(m.fetch_failures || 0) >= 2 && m.feed_fail_since ? `<span>IRCC's data feed hasn't answered since ${esc(fmtDate(m.feed_fail_since.slice(0, 10)))} at ${esc(m.feed_fail_since.slice(11, 16))} ET. We keep checking every hour; a round IRCC published since then may not show yet.</span>` : ''}`;
+    const rev = (m.review || []).length ? `<span class="flag">${T('Some forecasts are under review.')}</span>` : '';
+    return `<span class="indep">${T('Independent. Not IRCC or the Government of Canada.')}</span><span>${T('Latest IRCC round: <b>#{n}</b> {type}, {date}, cutoff <b>{cutoff}</b>', {n: m.last_round.n, type: esc(typeName(m.last_round.type)), date: fmtDate(m.last_round.date, 'y'), cutoff: m.last_round.cutoff})}</span><span>${T('Model updated {date} at {time} ET', {date: esc(fmtDate(m.updated.slice(0, 10))), time: esc(m.updated.slice(11, 16))})}</span>${rev}${(m.fetch_failures || 0) >= 2 && m.feed_fail_since ? `<span>${T("IRCC's data feed hasn't answered since {date} at {time} ET. We keep checking every hour; a round IRCC published since then may not show yet.", {date: esc(fmtDate(m.feed_fail_since.slice(0, 10))), time: esc(m.feed_fail_since.slice(11, 16))})}</span>` : ''}`;
   }
   function headerHtml(here, meta) {
     const logo = `<svg viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="brand-badge" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#263F61"/><stop offset="1" stop-color="#0F2347"/></linearGradient></defs><rect x="3" y="3" width="122" height="122" rx="31" fill="url(#brand-badge)"/><rect x="4" y="4" width="120" height="120" rx="30" fill="none" stroke="#8DA4BC" stroke-opacity=".38" stroke-width="2"/><path d="M37 30h25c22 0 38 13 38 34S84 98 62 98H37Z" fill="none" stroke="#FFFEFB" stroke-width="8" stroke-linejoin="round"/><path d="M76 56l2-3 M80 58l3-3 M84 61l3-2" fill="none" stroke="#FFFEFB" stroke-width="1.7" stroke-linecap="round"/><path d="M48 64c6-6 12-9 20-9s14 3 20 9c-6 6-12 9-20 9s-14-3-20-9Z" fill="#FFFEFB"/><circle cx="68" cy="64" r="6.5" fill="#C49541"/><circle cx="68" cy="64" r="3.5" fill="#0F2347"/><circle cx="66" cy="62" r="1.3" fill="#FFFEFB"/></svg>`;
-    return `<a class="skip" href="#main">Skip to content</a>
-      <div class="top"><div class="wrap"><a class="brand" href="index.html">${logo}<span class="brand-text"><span class="brand-wordmark">Draw<strong class="brand-sight">Sight</strong></span><small class="brand-tag">${esc(SITE.tagline)}</small></span></a>
-      <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
-      <nav class="main" id="nav" aria-label="Main">${NAV.map(([h, t]) => `<a href="${h}"${h === here || (here === '' && h === 'index.html') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div></div>
-      <div class="status-bar" role="status"><div class="wrap" id="statusbar">${meta ? statusHtml(meta) : '<span class="indep">Independent. Not IRCC or the Government of Canada.</span><span>Latest data loads when JavaScript is enabled.</span>'}</div></div>`;
+    return `<a class="skip" href="#main">${T('Skip to content')}</a>
+      <div class="top"><div class="wrap"><a class="brand" href="${link('index.html')}">${logo}<span class="brand-text"><span class="brand-wordmark">Draw<strong class="brand-sight">Sight</strong></span><small class="brand-tag">${esc(T(SITE.tagline))}</small></span></a>
+      <button class="menu-btn" aria-expanded="false" aria-controls="nav">${T('Menu')}</button>
+      <nav class="main" id="nav" aria-label="${T('Main')}">${NAV.map(([h, t]) => `<a href="${link(h)}"${h === here || (here === '' && h === 'index.html') ? ' aria-current="page"' : ''}>${T(t)}</a>`).join('')}</nav></div></div>
+      <div class="status-bar" role="status"><div class="wrap" id="statusbar">${meta ? statusHtml(meta) : `<span class="indep">${T('Independent. Not IRCC or the Government of Canada.')}</span><span>${T('Latest data loads when JavaScript is enabled.')}</span>`}</div></div>`;
   }
   function nextCards(page, category) {
     const NEXT = {
@@ -202,8 +215,8 @@
     };
     const selected = (NEXT[page] || NEXT.static).map(k => CARDS[k]);
     if (page === 'category' && ['CEC', 'French', 'PNP', 'Healthcare', 'STEM', 'Trades'].includes(category)) {
-      selected[0] = [`forecasts.html?type=${encodeURIComponent(category)}`, `${typeName(category)} forecasts`, 'Explore estimates by invitation size'];
-      selected[1] = [`explore.html?type=${encodeURIComponent(category)}`, `${typeName(category)} results`, 'Explore the confirmed draw history'];
+      selected[0] = [`forecasts.html?type=${encodeURIComponent(category)}`, T('{type} forecasts', {type: typeName(category)}), 'Explore estimates by invitation size'];
+      selected[1] = [`explore.html?type=${encodeURIComponent(category)}`, T('{type} results', {type: typeName(category)}), 'Explore the confirmed draw history'];
     }
     return selected;
   }
@@ -219,6 +232,8 @@
     return links.length ? `<span class="follow-links">${links.join('')}</span>` : '';
   }
   function signupHtml(id) {
+    // The alerts and their consent wording are English only (worker/index.js CONSENT), so translated pages link to the English form.
+    if (I18N) return `<p class="small"><a href="${UP}alerts.html">${T('Email alerts (in English)')}</a></p>`;
     return `<form class="signup" method="post" action="/subscribe" data-signup>
       <label for="${id}-email"><b>Get round alerts and weekly forecasts by email</b></label>
       <div class="signup-row"><input id="${id}-email" type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"><button class="btn primary" type="submit">Sign up</button></div>
@@ -255,9 +270,9 @@
     }
     const TABS = [['index.html', 'Home', 'M3 11l9-8 9 8v10h-6v-6H9v6H3z'], ['forecasts.html', 'Forecasts', 'M4 20V10m6 10V4m6 16v-7m5 7H2'], ['calculator.html', 'My score', 'M12 3a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-7 8-7s8 3 8 7'], ['record.html', 'Record', 'M5 13l4 4L19 7']];
     const tabs = document.createElement('nav');
-    tabs.className = 'tabbar'; tabs.setAttribute('aria-label', 'Quick links');
-    tabs.innerHTML = TABS.map(([h, t, d]) => `<a href="${h}"${h === here || (here === '' && h === 'index.html') ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${t}</span></a>`).join('') +
-      '<button type="button" class="tab-more" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>More</span></button>';
+    tabs.className = 'tabbar'; tabs.setAttribute('aria-label', T('Quick links'));
+    tabs.innerHTML = TABS.map(([h, t, d]) => `<a href="${link(h)}"${h === here || (here === '' && h === 'index.html') ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${T(t)}</span></a>`).join('') +
+      `<button type="button" class="tab-more" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${T('More')}</span></button>`;
     document.body.appendChild(tabs);
     const menuButton = $('.menu-btn'), nav = $('#nav'), moreButton = $('.tab-more', tabs);
     moreButton.addEventListener('click', () => {
@@ -281,27 +296,59 @@
     const picks = nextCards(page, document.body.dataset.category);
     const next = document.createElement('section');
     next.className = 'wrap where-next'; next.setAttribute('aria-labelledby', 'wn-h');
-    next.innerHTML = `<h2 id="wn-h">Where to next?</h2><div class="goal-grid">${picks.map(([h, t, d]) => `<a href="${esc(h)}"><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join('')}</div>`;
+    next.innerHTML = `<h2 id="wn-h">${T('Where to next?')}</h2><div class="goal-grid">${picks.map(([h, t, d]) => `<a href="${esc(link(h))}"><b>${esc(T(t))}</b><span>${esc(T(d))}</span></a>`).join('')}</div>`;
     const mainEl = document.querySelector('main'); if (mainEl) mainEl.after(next);
     if (page === 'home' || page === 'forecasts') {
       const follow = document.createElement('section');
-      follow.className = 'wrap follow-cta'; follow.setAttribute('aria-label', 'Round alerts');
-      follow.innerHTML = `<p><b>Get round alerts:</b> ${followHtml()} <a href="alerts.html">by email</a></p>`;
+      follow.className = 'wrap follow-cta'; follow.setAttribute('aria-label', T('Round alerts'));
+      follow.innerHTML = `<p><b>${T('Get round alerts:')}</b> ${followHtml()} <a href="${UP}alerts.html">${(I18N ? T('by email (in English)') : 'by email')}</a></p>`;
       next.before(follow);
     }
     const followLinks = followHtml();   // the alerts page's follow section stays hidden until an address is set
     $$('[data-follow]').forEach(el => { if (!followLinks) return; $$('[data-follow-links]', el).forEach(p => { p.innerHTML = followLinks; }); el.hidden = false; });
     const f = document.createElement('footer');
-    f.innerHTML = `<div class="wrap"><div class="cols"><div class="disclaimer"><a class="footer-brand" href="index.html"><img src="assets/brand-mark.svg?v=202612150440" width="40" height="40" alt="" loading="lazy"><span><strong>${esc(SITE.name)}</strong><small>${esc(SITE.tagline)}</small></span></a><p><b>${esc(SITE.name)}</b> is an independent project. It is not affiliated with Immigration, Refugees and Citizenship Canada (IRCC) or the Government of Canada.
-      Forecasts are estimates from statistical models and can be wrong. They are not immigration or legal advice. Official round results are published by IRCC on canada.ca.</p></div>
-      <nav class="footer-links" aria-label="About and policies"><b>About and policies</b><a href="about.html">About</a><a href="how.html">How it works</a><a href="privacy.html">Privacy and cookies</a><a href="#" id="ad-choices">Ad choices</a><a href="terms.html">Terms</a><a href="alerts.html">Email alerts</a></nav></div>
-      <div class="footer-follow">${followHtml() ? `<p><b>Follow DrawSight</b> ${followHtml()}</p>` : ''}${$('form[data-signup]') ? '' : signupHtml('ft')}</div></div>`;
+    const about = I18N ? T('{name} is an independent project. It is not affiliated with Immigration, Refugees and Citizenship Canada (IRCC) or the Government of Canada. Forecasts are estimates from statistical models and can be wrong. They are not immigration or legal advice. Official round results are published by IRCC on canada.ca.', {name: `<b>${esc(SITE.name)}</b>`}) : `<b>${esc(SITE.name)}</b> is an independent project. It is not affiliated with Immigration, Refugees and Citizenship Canada (IRCC) or the Government of Canada.
+      Forecasts are estimates from statistical models and can be wrong. They are not immigration or legal advice. Official round results are published by IRCC on canada.ca.`;
+    // translated pages: the policy pages are English, and say so
+    const policies = I18N ? [['about.html', 'About'], ['how.html', 'How it works'], ['privacy.html', 'Privacy and cookies'], ['#', 'Ad choices'], ['terms.html', 'Terms'], ['alerts.html', 'Email alerts']].map(([h, t]) =>
+      h === '#' ? `<a href="#" id="ad-choices">${T(t)}</a>` : `<a href="${link(h)}" hreflang="en">${T(t)} <span class="muted">(${T('in English')})</span></a>`).join('') + '</nav>'
+      : `<a href="about.html">About</a><a href="how.html">How it works</a><a href="privacy.html">Privacy and cookies</a><a href="#" id="ad-choices">Ad choices</a><a href="terms.html">Terms</a><a href="alerts.html">Email alerts</a></nav>`;
+    f.innerHTML = `<div class="wrap">${I18N ? scamLine() : ''}<div class="cols"><div class="disclaimer"><a class="footer-brand" href="${link('index.html')}"><img src="${UP}assets/brand-mark.svg?v=202612150440" width="40" height="40" alt="" loading="lazy"><span><strong>${esc(SITE.name)}</strong><small>${esc(T(SITE.tagline))}</small></span></a><p>${about}</p></div>
+      <nav class="footer-links" aria-label="${T('About and policies')}"><b>${T('About and policies')}</b>${policies}</div>
+      <div class="footer-follow">${followHtml() ? `<p><b>${T('Follow DrawSight')}</b> ${followHtml()}</p>` : ''}${$('form[data-signup]') ? '' : signupHtml('ft')}</div></div>`;
     document.body.append(f);
     $('#ad-choices', f).addEventListener('click', adChoices);
     data('meta').then(m => {
       $('#statusbar').innerHTML = statusHtml(m);
-    }).catch(() => { $('#statusbar').textContent = 'Could not load the latest data. Refresh the page to try again.'; });
+    }).catch(() => { $('#statusbar').textContent = T('Could not load the latest data. Refresh the page to try again.'); });
+    languages(header);
     startAds();
+  }
+
+  // ---------- language switch, the review notice and the scam line ----------
+  // IRCC's own words (canada.ca, online and telephone scams page, modified 2026-09-01): it never starts a conversation on
+  // social media and never asks for payment into a personal account, by private money transfer or by telephone.
+  function scamLine() {
+    return `<p class="scam-line" lang="${esc(LOC)}"><b>${T('Stay safe:')}</b> ${T('IRCC will never start a conversation with you on social media, and never asks you to pay into a personal bank account, through a private money transfer service or by phone. IRCC fees are paid to the Receiver General for Canada.')} <a href="${link('immigration-scams.html')}">${T('How to spot a scam')}</a></p>`;
+  }
+  function languages(header) {
+    const slug = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index';
+    const langs = LIVE.slice();
+    if (I18N && !langs.some(l => l[0] === LANG)) langs.push([LANG, I18N.name, I18N.pages]);   // a language under review shows only on its own pages
+    if (!langs.length) return;   // English pages before any language is live: nothing changes
+    const to = l => l === 'en' ? UP + (slug === 'index' ? '' : slug) : (I18N ? UP : '') + l + '/' + ((langs.find(x => x[0] === l) || [0, 0, []])[2].includes(slug) && slug !== 'index' ? slug : '');
+    const items = [['en', 'English']].concat(langs.map(l => [l[0], l[1]]));
+    const box = document.createElement('div');
+    box.className = 'lang-bar';
+    box.innerHTML = `<nav class="wrap" aria-label="${T('Language')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>${items.map(([c, n]) => c === LANG ? `<b lang="${c}" aria-current="true">${esc(n)}</b>` : `<a href="${esc(to(c))}" lang="${c}" hreflang="${c}" data-lang="${c}">${esc(n)}</a>`).join('')}</nav>`;
+    box.addEventListener('click', e => { const a = e.target.closest('[data-lang]'); if (a) store.set('lang', a.dataset.lang); });
+    $('.status-bar', header).after(box);
+    if (I18N && I18N.status !== 'live') {   // in the header: the calculator redraws all of <main>
+      const note = document.createElement('div');
+      note.className = 'review-note';
+      note.innerHTML = `<p class="wrap" role="note"><b>${T('This translation has not been checked by a native speaker yet.')}</b> ${T('If anything is unclear, the English page is the reference.')} <span lang="en">(This translation has not been checked by a native speaker yet. The English page is the reference.)</span></p>`;
+      box.after(note);
+    }
   }
 
   // ---------- ads ----------
@@ -313,7 +360,7 @@
   const CMP_COUNTRIES = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' '));
   function adSlot(name) {
     if (!SITE.adsenseClient || !SITE.adSlots[name]) return '';
-    return `<aside class="ad" aria-label="Advertisement" data-slot="${esc(name)}"><div class="ad-label">Advertisement</div><div class="ad-box"></div></aside>`;
+    return `<aside class="ad" aria-label="${T('Advertisement')}" data-slot="${esc(name)}"><div class="ad-label">${T('Advertisement')}</div><div class="ad-box"></div></aside>`;
   }
   async function visitorPlace() {
     const c = store.get('geo', null);
@@ -390,13 +437,13 @@
   function adNotice(mode, firstVisit) {
     const old = $('.consent'); if (old) old.remove();
     if (mode === 'cmp') { try { (window.googlefc = window.googlefc || {}).callbackQueue = window.googlefc.callbackQueue || []; window.googlefc.callbackQueue.push(() => window.googlefc.showRevocationMessage()); } catch (e) {} return; }
-    const box = document.createElement('div'); box.className = 'consent'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Ad choices');
+    const box = document.createElement('div'); box.className = 'consent'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', T('Ad choices'));
     const on = mode === 'personalised';
     box.innerHTML = on
-      ? `<b>Ads on this site</b><p class="small" style="margin:6px 0 0">${esc(SITE.name)} is free and may show Google AdSense ads. Google uses cookies to choose and measure ads, including ads personalised to your interests. You can turn personalisation off now or from “Ad choices” at the bottom of content pages. <a href="privacy.html">Details</a></p>
-        <div class="actions"><button class="btn primary" data-c="ok">OK</button><button class="linklike" data-c="npa">Turn off personalised ads</button></div>`
-      : `<b>Ads on this site</b><p class="small" style="margin:6px 0 0">${esc(SITE.name)} is free and may show Google AdSense ads. ${adState && adState.def === 'npa' && !adState.choice ? 'Ads here are not personalised unless you allow it.' : 'You turned off personalised ads.'} Google may still use cookies to limit repeats, count ads and stop fraud. <a href="privacy.html">Details</a></p>
-        <div class="actions"><button class="btn primary" data-c="personalised">Allow personalised ads</button><button class="btn" data-c="keep">${firstVisit ? 'Keep them off' : 'Keep off'}</button></div>`;
+      ? `<b>${T('Ads on this site')}</b><p class="small" style="margin:6px 0 0">${T('{name} is free and may show Google AdSense ads. Google uses cookies to choose and measure ads, including ads personalised to your interests. You can turn personalisation off now or from “Ad choices” at the bottom of content pages.', {name: esc(SITE.name)})} <a href="${UP}privacy.html">${T('Details')}</a></p>
+        <div class="actions"><button class="btn primary" data-c="ok">${T('OK')}</button><button class="linklike" data-c="npa">${T('Turn off personalised ads')}</button></div>`
+      : `<b>${T('Ads on this site')}</b><p class="small" style="margin:6px 0 0">${T('{name} is free and may show Google AdSense ads.', {name: esc(SITE.name)})} ${adState && adState.def === 'npa' && !adState.choice ? T('Ads here are not personalised unless you allow it.') : T('You turned off personalised ads.')} ${T('Google may still use cookies to limit repeats, count ads and stop fraud.')} <a href="${UP}privacy.html">${T('Details')}</a></p>
+        <div class="actions"><button class="btn primary" data-c="personalised">${T('Allow personalised ads')}</button><button class="btn" data-c="keep">${(firstVisit ? T('Keep them off') : T('Keep off'))}</button></div>`;
     document.body.append(box);
     box.addEventListener('click', e => {
       const v = e.target.dataset && e.target.dataset.c; if (!v) return;
@@ -440,10 +487,10 @@
       const q = new URLSearchParams(location.search).get('utm_source');
       if (q) sessionStorage.setItem('ds_src', q);
       const page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index';
-      if (navigator.sendBeacon) navigator.sendBeacon('/hit', JSON.stringify({e: event, p: page, s: sessionStorage.getItem('ds_src') || 'direct'}));
+      if (navigator.sendBeacon) navigator.sendBeacon('/hit', JSON.stringify({e: event, p: (I18N ? LANG + '-' : '') + page, s: sessionStorage.getItem('ds_src') || 'direct'}));
     } catch (e) {}
   }
-  window.DS = {count, simNote, followHtml, signupHtml, SITE, $, $$, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvited, pInvitedRound, typeName, confLabel, Phi, DAYS, MON, wireTabs, headerHtml, nextCards};
+  window.DS = {T, LANG, I18N, UP, link, count, simNote, followHtml, signupHtml, SITE, $, $$, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvited, pInvitedRound, typeName, confLabel, Phi, DAYS, MON, wireTabs, headerHtml, nextCards};
   document.addEventListener('DOMContentLoaded', () => {
     shell();
     count('view');
@@ -455,8 +502,8 @@
         const homeLive = $('#home-live', m);
         if (homeLive) homeLive.classList.add('load-failed');
         const loading = $('#loading-state', m);
-        if (loading) loading.textContent = 'The latest results and forecasts are temporarily unavailable.';
-        m.insertAdjacentHTML('afterbegin', '<div class="alert">Part of this page could not load. Refresh to try again.</div>');
+        if (loading) loading.textContent = T('The latest results and forecasts are temporarily unavailable.');
+        m.insertAdjacentHTML('afterbegin', `<div class="alert">${T('Part of this page could not load. Refresh to try again.')}</div>`);
       }
     });
   });

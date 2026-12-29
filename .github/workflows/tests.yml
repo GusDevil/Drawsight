@@ -31,6 +31,7 @@ on:
       - 'site/**/*.js'
       - 'site/**/*.css'
       - 'worker/**/*.js'
+      - 'i18n/**'
   push:
     branches: [main]
     paths:
@@ -52,6 +53,7 @@ on:
       - 'site/**/*.js'
       - 'site/**/*.css'
       - 'worker/**/*.js'
+      - 'i18n/**'
 
 permissions:
   contents: read
