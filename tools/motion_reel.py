@@ -345,6 +345,7 @@ def guide_script(it, hook):
         out += [{'scene': 0, 'show': x} for x in re.split(r'(?<=[.?!])\s+', it['explanation'].strip()) if x]
     else:
         out = [{'scene': 'hook', 'show': sentence(t)} for t in (hook['title'], hook['cover']) if t]
+        if it.get('label', '').startswith('Example'): out.append({'scene': 'hook', 'show': 'This is an example, not a real person.'})   # said as well as shown
         for k, sl in enumerate(guide_slides(it) if it.get('slides') else [{'title': None, 'points': it['points']}]):
             if sl['title']: out.append({'scene': k, 'show': sentence(unnumbered(sl['title'])), 'title': True})
             for j, pt in enumerate(sl['points']):

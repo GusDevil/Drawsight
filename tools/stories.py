@@ -200,12 +200,13 @@ def item_of(st, fill):
 
 def render(st, fills=None):
     """(tag, caption, card maker, link). Fills that fail a check, or make a card overflow, are dropped: the template text posts.
-    A Reel (st['reel']) is the same carousel as a card Reel, its caption led by 'Video: ' like every guide Reel."""
-    from facebook_post import HOME, carousel_cards, reel_video
+    A Reel (st['reel']) is the same carousel made as every guide Reel is: the voiced motion Reel with music when motion
+    Reels are on, else the card Reel (with music); its caption is led by 'Video: '."""
+    from facebook_post import HOME, carousel_cards, guide_video
     if st.get('reel'):
         tag, caption, _, link = render({**st, 'tag': st['tag'].removeprefix('Video: '), 'reel': False}, fills)
         item = item_of({**st, 'tag': tag}, {k: t.strip() for k, t in (fills or {}).items() if not check_fill(st, k, t)})[0]
-        return (st['tag'], f'Video: {caption}', lambda: {'video': reel_video(item)}, link)
+        return (st['tag'], f'Video: {caption}', lambda: guide_video({**item, 'tag': st['tag']}), link)
     fill = {k: t.strip() for k, t in (fills or {}).items() if not check_fill(st, k, t)}
     if fill:
         try: carousel_cards(item_of(st, fill)[0])

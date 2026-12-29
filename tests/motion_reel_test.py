@@ -328,3 +328,42 @@ class Wiring(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class EveryReelHasSound(unittest.TestCase):
+    """Owner, 2026-12-29: every Reel has sound and a voice. Motion Reels carry the voice and music; the card Reel that
+    stands in when one can't be made (or for French and Spanish) carries the music."""
+    def test_example_story_reels_take_the_voiced_path_and_say_they_are_examples(self):
+        import stories
+        import facebook_post as fb   # the module stories.render imports
+        chars, _ = stories.data()
+        rounds = json.loads((ROOT / 'site/data/rounds.json').read_text())
+        st = stories.example_story(chars['characters'][0], 'score', rounds, date(2026, 12, 30))
+        st = {**st, 'tag': f"Video: {st['tag']}", 'reel': True}
+        with mock.patch.object(fb, 'guide_video', return_value={'video': b'MP4', 'ai_voice': True}) as gv:
+            tag, caption, make, _ = stories.render(st)
+            self.assertEqual(make(), {'video': b'MP4', 'ai_voice': True})
+        self.assertEqual(gv.call_args[0][0]['tag'], tag)
+        item = gv.call_args[0][0]
+        said = ' '.join(s['show'] for s in m.guide_script(item, m.guide_hooks(item)[0]))
+        self.assertIn('This is an example, not a real person.', said)
+        m.guide_check(m.guide_script(item, m.guide_hooks(item)[0]), item)   # every number spoken is on the cards
+
+    def test_card_reel_music_follows_the_owners_switch(self):
+        import reels
+        with mock.patch.dict(os.environ, {'MOTION_MUSIC': 'off'}):
+            self.assertIsNone(reels.music_bed('guide'))
+        with mock.patch.dict(os.environ, {'MOTION_MUSIC': ''}), mock.patch.object(reels, 'MUSIC_CACHE', Path('/tmp/drawsight-music-test')):
+            bed = reels.music_bed('guide')
+            self.assertTrue(bed and bed.is_file() and bed.name == 'calm-90.wav')
+
+    @unittest.skipUnless(__import__('shutil').which('ffmpeg'), 'ffmpeg not installed')
+    def test_a_card_reel_is_not_silent(self):
+        import subprocess, tempfile
+        import tools.facebook_post as fb
+        it = next(i for i in json.loads((ROOT / 'content/queue.json').read_text()) if not i.get('slides') and not i.get('options'))
+        with tempfile.NamedTemporaryFile(suffix='.mp4') as f:
+            f.write(fb.reel_video(it)); f.flush()
+            out = subprocess.run(['ffmpeg', '-hide_banner', '-i', f.name, '-af', 'volumedetect', '-vn', '-f', 'null', '-'], capture_output=True, text=True).stderr
+        mean = float(out.split('mean_volume:')[1].split('dB')[0])
+        self.assertGreater(mean, -40)   # silence reads about -91 dB

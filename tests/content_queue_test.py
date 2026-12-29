@@ -153,11 +153,11 @@ class OtherLanguages(unittest.TestCase):
         from tools.facebook_post import carousel_cards, reel_video
         it = next(i for i in QUEUE if i.get('lang') == 'fr' and i.get('slides'))
         self.assertEqual(len(carousel_cards(it)), len(it['slides']) + 1)
-        with mock.patch('reels.reel', lambda cards, words: cards):
+        with mock.patch('reels.reel', lambda cards, words, kind='guide': cards):
             cards = reel_video({**it, 'format': 'reel'})
         self.assertGreaterEqual(len(cards), len(it['slides']) + 2)   # cover, slides, end card (in French)
         from tools.facebook_post import guide_video
-        with mock.patch('motion_reel.guide_reel', lambda *a: self.fail('English voice on a French guide')), mock.patch('reels.reel', lambda cards, words: b'MP4'):
+        with mock.patch('motion_reel.guide_reel', lambda *a: self.fail('English voice on a French guide')), mock.patch('reels.reel', lambda cards, words, kind='guide': b'MP4'):
             self.assertEqual(guide_video(it), {'video': b'MP4'})   # the card Reel, never the English voice
 
 
