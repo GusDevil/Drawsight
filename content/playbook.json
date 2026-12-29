@@ -1,7 +1,7 @@
 {
-  "about": "DrawSight's content playbook: every post type the machine makes, when it fits, who it is for, what it is for, and how much of it each platform gets. tools/playbook.py reads it to read the moment, score candidates and gate Instagram's feed.",
+  "about": "DrawSight's content playbook: every post type the machine makes, when it fits, who it is for, what it is for, and how much of it each platform gets. tools/playbook.py reads it to read the moment, score post types and keep each platform's daily floor.",
   "updated": "2026-12-28",
-  "source": "Owner's plan, Dec 28 2026 (Phase 2: playbook, scorer, Instagram posting volume), filled in from DrawSight's top-creator research.",
+  "source": "Owner's plan, Dec 28 2026 (Phase 2: playbook, scorer), filled in from DrawSight's top-creator research; posting volume set by the owner the same day (volume).",
   "rules": [
     "IRCC is the source for every figure and every post carries 'not immigration advice'.",
     "Posts say what to check, never what someone should do.",
@@ -37,32 +37,19 @@
     "audience_pull": "(sends + saves) per reach of that type on that platform, as a share of the best type; learned by tools/social_report.py into learned.json 'pull' (3+ posts a type); 0.5 until then.",
     "fresh": "1 when the type has not run on the platform's feed in the last 7 days, 0.5 after one, 0 after two or more.",
     "platform_fit": "The type's starting fit for the platform.",
-    "explore_share": "About 1 day in 5 the pick is the type with the fewest results (trying something new); the other 4, the best score.",
     "never": "Worry words in a caption remove the candidate; no part of the score counts fear, urgency or comment volume."
   },
-  "explore_share": 0.2,
   "worry_words": "\\b(hurry|act now|last chance|don't miss|before it's too late|running out|panic|guaranteed?)\\b",
+  "volume": {"daily_floor": 6, "fill_from": 10, "fill_until": 21, "min_gap_minutes": 75,
+    "counts": "Every post on the platform that day: pictures, carousels, Reels and alerts. A Story that goes with a feed post is not counted separately.",
+    "how": "Owner, 2026-12-28: 'minimum posts are 6 per day', 'in each platform' (replaces the plan's 6-9 Instagram feed posts a week). No fixed daily cap (owner, 2026-12-26; the fatigue guard lowers it only when results show reach per post falling). The usual plan runs as before; while a platform has fewer posts today than the floor's even share of the day so far (fill_from to fill_until, Toronto time) and its last post is at least min_gap_minutes old, the next verified queue post goes out, never the same label twice in a row when another is waiting. Only approved, sourced queue items fill the floor; if they run out it posts fewer, and the content-supply alert asks for more."},
   "platforms": {
-    "instagram": {
-      "job": "Reach and saves: carousels for depth, Reels for new people, Stories for round day.",
-      "start": "2026-12-29",
-      "feed_max_7d": 9,
-      "feed_target_7d": 7,
-      "feed_picks_per_day": 1,
-      "reels_per_day": 2,
-      "exempt": ["round_result", "ircc_update"],
-      "exempt_queue": "Queue items with \"extra\": true or \"at\" (posts the owner dated) always go out and count toward the week.",
-      "slot_hours": {"1": 9, "2": 18, "3": 18, "4": 18, "5": 18, "6": 12, "7": 15},
-      "slot_hours_why": "Monday 9:00 carries the week's outlook (evening in South Asia); Tuesday-Friday 18:00 (Buffer's Instagram weekday peak) also lands after most IRCC rounds, so 'What's next' can win; Saturday midday; Sunday 15:00, the cutoff board's hour.",
-      "stories": "Every feed post that goes out keeps its Story. A candidate that loses the day's pick does not go out as a Story either: Stories are for round day, and round results (always posted) carry theirs.",
-      "reels": "At most 2 a day: Reels of rounds go first and always; then the day's chances Reel and guide Reels in their usual slots.",
-      "feed": "Rolling 7 days (from the start date): round results, IRCC updates and owner-dated posts always; everything else at most one pick a day, at the weekday's slot hour or the first run after it, only while the week has fewer than feed_target_7d feed posts; never the same type as the feed post before it. Real news can take the week past feed_max_7d; nothing else can."
-    },
-    "facebook": {"job": "Conversation, shares and visits (link in the first comment).", "volume": "Unchanged (docs/DECISIONS.md rulebook): at least 4-5 posts a day, no fixed cap, fatigue guard from results."},
-    "threads": {"job": "Text conversation.", "volume": "Unchanged: same plan as Facebook, 500-character text."},
-    "bluesky": {"job": "Text reach.", "volume": "Unchanged: same plan as Facebook, 300-character text."},
-    "telegram": {"job": "Alerts for people who asked for them.", "volume": "Unchanged: rounds, outlook, Draw watch, next week's forecast, IRCC news, quizzes as polls."},
-    "youtube": {"job": "Shorts for search and new viewers.", "volume": "Unchanged: video only, each guide once."}
+    "instagram": {"job": "Reach and saves: carousels for depth, Reels for new people, Stories for round day.", "volume": "The daily floor, then the usual plan with every Reel and Story it makes; no weekly cap."},
+    "facebook": {"job": "Conversation, shares and visits (link in the first comment).", "volume": "The daily floor, then the usual plan; no fixed cap, fatigue guard from results."},
+    "threads": {"job": "Text conversation.", "volume": "The daily floor once switched on; same plan as Facebook, 500-character text."},
+    "bluesky": {"job": "Text reach.", "volume": "The daily floor once switched on; same plan as Facebook, 300-character text."},
+    "telegram": {"job": "Alerts for people who asked for them, and the feed's verified guides.", "volume": "The daily floor: the alerts as before, then verified guides from the queue (owner, 2026-12-28)."},
+    "youtube": {"job": "Shorts for search and new viewers.", "volume": "Video only, each guide once; the floor applies once the channel is switched on."}
   },
   "types": {
     "round_result": {"name": "Round result", "match": ["Round #", "New Express Entry round"], "moments": ["round_live", "surprise"], "days": "any",

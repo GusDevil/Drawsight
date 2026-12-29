@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""The content playbook (content/playbook.json): which post type fits the moment, and Instagram's feed volume.
+"""The content playbook (content/playbook.json): which post type fits the moment, and each platform's daily floor.
 
 - moment(): reads the moment from the site's data (round live, surprise, round aftermath, policy change, build-up, quiet).
 - score(): ranks a candidate post with the playbook's weights (useful now, trust, audience pull, fresh, platform fit).
-- instagram_feed(): Instagram's feed gate from the start date (owner's plan, Dec 28 2026): round results, IRCC updates
-  and owner-dated posts always; everything else at most one pick a day, chosen by score, while the rolling 7 days hold
-  fewer than the target; Reels capped per day. Facebook and the other platforms are not touched.
+- floor(): the posting floor every platform keeps (owner, 2026-12-28: "minimum posts are 6 per day", "in each platform"):
+  tools/facebook_post.py queue_due() adds verified queue posts, spread through the day, while a platform is behind it.
 - record(): each post's type and moment in machine state (state/playbook.json), so results are learned per type.
 Every caller falls back to today's behaviour if the playbook can't be read (tools/facebook_post.py plan()).
 """
@@ -25,12 +24,10 @@ def load():
     if _pb is None:
         pb = json.loads(FILE.read_text())
         if abs(sum(pb['weights'][k] for k in WEIGHTS) - 1) > 1e-6: raise ValueError('playbook weights must add up to 1')
-        ig = pb['platforms']['instagram']
-        if sorted(ig['slot_hours']) != [str(d) for d in range(1, 8)]: raise ValueError('playbook needs a slot hour for every weekday')
-        for k in ('start', 'feed_max_7d', 'feed_target_7d', 'reels_per_day', 'exempt'): ig[k]
+        v = pb['volume']
+        if not (v['daily_floor'] > 0 and 0 <= v['fill_from'] < v['fill_until'] <= 23 and v['min_gap_minutes'] >= 0): raise ValueError('playbook volume is invalid')
         bad = [t for t, v in pb['types'].items() if not set(v['moments']) <= set(pb['moments']) | {'any'} or not {'audience', 'goal', 'formats', 'start'} <= set(v)]
-        if bad or not set(ig['exempt']) <= set(pb['types']): raise ValueError(f'playbook types incomplete: {bad or ig["exempt"]}')
-        date.fromisoformat(ig['start'])
+        if bad: raise ValueError(f'playbook types incomplete: {bad}')
         _pb = pb
     return _pb
 
@@ -42,10 +39,6 @@ def type_of(title, queue=()):
     it = next((q for q in queue if title.startswith(q['tag'])), None)
     if it and it.get('label') in labels: return labels[it['label']]
     return next((t for t, v in pb['types'].items() if t != 'reel' and any(title.startswith(p) for p in v['match'])), 'guide')
-
-
-def is_reel(e, text='caption'):
-    return e.get('media_product_type') == 'REELS' or (e.get(text) or '').startswith('Video: ')
 
 
 def local(e, when='timestamp'):
@@ -92,52 +85,23 @@ def score(ptype, now_moment, platform='instagram', learned=None, recent=()):
     return sum(wt[k] * parts[k] for k in WEIGHTS)
 
 
-def gate_on(now, platform='instagram'):
-    """Whether Instagram's feed gate applies now; False (today's behaviour) if the playbook can't be read."""
-    if platform != 'instagram': return False
+FLOOR = {'daily_floor': 6, 'fill_from': 10, 'fill_until': 21, 'min_gap_minutes': 75}   # used if the playbook can't be read
+
+
+def worried(caption):
+    """True for a caption with urgency words: the score never rewards worry, so such a post is never picked."""
     try:
-        return now.date() >= date.fromisoformat(load()['platforms']['instagram']['start'])
-    except Exception as e:   # the machine keeps posting as before
-        print('Playbook unavailable, Instagram posts as before:', e); return False
+        return bool(re.search(load()['worry_words'], caption or '', re.I))
+    except Exception:   # no playbook: the queue's own wording checks still apply
+        return False
 
 
-def instagram_feed(todo, pool, entries, now, queue, learned=None, now_moment='quiet', text='caption', when='timestamp'):
-    """Instagram's posts this run. `todo` is what the usual plan made for this hour; `pool()` is every post the day can bring
-    (called only when the day's pick is open). Exempt posts and Reels within the day's cap go out; one other feed post
-    a day is picked by score at the weekday's slot hour (or the first run after it)."""
-    pb = load(); ig = pb['platforms']['instagram']
-    start, today = date.fromisoformat(ig['start']), now.date()
-    dated = {q['tag'] for q in queue if q.get('extra') or 'at' in q}
-    exempt = lambda tag: any(tag.startswith(d) for d in dated) or type_of(tag, queue) in ig['exempt']
-    seen = [(ts, e) for e in entries if (ts := local(e, when))]
-    week = sorted(((ts, e) for ts, e in seen if not is_reel(e, text) and ts > now.astimezone() - timedelta(days=7)), key=lambda x: x[0])
-    feed = [(ts, e) for ts, e in week if ts.date() >= start]   # posts before the start date don't count toward the week
-    reels_today = sum(1 for ts, e in seen if is_reel(e, text) and ts.date() == today)
-    keep = [t for t in todo if not t[0].startswith('Video: ') and exempt(t[0])]
-    round_reels = [t for t in todo if t[0].startswith('Video: Round #')]
-    other_reels = [t for t in todo if t[0].startswith('Video: ') and t not in round_reels]
-    keep += round_reels + other_reels[:max(ig['reels_per_day'] - reels_today - len(round_reels), 0)]
-    first_line = lambda e: (e.get(text) or '').split('\n')[0]
-    picked_today = any(ts.date() == today and not exempt(first_line(e)) for ts, e in feed)
-    count = len(feed) + sum(1 for t in keep if not t[0].startswith('Video: '))
-    if picked_today or count >= ig['feed_target_7d'] or now.hour < ig['slot_hours'][str(now.isoweekday())]:
-        return keep
-    last = next((type_of(t[0], queue) for t in reversed(keep) if not t[0].startswith('Video: ')), None) or \
-        (type_of(first_line(week[-1][1]), queue) if week else None)
-    recent = [type_of(first_line(e), queue) for _, e in week]
-    worry = re.compile(pb['worry_words'], re.I)
-    cands = [t for t in pool() if not t[0].startswith('Video: ') and not exempt(t[0]) and t[0] not in {k[0] for k in keep}
-             and type_of(t[0], queue) != last and now_moment not in pb['types'][type_of(t[0], queue)].get('paused_in', [])
-             and not worry.search(t[1])]
-    if not cands: return keep
-    rank = lambda t: score(type_of(t[0], queue), now_moment, 'instagram', learned, recent)
-    if today.toordinal() % round(1 / pb['explore_share']) == 0:   # about 1 day in 5: the type with the fewest results first
-        pull = ((learned or {}).get('pull') or {}).get('instagram') or {}
-        best = min(cands, key=lambda t: (pull.get(type_of(t[0], queue), {}).get('posts', 0), -rank(t)))
-    else:
-        best = max(cands, key=rank)
-    print(f"Instagram feed pick ({now_moment}): {best[0]} (score {rank(best):.2f}, {count + 1} feed posts in 7 days)")
-    return keep + [best]
+def floor():
+    """The daily posting floor and how it is spread (the same for every platform); the defaults if the playbook fails."""
+    try:
+        return load()['volume']
+    except Exception as e:   # the floor still holds without the playbook
+        print('Playbook unavailable, default posting floor:', e); return FLOOR
 
 
 def record(tag, platform, queue=()):

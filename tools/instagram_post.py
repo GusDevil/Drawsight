@@ -157,7 +157,7 @@ def main():
     ig, posted, media = None, '', []
     if ready:
         ig = ig_account(page, token)
-        # 50 covers the feed gate's 7 days: Reels are capped at 2 a day (round Reels aside), so 50 in a week means the feed is past its target
+        # 50: the last few days at 6+ posts a day, so nothing already posted is offered again
         media = graph('GET', f'{ig}/media', token, fields='id,caption,timestamp,media_product_type', limit=50).get('data', [])
         posted = '\n'.join(m.get('caption', '') for m in media)
     todo = plan(a.site, posted, media, datetime.now(), text='caption', when='timestamp', platform='instagram', launch=a.launch)

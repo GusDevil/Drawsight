@@ -12,7 +12,7 @@ The Page's own recent posts are the record of what was posted (each carries "Rou
 failed or repeated run never posts the same thing twice.
 Usage: facebook_post.py [--check] [--site site] [--preview DIR]
 """
-import argparse, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, uuid
+import argparse, io, json, math, os, re, sys, time, urllib.error, urllib.parse, urllib.request, uuid
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -459,20 +459,21 @@ def ready_items(queue, posted_text, now, platform='facebook', log=None):
         last = log.get(it['tag'])
         return not last or (it.get('evergreen') and date.fromisoformat(last) <= now.date() - timedelta(days=REPEAT_DAYS))
     return [it for it in queue if it.get('approved') and it['after'] <= now.date().isoformat() <= it.get('until', '9999-12-31')
-            and platform in it.get('platforms', FEED) and unposted(it)]
+            and (platform in (ps := it.get('platforms', FEED)) or (platform == 'telegram' and set(ps) & set(FEED) and it.get('format') != 'reel')) and unposted(it)]   # Telegram: the feed's posts too (owner, 2026-12-28: 6 a day on each platform)
 
 
-def queue_due(queue, posted_text, entries, now, platform='facebook', text='message', when='created_time', demand=None, log=None, learned=None, only=None):
+def queue_due(queue, posted_text, entries, now, platform='facebook', text='message', when='created_time', demand=None, log=None, learned=None):
     """The planned post for this run, if any: one midday and one in the evening, a third in the afternoon once
     THIRD_SLOT_AT approved posts wait; none past the fatigue guard's cap, if results set one; never one already posted; never the
     same kind (label) twice in a row when another is available; higher priority (plus demand) first, then queue order.
-    `only` keeps the items it accepts (Instagram's feed gate: tools/playbook.py)."""
+    Every platform also keeps the playbook's daily floor (owner, 2026-12-28: at least 6 posts a day on each platform): while
+    it is behind the floor's share of the day and its last post is old enough, the next verified post goes out (behind())."""
     queue = queue + reel_items(queue, posted_text, entries, now, text, when, log, platform)
     ready = ready_items(queue, posted_text, now, platform, log)
     supply = len(ready)   # all verified content waiting, quizzes and posts set for a day or hour included, decides the extra slots
     quiz_today = planned_today(entries, [q['tag'] for q in queue if q.get('options')], now, text, when)
     ready = [it for it in ready if not it.get('options') or (now.hour in learned_quiz_hours(learned, platform) and not quiz_today)]
-    ready = [it for it in ready if not only or only(it)]
+    ready = [it for it in ready if not playbook.worried(it.get('caption'))]   # never a post that sells worry (playbook rule)
     learned = learned or {}
     cap = learned.get('daily_max', {}).get(platform, DAILY_MAX)
     if not ready or (cap and planned_today(entries, [''], now, text, when) >= cap): return []
@@ -485,13 +486,23 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
              + ([NIGHT] if supply >= FOURTH_SLOT_AT else [])   # Sunday afternoon: cutoff board; 21:xx is morning in South Asia
     allowed = sum(now.hour >= w.start for w in active) if any(now.hour in w for w in active) else 0
     in_slots = [e for e in entries if (ts := local_time(e, when)) and ts.hour >= MORNING.start]   # a night-time launch adds to the day
-    if planned_today(in_slots, [q['tag'] for q in queue if not q.get('extra')], now, text, when) >= allowed: return []
+    if planned_today(in_slots, [q['tag'] for q in queue if not q.get('extra')], now, text, when) >= allowed and not behind(entries, now, when): return []
     prev = last_label([q for q in queue if not q.get('extra')], entries, text)   # extras don't change the day's plan
     demand = demand or {}
     boost = lambda it: min(sum(demand.get(t, 0) for t in it.get('topics', [])), 5) * 0.4   # what people are asking about
     fmt = lambda it: 'reel' if it.get('format') == 'reel' else 'carousel' if it.get('slides') else 'image'
     proven = lambda it: 1 if learned.get('format', {}).get(platform) == fmt(it) else 0   # the format that held up in results
     return [max(ready, key=lambda it: (it.get('priority', 3) + boost(it) + proven(it) - (1.5 if prev and it.get('label') == prev else 0), -ready.index(it)))]
+
+
+def behind(entries, now, when='created_time'):
+    """True while the platform has fewer posts today than the floor's even share of the day so far (Toronto hours fill_from
+    to fill_until) and its last post is at least min_gap_minutes old, so floor posts spread out instead of bunching."""
+    f = playbook.floor()
+    if not f['fill_from'] <= now.hour <= f['fill_until']: return False
+    today = sorted(ts for e in entries if (ts := local_time(e, when)) and ts.date() == now.date())
+    share = math.ceil(f['daily_floor'] * (now.hour - f['fill_from'] + 1) / (f['fill_until'] - f['fill_from'] + 1))
+    return len(today) < min(share, f['daily_floor']) and (not today or now.astimezone() - today[-1] >= timedelta(minutes=f['min_gap_minutes']))
 
 
 FILL = re.compile(r'\{(chance|cutoff|size):(\w+)\}')
@@ -669,26 +680,23 @@ def after_post(tag, platform='facebook'):
             print(f'WARNING: post log not updated for {tag}: {e}')
 
 
-def plan(site, posted, entries, now, text='message', when='created_time', platform='facebook', launch=False, whole_day=False):
+def plan(site, posted, entries, now, text='message', when='created_time', platform='facebook', launch=False):
     """Everything due on one platform: new rounds, the Monday outlook and today's planned post, minus anything
     paused by an open policy hold. `posted`/`entries` are that platform's own recent posts (the record of what went out).
-    launch=True (owner, once): today's forecast post, next week's forecast and a planned guide go out now, whatever the hour.
-    From Dec 29, 2026 Instagram's feed goes through the playbook's gate (tools/playbook.py); whole_day=True lists every
-    feed post the day can bring, each made as at its usual hour, for the gate's daily pick."""
-    at = (lambda h: now.replace(hour=h, minute=23)) if launch or whole_day else (lambda h: now)
-    late = at if whole_day else (lambda h: now)
+    launch=True (owner, once): today's forecast post, next week's forecast and a planned guide go out now, whatever the hour."""
+    at = (lambda h: now.replace(hour=h, minute=23)) if launch else (lambda h: now)
     from policy_watch import held, is_held  # an official page changed and is not yet re-verified: dependent posts wait
     load = lambda f: json.load(open(f'{site}/data/{f}'))
-    todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, late(9))
+    todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, now)
     todo += [t for t in news_posts(now, platform) if t[0] not in posted]   # IRCC announcements go out immediately
     todo += [t for t in pool_post(load('pool.json'), now) if t[0] not in posted]   # new IRCC pool data, immediately
-    todo += [t for t in week_review(load('rounds.json'), load('scorecard.json'), late(20)) if t[0] not in posted]   # Friday recap
+    todo += [t for t in week_review(load('rounds.json'), load('scorecard.json'), now) if t[0] not in posted]   # Friday recap
     todo += [t for t in forecast_desk(load('week.json'), load('rounds.json'), at(9), posted) if t[0] not in posted]   # daily forecast post
     todo += [t for t in after_round(load('week.json'), load('rounds.json'), posted, now) if t[0] not in posted]   # recalculated chances after a round
-    todo += [t for t in month_record(load('scorecard.json'), late(20)) if t[0] not in posted]   # monthly accuracy report
-    todo += [t for t in cutoff_board(load('rounds.json'), late(15)) if t[0] not in posted]   # Sunday reference card
-    todo += [t for t in year_review(load('rounds.json'), late(20)) if t[0] not in posted]   # January 3
-    if platform in REEL_PLATFORMS and not whole_day:   # Reels only where video goes
+    todo += [t for t in month_record(load('scorecard.json'), now) if t[0] not in posted]   # monthly accuracy report
+    todo += [t for t in cutoff_board(load('rounds.json'), now) if t[0] not in posted]   # Sunday reference card
+    todo += [t for t in year_review(load('rounds.json'), now) if t[0] not in posted]   # January 3
+    if platform in REEL_PLATFORMS:   # Reels only where video goes
         todo += [t for t in video_events(load('week.json'), load('rounds.json'), load('scorecard.json'), posted, now) if t[0] not in posted]
     prev = forecast_history(now) if at(19).hour in FULL_WEEK else None
     todo += [t for t in next_week_forecast(load('week.json'), at(19), prev, load('rounds.json')) if t[0] not in posted]   # outside draw weeks
@@ -699,32 +707,20 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     if platform == 'facebook' and now.hour == 21 and queue and len(ready_items(queue, posted, now, platform, log)) < LOW_SUPPLY:
         from policy_watch import alert   # fewer posts, never weaker ones: ask for more verified content
         alert('content-supply', 'Fewer than 14 verified posts are waiting', 'The machine posts fewer planned posts rather than weaker ones. '
-              'Write and verify more guides (content/queue.json) so it can keep 3-5 posts a day.')
+              'Write and verify more guides (content/queue.json) so every platform can keep its 6 posts a day.')
     fresh = {t for i in (_news or []) for t in topics_of(i['title'] + ' ' + i['summary']) if t != 'general'}
     if launch and planned_today(entries, [q['tag'] for q in queue], now, text, when): queue = []   # one launch guide a day, even if run twice
     week = load('week.json')   # an item quoting a forecast that isn't there yet never takes a slot from another post
-    gate = not launch and playbook.gate_on(now, platform)
-    learned = learned_rules() if queue or gate else None
-    # Instagram's gate: the usual slots carry Reels and owner-dated posts; feed guides compete in the day's pick (whole_day)
-    only = (lambda it: it.get('format') != 'reel' and not it.get('extra')) if whole_day else (lambda it: it.get('extra') or it.get('format') == 'reel') if gate else None
-    feed_entries = [e for e in entries if not (e.get(text) or '').startswith('Video: ')] if whole_day else entries
-    picks = [it for h in ((12, 18) if whole_day else (12,)) for it in queue_due(
-        [q for q in queue if not set(q.get('topics', [])) & fresh and with_forecast(q, week) is not None], posted, feed_entries, at(h), platform, text, when,
-        demand_counts(now) if queue else None, log, learned, only)]   # same topic as a fresh IRCC announcement: waits up to 2 days
-    for it in {it['tag']: it for it in picks}.values():
+    for it in queue_due([q for q in queue if not set(q.get('topics', [])) & fresh and with_forecast(q, week) is not None], posted, entries, at(12), platform, text, when,
+                        demand_counts(now) if queue else None, log, learned_rules() if queue else None):   # same topic as a fresh IRCC announcement: waits up to 2 days
         why = held(it['sources'])
         if why: print(f"Planned post '{it['tag']}' paused:", why)
         else: todo.append(queued(with_forecast(it, week)))
     if any(t[0].startswith(FORECAST_TAGS) for t in todo) and (why := is_held('facebook_week_ahead')):
         print('Week ahead post paused:', why)
         todo = [t for t in todo if not t[0].startswith(FORECAST_TAGS)]
-    if whole_day: return todo
-    try:
-        playbook.MOMENT[platform] = moment = playbook.moment(site, now, _news or [])
-        if gate:
-            todo = playbook.instagram_feed(todo, lambda: plan(site, posted, entries, now, text, when, platform, whole_day=True), entries, now, queue, learned, moment, text, when)
-    except Exception as e:   # the playbook never stops posting: this run's posts go out as they were planned
-        print('Playbook step skipped:', e)
+    try: playbook.MOMENT[platform] = playbook.moment(site, now, _news or [])   # recorded with each post, for learning per type
+    except Exception as e: print('Playbook moment skipped:', e)
     return todo
 
 
