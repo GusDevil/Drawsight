@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facebook_post import after_post, plan, post_log, track  # noqa: E402
+from facebook_post import after_post, localized, plan, post_log, track  # noqa: E402
 from machine_state import available  # noqa: E402
 
 TOKEN_URL = 'https://oauth2.googleapis.com/token'
@@ -51,7 +51,7 @@ def title(tag):
 
 
 def description(caption, link):
-    text = caption.replace(' in the first comment.', f' here: {link}')
+    text = localized(caption.replace(' in the first comment.', f' here: {link}'), 'here', link)
     if len(text) + len(SHORTS) > MAX_DESC: text = text[:MAX_DESC - len(SHORTS) + 1].rsplit(None, 1)[0]
     return text + SHORTS
 

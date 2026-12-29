@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
-from tools.facebook_post import DEMAND_TOPICS, explainer_card, posted_today_from, queue_due, reel_items, topics_of
+from tools.facebook_post import DEMAND_TOPICS, LINK_WORDS, NOT_ADVICE_IN, explainer_card, lang_of, posted_today_from, queue_due, reel_items, topics_of
 from tools.instagram_post import ig_caption
 from work.model_lab.source_monitor import SOURCES
 
@@ -102,10 +102,16 @@ class QueueContent(unittest.TestCase):
         tags = [i['tag'] for i in QUEUE]
         self.assertEqual(len(tags), len(set(tags)))
         for it in QUEUE:
+            lang = it.get('lang', 'en')
+            self.assertIn(lang, NOT_ADVICE_IN, it['tag'])
             self.assertTrue(it['caption'].startswith(it['tag'] + '\n'), it['tag'])   # the tag is how repeats are prevented
-            self.assertIn('not immigration advice', it['caption'])
-            self.assertIn('in the first comment.', it['caption'])
-            self.assertNotIn('first comment', ig_caption(it['caption']))
+            self.assertIn(NOT_ADVICE_IN[lang], it['caption'])   # in the post's own language
+            self.assertIn('in the first comment.' if lang == 'en' else LINK_WORDS[lang]['comment'], it['caption'])
+            self.assertEqual(lang_of(it['caption']), lang, it['tag'])
+            for words in ('first comment', *(w['comment'] for w in LINK_WORDS.values())):
+                self.assertNotIn(words, ig_caption(it['caption']))
+            if lang != 'en':   # a French or Spanish card carries its own footer, on every slide too
+                self.assertIn(NOT_ADVICE_IN[lang].split()[-1], it['source_line'])
             self.assertTrue(set(it['sources']) <= ids and it['sources'], it['tag'])
             target, _, anchor = it['link'].partition('#')
             self.assertTrue((ROOT / 'site' / target).is_file(), it['tag'])
@@ -121,6 +127,31 @@ class QueueContent(unittest.TestCase):
                 self.assertTrue(explainer_card({**it, 'points': [h]}).startswith(b'\x89PNG'), it['tag'])
             known = {t for t, _ in DEMAND_TOPICS}
             self.assertTrue(it.get('topics') and set(it['topics']) <= known, it['tag'])
+
+
+class OtherLanguages(unittest.TestCase):
+    """French and Spanish posts (queue 'lang'): each platform rewrites their link line the way it rewrites the English one."""
+    fr = 'Titre\nLe tableau complet est dans le premier commentaire.\nSource : IRCC. Pas des conseils en immigration.'
+    es = 'Título\nLa tabla completa está en el primer comentario.\nFuente: IRCC. No es asesoría migratoria.'
+
+    def test_each_platform_rewrites_the_link_line(self):
+        from tools.facebook_post import reel_description
+        from tools.telegram_post import tg_caption
+        from tools.youtube_post import description
+        self.assertIn('Le tableau complet est sur le site : lien dans la bio.', ig_caption(self.fr))
+        self.assertIn('La tabla completa está en el sitio: enlace en la bio.', ig_caption(self.es))
+        self.assertIn('est ici : https://x.example/a', tg_caption(self.fr, 'https://x.example/a'))
+        self.assertIn('está aquí: https://x.example/a', description(self.es, 'https://x.example/a'))
+        self.assertIn('est ci-dessous.', reel_description(self.fr, 'Lien : https://x.example/a'))
+        self.assertEqual((lang_of(self.fr), lang_of(self.es), lang_of('A guide is in the first comment.')), ('fr', 'es', 'en'))
+
+    def test_cards_and_reels_keep_the_language(self):
+        from tools.facebook_post import carousel_cards, reel_video
+        it = next(i for i in QUEUE if i.get('lang') == 'fr' and i.get('slides'))
+        self.assertEqual(len(carousel_cards(it)), len(it['slides']) + 1)
+        with mock.patch('reels.reel', lambda cards, words: cards) as _:
+            cards = reel_video({**it, 'format': 'reel'})
+        self.assertEqual(len(cards), len(it['slides']) + 2)   # cover, slides, end card (in French)
 
 
 if __name__ == '__main__':

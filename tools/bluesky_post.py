@@ -17,7 +17,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facebook_post import after_post, plan, track  # noqa: E402
+from facebook_post import after_post, lang_of, plan, track  # noqa: E402
 
 PDS = 'https://bsky.social/xrpc'
 MAX_TEXT = 300
@@ -56,7 +56,7 @@ def jpeg_under_limit(png):
 
 def record(tag, caption, link, blob, now):
     text, (a, b) = post_text(tag, link)
-    return {'$type': 'app.bsky.feed.post', 'text': text, 'createdAt': now.isoformat().replace('+00:00', 'Z'), 'langs': ['en'],
+    return {'$type': 'app.bsky.feed.post', 'text': text, 'createdAt': now.isoformat().replace('+00:00', 'Z'), 'langs': [lang_of(caption)],
             'facets': [{'index': {'byteStart': a, 'byteEnd': b}, 'features': [{'$type': 'app.bsky.richtext.facet#link', 'uri': link}]}],
             'embed': {'$type': 'app.bsky.embed.images', 'images': [{'image': b, 'alt': caption[:2000]} for b in (blob if isinstance(blob, list) else [blob])]}}
 

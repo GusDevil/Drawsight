@@ -128,6 +128,24 @@ SOURCES = (
         "format": "html",
     },
     {
+        "id": "ircc_fees",
+        "topic": "IRCC application fee list, including Express Entry permanent residence fees",
+        "url": "https://www.ircc.canada.ca/english/information/fees/fees.asp",
+        "format": "html",
+    },
+    {
+        "id": "ircc_fraud_online",
+        "topic": "online and telephone immigration scams: how IRCC does and does not contact people",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/protect-fraud/internet-email-telephone.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_fraud_newcomers",
+        "topic": "fraud targeting newcomers: what IRCC employees will never ask for",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/protect-fraud/newcomers.html",
+        "format": "html",
+    },
+    {
         "id": "ircc_category_consultations_2026",
         "topic": "consultation on 2027 Express Entry categories",
         "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/transparency/consultations/2026-consultations-express-entry-selection.html",

@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facebook_post import QUEUE_FILE, after_post, plan, track  # noqa: E402
+from facebook_post import QUEUE_FILE, after_post, localized, plan, track  # noqa: E402
 from instagram_post import state  # noqa: E402
 
 ALERTS = ('Round #', 'Week of', 'IRCC update', 'Draw watch', "Next week's forecast", 'Category spotlight',
@@ -21,7 +21,7 @@ KEEP = 200
 
 
 def tg_caption(caption, link):
-    text = re.sub(r'(are|is) in the first comment\.', rf'\1 here: {link}', caption)
+    text = localized(re.sub(r'(are|is) in the first comment\.', rf'\1 here: {link}', caption), 'here', link)
     return text if link in text else f'{text}\n{link}'
 
 

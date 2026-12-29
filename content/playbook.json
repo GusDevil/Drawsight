@@ -109,7 +109,7 @@
       "audience": "Everyone: a reference people keep.", "goal": ["saves", "reach"],
       "formats": {"facebook": "carousel", "instagram": "carousel", "threads": "text", "bluesky": "text"},
       "start": {"trust": 1.0, "fit": {"instagram": 1.0}}, "paused_in": [], "status": "live"},
-    "year_review": {"name": "Year review", "match": ["Express Entry in "], "moments": ["any"], "days": "January 3",
+    "year_review": {"name": "Year review", "match": ["Express Entry in "], "labels": ["Year in review"], "moments": ["any"], "days": "January 3",
       "audience": "Everyone looking back on the year.", "goal": ["saves", "reach"],
       "formats": {"facebook": "carousel", "instagram": "carousel", "threads": "text", "bluesky": "text"},
       "start": {"trust": 1.0, "fit": {"instagram": 1.0}}, "paused_in": [], "status": "live"},

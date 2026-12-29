@@ -87,9 +87,30 @@ def link_comment(targets, msg, token, post=None):
     return False
 
 
+# Queue items in French or Spanish (queue 'lang'): their caption's "... in the first comment." line is written in that language,
+# and each platform rewrites it the way it rewrites the English one. Their not-advice line is in that language too.
+LINK_WORDS = {'fr': {'comment': 'dans le premier commentaire.', 'bio': 'sur le site : lien dans la bio.', 'here': 'ici : {link}', 'below': 'ci-dessous.'},
+              'es': {'comment': 'en el primer comentario.', 'bio': 'en el sitio: enlace en la bio.', 'here': 'aquí: {link}', 'below': 'abajo.'}}
+NOT_ADVICE_IN = {'en': 'not immigration advice', 'fr': "pas des conseils en immigration", 'es': 'no es asesoría migratoria'}
+END_CARD = {'en': ('Free Express Entry forecasts and guides', 'Independent: not IRCC, not the Government of Canada, and not immigration advice'),
+            'fr': ('Prévisions et guides Entrée express gratuits', "Indépendant : ni IRCC ni le gouvernement du Canada, et pas des conseils en immigration"),
+            'es': ('Pronósticos y guías gratuitos de Express Entry', 'Independiente: no es IRCC ni el Gobierno de Canadá, y no es asesoría migratoria')}
+
+
+def localized(caption, where, link=''):
+    """A French or Spanish link line rewritten for a platform: 'bio' (Instagram), 'here' (Telegram, YouTube), 'below' (Reel text)."""
+    for words in LINK_WORDS.values():
+        caption = caption.replace(words['comment'], words[where].format(link=link))
+    return caption
+
+
+def lang_of(caption):
+    return next((lang for lang, words in LINK_WORDS.items() if words['comment'] in caption), 'en')
+
+
 def reel_description(caption, line):
     """Facebook refuses comments on Reels, so a Reel carries its link line under the caption."""
-    return f"{caption.replace('in the first comment', 'below')}\n\n{line}"
+    return f"{localized(caption.replace('in the first comment', 'below'), 'below')}\n\n{line}"
 
 
 def headline_row(fc):
@@ -568,24 +589,26 @@ def quiz_cards(it):
     return [explainer_card(q), explainer_card(a)]
 
 
-def with_end_card(cards, words, checked):
-    """MP4: the cards, each long enough to read, then a DrawSight card."""
+def with_end_card(cards, words, checked, lang='en'):
+    """MP4: the cards, each long enough to read, then a DrawSight card (in the post's language)."""
     from reels import reel
-    end = {'label': 'DrawSight', 'title': 'Free Express Entry forecasts and guides', 'checked': checked,
-           'points': ['expressentrydrawsight.com', 'Independent: not IRCC, not the Government of Canada, and not immigration advice']}
+    title, independent = END_CARD.get(lang, END_CARD['en'])
+    end = {'label': 'DrawSight', 'title': title, 'checked': checked, 'points': ['expressentrydrawsight.com', independent],
+           **({'source_line': ' '} if lang != 'en' else {})}   # the English footer line has no place on a French or Spanish card
     return reel(cards + [explainer_card(end)], words + [12])
 
 
 def reel_video(it):
     """A guide as a Reel: a carousel's cards (cover without "swipe"), a quiz (question, a pause to guess, the answer), or a single card."""
+    lang = it.get('lang', 'en')
     if it.get('options'):
-        return with_end_card(quiz_cards(it), [len(f"{it['title']} {' '.join(it['options'])}".split()) + 8, len(it['explanation'].split())], it['checked'])
+        return with_end_card(quiz_cards(it), [len(f"{it['title']} {' '.join(it['options'])}".split()) + 8, len(it['explanation'].split())], it['checked'], lang)
     if not it.get('slides'):
-        return with_end_card([explainer_card(it)], [len(f"{it['title']} {' '.join(it['points'])}".split())], it['checked'])
+        return with_end_card([explainer_card(it)], [len(f"{it['title']} {' '.join(it['points'])}".split())], it['checked'], lang)
     hook = cover_hook(it)
     texts = [f"{it['title']} {hook or ''}"] + [f"{sl['title']} {' '.join(sl['points'])}" for sl in it['slides']]
-    cover = explainer_card({**it, 'points': [re.sub(r'\s*Swipe[^.]*\.', '', hook or '').strip() or it['title']]})   # no "swipe" in a video
-    return with_end_card([cover] + carousel_cards(it)[1:], [len(t.split()) for t in texts], it['checked'])
+    cover = explainer_card({**it, 'points': [re.sub(r'\s*(Swipe|Faites défiler|Desliza)[^.]*\.', '', hook or '').strip() or it['title']]})   # no "swipe" in a video
+    return with_end_card([cover] + carousel_cards(it)[1:], [len(t.split()) for t in texts], it['checked'], lang)
 
 
 def cover_hook(it, now=None):
@@ -599,8 +622,8 @@ def cover_hook(it, now=None):
 def carousel_cards(it):
     n = len(it['slides'])
     cover = {**it, 'points': [cover_hook(it) or 'Swipe for the details']}   # a cover, so slide 1 never repeats the summary
-    return [explainer_card(cover)] + [explainer_card({'label': f"{it['label']}  ·  {i}/{n}", 'title': sl['title'], 'points': sl['points'],
-                                                   'checked': it['checked']}) for i, sl in enumerate(it['slides'], 1)]
+    return [explainer_card(cover)] + [explainer_card({'label': f"{it.get('card_label') or it['label']}  ·  {i}/{n}", 'title': sl['title'], 'points': sl['points'],
+                                                   'checked': it['checked'], 'source_line': it.get('source_line')}) for i, sl in enumerate(it['slides'], 1)]
 
 
 NEWS_POST = re.compile(r'express entry|comprehensive ranking|\bcrs\b|category-based|invitations? to apply|immigration levels|'
@@ -886,7 +909,7 @@ def fitted(d, text, f, width, lines=3):
 
 
 def explainer_card(it):
-    im, d = canvas(it['label'])
+    im, d = canvas(it.get('card_label') or it['label'])   # card_label: the label in the post's language (the queue label stays as the type)
     y = 140
     title = fitted(d, it['title'], font(64, True), 920) if it.get('fit') else wrap(d, it['title'], font(64, True), 920)
     if len(title) > 3 or len(it['points']) > 4: raise ValueError(f"Card text overflows (title or points): {it['title'][:60]}")   # never clip
