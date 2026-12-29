@@ -73,7 +73,8 @@ class QueueRules(unittest.TestCase):
         q_with_prev = q + [self.item]
         # yesterday was a Guide: the urgent guide still wins on priority (5-1.5 > 3), otherwise the myth beats the plain guide
         self.assertEqual(queue_due(q_with_prev, 'Planned A', yesterday, datetime(2026, 12, 29, 13))[0]['tag'], 'Urgent')
-        self.assertEqual(queue_due(q_with_prev[:2] + [self.item], 'Planned A', yesterday, datetime(2026, 12, 29, 13))[0]['tag'], 'Myth 1')
+        self.assertEqual(queue_due(q_with_prev[:2] + [self.item], 'Planned A', yesterday, datetime(2026, 12, 29, 13))[0]['tag'], 'Video: Planned A')   # same score: the Reel first (owner, 2026-12-29)
+        self.assertEqual(queue_due(q_with_prev[:2] + [self.item], 'Planned A', yesterday, datetime(2026, 12, 29, 13), log={'Video: Planned A': '2026-12-28'})[0]['tag'], 'Myth 1')
 
     def test_demand_boosts_what_people_ask_about(self):
         q = [{**self.item, 'tag': 'CRS guide', 'topics': ['crs']}, {**self.item, 'tag': 'Funds guide', 'topics': ['funds']}]
@@ -624,3 +625,31 @@ class ForecastFill(unittest.TestCase):
         out = [{'message': 'Dated\nx', 'created_time': tue(12).astimezone().isoformat()}]
         self.assertEqual(queue_due(q, 'Dated', out, tue(13))[0]['tag'], 'Planned A')    # the usual midday post still goes
         self.assertEqual(queue_due([plain, {**extra, 'after': '2026-12-30'}], '', [], tue(12))[0]['tag'], 'Planned A')
+
+
+class ReelsFirst(unittest.TestCase):
+    """Owner, 2026-12-29: Reels are prioritised as they give more value, while the other formats keep posting; the new
+    motion Reels replace the old posts they were made to replace, and only while they run."""
+    @mock.patch('tools.facebook_post.behind', lambda *a, **k: False)
+    def test_a_reel_goes_before_another_format_at_the_same_score_and_formats_take_turns(self):
+        tue = lambda h: datetime(2026, 12, 29, h, 23)
+        guide = {'tag': 'Guide G', 'label': 'Explainer', 'after': '2026-12-20', 'approved': True, 'slides': [{'title': 't', 'points': ['p']}]}
+        plain = [{'tag': f'Plain {i}', 'label': 'Guide', 'after': '2026-12-20', 'approved': True, 'slides': [{'title': 't', 'points': ['p']}]} for i in range(3)]
+        out = [{'message': 'Guide G\nx', 'created_time': '2026-12-27T15:00:00+00:00'}]
+        self.assertEqual(queue_due([guide] + plain, 'Guide G', out, tue(12))[0]['tag'], 'Video: Guide G')
+        out.insert(0, {'message': 'Video: Guide G\nx', 'created_time': tue(12).astimezone().isoformat()})
+        self.assertEqual(queue_due([guide] + plain, 'Guide G\nVideo: Guide G', out, tue(17))[0]['tag'], 'Plain 0')
+
+    def test_old_posts_give_way_to_the_motion_reels_only_while_they_run(self):
+        old = {'tag': 'Old wait post', 'label': 'Guide', 'after': '2026-12-20', 'approved': True, 'replaced_by': 'refresh'}
+        tue = datetime(2026, 12, 29, 12, 23)
+        with mock.patch.dict('os.environ', {'MOTION_REELS': ''}):
+            self.assertEqual([i['tag'] for i in queue_due([old], '', [], tue)], ['Old wait post'])   # off: the old post keeps its slot
+        with mock.patch.dict('os.environ', {'MOTION_REELS': 'on'}):
+            self.assertEqual(queue_due([old], '', [], tue), [])
+
+    def test_every_replaced_post_names_a_motion_reel(self):
+        ids = {r['id'] for r in json.loads((ROOT / 'content/reels/relatable.json').read_text())['reels']}
+        named = [i['replaced_by'] for i in QUEUE if 'replaced_by' in i]
+        self.assertEqual(len(named), 4)
+        self.assertLessEqual(set(named), ids)

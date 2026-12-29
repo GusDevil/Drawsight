@@ -1770,7 +1770,8 @@
       "timing"
     ],
     "evergreen": true,
-    "question": "What do you look at first when a round comes out?"
+    "question": "What do you look at first when a round comes out?",
+    "replaced_by": "refresh"
   },
   {
     "tag": "The Express Entry waiting game: what a cutoff really tells you",
@@ -1796,7 +1797,8 @@
       "timing",
       "crs"
     ],
-    "evergreen": true
+    "evergreen": true,
+    "replaced_by": "wrong-cutoff"
   },
   {
     "tag": "Waiting in the pool? What IRCC says to keep current",
@@ -1824,7 +1826,8 @@
       "documents",
       "crs"
     ],
-    "evergreen": true
+    "evergreen": true,
+    "replaced_by": "life-update"
   },
   {
     "tag": "Between rounds: the quiet weeks are part of Express Entry",
@@ -1849,7 +1852,8 @@
       "timing"
     ],
     "evergreen": true,
-    "question": "How do you spend the weeks between rounds?"
+    "question": "How do you spend the weeks between rounds?",
+    "replaced_by": "quiet-weeks"
   },
   {
     "tag": "Quiz: how long you have to submit an Express Entry profile",
