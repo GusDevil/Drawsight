@@ -427,3 +427,40 @@ Licences (checked 2026-12-28):
   proof of funds (2026-11-18), rounds of invitations (2026-12-21), category-based selection (2026-11-18), Canadian
   Experience Class (2026-11-18), Federal Skilled Worker (2026-11-18), Express Entry changes (2026-11-18), paid-advice
   penalties (2026-10-28).
+
+## Story posts (owner's plan, Phase 4; built 2026-12-29)
+
+- What: `tools/stories.py`, text in `content/stories/templates.json`, example people in `content/stories/characters.json`.
+  Four formats, each a carousel made with the existing card makers, every one ending on "Where would you land?" with the
+  CRS calculator as the link (first comment on Facebook, link in bio on Instagram):
+  example-candidate carousels (two angles: "the score", "what could change"), round stories with a reveal, the weekly
+  journey series (Saturdays from 2027-01-02, each example's 4 beats in turn, each ending "Next week: ..."), and
+  forecast vs reality (1-3 days after a scored round; a miss is called a miss).
+- Example people: Amara (registered nurse, healthcare), Luc (French speaker abroad), Mei (former international student,
+  CEC), Daniel (civil engineer abroad, STEM, saving for funds), Jo (welder retaking a test, trades). Every card label and
+  caption says "Example: not a real person"; no pronouns, in templates or in Claude's fills. Real people's stories only with
+  written consent (none used).
+- CRS points come from `site/assets/crs.js` (scored 2026-12-29 with fixed ages and years, so they don't drift);
+  `tests/stories_test.py` re-runs the calculator and fails if any number differs.
+- IRCC facts the stories use, checked 2026-12-29 (WebFetch, canada.ca copies retrieved 2026-12-28):
+  CRS criteria (page modified 2026-11-03; grid matches crs.js), category-based selection (2026-11-18: 10 categories,
+  12 months in 3 years, French NCLC 7 in all 4, must also be eligible for FSW, FST or CEC; no category for students),
+  Canadian Experience Class (2026-11-18: 1 year or 1,560 hours in Canada in 3 years; full-time study, co-op and
+  self-employment don't count), language tests (2026-10-16: results under 2 years old at profile and at application),
+  apply for PR (2026-11-18: an invitation is valid 60 days; not used or declined, it expires and the profile leaves the
+  pool), proof of funds (2026-11-18: FSW and FST only; $15,263 for 1 person; CEC and authorized workers with a valid
+  job offer exempt). Stories list their sources; an open policy hold on any of them pauses the story
+  (`content/source_register.json` "story_posts").
+- Mix (`content/playbook.json` "stories"): about 60% stories between rounds, about 40% fast data on round days. Between
+  rounds an example carousel goes out at 10:00 and 16:00 (one a run; Saturdays also the journey); on round days and the
+  2 days after, examples and the journey wait, the round's data leads, one round story goes out in the evening (or next
+  morning) and forecast vs reality follows. Results can move the example hours per platform (learned.json "story_hours").
+  They count toward each platform's 6-a-day floor like any other post (#114 removed Instagram's feed gate); they wait in
+  the same moments as the draw-cycle calm (`round_aftermath`, `surprise`), and on round days too (`round_live`).
+- Round story: the example nearest IRCC's cutoff among those who could be in that kind of round, within 40 points and
+  never level (IRCC's tie-breaking would decide). Above: "In this example: an invitation" plus the 60-day rule. Below:
+  what to check next, with one change scored by the calculator.
+- Claude slots: `[[slot]]` pieces (cover hook, caption story line, the round-day wait) can be written by Claude through
+  `writer.ask` (`stories.ask_fills`), saved as machine state "story_fills" {tag: {slot: text}}. A fill posts only if it
+  fits the slot's length, has no banned, worry or urgency words, no pronoun, no link or hashtag, every number is in the
+  post's facts, and the cards still fit; otherwise the template text posts. Not wired into `writer.yml` yet.

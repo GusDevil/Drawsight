@@ -37,5 +37,13 @@
     "ircc_cec_requirements",
     "ircc_fst_requirements",
     "ircc_language_tests"
+  ],
+  "story_posts": [
+    "ircc_apply_pr",
+    "ircc_category_selection",
+    "ircc_cec_requirements",
+    "ircc_crs_criteria",
+    "ircc_language_tests",
+    "ircc_proof_of_funds"
   ]
 }

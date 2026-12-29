@@ -20,6 +20,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import playbook  # noqa: E402
+import stories  # noqa: E402
 
 GRAPH = 'https://graph.facebook.com/v26.0'
 HOME = 'https://expressentrydrawsight.com/'
@@ -72,6 +73,7 @@ def track(link, src, tag, now):
 def link_line(link, tag, now):
     """The line that carries a post's link on Facebook (first comment on feed posts, end of the description on Reels)."""
     kind = ('Official IRCC announcement' if 'canada.ca' in link else 'Forecasts and your score chances' if re.search(r'(-draws|forecasts)\.html', link)
+            else 'Check your own CRS score' if 'calculator.html' in link
             else 'Our full forecast record' if 'record.html' in link else 'Details and official IRCC links')
     return f'{kind}: {track(link, "fb", tag, now)}'
 
@@ -738,6 +740,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     todo += [t for t in month_record(load('scorecard.json'), now) if t[0] not in posted]   # monthly accuracy report
     todo += [t for t in cutoff_board(load('rounds.json'), now) if t[0] not in posted]   # Sunday reference card
     todo += [t for t in year_review(load('rounds.json'), now) if t[0] not in posted]   # January 3
+    todo += stories.posts(site, lambda h: now, posted, entries, now, text, when, platform)   # example, round, journey and forecast stories, judged by the real hour (not launch's); never raises
     if platform in REEL_PLATFORMS:   # Reels only where video goes
         todo += [t for t in video_events(load('week.json'), load('rounds.json'), load('scorecard.json'), posted, now) if t[0] not in posted]
     prev = forecast_history(now) if at(19).hour in FULL_WEEK else None

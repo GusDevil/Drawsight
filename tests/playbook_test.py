@@ -41,8 +41,8 @@ class PlaybookFile(unittest.TestCase):
         self.assertEqual(pb.type_of('Video: Myth: an LMIA still adds CRS points', QUEUE), 'myth_or_fact')
         for t in ('likely_this_week', 'invited_60_days', 'missed_this_one', 'surprise_explainer', 'waiting_game'):
             self.assertEqual(book['types'][t]['status'], 'live')                     # draw-cycle posts (tools/draw_cycle.py)
-        for t in ('example_character', 'round_story', 'weekly_journey'):
-            self.assertEqual(book['types'][t]['status'], 'planned')                  # room for the post types later PRs add
+        for t in ('example_character', 'round_story', 'weekly_journey', 'forecast_vs_reality'):
+            self.assertEqual(book['types'][t]['status'], 'live')                     # story posts (tools/stories.py)
 
     def test_score_follows_the_weights_and_learns_audience_pull(self):
         quiet = pb.score('guide', 'quiet')
