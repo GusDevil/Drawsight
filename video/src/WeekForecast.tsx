@@ -100,5 +100,5 @@ export const sample: Props = {
                              {name: 'Canadian Experience Class', chance: 0.612, pct: 61, cutoff: 547, low: 542, high: 552, size: 6000}]}],
   end: 8, captions: [{start: 0, end: 3, text: 'Sample captions'}],
   source: 'Source: IRCC rounds of invitations · Not immigration advice',
-  endLines: ['Source: IRCC rounds of invitations. DrawSight estimates, not guarantees.', 'Not IRCC, not the Government of Canada, and not immigration advice.', 'Voice: AI-generated.'],
+  endLines: ['Source: IRCC rounds of invitations. DrawSight estimates, not guarantees.', 'Not IRCC, not the Government of Canada, and not immigration advice.', 'Narration in this video is AI-generated.'],
 };

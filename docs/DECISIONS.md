@@ -328,11 +328,16 @@ licence, so the machine should use only voices whose licence allows commercial u
 - AI label: Instagram's Help Center (help.instagram.com/761121959519495, read 2026-12-28): "Meta requires you to
   label content you share that has photorealistic video or realistic-sounding audio" made or altered with AI;
   labelled posts show "Made with AI"/"AI info". No Graph API field to set that label was found in the IG media
-  reference or the Instagram Platform changelog (2026-12-28), so the label is on screen ("AI VOICE" and "Voice:
-  AI-generated." on the end card) and in the caption ("Narration in this video is AI-generated.", only on a Reel that has the voice). YouTube
+  reference or the Instagram Platform changelog (2026-12-28), so the label is on screen (the "AI VOICE" badge, and on
+  the end card one line, worded the same everywhere: "Narration in this video is AI-generated.") and in the caption
+  (that same line, only on a Reel that has the voice; `motion_reel.AI_LINE` is the one copy). YouTube
   uploads with an AI voice set `containsSyntheticMedia` (we label when unsure). To check by hand after the first
   post: whether Meta asks for its own label in the app.
-- Opening A/B (Phase 2): `tools/variants.py`. The week Reel has 3 openings (A chance, B "Next round?", C cutoff); a
+- Owner chose opening B on Dec 28, 2026: after watching the two Monday-forecast samples, Ian picked B, the hook
+  ("Next round?" on screen, "Which Express Entry round is most likely next week?" spoken first). The week Reel now
+  always opens with B (`motion_reel.WEEK_OPENING`; `variants.pick(..., fixed=1)` still records it as variant B, so the
+  weekly report stays comparable with earlier weeks). A and C stay in `hooks()` only for `--variant` samples.
+- Opening A/B (Phase 2): `tools/variants.py`. The week Reel was tested with 3 openings (A chance, B "Next round?", C cutoff); a
   carousel item may carry `hooks` (2 more cover lines, written and verified with it). Openings rotate by day, so every
   platform shows the same one that day; the one used is saved with the post (`state/variants.json`) and the weekly
   social report compares openings within a series. Nothing is adopted automatically.
@@ -349,13 +354,21 @@ licence, so the machine should use only voices whose licence allows commercial u
     forecast says "DrawSight made no forecast for this round". Then "What's next" (updated chances for every kind of
     round follow, with no numbers, so never a partial list), the end card. Mood: upbeat.
   - GuideExplainer (`video/src/GuideExplainer.tsx`; every guide Reel from the queue: carousels, single-card guides,
-    quizzes): the cover (title and opening line; the item's `hooks` rotate as on its carousel), then slide by slide, each
+    quizzes): the cover, then slide by slide, each
     point sliding in as the voice reaches it; text size fitted to the slide. The voice reads the item's own verified
     text (forecast numbers already filled by `with_forecast`); `guide_check()` refuses any number not in the item and
     any script without IRCC and "not immigration advice". Quizzes: question and options, a 3-second countdown with no
     voice, then the answer lights up and the explanation follows. Mood: calm. The longest carousel (the 5-point
     checklist) runs ~89 s, just inside the 90 s Page reel limit; anything longer falls back to the card Reel. Claude's
     script slot (`guide_script`, `round_script`) will tighten long ones.
+  - Openings, in the spirit of Ian's pick (a question or a number big on screen from frame 0 and spoken first), still
+    rotating by day as an A/B test, recorded with the post: round result A "424 / lowest score invited", B "424 / What
+    score did round #N take?", C "424 / Round #N is in" (the cutoff is the big number in all three). Guides: A question
+    first (the title as a question built only from its own words: "Myth: X" -> "Myth or fact? X", "What/Why/How ..." ->
+    "Do you know what/why/how ...?", a title that already asks or has a number stays as written; the item's opening line
+    under it, one opening per written `hooks` line), B number first where the opening line has a number (that line big,
+    the title under it). Quizzes: A the question, B "Quick quiz: " and the question. Titles with neither a question form
+    nor a number stay as written until a verified opening line is added to the item.
   - The week's chances Reel ("likely this week" in a draw week, next week otherwise) stays the WeekForecast template;
     its mood is building in a draw week, calm for next week (MOOD_FOR).
 - Captions: the line "Narration in this video is AI-generated." is added by each poster (`voiced()`) only when the

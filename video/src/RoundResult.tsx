@@ -137,5 +137,5 @@ export const sample: Props = {
   name: 'French-language proficiency (Version 1)', when: 'December 16, 2026', cutoff: 424, size: 3000,
   forecast: {value: 400, low: 388, high: 412, miss: 24, inside: false}, compare: 3, verdict: 6, next: 9, nextLine: 'Updated chances for every kind of round',
   end: 11, captions: [{start: 0, end: 3, text: 'Sample captions'}], source: 'Source: IRCC rounds of invitations · Not immigration advice',
-  endLines: ['Source: IRCC rounds of invitations. DrawSight estimates, not guarantees.', 'Not IRCC, not the Government of Canada, and not immigration advice.', 'Voice: AI-generated.'],
+  endLines: ['Source: IRCC rounds of invitations. DrawSight estimates, not guarantees.', 'Not IRCC, not the Government of Canada, and not immigration advice.', 'Narration in this video is AI-generated.'],
 };

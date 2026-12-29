@@ -121,6 +121,45 @@ class Openings(unittest.TestCase):
                               {'Video: Express Entry chances, week of January 4, 2027': {'series': 'week forecast reel', 'variant': 'B', 'date': '2027-01-04'}})
         self.assertEqual((rows[0]['series'], rows[0]['variant']), ('week forecast reel', 'B')); self.assertNotIn('series', rows[1])
 
+    def test_the_week_reel_always_opens_with_b_the_owners_pick_and_records_it_as_b(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(m, 'CACHE', Path(tmp)), mock.patch.dict(os.environ, {'MOTION_REELS': 'on'}), \
+                mock.patch.object(m.shutil, 'which', return_value='/usr/bin/npx'), \
+                mock.patch.object(m, 'make', side_effect=lambda c, ss, *a: Path(a[-2]).write_bytes(ss[0]['show'].encode())):
+            for d in range(4):   # every day, never rotating
+                said = m.week_reel(f'Video: w{d}', 'Next week', WEEK, ITEMS, 'next_week', datetime(2027, 1, 4 + d, 15)).decode()
+                self.assertTrue(said.startswith('Which Express Entry round is most likely next week?'), said)
+                self.assertEqual(variants.chosen[f'Video: w{d}'], {'series': 'week forecast reel', 'variant': 'B'})
+        self.assertEqual(m.hooks(ITEMS[0], WEEK)[m.WEEK_OPENING]['big'], 'Next round?')
+
+    def test_guide_and_quiz_openings_put_a_question_or_a_number_first_from_the_items_own_words(self):
+        self.assertEqual(m.question('Myth: the CEC needs a degree'), 'Myth or fact? The CEC needs a degree')
+        self.assertEqual(m.question('What the tie-breaking rule means'), 'Do you know what the tie-breaking rule means?')
+        self.assertEqual(m.question('CEC: what work doesn\'t count'), 'CEC: do you know what work doesn\'t count?')
+        self.assertEqual(m.question('Federal Skilled Worker: the 67-point test'), 'Federal Skilled Worker: the 67-point test')
+        self.assertEqual(m.question('Federal Skilled Trades: the basics'), 'Federal Skilled Trades: the basics')   # no question form: as written
+        quiz = {'title': 'How many CRS points does a provincial or territorial nomination add?', 'options': ['50', '600']}
+        self.assertEqual([h['title'] for h in m.guide_hooks(quiz)],
+                         [quiz['title'], 'Quick quiz: how many CRS points does a provincial or territorial nomination add?'])
+        guide = {'title': 'Federal Skilled Worker: the 67-point test', 'hook': 'Six factors, 100 points, a pass mark of 67. Swipe for the details.'}
+        self.assertEqual(m.guide_hooks(guide), [{'title': guide['title'], 'cover': 'Six factors, 100 points, a pass mark of 67.'},
+                                                {'title': 'Six factors, 100 points, a pass mark of 67.', 'cover': guide['title']}])   # number first
+        self.assertEqual(len(m.guide_hooks({'title': 'Myth: x', 'hook': 'No numbers here.'})), 1)
+        asks = 0
+        for it in queue_items():
+            for h in m.guide_hooks(it):
+                ss = m.guide_check(m.guide_script(it, h), it)   # no number the item doesn't have
+                self.assertEqual(ss[0]['show'], m.sentence(h['title']))   # what is big on screen from frame 0 is said first
+                asks += '?' in h['title'] or any(c.isdigit() for c in h['title'])
+        self.assertGreater(asks / sum(len(m.guide_hooks(it)) for it in queue_items()), 0.85)
+
+    def test_one_ai_voice_line_everywhere(self):
+        import tools.facebook_post as fb
+        self.assertEqual(m.AI_LINE, 'Narration in this video is AI-generated.')
+        self.assertEqual(fb.AI_VOICE_LINE, m.AI_LINE); self.assertIn(m.AI_LINE, m.END_LINES)
+        for tsx in ('WeekForecast', 'RoundResult', 'GuideExplainer'):
+            self.assertIn(m.AI_LINE, (ROOT / f'video/src/{tsx}.tsx').read_text())
+
     def test_carousel_cover_rotates_only_for_items_with_written_alternatives(self):
         from tools.facebook_post import cover_hook
         it = {'tag': 'Guide X', 'label': 'Guide', 'hook': 'One', 'hooks': ['Two', 'Three']}
@@ -234,12 +273,12 @@ class GuideReel(unittest.TestCase):
 
     def test_a_quiz_pauses_before_the_answer(self):
         it = next(i for i in queue_items() if i.get('options'))
-        ss = m.guide_script(it, '')
+        ss = m.guide_script(it, m.guide_hooks(it)[0])
         tl = m.timeline(ss, [2.0] * len(ss))
         ans = next(s for s in ss if s.get('answer'))
         before = ss[ss.index(ans) - 1]
         self.assertAlmostEqual(ans['start'] - before['end'], m.SCENE_GAP + m.QUIZ_PAUSE, places=3)
-        q = m.guide_props(it, '', tl, ss)['quiz']
+        q = m.guide_props(it, m.guide_hooks(it)[0], tl, ss)['quiz']
         self.assertLess(q['pause'], q['reveal']); self.assertGreaterEqual(q['pause'], before['end'])
         self.assertIn(it['options'][it['answer']], ans['show'])
 

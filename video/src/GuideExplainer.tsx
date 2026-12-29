@@ -153,5 +153,5 @@ export const sample: Props = {
   duration: 14, label: 'Guide', title: 'Language tests for Express Entry: which ones count', cover: 'Five accepted tests and a 2-year limit',
   slides: [{start: 4, title: 'English tests', points: [{text: 'CELPIP-General', at: 5}, {text: 'IELTS General Training', at: 6}]}], quiz: null,
   end: 10, captions: [{start: 0, end: 3, text: 'Sample captions'}], source: 'Source: IRCC, checked Dec 27, 2026 · Not immigration advice',
-  endLines: ['Source: IRCC rounds of invitations. DrawSight estimates, not guarantees.', 'Not IRCC, not the Government of Canada, and not immigration advice.', 'Voice: AI-generated.'],
+  endLines: ['Source: IRCC rounds of invitations. DrawSight estimates, not guarantees.', 'Not IRCC, not the Government of Canada, and not immigration advice.', 'Narration in this video is AI-generated.'],
 };

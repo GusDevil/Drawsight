@@ -7,8 +7,8 @@ Templates (one Remotion composition each, video/src/): WeekForecast (the week's 
 cutoff with our forecast beside it) and GuideExplainer (a queue guide or quiz, slide by slide). All share the voice,
 captions, music, A/B openings, cache and fallback below.
 
-WeekForecast: the week's forecast as a ~30-second Reel. A hook on screen from the first frame (the likeliest round
-and its chance; 3 openings rotate for the A/B test), then every kind of round with its chance and expected cutoff
+WeekForecast: the week's forecast as a ~30-second Reel. A hook on screen from the first frame ("Next round?" and the
+likeliest round with its chance: opening B, Ian's pick on Dec 28, 2026, after watching A/B/C), then every kind of round with its chance and expected cutoff
 (4 per page, numbers counting and bars filling), then the DrawSight end card. The voice reads a script made from the
 same numbers; captions on screen follow it sentence by sentence (each sentence is voiced on its own, so its start
 and end are exact). IRCC as the source and "not immigration advice" are spoken and on screen throughout, and the voice
@@ -34,14 +34,14 @@ MODEL_FILES = {'kokoro-v1.0.onnx': '7d5df8ecf7d4b1878015a32686053fd0eebe2bc37723
 BUDGET = float(os.environ.get('MOTION_BUDGET', 480))   # seconds for voice + music + render; past it, the card Reel goes out
 RUN_BUDGET = float(os.environ.get('MOTION_RUN_BUDGET', 600))   # all renders in one workflow run (every poster step), inside the job's 20 minutes
 CACHE = Path(os.environ.get('MOTION_CACHE', Path(tempfile.gettempdir()) / 'drawsight-motion'))   # one render serves every platform in a run
-VERSION = 2   # bump when the look or script changes, so cached renders are not reused
+VERSION = 3   # bump when the look or script changes, so cached renders are not reused
 LOW = 0.15    # kinds of round under this chance are read out together (all still on screen)
 MAX_SECONDS = 90   # Facebook Page reels: 3-90 s
 GAP, SCENE_GAP, LEAD, TAIL = 0.25, 0.45, 0.15, 1.5   # seconds of silence between sentences / scenes; before the voice; after it
 SOURCE = 'Source: IRCC rounds of invitations · Not immigration advice'
+AI_LINE = 'Narration in this video is AI-generated.'   # the one AI-voice line: end card and caption, only on a voiced Reel (Meta: label realistic-sounding AI audio)
 END_LINES = ['Source: IRCC rounds of invitations. DrawSight estimates, not guarantees.',
-             'Not IRCC, not the Government of Canada, and not immigration advice.', 'Voice: AI-generated.']
-AI_LINE = 'The voice in this video is AI-generated.'   # for captions (Meta: label realistic-sounding AI audio)
+             'Not IRCC, not the Government of Canada, and not immigration advice.', AI_LINE]
 
 
 def enabled():
@@ -69,8 +69,12 @@ def listed(names):
     return ', '.join(names[:-1]) + ' and ' + names[-1] if len(names) > 1 else names[0]
 
 
+WEEK_OPENING = 1   # Ian watched A/B/C samples and chose B, the "Next round?" hook (Dec 28, 2026): the week Reel always opens with it
+
+
 def hooks(top, week, when='next week'):
-    """The 3 openings (A/B/C) for a week's forecast: what shows in the first second and the first thing the voice says."""
+    """The 3 openings tested (A/B/C) for a week's forecast: what shows in the first second and the first thing the voice
+    says. Only B (WEEK_OPENING) goes out now; A and C stay for --variant samples and the record of the test."""
     name, ch, cut = top['name'], pct(top['chance']), top['cutoff']
     return [
         {'big': ch, 'line': f'chance of a {name} round', 'sub': week, 'chance': top['chance'],
@@ -255,9 +259,33 @@ def cover_line(hook):
     return re.sub(r'\s*Swipe[^.]*\.?', '', hook or '').strip()   # no "swipe" in a video
 
 
+WH = re.compile(r'(What|Why|How|Who|Which|When|Where)\b', re.I)
+
+
+def lowered(text):
+    return text[0].lower() + text[1:] if text[1:2].islower() else text   # "How many" -> "how many"; "IRCC's" stays
+
+
+def question(title):
+    """The title as a hook-style opening, in the spirit of the week Reel's "Next round?" (Ian's pick, Dec 28, 2026): a
+    question or a number on screen and spoken first. Only the title's own words are rearranged; no fact or number is added.
+    A title with neither and no question form ("Federal Skilled Trades: the basics") stays as written."""
+    if title.startswith('Myth: '): return f'Myth or fact? {title[6].upper()}{title[7:]}'
+    if '?' in title or re.search(r'\d', title): return title
+    head, colon, clause = title.rpartition(': ')
+    if WH.match(clause): return f"{head}: do you know {lowered(clause)}?" if colon else f'Do you know {lowered(clause)}?'
+    return title
+
+
 def guide_hooks(it):
-    """The cover's openings: the item's own hook and its written alternatives (the same rotation as its carousel)."""
-    return [cover_line(h) for h in [it.get('hook')] + list(it.get('hooks') or [])]
+    """The openings tested for a guide or quiz Reel (A/B, rotating by day; the one used is recorded with the post), each
+    {title: the big line on screen from frame 0 and spoken first, cover: the line under it}. A guide: question first (the
+    title as a question, its own opening line under it; one per written alternative line), then, where the opening line
+    holds a number, number first (that line big, the title under it). A quiz: its question, then "Quick quiz: " and it."""
+    lead = question(it['title'])
+    if it.get('options'): return [{'title': lead, 'cover': ''}, {'title': f'Quick quiz: {lowered(lead)}', 'cover': ''}]
+    lines = [cover_line(h) for h in [it.get('hook')] + list(it.get('hooks') or [])]
+    return [{'title': lead, 'cover': c} for c in lines] + [{'title': lines[0], 'cover': it['title']} for _ in [0] if re.search(r'\d', lines[0])]
 
 
 def guide_slides(it):
@@ -270,12 +298,12 @@ def guide_script(it, hook):
     (one sentence each, so each point slides in as the voice reaches it), or for a quiz the question and options, a pause,
     then the answer and why. CLAUDE SLOT: Claude will write these lines later from the same text; guide_check() guards them."""
     if it.get('options'):
-        out = [{'scene': 'hook', 'show': sentence(it['title'])},
+        out = [{'scene': 'hook', 'show': sentence(hook['title'])},
                {'scene': 'hook', 'show': ' '.join(f"{LETTERS[i]}: {sentence(o)}" for i, o in enumerate(it['options']))},
                {'scene': 0, 'show': f"The answer: {LETTERS[it['answer']]}, {sentence(it['options'][it['answer']])}", 'pause': QUIZ_PAUSE, 'answer': True}]
         out += [{'scene': 0, 'show': x} for x in re.split(r'(?<=[.?!])\s+', it['explanation'].strip()) if x]
     else:
-        out = [{'scene': 'hook', 'show': sentence(it['title'])}] + ([{'scene': 'hook', 'show': sentence(hook)}] if hook else [])
+        out = [{'scene': 'hook', 'show': sentence(t)} for t in (hook['title'], hook['cover']) if t]
         for k, sl in enumerate(guide_slides(it) if it.get('slides') else [{'title': None, 'points': it['points']}]):
             if sl['title']: out.append({'scene': k, 'show': sentence(unnumbered(sl['title'])), 'title': True})
             for j, pt in enumerate(sl['points']):
@@ -295,7 +323,7 @@ def guide_check(sentences, it):
 
 def guide_props(it, hook, tl, sentences):
     at = lambda s: max(0.0, s['start'] - 0.15)
-    base = {'duration': tl['duration'], 'label': it['label'].replace(' video', ''), 'title': it['title'], 'cover': hook or '',
+    base = {'duration': tl['duration'], 'label': it['label'].replace(' video', ''), 'title': hook['title'], 'cover': hook['cover'],
             'end': tl['end'], 'captions': tl['captions'], 'source': f"Source: IRCC, checked {it['checked']} · Not immigration advice",
             'endLines': [f"Source: IRCC's official pages, checked {it['checked']}.", END_LINES[1], END_LINES[2]]}
     if it.get('options'):
@@ -367,14 +395,14 @@ def run(args, deadline, what):
 
 
 def mix(voice_wav, music_wav, duration, out_wav, deadline):
-    """Voice over music: the music sits ~14 LU under the voice and ducks further while it speaks (sidechain), then the whole is set to -14 LUFS, peaks under -1.5 dB."""
+    """Voice over music: the music sits ~14 LU under the voice and ducks further while it speaks (sidechain), then the whole is set to -14 LUFS, true peak -2 dB (the AAC encode adds a few tenths; the posted file stays under -1.5)."""
     if music_wav:
         graph = ('[0:a]aresample=48000,pan=stereo|c0=c0|c1=c0,asplit=2[v1][v2];[1:a]volume=0.12[m];'
                  '[m][v1]sidechaincompress=threshold=0.02:ratio=10:attack=15:release=400[md];'
-                 '[md][v2]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]')
+                 '[md][v2]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-2:LRA=11,aresample=48000[a]')
         args = ['-i', str(voice_wav), '-i', str(music_wav), '-filter_complex', graph]
     else:
-        args = ['-i', str(voice_wav), '-filter_complex', '[0:a]pan=stereo|c0=c0|c1=c0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]']
+        args = ['-i', str(voice_wav), '-filter_complex', '[0:a]pan=stereo|c0=c0|c1=c0,loudnorm=I=-14:TP=-2:LRA=11,aresample=48000[a]']
     run(['ffmpeg', '-y', '-loglevel', 'error', *args, '-map', '[a]', '-t', f'{duration:.3f}', '-ar', '48000', '-ac', '2', str(out_wav)], deadline, 'Audio mix')
 
 
@@ -439,13 +467,13 @@ def spent(add=0.0):
     return total
 
 
-def reel(tag, series, options, now, kind, composition, sentences_for, build, key_data):
+def reel(tag, series, options, now, kind, composition, sentences_for, build, key_data, fixed=None):
     """MP4 bytes of a motion Reel, or None (then the caller posts the card Reel). The opening (one of `options`) rotates
-    by day and is recorded with the post; one render serves every platform in the run (cache by content); renders stop
+    by day, or is always `fixed`, and is recorded with the post; one render serves every platform in the run (cache by content); renders stop
     once the run's budget is used. `sentences_for(opening)` gives the checked script, `build(opening)` the props maker."""
     if not enabled() or not options: return None
     import variants, music
-    i, opening = variants.pick(tag, series, options, now)
+    i, opening = variants.pick(tag, series, options, now, fixed)
     mood = music.mood_for(kind)
     key = hashlib.sha256(json.dumps([VERSION, composition, key_data, i, mood, VOICE], sort_keys=True, default=str).encode()).hexdigest()[:16]
     out = CACHE / f'{key}.mp4'
@@ -472,7 +500,7 @@ def week_reel(tag, label, week, items, kind, now):
     if not items: return None
     return reel(tag, 'week forecast reel', hooks(items[0], week, kind.replace('_', ' ')), now, kind, 'WeekForecast',
                 lambda hook: check(script(week, items, hook), items, week),
-                lambda hook: lambda tl, ss: props(label, week, items, hook, tl), [label, week, items])
+                lambda hook: lambda tl, ss: props(label, week, items, hook, tl), [label, week, items], fixed=WEEK_OPENING)
 
 
 def sample(kind, out, variant=None, site='site', week_of='next', round_n=None, tag=None):
@@ -487,7 +515,7 @@ def sample(kind, out, variant=None, site='site', week_of='next', round_n=None, t
         if not items or not wk.get('monday'): raise SystemExit('No forecast for that week.')
         week = f"Week of {day(wk['monday'])}"
         label = 'This week in Express Entry' if week_of == 'this' else 'Next week in Express Entry'
-        hook = pick(hooks(items[0], week, f'{week_of} week'))
+        hook = hooks(items[0], week, f'{week_of} week')[WEEK_OPENING if variant is None else variant]
         ss, comp, build = check(script(week, items, hook), items, week), 'WeekForecast', lambda tl, ss: props(label, week, items, hook, tl)
         mood = music.mood_for('this_week' if week_of == 'this' else 'next_week')
         caption = lambda ss: caption_text(f'Video: Express Entry chances, {week[0].lower() + week[1:]}', ss)

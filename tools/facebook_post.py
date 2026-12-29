@@ -343,7 +343,7 @@ def video_events(week, rounds, scorecard, posted_text, now):
     return out
 
 
-AI_VOICE_LINE = 'Narration in this video is AI-generated.'   # Meta: label realistic-sounding AI audio; added only when the Reel has the voice
+from motion_reel import AI_LINE as AI_VOICE_LINE  # noqa: E402  (one wording everywhere; added only when the Reel has the voice)
 
 
 def voiced(caption, made):
