@@ -7,6 +7,8 @@
   and owner-dated posts always; everything else at most one pick a day, chosen by score, while the rolling 7 days hold
   fewer than the target; Reels capped per day. Facebook and the other platforms are not touched.
 - record(): each post's type and moment in machine state (state/playbook.json), so results are learned per type.
+- tilt(): the priority points the learner (tools/social_report.py learn(), learned.json 'types') adds to a queue post of
+  a type, so the planner leans toward what earns follows, visits, sends, saves and views; about 1 pick in 5 explores.
 Every caller falls back to today's behaviour if the playbook can't be read (tools/facebook_post.py plan()).
 """
 import json, re
@@ -84,6 +86,9 @@ def score(ptype, now_moment, platform='instagram', learned=None, recent=()):
     pb = load(); t, wt = pb['types'][ptype], pb['weights']
     pull = ((learned or {}).get('pull') or {}).get(platform) or {}
     rates = {k: v['rate'] for k, v in pull.items() if v.get('posts', 0) >= 3}
+    ranked = ((learned or {}).get('types') or {}).get(platform) or {}
+    if ranked.get('adopted'):   # the learner's ranking, once its leader held on the latest week, replaces sends + saves
+        rates = {k: v['score'] for k, v in ranked['scores'].items() if v.get('posts', 0) >= 3}
     parts = {'useful_now': 1.0 if now_moment in t['moments'] else 0.5 if 'any' in t['moments'] else 0.2,
              'trust': t['start']['trust'],
              'audience_pull': rates[ptype] / max(rates.values()) if ptype in rates and max(rates.values()) > 0 else 0.5,
@@ -138,6 +143,44 @@ def instagram_feed(todo, pool, entries, now, queue, learned=None, now_moment='qu
         best = max(cands, key=rank)
     print(f"Instagram feed pick ({now_moment}): {best[0]} (score {rank(best):.2f}, {count + 1} feed posts in 7 days)")
     return keep + [best]
+
+
+LEARNING = {'weights': {'follows': 4, 'visits': 4, 'shares': 3, 'saved': 2, 'views': 1}, 'prior_posts': 5, 'explore_share': 0.2, 'tilt_max': 1.0}
+
+
+def learning():
+    """How results are learned (content/playbook.json 'learning'); the defaults if the playbook can't be read."""
+    try:
+        return load()['learning']
+    except Exception:
+        return LEARNING
+
+
+def explores(now, share):
+    """About `share` of the hourly runs (fixed by the hour, so a run repeated in the same hour decides the same way)."""
+    return (now.toordinal() * 24 + now.hour) % round(1 / share) == 0
+
+
+def tilt(tag, queue, platform, learned, now):
+    """Priority points for a queue post from what results taught (0 until the report has ranked the platform's types):
+    - most runs: once held_out() confirmed the leader, (type score / platform average - 1), within +-tilt_max, for
+      types with 3+ posts;
+    - about 1 run in 5 (explore_share): the fewer results a type has, the more points, so new types still get tried;
+    - never points for a type in a moment it waits in (quizzes, myths after rounds); there it gets -tilt_max, and with the
+      moment unknown it gets no points. Only the order changes: how many posts go out is decided elsewhere."""
+    try:
+        ranked = ((learned or {}).get('types') or {}).get(platform)
+        if not ranked: return 0
+        cfg, ptype = learning(), type_of(tag, queue)
+        waits, moment = load()['types'].get(ptype, {}).get('paused_in', []), MOMENT.get(platform)
+        if moment in waits: return -cfg['tilt_max']
+        s = ranked['scores'].get(ptype, {'posts': 0})
+        if explores(now, cfg['explore_share']): points = cfg['tilt_max'] / (1 + s['posts'] / cfg['prior_posts'])
+        elif ranked.get('adopted') and s['posts'] >= 3: points = max(-cfg['tilt_max'], min(cfg['tilt_max'], s['score'] / max(ranked['mean'], 1e-9) - 1))
+        else: points = 0
+        return 0 if points > 0 and waits and moment is None else points
+    except Exception as e:   # learning never stops posting
+        print('Learned order skipped:', e); return 0
 
 
 def record(tag, platform, queue=()):

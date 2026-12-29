@@ -2,8 +2,10 @@
 """Measure how each post did, so the brain and the owner can see what works.
 
 Every evening (21:00-21:59 Toronto) it saves each recent post's results to the machine's private state
-(state/insights.json): Facebook reactions, comments and shares; Instagram reach, saves, shares, views and
-interactions (IG media insights). On Sundays it also opens a `social-report` GitHub issue with the week's posts
+(state/insights.json): Facebook reactions, comments and shares; Facebook views (post_media_view);
+Instagram reach, saves, shares, views and interactions, plus follows and profile visits on feed posts (IG media insights;
+Meta gives no per-post follows for Reels or Facebook posts). It also learns which post types and hours earn the most
+follows, visits, sends, saves and views per person reached (learn(), state/learned.json), and the planner leans toward them. On Sundays it also opens a `social-report` GitHub issue with the week's posts
 ranked by how much they were shared and saved, which GitHub emails to the owner. Never posts anything publicly.
 Usage: social_report.py [--force] [--weekly]
 """
@@ -17,7 +19,9 @@ from facebook_post import QUEUE_FILE, graph, kind_of  # noqa: E402
 import machine_state, playbook  # noqa: E402
 
 IG_METRICS = 'reach,saved,shares,views,total_interactions'
+IG_FEED_ONLY = 'follows,profile_visits'   # Meta: FEED and STORY only, not REELS (IG Media Insights reference, v26.0)
 FB_REACH = 'post_total_media_view_unique'   # Graph API v25 replacement for post_impressions_unique
+FB_METRICS = ((FB_REACH, 'reach'), ('post_media_view', 'views'))   # views: times the post was played or displayed
 TORONTO = ZoneInfo('America/Toronto')
 KEEP_DAYS = 60   # one record per post (latest numbers) keeps the state well under its 256 KB cap
 
@@ -39,12 +43,13 @@ def fb_results(page, token, since):
                     'reactions': p.get('reactions', {}).get('summary', {}).get('total_count', 0),
                     'comments': p.get('comments', {}).get('summary', {}).get('total_count', 0),
                     'shares': (p.get('shares') or {}).get('count', 0)}, fmt(p)) for p in posts]
-    for r in rows:   # reach: Meta's replacement for post reach since 2026 (unique people who viewed the post's media)
-        try:
-            data = graph('GET', f"{r['id']}/insights", token, metric=FB_REACH).get('data', [])
-            r['reach'] = (data[0].get('values') or [{}])[0].get('value', 0) if data else 0
-        except RuntimeError as e:
-            print('Facebook reach unavailable:', str(e)[:120]); break
+    for metric, key in FB_METRICS:   # reach: Meta's replacement for post reach since 2026 (unique people who viewed the post's media)
+        for r in rows:
+            try:
+                data = graph('GET', f"{r['id']}/insights", token, metric=metric).get('data', [])
+                r[key] = (data[0].get('values') or [{}])[0].get('value', 0) if data else 0
+            except RuntimeError as e:
+                print(f'Facebook {key} unavailable:', str(e)[:120]); break
     return rows
 
 
@@ -56,11 +61,12 @@ def ig_results(page, token, since):
         if datetime.fromisoformat(m['timestamp'].replace('+0000', '+00:00')) < since: continue
         fmt = 'reel' if m.get('media_product_type') == 'REELS' else 'carousel' if m.get('media_type') == 'CAROUSEL_ALBUM' else 'image'
         row = tagged({'platform': 'instagram', 'id': m['id'], 'title': (m.get('caption') or '').split('\n')[0][:120], 'at': m['timestamp']}, fmt)
-        try:
-            for metric in graph('GET', f"{m['id']}/insights", token, metric=IG_METRICS).get('data', []):
-                row[metric['name']] = (metric.get('values') or [{}])[0].get('value', 0)
-        except RuntimeError as e:  # a metric Meta changed never stops the rest
-            row['error'] = str(e)[:120]
+        for metrics in (IG_METRICS,) + ((IG_FEED_ONLY,) if fmt != 'reel' else ()):
+            try:
+                for metric in graph('GET', f"{m['id']}/insights", token, metric=metrics).get('data', []):
+                    row[metric['name']] = (metric.get('values') or [{}])[0].get('value', 0)
+            except RuntimeError as e:  # a metric Meta changed never stops the rest
+                row['error'] = str(e)[:120]
         out.append(row)
     return out
 
@@ -100,23 +106,59 @@ def breakdown(rows, keys, heading):
     return out
 
 
-def held_out(history, keys, min_posts=3):
+def held_out(history, keys, min_posts=3, fn=score):
     """Ian's rule: a group counts as better only if it led on earlier weeks AND still leads on the latest week,
-    which it was not picked from. Returns (group, earlier average, latest average) or None."""
+    which it was not picked from. Returns (group, earlier average, latest average) or None. `fn` scores a row."""
     days = sorted(r['at'][:10] for r in history)
     if not days or (date.fromisoformat(days[-1]) - date.fromisoformat(days[0])).days < 21: return None   # three weeks of results first
     cut = (date.fromisoformat(days[-1]) - timedelta(days=6)).isoformat()
-    avg = lambda rs: {g: sum(v) / len(v) for g, v in _groups(rs, keys).items() if len(v) >= min_posts}
+    avg = lambda rs: {g: sum(v) / len(v) for g, v in _groups(rs, keys, fn).items() if len(v) >= min_posts}
     early, late = avg([r for r in history if r['at'][:10] < cut]), avg([r for r in history if r['at'][:10] >= cut])
-    if not early or not late: return None
+    if len(early) < 2 or len(late) < 2: return None   # leading needs a rival with enough posts on both sides
     best = max(early, key=early.get)
     return (best, early[best], late[best]) if best in late and late[best] == max(late.values()) else None
 
 
+def per_reach(history, platform):
+    """Each post's learning score on one platform: follows, website visits, sends, saves and views per person reached, each
+    as a multiple of the average for the same format there (Reels against Reels), weighted by the playbook's learning
+    weights. A metric Meta doesn't give for a post (follows on Reels and on Facebook, saves on Facebook) is left out of that
+    post's score rather than counted as zero, so no format is marked down for what Meta doesn't report."""
+    w = playbook.learning()['weights']
+    has = lambda r, k: isinstance(r.get(k), (int, float))
+    rows = [r for r in history if r.get('platform') == platform and r.get('reach')]
+    rates = {}
+    for r in rows:
+        for k in w:
+            if has(r, k): rates.setdefault((r.get('format'), k), []).append(r[k] / r['reach'])
+    mean = {g: sum(v) / len(v) for g, v in rates.items()}
+    out = []
+    for r in rows:
+        parts = [(w[k], r[k] / r['reach'] / mean[(r.get('format'), k)]) for k in w if has(r, k) and mean[(r.get('format'), k)] > 0]
+        if parts: out.append({**r, 'ptype': r.get('ptype') or playbook.type_of(r.get('title', '')),
+                              'learn': sum(a * b for a, b in parts) / sum(a for a, _ in parts)})
+    return out
+
+
+def rank_types(rows):
+    """Post types on one platform ranked by learning score, each pulled toward the platform's average by prior_posts
+    imaginary average posts (3 good posts can't outrank 30 steady ones); `adopted` is the leader only when held_out()
+    agrees, and only then does the planner lean on the ranking."""
+    k = playbook.learning()['prior_posts']
+    mean = sum(r['learn'] for r in rows) / len(rows) if rows else 1.0
+    groups = {}
+    for r in rows: groups.setdefault(r['ptype'], []).append(r['learn'])
+    win = held_out(rows, ('ptype',), fn=lambda r: r['learn'])
+    return {'scores': {t: {'score': round((sum(v) + k * mean) / (len(v) + k), 3), 'posts': len(v)} for t, v in groups.items()},
+            'mean': round(mean, 3), 'adopted': win[0][0] if win else None}
+
+
 def learn(history, today):
     """What the planner adopts (state/learned.json), recomputed every evening from all kept results:
-    - slot and format for guides per platform, only when held_out() says the leader held on the latest week
-      (like is compared with like: guides with guides);
+    - types: post types per platform ranked by per_reach() (follows, visits, sends, saves, views per person reached),
+      shrunk toward the average for small samples; the planner leans toward them only once held_out() confirms the leader;
+    - slot: the time of day the queue's own posts (the types it chooses when to post) do best by the same score, only when
+      held_out() says the leader held on the latest week; format for guides by the report's score, the same way;
     - a fatigue guard: if the median reach per post of the last 14 days is under 70% of the 14 days before (10+ posts
       each), the day's cap drops to 4 posts, under 50% to 3; it lifts by itself when reach recovers (Facebook and Instagram);
     - audience pull per playbook post type (`pull`: sends + saves per reach, with the number of posts), which the playbook's
@@ -124,9 +166,15 @@ def learn(history, today):
     out = {'slot': {}, 'format': {}, 'daily_max': {}, 'as_of': today}
     for platform in ('facebook', 'instagram'):
         guides = [r for r in history if r.get('platform') == platform and r.get('kind') == 'guide']
-        for key in ('slot', 'format'):
-            win = held_out(guides, (key,))
-            if win: out[key][platform] = win[0][0]
+        win = held_out(guides, ('format',))
+        if win: out['format'][platform] = win[0][0]
+        try:
+            rows = per_reach(history, platform)
+            out.setdefault('types', {})[platform] = rank_types(rows)
+            chosen = {t for t, v in playbook.load()['types'].items() if v.get('labels')}   # queue posts: the planner picks their hour
+            win = held_out([r for r in rows if r['ptype'] in chosen], ('slot',), fn=lambda r: r['learn'])
+            if win: out['slot'][platform] = win[0][0]
+        except Exception as e: print('Post types and hours not learned:', e)   # the other rules still adopt
         win = held_out([r for r in history if r.get('platform') == platform and r.get('kind') == 'quiz'], ('slot',))
         if win: out.setdefault('quiz_slot', {})[platform] = win[0][0]   # where quizzes do best
         reach = sorted((r['at'][:10], r['reach']) for r in history if r.get('platform') == platform and r.get('reach'))
@@ -140,9 +188,9 @@ def learn(history, today):
     return out
 
 
-def _groups(rows, keys):
+def _groups(rows, keys, fn=score):
     groups = {}
-    for r in rows: groups.setdefault(tuple(r.get(k, '?') for k in keys), []).append(score(r))
+    for r in rows: groups.setdefault(tuple(r.get(k, '?') for k in keys), []).append(fn(r))
     return groups
 
 
@@ -190,12 +238,39 @@ def site_use(visits, today):
     return lines if by else ['**Website use**: no counts yet.']
 
 
-def weekly_issue(rows, today, history=(), followers=None, visits=None):
+def learned_lines(learned, previous=None):
+    """The Sunday report's plain-words account of what the learner found and what it changed since the week before."""
+    previous, names = previous or {}, {}
+    try: names = {t: v['name'] for t, v in playbook.load()['types'].items()}
+    except Exception: pass
+    name = lambda t: names.get(t, t)
+    lines = ['**What the machine learned (follows, visits, sends, saves and views per person reached)**', '']
+    for p in ('facebook', 'instagram'):
+        r = ((learned or {}).get('types') or {}).get(p)
+        if not r or not r['scores']:
+            lines.append(f"- {p.title()}: no scored posts yet."); continue
+        top = sorted(r['scores'].items(), key=lambda x: -x[1]['score'])
+        shown = ', '.join(f"{name(t)} {v['score'] / max(r['mean'], 1e-9):.2f}x ({v['posts']} posts)" for t, v in top[:3])
+        lines.append(f"- {p.title()}: best types so far {shown}, against the platform's average (1.00x)." + (
+            f" {name(r['adopted'])} led before and still leads on the latest week, so the planner now leans toward the top types." if r['adopted']
+            else ' No leader has held on the latest week yet, so the order of posts is unchanged (about 1 pick in 5 still tries less-tested types).'))
+    for key, what in (('types', 'Leading type'), ('slot', 'Best time of day for queue posts'), ('format', 'Best guide format'), ('quiz_slot', 'Best quiz time')):
+        for p in ('facebook', 'instagram'):
+            get = (lambda d: ((d.get('types') or {}).get(p) or {}).get('adopted')) if key == 'types' else (lambda d: (d.get(key) or {}).get(p))
+            new, old = get(learned or {}), get(previous)
+            if new != old:
+                lines.append(f"- Changed: {what} on {p.title()}: {name(old) if old else 'none'} -> {name(new) if new else 'none (back to the usual plan)'}.")
+    if all(not l.startswith('- Changed') for l in lines): lines.append('- Nothing the planner uses changed since last week.')
+    lines.append('- How many posts go out is not learned: every platform keeps its daily floor; only which type goes next and when.')
+    return lines
+
+
+def weekly_issue(rows, today, history=(), followers=None, visits=None, learned=None, previous=None):
     rows = sorted(rows, key=score, reverse=True)
     lines = [f"Posts from the 7 days to {today}, best first (website visits weigh most, then shares and saves; Instagram scores are per 100 people reached).", '',
-             '| Platform | Post | Visits | Reach | Shares | Saves | Comments | Reactions | Score |', '|---|---|---|---|---|---|---|---|---|']
+             '| Platform | Post | Visits | Reach | Views | Follows | Shares | Saves | Comments | Reactions | Score |', '|---|---|---|---|---|---|---|---|---|---|---|']
     for r in rows:
-        lines.append(f"| {r['platform']} | {r['title'].replace('|', '/')} | {r.get('visits', '')} | {r.get('reach', '')} | {r.get('shares', 0)} | {r.get('saved', '')} | "
+        lines.append(f"| {r['platform']} | {r['title'].replace('|', '/')} | {r.get('visits', '')} | {r.get('reach', '')} | {r.get('views', '')} | {r.get('follows', '')} | {r.get('shares', 0)} | {r.get('saved', '')} | "
                      f"{r.get('comments', '')} | {r.get('reactions', '')} | {score(r):.1f} |")
     lines += ['', f"Website visits from social links this week: {sum(r.get('visits', 0) for r in rows):.0f} (Instagram's bio link counts as ig/bio)."]
     lines += ['', *breakdown(rows, ('platform', 'kind', 'format'), 'By kind and format'), '', *breakdown(rows, ('platform', 'ptype'), 'By playbook type'),
@@ -207,6 +282,7 @@ def weekly_issue(rows, today, history=(), followers=None, visits=None):
                      else f"- Best {what}: not enough evidence yet (needs 3 weeks and a leader that holds on the latest week).")
     lines += ['', *site_use(visits or {}, today), '', *readiness(followers or {}, rows)]
     lines += ['', 'The brain does not change any rule from one week of results; changes are adopted only after they win on later weeks.']
+    lines += ['', *learned_lines(learned, previous)]
     return {'title': f'Weekly social report: week to {today}', 'body': '\n'.join(lines), 'labels': ['social-report']}
 
 
@@ -239,16 +315,19 @@ def main():
     followers = {d: v for d, v in (st.get('followers') or {}).items() if d >= keep}
     followers[now.date().isoformat()] = audience(page, token)
     machine_state.state('insights', {'posts': posts, 'followers': followers})
+    previous = machine_state.state('learned') or {}
     learned = learn(list(posts.values()), now.date().isoformat())
+    weekly, before = a.weekly or now.isoweekday() == 7, previous.get('week_before') or {}
+    learned['week_before'] = dict(learned) if weekly else before   # last report's adoptions: "what changed"
     machine_state.state('learned', learned)
-    print('Adopted:', {k: v for k, v in learned.items() if v and k != 'as_of'} or 'nothing yet (needs 3 weeks of results)')
+    print('Adopted:', {k: v for k, v in learned.items() if v and k not in ('as_of', 'week_before')} or 'nothing yet (needs 3 weeks of results)')
     print(f'Saved results for {len(rows)} posts.')
-    if a.weekly or now.isoweekday() == 7:
+    if weekly:
         import urllib.error
         from policy_watch import gh, repo
         try: visits = machine_state.state('visits') or {}
         except RuntimeError as e: print('Site totals unavailable:', e); visits = {}
-        issue = weekly_issue(rows, now.date().isoformat(), posts.values(), followers, visits)
+        issue = weekly_issue(rows, now.date().isoformat(), posts.values(), followers, visits, learned, before)
         if any(i['title'] == issue['title'] for i in gh('GET', f'/repos/{repo()}/issues?labels=social-report&state=all&per_page=10') or []):
             return 0
         try: gh('POST', f'/repos/{repo()}/labels', {'name': 'social-report', 'color': '096a5c', 'description': 'Weekly social results'})

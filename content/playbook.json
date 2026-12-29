@@ -30,11 +30,13 @@
     "quiet": {"what": "None of the above.", "tone": "Evergreen explainers, the accuracy record, how forecasts work."}
   },
   "moment_windows": {"aftermath_days": 2, "policy_days": 2, "build_up_chance": 0.5, "next_week_from_isoweekday": 4},
+  "learning": {"weights": {"follows": 4, "visits": 4, "shares": 3, "saved": 2, "views": 1}, "prior_posts": 5, "explore_share": 0.2, "tilt_max": 1.0,
+    "how": "Owner, 2026-12-29: shift post types and posting times toward what gets the most views and follows. Every evening tools/social_report.py learn() scores each Facebook and Instagram post by follows, website visits, sends (shares), saves and views per person reached, each against the average for the same format on that platform (a metric Meta doesn't give for a post is left out, not counted as zero: no per-post follows for Reels or Facebook posts, no saves on Facebook). Types and hours are ranked by that score, each pulled toward the platform average by prior_posts imaginary average posts. The planner leans on the ranking only once held_out() confirms the leader (it led on earlier weeks and still leads on the latest week, 3+ posts each, 3+ weeks of results): queue posts of better types get up to tilt_max priority points, worse ones lose up to tilt_max, and the learned time of day moves the first planned slot. About 1 run in 5 (explore_share) gives points to the types with the fewest results instead. It changes which post goes next and when, never how many: every platform keeps its daily posting floor, and quizzes and myths never gain points after rounds."},
   "weights": {"useful_now": 0.30, "trust": 0.25, "audience_pull": 0.20, "fresh": 0.15, "platform_fit": 0.10},
   "scoring": {
     "useful_now": "1 when the current moment is one of the type's moments, 0.5 for 'any', 0.2 otherwise.",
     "trust": "The type's starting trust (published record, IRCC data and sources score highest).",
-    "audience_pull": "(sends + saves) per reach of that type on that platform, as a share of the best type; learned by tools/social_report.py into learned.json 'pull' (3+ posts a type); 0.5 until then.",
+    "audience_pull": "(sends + saves) per reach of that type on that platform, as a share of the best type; learned by tools/social_report.py into learned.json 'pull' (3+ posts a type); 0.5 until then. Once the learner's ranking is adopted (learning, learned.json 'types'), its score replaces sends + saves.",
     "fresh": "1 when the type has not run on the platform's feed in the last 7 days, 0.5 after one, 0 after two or more.",
     "platform_fit": "The type's starting fit for the platform.",
     "explore_share": "About 1 day in 5 the pick is the type with the fewest results (trying something new); the other 4, the best score.",

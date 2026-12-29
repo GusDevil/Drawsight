@@ -476,7 +476,7 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     learned = learned or {}
     cap = learned.get('daily_max', {}).get(platform, DAILY_MAX)
     if not ready or (cap and planned_today(entries, [''], now, text, when) >= cap): return []
-    first = AFTERNOON if learned.get('slot', {}).get(platform) == 'afternoon' else MIDDAY   # results showed guides do better then
+    first = {'morning': MORNING, 'afternoon': AFTERNOON}.get(learned.get('slot', {}).get(platform), MIDDAY)   # results showed queue posts do better then (evening is always a slot)
     if extra := [it for it in ready if it.get('extra') and (now.hour >= it['at'] if 'at' in it else now.hour in first)]:   # owner, 2026-12-27: a dated post goes out on top of the day's plan; `at` (Toronto hour, owner 2026-12-28) sets its hour
         return [max(extra, key=lambda it: (it.get('priority', 3), -extra.index(it)))]
     ready = [it for it in ready if not it.get('extra')]
@@ -490,7 +490,7 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     demand = demand or {}
     boost = lambda it: min(sum(demand.get(t, 0) for t in it.get('topics', [])), 5) * 0.4   # what people are asking about
     fmt = lambda it: 'reel' if it.get('format') == 'reel' else 'carousel' if it.get('slides') else 'image'
-    proven = lambda it: 1 if learned.get('format', {}).get(platform) == fmt(it) else 0   # the format that held up in results
+    proven = lambda it: (1 if learned.get('format', {}).get(platform) == fmt(it) else 0) + playbook.tilt(it['tag'], queue, platform, learned, now)   # the format and types that held up in results
     return [max(ready, key=lambda it: (it.get('priority', 3) + boost(it) + proven(it) - (1.5 if prev and it.get('label') == prev else 0), -ready.index(it)))]
 
 
@@ -701,6 +701,8 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
         alert('content-supply', 'Fewer than 14 verified posts are waiting', 'The machine posts fewer planned posts rather than weaker ones. '
               'Write and verify more guides (content/queue.json) so it can keep 3-5 posts a day.')
     fresh = {t for i in (_news or []) for t in topics_of(i['title'] + ' ' + i['summary']) if t != 'general'}
+    try: playbook.MOMENT[platform] = playbook.moment(site, now, _news or [])   # known before the queue pick: types that wait after rounds gain no points
+    except Exception as e: print('Playbook moment unknown before the queue pick:', e)
     if launch and planned_today(entries, [q['tag'] for q in queue], now, text, when): queue = []   # one launch guide a day, even if run twice
     week = load('week.json')   # an item quoting a forecast that isn't there yet never takes a slot from another post
     gate = not launch and playbook.gate_on(now, platform)
