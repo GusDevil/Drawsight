@@ -11,7 +11,17 @@
     "cec_1_year": {"text": "Canadian Experience Class: at least 1 year of skilled work, or 1,560 hours total (30 hours per week), in Canada in the 3 years before applying, while authorized to work; work while studying full time, co-op terms and self-employment don't count.", "short": "1 year of skilled work in Canada in the past 3 years", "source": "ircc_cec_requirements", "checked": "2026-12-29", "page_modified": "2026-11-18"},
     "lang_2_years": {"text": "Language test results must be less than 2 years old when completing the Express Entry profile and when submitting the application for permanent residence.", "source": "ircc_language_tests", "checked": "2026-12-29", "page_modified": "2026-10-16"},
     "ita_60_days": {"text": "An invitation to apply is valid for 60 days only. If it isn't declined and no application goes in within 60 days, it expires and the profile is removed from the pool.", "source": "ircc_apply_pr", "checked": "2026-12-29", "page_modified": "2026-11-18"},
-    "pof_family1": {"text": "Proof of funds is needed for the Federal Skilled Worker and Federal Skilled Trades programs: $15,263 for a family of 1 (IRCC's table, updated July 7, 2025). Not needed for the Canadian Experience Class, or when authorized to work in Canada with a valid job offer.", "source": "ircc_proof_of_funds", "checked": "2026-12-29", "page_modified": "2026-11-18"}
+    "pof_family1": {"text": "Proof of funds is needed for the Federal Skilled Worker and Federal Skilled Trades programs: $15,263 for a family of 1 (IRCC's table, updated July 7, 2025). Not needed for the Canadian Experience Class, or when authorized to work in Canada with a valid job offer.", "source": "ircc_proof_of_funds", "checked": "2026-12-29", "page_modified": "2026-11-18"},
+    "pnp_600": {"text": "A provincial or territorial nomination adds 600 CRS points (additional points).", "short": "600 points for a provincial or territorial nomination", "source": "ircc_crs_criteria", "checked": "2026-12-29", "page_modified": "2026-11-03"},
+    "cat_physicians": {"text": "Physicians with Canadian work experience category: at least 12 months of work in the past 3 years in one listed physician occupation, in Canada only.", "short": "12 months of work in Canada in a listed physician job", "source": "ircc_category_selection", "checked": "2026-12-29", "page_modified": "2026-11-18"},
+    "coq_50": {"text": "A certificate of qualification in a trade with CLB 7 or more in all 4 first official language abilities: 50 skill transferability points (25 with CLB 5 or more, one or more under 7).", "source": "ircc_crs_criteria", "checked": "2026-12-29", "page_modified": "2026-11-03"},
+    "partner_40": {"text": "With an accompanying partner, the partner's education, first official language and Canadian work can add up to 40 points.", "source": "ircc_crs_criteria", "checked": "2026-12-29", "page_modified": "2026-11-03"},
+    "age_points": {"text": "Age points without a partner: 110 from 20 to 29, 105 at 30, 99 at 31, 72 at 36, 55 at 39, 50 at 40, 6 at 44, and none from 45.", "source": "ircc_crs_criteria", "checked": "2026-12-29", "page_modified": "2026-11-03"},
+    "cdn_edu": {"text": "Post-secondary education in Canada: 15 additional points for a credential of 1 or 2 years, 30 for 3 years or longer.", "source": "ircc_crs_criteria", "checked": "2026-12-29", "page_modified": "2026-11-03"},
+    "french_points": {"text": "NCLC 7 or higher in all 4 French abilities: 50 additional points with CLB 5 or higher in all 4 English abilities, 25 with CLB 4 or lower (or no English test).", "source": "ircc_crs_criteria", "checked": "2026-12-29", "page_modified": "2026-11-03"},
+    "profile_12_months": {"text": "A profile that gets no invitation within 12 months of being submitted expires and is removed from the system; IRCC says not to create a new profile until the existing one expires.", "source": "ircc_submit_profile", "checked": "2026-12-29", "page_modified": "2026-11-18"},
+    "profile_update": {"text": "A profile must be updated when the situation changes (for example a new language test, a job offer, marriage or divorce, a child); it can become ineligible if language test results or the ECA expire.", "source": "ircc_submit_profile", "checked": "2026-12-29", "page_modified": "2026-11-18"},
+    "round_results": {"text": "With each round IRCC publishes its date, the number of invitations and the CRS score of the lowest-ranked candidate invited.", "source": "ircc_rounds_page", "checked": "2026-12-29", "page_modified": "2026-12-21"}
   },
   "templates": {
     "example_candidate": {
@@ -33,14 +43,33 @@
                      {"title": "One change: {what_if_label}", "points": ["Today: {crs} points", "With it: {what_if_crs} points (+{gain})", "From the DrawSight calculator, on IRCC's grid"]},
                      {"title": "What to check", "points": ["Test results must be under 2 years old", "{category_line}"]},
                      {"title": "Where would you land?", "points": ["Same grid, your own details", "Free CRS calculator: expressentrydrawsight.com", "DrawSight is not IRCC"]}],
-                   "lines": ["{what_if_label} would take the example to {what_if_crs} points (+{gain}).", "Language test results must be under 2 years old when you complete a profile and when you apply."]}
+                   "lines": ["{what_if_label} would take the example to {what_if_crs} points (+{gain}).", "Language test results must be under 2 years old when you complete a profile and when you apply."]},
+        "check": {"tag": "Example: {name}, {role_short}: what to check", "title": "{name}'s two dates to check",
+                  "hook": "[[hook]]", "hook_default": "Two dates every profile carries",
+                  "slides": [
+                    {"title": "{name}'s profile", "points": ["{profile_lines}"]},
+                    {"title": "Date 1: the profile's 12 months", "points": ["IRCC: no invitation within 12 months, the profile expires", "It's removed from the system", "IRCC: don't make a new one until it expires"]},
+                    {"title": "Date 2: test results", "points": ["Results must be under 2 years old", "At the profile, and again when applying for PR", "{check_line}"]},
+                    {"title": "Where would you land?", "points": ["Same grid, your own details", "Free CRS calculator: expressentrydrawsight.com", "DrawSight is not IRCC"]}],
+                  "lines": ["IRCC: a profile that gets no invitation within 12 months of being submitted expires and is removed from the system.", "Language test results must be under 2 years old when you complete a profile and when you apply."],
+                  "source_pages": "Express Entry profile, language test and CRS criteria pages", "sources": ["ircc_submit_profile"]},
+        "wait": {"tag": "Example: {name}, {role_short}: round-day wait", "title": "Round day: what {name} is watching",
+                 "hook": "[[hook]]", "hook_default": "{crs} points and the rounds page open",
+                 "slides": [
+                   {"title": "{name}'s profile", "points": ["{profile_lines}"]},
+                   {"title": "The last round {name} could be in", "points": ["{latest_line:main}", "{name}'s example score: {crs}, {vs_latest:main}", "Cutoffs change from round to round"]},
+                   {"title": "What IRCC publishes with a round", "points": ["The date and the number of invitations", "The lowest score invited: the cutoff", "{category_line}"]},
+                   {"title": "Where would you land?", "points": ["Same grid, your own details", "Free CRS calculator: expressentrydrawsight.com", "DrawSight is not IRCC"]}],
+                 "lines": ["{wait_line}.", "{latest_line:main}; {name}'s example score is {crs}, {vs_latest:main}."],
+                 "source_pages": "rounds of invitations, CRS criteria and category-based selection pages", "sources": ["ircc_rounds_page"]}
       },
       "caption": ["{tag}", "Example: not a real person. [[story]]", "{lines}", "Where would you land? The CRS calculator is in the first comment.",
-                  "Source: IRCC (CRS criteria and category-based selection pages), checked {checked}. Scores from DrawSight's CRS calculator. {independent}"],
+                  "Source: IRCC ({source_pages}), checked {checked}. Scores from DrawSight's CRS calculator. {independent}"],
       "slots": {
         "hook": {"where": "cover card, under the title", "what": "One line that makes someone stop scrolling: the example's situation in plain words. No advice, no promises.", "max_chars": 70},
         "story": {"where": "caption, after the example label", "what": "One or two sentences on the example's situation and feeling ({feeling}); plain, warm, no advice, no promises, only numbers from the facts.", "max_chars": 220, "default": "{name} is {pool}, with {crs} points on IRCC's current CRS grid."}
       },
+      "source_pages": "CRS criteria and category-based selection pages",
       "sources": ["ircc_crs_criteria", "ircc_category_selection", "ircc_language_tests"]
     },
     "round_story": {
@@ -67,7 +96,7 @@
                   "Source: IRCC (round results and Express Entry pages), checked {checked}. Example score from DrawSight's CRS calculator. {independent}"],
       "slots": {
         "hook": {"where": "cover card, under the title", "what": "One line for the cover that builds the wait before the reveal; must not give away the outcome.", "max_chars": 70},
-        "wait": {"where": "'The wait' card, first point", "what": "One short line on how waiting on round day feels for the example; no numbers.", "max_chars": 80, "default": "Checking IRCC's rounds page, again"},
+        "wait": {"where": "'The wait' card, first point", "what": "One short line on how waiting on round day feels for the example; no numbers.", "max_chars": 80, "default": "{wait_line}"},
         "story": {"where": "caption, after the example label", "what": "One or two sentences retelling IRCC's round (date, size, cutoff) as the reveal for the example; only numbers from the facts.", "max_chars": 220, "default": "On {date_long}, IRCC invited {size} candidates in a {round_name} round. The lowest score invited was {cutoff}."}
       },
       "sources": ["ircc_crs_criteria"]
@@ -78,7 +107,7 @@
       "start": "2027-01-02",
       "days": [6],
       "tag": "Journey week {k}: {name}, {role_short} (example)",
-      "title": "{name}'s journey, week {k}",
+      "title": "{name}'s journey, season {season}, week {k}",
       "hook": "[[hook]]", "hook_default": "This week: {beat_title_lower}",
       "next": {"title": "Next week: {next}", "points": ["Week {k_next} of the series", "Where would you land? Free CRS calculator: expressentrydrawsight.com"]},
       "caption": ["{tag}", "Example: not a real person. [[story]]", "{beat_sentences}", "Next week: {next}.", "Where would you land? The CRS calculator is in the first comment.",

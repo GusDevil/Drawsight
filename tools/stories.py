@@ -12,19 +12,22 @@ on round days they wait and the round's data posts lead, with one round story af
 plan() calls posts() once; posts() never raises: anything wrong is printed and that story waits.
 
 claude_slots: [[slot]] in a template is a piece Claude may write later (ask_fills(), through tools/writer.py ask()).
-A fill posts only if it passes check_fill() and the cards still fit; otherwise the template text posts.
+A fill posts only if it passes check_fill() and the cards still fit; otherwise the template text posts. Fills written
+and reviewed in the repo (content/stories/fills.json, {tag: {slot: text}}) post the same way; a fill saved by the machine
+for the same slot takes their place.
 """
 import json, re
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CHARS, TEMPLATES = ROOT / 'content/stories/characters.json', ROOT / 'content/stories/templates.json'
+CHARS, TEMPLATES, FILLS = (ROOT / f'content/stories/{f}.json' for f in ('characters', 'templates', 'fills'))
 FIELD, SLOT = re.compile(r'\{(\w+)(?::(\w+))?\}'), re.compile(r'\[\[(\w+)\]\]')
 PRONOUN = re.compile(r'\b(he|she|him|her|his|hers)\b', re.I)   # example people get no gender guessed from a name
 LINKISH = re.compile(r'https?:|www\.|\.com\b|[@#]', re.I)
 PAUSED = ('round_live', 'round_aftermath', 'surprise')   # round days carry data; calm after rounds
 WINDOW = 3   # hours a slot stays open, so an hourly run that misses one still catches it
+REPEAT_DAYS = 56   # an example post in the durable post log waits this long before it can run again
 _data = {}
 
 
@@ -66,7 +69,8 @@ def char_values(c, rounds, today):
     chars, tpl = data()
     s, cat = c['sections'], c['category']
     names = {'core': 'Core (age, education, language, work)', 'spouse': 'Partner', 'trans': 'Skill transferability', 'add': 'Additional points'}
-    gap = lambda t: c['crs'] - latest(rounds, t, today)['cutoff']
+    main = lambda t: c['rounds'][0] if t == 'main' else t   # {latest_line:main}: the first kind of round the example could be in
+    gap = lambda t: c['crs'] - latest(rounds, main(t), today)['cutoff']
     return dict(
         name=c['name'], role=c['role'], role_short=c['role_short'], pool=c['pool'], feeling=c['feeling'], crs=c['crs'],
         profile_lines=c['profile_lines'], profile_line_1=c['profile_lines'][0],
@@ -75,7 +79,8 @@ def char_values(c, rounds, today):
         category_name=cat['name'], category_line=cat['line'], category_rule=tpl['facts'][cat['fact']]['short'],
         what_if_label=c['what_if']['label'], what_if_crs=c['what_if']['crs'], gain=c['what_if']['crs'] - c['crs'],
         add=s['add'], checked=tpl['checked'], independent=tpl['independent'],
-        latest_line=lambda t: (lambda r: f"The last {TYPES_SHORT.get(t, t)} round: {day(r['date'])}, cutoff {r['cutoff']}")(latest(rounds, t, today)),
+        wait_line=c['wait_line'], check_line=c['check_line'], season=c['season'],
+        latest_line=lambda t: (lambda t: (lambda r: f"The last {TYPES_SHORT.get(t, t)} round: {day(r['date'])}, cutoff {r['cutoff']}")(latest(rounds, t, today)))(main(t)),
         vs_latest=lambda t: f"{abs(gap(t))} points {'above' if gap(t) > 0 else 'below'} it" if gap(t) else 'level with it')
 
 
@@ -108,7 +113,9 @@ def example_story(c, angle, rounds, today):
     t = tpl['templates']['example_candidate']; a = t['angles'][angle]
     v = char_values(c, rounds, today)
     v['lines'] = [sub(l, v) for l in a['lines']]
-    return story('example_candidate', sub(a['tag'], v), a['title'], a['hook_default'], a['slides'], t['caption'], v, ('hook', 'story'), t['sources'])
+    v['source_pages'] = a.get('source_pages', t['source_pages'])
+    return story('example_candidate', sub(a['tag'], v), a['title'], a['hook_default'], a['slides'], t['caption'], v, ('hook', 'story'),
+                 sorted(set(t['sources'] + a.get('sources', []))))
 
 
 def round_story(r, chars, today):
@@ -217,12 +224,17 @@ def ask_fills(st, ask, model):
 
 
 def saved_fills():
-    """Fills saved for later runs (machine state 'story_fills': {tag: {slot: text}}); empty when unavailable."""
+    """Fills for later runs, {tag: {slot: text}}: the repo's reviewed fills (content/stories/fills.json), with any the
+    machine saved (state 'story_fills') in their place slot by slot. Whatever can't be read is left out."""
+    out = {}
+    try: out = {k: dict(v) for k, v in json.loads(FILLS.read_text())['fills'].items()}
+    except Exception as e: print('Repo story fills unavailable:', e)
     try:
         import machine_state
-        return (machine_state.state('story_fills') or {}) if machine_state.available() else {}
+        for tag, f in ((machine_state.state('story_fills') or {}) if machine_state.available() else {}).items(): out.setdefault(tag, {}).update(f)
     except Exception as e:
-        print('Story fills unavailable, template text posts:', e); return {}
+        print('Saved story fills unavailable:', e)
+    return out
 
 
 # ---------- what's due ----------
@@ -232,9 +244,10 @@ def today_count(entries, prefix, now, text, when):
     return sum(1 for e in entries if (ts := local_time(e, when)) and ts.date() == now.date() and (e.get(text) or '').startswith(prefix))
 
 
-def due(site, at, posted, entries, now, text='message', when='created_time', platform='facebook'):
+def due(site, at, posted, entries, now, text='message', when='created_time', platform='facebook', log=None):
     """Story posts due this run (st dicts). `at(h)` is the time to judge slot hour h by (plan() passes the real time;
-    a caller listing a whole day can pass the slot's hour)."""
+    a caller listing a whole day can pass the slot's hour). `log` is the durable post log {tag: date}: an example post
+    in it waits REPEAT_DAYS, so examples don't come back once a platform's recent posts no longer show them."""
     import playbook
     chars, tpl = data()
     cs = chars['characters']
@@ -246,6 +259,9 @@ def due(site, at, posted, entries, now, text='message', when='created_time', pla
     from facebook_post import learned_rules
     hours = ((learned_rules().get('story_hours') or {}).get(platform)) or pb['example_hours']   # results can move the slots
     out = []
+    def recent(tag):
+        try: return (today - date.fromisoformat((log or {}).get(tag, '')[:10])).days < REPEAT_DAYS
+        except ValueError: return False
     if moment not in PAUSED:
         angles = list(tpl['templates']['example_candidate']['angles'])
         combos = [(a, c) for a in angles for c in cs]   # angle-major: back-to-back posts are different people
@@ -259,7 +275,7 @@ def due(site, at, posted, entries, now, text='message', when='created_time', pla
             start = (t.date().toordinal() * len(hours) + done) % len(combos)
             for a, c in combos[start:] + combos[:start]:
                 st = example_story(c, a, rounds, today)
-                if st['tag'] not in posted and st['tag'] not in {s['tag'] for s in out}: out.append(st); break
+                if st['tag'] not in posted and st['tag'] not in {s['tag'] for s in out} and not recent(st['tag']): out.append(st); break
         j = tpl['templates']['weekly_journey']
         t = at(pb['journey_hour'])
         if t.isoweekday() in j['days'] and t.hour in range(pb['journey_hour'], pb['journey_hour'] + WINDOW) and (st := journey_story(cs, rounds, today)):
@@ -282,8 +298,9 @@ def posts(site, at, posted, entries, now, text='message', when='created_time', p
     """plan()'s story posts. Never raises: a story that can't be made, or whose sources are on hold, waits."""
     try:
         from policy_watch import held
+        from facebook_post import post_log
         fills, out = saved_fills(), []
-        for st in due(site, at, posted, entries, now, text, when, platform):
+        for st in due(site, at, posted, entries, now, text, when, platform, post_log(platform)):
             if why := held(st['sources']): print(f"Story '{st['tag']}' paused:", why); continue
             out.append(render(st, fills.get(st['tag'])))
         return out
