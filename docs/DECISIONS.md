@@ -231,8 +231,14 @@ Daily rhythm (Toronto time; hourly runs post at :23):
   the cap only if results show reach per post falling.
 - At least 4-5 posts a day, more when the strategist has verified supply (owner, 2026-12-26): planned slots midday and
   evening, afternoon with 20+ waiting, 21:xx with 30+ waiting; no fixed cap.
-  From Dec 29, 2026 this holds for Facebook, Threads, Bluesky, Telegram and YouTube; Instagram's feed follows the
-  playbook rule below (owner's plan, Dec 28, 2026).
+  Daily floor (owner, 2026-12-28, in his words: "No minimum posts are 6 per day", "In each platform"; replaces the
+  plan's 6-9 Instagram feed posts a week): at least 6 posts a day on every platform the machine posts to (Facebook,
+  Instagram, Telegram; Threads, Bluesky and YouTube once switched on). Pictures, carousels, Reels and alerts count; a
+  Story that goes with a feed post doesn't count separately. On top of the slots, while a platform has fewer posts
+  today than the floor's even share of the day so far (10:00-21:00 Toronto) and its last post is 75+ minutes old,
+  the next verified queue post goes out (`behind()`; `content/playbook.json` volume), never the same label twice in a
+  row when another waits. Telegram now takes the feed's verified guides too (not Reels). Only approved, sourced queue
+  items fill the floor; if they run out, it posts fewer and the content-supply alert asks for more.
 - More Reels and Stories (owner, 2026-12-26: they reach the most people and carry most payouts): every guide (cards too)
   returns as a Reel 1 day after its post; a forecast Reel every afternoon (15:xx: the week's chances, every category);
   a Reel of each round an hour after its picture; a Reel of the Sunday cutoff board (16:xx); every feed post is also a
@@ -262,22 +268,36 @@ Daily rhythm (Toronto time; hourly runs post at :23):
   change (IRCC news or a pool snapshot under 2 days old), build-up (a round 50%+ likely in the rest of this week, or
   next week from Thursday), quiet. Score: useful now 30%, trust 25%, audience pull 20% (sends + saves per reach of that
   type, learned nightly into `learned.pull` once a type has 3 posts; neutral until then), fresh 15% (same type not on the
-  feed in the last 7 days), platform fit 10%. Captions with urgency words are never picked: the score never rewards
-  worry. About 1 day in 5 the pick is the type with the fewest results (try something new), otherwise the best score.
+  feed in the last 7 days), platform fit 10%. Queue items with urgency words in the caption never post: the score never
+  rewards worry.
   Each post's type and moment is kept 30 days (`state/playbook.json`, Facebook and Instagram) and joins its results, so
   the Sunday report shows results by playbook type.
-- Instagram feed (owner's plan, Dec 28, 2026: move toward the 6-9 feed posts a week the research found work best, from
-  7-11 a day; from Dec 29, 2026, Toronto time): round results, IRCC updates and owner-dated queue items (`extra` or
-  `at`) always go out and count toward the week. Everything else gets at most one pick a day, chosen by the playbook
-  score from every feed post the day can bring, at the weekday's slot hour (Mon 9:00, Tue-Fri 18:00, Sat 12:00,
-  Sun 15:00) or the first run after it, only while the rolling 7 days (from Dec 29) hold fewer than 7 feed posts, and
-  never the same type as the feed post before it. Only real news can take the week past 9. A candidate that loses
-  doesn't post on Instagram (it still posts on Facebook) and gets no Story; every feed post that goes out keeps its
-  Story. Reels: at most 2 a day, round Reels first and always. Instagram's media list is read 50 deep (with
-  media_product_type) so the 7 days are always covered; comment handling still reads the latest 25. An owner launch
-  (`--launch`) skips the gate. If the playbook can't be read, Instagram posts as before.
+- Instagram's weekly feed gate (6-9 feed posts a week, Dec 28 plan) was removed the same day by the owner's daily floor
+  above, before it took effect; Instagram plans like Facebook again. Its media list is read 50 deep (with
+  media_product_type) so nothing already posted is offered again; comment handling reads the latest 25.
 - Evergreen rotation: items marked `evergreen` (timeless guides; not news or year-named titles) may run again 8 weeks
   after their last run on that platform, only while their sources are unchanged (policy holds apply).
+- Learn what works (owner, 2026-12-29: shift post types and posting times, day by day, toward what gets the most views
+  and follows). Collected nightly beside reach, shares, saves and visits: Instagram `views` on every post, `follows` and
+  `profile_visits` on feed posts only, and Facebook `post_media_view` (Meta's IG Media Insights reference, v26.0: follows
+  and profile visits are FEED/STORY only, not REELS; Page insights reference: no per-post follows metric on Facebook,
+  `page_follows` is page-level and isn't credited to posts; `post_impressions*` reach metrics are deprecated, replaced by
+  `post_total_media_view_unique` / `post_media_view`). Where Meta gives no per-post follows (Reels, Facebook) there is no
+  honest stand-in: website visits from our counted links are the nearest action, and they already weigh as much as follows.
+  Score (`social_report.per_reach`, weights in `content/playbook.json` learning): follows 4, visits 4, sends 3, saves 2,
+  views 1, each per person reached and as a multiple of the average for the same format on that platform (Reels against
+  Reels); a metric Meta doesn't give for a post is left out of its score, not counted as zero. Post types are ranked by
+  that score, pulled toward the platform average by 5 imaginary average posts (small samples can't claim a lead). The
+  planner leans on the ranking only once `held_out` confirms the leader (led on earlier weeks and still leads on the
+  latest week, 3+ posts each, 3+ weeks of results, and now at least one rival on both sides). Then a queue post gains up
+  to 1 priority point for a better type and loses up to 1 for a worse one (types with 3+ posts); about 1 run in 5 gives
+  the points to the least-tested types instead, so new types still get tried. The time of day is learned the same way from
+  the queue's own posts (round results and news go out when IRCC acts, so their hour teaches nothing) and moves the first
+  planned slot (morning, midday or afternoon; evening is always a slot). Once adopted, the ranking also replaces
+  sends + saves as the playbook score's audience pull. Never changed by learning: how many posts go out (the daily floor
+  and slots decide that), owner-dated posts, holds, and quizzes and myths never gain points in a moment they wait in
+  (after rounds); the moment is read before the queue pick, and with it unknown they gain none. The Sunday report shows
+  the ranking against the average, whether it is adopted, and every change since the last report in plain words.
 
 ## Motion Reels: voice, music, animation (Phase 5; owner's stack, approved 2026-12-28)
 
@@ -389,3 +409,41 @@ Licences (checked 2026-12-28):
   bill), the machine's writer (`tools/writer.py`) also drafts from official page text with automatic quote, number,
   wording and fit checks plus an independent model check, and re-checks paused content. Models: `.github/claude-models.env`
   (lighter CLAUDE_DAILY_MODEL writes, CLAUDE_REVIEW_MODEL checks). A usage limit or sign-in error skips the run cleanly.
+
+## Draw-cycle posts and Meta's Page-assistant suggestions (owner's plan, Phase 3; Dec 29, 2026)
+
+- Draw cycle (`tools/draw_cycle.py`, one guarded call in `plan()`; a failure is logged and the plan goes on):
+  Sunday from 10:00 "Likely this week: week of ..." when a round next week is 50%+ likely (the playbook's build-up
+  chance), with four things IRCC says to keep current; "Invited? Your 60 days after round #N" once a round's result is
+  out (what IRCC lists for the 60 days; links the 60-day guide's page); "Missed this one? After round #N" the day after,
+  from 10:00, once the forecast includes the round (the next likely round and where CRS points come from; links the
+  calculator); "Why the cutoff surprised us: round #N" the day after, from 12:00, when the cutoff fell outside the range
+  saved before the round: forecast, range, IRCC's cutoff and size, the miss in points, and the size we assumed if it
+  differed. Its "What changed" slot is filled only by an approved, sourced note in `content/surprise_notes.json`
+  (written and checked later, e.g. by the in-machine writer); without one the post stands on the facts. Every round
+  gets its own tags. Facebook, Instagram, Threads and Bluesky; not Telegram. Until PR #114 removes Instagram's weekly
+  feed gate, these compete in that gate's daily pick on Instagram like any other feed post.
+- Calm after rounds: in the playbook's `round_aftermath` and `surprise` moments, queue posts whose type is
+  `paused_in` that moment (quizzes, myths, the waiting game) wait; owner-dated posts (`extra`/`at`) still go.
+- Meta's Page assistant (owner's screenshots, Dec 28, 2026; Meta AI's opinions, not facts). Applied: myth-busting
+  posts ("Myth: ..." first line, "Fact: ..." from canada.ca), long saveable checklists (incl. a New Year checklist that
+  names no round date: Meta's "January 4th draw" is unconfirmed), light waiting-game posts (new type `waiting_game`),
+  genuine question lines, `canada.ca` named in every queue caption, Instagram hashtags `#ExpressEntry
+  #CanadaImmigration #CRS #CanadaPR` (never `#cdnpoli`). Skipped: political debate and partisan figures, alarming
+  unrelated hooks, off-topic money news, document checks and personal advice (the owner is not an RCIC).
+- Questions: "What's your CRS?" was not used. The repo rule (`queued()`) keeps questions off anyone's own case; the
+  questions ask what to explain next or what people notice. Owner's call if he wants it.
+- Keyword call to action ("Comment CRS and we'll reply with the calculator link"): `content/playbook.json`
+  `keyword_cta`, off on Facebook and Instagram. Facebook: Meta's Content Distribution Guidelines, engagement bait
+  (https://transparency.meta.com/features/approach-to-ranking/content-distribution-guidelines/engagement-bait/, read
+  Dec 29, 2026) demote posts that explicitly ask for comments outside the listed calls to action (missing people,
+  fundraising, petitions). Instagram: its @Creators account named "comment a specific word" as engagement bait that
+  can limit recommendations (June 2024, reported by Social Media Today), then said comment/DM lead generation isn't the
+  target; how it tells them apart isn't public. The reply itself is on everywhere comments are handled: a one-word
+  "CRS" or "calculator" comment gets the calculator link and the not-advice line (`classify()`, within MAX_REPLIES).
+- Craft rules (hooks, carousels, captions, A/B tests) live in `content/playbook.json` `craft` as data for the writer.
+- Facts checked on canada.ca on Dec 29, 2026 (page, date modified): apply for permanent residence (2026-11-18), submit
+  a profile (2026-11-18), CRS criteria (2026-11-03), language test (2026-10-16), education assessment (2026-10-16),
+  proof of funds (2026-11-18), rounds of invitations (2026-12-21), category-based selection (2026-11-18), Canadian
+  Experience Class (2026-11-18), Federal Skilled Worker (2026-11-18), Express Entry changes (2026-11-18), paid-advice
+  penalties (2026-10-28).

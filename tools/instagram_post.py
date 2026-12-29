@@ -23,7 +23,7 @@ from machine_state import CARDS_BASE, OIDC_VARS, oidc_token, state  # noqa: E402
 from facebook_post import GOLD, GRAPH, INK, MAX_REPLIES, COMMENT_DAYS, after_post, classify, graph, plan, record_demand, round_card, rupload, topics_of, voiced  # noqa: E402
 from reels import story  # noqa: E402
 
-HASHTAGS = '#ExpressEntry #CanadaImmigration #CRSscore'   # Instagram allows at most 5 hashtags per post
+HASHTAGS = '#ExpressEntry #CanadaImmigration #CRS #CanadaPR'   # Instagram allows at most 5 hashtags per post; never #cdnpoli (political)
 
 
 def ig_caption(caption):
@@ -103,7 +103,12 @@ def finish(ig, token, container, wait, tries):
         time.sleep(wait)
     else:
         raise RuntimeError('Instagram took too long to process the media.')
-    return graph('POST', f'{ig}/media_publish', token, creation_id=container)['id']
+    for attempt in range(6):   # a FINISHED container can still answer 'Media ID is not available' (code 9007) for a few seconds
+        try:
+            return graph('POST', f'{ig}/media_publish', token, creation_id=container)['id']
+        except RuntimeError as e:
+            if 'code 9007' not in str(e) or attempt == 5: raise
+            time.sleep(max(wait, 5))
 
 
 def ig_comment_actions(comments, username):
@@ -157,7 +162,7 @@ def main():
     ig, posted, media = None, '', []
     if ready:
         ig = ig_account(page, token)
-        # 50 covers the feed gate's 7 days: Reels are capped at 2 a day (round Reels aside), so 50 in a week means the feed is past its target
+        # 50: the last few days at 6+ posts a day, so nothing already posted is offered again
         media = graph('GET', f'{ig}/media', token, fields='id,caption,timestamp,media_product_type', limit=50).get('data', [])
         posted = '\n'.join(m.get('caption', '') for m in media)
     todo = plan(a.site, posted, media, datetime.now(), text='caption', when='timestamp', platform='instagram', launch=a.launch)

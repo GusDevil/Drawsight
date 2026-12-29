@@ -21,10 +21,6 @@ def todo(*tags):
     return [(t, f'{t}\nSource: IRCC. Not immigration advice.', None, '') for t in tags]
 
 
-def feed(todo_, pool=(), entries=(), now=TUE.replace(hour=18, minute=23), queue=(), learned=None, moment='quiet'):
-    return [t[0] for t in pb.instagram_feed(todo(*todo_), lambda: todo(*pool), list(entries), now, list(queue), learned, moment)]
-
-
 class PlaybookFile(unittest.TestCase):
     def test_loads_and_covers_every_post_type_the_machine_makes(self):
         book = pb.load()
@@ -43,7 +39,9 @@ class PlaybookFile(unittest.TestCase):
         for tag, want in cases.items(): self.assertEqual(pb.type_of(tag), want, tag)
         self.assertEqual(pb.type_of('Week of January 4: your 5-point Express Entry checklist', QUEUE), 'checklist')   # label before prefix
         self.assertEqual(pb.type_of('Video: Myth: an LMIA still adds CRS points', QUEUE), 'myth_or_fact')
-        for t in ('likely_this_week', 'invited_60_days', 'missed_this_one', 'surprise_explainer', 'example_character', 'round_story', 'weekly_journey'):
+        for t in ('likely_this_week', 'invited_60_days', 'missed_this_one', 'surprise_explainer', 'waiting_game'):
+            self.assertEqual(book['types'][t]['status'], 'live')                     # draw-cycle posts (tools/draw_cycle.py)
+        for t in ('example_character', 'round_story', 'weekly_journey'):
             self.assertEqual(book['types'][t]['status'], 'planned')                  # room for the post types later PRs add
 
     def test_score_follows_the_weights_and_learns_audience_pull(self):
@@ -95,61 +93,46 @@ class Moments(unittest.TestCase):
         self.assertIn(pb.moment('site', datetime(2026, 12, 29, 12)), pb.load()['moments'])
 
 
-class InstagramFeedGate(unittest.TestCase):
-    def test_starts_on_december_29_toronto_time(self):
-        self.assertFalse(pb.gate_on(datetime(2026, 12, 28, 23, 59)))
-        self.assertTrue(pb.gate_on(datetime(2026, 12, 29, 0, 5)))
-        self.assertFalse(pb.gate_on(datetime(2027, 1, 5), 'facebook'))
-        old = [post(f'Guide {i}', datetime(2026, 12, 28, 8 + i)) for i in range(10)]   # yesterday's volume doesn't count
-        self.assertEqual(feed([], ['Quiz: new'], old), ['Quiz: new'])
+class DailyFloor(unittest.TestCase):
+    """Owner, 2026-12-28: at least 6 posts a day on each platform, spread through the day."""
+    def test_behind_follows_the_floors_share_of_the_day_and_the_gap(self):
+        at = lambda h, m=23: TUE.replace(hour=h, minute=m)
+        self.assertFalse(fb.behind([], at(9), 'timestamp'))                                                 # before the fill hours
+        self.assertTrue(fb.behind([], at(10), 'timestamp'))
+        self.assertFalse(fb.behind([post('A', at(10, 0))], at(11), 'timestamp'))                            # 1 of 6 by 11:00 is on pace
+        self.assertTrue(fb.behind([post('A', at(10, 0))], at(12), 'timestamp'))                             # by 12:00 the share is 2
+        self.assertFalse(fb.behind([post('A', at(11, 50))], at(12), 'timestamp'))                           # but not 33 minutes after the last post
+        six = [post(f'P{i}', at(10 + i, 0)) for i in range(6)]
+        self.assertFalse(fb.behind(six, at(21), 'timestamp'))                                               # the floor is met
+        self.assertTrue(fb.behind(six[:4], at(21), 'timestamp'))
+        self.assertFalse(fb.behind(six[:4], at(22), 'timestamp'))                                           # nothing after the fill hours
+        yesterday = [post(f'P{i}', at(10 + i, 0) - timedelta(days=1)) for i in range(6)]
+        self.assertTrue(fb.behind(yesterday, at(12), 'timestamp'))                                          # only today's posts count
 
-    def test_one_pick_a_day_at_the_slot_hour(self):
-        self.assertEqual(feed([], ['Guide A'], now=TUE.replace(hour=17, minute=23)), [])          # Tuesday's slot is 18:00
-        self.assertEqual(feed(['Guide B'], ['Guide A', 'Guide B']), ['Guide A'])                    # the plan's own guide waits for the pick
-        self.assertEqual(feed([], ['Guide A'], now=TUE.replace(hour=21, minute=23)), ['Guide A'])   # a missed run: the next one picks
-        picked = [post('Guide A', TUE.replace(hour=18, minute=23))]
-        self.assertEqual(feed(['Guide C'], ['Guide C'], picked, now=TUE.replace(hour=19, minute=23)), [])
-        self.assertEqual(feed([], ['Guide A'], now=datetime(2027, 1, 4, 9, 23)), ['Guide A'])     # Monday: 9:00
+    def test_queue_due_adds_floor_posts_outside_the_slots_and_keeps_variety(self):
+        q = [{'tag': f'G{i}', 'label': 'Guide', 'after': '2026-12-01', 'approved': True} for i in range(3)] + \
+            [{'tag': 'M1', 'label': 'Myth or fact', 'after': '2026-12-01', 'approved': True}]
+        entry = lambda tag, h: {'caption': f'{tag}\nx', 'timestamp': TUE.replace(hour=h).astimezone().isoformat()}
+        due = lambda entries, h: [i['tag'] for i in fb.queue_due(q, '\n'.join(e['caption'] for e in entries), entries, TUE.replace(hour=h, minute=23), 'instagram', 'caption', 'timestamp')]
+        self.assertEqual(due([], 10), ['G0'])                                                  # 10:00 is not a slot, but the day is empty
+        self.assertEqual(due([entry('G0', 10)], 11), [])                                       # on pace
+        self.assertEqual(due([entry('G0', 10)], 16), ['M1'])                                   # behind by 16:00: a different label first
+        on_pace = [entry(f'R{i}', 10 + i) for i in range(6)]
+        self.assertEqual(due(on_pace, 16), [])                                                 # floor met and no slot open: nothing extra
 
-    def test_rolling_week_target_and_news_that_always_goes(self):
-        week = [post(f'Guide {i}', TUE + timedelta(days=i, hours=18)) for i in range(7)]           # Dec 29 - Jan 4
-        sun = datetime(2027, 1, 5, 18, 23)
-        self.assertEqual(feed([], ['Quiz: new'], week[:6], now=sun - timedelta(days=1)), ['Quiz: new'])  # 6 so far: room for the 7th
-        self.assertEqual(feed([], ['Quiz: new'], week, now=sun.replace(hour=17)), [])                 # 7 in 7 days: the target holds
-        dated = {'tag': 'Owner post', 'label': 'Stay safe', 'extra': True}
-        got = feed(['Round #470', 'IRCC update: new rules', 'Owner post'], ['Quiz: new'], week, now=sun.replace(hour=17), queue=[dated])
-        self.assertEqual(got, ['Round #470', 'IRCC update: new rules', 'Owner post'])                 # real news and owner-dated posts always
-        news = [post('New Express Entry round: Round #470', TUE.replace(hour=10)), post('Owner post', TUE.replace(hour=12))]
-        self.assertEqual(feed([], ['Guide A'], news, queue=[dated]), ['Guide A'])                   # they count, but don't use the day's pick
-        full = news + [post(f'IRCC update: {i}', TUE.replace(hour=11)) for i in range(5)]
-        self.assertEqual(feed([], ['Guide A'], full, queue=[dated]), [])                            # ...toward the week's target
+    def test_telegram_takes_the_feeds_verified_posts(self):
+        it = {'tag': 'G', 'label': 'Guide', 'after': '2026-12-01', 'approved': True}
+        self.assertEqual(len(fb.ready_items([it], '', TUE, 'telegram')), 1)                     # default feed platforms
+        self.assertEqual(len(fb.ready_items([{**it, 'platforms': ['facebook']}], '', TUE, 'telegram')), 1)
+        self.assertEqual(fb.ready_items([{**it, 'platforms': ['youtube']}], '', TUE, 'telegram'), [])
+        self.assertEqual(fb.ready_items([{**it, 'platforms': ['facebook'], 'format': 'reel'}], '', TUE, 'telegram'), [])   # no Reels there
 
-    def test_never_the_same_type_twice_in_a_row_and_calm_after_rounds(self):
-        last = [post('Category spotlight: CEC, December 28, 2026', datetime(2026, 12, 28, 9))]
-        self.assertEqual(feed([], ['Category spotlight: PNP, December 29, 2026', 'Quiz: x'], last), ['Quiz: x'])
-        self.assertEqual(feed([], ['Category spotlight: PNP, December 29, 2026'], last), [])
-        self.assertEqual(feed([], ['Quiz: x', 'Guide A'], moment='round_aftermath'), ['Guide A'])     # playful posts wait
-        scary = [('Guide A', 'Guide A\nHurry, last chance before the round!', None, '')]
-        self.assertEqual([t[0] for t in pb.instagram_feed([], lambda: scary, [], TUE.replace(hour=18), [])], [])   # never rewards worry
-
-    def test_the_moment_decides_between_candidates(self):
-        pool = ['Guide A', "What's next after round #462"]
-        self.assertEqual(feed([], pool, moment='round_live'), ["What's next after round #462"])
-        self.assertEqual(feed([], ['Guide A', 'Stay safe A'], queue=[{'tag': 'Stay safe A', 'label': 'Stay safe'}]), ['Guide A'])
-
-    def test_about_one_day_in_five_tries_the_least_known_type(self):
-        learned = {'pull': {'instagram': {'guide': {'rate': 0.05, 'posts': 9}, 'quiz': {'rate': 0.01, 'posts': 1}}}}
-        explore = next(TUE + timedelta(days=i) for i in range(5) if (TUE + timedelta(days=i)).toordinal() % 5 == 0)
-        exploit = explore + timedelta(days=1)
-        self.assertEqual(feed([], ['Guide A', 'Quiz: x'], now=explore.replace(hour=18, minute=23), learned=learned), ['Quiz: x'])
-        self.assertEqual(feed([], ['Guide A', 'Quiz: x'], now=exploit.replace(hour=18, minute=23), learned=learned), ['Guide A'])
-
-    def test_reels_two_a_day_rounds_first(self):
-        self.assertEqual(feed(['Video: Guide A', 'Video: Guide B', 'Video: Guide C'], now=TUE.replace(hour=13)), ['Video: Guide A', 'Video: Guide B'])
-        one = [post('Video: Guide A', TUE.replace(hour=12), reel=True)]
-        self.assertEqual(feed(['Video: Guide B', 'Video: Guide C'], entries=one, now=TUE.replace(hour=13)), ['Video: Guide B'])
-        two = one + [post('Video: Guide B', TUE.replace(hour=13), reel=True)]
-        self.assertEqual(feed(['Video: Round #470', 'Video: Guide C'], entries=two, now=TUE.replace(hour=14)), ['Video: Round #470'])
+    def test_never_a_post_that_sells_worry_and_the_floor_survives_a_broken_playbook(self):
+        scary = {'tag': 'G', 'label': 'Guide', 'after': '2026-12-01', 'approved': True, 'caption': 'G\nHurry, last chance before the round!'}
+        self.assertEqual(fb.queue_due([scary], '', [], TUE.replace(hour=12, minute=23)), [])
+        with mock.patch.object(pb, 'load', side_effect=ValueError('broken playbook')):
+            self.assertEqual(pb.floor()['daily_floor'], 6)
+            self.assertTrue(fb.behind([], TUE.replace(hour=10), 'timestamp'))
 
 
 class PlanOnInstagramAndFacebook(unittest.TestCase):
@@ -158,29 +141,22 @@ class PlanOnInstagramAndFacebook(unittest.TestCase):
              mock.patch.object(fb, 'forecast_history', lambda now, save=None: None), mock.patch.dict('os.environ', {'GH_TOKEN': '', 'GITHUB_TOKEN': ''}):
             return [t[0] for t in fb.plan('site', posted, list(entries), now, text='caption', when='timestamp', platform=platform)]
 
-    def test_facebook_is_unchanged_and_instagram_falls_back_if_the_playbook_fails(self):
-        for h in (9, 12, 15, 17, 19, 20):
-            now = datetime(2026, 12, 29, h, 23)
-            fb_now = self.plan(now, 'facebook')
-            with mock.patch.object(pb, 'load', side_effect=ValueError('broken playbook')):
-                self.assertEqual(self.plan(now, 'facebook'), fb_now)
-                ig_fallback = self.plan(now, 'instagram')
-            dec28 = self.plan(now.replace(day=28), 'instagram')
-            with mock.patch.object(pb, 'load', side_effect=ValueError('broken playbook')):
-                self.assertEqual(self.plan(now.replace(day=28), 'instagram'), dec28)   # today (Dec 28) the gate is off anyway
-            self.assertEqual(ig_fallback, [t for t in fb_now])                       # no playbook: Instagram as Facebook, as before
+    def test_every_platform_reaches_six_and_spreads_them(self):
+        for platform in ('facebook', 'instagram'):
+            entries, posted, hours = [], '', []
+            for h in range(24):
+                now = datetime(2026, 12, 30, h, 23)
+                for tag in self.plan(now, platform, entries, posted):
+                    entries.insert(0, post(tag, now, tag.startswith('Video: '))); posted += f'\n{tag}'; hours.append(h)
+            self.assertGreaterEqual(len(hours), 6, platform)
+            self.assertGreaterEqual(len(set(hours)), 4, platform)                              # spread across the day, not bunched
 
-    def test_a_gated_day_on_instagram(self):
-        entries, posted, feed_posts, reels = [], '', [], []
-        for h in range(24):
+    def test_instagram_has_no_weekly_cap_and_plans_like_facebook(self):
+        for h in (9, 12, 15, 17, 19, 20):
             now = datetime(2026, 12, 30, h, 23)
-            for tag in self.plan(now, 'instagram', entries, posted):
-                entries.insert(0, post(tag, now, tag.startswith('Video: '))); posted += f'\n{tag}'
-                (reels if tag.startswith('Video: ') else feed_posts).append(tag)
-        dated = {q['tag'] for q in QUEUE if q.get('extra') or 'at' in q}
-        self.assertLessEqual(len([t for t in feed_posts if t not in dated]), 1)
-        self.assertLessEqual(len(reels), 2)
-        self.assertGreaterEqual(len(feed_posts), 1)
+            self.assertEqual(self.plan(now, 'instagram'), self.plan(now, 'facebook'))
+            with mock.patch.object(pb, 'load', side_effect=ValueError('broken playbook')):
+                self.assertEqual(self.plan(now, 'instagram'), self.plan(now, 'facebook'))      # a broken playbook never stops posting
 
 
 class ResultsByType(unittest.TestCase):
@@ -196,7 +172,7 @@ class ResultsByType(unittest.TestCase):
         self.assertEqual(pb.pull(rows, 'instagram'), {'round_result': {'rate': 0.035, 'posts': 2}, 'quiz': {'rate': 0.1, 'posts': 1}})
         from tools.social_report import learn
         out = learn(rows, '2026-12-20')
-        self.assertEqual(set(out), {'slot', 'format', 'daily_max', 'as_of', 'pull'})          # earlier outputs unchanged
+        self.assertEqual(set(out), {'slot', 'format', 'daily_max', 'as_of', 'pull', 'types'})   # earlier outputs unchanged, plus the type ranking
         self.assertEqual(out['pull']['instagram']['quiz']['posts'], 1)
 
     def test_record_keeps_type_and_moment_for_30_days(self):

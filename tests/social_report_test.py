@@ -66,7 +66,13 @@ class Learning(unittest.TestCase):
         rows = ([post(d, 'reel', 'evening', 6) for d in (1, 3, 5, 8, 10)] + [post(d, 'carousel', 'midday', 1) for d in (2, 4, 6, 9, 11)] +
                 [post(d, 'reel', 'evening', 7) for d in (23, 24, 25)] + [post(d, 'carousel', 'midday', 2) for d in (23, 24, 26)])
         out = learn(rows, '2027-01-27')
-        self.assertEqual((out['format'], out['slot']), ({'instagram': 'reel'}, {'instagram': 'evening'}))
+        self.assertEqual((out['format'], out['slot']), ({'instagram': 'reel'}, {}))   # every evening post was a Reel: the hour can't be told from the format
+        rows = ([post(d, 'reel', 'evening', 8) for d in (1, 3, 5)] + [post(d, 'reel', 'midday', 4) for d in (2, 4, 6)] +
+                [post(d, 'carousel', 'evening', 4) for d in (8, 10, 12)] + [post(d, 'carousel', 'midday', 2) for d in (9, 11, 13)] +
+                [post(d, 'reel', 'evening', 8) for d in (23, 24)] + [post(d, 'carousel', 'evening', 4) for d in (25, 26)] +
+                [post(23, 'reel', 'midday', 4)] + [post(d, 'carousel', 'midday', 2) for d in (24, 25)])
+        out = learn(rows, '2027-01-27')
+        self.assertEqual((out['format'], out['slot']), ({'instagram': 'reel'}, {'instagram': 'evening'}))   # evening wins within each format
         self.assertEqual(out['daily_max'], {})
         tired = [post(d, 'image', 'evening', 1, 1000) for d in range(1, 15)] + [post(d, 'image', 'evening', 1, 400) for d in range(15, 29)]
         self.assertEqual(learn(tired, '2027-01-29')['daily_max'], {'instagram': 3})
