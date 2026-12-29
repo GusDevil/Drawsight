@@ -1,3 +1,4 @@
+import re
 import unittest
 from datetime import datetime
 
@@ -53,7 +54,31 @@ class FacebookPostTest(unittest.TestCase):
         self.assertEqual(a, 'reply'); self.assertIn('healthcare-draws.html', r); self.assertIn('not immigration advice', r)
         a, r = classify('My CRS is 480, will I get invited in the French draw?')
         self.assertIn("can't advise on individual cases", r); self.assertIn('french-draws.html', r); self.assertIn('licensed', r)
-        self.assertEqual(classify('Thanks for the update!'), ('skip', None))
+        self.assertEqual(classify('Thanks for the update!')[0], 'reply')      # a short thank-you gets a short thank-you
+        self.assertEqual(classify('The cutoff will rise again next month thanks to the new rules, everyone says so'), ('skip', None))
+
+    def test_reply_templates_cover_common_comments_and_never_judge_a_case(self):
+        from tools import facebook_post as fb
+        cases = {'Can you check my profile pls': ("can't advise on individual cases", 'calculator.html', 'licensed'),
+                 'Am I eligible for CEC': ("can't advise on individual cases", 'cec-draws.html'),
+                 'Is this email from IRCC a scam?': ('protect-fraud/internet-email-telephone.html', 'immigration-scams.html', "can't tell whether"),
+                 'When is the next draw?': ('IRCC decides when each round happens', 'forecasts.html', 'rounds-invitations.html'),
+                 'Next round?': ('IRCC decides', 'forecasts.html'),
+                 'When is the next healthcare round?': ('healthcare-draws.html',),
+                 'How do I show proof of funds?': ('proof-of-funds.html',),
+                 'Which documents do I need?': ('express-entry-documents.html',),
+                 'thank you so much': ('Thank you!', 'forecasts.html'),
+                 'CRS': ('calculator.html',)}
+        for text, wanted in cases.items():
+            action, reply = classify(text)
+            self.assertEqual(action, 'reply', text)
+            for w in wanted: self.assertIn(w, reply, text)
+            self.assertTrue(reply.endswith(fb.NOT_ADVICE), text)
+            self.assertNotRegex(reply.lower(), r'you will|guarantee|don.t worry|you should|hurry|last chance', text)
+            for link in re.findall(r'https://\S+', reply):
+                self.assertRegex(link, r'^https://(expressentrydrawsight\.com/|www\.canada\.ca/)', text)
+        for kind in fb.REPLIES: self.assertTrue(fb.reply_text(kind, 'https://expressentrydrawsight.com/x', 'x').endswith(fb.NOT_ADVICE))
+        self.assertEqual(classify('Thanks! WhatsApp me for help')[0], 'hide')   # sellers are hidden before any thank-you
 
     def test_service_sellers_are_hidden_but_honest_questions_are_not(self):
         for t in ('For PR help WhatsApp +254 712 345 678', 'DM me for guaranteed ITA', 'call 416-555-1234'):
