@@ -1,0 +1,19 @@
+# Every Monday: is the Facebook Page key still working, and when does Meta's data access end? Fails (and so alerts Ian) when the key
+# is switched off or its data access ends within 30 days. Prints only dates and Meta's status.
+name: meta-key-check
+on:
+  schedule:
+    - cron: '37 14 * * 1'   # Monday 9:37 standard / 10:37 daylight Toronto time
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the Facebook Page key
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: python3 tools/meta_key_check.py
