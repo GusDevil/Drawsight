@@ -385,8 +385,10 @@ class Launch(unittest.TestCase):
     def test_launch_posts_forecast_next_week_and_a_guide_whatever_the_hour(self):
         from unittest import mock
         import tools.facebook_post as fb
+        # no GitHub token: held() otherwise reads the hold issues and, where that read fails (a dev machine), pauses every post
+        no_token = mock.patch.dict('os.environ', {'GH_TOKEN': '', 'GITHUB_TOKEN': ''})
         with mock.patch.object(fb, '_news', []), mock.patch.object(fb, 'demand_counts', lambda now: {}), \
-             mock.patch.object(fb, 'forecast_history', lambda now, save=None: None):
+             mock.patch.object(fb, 'forecast_history', lambda now, save=None: None), no_token:
             night = datetime(2026, 12, 26, 2, 15)
             normal = [t[0] for t in fb.plan('site', '', [], night)]
             launched = [t[0] for t in fb.plan('site', '', [], night, launch=True)]
@@ -396,7 +398,7 @@ class Launch(unittest.TestCase):
         self.assertTrue(any(t in {i['tag'] for i in QUEUE} for t in launched))
         guide = next(t for t in launched if t in {i['tag'] for i in QUEUE})
         with mock.patch.object(fb, '_news', []), mock.patch.object(fb, 'demand_counts', lambda now: {}), \
-             mock.patch.object(fb, 'forecast_history', lambda now, save=None: None):
+             mock.patch.object(fb, 'forecast_history', lambda now, save=None: None), no_token:
             again = [t[0] for t in fb.plan('site', guide, [{'message': guide + '\nx', 'created_time': night.astimezone().isoformat()}], night, launch=True)]
         self.assertFalse(any(t in {i['tag'] for i in QUEUE} for t in again))   # a second launch the same day adds no second guide
 
