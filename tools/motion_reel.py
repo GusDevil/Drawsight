@@ -34,7 +34,7 @@ MODEL_FILES = {'kokoro-v1.0.onnx': '7d5df8ecf7d4b1878015a32686053fd0eebe2bc37723
 BUDGET = float(os.environ.get('MOTION_BUDGET', 480))   # seconds for voice + music + render; past it, the card Reel goes out
 RUN_BUDGET = float(os.environ.get('MOTION_RUN_BUDGET', 600))   # all renders in one workflow run (every poster step), inside the job's 20 minutes
 CACHE = Path(os.environ.get('MOTION_CACHE', Path(tempfile.gettempdir()) / 'drawsight-motion'))   # one render serves every platform in a run
-VERSION = 8   # bump when the look or script changes, so cached renders are not reused
+VERSION = 9   # bump when the look or script changes, so cached renders are not reused
 LOW = 0.15    # kinds of round under this chance are read out together (all still on screen)
 MAX_SECONDS = 90   # Facebook Page reels: 3-90 s
 GAP, SCENE_GAP, LEAD, TAIL = 0.25, 0.45, 0.15, 1.5   # seconds of silence between sentences / scenes; before the voice; after it
@@ -384,19 +384,40 @@ def remember(kind, key, value):
         print('Cast log not saved:', e)
 
 
+def humour_ok(it, now, site=None):
+    """Humour of any kind (a joke, a sign, a wink): never in other languages, quizzes, scam or money posts, nor in the 2 days
+    after a round, when many people just missed a cutoff."""
+    h = CAST['humour']
+    if it.get('lang', 'en') != 'en' or it.get('options') or it.get('label') in h['no_jokes_for']['labels'] \
+            or set(it.get('topics', [])) & set(h['no_jokes_for']['topics']):
+        return False
+    try:
+        rounds = json.loads((Path(site or ROOT / 'site') / 'data' / 'rounds.json').read_text())
+        return not any(0 <= (now.date() - datetime.fromisoformat(r['date']).date()).days <= 2 for r in rounds)
+    except (OSError, ValueError, KeyError):
+        return False   # can't tell whether a round just happened: no humour
+
+
+def gag_for(it, now, site=None):
+    """Pin's face on the cover and, where humour fits, a small sign Pin holds up (owner, 2026-12-29: humour isn't only jokes).
+    Serious face on scam and money posts; no sign shown twice in a row."""
+    if not humour_ok(it, now, site):
+        serious = it.get('label') in CAST['humour']['no_jokes_for']['labels'] or set(it.get('topics', [])) & set(CAST['humour']['no_jokes_for']['topics'])
+        return {'mood': 'serious' if serious else 'happy'}
+    signs = CAST['humour']['beyond_jokes']['signs']
+    last = cast_log()['frames'].get('sign')
+    options = [x for x in signs if x['text'] != last] or signs
+    pick = options[int(hashlib.sha256(f"{it['tag']}{now.date()}".encode()).hexdigest(), 16) % len(options)]
+    remember('frames', 'sign', pick['text'])
+    return {'mood': pick['mood'], 'sign': pick['text']}
+
+
 def joke_for(it, now, site=None):
     """Pin's joke for a guide's opening, or None: never in other languages, never on scam or money posts, never in the 2 days
     after a round (people who just missed a cutoff). The topic's jokes first, then the rest, and none told in the last
     no_repeat_days (owner, 2026-12-29: variety, never the same joke twice)."""
     h = CAST['humour']
-    if it.get('lang', 'en') != 'en' or it.get('options') or it.get('label') in h['no_jokes_for']['labels'] \
-            or set(it.get('topics', [])) & set(h['no_jokes_for']['topics']):
-        return None
-    try:
-        rounds = json.loads((Path(site or ROOT / 'site') / 'data' / 'rounds.json').read_text())
-        if any(0 <= (now.date() - datetime.fromisoformat(r['date']).date()).days <= 2 for r in rounds): return None
-    except (OSError, ValueError, KeyError):
-        return None   # can't tell whether a round just happened: no joke
+    if not humour_ok(it, now, site): return None
     told = cast_log()['jokes']
     fresh = lambda j: j['text'] not in told or (now.date() - datetime.fromisoformat(told[j['text']]).date()).days >= h['no_repeat_days']
     spin = int(hashlib.sha256(it['tag'].encode()).hexdigest(), 16)
@@ -477,9 +498,10 @@ def guide_props(it, hook, tl, sentences):
 def guide_reel(it, now):
     """The motion Reel for a queue guide or quiz (GuideExplainer), or None (then the card Reel). Numbers in the item
     are already the latest forecast's (with_forecast fills them before this runs)."""
+    gag = gag_for(it, now)
     return reel(it['tag'], it['label'], guide_hooks(it), now, 'guide', 'GuideExplainer',
                 lambda hook: scripted('GuideExplainer', guide_check(guide_script(it, hook, joke_for(it, now), frames_for(it, now)), it), lambda ss: guide_check(ss, it)),
-                lambda hook: lambda tl, ss: guide_props(it, hook, tl, ss),
+                lambda hook: lambda tl, ss: {**guide_props(it, hook, tl, ss), 'gag': gag},
                 {k: it.get(k) for k in ('tag', 'label', 'title', 'hook', 'hooks', 'points', 'slides', 'options', 'answer', 'explanation', 'checked')})
 
 
@@ -513,14 +535,14 @@ def synthesize(sentences, out_wav, tight=False):
         if 'voice' in s: blend = {s['voice']: 1.0}   # a cast member speaks in their own voice
         key = tuple(sorted(blend.items()))
         if key not in styles: styles[key] = sum(w * tts.get_voice_style(v) for v, w in blend.items())
-        s['how'], s['pre'] = how, pre * (0.6 if tight else 1)
+        s['how'], s['pre'] = how, pre * (0.5 if tight else 1)
         parts = []
         for text, pause in delivery.phrases(s.get('spoken', s['show']), how):
-            audio, sr = tts.create(say(text), voice=styles[key], speed=speed * VOICE_SPEED * (1.08 if tight else 1), lang='en-us')
+            audio, sr = tts.create(say(text), voice=styles[key], speed=speed * VOICE_SPEED * (1.12 if tight else 1), lang='en-us')
             audio = np.asarray(audio, dtype='float32')
             loud = np.flatnonzero(np.abs(audio) > 0.01)   # Kokoro pads each piece with silence; the pauses are ours
             pad = int(0.04 * sr)
-            parts += [np.zeros(int(pause * (0.6 if tight else 1) * sr), dtype='float32'), audio[max(0, loud[0] - pad):loud[-1] + pad] if loud.size else audio]
+            parts += [np.zeros(int(pause * (0.5 if tight else 1) * sr), dtype='float32'), audio[max(0, loud[0] - pad):loud[-1] + pad] if loud.size else audio]
         clips.append(np.concatenate(parts[1:] if parts and not parts[0].size else parts))
     durations = [len(c) / sr for c in clips]
     placed = [dict(s) for s in sentences]
@@ -590,8 +612,12 @@ def make(composition, sentences, build, mood, out, deadline):
         import delivery
         sentences = [{**s, 'show': delivery.for_the_ear(s['show'])} for s in sentences]   # said as people say it
         if composition == 'GuideExplainer': delivery.full_name_first(sentences)   # IRCC's full name the first time in guides and safety Reels
+        long = lambda d: timeline([dict(s) for s in sentences], d)['duration'] > MAX_SECONDS
         durations = synthesize(sentences, tmp / 'voice.wav')
-        if timeline([dict(s) for s in sentences], durations)['duration'] > MAX_SECONDS: durations = synthesize(sentences, tmp / 'voice.wav', tight=True)
+        if long(durations): durations = synthesize(sentences, tmp / 'voice.wav', tight=True)   # a little quicker, shorter pauses
+        if long(durations):   # still too long: Pin's framing lines and joke step aside; the verified text always stays
+            sentences = [s for s in sentences if not (s.get('frame') or s.get('joke'))]
+            durations = synthesize(sentences, tmp / 'voice.wav', tight=True)
         step('voice')
         tl = timeline(sentences, durations)
         if not 3 <= tl['duration'] <= MAX_SECONDS: raise ValueError(f"Reel would last {tl['duration']:.1f} s; DrawSight Reels last 3-{MAX_SECONDS} s.")

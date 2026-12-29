@@ -16,7 +16,8 @@ from facebook_post import QUEUE_FILE, after_post, localized, plan, track  # noqa
 from instagram_post import state  # noqa: E402
 
 ALERTS = ('Round #', 'Week of', 'IRCC update', 'Draw watch', "Next week's forecast", 'Category spotlight',
-          'Latest Express Entry cutoffs', 'Week in review', 'Forecast record', "What's next after round", 'Quiz: ')   # quizzes as native polls; rounds, forecasts, IRCC news and the record; verified guides from the queue go too (owner, 2026-12-28: 6 a day on each platform)
+          'Latest Express Entry cutoffs', 'Week in review', 'Forecast record', "What's next after round", 'Quiz: ',
+          'Example: ')   # example stories as photo albums keep the story share on Telegram too (owner, 2026-12-29)   # quizzes as native polls; rounds, forecasts, IRCC news and the record; verified guides from the queue go too (owner, 2026-12-28: 6 a day on each platform)
 KEEP = 200
 
 

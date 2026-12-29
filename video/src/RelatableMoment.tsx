@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Sequence, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import L from './layout.json';
 import {Background, Bar, Captions, End, FONT, GOLD, Header, INK, PAPER, SOFT, TRACK, enter, fit, lines, sec, type Caption} from './parts';
-import {Stage, type Cast} from './cast';   // the cast steps back while IRCC's fact is on screen
+import {Stage, type Cast, type Gag} from './cast';   // the cast steps back while IRCC's fact is on screen
 
 // Pool moments and Behind the forecast (tools/relatable.py): kinetic type over a drawn icon that changes with each beat,
 // then one checked line on a card, then the end card. Shapes, icons and type only: no people, no faces, no footage,
@@ -15,6 +15,7 @@ export type Props = {
   source: string;
   hook: {big: string; line: string; who?: string}; // on screen from frame 0; *word* in gold
   cast?: Cast;                                     // the recurring cast in place of the drawing (cast.tsx)
+  gag?: Gag;                                       // Pin's face (and a sign) while hosting the hook
   beats: Beat[];
   fact: {start: number; screen: string; source: string};
   end: number;
@@ -325,7 +326,7 @@ export const RelatableMoment: React.FC<Props> = (p) => {
       {step > 0 && !p.cast?.person && <Drawing motif={p.motif} step={step} since={since} />}
       {(step === 0 || (p.cast?.person && step > 0)) && (
         <svg width={W} height={ART.height} viewBox={`0 0 920 ${ART.height}`} style={{position: 'absolute', left: L.left, top: ART.top, overflow: 'visible'}}>
-          <Stage cast={p.cast ?? {}} who={step === 0 ? p.hook.who ?? 'pin' : p.beats[step - 1].who ?? 'pin'} since={since} width={920} wave={step === 0 && since < 40} />
+          <Stage cast={p.cast ?? {}} who={step === 0 ? p.hook.who ?? 'pin' : p.beats[step - 1].who ?? 'pin'} since={since} width={920} wave={step === 0 && since < 40} gag={step === 0 ? p.gag : undefined} />
         </svg>
       )}
       <Sequence {...span(0, starts[1] ?? p.fact.start)} layout="none">
