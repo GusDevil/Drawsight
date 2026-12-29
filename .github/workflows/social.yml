@@ -29,6 +29,7 @@ jobs:
     env:
       TZ: America/Toronto
       GH_TOKEN: ${{ github.token }}
+      MOTION_CACHE: /home/runner/.cache/drawsight-motion   # Reels made ahead by buffer.yml are found here
     steps:
       - uses: actions/checkout@v7
         with:
@@ -84,6 +85,13 @@ jobs:
             [ -f ~/.cache/drawsight-voice/$f ] || curl -fsSL -o ~/.cache/drawsight-voice/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f
           done
           echo ready=on >> "$GITHUB_OUTPUT"
+      - name: Restore Reels made ahead (buffer.yml)
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: /home/runner/.cache/drawsight-motion
+          key: motion-ahead-${{ github.run_id }}
+          restore-keys: motion-ahead-
       - name: Heartbeat health
         continue-on-error: true
         run: python3 tools/heartbeat_status.py

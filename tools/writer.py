@@ -328,11 +328,13 @@ def main():
     try:
         check_holds(queue, st, a.dry_run)
         log = post_log('facebook') or {}
-        if len(ready_items(queue, '', datetime.now(), 'facebook', log)) < LOW_SUPPLY:
-            try:
-                draft_guide(queue, st, a.dry_run)
-            except (ValueError, RuntimeError, KeyError, OSError) as e:
-                print('Writer: no draft this run:', e)
+        batch = int(os.environ.get('REFILL_BATCH') or 0)   # the content buffer asked for a batch (tools/buffer.py: bank under a week)
+        if batch or len(ready_items(queue, '', datetime.now(), 'facebook', log)) < LOW_SUPPLY:
+            for _ in range(max(1, min(batch, 12))):
+                try:
+                    draft_guide(queue, st, a.dry_run)
+                except (ValueError, RuntimeError, KeyError, OSError) as e:
+                    print('Writer: no draft this run:', e); break
     except Skip as e:   # not a failure: what finished before it is kept, the step it stopped changed nothing
         print(f'::notice::Writer skipped the rest of this run: {e}')
         st['last_skip'] = f"{datetime.now().isoformat(timespec='minutes')} {str(e)[:300]}"
