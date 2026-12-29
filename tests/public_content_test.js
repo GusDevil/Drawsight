@@ -254,6 +254,9 @@ const vm = require('node:vm');
   vm.runInNewContext(appSource, {window: followWindow, location: {pathname: '/forecasts.html', search: ''},
     document: {addEventListener() {}, querySelector: () => null, querySelectorAll: () => []}});
   const {followHtml, signupHtml, SITE} = followWindow.DS;
+  const live = followHtml();   // the addresses set with tools/set_social.py render as three links, in the footer of every page
+  for (const href of ['https://t.me/DrawSight', 'https://www.facebook.com/share/1AF4ibUtsg/', 'https://www.instagram.com/drawsight']) assert.ok(live.includes(`<a href="${href}" rel="me noopener">`), href);
+  assert.equal((live.match(/<a /g) || []).length, 3);
   Object.assign(SITE.social, {telegram: '', facebook: '', instagram: ''});
   assert.equal(followHtml(), '', 'empty addresses render nothing');
   SITE.social.telegram = 'https://t.me/example'; SITE.social.facebook = 'javascript:alert(1)';
