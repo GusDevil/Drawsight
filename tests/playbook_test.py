@@ -134,6 +134,12 @@ class DailyFloor(unittest.TestCase):
             self.assertEqual(pb.floor()['daily_floor'], 6)
             self.assertTrue(fb.behind([], TUE.replace(hour=10), 'timestamp'))
 
+    def test_a_caption_that_says_there_is_no_guarantee_is_not_worry(self):
+        for safe in ('with no guarantee of another invitation', "doesn't guarantee an invitation", 'offers of guaranteed or faster immigration'):
+            self.assertFalse(pb.worried(safe), safe)
+        for scary in ('Guaranteed invitation!', 'We guarantee your spot'):
+            self.assertTrue(pb.worried(scary), scary)
+
 
 class PlanOnInstagramAndFacebook(unittest.TestCase):
     def plan(self, now, platform, entries=(), posted=''):

@@ -467,7 +467,8 @@ def reel_items(queue, posted_text, entries, now, text='message', when='created_t
         firsts = [t.date() for e in entries if it['tag'] in (e.get(text) or '') and not (e.get(text) or '').startswith('Video: ')
                   if (t := local_time(e, when))] + ([date.fromisoformat(log[it['tag']])] if it['tag'] in log else [])
         if firsts and max(firsts) > now.date() - timedelta(days=REEL_AFTER_DAYS): continue
-        base = {k: v for k, v in it.items() if k not in ('at', 'extra')} if 'at' in it else it   # a post set for an hour is a one-off: its Reel joins the usual plan
+        base = {k: v for k, v in it.items() if k not in ('at', 'extra', 'reel_at')} if 'at' in it or 'reel_at' in it else it   # a post set for an hour is a one-off: its Reel joins the usual plan
+        if 'reel_at' in it: base = {**base, 'at': it['reel_at'], 'extra': True}   # unless the Reel itself is set for an hour (owner, 2026-12-29)
         out.append({**base, 'tag': f"Video: {it['tag']}", 'caption': f"Video: {it.get('caption', it['tag'])}", 'label': f"{it['label']} video",
                     'platforms': [p for p in it.get('platforms', FEED) if p in REEL_PLATFORMS], 'format': 'reel',
                     'priority': min(it.get('priority', 3), 5)})   # a post dated to its day (priority 9) doesn't make its Reel jump the queue
@@ -515,7 +516,9 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     active = [first, EVENING] + ([AFTERNOON] if first != AFTERNOON and supply >= THIRD_SLOT_AT and now.isoweekday() != 7 else []) \
              + ([NIGHT] if supply >= FOURTH_SLOT_AT else [])   # Sunday afternoon: cutoff board; 21:xx is morning in South Asia
     allowed = sum(now.hour >= w.start for w in active) if any(now.hour in w for w in active) else 0
-    in_slots = [e for e in entries if (ts := local_time(e, when)) and ts.hour >= MORNING.start]   # a night-time launch adds to the day
+    extra_tags = [q['tag'] for q in queue if q.get('extra')]   # a guide's tag is part of its Reel's, so set posts are left out by their start
+    in_slots = [e for e in entries if (ts := local_time(e, when)) and ts.hour >= MORNING.start   # a night-time launch adds to the day
+                and not any((e.get(text) or '').startswith(t) for t in extra_tags)]
     if planned_today(in_slots, [q['tag'] for q in queue if not q.get('extra')], now, text, when) >= allowed and not behind(entries, now, when): return []
     prev = last_label([q for q in queue if not q.get('extra')], entries, text)   # extras don't change the day's plan
     demand = demand or {}
