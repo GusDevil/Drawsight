@@ -2,17 +2,19 @@ import React from 'react';
 import {AbsoluteFill, Sequence, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import L from './layout.json';
 import {Background, Bar, Captions, End, FONT, GOLD, Header, INK, PAPER, SOFT, TRACK, enter, fit, lines, sec, type Caption} from './parts';
+import {Stage, type Cast} from './cast';   // the cast steps back while IRCC's fact is on screen
 
 // Pool moments and Behind the forecast (tools/relatable.py): kinetic type over a drawn icon that changes with each beat,
 // then one checked line on a card, then the end card. Shapes, icons and type only: no people, no faces, no footage,
 // nothing that looks like IRCC's or the Government of Canada's branding.
-export type Beat = {start: number; screen: string};
+export type Beat = {start: number; screen: string; who?: string};   // who: 'pin' or 'person' when the Reel has a cast
 export type Props = {
   duration: number;
   label: string;                                   // the series: "Pool moments" or "Behind the forecast"
   motif: string;                                   // the drawing, e.g. "refresh", "bars:tie", "range:miss"
   source: string;
-  hook: {big: string; line: string};               // on screen from frame 0; *word* in gold
+  hook: {big: string; line: string; who?: string}; // on screen from frame 0; *word* in gold
+  cast?: Cast;                                     // the recurring cast in place of the drawing (cast.tsx)
   beats: Beat[];
   fact: {start: number; screen: string; source: string};
   end: number;
@@ -320,7 +322,12 @@ export const RelatableMoment: React.FC<Props> = (p) => {
     <AbsoluteFill style={{fontFamily: FONT}}>
       <Background />
       {frame < sec(p.end, fps) && <Header label={p.label} source={p.source} />}
-      {step >= 0 && <Drawing motif={p.motif} step={step} since={since} />}
+      {step > 0 && !p.cast?.person && <Drawing motif={p.motif} step={step} since={since} />}
+      {(step === 0 || (p.cast?.person && step > 0)) && (
+        <svg width={W} height={ART.height} viewBox={`0 0 920 ${ART.height}`} style={{position: 'absolute', left: L.left, top: ART.top, overflow: 'visible'}}>
+          <Stage cast={p.cast ?? {}} who={step === 0 ? p.hook.who ?? 'pin' : p.beats[step - 1].who ?? 'pin'} since={since} width={920} wave={step === 0 && since < 40} />
+        </svg>
+      )}
       <Sequence {...span(0, starts[1] ?? p.fact.start)} layout="none">
         <div style={{position: 'absolute', left: L.left, top: TEXT.top, width: W, height: TEXT.bottom - TEXT.top}}>
           <Kinetic text={p.hook.big} room={190} sizes={[96, 88, 80, 72, 64, 56]} />

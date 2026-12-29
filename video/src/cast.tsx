@@ -1,0 +1,68 @@
+import React from 'react';
+import {useCurrentFrame} from 'remotion';
+import {GOLD, INK, PAPER, SOFT, enter} from './parts';
+
+// DrawSight's recurring cast (owner, 2026-12-29: characters people relate to and follow, human and funny, facts untouched).
+// Pin is DrawSight's host: a map pin, because DrawSight shows where you could land. The example people are flat drawings,
+// always tagged "Example", never a photo or a real person. Shapes only: nothing that looks like IRCC or the Government of Canada.
+export type Person = {name: string; skin: string; hair: string; shirt: string; style?: 'bun' | 'short' | 'long'};
+export type Cast = {person?: Person};
+
+const talk = (frame: number, on: boolean) => (on ? 0.35 + 0.65 * Math.abs(Math.sin(frame / 2.6)) : 0);
+const blink = (frame: number, seed: number) => ((frame + seed) % 97 < 4 ? 0.12 : 1);
+
+// Pin: gold teardrop, round face, stick arms. Bounces when it speaks, waves on `wave`.
+export const Pin: React.FC<{x: number; y: number; size: number; speaking: boolean; since: number; wave?: boolean}> = ({x, y, size, speaking, since, wave}) => {
+  const frame = useCurrentFrame();
+  const s = size / 300;
+  const hop = speaking ? -10 * Math.abs(Math.sin(frame / 7)) : 3 * Math.sin(frame / 18);
+  const mouth = talk(frame, speaking);
+  const arm = wave ? -40 + 30 * Math.sin(frame / 4) : speaking ? -12 * Math.sin(frame / 9) : 8;
+  const inn = enter(since, 30);
+  return (
+    <g transform={`translate(${x} ${y + hop}) scale(${s * (0.9 + 0.1 * inn)})`}>
+      <ellipse cx={0} cy={300} rx={70} ry={12} fill={INK} opacity={0.35} />
+      <path d="M0 290 C -40 220 -120 160 -120 80 A 120 120 0 1 1 120 80 C 120 160 40 220 0 290 Z" fill={GOLD} />
+      <circle cx={0} cy={70} r={78} fill={PAPER} />
+      <ellipse cx={-28} cy={55} rx={11} ry={16 * blink(frame, 0)} fill={INK} />
+      <ellipse cx={28} cy={55} rx={11} ry={16 * blink(frame, 0)} fill={INK} />
+      <path d={`M -30 98 Q 0 ${112 + 26 * mouth} 30 98`} stroke={INK} strokeWidth={8} fill={mouth > 0.4 ? INK : 'none'} strokeLinecap="round" />
+      <line x1={-112} y1={120} x2={-170} y2={150} stroke={GOLD} strokeWidth={14} strokeLinecap="round" />
+      <line x1={112} y1={120} x2={170} y2={120 + 50 * Math.sin((arm * Math.PI) / 180) - 20} stroke={GOLD} strokeWidth={14} strokeLinecap="round" />
+    </g>
+  );
+};
+
+// An example person: head, hair, shirt; the "EXAMPLE" tag is part of the drawing so it can never be cropped off.
+export const Example: React.FC<{p: Person; x: number; y: number; size: number; speaking: boolean; since: number}> = ({p, x, y, size, speaking, since}) => {
+  const frame = useCurrentFrame();
+  const s = size / 300;
+  const lean = speaking ? 3 * Math.sin(frame / 8) : 0;
+  const mouth = talk(frame, speaking);
+  const inn = enter(since, 30, 4);
+  return (
+    <g transform={`translate(${x + (1 - inn) * 120} ${y}) scale(${s})`} opacity={inn}>
+      <g transform={`rotate(${lean} 0 200)`}>
+      <ellipse cx={0} cy={300} rx={90} ry={12} fill={INK} opacity={0.35} />
+      <path d="M -110 300 Q -110 170 0 165 Q 110 170 110 300 Z" fill={p.shirt} />
+      <circle cx={0} cy={80} r={78} fill={p.skin} />
+      {p.style === 'bun' && <circle cx={0} cy={-8} r={34} fill={p.hair} />}
+      <path d={p.style === 'long' ? 'M -84 150 L -84 60 A 84 84 0 0 1 84 60 L 84 150 L 60 150 L 60 50 Q 0 20 -60 50 L -60 150 Z'
+                                  : 'M -82 70 A 82 82 0 0 1 82 70 Q 40 30 -82 70 Z'} fill={p.hair} />
+      <ellipse cx={-27} cy={82} rx={9} ry={13 * blink(frame, 41)} fill={INK} />
+      <ellipse cx={27} cy={82} rx={9} ry={13 * blink(frame, 41)} fill={INK} />
+      <path d={`M -24 118 Q 0 ${128 + 20 * mouth} 24 118`} stroke={INK} strokeWidth={7} fill={mouth > 0.4 ? INK : 'none'} strokeLinecap="round" />
+      </g>
+      <rect x={-150} y={318} width={300} height={50} rx={25} fill={INK} stroke={GOLD} strokeWidth={3} />
+      <text x={0} y={352} textAnchor="middle" fontSize={26} fontWeight={700} fill={PAPER} letterSpacing={1}>EXAMPLE · {p.name.toUpperCase()}</text>
+    </g>
+  );
+};
+
+// The stage above the type: Pin on the left; the example person, if any, on the right. `who` says who is speaking.
+export const Stage: React.FC<{cast: Cast; who: string; since: number; width: number; wave?: boolean}> = ({cast, who, since, width, wave}) => (
+  <g>
+    <Pin x={cast.person ? 230 : width / 2} y={0} size={260} speaking={who === 'pin'} since={since} wave={wave} />
+    {cast.person && <Example p={cast.person} x={width - 230} y={-20} size={250} speaking={who === 'person'} since={since} />}
+  </g>
+);

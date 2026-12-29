@@ -1,0 +1,158 @@
+{
+ "about": "DrawSight's recurring animated cast (owner, 2026-12-29: characters people relate to, trust and follow; humour and dad jokes where they fit; facts never compromised). Pin hosts every motion Reel and waves on every closing card; the example people (content/stories/characters.json) appear in their own story Reels, always tagged 'Example'. Drawn in video/src/cast.tsx (Reels) and tools/cast_art.py (cards). The character sheet, with the research behind it, is in the strategy Doc.",
+ "host": {
+  "name": "Pin",
+  "voice": "af_heart",
+  "look": "A gold map pin with a round paper-white face, two ink eyes that blink and stick arms: DrawSight shows where you could land.",
+  "personality": "Warm, calm, a bit of a nerd about official sources. Owns the dad jokes, never the facts: when the fact comes, the jokes stop and IRCC speaks. Never tells anyone what to do; says what IRCC says and what to check."
+ },
+ "people": {
+  "amara": {
+   "skin": "#8D5A3B",
+   "hair": "#1E1A1A",
+   "shirt": "#3E9C8F",
+   "style": "bun",
+   "voice": "af_nicole"
+  },
+  "luc": {
+   "skin": "#E8C4A6",
+   "hair": "#6B4A2E",
+   "shirt": "#3C5A99",
+   "style": "short",
+   "voice": "am_michael"
+  },
+  "mei": {
+   "skin": "#E9C3A0",
+   "hair": "#2B2B33",
+   "shirt": "#4F7CAC",
+   "style": "bun",
+   "voice": "bf_emma"
+  },
+  "daniel": {
+   "skin": "#C99772",
+   "hair": "#2A2320",
+   "shirt": "#7A6A9C",
+   "style": "short",
+   "voice": "am_adam"
+  },
+  "jo": {
+   "skin": "#F0CDB2",
+   "hair": "#B5532A",
+   "shirt": "#C47A2C",
+   "style": "short",
+   "voice": "af_sarah"
+  },
+  "rosa": {
+   "skin": "#C68E68",
+   "hair": "#4A3226",
+   "shirt": "#B84A4A",
+   "style": "long",
+   "voice": "af_bella"
+  },
+  "ravi": {
+   "skin": "#9C6B4A",
+   "hair": "#1C1C1C",
+   "shirt": "#5B8C4A",
+   "style": "short",
+   "voice": "bm_george"
+  },
+  "noor": {
+   "skin": "#B88262",
+   "hair": "#2E2622",
+   "shirt": "#8E5B9C",
+   "style": "long",
+   "voice": "af_kore"
+  },
+  "elena": {
+   "skin": "#EAC9AE",
+   "hair": "#8A8A8A",
+   "shirt": "#4A7C8C",
+   "style": "bun",
+   "voice": "bf_alice"
+  },
+  "yusuf": {
+   "skin": "#A8754F",
+   "hair": "#1E1A18",
+   "shirt": "#2F7A9E",
+   "style": "short",
+   "voice": "am_liam"
+  },
+  "aminata": {
+   "skin": "#6E4430",
+   "hair": "#141212",
+   "shirt": "#D4983A",
+   "style": "bun",
+   "voice": "af_jessica"
+  },
+  "ines": {
+   "skin": "#D9A982",
+   "hair": "#3A2A22",
+   "shirt": "#3E8E7E",
+   "style": "long",
+   "voice": "bf_isabella"
+  },
+  "kai": {
+   "skin": "#E2B98F",
+   "hair": "#2A2A2A",
+   "shirt": "#5E6E8E",
+   "style": "short",
+   "voice": "am_eric"
+  }
+ },
+ "humour": {
+  "rules": [
+   "Jokes go in the opening and never in the facts; the fact card is IRCC's words with its source.",
+   "No jokes about refusals, status, fraud or scams, fees and money worries, medical exams, family separation, nationality, accents or anyone's background.",
+   "No jokes in the 2 days after a round (people who just missed a cutoff) or on any post that warns about scams.",
+   "No numbers in a joke unless the post's own verified text has them; tools/motion_reel.py guard() refuses anything else.",
+   "Clean, short dad jokes that land on the waiting, the forms, the tests and the calendar: the shared experience, never a person."
+  ],
+  "no_jokes_for": {
+   "topics": [
+    "scams",
+    "funds"
+   ],
+   "labels": [
+    "Stay safe",
+    "Year in review"
+   ]
+  },
+  "jokes": {
+   "timing": [
+    "I'd tell you a joke about waiting for a round, but you'd have to wait for the punchline.",
+    "Refreshing the rounds page doesn't make rounds come faster. Trust me, I've tested it. A lot.",
+    "IRCC doesn't announce round dates, so I check calmly. Mostly calmly."
+   ],
+   "documents": [
+    "Why did the document go back to school? It wanted to be a little more certified.",
+    "I organized my documents by colour. Pin's tip: maybe organize yours by checklist.",
+    "Paperwork tip from a pin: one folder, one checklist, zero sticky notes on the fridge."
+   ],
+   "crs": [
+    "I'm a map pin. Pointing things out is literally my job.",
+    "Points, points, points. I'm a pin, so I take points very personally.",
+    "Every point counts. As a pin, I find that very validating."
+   ],
+   "french": [
+    "My French is improving. Yesterday I ordered a croissant and actually got a croissant.",
+    "Je suis un pin. That's French for: I'm still a pin."
+   ],
+   "eligibility": [
+    "Eligibility rules are like recipes. Skip a step and the cake has opinions.",
+    "Checking eligibility is like trying on shoes: better before the long walk."
+   ],
+   "changes": [
+    "IRCC updated a page. I read it twice, then once more for luck.",
+    "When IRCC changes something, I don't guess. I check. Less exciting, much more accurate."
+   ],
+   "pnp": [
+    "Provinces nominate people, not pins. I checked. Twice."
+   ],
+   "any": [
+    "I'm a map pin. Pointing things out is literally my job.",
+    "Fun fact about me: I always know where I stand. Here's where the rules stand.",
+    "Why don't map pins ever get lost? We always get to the point."
+   ]
+  }
+ }
+}

@@ -193,7 +193,7 @@ def check_fill(st, slot, text):
 def item_of(st, fill):
     put = lambda s: SLOT.sub(lambda m: fill.get(m[1]) or st['slots'][m[1]]['default'], s)
     hook = put(st['hook'])
-    return ({'label': st['label'], 'title': st['title'], 'points': [hook], 'hook': hook, 'checked': st['checked'],
+    return ({'tag': st['tag'], 'label': st['label'], 'title': st['title'], 'points': [hook], 'hook': hook, 'checked': st['checked'],   # tag: who stands on the cover
              'slides': [{'title': x['title'], 'points': [put(p) for p in x['points']]} for x in st['slides']]},
             '\n'.join(put(l) for l in st['caption']))
 

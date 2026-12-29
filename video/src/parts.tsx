@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import L from './layout.json';
+import {Pin} from './cast';   // DrawSight's host waves on every closing card
 
 // Shared by every DrawSight Reel template: brand, fonts, background, header, bar, end card, captions.
 // Brand (tools/facebook_post.py): ink, paper, gold; Atkinson Hyperlegible from site/assets/fonts (the render's public dir).
@@ -53,6 +54,7 @@ export const End: React.FC<{lines: string[]}> = ({lines}) => {
     <div style={{position: 'absolute', left: L.left, top: L.end.top, width: L.right - L.left, height: L.end.bottom - L.end.top,
                  display: 'flex', flexDirection: 'column', justifyContent: 'center', opacity: t, transform: `scale(${0.96 + 0.04 * t})`}}>
       <div style={{color: PAPER, fontSize: 110, fontWeight: 700}}>DrawSight</div>
+      <svg width={190} height={225} viewBox="-150 -40 300 380" style={{position: 'absolute', right: 0, top: 0, overflow: 'visible'}}><Pin x={0} y={0} size={300} speaking={false} since={30} wave /></svg>
       <div style={{width: 180 * t, height: 10, background: GOLD, margin: '18px 0 30px'}} />
       <div style={{color: PAPER, fontSize: 46, fontWeight: 700}}>Free Express Entry forecasts and guides</div>
       <div style={{color: GOLD, fontSize: 48, fontWeight: 700, marginTop: 18}}>expressentrydrawsight.com</div>
