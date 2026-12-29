@@ -277,6 +277,27 @@ Daily rhythm (Toronto time; hourly runs post at :23):
   media_product_type) so nothing already posted is offered again; comment handling reads the latest 25.
 - Evergreen rotation: items marked `evergreen` (timeless guides; not news or year-named titles) may run again 8 weeks
   after their last run on that platform, only while their sources are unchanged (policy holds apply).
+- Learn what works (owner, 2026-12-29: shift post types and posting times, day by day, toward what gets the most views
+  and follows). Collected nightly beside reach, shares, saves and visits: Instagram `views` on every post, `follows` and
+  `profile_visits` on feed posts only, and Facebook `post_media_view` (Meta's IG Media Insights reference, v26.0: follows
+  and profile visits are FEED/STORY only, not REELS; Page insights reference: no per-post follows metric on Facebook,
+  `page_follows` is page-level and isn't credited to posts; `post_impressions*` reach metrics are deprecated, replaced by
+  `post_total_media_view_unique` / `post_media_view`). Where Meta gives no per-post follows (Reels, Facebook) there is no
+  honest stand-in: website visits from our counted links are the nearest action, and they already weigh as much as follows.
+  Score (`social_report.per_reach`, weights in `content/playbook.json` learning): follows 4, visits 4, sends 3, saves 2,
+  views 1, each per person reached and as a multiple of the average for the same format on that platform (Reels against
+  Reels); a metric Meta doesn't give for a post is left out of its score, not counted as zero. Post types are ranked by
+  that score, pulled toward the platform average by 5 imaginary average posts (small samples can't claim a lead). The
+  planner leans on the ranking only once `held_out` confirms the leader (led on earlier weeks and still leads on the
+  latest week, 3+ posts each, 3+ weeks of results, and now at least one rival on both sides). Then a queue post gains up
+  to 1 priority point for a better type and loses up to 1 for a worse one (types with 3+ posts); about 1 run in 5 gives
+  the points to the least-tested types instead, so new types still get tried. The time of day is learned the same way from
+  the queue's own posts (round results and news go out when IRCC acts, so their hour teaches nothing) and moves the first
+  planned slot (morning, midday or afternoon; evening is always a slot). Once adopted, the ranking also replaces
+  sends + saves as the playbook score's audience pull. Never changed by learning: how many posts go out (the daily floor
+  and slots decide that), owner-dated posts, holds, and quizzes and myths never gain points in a moment they wait in
+  (after rounds); the moment is read before the queue pick, and with it unknown they gain none. The Sunday report shows
+  the ranking against the average, whether it is adopted, and every change since the last report in plain words.
 
 ## Motion Reels: voice, music, animation (Phase 5; owner's stack, approved 2026-12-28)
 

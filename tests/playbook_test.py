@@ -170,7 +170,7 @@ class ResultsByType(unittest.TestCase):
         self.assertEqual(pb.pull(rows, 'instagram'), {'round_result': {'rate': 0.035, 'posts': 2}, 'quiz': {'rate': 0.1, 'posts': 1}})
         from tools.social_report import learn
         out = learn(rows, '2026-12-20')
-        self.assertEqual(set(out), {'slot', 'format', 'daily_max', 'as_of', 'pull'})          # earlier outputs unchanged
+        self.assertEqual(set(out), {'slot', 'format', 'daily_max', 'as_of', 'pull', 'types'})   # earlier outputs unchanged, plus the type ranking
         self.assertEqual(out['pull']['instagram']['quiz']['posts'], 1)
 
     def test_record_keeps_type_and_moment_for_30_days(self):
