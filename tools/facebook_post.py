@@ -793,6 +793,8 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     log = post_log(platform) if queue else {}
     if log is None:   # without the durable log a guide could repeat: planned posts wait, everything else still goes
         print('Planned posts skipped this run: the post log could not be read.'); queue = []
+    elif platform in REEL_PLATFORMS:   # Pool moments / Behind the forecast: one motion Reel a day at midday, never raises
+        import relatable; todo += [t for t in relatable.posts(site, posted, entries, now, text, when, platform, log) if t[0] not in posted]
     if platform == 'facebook' and now.hour == 21 and queue and len(ready_items(queue, posted, now, platform, log)) < LOW_SUPPLY:
         from policy_watch import alert   # fewer posts, never weaker ones: ask for more verified content
         alert('content-supply', 'Fewer than 14 verified posts are waiting', 'The machine posts fewer planned posts rather than weaker ones. '

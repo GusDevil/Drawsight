@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Sequence, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import L from './layout.json';
-import {Background, Bar, Captions, End, FONT, GOLD, Header, INK, PAPER, SOFT, enter, sec, type Caption} from './parts';
+import {Background, Bar, Captions, End, FONT, GOLD, Header, INK, PAPER, SOFT, enter, fit, lines, sec, type Caption} from './parts';
 
 export type Point = {text: string; at: number};                 // `at`: when the voice reaches it (it slides in then)
 export type Slide = {start: number; title: string; points: Point[]};
@@ -21,18 +21,6 @@ export type Props = {
 
 const W = L.right - L.left, TOP = L.heading.top, BOTTOM = L.bar.top - 18;
 const ease = {extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const, easing: Easing.out(Easing.cubic)};
-
-// Machine text varies in length: pick the largest size whose estimated lines fit. Atkinson Hyperlegible's average
-// letter is under 0.56 em, so the estimate errs on the side of more lines (text never runs into the captions).
-const lines = (text: string, size: number, width = W) => {
-  const per = Math.max(1, Math.floor(width / (size * 0.56)));
-  let n = 1, used = 0;
-  for (const w of text.split(/\s+/)) {
-    if (used && used + 1 + w.length > per) { n += 1; used = w.length; } else used += (used ? 1 : 0) + w.length;
-  }
-  return n;
-};
-const fit = (sizes: number[], height: (s: number) => number, room: number) => sizes.find((s) => height(s) <= room) ?? sizes[sizes.length - 1];
 
 const Cover: React.FC<{title: string; cover: string}> = ({title, cover}) => {
   const frame = useCurrentFrame();

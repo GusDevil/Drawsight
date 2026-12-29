@@ -77,3 +77,15 @@ export const Captions: React.FC<{captions: Caption[]}> = ({captions}) => {
   );
 };
 
+
+// Machine text varies in length: pick the largest size whose estimated lines fit. Atkinson Hyperlegible's average
+// letter is under 0.56 em, so the estimate errs on the side of more lines (text never runs into the captions).
+export const lines = (text: string, size: number, width = L.right - L.left) => {
+  const per = Math.max(1, Math.floor(width / (size * 0.56)));
+  let n = 1, used = 0;
+  for (const w of text.split(/\s+/)) {
+    if (used && used + 1 + w.length > per) { n += 1; used = w.length; } else used += (used ? 1 : 0) + w.length;
+  }
+  return n;
+};
+export const fit = (sizes: number[], height: (s: number) => number, room: number) => sizes.find((s) => height(s) <= room) ?? sizes[sizes.length - 1];

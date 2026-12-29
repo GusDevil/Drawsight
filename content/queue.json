@@ -3024,5 +3024,280 @@
       "bluesky",
       "telegram"
     ]
+  },
+  {
+    "tag": "Example: 4 New Year resolutions from the Express Entry pool",
+    "label": "Example: not a real person",
+    "title": "4 New Year resolutions from the pool",
+    "points": [
+      "Examples: not real people",
+      "Jo, Kai, Yusuf and Mei",
+      "One change each, and its CRS points",
+      "Where would you land?"
+    ],
+    "hook": "Four examples, four resolutions, and what each is worth in CRS points",
+    "caption": "Example: 4 New Year resolutions from the Express Entry pool\nExample: not real people. Four example profiles, four New Year resolutions, and what each one is worth on IRCC's CRS grid:\n1. Jo, a welder working in Canada, is retaking the English test for CLB 9 in all 4 abilities: 398 to 466 points.\n2. Kai, a software developer in Canada, is booking a new test before the old results turn 2 years old. CLB 9 in all 4: 451 to 507.\n3. Yusuf, who studied in Canada, is counting the months to 2 years of work in Canada: 462 to 487.\n4. Mei, a former international student, is picking French back up. NCLC 7 in all 4 abilities: 492 to 554.\nIRCC says language test results must be less than 2 years old when you complete your profile and when you apply.\nWhich resolution is on your list? The free CRS calculator is in the first comment.\nSource: IRCC on canada.ca (CRS criteria and language test pages, checked Dec 29, 2026). Scores from DrawSight's CRS calculator, on IRCC's grid. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "calculator.html",
+    "sources": [
+      "ircc_crs_criteria",
+      "ircc_language_tests"
+    ],
+    "after": "2026-12-31",
+    "until": "2027-01-07",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 7,
+    "topics": [
+      "crs"
+    ],
+    "slides": [
+      {
+        "title": "Jo: the English retake",
+        "points": [
+          "Welder working in Canada (example)",
+          "Goal: CLB 9 in all 4 abilities",
+          "398 to 466 points"
+        ]
+      },
+      {
+        "title": "Kai: a new test, on time",
+        "points": [
+          "Results close to 2 years old (example)",
+          "New test at CLB 9 in all 4",
+          "451 to 507 points"
+        ]
+      },
+      {
+        "title": "Yusuf: 2 years of work in Canada",
+        "points": [
+          "Studied in Canada for 3 years (example)",
+          "Counting the months of work",
+          "462 to 487 points"
+        ]
+      },
+      {
+        "title": "Mei: French again",
+        "points": [
+          "Former international student (example)",
+          "NCLC 7 in all 4 French abilities",
+          "492 to 554 points"
+        ]
+      },
+      {
+        "title": "Where would you land?",
+        "points": [
+          "Same grid, your own details",
+          "Free CRS calculator: expressentrydrawsight.com",
+          "Test results: under 2 years old",
+          "DrawSight is not IRCC"
+        ]
+      }
+    ],
+    "question": "Which resolution is on your list for 2027?"
+  },
+  {
+    "tag": "Example: 3 people, one quiet week before 2027",
+    "label": "Example: not a real person",
+    "title": "One quiet week, three examples",
+    "points": [
+      "Examples: not real people",
+      "No round this week; three things to check",
+      "Amara, Luc and Mei",
+      "Where would you land?"
+    ],
+    "hook": "No round this week. Three examples, three things to check",
+    "caption": "Example: 3 people, one quiet week before 2027\nExample: not real people. A quiet week before 2027's first rounds, and three example profiles using it:\nAmara, a nurse in Canada with 470 points, checks the date on the language test results. IRCC says they must be less than 2 years old when you complete your profile and when you apply.\nLuc, a French speaker applying from abroad with 461 points, checks the French category rule: IRCC asks for NCLC 7 or higher in all 4 abilities.\nMei, a former international student with 492 points, checks the Canadian Experience Class rule: at least 1 year of skilled work in Canada in the 3 years before applying.\nWhat are you checking this week? Our forecasts for the week of January 4 are in the first comment.\nSource: IRCC on canada.ca (language test, category-based selection and Canadian Experience Class pages, checked Dec 29, 2026). Scores from DrawSight's CRS calculator. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "forecasts.html",
+    "sources": [
+      "ircc_language_tests",
+      "ircc_category_selection",
+      "ircc_cec_requirements"
+    ],
+    "after": "2026-12-30",
+    "until": "2027-01-03",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 6,
+    "topics": [
+      "timing",
+      "french",
+      "cec"
+    ],
+    "slides": [
+      {
+        "title": "Amara, nurse: 470 points",
+        "points": [
+          "Checks: the test results date (example)",
+          "IRCC: under 2 years old",
+          "At the profile, and again when applying"
+        ]
+      },
+      {
+        "title": "Luc, French speaker: 461 points",
+        "points": [
+          "Checks: the French category rule (example)",
+          "IRCC: NCLC 7 or higher",
+          "In all 4 abilities"
+        ]
+      },
+      {
+        "title": "Mei, former student: 492 points",
+        "points": [
+          "Checks: the CEC work rule (example)",
+          "IRCC: 1 year of skilled work in Canada",
+          "In the 3 years before applying"
+        ]
+      },
+      {
+        "title": "Where would you land?",
+        "points": [
+          "Same grid, your own details",
+          "Free CRS calculator: expressentrydrawsight.com",
+          "Forecasts are estimates, not guarantees",
+          "DrawSight is not IRCC"
+        ]
+      }
+    ],
+    "question": "What are you checking before the first round of 2027?"
+  },
+  {
+    "tag": "Exemple : 4 résolutions du Nouvel An dans le bassin d'Entrée express",
+    "label": "Exemple : personnes fictives",
+    "title": "4 résolutions du Nouvel An",
+    "lang": "fr",
+    "points": [
+      "Exemples : personnes fictives",
+      "Jo, Kai, Yusuf et Mei",
+      "Un changement chacun, et ses points SCG",
+      "Et vous ?"
+    ],
+    "hook": "Quatre exemples, quatre résolutions, et leurs points SCG",
+    "caption": "Exemple : 4 résolutions du Nouvel An dans le bassin d'Entrée express\nExemples : personnes fictives. Quatre profils d'exemple, quatre résolutions du Nouvel An, et ce que chacune vaut dans la grille SCG d'IRCC :\n1. Jo, soudeur au Canada, repasse le test d'anglais pour viser le NCLC 9 dans les 4 compétences : de 398 à 466 points.\n2. Kai, développeur au Canada, réserve un nouveau test avant que ses résultats aient 2 ans. NCLC 9 dans les 4 : de 451 à 507.\n3. Yusuf, diplômé au Canada, compte les mois jusqu'à 2 ans de travail au Canada : de 462 à 487.\n4. Mei, ancienne étudiante internationale, reprend le français. NCLC 7 dans les 4 compétences : de 492 à 554.\nIRCC précise que les résultats de test de langue doivent dater de moins de 2 ans quand vous remplissez votre profil et quand vous présentez votre demande.\nLe calculateur SCG gratuit (en anglais) est dans le premier commentaire.\nSource : IRCC sur canada.ca (critères du SCG et tests de langue, vérifié le 29 décembre 2026). Points calculés avec le calculateur SCG de DrawSight, selon la grille d'IRCC. DrawSight est indépendant : ni IRCC ni le gouvernement du Canada, et pas un avis en matière d'immigration.",
+    "source_line": "Source : IRCC, vérifié le 29 déc. 2026. Pas un avis en immigration.",
+    "link": "calculator.html",
+    "sources": [
+      "ircc_crs_criteria",
+      "ircc_language_tests"
+    ],
+    "after": "2027-01-01",
+    "until": "2027-01-08",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 5,
+    "topics": [
+      "crs"
+    ],
+    "slides": [
+      {
+        "title": "Jo : repasser l'anglais",
+        "points": [
+          "Soudeur au Canada (exemple)",
+          "Objectif : NCLC 9 dans les 4",
+          "De 398 à 466 points"
+        ]
+      },
+      {
+        "title": "Kai : un nouveau test, à temps",
+        "points": [
+          "Résultats bientôt vieux de 2 ans (exemple)",
+          "Nouveau test : NCLC 9 dans les 4",
+          "De 451 à 507 points"
+        ]
+      },
+      {
+        "title": "Yusuf : 2 ans de travail au Canada",
+        "points": [
+          "3 ans d'études au Canada (exemple)",
+          "Il compte les mois de travail",
+          "De 462 à 487 points"
+        ]
+      },
+      {
+        "title": "Mei : de nouveau le français",
+        "points": [
+          "Ancienne étudiante internationale (exemple)",
+          "NCLC 7 dans les 4 compétences",
+          "De 492 à 554 points"
+        ]
+      },
+      {
+        "title": "Et vous ?",
+        "points": [
+          "La même grille, vos propres détails",
+          "Calculateur gratuit : expressentrydrawsight.com",
+          "DrawSight n'est pas IRCC"
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "Ejemplo: 4 propósitos de Año Nuevo en el grupo de Express Entry",
+    "label": "Ejemplo: personas ficticias",
+    "title": "4 propósitos de Año Nuevo",
+    "lang": "es",
+    "points": [
+      "Ejemplos: personas ficticias",
+      "Jo, Kai, Yusuf y Mei",
+      "Un cambio cada uno, y sus puntos CRS",
+      "¿Y usted?"
+    ],
+    "hook": "Cuatro ejemplos, cuatro propósitos y sus puntos CRS",
+    "caption": "Ejemplo: 4 propósitos de Año Nuevo en el grupo de Express Entry\nEjemplos: personas ficticias. Cuatro perfiles de ejemplo, cuatro propósitos de Año Nuevo y lo que vale cada uno en la tabla CRS de IRCC:\n1. Jo, soldador en Canadá, repite el examen de inglés para llegar a CLB 9 en las 4 habilidades: de 398 a 466 puntos.\n2. Kai, desarrollador en Canadá, reserva un nuevo examen antes de que sus resultados cumplan 2 años. CLB 9 en las 4: de 451 a 507.\n3. Yusuf, que estudió en Canadá, cuenta los meses hasta 2 años de trabajo en Canadá: de 462 a 487.\n4. Mei, exestudiante internacional, retoma el francés. NCLC 7 en las 4 habilidades: de 492 a 554.\nIRCC indica que los resultados del examen de idioma deben tener menos de 2 años al completar el perfil y al presentar la solicitud.\nLa calculadora CRS gratuita (en inglés) está en el primer comentario.\nFuente: IRCC en canada.ca (criterios del CRS y exámenes de idioma, revisado el 29 de diciembre de 2026; IRCC publica en inglés y francés, traducción de DrawSight). Puntos de la calculadora CRS de DrawSight, según la tabla de IRCC. DrawSight es independiente: no es IRCC ni el Gobierno de Canadá, y no es asesoría de inmigración.",
+    "source_line": "Fuente: IRCC, revisado el 29 dic. 2026. No es asesoría migratoria.",
+    "link": "calculator.html",
+    "sources": [
+      "ircc_crs_criteria",
+      "ircc_language_tests"
+    ],
+    "after": "2027-01-01",
+    "until": "2027-01-08",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 5,
+    "topics": [
+      "crs"
+    ],
+    "slides": [
+      {
+        "title": "Jo: repetir el inglés",
+        "points": [
+          "Soldador en Canadá (ejemplo)",
+          "Meta: CLB 9 en las 4",
+          "De 398 a 466 puntos"
+        ]
+      },
+      {
+        "title": "Kai: un nuevo examen, a tiempo",
+        "points": [
+          "Resultados casi de 2 años (ejemplo)",
+          "Nuevo examen: CLB 9 en las 4",
+          "De 451 a 507 puntos"
+        ]
+      },
+      {
+        "title": "Yusuf: 2 años de trabajo en Canadá",
+        "points": [
+          "3 años de estudios en Canadá (ejemplo)",
+          "Cuenta los meses de trabajo",
+          "De 462 a 487 puntos"
+        ]
+      },
+      {
+        "title": "Mei: otra vez el francés",
+        "points": [
+          "Exestudiante internacional (ejemplo)",
+          "NCLC 7 en las 4 habilidades",
+          "De 492 a 554 puntos"
+        ]
+      },
+      {
+        "title": "¿Y usted?",
+        "points": [
+          "La misma tabla, sus propios datos",
+          "Calculadora gratis: expressentrydrawsight.com",
+          "DrawSight no es IRCC"
+        ]
+      }
+    ]
   }
 ]
