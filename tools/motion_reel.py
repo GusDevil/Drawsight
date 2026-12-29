@@ -34,7 +34,7 @@ MODEL_FILES = {'kokoro-v1.0.onnx': '7d5df8ecf7d4b1878015a32686053fd0eebe2bc37723
 BUDGET = float(os.environ.get('MOTION_BUDGET', 480))   # seconds for voice + music + render; past it, the card Reel goes out
 RUN_BUDGET = float(os.environ.get('MOTION_RUN_BUDGET', 600))   # all renders in one workflow run (every poster step), inside the job's 20 minutes
 CACHE = Path(os.environ.get('MOTION_CACHE', Path(tempfile.gettempdir()) / 'drawsight-motion'))   # one render serves every platform in a run
-VERSION = 3   # bump when the look or script changes, so cached renders are not reused
+VERSION = 4   # bump when the look or script changes, so cached renders are not reused
 LOW = 0.15    # kinds of round under this chance are read out together (all still on screen)
 MAX_SECONDS = 90   # Facebook Page reels: 3-90 s
 GAP, SCENE_GAP, LEAD, TAIL = 0.25, 0.45, 0.15, 1.5   # seconds of silence between sentences / scenes; before the voice; after it
@@ -105,11 +105,20 @@ def script(week, items, hook):
     return out
 
 
+SAID_AS_WORDS = {'STEM', 'IELTS', 'CELPIP'}   # short forms people say as a word; every other one is read letter by letter
+
+
+def spelled(text):
+    """Short forms read letter by letter: "IRCC" as "I R C C", never as a word (owner, 2026-12-29); likewise CRS, CEC,
+    ECA, PNP, NOC, LMIA. Only the voice changes: the screen keeps "IRCC"."""
+    return re.sub(r"\b[A-Z]{2,6}\b", lambda m: m[0] if m[0] in SAID_AS_WORDS else ' '.join(m[0]), text)
+
+
 def say(text):
     """What the voice reads for a caption line: names said whole, dates as ordinals, the site's address as words,
-    "604–811" as "604 to 811", "round #461" as "round 461"."""
+    "604–811" as "604 to 811", "round #461" as "round 461", short forms letter by letter."""
     text = spoken_day(text).replace('expressentrydrawsight.com', 'Express Entry DrawSight dot com')
-    return re.sub(r'(\d)\s*[–-]\s*(\d)', r'\1 to \2', text).replace('#', '')
+    return spelled(re.sub(r'(\d)\s*[–-]\s*(\d)', r'\1 to \2', text).replace('#', ''))
 
 
 def guard(sentences, ok, what):

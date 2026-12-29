@@ -367,3 +367,12 @@ class EveryReelHasSound(unittest.TestCase):
             out = subprocess.run(['ffmpeg', '-hide_banner', '-i', f.name, '-af', 'volumedetect', '-vn', '-f', 'null', '-'], capture_output=True, text=True).stderr
         mean = float(out.split('mean_volume:')[1].split('dB')[0])
         self.assertGreater(mean, -40)   # silence reads about -91 dB
+
+
+class ShortForms(unittest.TestCase):
+    def test_the_voice_reads_short_forms_letter_by_letter_and_the_screen_keeps_them(self):
+        """Owner, 2026-12-29: IRCC is said I-R-C-C, never as one word; the same for every short form."""
+        self.assertEqual(m.say("Source: IRCC's official pages."), "Source: I R C C's official pages.")
+        self.assertEqual(m.say('CRS, CEC, ECA, NOC, LMIA, PNP, NCLC 7'), 'C R S, C E C, E C A, N O C, L M I A, P N P, N C L C 7')
+        self.assertEqual(m.say('STEM jobs and IELTS results'), 'STEM jobs and IELTS results')   # said as words
+        self.assertEqual(m.say('Express Entry DrawSight'), 'Express Entry DrawSight')
