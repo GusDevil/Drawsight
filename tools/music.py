@@ -12,7 +12,7 @@ import numpy as np
 
 SR = 48000
 MOODS = ('calm', 'upbeat', 'building')
-MOOD_FOR = {'guide': 'calm', 'round': 'upbeat', 'this_week': 'building', 'next_week': 'calm'}
+MOOD_FOR = {'guide': 'calm', 'round': 'upbeat', 'this_week': 'building', 'next_week': 'calm', 'relatable': 'upbeat'}   # relatable: Pool moments (tools/relatable.py)
 rng = np.random.default_rng(7)
 
 
