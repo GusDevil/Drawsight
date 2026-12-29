@@ -79,7 +79,9 @@ class SeoIntegrityTest(unittest.TestCase):
         self.assertEqual(len(locations), len(set(locations)), "duplicate sitemap URL")
         expected = set()
         titles, descriptions = set(), set()
-        for path in site.glob("*.html"):
+        live = [l["code"] for l in json.loads((site.parent / "i18n/languages.json").read_text())["languages"] if l["status"] == "live"]
+        pages = [(path, "") for path in site.glob("*.html")] + [(path, code + "/") for code in live for path in (site / code).glob("*.html")]
+        for path, folder in pages:
             page = PageMetadata()
             page.feed(path.read_text(encoding="utf-8"))
             for block in page.schema:
@@ -88,21 +90,22 @@ class SeoIntegrityTest(unittest.TestCase):
             if any("noindex" in value for value in robots):
                 continue
             # Cloudflare answers /page.html with a 307 to /page, so canonical URLs are the extensionless ones
-            url = base if path.name == "index.html" else base + path.stem
+            url = base + folder + ("" if path.name == "index.html" else path.stem)
             expected.add(url)
             self.assertEqual(page.canonicals, [url], path.name)
             og_url = [m.get("content") for m in page.meta if m.get("property") == "og:url"]
             self.assertEqual(og_url, [url], path.name)
             self.assertNotRegex("".join(page.schema), r"expressentrydrawsight\.com/[a-z0-9-]+\.html", path.name)
-            self.assertGreaterEqual(len(description := [m.get("content", "") for m in page.meta if m.get("name") == "description"][0]), 50, path.name)
+            # Chinese and Hindi say as much in fewer characters
+            self.assertGreaterEqual(len(description := [m.get("content", "") for m in page.meta if m.get("name") == "description"][0]), 50 if not folder else 20, path.name)
             self.assertEqual(page.titles, 1, path.name)
             self.assertTrue(page.title.strip(), path.name)
-            self.assertNotIn(page.title, titles, path.name)
+            self.assertNotIn(page.title, titles, folder + path.name)
             titles.add(page.title)
             description = [m.get("content", "") for m in page.meta if m.get("name") == "description"]
             self.assertEqual(len(description), 1, path.name)
             self.assertTrue(description[0].strip(), path.name)
-            self.assertNotIn(description[0], descriptions, path.name)
+            self.assertNotIn(description[0], descriptions, folder + path.name)
             descriptions.add(description[0])
         self.assertEqual(set(locations), expected)
 

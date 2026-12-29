@@ -3,6 +3,7 @@
   'use strict';
   const {T = (s, v) => v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s, link = h => h, simNote, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvitedRound, pInvited, typeName, confLabel, DAYS, $, $$, wireTabs} = window.DS;
   const P = window.PAGES = window.PAGES || {};
+  const LOC = (window.DS.I18N && window.DS.I18N.locale) || 'en-CA';   // dates and numbers in the page's language
   const you = () => { const s = store.get('score', null); if (s && s.total) return s.total; const q = store.get('quick_score', null); return q > 0 ? q : null; };
   const youCats = () => store.get('cats', null);
   if (typeof document !== 'undefined') /* no document in the Node test VMs */ document.addEventListener('change', ev => { if (ev.target && ev.target.id === 'hc-pdate') { store.set('profile_date', ev.target.value || null); location.reload(); } });
@@ -104,7 +105,7 @@
     }
     const dateText = value => {
       const [year, month, day] = value.split('-').map(Number);
-      return new Intl.DateTimeFormat('en-CA', {dateStyle: 'long'}).format(new Date(year, month - 1, day));
+      return new Intl.DateTimeFormat(LOC, {dateStyle: 'long'}).format(new Date(year, month - 1, day));
     };
     const todayText = () => {
       const now = new Date();
@@ -199,8 +200,8 @@
         const counted = Math.min(total, 1560);
         const remaining = Math.max(0, 1560 - counted);
         workResult.textContent = remaining
-          ? T('Estimated countable hours: {counted} of 1,560 reference hours; about {remaining} more to reach that reference. IRCC caps countable work at 30 hours per week. This is not an eligibility decision.', {counted: counted.toLocaleString('en-CA', {maximumFractionDigits: 1}), remaining: remaining.toLocaleString('en-CA', {maximumFractionDigits: 1})})
-          : T('Estimated countable hours: {counted} of 1,560 reference hours; at or above that reference. IRCC caps countable work at 30 hours per week. This is not an eligibility decision.', {counted: counted.toLocaleString('en-CA', {maximumFractionDigits: 1})});
+          ? T('Estimated countable hours: {counted} of 1,560 reference hours; about {remaining} more to reach that reference. IRCC caps countable work at 30 hours per week. This is not an eligibility decision.', {counted: counted.toLocaleString(LOC, {maximumFractionDigits: 1}), remaining: remaining.toLocaleString(LOC, {maximumFractionDigits: 1})})
+          : T('Estimated countable hours: {counted} of 1,560 reference hours; at or above that reference. IRCC caps countable work at 30 hours per week. This is not an eligibility decision.', {counted: counted.toLocaleString(LOC, {maximumFractionDigits: 1})});
       };
       workPeriods.forEach(row => $$('[data-cec-weeks], [data-cec-hours]', row).forEach(input =>
         input.addEventListener('input', updateWorkHours)));
@@ -222,7 +223,7 @@
           const amount = proofFundsAmount(size);
           fundsResult.textContent = amount === null
             ? T('Enter a whole-number family size from 1 to 99.')
-            : T('The IRCC table lists {amount} CAD for a family size of {size}. Verify the current amount and rules on IRCC’s page before relying on it.', {amount: amount.toLocaleString('en-CA'), size});
+            : T('The IRCC table lists {amount} CAD for a family size of {size}. Verify the current amount and rules on IRCC’s page before relying on it.', {amount: amount.toLocaleString(LOC), size});
         }
       };
       [fundsProgram, familySize].forEach(input => input.addEventListener('input', updateFunds));
@@ -856,7 +857,7 @@
           <p class="small muted">${!cols.length ? '' : (y != null ? T('Chances are for your score of {score} (from the calculator).', {score: y}) + ' ' : T('Chances are shown for a few scores; enter yours in the calculator to see your own.') + ' ') + `${T('They cover every likely round size (IRCC picks the size), not only the 3,500 beside them. IRCC invites tied candidates whose profile was submitted before the round\'s tie-break time.')} <label>${T('Your profile submission date')} <input type="date" id="hc-pdate" value="${esc(pDate || '')}"></label> ${pDate ? T('(ties use the gaps IRCC left in past healthcare rounds).') + ' ' : T('(without it, ties count half).') + ' '}`}${T('Cutoffs rise week by week because the pool keeps gaining high scorers between rounds.')}</p>`;
         // what moves the next cutoff, with how often IRCC did it: round size (from past sizes) and which week it runs
         const szr = ((x.next && x.next.rows) || []).filter(r => r.p_size >= 0.02), wkr = bw.filter(b => ((fc.healthcare.p_round_in_week || {})[b.main_date] || 0) > 0);
-        if (szr.length || wkr.length) html += `<h3>${T('What could move the next healthcare cutoff')}</h3><div class="tbl" role="region" aria-label="${T('Data table, scroll horizontally for more columns')}" tabindex="0"><table><thead><tr><th>${T('If…')}</th><th class="r">${T('How likely')}</th><th class="r">${T('Cutoff')}</th></tr></thead><tbody>${szr.map(r => `<tr><td>${T('IRCC invites {size}', {size: r.size.toLocaleString('en-CA')})}</td><td class="r num">${pct(r.p_size)}</td><td class="r num">${n0(r.cutoff)}</td></tr>`).join('')}${wkr.map(b => `<tr><td>${T('The round runs the week of {date} (3,500 invited)', {date: esc(fmtDate(b.date, 'y'))})}</td><td class="r num">${pct(fc.healthcare.p_round_in_week[b.main_date])}</td><td class="r num">${n0(b.cut3500)}</td></tr>`).join('')}</tbody></table></div>
+        if (szr.length || wkr.length) html += `<h3>${T('What could move the next healthcare cutoff')}</h3><div class="tbl" role="region" aria-label="${T('Data table, scroll horizontally for more columns')}" tabindex="0"><table><thead><tr><th>${T('If…')}</th><th class="r">${T('How likely')}</th><th class="r">${T('Cutoff')}</th></tr></thead><tbody>${szr.map(r => `<tr><td>${T('IRCC invites {size}', {size: r.size.toLocaleString(LOC)})}</td><td class="r num">${pct(r.p_size)}</td><td class="r num">${n0(r.cutoff)}</td></tr>`).join('')}${wkr.map(b => `<tr><td>${T('The round runs the week of {date} (3,500 invited)', {date: esc(fmtDate(b.date, 'y'))})}</td><td class="r num">${pct(fc.healthcare.p_round_in_week[b.main_date])}</td><td class="r num">${n0(b.cut3500)}</td></tr>`).join('')}</tbody></table></div>
           <p class="small muted">${T('How likely: round sizes from IRCC\'s past healthcare rounds; weeks from IRCC\'s draw calendar. Not yet measured from published data: a CEC round earlier the same week, a surge of new high-scoring profiles, and French rounds taking candidates who also qualify for healthcare.')}</p>`;
         const e = {type: 'Healthcare', forecast: x.next, margin: x.margin, method: x.method, confidence: x.confidence};
         html += `<button class="btn quiet" data-toggle="hcx" aria-expanded="false" aria-controls="hcx">${T('How we got this')}</button><div class="detail" id="hcx" hidden>${explainType(e, null, {hc: fc.healthcare})}</div>`;

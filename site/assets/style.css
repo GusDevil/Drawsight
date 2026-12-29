@@ -619,18 +619,20 @@ a.g-res:hover .g-go { opacity: 1; text-decoration: underline; }
 .lang-bar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; flex: none; }
 .lang-bar a { color: #fff; }
 .lang-bar b { color: #FFD98A; }
+.lang-bar .lang-report { margin-left: auto; font-size: 13px; color: #DDE4F0; }
+[dir="rtl"] .lang-bar .lang-report { margin-left: 0; margin-right: auto; }
 .review-note { background: var(--forecast-bg); border-bottom: 1px solid var(--forecast-fill); color: var(--ink); font-size: 14.5px; }
 .review-note p { margin: 0; padding-top: 8px; padding-bottom: 8px; }
 .scam-line { background: var(--alert-bg); border-left: 4px solid var(--alert); border-radius: var(--r); padding: 10px 14px; margin: 0 0 22px; color: var(--ink); }
 .scam-line a { color: var(--ink); }
-.intl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-.intl-round h3 { margin: 0 0 6px; font-size: 18px; }
-.intl-round p { margin: 6px 0; }
-.intl-chance b { font-size: 28px; color: var(--ink); margin-right: 4px; }
+.lang-glossary { margin-top: 8px; margin-bottom: 32px; }
 dl.glossary { display: grid; grid-template-columns: minmax(110px, max-content) 1fr; gap: 8px 16px; }
 dl.glossary dt { font-weight: 700; color: var(--ink); }
 dl.glossary dd { margin: 0; }
 @media (max-width: 560px) { dl.glossary { grid-template-columns: 1fr; } dl.glossary dd { margin-bottom: 8px; } }
+/* the brand font has Latin letters only: the phone's own Devanagari and Chinese fonts draw the rest (no download) */
+html:lang(hi) { --font: 'Atkinson Hyperlegible', 'Noto Sans Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', 'Devanagari Sangam MN', Mangal, system-ui, sans-serif; }
+html:lang(zh-Hans) { --font: 'Atkinson Hyperlegible', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'Source Han Sans SC', system-ui, sans-serif; }
 html:lang(hi) body, html:lang(zh-Hans) body { line-height: 1.7; }
 html:lang(zh-Hans) body { word-break: normal; overflow-wrap: anywhere; }
 /* right-to-left languages (Arabic, Persian, Urdu are planned): borders and inset sides follow the reading direction */

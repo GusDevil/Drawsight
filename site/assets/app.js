@@ -27,7 +27,7 @@
   const UP = I18N ? '../' : '';   // translated pages sit one folder down (/fr/, /hi/, /zh/)
   const link = h => !I18N || I18N.pages.includes(h.split(/[?#]/)[0].replace(/\.html$/, '')) ? h : UP + h;
   // Live languages and the pages each has, written by tools/build_languages.py: [[code, name, [pages]], ...].
-  const LIVE = [];
+  const LIVE = [["fr", "Français", ["404", "about", "alerts", "calculator", "cec-draws", "changelog", "crs-cutoff-guide", "explore", "express-entry-documents", "express-entry-process", "express-entry-programs", "forecasts", "french-draws", "healthcare-draws", "how", "how-to-calculate-crs", "immigration-scams", "index", "lookback", "pnp-draws", "pool", "privacy", "proof-of-funds", "readiness", "record", "stem-draws", "terms", "trade-draws", "whats-changed"]], ["hi", "हिन्दी", ["404", "about", "alerts", "calculator", "cec-draws", "changelog", "crs-cutoff-guide", "explore", "express-entry-documents", "express-entry-process", "express-entry-programs", "forecasts", "french-draws", "healthcare-draws", "how", "how-to-calculate-crs", "immigration-scams", "index", "lookback", "pnp-draws", "pool", "privacy", "proof-of-funds", "readiness", "record", "stem-draws", "terms", "trade-draws", "whats-changed"]], ["zh", "简体中文", ["404", "about", "alerts", "calculator", "cec-draws", "changelog", "crs-cutoff-guide", "explore", "express-entry-documents", "express-entry-process", "express-entry-programs", "forecasts", "french-draws", "healthcare-draws", "how", "how-to-calculate-crs", "immigration-scams", "index", "lookback", "pnp-draws", "pool", "privacy", "proof-of-funds", "readiness", "record", "stem-draws", "terms", "trade-draws", "whats-changed"]]];
 
   // ---------- helpers ----------
   const $ = (s, el) => (el || document).querySelector(s);
@@ -112,7 +112,8 @@
     const tot = withP.reduce((t, r) => t + r.p_size, 0);
     return withP.reduce((t, r) => t + r.p_size * pInvited(score, r), 0) / tot;
   }
-  const typeName = t => T({Healthcare: 'Healthcare and social services', CEC: 'Canadian Experience Class', PNP: 'Provincial Nominee Program', French: 'French-language proficiency',
+  // 'Education' is also a CRS factor: the round category has its own key in other languages
+  const typeName = t => t === 'Education' && I18N ? T('Education (round category)') : T({Healthcare: 'Healthcare and social services', CEC: 'Canadian Experience Class', PNP: 'Provincial Nominee Program', French: 'French-language proficiency',
     STEM: 'STEM', Trades: 'Trades', Education: 'Education', Transport: 'Transport', Physicians: 'Physicians (Canadian experience)', SeniorManagers: 'Senior managers (Canadian experience)',
     Researchers: 'Researchers (Canadian experience)', Military: 'Skilled military recruits', General: 'General', FSW: 'Federal Skilled Worker', FST: 'Federal Skilled Trades', Agriculture: 'Agriculture (retired)'}[t] || t);
   const confLabel = c => T({high: 'Tested model', medium: 'Partly tested', low: 'Rough guide', none: 'Not modelled'}[c] || c);
@@ -344,6 +345,7 @@
     const box = document.createElement('div');
     box.className = 'lang-bar';
     box.innerHTML = `<nav class="wrap" aria-label="${T('Language')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>${items.map(([c, n]) => c === LANG ? `<b lang="${c}" aria-current="true">${esc(n)}</b>` : `<a href="${esc(to(c))}" lang="${c}" hreflang="${c}" data-lang="${c}">${esc(n)}</a>`).join('')}</nav>`;
+    if (I18N) box.querySelector('nav').insertAdjacentHTML('beforeend', `<a class="lang-report" href="mailto:${SITE.contact}?subject=${encodeURIComponent('Translation error (' + LANG + '): /' + LANG + '/' + slug)}">${T('Report a translation error')}</a>`);
     box.addEventListener('click', e => { const a = e.target.closest('[data-lang]'); if (a) store.set('lang', a.dataset.lang); });
     $('.status-bar', header).after(box);
     if (I18N && I18N.status !== 'live') {   // in the header: the calculator redraws all of <main>

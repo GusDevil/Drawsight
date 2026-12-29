@@ -172,7 +172,7 @@
         ok = inList && mo >= 12;
         why = !p.noc ? T('Add your NOC code to check.') : !inList ? T("{noc} is not on this category's list.", {noc: p.noc}) : c.canada_only ? T('{noc} is on the list. {mark} {months} of 12 months needed (Canadian work only) in the last 3 years.', {noc: p.noc, mark: mo >= 12 ? '✓' : '✗', months: n0(mo)}) : T('{noc} is on the list. {mark} {months} of 12 months needed in the last 3 years.', {noc: p.noc, mark: mo >= 12 ? '✓' : '✗', months: n0(mo)});
       }
-      out.cats.push({id: c.id, name: T(c.name), ok: ok && !anyProgram ? false : ok, why: ok && !anyProgram ? why + ' ' + T('But you also need to qualify for CEC, FSW or FST.') : why, rule: T(c.rule)});
+      out.cats.push({id: c.id, name: (c.id === 'Education' && I18N ? T('Education (round category)') : T(c.name)), ok: ok && !anyProgram ? false : ok, why: ok && !anyProgram ? why + ' ' + T('But you also need to qualify for CEC, FSW or FST.') : why, rule: T(c.rule)});
     }
     return out;
   }
@@ -257,7 +257,7 @@
   function nocResults(list, cats, hw) {
     if (!list.length) return `<p class="small muted" style="margin:6px 0 0">${T("No match in our list. Try a broader word, or search ESDC's NOC site.")}</p>`;
     return `<ul class="noc-list">${list.map(n => {
-      const inCats = cats.categories.filter(c => c.nocs.some(x => x.code === n.code)).map(c => T(c.name));
+      const inCats = cats.categories.filter(c => c.nocs.some(x => x.code === n.code)).map(c => (c.id === 'Education' && I18N ? T('Education (round category)') : T(c.name)));
       const h = hw.nocs.find(x => x.code === n.code);
       const ee = n.teer <= 3;
       return `<li><div><b class="num">${n.code}</b> ${esc(n.title)}</div>

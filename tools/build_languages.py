@@ -112,7 +112,7 @@ def code_keys():
                 keys |= {unq(a, b) for a, b in re.findall(lit, row)[1:]}
             keys |= {'Explore estimates by invitation size', 'Explore the confirmed draw history'}
             for name in ('typeName', 'confLabel'):
-                block = re.search(rf'const {name} = \w+ => T\(\{{(.*?)\}}\[', src, re.S).group(1)
+                block = re.search(rf'const {name} = \w+ => [^\n]*?T\(\{{(.*?)\}}\[', src, re.S).group(1)
                 keys |= {unq(a, b) for a, b in re.findall(r':\s*(?:' + lit + ')', block)}
             keys.add(re.search(r"tagline: '([^']+)'", src).group(1))
         if f == 'crs.js':
@@ -248,6 +248,7 @@ def page(lang, slug, strings, pages, live, bundle_v):
             notice = f'<p class="alert">{t(FRAME_TEXT[0])} <a href="../{slug}.html" hreflang="en">{t(FRAME_TEXT[1])}</a></p>\n'
         body = relink(body, pages)
     review = lang['status'] != 'live'
+    hidden = 'name="robots" content="noindex' in english(slug)   # pages the English site keeps out of search engines
     lost = slug == '404'   # served for any missing address under /<code>/: <base> keeps its links right at any depth
     canonical = '' if lost else f'<link rel="canonical" href="{url(code, slug)}">\n<meta property="og:url" content="{url(code, slug)}">\n'
     glossary = ''
@@ -267,7 +268,7 @@ def page(lang, slug, strings, pages, live, bundle_v):
 <script>(window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1;</script>
 <title>{html.escape(title, quote=False)} | DrawSight</title>
 <meta name="description" content="{html.escape(desc)}">
-{'<meta name="robots" content="noindex">' + chr(10) if review or lost else ''}{canonical}{'' if review else alternates(slug, live)}<meta property="og:title" content="{html.escape(title)}">
+{'<meta name="robots" content="noindex">' + chr(10) if review or lost or hidden else ''}{canonical}{'' if review else alternates(slug, live)}<meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="{lang['fb_locale']}">
