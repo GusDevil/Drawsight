@@ -4,7 +4,7 @@
 name: alerts
 on:
   workflow_run:
-    workflows: [machine, social, writer, Research cycle, round-quick, Production smoke check, Tests]
+    workflows: [machine, social, writer, Research cycle, round-quick, Production smoke check, Tests, meta-key-check]
     types: [completed]
   workflow_dispatch:
     inputs:
