@@ -1,0 +1,40 @@
+# Weekly email digest to the site's signup list (tools/email_digest.py), sent through Resend's free plan. OFF until all of this
+# is done by the owner:
+#   1. Resend: finish sign-up, add the domain expressentrydrawsight.com and add the DNS records Resend shows in Cloudflare (DNS).
+#   2. GitHub secret RESEND_API_KEY: a Resend API key with "Sending access" for that domain only.
+#   3. GitHub variables (Settings > Secrets and variables > Actions > Variables):
+#        EMAIL_FROM             e.g. DrawSight <digest@expressentrydrawsight.com>  (must be on expressentrydrawsight.com)
+#        EMAIL_MAILING_ADDRESS  the mailing address CASL requires in every email (a street address or a P.O. Box, valid 60 days
+#                               after each send); without it nothing is sent
+#        EMAIL_DIGEST           on   (turns on the daily scheduled send; anything else keeps it off)
+# Run it by hand first with "send" unticked: it prints the digest and the list size, never an address, and sends nothing.
+name: email-digest
+on:
+  schedule:
+    - cron: '17 14 * * *'   # daily; each address gets one digest per week (Monday first, the rest of a big list on later days)
+  workflow_dispatch:
+    inputs:
+      send:
+        description: 'Send for real (needs the secret and both variables); unticked prints a preview only'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  id-token: write   # reads the signup list and the send log from the machine's private state on the site Worker
+concurrency:
+  group: email-digest
+  cancel-in-progress: false
+jobs:
+  digest:
+    if: github.event_name == 'workflow_dispatch' || vars.EMAIL_DIGEST == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Email digest
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          EMAIL_MAILING_ADDRESS: ${{ vars.EMAIL_MAILING_ADDRESS }}
+          SEND: ${{ (github.event_name == 'schedule' || inputs.send) && '--send' || '' }}
+        run: python3 tools/email_digest.py $SEND
