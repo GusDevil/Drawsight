@@ -30,6 +30,8 @@ def ig_caption(caption):
     """Instagram captions cannot carry links, so the Facebook 'first comment' line points to the bio link instead."""
     caption = caption.replace('the link is in the first comment.', 'search its title on canada.ca.')  # an IRCC release
     caption = re.sub(r'(are|is) in the first comment\.', r'\1 on the site: link in bio.', caption)
+    caption = re.sub(r'(se trouvent|se trouve) dans le premier commentaire\.', r'\1 sur le site : lien dans la bio.', caption)   # French posts
+    caption = re.sub(r'(están|está) en el primer comentario\.', r'\1 en el sitio: enlace en la bio.', caption)   # Spanish posts
     return f'{caption}\n\n{HASHTAGS}'
 
 

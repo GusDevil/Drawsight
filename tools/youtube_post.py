@@ -52,6 +52,7 @@ def title(tag):
 
 def description(caption, link):
     text = caption.replace(' in the first comment.', f' here: {link}')
+    text = text.replace(' dans le premier commentaire.', f' ici : {link}').replace(' en el primer comentario.', f' aquí: {link}')
     if len(text) + len(SHORTS) > MAX_DESC: text = text[:MAX_DESC - len(SHORTS) + 1].rsplit(None, 1)[0]
     return text + SHORTS
 

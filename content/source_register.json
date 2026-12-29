@@ -28,10 +28,14 @@
   ],
   "site_express_entry_documents": [
     "ircc_ee_documents",
-    "ircc_proof_of_funds"
+    "ircc_proof_of_funds",
+    "ircc_fee_list",
+    "ircc_pr_fees_2026"
   ],
   "site_immigration_scams": [
-    "ircc_representative_penalties"
+    "ircc_representative_penalties",
+    "ircc_fraud_online",
+    "ircc_report_fraud"
   ],
   "site_express_entry_programs": [
     "ircc_fsw_requirements",

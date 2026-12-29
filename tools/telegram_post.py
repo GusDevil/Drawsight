@@ -22,6 +22,8 @@ KEEP = 200
 
 def tg_caption(caption, link):
     text = re.sub(r'(are|is) in the first comment\.', rf'\1 here: {link}', caption)
+    text = re.sub(r'(se trouvent|se trouve) dans le premier commentaire\.', rf'\1 ici : {link}', text)
+    text = re.sub(r'(están|está) en el primer comentario\.', rf'\1 aquí: {link}', text)
     return text if link in text else f'{text}\n{link}'
 
 
