@@ -634,7 +634,7 @@ def with_end_card(cards, words, checked, lang='en', kind='guide'):
     """MP4: the cards, each long enough to read, then a DrawSight card (in the post's language), over music for `kind`."""
     from reels import reel
     title, independent = END_CARD.get(lang, END_CARD['en'])
-    end = {'label': 'DrawSight', 'title': title, 'checked': checked, 'points': ['expressentrydrawsight.com', independent],
+    end = {'label': 'DrawSight', 'title': title, 'checked': checked, 'points': ['expressentrydrawsight.com', 'Instagram @drawsight · Telegram t.me/DrawSight · Facebook: DrawSight', independent],
            **({'source_line': ' '} if lang != 'en' else {})}   # the English footer line has no place on a French or Spanish card
     return reel(cards + [explainer_card(end)], words + [12], kind)
 
@@ -783,6 +783,44 @@ def after_post(tag, platform='facebook'):
             print(f'WARNING: post log not updated for {tag}: {e}')
 
 
+# One clear ask on every post (owner, 2026-12-29: funnel people to the site and our platforms). Forecasts, rounds and other
+# timely data ask for a follow (the site's own "Get round alerts" wording); everything else (stories, guides, quizzes,
+# checklists) points to the site. Instagram can't link in a caption, so it says "link in bio". French and Spanish posts
+# ask in their language. A post that already makes the ask keeps its own.
+FOLLOW_TYPES = {'round_result', 'whats_next', 'draw_watch', 'week_in_review', 'forecast_record', 'category_spotlight', 'next_week_forecast',
+                'cutoff_board', 'likely_this_week', 'monday_outlook', 'pool_update', 'ircc_update', 'surprise_explainer', 'missed_this_one', 'invited_60_days'}
+FOLLOW_TAGS = ('Express Entry chances', 'Express Entry pool', 'Latest Express Entry cutoffs')
+HANDLES = {'facebook': 'Facebook', 'instagram': 'Instagram @drawsight', 'telegram': 'Telegram t.me/DrawSight'}
+SITE_ASK = {'en': ('Check your own CRS score, free, at expressentrydrawsight.com.', 'Check your own CRS score, free: link in bio.'),
+            'fr': ('Calculez votre propre score CRS gratuitement sur expressentrydrawsight.com.', 'Calculez votre propre score CRS gratuitement : lien dans la bio.'),
+            'es': ('Calcule su propio puntaje CRS gratis en expressentrydrawsight.com.', 'Calcule su propio puntaje CRS gratis: enlace en la bio.')}
+
+
+def follow_ask(platform):
+    here = {'facebook': 'follow this Page', 'instagram': 'follow @drawsight', 'telegram': 'stay in this channel'}.get(platform, 'follow DrawSight')
+    elsewhere = ' and '.join(h for p, h in HANDLES.items() if p != platform)
+    return f'Get round alerts: {here}, and find us on {elsewhere}.'
+
+
+def with_ask(t, platform, queue):
+    """The post with its one ask, put just above its last line (the source and not-advice line)."""
+    tag, caption, *rest = t
+    base = tag.removeprefix('Video: ')
+    lang = next((q.get('lang', 'en') for q in queue if q['tag'] == base), 'en')
+    try: kind = playbook.type_of(tag, queue)
+    except Exception: kind = None   # a broken playbook never stops posting: the tag alone decides
+    follow = lang == 'en' and (kind in FOLLOW_TYPES or base.startswith(FOLLOW_TAGS + FORECAST_TAGS + ('Round #', 'IRCC update')))
+    if follow and ('Get round alerts' in caption or 't.me/DrawSight' in caption): return t
+    if not follow and ('expressentrydrawsight.com' in caption or 'link in bio' in caption): return t
+    ask = follow_ask(platform) if follow else SITE_ASK.get(lang, SITE_ASK['en'])[platform == 'instagram']
+    lines = caption.split('\n')
+    calc = next((i for i, l in enumerate(lines) if 'calculator' in l and 'first comment' in l), None)
+    if not follow and calc is not None:   # "Where would you land? The CRS calculator is in the first comment." becomes the ask itself
+        lines[calc] = re.sub(r'\s*[^.?!]*calculator[^.?!]*first comment\.', ' ' + ask, lines[calc]).strip()
+        return (tag, '\n'.join(lines), *rest)
+    return (tag, '\n'.join(lines[:-1] + [ask, lines[-1]]) if len(lines) > 1 else f'{caption}\n{ask}', *rest)
+
+
 def plan(site, posted, entries, now, text='message', when='created_time', platform='facebook', launch=False):
     """Everything due on one platform: new rounds, the Monday outlook and today's planned post, minus anything
     paused by an open policy hold. `posted`/`entries` are that platform's own recent posts (the record of what went out).
@@ -831,7 +869,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
         todo = [t for t in todo if not t[0].startswith(FORECAST_TAGS)]
     try: playbook.MOMENT[platform] = playbook.moment(site, now, _news or [])   # recorded with each post, for learning per type
     except Exception as e: print('Playbook moment skipped:', e)
-    return todo
+    return [with_ask(t, platform, queue) for t in todo]
 
 
 # ---------- picture cards ----------

@@ -56,6 +56,7 @@ export const End: React.FC<{lines: string[]}> = ({lines}) => {
       <div style={{width: 180 * t, height: 10, background: GOLD, margin: '18px 0 30px'}} />
       <div style={{color: PAPER, fontSize: 46, fontWeight: 700}}>Free Express Entry forecasts and guides</div>
       <div style={{color: GOLD, fontSize: 48, fontWeight: 700, marginTop: 18}}>expressentrydrawsight.com</div>
+      <div style={{color: PAPER, fontSize: 34, fontWeight: 700, marginTop: 14}}>Instagram @drawsight · Telegram t.me/DrawSight · Facebook: DrawSight</div>
       {lines.map((l) => <div key={l} style={{color: SOFT, fontSize: 31, marginTop: 18, lineHeight: 1.3}}>{l}</div>)}
     </div>
   );

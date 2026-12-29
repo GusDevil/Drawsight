@@ -34,12 +34,17 @@ MODEL_FILES = {'kokoro-v1.0.onnx': '7d5df8ecf7d4b1878015a32686053fd0eebe2bc37723
 BUDGET = float(os.environ.get('MOTION_BUDGET', 480))   # seconds for voice + music + render; past it, the card Reel goes out
 RUN_BUDGET = float(os.environ.get('MOTION_RUN_BUDGET', 600))   # all renders in one workflow run (every poster step), inside the job's 20 minutes
 CACHE = Path(os.environ.get('MOTION_CACHE', Path(tempfile.gettempdir()) / 'drawsight-motion'))   # one render serves every platform in a run
-VERSION = 4   # bump when the look or script changes, so cached renders are not reused
+VERSION = 5   # bump when the look or script changes, so cached renders are not reused
 LOW = 0.15    # kinds of round under this chance are read out together (all still on screen)
 MAX_SECONDS = 90   # Facebook Page reels: 3-90 s
 GAP, SCENE_GAP, LEAD, TAIL = 0.25, 0.45, 0.15, 1.5   # seconds of silence between sentences / scenes; before the voice; after it
 SOURCE = 'Source: IRCC rounds of invitations · Not immigration advice'
 AI_LINE = 'Narration in this video is AI-generated.'   # the one AI-voice line: end card and caption, only on a voiced Reel (Meta: label realistic-sounding AI audio)
+# The one ask each Reel ends on, said and on the end card (owner, 2026-12-29): forecasts and rounds ask for a follow,
+# guides and stories point to the site. The end card also shows the site and our handles (HANDLES_LINE).
+FOLLOW_LINE = 'Follow DrawSight for the result of every round.'
+SITE_LINE = 'Check your own CRS score, free, at expressentrydrawsight.com.'
+HANDLES_LINE = 'Instagram @drawsight · Telegram t.me/DrawSight · Facebook: DrawSight'
 END_LINES = ['Source: IRCC rounds of invitations. DrawSight estimates, not guarantees.',
              'Not IRCC, not the Government of Canada, and not immigration advice.', AI_LINE]
 
@@ -101,7 +106,7 @@ def script(week, items, hook):
             line += f" {listed([spoken_name(i['name']) for i in low])}: under {under}%{' each' if len(low) > 1 else ''}."
         out.append({'scene': p // 4, 'show': line.strip() or 'Every kind of round is on screen.'})
     out += [{'scene': 'end', 'show': 'Source: IRCC rounds. Estimates, not guarantees, and not immigration advice.'},
-            {'scene': 'end', 'show': 'Every category: expressentrydrawsight.com.'}]
+            {'scene': 'end', 'show': FOLLOW_LINE}]
     return out
 
 
@@ -263,7 +268,7 @@ def round_script(r, fc, hook):
         out.append({'scene': 0, 'show': 'DrawSight made no forecast for this round.'})
     out += [{'scene': 1, 'show': "What's next: updated chances for every kind of round, with this one included."},
             {'scene': 'end', 'show': 'Source: IRCC rounds of invitations. Estimates, not guarantees, and not immigration advice.'},
-            {'scene': 'end', 'show': 'Every category: expressentrydrawsight.com.'}]
+            {'scene': 'end', 'show': FOLLOW_LINE}]
     return out
 
 
@@ -363,7 +368,7 @@ def guide_script(it, hook):
                 else:
                     out.append({'scene': k, 'show': sentence(pt), 'points': [j]})
     return out + [{'scene': 'end', 'show': "Source: IRCC's official pages. DrawSight guides are not immigration advice."},
-                  {'scene': 'end', 'show': 'The full guide: expressentrydrawsight.com.'}]
+                  {'scene': 'end', 'show': SITE_LINE}]
 
 
 def guide_check(sentences, it):

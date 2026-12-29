@@ -35,7 +35,7 @@ SERIES = {'relatable': {'prefix': 'Pool moment: ', 'label': 'Pool moments', 'typ
 MARK = re.compile(r'\*([^*]+)\*')
 END = {'relatable': 'Source: IRCC on canada.ca. DrawSight is not immigration advice.',
        'behind': "Source: IRCC's rounds and DrawSight's saved forecasts. Not immigration advice."}
-SITE_LINE = 'More at expressentrydrawsight.com.'
+SITE_LINE = mr.SITE_LINE   # the one ask: check your own score on the site (owner, 2026-12-29)
 
 
 def plain(text):
