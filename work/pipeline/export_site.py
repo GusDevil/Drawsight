@@ -332,7 +332,7 @@ def models_at(tp, f, date_key=None):
     src = f.get('source'); out = []
     head_fam = {'combined': 'Two-model average', 'average': 'Two-model average', 'sandbox': 'Pool simulation', 'last_size_adj': 'Size-moved last cutoff',
                 'mean_last3': 'Mean of last 3', 'statistical': 'Statistical model', 'generated': 'Generated method'}.get(src, 'Headline')
-    stat_fam = 'Size-moved last cutoff' if (src in ('last_size_adj', 'sandbox') or (src == 'mean_last3' and tp in SMALL_TYPES)) and tp not in ('CEC', 'French') else 'Statistical model'
+    stat_fam = 'Size-moved last cutoff' if (src in ('last_size_adj', 'sandbox') or (src == 'mean_last3' and tp in SMALL_TYPES)) and tp not in ('CEC', 'French', 'PNP') else 'Statistical model'
     hm, hb, hl = margin_for(tp, head_fam, stated=(top['high'] - top['low']) / 2 if top.get('high') is not None else None)
     out.append(dict(family=head_fam, value=top['cutoff'], margin=hm, basis=hb, live=hl, headline=True))
     if top.get('sandbox') is not None and head_fam != 'Pool simulation':
@@ -353,6 +353,9 @@ def models_at(tp, f, date_key=None):
         out.append(dict(family='Lowest-nominee model', value=top['ev_min'], margin=mm, basis=mb, live=ml,
                         note='PNP rounds invite every nominee, so the cutoff is the lowest nominee\'s score: extreme-value model by round size. '
                              'Shown beside the headline until it beats it beyond luck.'))
+    if top.get('mean_last3') is not None:
+        mm, mb, ml = margin_for(tp, 'Mean of last 3')
+        out.append(dict(family='Mean of last 3', value=top['mean_last3'], margin=mm, basis=mb, live=ml))
     if top.get('experimental_blend') is not None:
         out.append(dict(family='Experimental equal-weight blend', value=top['experimental_blend'], margin=None,
                         note='Equal-weight average of two standard models; excludes the experimental challenger. '
@@ -367,7 +370,7 @@ def models_at(tp, f, date_key=None):
         'Pool simulation': 'pool simulation (site headline)' if src == 'sandbox' else 'pool simulation',
         'Statistical model': 'next_round',
         'Size-moved last cutoff': 'last_size_adj (site headline)' if src == 'last_size_adj' else 'size-moved last cutoff',
-        'Mean of last 3': 'mean_last3 (site headline)',
+        'Mean of last 3': 'mean_last3 (site headline)' if src == 'mean_last3' else 'mean of last 3',
         'Generated method': f'{METHODS[tp]} (site headline)',
         'Two-model average': 'combined (site headline)' if tp == 'Healthcare' else 'average (site headline)',
         'Experimental equal-weight blend': 'experimental equal-weight blend (display only)',
@@ -522,13 +525,20 @@ def _type_forecast(tp):
     sub = T[T.type == tp]
     if not len(sub): return dict(date=None, rows=[], source='none')
     last_c, last_z = float(sub.crs.iloc[-1]), float(sub.itas.iloc[-1])
-    if tp == 'PNP' and METHODS['PNP'] not in ('last_size_adj',):
-        c = float(sub.crs.tail(3).mean()); z = int(sub.itas.tail(4).median())
+    if tp == 'PNP':
+        mean3 = float(sub.crs.tail(3).mean()); z4 = int(sub.itas.tail(4).median())
         st = NR.get(tp, {}).get('forecast')   # the statistical model beside it (its PNP forecast does not depend on size)
         date = NR.get(tp, {}).get('date')
-        return dict(date=date, rows=[dict(size=z, cutoff=r1(c), low=int(math.floor(c - half)), high=int(math.ceil(c + half)),
-                                         statistical=r1(st) if st is not None else None, ev_min=r1(EV.quantiles(sub.crs, sub.itas, z, ps=(0.5,))[0]),
-                                         sandbox=sb.get(str(z)) if sb and dk == date else None)], source='mean_last3')
+        # size-moved last cutoff (Dec 29 2026, Phase 7 repeat-last check): it depends on size, so list the sizes PNP rounds use;
+        # the mean of the last 3 stays beside it
+        lsa = METHODS['PNP'] == 'last_size_adj'
+        rows = []
+        for z in (sorted({int(last_z), z4, 250, 500, 750, 1000, 1500, 2000, 3000}) if lsa else [z4]):
+            h = last_c + SLOPE * math.log(z / last_z) if lsa else mean3
+            rows.append(dict(size=z, cutoff=r1(h), low=int(math.floor(h - half)), high=int(math.ceil(h + half)),
+                             statistical=r1(st) if st is not None else None, ev_min=r1(EV.quantiles(sub.crs, sub.itas, z, ps=(0.5,))[0]),
+                             sandbox=sb.get(str(z)) if sb and dk == date else None, mean_last3=r1(mean3) if lsa else None))
+        return dict(date=date, rows=rows, source='last_size_adj' if lsa else 'mean_last3')
     # small categories: last cutoff moved for size (pooled best); the simulation beside it
     s26 = sub[sub.date >= '2026-01-01']; typ = int(s26.itas.median()) if len(s26) else int(last_z)
     sizes = sorted({int(last_z), typ, 250, 500, 1000, 1500, 2000, 3000} if tp not in ('Physicians', 'Military') else {int(last_z)})

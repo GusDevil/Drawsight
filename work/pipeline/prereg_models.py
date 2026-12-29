@@ -24,8 +24,10 @@ for tp, x in site['types'].items():
     if sb and n.get('source') != 'sandbox': out.append(dict(made_at=now, source='pool simulation', type=tp, expected_date=n.get('date'), by_size=sb, margin=MG.get('Pool simulation')))
     if sb and n.get('source') == 'sandbox': out[-1]['source'] = 'pool simulation (site headline)'
     st = {str(r['size']): r['statistical'] for r in rows if r.get('statistical') is not None and r.get('statistical') != r['cutoff']}
-    if st and tp not in ('CEC', 'French'): out.append(dict(made_at=now, source='size-moved last cutoff' if n.get('source') in ('last_size_adj', 'sandbox') else 'statistical', type=tp, expected_date=n.get('date'), by_size=st,
+    if st and tp not in ('CEC', 'French'): out.append(dict(made_at=now, source='size-moved last cutoff' if n.get('source') in ('last_size_adj', 'sandbox') and tp != 'PNP' else 'statistical', type=tp, expected_date=n.get('date'), by_size=st,
                                                      margin=MG.get('Size-moved last cutoff') or MG.get('Statistical model')))
+    m3 = {str(r['size']): r['mean_last3'] for r in rows if r.get('mean_last3') is not None}
+    if m3: out.append(dict(made_at=now, source='mean of last 3', type=tp, expected_date=n.get('date'), by_size=m3, margin=MG.get('Mean of last 3')))
     blend = {str(r['size']): r['experimental_blend'] for r in rows if r.get('experimental_blend') is not None}
     if blend:
         out.append(dict(made_at=now, source='experimental equal-weight blend (display only)', type=tp,

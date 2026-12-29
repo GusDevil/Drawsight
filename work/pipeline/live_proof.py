@@ -35,8 +35,8 @@ LOCK_FROM = pd.Timestamp('2026-10-26')   # the Monday of the first pre-registere
 MIN_LIVE = 3                             # the same 3-round floor category_tests.py uses before any choice
 SLOPE = -15.658                          # combos.SLOPE: healthcare equation's size coefficient per unit of ln size
 NEAR_SIZE = 0.25                         # a size forecast "near" the actual one: within 25% (size_model.py's own check)
-SIZE_FREE = ('mean_last3',)
-FORMULA = ('repeat_last', 'mean_last3', 'last_size_adj')   # methods fixed by earlier rounds alone: scored exactly at IRCC's actual size              # methods that ignore the size: a one-size table holds their value at every size
+SIZE_FREE = ('mean_last3',)              # methods that ignore the size: a one-size table holds their value at every size
+FORMULA = ('repeat_last', 'mean_last3', 'last_size_adj')   # methods fixed by earlier rounds alone: scored exactly at IRCC's actual size
 
 
 def canonical(obj):
