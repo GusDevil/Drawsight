@@ -636,7 +636,7 @@ def with_end_card(cards, words, checked, lang='en', kind='guide'):
     """MP4: the cards, each long enough to read, then a DrawSight card (in the post's language), over music for `kind`."""
     from reels import reel
     title, independent = END_CARD.get(lang, END_CARD['en'])
-    end = {'label': 'DrawSight', 'title': title, 'checked': checked, 'points': ['expressentrydrawsight.com', 'Instagram @drawsight · Telegram t.me/DrawSight · Facebook: DrawSight', independent],
+    end = {'label': 'DrawSight', 'title': title, 'checked': checked, 'pin': True, 'points': ['expressentrydrawsight.com', 'Instagram @drawsight · Telegram t.me/DrawSight · Facebook: DrawSight', independent],
            **({'source_line': ' '} if lang != 'en' else {})}   # the English footer line has no place on a French or Spanish card
     return reel(cards + [explainer_card(end)], words + [12], kind)
 
@@ -664,7 +664,9 @@ def cover_hook(it, now=None):
 
 def carousel_cards(it):
     n = len(it['slides'])
-    cover = {**it, 'points': [cover_hook(it) or 'Swipe for the details']}   # a cover, so slide 1 never repeats the summary
+    import motion_reel
+    cast = motion_reel.cast_for(it).get('person')
+    cover = {**it, 'points': [cover_hook(it) or 'Swipe for the details'], 'pin': cast or True}   # a cover, so slide 1 never repeats the summary
     return [explainer_card(cover)] + [explainer_card({'label': f"{it.get('card_label') or it['label']}  ·  {i}/{n}", 'title': sl['title'], 'points': sl['points'],
                                                    'checked': it['checked'], 'source_line': it.get('source_line')}) for i, sl in enumerate(it['slides'], 1)]
 
@@ -1008,6 +1010,11 @@ def explainer_card(it):
             d.text((120, y), line, font=font(38), fill=PAPER); y += 48
         y += 22
     if y > 915: raise ValueError(f"Card text overflows into the footer: {it['title'][:60]}")   # design QA: never clip text
+    if it.get('pin') and y <= 580:   # Pin, the host, waves from a cover or closing card when there is room (owner, 2026-12-29)
+        from cast_art import pin, person
+        look = it.get('pin') if isinstance(it.get('pin'), dict) else None   # an example story's person stands beside Pin
+        pin(d, 680 if look else 905, 600, 78)
+        if look: person(d, 900, 600, 72, look, look['name'], font(22, True))
     d.text((80, 955), it.get('source_line') or f"Source: IRCC, checked {it['checked']}. Not immigration advice.", font=font(30), fill=SOFT, anchor='ls')
     return png(im)
 

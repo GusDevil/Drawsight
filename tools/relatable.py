@@ -109,7 +109,7 @@ def props(s, hook, tl, ss):
             'source': 'Source: IRCC · Not immigration advice', 'hook': {'big': hook['big'], 'line': hook['line']},
             'beats': [{'start': tl['pages'][i], 'screen': b['screen']} for i, b in enumerate(s['beats'])],
             'fact': {'start': tl['pages'][n], 'screen': s['fact']['screen'], 'source': s['source']},
-            'end': tl['end'], 'captions': tl['captions'], 'endLines': [END[s['series']], mr.END_LINES[1], mr.AI_LINE]}
+            'end': tl['end'], 'captions': tl['captions'], 'endLines': [END[s['series']], mr.END_LINES[1], mr.AI_LINE], 'cast': {}}   # Pin hosts the opening
 
 
 def video(s, queue, now, site='site'):

@@ -1,3 +1,4 @@
+import re
 import json
 import os
 import sys
@@ -376,3 +377,43 @@ class ShortForms(unittest.TestCase):
         self.assertEqual(m.say('CRS, CEC, ECA, NOC, LMIA, PNP, NCLC 7'), 'C R S, C E C, E C A, N O C, L M I A, P N P, N C L C 7')
         self.assertEqual(m.say('STEM jobs and IELTS results'), 'STEM jobs and IELTS results')   # said as words
         self.assertEqual(m.say('Express Entry DrawSight'), 'Express Entry DrawSight')
+
+
+class Cast(unittest.TestCase):
+    """Pin and the example people (content/cast.json, owner 2026-12-29): every example has a look, jokes stay clean and
+    number-free, and no joke reaches a scam, money or non-English post, or the 2 days after a round."""
+    def test_every_example_person_has_a_look_and_a_voice(self):
+        chars = json.loads((ROOT / 'content' / 'stories' / 'characters.json').read_text())['characters']
+        for c in chars:
+            look = m.CAST['people'][c['id']]
+            self.assertTrue(all(look[k] for k in ('skin', 'hair', 'shirt', 'style', 'voice')), c['id'])
+
+    def test_jokes_have_no_numbers_and_no_worry_words(self):
+        import playbook
+        for topic, jokes in m.CAST['humour']['jokes'].items():
+            for j in jokes:
+                self.assertFalse(re.search(r'\d', j), j)
+                self.assertFalse(playbook.worried(j), j)
+
+    def test_who_stands_on_the_cover(self):
+        self.assertEqual(m.cast_for({'tag': 'Video: Example: Mei, former student: the score'})['person']['name'], 'Mei')
+        self.assertEqual(m.cast_for({'tag': 'Example: 3 people, one quiet week before 2027'}), {})
+        self.assertEqual(m.cast_for({'tag': 'How your CRS score adds up in 2026'}), {})
+
+    def test_no_joke_where_it_would_hurt(self):
+        quiet = datetime(2026, 12, 29, 12)
+        guide = {'tag': 'How your CRS score adds up', 'label': 'Guide', 'topics': ['crs']}
+        self.assertIsNotNone(m.joke_for(guide, quiet))
+        self.assertEqual(m.joke_for(guide, quiet), m.joke_for(guide, quiet))             # a post keeps its joke
+        self.assertIsNone(m.joke_for({**guide, 'topics': ['scams']}, quiet))
+        self.assertIsNone(m.joke_for({**guide, 'topics': ['funds']}, quiet))
+        self.assertIsNone(m.joke_for({**guide, 'label': 'Stay safe'}, quiet))
+        self.assertIsNone(m.joke_for({**guide, 'lang': 'fr'}, quiet))
+        self.assertIsNone(m.joke_for({**guide, 'options': ['a', 'b']}, quiet))
+        last = max(r['date'] for r in json.loads((ROOT / 'site' / 'data' / 'rounds.json').read_text()))
+        self.assertIsNone(m.joke_for(guide, datetime.fromisoformat(last).replace(hour=15)))   # round day and the 2 after
+
+    def test_the_joke_is_spoken_before_the_verified_slides(self):
+        it = {'tag': 'T', 'label': 'Guide', 'title': 'T', 'checked': 'Dec 29, 2026', 'points': ['A point.']}
+        ss = m.guide_script(it, {'title': 'T', 'cover': ''}, joke='A joke.')
+        self.assertEqual([s['show'] for s in ss if s['scene'] == 'hook'][-1], 'A joke.')

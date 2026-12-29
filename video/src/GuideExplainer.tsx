@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Easing, Sequence, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import L from './layout.json';
 import {Background, Bar, Captions, End, FONT, GOLD, Header, INK, PAPER, SOFT, enter, fit, lines, sec, type Caption} from './parts';
+import {Stage, type Cast} from './cast';
 
 export type Point = {text: string; at: number};                 // `at`: when the voice reaches it (it slides in then)
 export type Slide = {start: number; title: string; points: Point[]};
@@ -17,28 +18,40 @@ export type Props = {
   captions: Caption[];
   source: string;
   endLines: string[];
+  cast?: Cast;                            // Pin hosts the cover; an example story's person stands beside Pin
 };
 
 const W = L.right - L.left, TOP = L.heading.top, BOTTOM = L.bar.top - 18;
 const ease = {extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const, easing: Easing.out(Easing.cubic)};
 
-const Cover: React.FC<{title: string; cover: string}> = ({title, cover}) => {
+const STAGE = 330;   // with a cast, the characters take the top of the hook area and the title the rest
+
+const Cover: React.FC<{title: string; cover: string; cast?: Cast}> = ({title, cover, cast}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const pop = interpolate(frame, [0, 8], [0.94, 1], ease);   // the title is on screen from frame 0
   const rise = enter(frame, fps, 8);
-  const size = fit([88, 80, 72, 64, 56], (s) => lines(title, s) * s * 1.1, 420);
+  const top = cast ? L.hook.top + STAGE + 20 : L.hook.top;
+  const room = L.hook.bottom - top - (cover ? (cast ? 130 : 190) : 0);
+  const size = fit(cast ? [72, 64, 58, 52, 46] : [88, 80, 72, 64, 56], (s) => lines(title, s) * s * 1.1, Math.min(420, room));
   return (
-    <div style={{position: 'absolute', left: L.left, top: L.hook.top, width: W, height: L.hook.bottom - L.hook.top,
+    <>
+    {cast && (
+      <svg width={W} height={STAGE} viewBox={`0 0 920 ${STAGE}`} style={{position: 'absolute', left: L.left, top: L.hook.top, overflow: 'visible'}}>
+        <Stage cast={cast} who="pin" since={frame} width={920} wave={frame < 40} />
+      </svg>
+    )}
+    <div style={{position: 'absolute', left: L.left, top, width: W, height: L.hook.bottom - top,
                  display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>
       <div style={{color: PAPER, fontSize: size, fontWeight: 700, lineHeight: 1.1, transform: `scale(${pop})`, transformOrigin: 'left center'}}>{title}</div>
       {cover && (
         <div style={{display: 'flex', marginTop: 40, opacity: rise, transform: `translateY(${(1 - rise) * 30}px)`}}>
           <div style={{width: 10, background: GOLD, borderRadius: 5, marginRight: 26}} />
-          <div style={{color: GOLD, fontSize: 46, fontWeight: 700, lineHeight: 1.25}}>{cover}</div>
+          <div style={{color: GOLD, fontSize: cast ? 40 : 46, fontWeight: 700, lineHeight: 1.25}}>{cover}</div>
         </div>
       )}
     </div>
+    </>
   );
 };
 
@@ -120,7 +133,7 @@ export const GuideExplainer: React.FC<Props> = (p) => {
       {frame < sec(p.end, fps) && <Header label={p.label} source={p.source} />}
       {p.quiz ? <Sequence {...span(0, p.end)} layout="none"><QuizView title={p.title} quiz={p.quiz} /></Sequence> : (
         <>
-          <Sequence {...span(0, starts[0] ?? p.end)} layout="none"><Cover title={p.title} cover={p.cover} /></Sequence>
+          <Sequence {...span(0, starts[0] ?? p.end)} layout="none"><Cover title={p.title} cover={p.cover} cast={p.cast} /></Sequence>
           {p.slides.map((s, i) => (
             <Sequence key={s.start} {...span(s.start, starts[i + 1] ?? p.end)} layout="none">
               <SlideView slide={s} heading={s.title || p.title} n={i + 1} of={p.slides.length} />

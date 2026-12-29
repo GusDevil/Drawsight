@@ -34,7 +34,7 @@ MODEL_FILES = {'kokoro-v1.0.onnx': '7d5df8ecf7d4b1878015a32686053fd0eebe2bc37723
 BUDGET = float(os.environ.get('MOTION_BUDGET', 480))   # seconds for voice + music + render; past it, the card Reel goes out
 RUN_BUDGET = float(os.environ.get('MOTION_RUN_BUDGET', 600))   # all renders in one workflow run (every poster step), inside the job's 20 minutes
 CACHE = Path(os.environ.get('MOTION_CACHE', Path(tempfile.gettempdir()) / 'drawsight-motion'))   # one render serves every platform in a run
-VERSION = 5   # bump when the look or script changes, so cached renders are not reused
+VERSION = 6   # bump when the look or script changes, so cached renders are not reused
 LOW = 0.15    # kinds of round under this chance are read out together (all still on screen)
 MAX_SECONDS = 90   # Facebook Page reels: 3-90 s
 GAP, SCENE_GAP, LEAD, TAIL = 0.25, 0.45, 0.15, 1.5   # seconds of silence between sentences / scenes; before the voice; after it
@@ -348,7 +348,35 @@ def guide_slides(it):
     return it['slides'] if it.get('slides') else [{'title': it['title'], 'points': it['points']}]
 
 
-def guide_script(it, hook):
+CAST = json.loads((ROOT / 'content' / 'cast.json').read_text())   # Pin and the example people's looks (owner, 2026-12-29)
+PEOPLE = {c['name']: c['id'] for c in json.loads((ROOT / 'content' / 'stories' / 'characters.json').read_text())['characters']}
+
+
+def cast_for(it):
+    """Who stands on the cover: always Pin; an example story's person beside Pin, tagged 'Example' in the drawing."""
+    m = re.match(r'(?:Video: )?Example: (\w+),', it.get('tag', ''))
+    pid = PEOPLE.get(m[1]) if m else None
+    look = CAST['people'].get(pid) if pid else None
+    return {'person': {'name': m[1], **{k: look[k] for k in ('skin', 'hair', 'shirt', 'style')}}} if look else {}
+
+
+def joke_for(it, now, site=None):
+    """Pin's dad joke for a guide's opening, or None: never in other languages, never on scam or money posts, never in
+    the 2 days after a round (people who just missed a cutoff). Picked by the post's tag, so a post keeps its joke."""
+    h = CAST['humour']
+    if it.get('lang', 'en') != 'en' or it.get('options') or it.get('label') in h['no_jokes_for']['labels'] \
+            or set(it.get('topics', [])) & set(h['no_jokes_for']['topics']):
+        return None
+    try:
+        rounds = json.loads((Path(site or ROOT / 'site') / 'data' / 'rounds.json').read_text())
+        if any(0 <= (now.date() - datetime.fromisoformat(r['date']).date()).days <= 2 for r in rounds): return None
+    except (OSError, ValueError, KeyError):
+        return None   # can't tell whether a round just happened: no joke
+    pool = next((h['jokes'][t] for t in it.get('topics', []) if t in h['jokes']), []) + h['jokes']['any']   # the topic's jokes and Pin's own
+    return pool[int(hashlib.sha256(it['tag'].encode()).hexdigest(), 16) % len(pool)]
+
+
+def guide_script(it, hook, joke=None):
     """Sentences from the item's own verified text: the cover (title and opening line), each slide's title and points
     (one sentence each, so each point slides in as the voice reaches it), or for a quiz the question and options, a pause,
     then the answer and why. CLAUDE SLOT: scripted() swaps in Claude's page lines when saved; guide_check() guards them."""
@@ -360,6 +388,7 @@ def guide_script(it, hook):
     else:
         out = [{'scene': 'hook', 'show': sentence(t)} for t in (hook['title'], hook['cover']) if t]
         if it.get('label', '').startswith('Example'): out.append({'scene': 'hook', 'show': 'This is an example, not a real person.'})   # said as well as shown
+        if joke: out.append({'scene': 'hook', 'show': joke})   # Pin's opening joke; the slides that follow are the verified text
         for k, sl in enumerate(guide_slides(it) if it.get('slides') else [{'title': None, 'points': it['points']}]):
             if sl['title']: out.append({'scene': k, 'show': sentence(unnumbered(sl['title'])), 'title': True})
             for j, pt in enumerate(sl['points']):
@@ -381,7 +410,7 @@ def guide_props(it, hook, tl, sentences):
     at = lambda s: max(0.0, s['start'] - 0.15)
     base = {'duration': tl['duration'], 'label': it['label'].replace(' video', ''), 'title': hook['title'], 'cover': hook['cover'],
             'end': tl['end'], 'captions': tl['captions'], 'source': f"Source: IRCC, checked {it['checked']} · Not immigration advice",
-            'endLines': [f"Source: IRCC's official pages, checked {it['checked']}.", END_LINES[1], END_LINES[2]]}
+            'endLines': [f"Source: IRCC's official pages, checked {it['checked']}.", END_LINES[1], END_LINES[2]], 'cast': cast_for(it)}
     if it.get('options'):
         ans = next(s for s in sentences if s.get('answer'))
         return {**base, 'quiz': {'options': it['options'], 'answer': it['answer'], 'explanation': it['explanation'],
@@ -397,7 +426,7 @@ def guide_reel(it, now):
     """The motion Reel for a queue guide or quiz (GuideExplainer), or None (then the card Reel). Numbers in the item
     are already the latest forecast's (with_forecast fills them before this runs)."""
     return reel(it['tag'], it['label'], guide_hooks(it), now, 'guide', 'GuideExplainer',
-                lambda hook: scripted('GuideExplainer', guide_check(guide_script(it, hook), it), lambda ss: guide_check(ss, it)),
+                lambda hook: scripted('GuideExplainer', guide_check(guide_script(it, hook, joke_for(it, now)), it), lambda ss: guide_check(ss, it)),
                 lambda hook: lambda tl, ss: guide_props(it, hook, tl, ss),
                 {k: it.get(k) for k in ('tag', 'label', 'title', 'hook', 'hooks', 'points', 'slides', 'options', 'answer', 'explanation', 'checked')})
 
@@ -423,7 +452,7 @@ def synthesize(sentences, out_wav):
     tts = Kokoro(*voice_files())
     clips = []
     for s in sentences:
-        audio, sr = tts.create(say(s['show']), voice=VOICE, speed=VOICE_SPEED, lang='en-us')
+        audio, sr = tts.create(say(s['show']), voice=s.get('voice', VOICE), speed=VOICE_SPEED, lang='en-us')   # a cast member can have their own voice
         audio = np.asarray(audio, dtype='float32')
         loud = np.flatnonzero(np.abs(audio) > 0.01)   # Kokoro pads each line with silence; the timeline sets the gaps
         pad = int(0.04 * sr)
@@ -589,7 +618,7 @@ def sample(kind, out, variant=None, site='site', week_of='next', round_n=None, t
         it = with_forecast(it, week)
         if it is None: raise SystemExit("That guide quotes a forecast that isn't there yet.")
         hook = pick(guide_hooks(it))
-        ss, comp, build = guide_check(guide_script(it, hook), it), 'GuideExplainer', lambda tl, ss: guide_props(it, hook, tl, ss)
+        ss, comp, build = guide_check(guide_script(it, hook, joke_for(it, datetime.now(), site)), it), 'GuideExplainer', lambda tl, ss: guide_props(it, hook, tl, ss)
         mood, caption = music.mood_for('guide'), lambda ss: f"Video: {it['caption']}\n{AI_LINE}"
     t = time.monotonic()
     ss, tl = make(comp, ss, build, mood, Path(out), t + BUDGET)
