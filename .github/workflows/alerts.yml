@@ -1,0 +1,46 @@
+# Failure alerts to Ian's phone: when one of the machine's runs fails on main, the DrawSight Telegram bot tells him in a private
+# chat (GitHub issues stay as the record). One-time setup from the phone: send /start to the DrawSight bot in Telegram, then run
+# this workflow with "link" ticked (GitHub app > Actions > alerts > Run workflow) within 30 minutes. The bot confirms in the chat.
+name: alerts
+on:
+  workflow_run:
+    workflows: [machine, social, writer, Research cycle, round-quick, Production smoke check, Tests]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      link:
+        description: 'Link alerts to the Telegram chat that just sent /start to the DrawSight bot'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  id-token: write   # the alert chat is kept in the machine's private state on the site Worker
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+jobs:
+  alert:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install pillow==13.0.0
+      - name: Link the alert chat
+        if: github.event_name == 'workflow_dispatch' && inputs.link
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python3 tools/alerts.py link
+      # Later, Claude's diagnosis of the failed run (Phase 6) can be added to this message; the alert itself never waits on it.
+      - name: Tell Ian a run failed
+        if: github.event_name == 'workflow_run'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ALERT_CHAT_ID: ${{ secrets.TELEGRAM_ALERT_CHAT_ID }}
+          RUN_NAME: ${{ github.event.workflow_run.name }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          RUN_AT: ${{ github.event.workflow_run.updated_at }}
+        run: python3 tools/alerts.py send
