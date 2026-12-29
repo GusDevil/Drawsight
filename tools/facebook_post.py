@@ -967,6 +967,8 @@ TOPICS = [(r'health|nurs|caregiver|doctor|physician', 'healthcare-draws.html', '
           (r'\bcec\b|canadian experience', 'cec-draws.html', 'the latest CEC forecasts and draw history'),
           (r'\bstem\b', 'stem-draws.html', 'the latest STEM forecasts and draw history'),
           (r'trade', 'trade-draws.html', 'the latest trades forecasts and draw history'),
+          (r'proof of funds|settlement fund', 'proof-of-funds.html', 'our proof of funds guide (with links to IRCC)'),
+          (r'document|police cert|\beca\b|credential assess', 'express-entry-documents.html', 'our documents guide (with links to IRCC)'),
           (r'calculat|\bcrs\b|points|score', 'calculator.html', 'the CRS score calculator')]
 DEMAND_TOPICS = [('healthcare', r'health|nurs|caregiver|doctor|physician'), ('french', r'french|fran[cç]ais|francophone|\btef\b|\btcf\b'),
                  ('pnp', r'\bpnp\b|provinc|nominat'), ('cec', r'\bcec\b|canadian experience'), ('stem', r'\bstem\b'),
@@ -1015,23 +1017,54 @@ COMMENT_DAYS, MAX_REPLIES = 7, 10
 KEYWORD = re.compile(r'^\W*(crs|calculator)\W*$', re.I)   # a one-word comment asking for the calculator (keyword call to action)
 
 
+# Reply templates for common comments (Phase 8). Each ends with the not-advice line, none comments on anyone's own case, and
+# every link is our own page or IRCC's. They go out only through classify(), so the MAX_REPLIES cap and "answer once" still apply.
+IRCC_ROUNDS = 'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations.html'
+IRCC_SCAMS = 'https://www.canada.ca/en/immigration-refugees-citizenship/services/protect-fraud/internet-email-telephone.html'  # checked 2026-12-29
+REPLIES = {
+    'calculator': "Here's the free CRS score calculator: {home}calculator.html It shows where CRS points come from; it can't assess your own case.",
+    'profile': ("We can't advise on individual cases, but you can compare your score with the expected cutoffs here: {url} "
+                "Enter your score in the CRS calculator ({home}calculator.html) and the forecasts show your chance in each round. "
+                "For advice on your own profile, please speak with a licensed immigration consultant (CICC register) or a lawyer."),
+    'next_round': ("IRCC decides when each round happens and how many people it invites. {what_cap} are here: {url} "
+                   "and confirmed results are on IRCC's rounds page: " + IRCC_ROUNDS),
+    'scam': ("We can't tell whether a particular message or offer is genuine. IRCC explains how to spot fake emails, calls and "
+             "websites that claim to be from IRCC: " + IRCC_SCAMS + " Our scam-safety checklist: {home}immigration-scams.html"),
+    'question': "Thanks for asking! You'll find {what} here: {url}",
+    'thanks': "Thank you! The latest forecasts for every category are here: {home}forecasts.html",
+}
+PROFILE = re.compile(r"\b(check|assess|review|evaluate|look at|see) (my|our) (profile|case|file|application|crs|score|points)\b|"
+                     r"\b(am i|are we|is my (husband|wife|spouse|partner)) (eligible|qualified)\b|\bmy chances?\b", re.I)
+SCAM_QUESTION = re.compile(r"\b(scam|scammer|fraud|fake|legit|legitimate|genuine|real or)\b", re.I)
+NEXT_ROUND = re.compile(r"\b(next|upcoming) (draw|round)|\bwhen\b.*\b(draw|round)", re.I)
+THANKS = re.compile(r"\b(thanks?|thank you|thx|merci|helpful|great (info|update|post)|appreciate)\b", re.I)
+
+
+def reply_text(kind, url='', what=''):
+    """One template from REPLIES, filled in, with the not-advice line last."""
+    return REPLIES[kind].format(home=HOME, url=url, what=what, what_cap=what[:1].upper() + what[1:]) + ' ' + NOT_ADVICE
+
+
 def classify(text):
-    """('hide', None) for service selling, ('reply', text) for a question, ('skip', None) otherwise."""
+    """('hide', None) for service selling, ('reply', text) for a question or a thank-you, ('skip', None) otherwise."""
     if not text or not text.strip(): return 'skip', None
     if SCAM.search(text): return 'hide', None
     if KEYWORD.match(text):   # the link only: the calculator shows where points come from, never an assessment of their case
-        return 'reply', f"Here's the free CRS score calculator: {HOME}calculator.html It shows where CRS points come from; it can't assess your own case. {NOT_ADVICE}"
-    if not QUESTION.search(text): return 'skip', None
+        return 'reply', reply_text('calculator')
     url, what = HOME + 'forecasts.html', 'the latest forecasts for every category'
     for pat, page, desc in TOPICS:
         if re.search(pat, text, re.I):
             url, what = HOME + page, desc; break
-    if PERSONAL.search(text):
-        return 'reply', (f"We can't advise on individual cases, but you can compare your score with the expected cutoffs here: {url} "
-                         f"Enter your score in the CRS calculator ({HOME}calculator.html) and the forecasts show your chance in each round. "
-                         "For advice on your own profile, please speak with a licensed immigration consultant (CICC register) "
-                         f"or a lawyer. {NOT_ADVICE}")
-    return 'reply', f"Thanks for asking! You'll find {what} here: {url} {NOT_ADVICE}"
+    if PROFILE.search(text) or (QUESTION.search(text) and PERSONAL.search(text)):
+        return 'reply', reply_text('profile', url)   # "check my profile" needs no question mark
+    if not QUESTION.search(text):
+        short = len(text.split()) <= 12   # a plain thank-you, not a long comment that happens to say thanks
+        return ('reply', reply_text('thanks')) if short and THANKS.search(text) else ('skip', None)
+    if SCAM_QUESTION.search(text): return 'reply', reply_text('scam')
+    if NEXT_ROUND.search(text):
+        if what.startswith('the CRS'): url, what = HOME + 'forecasts.html', 'the latest forecasts for every category'
+        return 'reply', reply_text('next_round', url, what)
+    return 'reply', reply_text('question', url, what)
 
 
 def comment_actions(comments, page_id):
