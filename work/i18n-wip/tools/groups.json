@@ -1,0 +1,36 @@
+{
+ "pages1": [
+  "readiness",
+  "trade-draws",
+  "french-draws",
+  "healthcare-draws",
+  "about",
+  "alerts",
+  "explore",
+  "forecasts",
+  "record",
+  "changelog"
+ ],
+ "pages2": [
+  "whats-changed",
+  "privacy",
+  "cec-draws",
+  "stem-draws",
+  "pnp-draws",
+  "how",
+  "index",
+  "terms",
+  "pool",
+  "lookback",
+  "404"
+ ],
+ "guides": [
+  "express-entry-process",
+  "express-entry-programs",
+  "proof-of-funds",
+  "crs-cutoff-guide",
+  "how-to-calculate-crs",
+  "express-entry-documents",
+  "immigration-scams"
+ ]
+}
