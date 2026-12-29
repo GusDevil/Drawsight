@@ -89,7 +89,7 @@ def hooks(top, week, when='next week'):
 def script(week, items, hook):
     """Sentences as {scene, show}: scene 'hook', a page number, or 'end'. Template text from the forecast's own numbers:
     the voice reads each chance (the likeliest with its cutoff); the screen shows every chance, cutoff and size.
-    CLAUDE SLOT: Claude will write `show` lines here later (same scenes, same numbers); check() still guards what it writes."""
+    CLAUDE SLOT: scripted() swaps in Claude's page lines when saved (same scenes, same numbers); check() still guards them."""
     out = [{'scene': 'hook', 'show': hook['say']}]
     for p in range(0, len(items), 4):
         talk = [i for i in items[p:p + 4] if i is not items[0]]
@@ -120,6 +120,47 @@ def guard(sentences, ok, what):
     bad = [n for n in re.findall(r'\d[\d,]*', text) if n.rstrip(',') not in ok]
     if bad: raise ValueError(f'Script has numbers not in {what}: {bad}')
     return sentences
+
+
+def rewritable(s):
+    """Page lines Claude may reword: not the opening, the end lines (source, not advice) or a quiz's answer line."""
+    return isinstance(s['scene'], int) and not s.get('answer')
+
+
+def page_lines(sentences):
+    return [s['show'] for s in sentences if rewritable(s)]
+
+
+def script_key(composition, sentences):
+    """A template script's key: its composition and page lines, so saved lines only ever replace the same template text."""
+    return composition + ':' + hashlib.sha256(json.dumps(page_lines(sentences), ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def splice(sentences, lines):
+    """`sentences` with their page lines replaced by `lines` (same count, one plain line each, not much longer than the
+    template's, so the Reel stays inside its 90 s). Raises ValueError; the caller's number guard runs after it."""
+    old = page_lines(sentences)
+    if not isinstance(lines, list) or len(lines) != len(old): raise ValueError(f'needs exactly {len(old)} lines')
+    new = [' '.join(x.split()) if isinstance(x, str) else '' for x in lines]
+    for n, o in zip(new, old):
+        if not n or len(n) > len(o) + 40: raise ValueError(f'line empty or too long: {n[:80]!r}')
+        if re.search(r'https?:|www\.|\.com\b|[@#]', n): raise ValueError(f'no links, handles or hashtags: {n[:80]!r}')
+    it = iter(new)
+    return [{**s, 'show': next(it)} if rewritable(s) else s for s in sentences]
+
+
+def scripted(composition, sentences, recheck, saved=None):
+    """Claude's lines for this template script (machine state reel_scripts, written and checked by tools/claude_steps.py),
+    if they still pass splice() and `recheck` (the Reel's own number guard); otherwise the template sentences."""
+    try:
+        if saved is None:
+            import machine_state
+            saved = (machine_state.state('reel_scripts') or {}) if machine_state.available() else {}
+        got = saved.get(script_key(composition, sentences))
+        return recheck(splice(sentences, got['lines'])) if got else sentences
+    except Exception as e:   # anything at all: the template lines, already checked
+        print(f"{composition}: Claude's lines not used ({type(e).__name__}: {str(e)[:200]}); template lines kept.")
+        return sentences
 
 
 def numbers(*texts):
@@ -203,7 +244,7 @@ def round_hooks(r, when):
 
 def round_script(r, fc, hook):
     """Sentences: the hook; our forecast and the miss, named plainly (scene 0); what's next (scene 1); the end.
-    CLAUDE SLOT: Claude will write these lines later (same scenes, same numbers); round_check() guards what it writes."""
+    CLAUDE SLOT: scripted() swaps in Claude's page lines when saved (same scenes, same numbers); round_check() guards them."""
     out = [{'scene': 'hook', 'show': hook['say']}]
     if fc:
         off = 'Exactly on the cutoff' if fc['miss'] == 0 else f"{fc['miss']} point{'' if fc['miss'] == 1 else 's'} off"
@@ -235,7 +276,7 @@ def round_reel(tag, r, call, when, now):
     """The motion Reel for a round's result (RoundResult), or None (then the card Reel)."""
     fc = forecast_call(call, r['cutoff'])
     return reel(tag, 'round result reel', round_hooks(r, when), now, 'round', 'RoundResult',
-                lambda hook: round_check(round_script(r, fc, hook), r, fc, when),
+                lambda hook: scripted('RoundResult', round_check(round_script(r, fc, hook), r, fc, when), lambda ss: round_check(ss, r, fc, when)),
                 lambda hook: lambda tl, ss: round_props(r, fc, hook, when, tl, ss), [r, fc, when])
 
 
@@ -296,7 +337,7 @@ def guide_slides(it):
 def guide_script(it, hook):
     """Sentences from the item's own verified text: the cover (title and opening line), each slide's title and points
     (one sentence each, so each point slides in as the voice reaches it), or for a quiz the question and options, a pause,
-    then the answer and why. CLAUDE SLOT: Claude will write these lines later from the same text; guide_check() guards them."""
+    then the answer and why. CLAUDE SLOT: scripted() swaps in Claude's page lines when saved; guide_check() guards them."""
     if it.get('options'):
         out = [{'scene': 'hook', 'show': sentence(hook['title'])},
                {'scene': 'hook', 'show': ' '.join(f"{LETTERS[i]}: {sentence(o)}" for i, o in enumerate(it['options']))},
@@ -341,7 +382,7 @@ def guide_reel(it, now):
     """The motion Reel for a queue guide or quiz (GuideExplainer), or None (then the card Reel). Numbers in the item
     are already the latest forecast's (with_forecast fills them before this runs)."""
     return reel(it['tag'], it['label'], guide_hooks(it), now, 'guide', 'GuideExplainer',
-                lambda hook: guide_check(guide_script(it, hook), it),
+                lambda hook: scripted('GuideExplainer', guide_check(guide_script(it, hook), it), lambda ss: guide_check(ss, it)),
                 lambda hook: lambda tl, ss: guide_props(it, hook, tl, ss),
                 {k: it.get(k) for k in ('tag', 'label', 'title', 'hook', 'hooks', 'points', 'slides', 'options', 'answer', 'explanation', 'checked')})
 
@@ -499,7 +540,7 @@ def week_reel(tag, label, week, items, kind, now):
     """The motion Reel for a week's forecast (WeekForecast), or None."""
     if not items: return None
     return reel(tag, 'week forecast reel', hooks(items[0], week, kind.replace('_', ' ')), now, kind, 'WeekForecast',
-                lambda hook: check(script(week, items, hook), items, week),
+                lambda hook: scripted('WeekForecast', check(script(week, items, hook), items, week), lambda ss: check(ss, items, week)),
                 lambda hook: lambda tl, ss: props(label, week, items, hook, tl), [label, week, items], fixed=WEEK_OPENING)
 
 

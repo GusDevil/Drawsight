@@ -146,4 +146,5 @@ jobs:
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          CLAUDE_ON: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}   # only whether the secret exists, for the report's Claude line
         run: python3 tools/social_report.py

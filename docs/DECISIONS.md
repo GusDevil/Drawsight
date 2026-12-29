@@ -501,4 +501,47 @@ Licences (checked 2026-12-28):
 - Claude slots: `[[slot]]` pieces (cover hook, caption story line, the round-day wait) can be written by Claude through
   `writer.ask` (`stories.ask_fills`), saved as machine state "story_fills" {tag: {slot: text}}. A fill posts only if it
   fits the slot's length, has no banned, worry or urgency words, no pronoun, no link or hashtag, every number is in the
-  post's facts, and the cards still fit; otherwise the template text posts. Not wired into `writer.yml` yet.
+  post's facts, and the cards still fit; otherwise the template text posts. Wired by `tools/claude_steps.py` (next section).
+
+## Claude's steps inside the machine (owner's plan, Phase 6; Dec 29, 2026)
+
+`tools/claude_steps.py`, run by the writer (`.github/workflows/writer.yml`, every 3 hours) after its own jobs. All of it
+switches on when the owner saves the CLAUDE_CODE_OAUTH_TOKEN secret; until then the writer workflow stops at its gate, and
+`run_all()` itself logs every step as skipped without reading or fetching anything. Template text posts throughout.
+- Each step is on its own: no token, the usage limit, a refusal, an unreadable answer or any error makes that step a
+  logged skip and the next step still runs. Nothing here posts: the posting runs read what is saved and check it again.
+- Models (`.github/claude-models.env`): the lighter CLAUDE_DAILY_MODEL writes the daily pieces; CLAUDE_REVIEW_MODEL checks
+  them in one batched call per step (`verified()`), and a check that ran on the writer's own model keeps nothing. The
+  weekly machine care runs on CLAUDE_REVIEW_MODEL.
+- 1 story fills: the `[[slot]]` text of the next 2 days' stories (3 a run), `stories.ask_fills` + card fit + the second
+  model, saved in machine state `story_fills` where `stories.posts()` reads it (and `render()` checks it again). A story
+  whose fills fail keeps its template text and isn't asked again for 7 days.
+- 2 surprise notes: after a round whose cutoff fell outside our saved range, a "What changed" note written only from IRCC's
+  own words that the source monitor's sources give (the round's entry in IRCC's rounds JSON, the rounds page, the Express
+  Entry Ministerial Instructions page, category-based selection, IRCC news of the last 14 days). Every claim carries a
+  word-for-word quote, every number must be in a quote, banned/worry wording and the card fit are checked, then the
+  writer's CHECK on the second model. If IRCC's texts don't explain the round, no note: the post stands on the facts.
+  Saved in `content/surprise_notes.json` with approved=false and a `draft` + `surprise-note` issue; `draw_cycle.surprise()`
+  adds it only once the owner labels that issue `draft-approved` (never automatic, never counted toward the writer's
+  20-in-a-row). `draft-rejected` drops it for good. A note approved after the round's surprise post went out is not
+  posted later.
+- 3 Reel scripts: the spoken page lines of the motion Reels (week forecast, round result, guide), same count and scenes,
+  each no more than 40 characters longer than the template's; the opening (owner's pick, B) and the end lines (IRCC source,
+  not immigration advice) and a quiz's answer line stay as written. `motion_reel.splice()` + the Reel's own number guard
+  (`check`, `round_check`, `guide_check`) + the second model, saved in machine state `reel_scripts` by `script_key()`
+  (the composition and the template's page lines, so a saved script only replaces the same template text).
+  `motion_reel.scripted()` runs the guard again at render time and falls back to the template lines on any failure.
+- 4 hook variants: 2 more cover lines (the A/B openings, queue `hooks`, rotated by `facebook_post.cover_hook` and scored
+  by `variants`) for approved English carousels that have none, following the playbook's `craft.hook` rules; numbers only
+  from the item, card fit, the second model. The verified title, hook, slides and caption are never changed.
+- 5 weekly machine care (first writer run after 22:00 Toronto on Sunday, caught up later if skipped): (a) failed runs on
+  main in the last 7 days, read from their logs, into one `machine-care` issue (likely cause, suggested fix; it never edits
+  code); (b) what the policy watch found on official pages and IRCC news that week, with what relies on each source (from
+  the source register and the queue) and whether it is held: holds stay the policy watch's own and are released only as
+  before; (c) the week's learning results in plain words, added as a comment on the Sunday social report.
+- 6 caps (`content/playbook.json` "claude"): 10 Claude calls a run across these steps, items per step, 7-day retry gaps.
+  The Sunday report ends with one line from `status_line()`: "Claude steps: off (no token)" or "on, N steps ran, M
+  skipped"; `social.yml` passes only whether the secret exists (`CLAUDE_ON`).
+- C$0: these calls share the owner's Claude Pro usage. Usage credits (extra usage) must stay off in Claude's Settings >
+  Usage, or use past the plan's limits bills at standard API rates (Anthropic help centre, read 2026-12-29, as above).
+

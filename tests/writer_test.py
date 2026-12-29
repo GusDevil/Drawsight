@@ -207,9 +207,10 @@ class ClaudeCode(unittest.TestCase):
         def stop(queue, st, dry): raise writer.Skip("You've hit your session limit")
         with mock.patch.object(writer, 'QUEUE_FILE', qf), mock.patch.object(writer, 'gh', lambda *a, **k: []), \
              mock.patch.object(writer, 'check_holds', stop), mock.patch.object(writer, 'draft_guide', lambda *a: self.fail('ran on')), \
-             mock.patch('sys.argv', ['writer.py']):
+             mock.patch('claude_steps.run_all') as steps, mock.patch('sys.argv', ['writer.py']):
             self.assertEqual(writer.main(), 0)
         self.assertEqual(qf.read_text(), '[]\n')
+        steps.assert_called_once()   # Claude's other steps still run after a skip (tests/claude_steps_test.py)
 
     def test_off_without_the_token_does_nothing(self):
         with mock.patch.dict('os.environ', {}, clear=True), mock.patch.object(writer, 'gh', lambda *a, **k: self.fail('called GitHub')), \

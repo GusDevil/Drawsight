@@ -265,7 +265,17 @@ def learned_lines(learned, previous=None):
     return lines
 
 
-def weekly_issue(rows, today, history=(), followers=None, visits=None, learned=None, previous=None):
+def claude_line(today):
+    """One line on Claude's steps inside the machine (tools/claude_steps.py) over the week; never stops the report."""
+    try:
+        import claude_steps
+        on = os.environ.get('CLAUDE_ON') == 'true'
+        return claude_steps.status_line(on, (machine_state.state('writer') or {}).get('steps', []) if on else [], today)
+    except Exception as e:
+        return f'Claude steps: status unavailable ({type(e).__name__})'
+
+
+def weekly_issue(rows, today, history=(), followers=None, visits=None, learned=None, previous=None, claude=None):
     rows = sorted(rows, key=score, reverse=True)
     lines = [f"Posts from the 7 days to {today}, best first (website visits weigh most, then shares and saves; Instagram scores are per 100 people reached).", '',
              '| Platform | Post | Visits | Reach | Views | Follows | Shares | Saves | Comments | Reactions | Score |', '|---|---|---|---|---|---|---|---|---|---|---|']
@@ -285,6 +295,7 @@ def weekly_issue(rows, today, history=(), followers=None, visits=None, learned=N
     lines += ['', *site_use(visits or {}, today), '', *readiness(followers or {}, rows)]
     lines += ['', 'The brain does not change any rule from one week of results; changes are adopted only after they win on later weeks.']
     lines += ['', *learned_lines(learned, previous)]
+    if claude: lines += ['', claude]
     return {'title': f'Weekly social report: week to {today}', 'body': '\n'.join(lines), 'labels': ['social-report']}
 
 
@@ -334,7 +345,7 @@ def main():
         from policy_watch import gh, repo
         try: visits = machine_state.state('visits') or {}
         except RuntimeError as e: print('Site totals unavailable:', e); visits = {}
-        issue = weekly_issue(rows, now.date().isoformat(), posts.values(), followers, visits, learned, before)
+        issue = weekly_issue(rows, now.date().isoformat(), posts.values(), followers, visits, learned, before, claude_line(now.date().isoformat()))
         if any(i['title'] == issue['title'] for i in gh('GET', f'/repos/{repo()}/issues?labels=social-report&state=all&per_page=10') or []):
             return 0
         try: gh('POST', f'/repos/{repo()}/labels', {'name': 'social-report', 'color': '096a5c', 'description': 'Weekly social results'})

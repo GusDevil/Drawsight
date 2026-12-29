@@ -283,6 +283,12 @@ it is held until re-verified.
    when fewer than 14 verified posts wait (4 a week max) from one watched official page, with word-for-word quotes,
    numbers backed by quotes, banned wording, card fit and an independent check. Drafts need approval until 20 in a row
    are approved, then publish automatically (owner can still label `draft-rejected`). First live run: check its log.
+0a. Claude's steps BUILT 2026-12-29 (`tools/claude_steps.py`, tests `tests/claude_steps_test.py`; DECISIONS.md, "Claude's
+   steps inside the machine"): story fills, surprise "What changed" notes (owner approves each by label), motion Reel
+   scripts, A/B cover lines, and the weekly machine care (failed-run diagnosis and IRCC-change summaries as `machine-care`
+   issues, a plain-words learning review on the Sunday report). All switch on with the CLAUDE_CODE_OAUTH_TOKEN secret;
+   usage credits must stay off for C$0. First live run: check the writer log's "Claude step ..." lines and the Sunday
+   report's "Claude steps:" line.
 0b. Owner asked (2026-12-26) to be reminded on Monday Dec 28 about the email list (item 10: double opt-in, CASL
    consent/identification/unsubscribe within 10 business days, sending service account and a mailing address or PO box).
    A reminder is scheduled. Do not build it before the owner's okay.
