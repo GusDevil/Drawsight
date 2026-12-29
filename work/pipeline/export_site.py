@@ -791,6 +791,21 @@ def hc_timing(pw, weeks):
         surv_m -= pw[k]; h = min(max(h, 0.0), 1.0); out[k] = round(surv * h, 3); surv *= 1 - h
     if keys: out['later'] = round(surv, 3)
     return out
+def week_lock(wk):
+    """The week's locked forecast (owner, 2026-12-29): the latest pool-snapshot lock, else the Monday lock, with when and why it was locked;
+    a type saved again after the lock is marked updated, so a change is never silent (the locked version stays in the lock file)."""
+    if not wk: return
+    d, mon = f'{L}/locks', wk['monday']
+    names = sorted(n for n in (os.listdir(d) if os.path.isdir(d) else []) if n.startswith(mon) and n.endswith('.json'))
+    locks = [json.load(open(f'{d}/{n}')) for n in names]
+    if not locks: return
+    lk = max(locks, key=lambda x: x.get('cutoff') or x['week_start'])
+    cutoff = lk.get('cutoff') or f"{lk['week_start']}T00:00"
+    wk['lock'] = dict(locked_at=lk.get('locked_at', cutoff), basis=lk.get('basis', 'week_start'), snapshot_as_of=(lk.get('snapshot') or {}).get('as_of'))
+    for e in wk.get('expected', []):
+        later = [h['made_at'] for h in H_ALL if h.get('type') == e['type'] and h['made_at'] > cutoff and (h.get('primary') or '(site headline)' in str(h.get('source', '')))]
+        if later: e['updated_after_lock'] = max(later)
+week_lock(cur); week_lock(nxt)
 HC_WEEKS = {wk['monday']: e['p_now'] for wk in (cur, nxt) if wk for e in wk['expected'] if e['type'] == 'Healthcare'}
 dump('week.json', dict(made_at=NOW, today=str(TODAY.date()), this_week=cur, next_week=nxt,
                        note='IRCC does not announce round dates in advance. Rounds listed under "Happened" are confirmed by IRCC. Everything else is a forecast.'))

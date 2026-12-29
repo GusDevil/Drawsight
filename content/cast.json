@@ -105,7 +105,8 @@
    "No jokes about refusals, status, fraud or scams, fees and money worries, medical exams, family separation, nationality, accents or anyone's background.",
    "No jokes in the 2 days after a round (people who just missed a cutoff) or on any post that warns about scams.",
    "No numbers in a joke unless the post's own verified text has them; tools/motion_reel.py guard() refuses anything else.",
-   "Clean, short dad jokes that land on the waiting, the forms, the tests and the calendar: the shared experience, never a person."
+   "Clean, short dad jokes that land on the waiting, the forms, the tests and the calendar: the shared experience, never a person.",
+   "No joke repeats within no_repeat_days on a platform; a frame line doesn't repeat in a row. motion_reel.py keeps the log."
   ],
   "no_jokes_for": {
    "topics": [
@@ -117,42 +118,287 @@
     "Year in review"
    ]
   },
-  "jokes": {
-   "timing": [
-    "I'd tell you a joke about waiting for a round, but you'd have to wait for the punchline.",
-    "Refreshing the rounds page doesn't make rounds come faster. Trust me, I've tested it. A lot.",
-    "IRCC doesn't announce round dates, so I check calmly. Mostly calmly."
+  "jokes": [
+   {
+    "type": "pin",
+    "topic": "any",
+    "text": "I'm a map pin. Pointing things out is literally my job."
+   },
+   {
+    "type": "pin",
+    "topic": "any",
+    "text": "Why don't map pins ever get lost? We always get to the point."
+   },
+   {
+    "type": "pin",
+    "topic": "any",
+    "text": "Fun fact about me: I always know where I stand. Here's where the rules stand."
+   },
+   {
+    "type": "pin",
+    "topic": "crs",
+    "text": "Points, points, points. I'm a pin, so I take points very personally."
+   },
+   {
+    "type": "pin",
+    "topic": "any",
+    "text": "People ask if I ever relax. I'm a pin. I'm always a little on edge."
+   },
+   {
+    "type": "pin",
+    "topic": "any",
+    "text": "I don't have hands, exactly. But I'll walk you through this anyway."
+   },
+   {
+    "type": "pin",
+    "topic": "changes",
+    "text": "I'd stick around for this one. Sticking is kind of my thing."
+   },
+   {
+    "type": "waiting",
+    "topic": "timing",
+    "text": "I'd tell you a joke about waiting for a round, but you'd have to wait for the punchline."
+   },
+   {
+    "type": "waiting",
+    "topic": "timing",
+    "text": "Refreshing the rounds page doesn't make rounds come faster. Trust me, I've tested it. A lot."
+   },
+   {
+    "type": "waiting",
+    "topic": "timing",
+    "text": "IRCC doesn't announce round dates, so I check calmly. Mostly calmly."
+   },
+   {
+    "type": "waiting",
+    "topic": "timing",
+    "text": "Waiting in the pool is like waiting for a kettle. Except the kettle is a government website."
+   },
+   {
+    "type": "waiting",
+    "topic": "timing",
+    "text": "My screen time report says I refreshed one page all week. My screen time report is not wrong."
+   },
+   {
+    "type": "observational",
+    "topic": "documents",
+    "text": "Why did the document go back to school? It wanted to be a little more certified."
+   },
+   {
+    "type": "observational",
+    "topic": "documents",
+    "text": "Paperwork tip from a pin: one folder, one checklist, zero sticky notes on the fridge."
+   },
+   {
+    "type": "observational",
+    "topic": "documents",
+    "text": "Every form has one question that makes you stare at the ceiling. This is the guide for that question."
+   },
+   {
+    "type": "observational",
+    "topic": "eligibility",
+    "text": "Eligibility rules are like recipes. Skip a step and the cake has opinions."
+   },
+   {
+    "type": "observational",
+    "topic": "eligibility",
+    "text": "Checking eligibility is like trying on shoes: better before the long walk."
+   },
+   {
+    "type": "observational",
+    "topic": "crs",
+    "text": "Your CRS score is the only score where you want to know every point. Even the boring ones."
+   },
+   {
+    "type": "observational",
+    "topic": "french",
+    "text": "My French is improving. Yesterday I ordered a croissant and actually got a croissant."
+   },
+   {
+    "type": "observational",
+    "topic": "language",
+    "text": "Language test day: the only day you've ever been nervous about saying the word 'umbrella'."
+   },
+   {
+    "type": "observational",
+    "topic": "changes",
+    "text": "When IRCC changes something, I don't guess. I check. Less exciting, much more accurate."
+   },
+   {
+    "type": "observational",
+    "topic": "changes",
+    "text": "IRCC updated a page. I read it twice, then once more for luck."
+   },
+   {
+    "type": "wordplay",
+    "topic": "french",
+    "text": "Je suis un pin. That's French for: I'm still a pin."
+   },
+   {
+    "type": "wordplay",
+    "topic": "pnp",
+    "text": "Provinces nominate people, not pins. I checked. Twice."
+   },
+   {
+    "type": "wordplay",
+    "topic": "documents",
+    "text": "I told my documents to get organized. They said they'd file a complaint."
+   },
+   {
+    "type": "wordplay",
+    "topic": "eligibility",
+    "text": "Are you eligible? Let's find out, no strings attached. Just criteria."
+   },
+   {
+    "type": "wordplay",
+    "topic": "cec",
+    "text": "Canadian work experience: it's not the commute, it's the hours that count."
+   },
+   {
+    "type": "irony",
+    "topic": "any",
+    "text": "Good news: this one's simpler than it looks. Bad news: I said that about my last haircut."
+   },
+   {
+    "type": "irony",
+    "topic": "timing",
+    "text": "Patience is a virtue. Express Entry is a whole course in it."
+   },
+   {
+    "type": "irony",
+    "topic": "any",
+    "text": "Nothing says relaxing evening like reading official guidance. Let's make it quick."
+   },
+   {
+    "type": "callback",
+    "topic": "timing",
+    "text": "Last time I promised not to refresh the rounds page. That promise lasted four minutes."
+   },
+   {
+    "type": "callback",
+    "topic": "any",
+    "text": "Pin's refresh counter, today: too many. Pin is not judging. Pin is relating."
+   },
+   {
+    "type": "callback",
+    "topic": "any",
+    "text": "You know my rule by now: I point, IRCC decides. Here's what they say."
+   }
+  ],
+  "no_repeat_days": 30,
+  "beyond_jokes": {
+   "about": "Humour that isn't a joke (owner, 2026-12-29): Pin's face and reactions, a small sign Pin holds up, a playful line on screen, exaggeration, running gags and the gap between expectation and reality. Same limits as the jokes, and the sign never carries a number or a fact.",
+   "signs": [
+    {
+     "text": "Me, every round day",
+     "mood": "wow"
+    },
+    {
+     "text": "Not judging. Relating.",
+     "mood": "wink"
+    },
+    {
+     "text": "Refresh count: too many",
+     "mood": "wow"
+    },
+    {
+     "text": "Points? I'm a pin.",
+     "mood": "wink"
+    },
+    {
+     "text": "Plot twist incoming",
+     "mood": "wow"
+    },
+    {
+     "text": "Official sources only",
+     "mood": "proud"
+    },
+    {
+     "text": "Coffee first, checklist second",
+     "mood": "wink"
+    },
+    {
+     "text": "Expectation vs reality",
+     "mood": "wow"
+    },
+    {
+     "text": "Zero guessing zone",
+     "mood": "proud"
+    },
+    {
+     "text": "This one's worth a save",
+     "mood": "proud"
+    },
+    {
+     "text": "Breathe. We've got this.",
+     "mood": "happy"
+    },
+    {
+     "text": "Still not refreshing. Okay, maybe once.",
+     "mood": "wink"
+    }
    ],
-   "documents": [
-    "Why did the document go back to school? It wanted to be a little more certified.",
-    "I organized my documents by colour. Pin's tip: maybe organize yours by checklist.",
-    "Paperwork tip from a pin: one folder, one checklist, zero sticky notes on the fridge."
-   ],
-   "crs": [
-    "I'm a map pin. Pointing things out is literally my job.",
-    "Points, points, points. I'm a pin, so I take points very personally.",
-    "Every point counts. As a pin, I find that very validating."
-   ],
-   "french": [
-    "My French is improving. Yesterday I ordered a croissant and actually got a croissant.",
-    "Je suis un pin. That's French for: I'm still a pin."
-   ],
-   "eligibility": [
-    "Eligibility rules are like recipes. Skip a step and the cake has opinions.",
-    "Checking eligibility is like trying on shoes: better before the long walk."
-   ],
-   "changes": [
-    "IRCC updated a page. I read it twice, then once more for luck.",
-    "When IRCC changes something, I don't guess. I check. Less exciting, much more accurate."
-   ],
-   "pnp": [
-    "Provinces nominate people, not pins. I checked. Twice."
-   ],
-   "any": [
-    "I'm a map pin. Pointing things out is literally my job.",
-    "Fun fact about me: I always know where I stand. Here's where the rules stand.",
-    "Why don't map pins ever get lost? We always get to the point."
-   ]
+   "moods": {
+    "happy": "default smile",
+    "wink": "one eye closed after a punchline",
+    "wow": "wide eyes and an O mouth",
+    "proud": "chin up, big smile",
+    "serious": "level brows, small mouth: scam and money posts, and after a round"
+   }
   }
+ },
+ "host_frames": {
+  "about": "Pin's lines around the verified text, rotated so no two posts in a row open, turn or close the same way (owner, 2026-12-29: no mirror copies; pull the viewer in, let them see themselves). No numbers or facts in a frame: the facts stay the post's own IRCC-checked words.",
+  "openers": [
+   {
+    "style": "cold open",
+    "text": "Okay, no warm-up. Straight to it."
+   },
+   {
+    "style": "curiosity",
+    "text": "Here's something a lot of people miss."
+   },
+   {
+    "style": "you",
+    "text": "If this has been on your mind, you're in the right place."
+   },
+   {
+    "style": "question",
+    "text": "Quick question for you. How sure are you about this one?"
+   },
+   {
+    "style": "pov",
+    "text": "Picture it: your profile's in the pool, and you're wondering about this."
+   },
+   {
+    "style": "myth",
+    "text": "There's a lot of guessing out there about this. Let's swap the guessing for IRCC's words."
+   },
+   {
+    "style": "countdown",
+    "text": "Here's the short version, piece by piece."
+   },
+   {
+    "style": "behind",
+    "text": "Let me show you how this actually works."
+   }
+  ],
+  "turns": [
+   "Now, here's the part that matters most.",
+   "Okay, this is where people slip up.",
+   "Stay with me, this next bit is the useful one.",
+   "And here's the twist."
+  ],
+  "closers": [
+   "So, where do you see yourself in this?",
+   "Think about your own profile for a second. Which part is you?",
+   "If you remember one thing from this, make it the last point.",
+   "Take a breath. One step at a time is still progress."
+  ],
+  "example_intros": [
+   "Meet {name}. {name} is an example, not a real person, but you might know someone just like {name}.",
+   "This is {name}. Not a real person, but a very real situation. Maybe yours.",
+   "Say hi to {name}. An example, not a real person. Let's see what {name}'s numbers say."
+  ]
  }
 }

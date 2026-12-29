@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: '41 */3 * * *'   # every 3 hours: approvals, paused content re-checks, new guides when supply runs low, Claude's steps (tools/claude_steps.py)
   workflow_dispatch:
+    inputs:
+      refill:
+        description: 'Guides to draft now (the content buffer asks when the bank is under a week)'
+        default: ''
 permissions:
   contents: write   # saves content/queue.json changes
   issues: write     # draft issues, hold comments, alerts, machine-care issues
@@ -41,6 +45,7 @@ jobs:
         if: steps.gate.outputs.on == 'true'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          REFILL_BATCH: ${{ inputs.refill }}
         run: python3 tools/writer.py
       - name: Save queue changes
         if: steps.gate.outputs.on == 'true'

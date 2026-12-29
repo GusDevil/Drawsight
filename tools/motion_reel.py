@@ -28,13 +28,13 @@ VIDEO = ROOT / 'video'
 LAYOUT = json.loads((VIDEO / 'src/layout.json').read_text())
 FONTS = ROOT / 'site/assets/fonts'
 VOICE_DIR = Path(os.environ.get('KOKORO_DIR', Path.home() / '.cache/drawsight-voice'))
-VOICE, VOICE_SPEED = 'af_heart', 1.15  # Kokoro's best-graded voice (A in VOICES.md); Apache-2.0 like the model
+VOICE, VOICE_SPEED = 'af_heart', 1.06  # Kokoro's best-graded voice (A in VOICES.md); Apache-2.0 like the model. delivery.py sets each line's pace around it
 MODEL_FILES = {'kokoro-v1.0.onnx': '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5',
                'voices-v1.0.bin': 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d'}
 BUDGET = float(os.environ.get('MOTION_BUDGET', 480))   # seconds for voice + music + render; past it, the card Reel goes out
 RUN_BUDGET = float(os.environ.get('MOTION_RUN_BUDGET', 600))   # all renders in one workflow run (every poster step), inside the job's 20 minutes
 CACHE = Path(os.environ.get('MOTION_CACHE', Path(tempfile.gettempdir()) / 'drawsight-motion'))   # one render serves every platform in a run
-VERSION = 6   # bump when the look or script changes, so cached renders are not reused
+VERSION = 9   # bump when the look or script changes, so cached renders are not reused
 LOW = 0.15    # kinds of round under this chance are read out together (all still on screen)
 MAX_SECONDS = 90   # Facebook Page reels: 3-90 s
 GAP, SCENE_GAP, LEAD, TAIL = 0.25, 0.45, 0.15, 1.5   # seconds of silence between sentences / scenes; before the voice; after it
@@ -122,7 +122,8 @@ def spelled(text):
 def say(text):
     """What the voice reads for a caption line: names said whole, dates as ordinals, the site's address as words,
     "604–811" as "604 to 811", "round #461" as "round 461", short forms letter by letter."""
-    text = spoken_day(text).replace('expressentrydrawsight.com', 'Express Entry DrawSight dot com')
+    import delivery
+    text = delivery.read_aloud(spoken_day(text))   # links, handles, dollars, NOC codes: content/… read-aloud list in delivery.py
     return spelled(re.sub(r'(\d)\s*[–-]\s*(\d)', r'\1 to \2', text).replace('#', ''))
 
 
@@ -211,7 +212,7 @@ def timeline(sentences, durations):
     """Start and end of each sentence (seconds), the scene starts, the captions and the length, from voice durations."""
     t, prev = LEAD, None
     for s, d in zip(sentences, durations):
-        if prev is not None: t += SCENE_GAP if s['scene'] != prev else GAP
+        if prev is not None: t += max(SCENE_GAP if s['scene'] != prev else GAP, s.get('pre', 0))   # delivery.py: a beat before a fact, a joke, the sign-off
         t += s.get('pause', 0)   # a quiz's time to guess before the answer
         s['start'], s['end'] = round(t, 3), round(t + d, 3); t += d; prev = s['scene']
     pages = sorted({s['scene'] for s in sentences if isinstance(s['scene'], int)})
@@ -360,23 +361,87 @@ def cast_for(it):
     return {'person': {'name': m[1], **{k: look[k] for k in ('skin', 'hair', 'shirt', 'style')}}} if look else {}
 
 
-def joke_for(it, now, site=None):
-    """Pin's dad joke for a guide's opening, or None: never in other languages, never on scam or money posts, never in
-    the 2 days after a round (people who just missed a cutoff). Picked by the post's tag, so a post keeps its joke."""
+_LOG = {}   # what Pin has said lately (jokes, frames), kept in the machine's private state between runs when it can
+
+
+def cast_log():
+    if not _LOG:
+        _LOG.update({'jokes': {}, 'frames': {}})
+        try:
+            import machine_state
+            if machine_state.available(): _LOG.update(machine_state.state('cast_log') or {})
+        except Exception as e:
+            print('Cast log unavailable:', e)
+    return _LOG
+
+
+def remember(kind, key, value):
+    log = cast_log(); log[kind][key] = value
+    try:
+        import machine_state
+        if machine_state.available(): machine_state.state('cast_log', log)
+    except Exception as e:
+        print('Cast log not saved:', e)
+
+
+def humour_ok(it, now, site=None):
+    """Humour of any kind (a joke, a sign, a wink): never in other languages, quizzes, scam or money posts, nor in the 2 days
+    after a round, when many people just missed a cutoff."""
     h = CAST['humour']
     if it.get('lang', 'en') != 'en' or it.get('options') or it.get('label') in h['no_jokes_for']['labels'] \
             or set(it.get('topics', [])) & set(h['no_jokes_for']['topics']):
-        return None
+        return False
     try:
         rounds = json.loads((Path(site or ROOT / 'site') / 'data' / 'rounds.json').read_text())
-        if any(0 <= (now.date() - datetime.fromisoformat(r['date']).date()).days <= 2 for r in rounds): return None
+        return not any(0 <= (now.date() - datetime.fromisoformat(r['date']).date()).days <= 2 for r in rounds)
     except (OSError, ValueError, KeyError):
-        return None   # can't tell whether a round just happened: no joke
-    pool = next((h['jokes'][t] for t in it.get('topics', []) if t in h['jokes']), []) + h['jokes']['any']   # the topic's jokes and Pin's own
-    return pool[int(hashlib.sha256(it['tag'].encode()).hexdigest(), 16) % len(pool)]
+        return False   # can't tell whether a round just happened: no humour
 
 
-def guide_script(it, hook, joke=None):
+def gag_for(it, now, site=None):
+    """Pin's face on the cover and, where humour fits, a small sign Pin holds up (owner, 2026-12-29: humour isn't only jokes).
+    Serious face on scam and money posts; no sign shown twice in a row."""
+    if not humour_ok(it, now, site):
+        serious = it.get('label') in CAST['humour']['no_jokes_for']['labels'] or set(it.get('topics', [])) & set(CAST['humour']['no_jokes_for']['topics'])
+        return {'mood': 'serious' if serious else 'happy'}
+    signs = CAST['humour']['beyond_jokes']['signs']
+    last = cast_log()['frames'].get('sign')
+    options = [x for x in signs if x['text'] != last] or signs
+    pick = options[int(hashlib.sha256(f"{it['tag']}{now.date()}".encode()).hexdigest(), 16) % len(options)]
+    remember('frames', 'sign', pick['text'])
+    return {'mood': pick['mood'], 'sign': pick['text']}
+
+
+def joke_for(it, now, site=None):
+    """Pin's joke for a guide's opening, or None: never in other languages, never on scam or money posts, never in the 2 days
+    after a round (people who just missed a cutoff). The topic's jokes first, then the rest, and none told in the last
+    no_repeat_days (owner, 2026-12-29: variety, never the same joke twice)."""
+    h = CAST['humour']
+    if not humour_ok(it, now, site): return None
+    told = cast_log()['jokes']
+    fresh = lambda j: j['text'] not in told or (now.date() - datetime.fromisoformat(told[j['text']]).date()).days >= h['no_repeat_days']
+    spin = int(hashlib.sha256(it['tag'].encode()).hexdigest(), 16)
+    ranked = sorted(h['jokes'], key=lambda j: (j['topic'] not in it.get('topics', []), (spin + h['jokes'].index(j)) % len(h['jokes'])))
+    pick = next((j for j in ranked if fresh(j)), None)
+    if pick: remember('jokes', pick['text'], now.date().isoformat())
+    return pick and pick['text']
+
+
+def frames_for(it, now):
+    """Pin's opener, turn and closer around the verified text: rotated so a post never opens, turns or closes like the one
+    before it (owner, 2026-12-29: no mirror copies). Example stories open by introducing their person."""
+    f, log = CAST['host_frames'], cast_log()['frames']
+    spin = int(hashlib.sha256(f"{it['tag']}{now.date()}".encode()).hexdigest(), 16)
+    out = {}
+    for kind, pool in (('opener', [o['text'] for o in f['openers']]), ('turn', f['turns']), ('closer', f['closers'])):
+        options = [x for x in pool if x != log.get(kind)] or pool
+        out[kind] = options[spin % len(options)]; remember('frames', kind, out[kind])
+    person = cast_for(it).get('person')
+    if person: out['intro'] = f['example_intros'][spin % len(f['example_intros'])].format(name=person['name'])
+    return out
+
+
+def guide_script(it, hook, joke=None, frames=None):
     """Sentences from the item's own verified text: the cover (title and opening line), each slide's title and points
     (one sentence each, so each point slides in as the voice reaches it), or for a quiz the question and options, a pause,
     then the answer and why. CLAUDE SLOT: scripted() swaps in Claude's page lines when saved; guide_check() guards them."""
@@ -386,9 +451,12 @@ def guide_script(it, hook, joke=None):
                {'scene': 0, 'show': f"The answer: {LETTERS[it['answer']]}, {sentence(it['options'][it['answer']])}", 'pause': QUIZ_PAUSE, 'answer': True}]
         out += [{'scene': 0, 'show': x} for x in re.split(r'(?<=[.?!])\s+', it['explanation'].strip()) if x]
     else:
+        frames = frames or {}
         out = [{'scene': 'hook', 'show': sentence(t)} for t in (hook['title'], hook['cover']) if t]
-        if it.get('label', '').startswith('Example'): out.append({'scene': 'hook', 'show': 'This is an example, not a real person.'})   # said as well as shown
-        if joke: out.append({'scene': 'hook', 'show': joke})   # Pin's opening joke; the slides that follow are the verified text
+        if it.get('label', '').startswith('Example'):   # said as well as shown
+            out.append({'scene': 'hook', 'show': frames.get('intro') or 'This is an example, not a real person.'})
+        if joke: out.append({'scene': 'hook', 'show': joke, 'joke': True})   # Pin's opening joke; the slides that follow are the verified text
+        if frames.get('opener'): out.append({'scene': 'hook', 'show': frames['opener'], 'frame': True})
         for k, sl in enumerate(guide_slides(it) if it.get('slides') else [{'title': None, 'points': it['points']}]):
             if sl['title']: out.append({'scene': k, 'show': sentence(unnumbered(sl['title'])), 'title': True})
             for j, pt in enumerate(sl['points']):
@@ -396,6 +464,11 @@ def guide_script(it, hook, joke=None):
                     out[-1] = {**out[-1], 'show': f"{out[-1]['show'][:-1]}, {sentence(pt)}", 'points': out[-1]['points'] + [j]}
                 else:
                     out.append({'scene': k, 'show': sentence(pt), 'points': [j]})
+        last = max((x['scene'] for x in out if isinstance(x['scene'], int)), default=None)
+        if frames.get('turn') and last:   # a turn before the last slide (only when there is more than one)
+            i = next(n for n, x in enumerate(out) if x['scene'] == last)
+            out.insert(i, {'scene': last, 'show': frames['turn'], 'frame': True})
+        if frames.get('closer') and last is not None: out.append({'scene': last, 'show': frames['closer'], 'frame': True})
     return out + [{'scene': 'end', 'show': "Source: IRCC's official pages. DrawSight guides are not immigration advice."},
                   {'scene': 'end', 'show': SITE_LINE}]
 
@@ -425,9 +498,10 @@ def guide_props(it, hook, tl, sentences):
 def guide_reel(it, now):
     """The motion Reel for a queue guide or quiz (GuideExplainer), or None (then the card Reel). Numbers in the item
     are already the latest forecast's (with_forecast fills them before this runs)."""
+    gag = gag_for(it, now)
     return reel(it['tag'], it['label'], guide_hooks(it), now, 'guide', 'GuideExplainer',
-                lambda hook: scripted('GuideExplainer', guide_check(guide_script(it, hook, joke_for(it, now)), it), lambda ss: guide_check(ss, it)),
-                lambda hook: lambda tl, ss: guide_props(it, hook, tl, ss),
+                lambda hook: scripted('GuideExplainer', guide_check(guide_script(it, hook, joke_for(it, now), frames_for(it, now)), it), lambda ss: guide_check(ss, it)),
+                lambda hook: lambda tl, ss: {**guide_props(it, hook, tl, ss), 'gag': gag},
                 {k: it.get(k) for k in ('tag', 'label', 'title', 'hook', 'hooks', 'points', 'slides', 'options', 'answer', 'explanation', 'checked')})
 
 
@@ -445,18 +519,31 @@ def voice_files():
     return [str(VOICE_DIR / n) for n in MODEL_FILES]
 
 
-def synthesize(sentences, out_wav):
-    """Each sentence voiced on its own (exact caption timing); one mono WAV with the timeline's silences. Returns durations."""
+def synthesize(sentences, out_wav, tight=False):
+    """Each line voiced as delivery.py says it should be (owner, 2026-12-29: human, with pauses, talking to what it says):
+    its intent sets the pace, the pause before it and the voice's colour, and long lines are said in phrases with short
+    breaths. `tight` quickens it a little when a Reel would run past MAX_SECONDS. One mono WAV; returns durations."""
     import numpy as np
     from kokoro_onnx import Kokoro
+    import delivery
     tts = Kokoro(*voice_files())
-    clips = []
+    warn = sum(bool(delivery.WARN.search(s['show'])) for s in sentences if s['scene'] != 'end') >= 2   # a scam or safety Reel: calm all through
+    styles, clips, sr = {}, [], 24000
     for s in sentences:
-        audio, sr = tts.create(say(s['show']), voice=s.get('voice', VOICE), speed=VOICE_SPEED, lang='en-us')   # a cast member can have their own voice
-        audio = np.asarray(audio, dtype='float32')
-        loud = np.flatnonzero(np.abs(audio) > 0.01)   # Kokoro pads each line with silence; the timeline sets the gaps
-        pad = int(0.04 * sr)
-        clips.append(audio[max(0, loud[0] - pad):loud[-1] + pad] if loud.size else audio)
+        how = delivery.intent(s, warn)
+        speed, pre, blend = delivery.STYLE[how]
+        if 'voice' in s: blend = {s['voice']: 1.0}   # a cast member speaks in their own voice
+        key = tuple(sorted(blend.items()))
+        if key not in styles: styles[key] = sum(w * tts.get_voice_style(v) for v, w in blend.items())
+        s['how'], s['pre'] = how, pre * (0.5 if tight else 1)
+        parts = []
+        for text, pause in delivery.phrases(s.get('spoken', s['show']), how):
+            audio, sr = tts.create(say(text), voice=styles[key], speed=speed * VOICE_SPEED * (1.12 if tight else 1), lang='en-us')
+            audio = np.asarray(audio, dtype='float32')
+            loud = np.flatnonzero(np.abs(audio) > 0.01)   # Kokoro pads each piece with silence; the pauses are ours
+            pad = int(0.04 * sr)
+            parts += [np.zeros(int(pause * (0.5 if tight else 1) * sr), dtype='float32'), audio[max(0, loud[0] - pad):loud[-1] + pad] if loud.size else audio]
+        clips.append(np.concatenate(parts[1:] if parts and not parts[0].size else parts))
     durations = [len(c) / sr for c in clips]
     placed = [dict(s) for s in sentences]
     tl = timeline(placed, durations)
@@ -522,7 +609,16 @@ def make(composition, sentences, build, mood, out, deadline):
         took.append(f'{name} {time.monotonic() - mark:.0f} s'); mark = time.monotonic()
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        durations = synthesize(sentences, tmp / 'voice.wav'); step('voice')
+        import delivery
+        sentences = [{**s, 'show': delivery.for_the_ear(s['show'])} for s in sentences]   # said as people say it
+        if composition == 'GuideExplainer': delivery.full_name_first(sentences)   # IRCC's full name the first time in guides and safety Reels
+        long = lambda d: timeline([dict(s) for s in sentences], d)['duration'] > MAX_SECONDS
+        durations = synthesize(sentences, tmp / 'voice.wav')
+        if long(durations): durations = synthesize(sentences, tmp / 'voice.wav', tight=True)   # a little quicker, shorter pauses
+        if long(durations):   # still too long: Pin's framing lines and joke step aside; the verified text always stays
+            sentences = [s for s in sentences if not (s.get('frame') or s.get('joke'))]
+            durations = synthesize(sentences, tmp / 'voice.wav', tight=True)
+        step('voice')
         tl = timeline(sentences, durations)
         if not 3 <= tl['duration'] <= MAX_SECONDS: raise ValueError(f"Reel would last {tl['duration']:.1f} s; DrawSight Reels last 3-{MAX_SECONDS} s.")
         music = None
@@ -618,7 +714,7 @@ def sample(kind, out, variant=None, site='site', week_of='next', round_n=None, t
         it = with_forecast(it, week)
         if it is None: raise SystemExit("That guide quotes a forecast that isn't there yet.")
         hook = pick(guide_hooks(it))
-        ss, comp, build = guide_check(guide_script(it, hook, joke_for(it, datetime.now(), site)), it), 'GuideExplainer', lambda tl, ss: guide_props(it, hook, tl, ss)
+        ss, comp, build = guide_check(guide_script(it, hook, joke_for(it, datetime.now(), site), frames_for(it, datetime.now())), it), 'GuideExplainer', lambda tl, ss: guide_props(it, hook, tl, ss)
         mood, caption = music.mood_for('guide'), lambda ss: f"Video: {it['caption']}\n{AI_LINE}"
     t = time.monotonic()
     ss, tl = make(comp, ss, build, mood, Path(out), t + BUDGET)

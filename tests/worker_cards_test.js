@@ -5,7 +5,7 @@ const fs = require('node:fs');
 (async () => {
   const source = fs.readFileSync('worker/index.js');
   const mod = await import('data:text/javascript;base64,' + source.toString('base64'));
-  const {verifyGithubToken, cards, state, go, hit, heartbeat, roundWatch, newestDraw, subscribe, unsubscribe, CONSENT} = mod;
+  const {verifyGithubToken, cards, state, go, hit, heartbeat, roundWatch, newestDraw, newestSnapshot, subscribe, unsubscribe, CONSENT} = mod;
   const pair = await crypto.subtle.generateKey({name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256'}, true, ['sign', 'verify']);
   const jwk = {...await crypto.subtle.exportKey('jwk', pair.publicKey), kid: 'k1'};
   const keys = async () => [jwk];
@@ -178,11 +178,11 @@ const fs = require('node:fs');
   const watchStore = new Map();
   const watchBucket = {async get(k) { return watchStore.has(k) ? {body: watchStore.get(k)} : null; }, async put(k, v) { watchStore.set(k, v); }};
   const sent = [];
-  const fakeFeed = (newest, {status = 200, dispatch = 204} = {}) => async (url, init = {}) => {
+  const fakeFeed = (newest, {status = 200, dispatch = 204, asOn = 'December 21, 2026'} = {}) => async (url, init = {}) => {
     if (url.includes('canada.ca')) {
       sent.push(['feed', init.headers['if-none-match'] || null]);
       if (status !== 200) return new Response(null, {status});
-      const body = `{"classes":"","rounds":[{"drawNumber":"${newest}","drawDate":"2027-01-06"},{"drawNumber":"${Number(newest) - 1}"}` + ' '.repeat(40000) + ']}';
+      const body = `{"classes":"","rounds":[{"drawNumber":"${newest}","drawDate":"2027-01-06","drawDistributionAsOn":"${asOn}"},{"drawNumber":"${Number(newest) - 1}"}` + ' '.repeat(40000) + ']}';
       return new Response(body, {headers: {etag: '"v' + newest + '"'}});
     }
     sent.push([init.method, url.split('/workflows/')[1]]);
@@ -205,6 +205,17 @@ const fs = require('node:fs');
   sent.length = 0;
   await roundWatch(wenv, tue, fakeFeed('391'));
   assert.equal(sent.filter(x => x[0] === 'POST').length, 0, 'the same round starts nothing twice');
+  sent.length = 0;
+  w = await roundWatch(wenv, tue, fakeFeed('391', {asOn: 'December 28, 2026'}));
+  assert.deepEqual(sent.filter(x => x[0] === 'POST'), [['POST', 'machine.yml/dispatches']], 'a new pool snapshot alone starts the machine');
+  assert.equal(w.snapshot, 'December 28, 2026');
+  sent.length = 0;
+  await roundWatch(wenv, tue, fakeFeed('391', {asOn: 'December 28, 2026'}));
+  assert.equal(sent.filter(x => x[0] === 'POST').length, 0, 'the same snapshot starts nothing twice');
+  w = await roundWatch(wenv, tue, fakeFeed('392', {asOn: 'January 4, 2027'}));
+  assert.equal(sent.filter(x => x[0] === 'POST').length, 2, 'a round with its snapshot starts the round jobs once, not a third run');
+  assert.equal(w.snapshot, 'January 4, 2027');
+  assert.equal(newestSnapshot('{"rounds":[{"drawNumber":"1"}'), null);
   const cron = JSON.parse(wrangler.replace(/^\s*\/\/.*$/gm, '')).triggers.crons;
   assert.deepEqual(cron, ['*/5 * * * *'], 'round watch every 5 minutes; the heartbeat keeps its 30-minute ticks inside it');
   console.log('worker cards ok');

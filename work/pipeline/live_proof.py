@@ -172,6 +172,46 @@ def ensure_locks(history, rounds, lock_dir, now, types, backfill_before=None):
     return locks, mismatches
 
 
+def snapshot_locks(history, rounds, lock_dir, now, types, snapshot=None, standing_sha=None):
+    """The week's pool-snapshot lock (owner, 2026-12-29): once the forecasts are recalculated with a new IRCC pool snapshot, they become the
+    week's locked forecast, timestamped and written once (<monday>_snapshot_<as_of>.json). Recalculated means the standing simulations
+    carry this snapshot (standing_sha) and a forecast was saved after it was observed. The Monday lock stays on record. Returns
+    ({monday: [locks]}, mismatches); every saved one is checked against its own hash and recomputed like the Monday locks."""
+    os.makedirs(lock_dir, exist_ok=True)
+    if snapshot and standing_sha == snapshot['snapshot_sha256']:
+        seen = pd.Timestamp(snapshot['observed_at']).tz_convert('America/Toronto').tz_localize(None)
+        week = monday(seen)
+        path = os.path.join(lock_dir, f"{week.date()}_snapshot_{snapshot['as_of']}.json")
+        if not os.path.exists(path) and week >= LOCK_FROM and any(made(e) > seen for e in history):
+            body = build_lock(history, rounds, now, types)
+            body = dict(week_start=str(week.date()), basis='pool_snapshot', cutoff=now.strftime('%Y-%m-%dT%H:%M'),
+                        snapshot={k: snapshot[k] for k in ('as_of', 'snapshot_sha256', 'observed_at')},
+                        entries=body['entries'], size_probs=body['size_probs'])
+            with open(path, 'x', encoding='utf-8') as f:   # create-only, never replaced
+                json.dump(dict(body, sha256=digest(body), locked_at=body['cutoff']), f, indent=1, allow_nan=False)
+                f.write('\n')
+    locks, mismatches = {}, []
+    for name in sorted(os.listdir(lock_dir)):
+        if '_snapshot_' not in name or not name.endswith('.json'): continue
+        with open(os.path.join(lock_dir, name), encoding='utf-8') as f:
+            saved = json.load(f)
+        body = {k: saved[k] for k in ('week_start', 'basis', 'cutoff', 'snapshot', 'entries', 'size_probs')}
+        if digest(body) != saved.get('sha256'):
+            raise ValueError(f'lock {name} does not match its own hash')
+        fresh = build_lock(history, rounds, pd.Timestamp(saved['cutoff']), types)
+        if digest(fresh['entries']) != digest(saved['entries']):
+            mismatches.append(dict(week_start=saved['week_start'], saved=saved['sha256'], recomputed=fresh['sha256'], basis='pool_snapshot'))
+        locks.setdefault(pd.Timestamp(saved['week_start']), []).append(saved)
+    return locks, mismatches
+
+
+def official_lock(locks, snaps, day):
+    """The lock a round is scored from: the week's latest pool-snapshot lock made before the round's day, else the Monday lock."""
+    week, day = monday(day), pd.Timestamp(day).normalize()
+    before = [x for x in snaps.get(week, []) if pd.Timestamp(x['cutoff']).normalize() < day]
+    return max(before, key=lambda x: x['cutoff']) if before else locks.get(week)
+
+
 def baselines(rounds, tp, before, size):
     prev = rounds[(rounds.type == tp) & (rounds.date < before)]
     if not len(prev):
@@ -183,12 +223,12 @@ def baselines(rounds, tp, before, size):
     return out
 
 
-def score_rounds(rounds, history, locks, start):
+def score_rounds(rounds, history, locks, start, snaps=None):
     """One row per (round, source, basis) where basis is 'locked' (week lock) or 'latest' (latest saved before the round's day)."""
     rows = []
     for r in rounds[rounds.date >= start].itertuples():
         week = monday(r.date)
-        lock = locks.get(week)
+        lock = official_lock(locks, snaps or {}, r.date)
         if lock is None:
             continue
         actual, size = float(r.crs), float(r.itas)
@@ -202,6 +242,7 @@ def score_rounds(rounds, history, locks, start):
         for basis, entries, before in (('locked', locked, week), ('latest', list(latest.values()), r.date)):
             base = baselines(rounds, r.type, before, size)
             common = dict(round=int(r.round), date=str(r.date.date()), type=r.type, size=int(size), actual=int(actual), basis=basis,
+                          lock_basis=lock.get('basis', 'week_start') if basis == 'locked' else None,
                           **{f'{k}_miss': round(v - actual, 1) for k, v in base.items()})
             if not entries:
                 rows.append(dict(common, source=None, family=None, headline=False, status='no forecast'))
@@ -327,11 +368,11 @@ def side_by_side(rows, basis='locked', extrapolated=False):
     return out
 
 
-def size_scores(rounds, locks, start):
+def size_scores(rounds, locks, start, snaps=None):
     rows = []
     for r in rounds[rounds.date >= start].itertuples():
         week = monday(r.date)
-        lock = locks.get(week)
+        lock = official_lock(locks, snaps or {}, r.date)
         probs = (lock or {}).get('size_probs', {}).get(r.type)
         prev = rounds[(rounds.type == r.type) & (rounds.date < week)]
         last = float(prev.itas.iloc[-1]) if len(prev) else None
@@ -370,8 +411,14 @@ def main():
     lock_dir = f'{L}/locks'
     first_lock = not os.path.isdir(lock_dir) or not os.listdir(lock_dir)
     locks, mismatches = ensure_locks(history, rounds, lock_dir, now, types, backfill_before=monday(now) if first_lock else None)
-    rows = score_rounds(rounds, history, locks, LOCK_FROM)
-    size_rows, size_summary = size_scores(rounds, locks, LOCK_FROM)
+    ledger = f'{P}/pool_observations.json'
+    obs = (json.load(open(ledger, encoding='utf-8')).get('observations') or [None])[-1] if os.path.exists(ledger) else None
+    standing = f'{W}/sandbox/data/standing.json'
+    standing_sha = json.load(open(standing, encoding='utf-8')).get('pool_observation_sha256') if os.path.exists(standing) else None
+    snaps, snap_mismatches = snapshot_locks(history, rounds, lock_dir, now, types, obs, standing_sha)
+    mismatches += snap_mismatches
+    rows = score_rounds(rounds, history, locks, LOCK_FROM, snaps)
+    size_rows, size_summary = size_scores(rounds, locks, LOCK_FROM, snaps)
     report = dict(made_at=now.strftime('%Y-%m-%dT%H:%M'), lock_from=str(LOCK_FROM.date()), min_live=MIN_LIVE,
                   note=__doc__.split('\n')[0], lock_mismatches=mismatches,
                   gate=gate(tests, methods, rows), side_by_side=side_by_side(rows), side_by_side_latest=side_by_side(rows, 'latest'),

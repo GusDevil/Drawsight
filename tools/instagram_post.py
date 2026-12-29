@@ -83,6 +83,13 @@ def publish_reel(ig, token, video, caption):
     return finish(ig, token, c['id'], wait=5, tries=60)
 
 
+def publish_video_story(ig, token, video):
+    """A Reel also as a video Story (owner, 2026-12-29: video first in every format, Stories included)."""
+    c = graph('POST', f'{ig}/media', token, media_type='STORIES', upload_type='resumable')
+    rupload(f"https://rupload.facebook.com/ig-api-upload/{GRAPH.rsplit('/', 1)[1]}/{c['id']}", token, video)
+    return finish(ig, token, c['id'], wait=5, tries=60)
+
+
 def publish(ig, token, image_url, caption, wait=2, tries=15, story=False):
     """One picture, or a carousel when `image_url` is a list (each picture a carousel item, then one carousel post);
     with story=True, one picture as a Story (24 hours, followers first)."""
@@ -177,6 +184,8 @@ def main():
             if isinstance(cards, dict):
                 publish_reel(ig, token, cards['video'], ig_caption(voiced(caption, cards)))
                 from reels import save_pack; save_pack(tag, caption, cards['video'])
+                try: publish_video_story(ig, token, cards['video']); print('Video Story posted:', tag)
+                except (RuntimeError, ValueError) as e: print('Video Story not posted:', e)   # the Reel is out either way
             else:
                 jpegs = [to_jpeg(to_portrait(c)) for c in (cards if isinstance(cards, list) else [cards])]
                 urls = [host(j, card_key(f'{tag}-{i}', j)) for i, j in enumerate(jpegs)]

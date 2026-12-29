@@ -657,8 +657,18 @@
     const unlikely = wk.expected.filter(e => e.p_now > 0 && e.p_now < 0.05);
     const nextMain = next ? next.expected.filter(e => e.p_now >= 0.10) : [];
     const nextLow = next ? next.expected.filter(e => e.p_now > 0 && e.p_now < 0.10) : [];
+    // the week's locked forecast and when it was locked: after IRCC's pool snapshot, else at the start of the week; later changes are labelled
+    const lockNote = wk => {
+      if (!(wk && wk.lock)) return '';
+      const day = esc(fmtDate(wk.lock.locked_at.slice(0, 10), 'day')), time = esc(wk.lock.locked_at.slice(11, 16));
+      const when = wk.lock.basis === 'pool_snapshot' && wk.lock.snapshot_as_of
+        ? T('<strong>Locked forecast</strong>, {day} {time} Toronto time, after IRCC\'s pool snapshot of {snapshot}.', {day, time, snapshot: esc(fmtDate(wk.lock.snapshot_as_of, 'day'))})
+        : T('<strong>Locked forecast</strong>, {day} {time} Toronto time, at the start of the week.', {day, time});
+      const moved = (wk.expected || []).filter(e => e.updated_after_lock);
+      return `<p class="small muted lock-note">🔒 ${when} ${T('This is the forecast we\'re scored on.')}${moved.length ? ' ' + T('Updated since the lock: {types}. The locked version is kept on record.', {types: moved.map(e => esc(typeName(e.type))).join(', ')}) : ''}</p>`;
+    };
     const closedNote = wk => (wk && wk.closed_days && wk.closed_days.length) ? `<p class="holiday-note">🗓 ${T('<strong>Holiday schedule:</strong> {days}. IRCC does not draw on these days, so rounds are pushed earlier in the week or skipped, and chances are lower.', {days: wk.closed_days.map(d => esc(T('{day} {date} ({reason})', {day: T(d.day), date: fmtDate(d.date, 'day'), reason: T(d.reason)}))).join(', ')})}</p>` : '';
-    const nextBlock = next ? `<span id="next-week"></span><h2>${today >= next.monday ? T('Expected draw week: {range}', {range: esc(fmtRange(next.monday, next.friday))}) : T('Next expected draw week: {range}', {range: esc(fmtRange(next.monday, next.friday))})}</h2>${closedNote(next)}
+    const nextBlock = next ? `<span id="next-week"></span><h2>${today >= next.monday ? T('Expected draw week: {range}', {range: esc(fmtRange(next.monday, next.friday))}) : T('Next expected draw week: {range}', {range: esc(fmtRange(next.monday, next.friday))})}</h2>${lockNote(next)}${closedNote(next)}
       <p class="muted">${next.call_made_at ? T('Early call, saved {date}.', {date: esc(fmtDate(String(next.call_made_at).slice(0, 10), 'y'))}) : T('Early call.')} ${T('These are estimates, not an IRCC schedule; draws can happen in other weeks.')}${w.today !== today ? ' ' + T('The view has not yet been updated today.') : ''}</p>
       <section class="week" aria-label="${T('Next expected draw week, day by day')}">${weekStrip(Object.assign({happened: [], in_progress: false}, next), today, {minP: 0.10, anyMin: 0.10, context: modelContext})}
         <div class="legend"><span><span class="key f"></span>${T("Forecast, with each model's projection and margin")}</span></div></section>
@@ -680,7 +690,7 @@
         <div id="draw-week"></div>
         ${ended ? nextBlock : ''}
         ${!ended ? `<h2>${T('Express Entry rounds this week')}</h2>
-        <p class="lede">${T('{range}. Rounds IRCC has confirmed are solid. Everything with a dotted edge is our forecast, with its chance and its likely range.', {range: esc(fmtRange(wk.monday, wk.friday))})}</p>
+        ${lockNote(wk)}<p class="lede">${T('{range}. Rounds IRCC has confirmed are solid. Everything with a dotted edge is our forecast, with its chance and its likely range.', {range: esc(fmtRange(wk.monday, wk.friday))})}</p>
         <details class="panel read-guide"><summary>${T("How to read this week's forecasts")}</summary>
           <ul class="small"><li>${T('Solid green cards are rounds IRCC has confirmed; dotted gold cards are DrawSight forecasts, not announcements.')}</li>
             <li>${T('<b>Chance this week</b> estimates whether a round of that type will happen. <b>Your chance if it runs</b> estimates whether your score reaches its cutoff. They answer different questions.')}</li>

@@ -1,7 +1,7 @@
 import json
 import re
 import unittest
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from unittest import mock
 
@@ -447,13 +447,14 @@ class MoreVideo(unittest.TestCase):
         self.assertTrue(reel_video(it)[4:8] == b'ftyp')
 
     @mock.patch('tools.facebook_post.behind', lambda *a, **k: False)   # the slots alone; the floor is tested in playbook_test
-    def test_night_slot_opens_only_with_a_deep_queue(self):
+    def test_night_slot_is_always_open(self):   # owner, 2026-12-29: night posts now, without waiting for audience data
         item = {'tag': 'P', 'label': 'Guide', 'after': '2026-12-20', 'approved': True}
         deep = [{**item, 'tag': f'P{i}'} for i in range(34)]   # 31 still waiting after today's 3
         night = datetime(2026, 12, 29, 21, 23)
         posted = [{'message': f'P{i}\nx', 'created_time': datetime(2026, 12, 29, h, 23).astimezone().isoformat()} for i, h in ((0, 12), (1, 15), (2, 17))]
         self.assertEqual(len(queue_due(deep, 'P0 P1 P2', posted, night)), 1)
-        self.assertEqual(queue_due(deep[:25], 'P0 P1 P2', posted, night), [])
+        self.assertEqual(len(queue_due(deep[:25], 'P0 P1 P2', posted, night)), 1)
+        self.assertEqual(len(queue_due(deep[:25], 'P0 P1 P2', posted, datetime(2026, 12, 29, 23, 23))), 1)
 
 
 class AfterRound(unittest.TestCase):
@@ -679,3 +680,61 @@ class ChancesOnlyWhenChanged(unittest.TestCase):
         e = max(week['next_week']['expected'], key=lambda e: e.get('p_before_week') or 0)
         e['p_before_week'] = (e['p_before_week'] or 0) / 2
         self.assertEqual(len([t for t in fb.video_events(week, [], None, posted, later) if 'chances' in t[0]]), 1)
+
+
+class DrawWeek(unittest.TestCase):
+    """Owner, 2026-12-29: after the week's snapshot lock and through a draw week, the machine posts more and explains each beat."""
+    row = {'size': 3000, 'cutoff': 520, 'low': 510, 'high': 530}
+    wk = {'monday': '2027-01-04', 'lock': {'basis': 'pool_snapshot', 'locked_at': '2027-01-05T12:00', 'snapshot_as_of': '2027-01-03'},
+          'expected': [{'type': 'CEC', 'name': 'Canadian Experience Class', 'p_now': 0.6, 'forecast': {'rows': [row]}}]}
+
+    def test_locked_in_posts_once_per_snapshot_lock(self):
+        from tools.facebook_post import locked_in, headline_row
+        with mock.patch('tools.facebook_post.headline_row', lambda f: (f.get('rows') or [None])[0]):
+            out = locked_in({'this_week': self.wk}, datetime(2027, 1, 5, 13))
+            self.assertEqual(len(out), 1)
+            self.assertIn('locked forecasts', out[0][1]); self.assertIn('12:00 Toronto time', out[0][1])
+            self.assertEqual(locked_in({'this_week': {**self.wk, 'lock': {**self.wk['lock'], 'basis': 'week_start'}}}, datetime(2027, 1, 5, 13)), [])
+
+    def test_week_so_far_waits_for_the_second_round_and_its_whats_next(self):
+        from tools.facebook_post import week_so_far
+        r = lambda n, d: {'n': n, 'name': 'CEC', 'date': d, 'size': 3000, 'cutoff': 520, 'ours': {'forecast': 518, 'low': 508, 'high': 528, 'in_range': True}}
+        week = {'this_week': {**self.wk, 'happened': [r(470, '2027-01-05'), r(471, '2027-01-06')]}}
+        with mock.patch('tools.facebook_post.headline_row', lambda f: (f.get('rows') or [None])[0]):
+            self.assertEqual(week_so_far(week, [], '', datetime(2027, 1, 6, 15)), [])
+            out = week_so_far(week, [], "What's next after round #471", datetime(2027, 1, 6, 15))
+        self.assertIn('6,000 invitations this week so far', out[0][1])
+        self.assertIn('locked call 518', out[0][1])
+
+    def test_draw_week_raises_the_floor(self):
+        from tools import facebook_post as fp
+        now = datetime(2027, 1, 5, 20, 30)
+        posted = [{'created_time': datetime(2027, 1, 5, h, 0).astimezone().isoformat()} for h in (10, 12, 14, 16, 18, 19)]
+        self.assertTrue(fp.behind(posted, now, moment='build_up'))   # 6 by 8 PM is behind in a draw week
+        self.assertFalse(fp.behind(posted, now, moment='quiet'))
+
+
+class VideoFirst(unittest.TestCase):
+    def test_picture_posts_become_video_on_facebook_and_instagram_only(self):
+        from tools import facebook_post as fp
+        t = ('Draw watch: Jan 5', 'cap', lambda: [b'a', b'b'], 'link')
+        with mock.patch.object(fp, 'with_end_card', lambda cs, words, checked, **k: b'mp4:%d' % len(cs)):
+            tag, cap, make, link = fp.as_video(t, date(2027, 1, 5))
+            self.assertEqual((tag, cap, make()), ('Draw watch: Jan 5', 'cap', {'video': b'mp4:2'}))
+        for keep in ('Round #470', 'Quiz: x', 'Example: x', 'Video: x'):
+            self.assertIs(fp.as_video((keep, '', None, ''), date(2027, 1, 5))[2], None)
+        self.assertEqual(fp.VIDEO_FIRST, ('facebook', 'instagram'))
+
+
+class WorldSlots(unittest.TestCase):
+    @mock.patch('tools.facebook_post.behind', lambda *a, **k: False)
+    def test_one_post_at_asian_midday_and_one_at_european_morning(self):
+        from tools.facebook_post import queue_due
+        item = {'tag': 'P', 'label': 'Guide', 'after': '2026-12-20', 'approved': True}
+        q = [{**item, 'tag': f'P{i}'} for i in range(10)]
+        at = lambda h: datetime(2026, 12, 30, h, 23)
+        self.assertEqual(len(queue_due(q, '', [], at(1))), 1)
+        one = [{'message': 'P0\nx', 'created_time': at(1).astimezone().isoformat()}]
+        self.assertEqual(queue_due(q, 'P0', one, at(2)), [])          # one in the first world slot
+        self.assertEqual(len(queue_due(q, 'P0', one, at(4))), 1)     # then Europe and Africa
+        self.assertEqual(len(queue_due(q, 'P0', one, at(12))), 1)    # the day's own plan is unchanged by the night's posts
