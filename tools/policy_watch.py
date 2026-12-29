@@ -205,7 +205,9 @@ def held(sources):
         hit = needs & held_sources(gh('GET', f'/repos/{repo()}/issues?labels={HOLD}&state=open&per_page=100') or [])
     except (urllib.error.URLError, OSError, ValueError) as e:
         return f'holds could not be checked ({e})'
-    return f"waiting for re-verification of: {', '.join(sorted(hit))}" if hit else ''
+    if hit: return f"waiting for re-verification of: {', '.join(sorted(hit))}"
+    import freshness   # and the pages read again now, just before posting (owner, 2026-12-29)
+    return freshness.check(needs)
 
 
 def ensure_labels():

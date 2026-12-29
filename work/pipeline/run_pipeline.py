@@ -547,6 +547,8 @@ if not review and not any(s['status'] == 'failed' for s in steps):
             sys.exit(1)
     else:
         save_state()
+        if snapshot_hash:   # the forecasts recalculated with the week's pool snapshot become its locked forecast now, not on the next run
+            run('live proof', PY + [f'{P}/live_proof.py'], cwd=P, timeout=300)
         if os.environ.get('PREREGISTRATION_MARKER'):
             with open(os.environ['PREREGISTRATION_MARKER'], 'w', encoding='utf-8') as marker:
                 marker.write('preregistered\n')

@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Easing, Sequence, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import L from './layout.json';
 import {Background, Bar, Captions, End, FONT, GOLD, Header, INK, PAPER, SOFT, enter, fit, lines, sec, type Caption} from './parts';
-import {Stage, type Cast} from './cast';
+import {Stage, type Cast, type Gag} from './cast';
 
 export type Point = {text: string; at: number};                 // `at`: when the voice reaches it (it slides in then)
 export type Slide = {start: number; title: string; points: Point[]};
@@ -19,6 +19,7 @@ export type Props = {
   source: string;
   endLines: string[];
   cast?: Cast;                            // Pin hosts the cover; an example story's person stands beside Pin
+  gag?: Gag;                              // Pin's face and sign on the cover
 };
 
 const W = L.right - L.left, TOP = L.heading.top, BOTTOM = L.bar.top - 18;
@@ -26,7 +27,7 @@ const ease = {extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as co
 
 const STAGE = 330;   // with a cast, the characters take the top of the hook area and the title the rest
 
-const Cover: React.FC<{title: string; cover: string; cast?: Cast}> = ({title, cover, cast}) => {
+const Cover: React.FC<{title: string; cover: string; cast?: Cast; gag?: Gag}> = ({title, cover, cast, gag}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const pop = interpolate(frame, [0, 8], [0.94, 1], ease);   // the title is on screen from frame 0
@@ -38,7 +39,7 @@ const Cover: React.FC<{title: string; cover: string; cast?: Cast}> = ({title, co
     <>
     {cast && (
       <svg width={W} height={STAGE} viewBox={`0 0 920 ${STAGE}`} style={{position: 'absolute', left: L.left, top: L.hook.top, overflow: 'visible'}}>
-        <Stage cast={cast} who="pin" since={frame} width={920} wave={frame < 40} />
+        <Stage cast={cast} who="pin" since={frame} width={920} wave={frame < 40} gag={gag} />
       </svg>
     )}
     <div style={{position: 'absolute', left: L.left, top, width: W, height: L.hook.bottom - top,
@@ -133,7 +134,7 @@ export const GuideExplainer: React.FC<Props> = (p) => {
       {frame < sec(p.end, fps) && <Header label={p.label} source={p.source} />}
       {p.quiz ? <Sequence {...span(0, p.end)} layout="none"><QuizView title={p.title} quiz={p.quiz} /></Sequence> : (
         <>
-          <Sequence {...span(0, starts[0] ?? p.end)} layout="none"><Cover title={p.title} cover={p.cover} cast={p.cast} /></Sequence>
+          <Sequence {...span(0, starts[0] ?? p.end)} layout="none"><Cover title={p.title} cover={p.cover} cast={p.cast} gag={p.gag} /></Sequence>
           {p.slides.map((s, i) => (
             <Sequence key={s.start} {...span(s.start, starts[i + 1] ?? p.end)} layout="none">
               <SlideView slide={s} heading={s.title || p.title} n={i + 1} of={p.slides.length} />

@@ -377,6 +377,13 @@ async function feedHead(response) {
   return text;
 }
 
+// the pool snapshot date of the newest round in the feed: IRCC can publish a new snapshot without a new round (owner, 2026-12-29:
+// a snapshot sets off the machine as fast as a round does)
+function newestSnapshot(text) {
+  const m = text.match(/"drawDistributionAsOn"\s*:\s*"([^"]+)"/);
+  return m ? m[1] : null;
+}
+
 function newestDraw(text) {
   const numbers = [...text.matchAll(/"drawNumber"\s*:\s*"?(\d+[ab]?)"?/g)].map(m => m[1]);
   return numbers.length ? numbers.reduce((a, b) => (drawBase(b) > drawBase(a) || (drawBase(b) === drawBase(a) && b > a) ? b : a)) : null;
@@ -398,12 +405,23 @@ async function roundWatch(env, now = new Date(), fetchFn = fetch) {
     if (response.status === 200) {
       record.etag = response.headers.get('etag') || undefined;
       record.modified = response.headers.get('last-modified') || undefined;
-      const newest = newestDraw(await feedHead(response));
+      const head = await feedHead(response);
+      const newest = newestDraw(head), snapshot = newestSnapshot(head);
+      const gh = {authorization: `Bearer ${env.GH_DISPATCH_TOKEN}`, accept: 'application/vnd.github+json', 'content-type': 'application/json',
+        'user-agent': 'drawsight-round-watch', 'x-github-api-version': '2022-11-28'};
+      const newRound = newest && saved.newest && (drawBase(newest) > drawBase(saved.newest) || (drawBase(newest) === drawBase(saved.newest) && newest > saved.newest));
+      if (snapshot && !saved.snapshot) record.snapshot = snapshot;   // first sight: remember it, start nothing
+      else if (snapshot && snapshot !== saved.snapshot && !newRound) {   // a new pool snapshot with no new round: the machine records it and re-forecasts
+        const sent = await fetchFn(`${GH_API}/machine.yml/dispatches`, {method: 'POST', headers: gh, body: JSON.stringify({ref: 'main', inputs: {mode: 'check'}})})
+          .then(r => r.status).catch(() => 'failed');
+        record.snapshot_started = sent;
+        if (sent === 204) { record.snapshot = snapshot; record.snapshot_found_at = now.toISOString(); }
+        else console.error('Round watch could not start the machine for a new pool snapshot', sent);
+        console.log('Round watch: new pool snapshot', snapshot, sent);
+      }
       if (!newest) console.error('Round watch: no draw number at the start of the feed');
       else if (!saved.newest) record.newest = newest;   // first tick: remember the current round, start nothing
       else if (drawBase(newest) > drawBase(saved.newest) || (drawBase(newest) === drawBase(saved.newest) && newest > saved.newest)) {
-        const gh = {authorization: `Bearer ${env.GH_DISPATCH_TOKEN}`, accept: 'application/vnd.github+json', 'content-type': 'application/json',
-          'user-agent': 'drawsight-round-watch', 'x-github-api-version': '2022-11-28'};
         record.started = {};
         for (const job of WATCH_STARTS) {
           const sent = await fetchFn(`${GH_API}/${job.file}/dispatches`, {method: 'POST', headers: gh, body: JSON.stringify({ref: 'main', inputs: job.inputs})})
@@ -412,7 +430,7 @@ async function roundWatch(env, now = new Date(), fetchFn = fetch) {
           if (sent !== 204) console.error('Round watch could not start', job.file, sent);
         }
         // the round counts as handled only once the quick job is started; otherwise the next tick tries again
-        if (record.started['round-quick.yml'] === 204) { record.newest = newest; record.found_at = now.toISOString(); }
+        if (record.started['round-quick.yml'] === 204) { record.newest = newest; record.found_at = now.toISOString(); if (snapshot) record.snapshot = snapshot; }
         console.log('Round watch: new round', newest, JSON.stringify(record.started));
       }
     } else if (response.status !== 304) {
@@ -425,7 +443,7 @@ async function roundWatch(env, now = new Date(), fetchFn = fetch) {
   return record;
 }
 
-export { publicData, verifyGithubToken, cards, state, go, hit, heartbeat, roundWatch, newestDraw, subscribe, unsubscribe, CONSENT };
+export { publicData, verifyGithubToken, cards, state, go, hit, heartbeat, roundWatch, newestDraw, newestSnapshot, subscribe, unsubscribe, CONSENT };
 
 export default {
   async fetch(request, env, ctx) {

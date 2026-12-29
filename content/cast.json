@@ -285,7 +285,67 @@
     "text": "You know my rule by now: I point, IRCC decides. Here's what they say."
    }
   ],
-  "no_repeat_days": 30
+  "no_repeat_days": 30,
+  "beyond_jokes": {
+   "about": "Humour that isn't a joke (owner, 2026-12-29): Pin's face and reactions, a small sign Pin holds up, a playful line on screen, exaggeration, running gags and the gap between expectation and reality. Same limits as the jokes, and the sign never carries a number or a fact.",
+   "signs": [
+    {
+     "text": "Me, every round day",
+     "mood": "wow"
+    },
+    {
+     "text": "Not judging. Relating.",
+     "mood": "wink"
+    },
+    {
+     "text": "Refresh count: too many",
+     "mood": "wow"
+    },
+    {
+     "text": "Points? I'm a pin.",
+     "mood": "wink"
+    },
+    {
+     "text": "Plot twist incoming",
+     "mood": "wow"
+    },
+    {
+     "text": "Official sources only",
+     "mood": "proud"
+    },
+    {
+     "text": "Coffee first, checklist second",
+     "mood": "wink"
+    },
+    {
+     "text": "Expectation vs reality",
+     "mood": "wow"
+    },
+    {
+     "text": "Zero guessing zone",
+     "mood": "proud"
+    },
+    {
+     "text": "This one's worth a save",
+     "mood": "proud"
+    },
+    {
+     "text": "Breathe. We've got this.",
+     "mood": "happy"
+    },
+    {
+     "text": "Still not refreshing. Okay, maybe once.",
+     "mood": "wink"
+    }
+   ],
+   "moods": {
+    "happy": "default smile",
+    "wink": "one eye closed after a punchline",
+    "wow": "wide eyes and an O mouth",
+    "proud": "chin up, big smile",
+    "serious": "level brows, small mouth: scam and money posts, and after a round"
+   }
+  }
  },
  "host_frames": {
   "about": "Pin's lines around the verified text, rotated so no two posts in a row open, turn or close the same way (owner, 2026-12-29: no mirror copies; pull the viewer in, let them see themselves). No numbers or facts in a frame: the facts stay the post's own IRCC-checked words.",

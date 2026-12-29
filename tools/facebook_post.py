@@ -35,12 +35,12 @@ PAGES = {'CEC': 'cec-draws.html', 'French': 'french-draws.html', 'Healthcare': '
 RECENT_DAYS = 7    # only rounds this recent are posted, so a first run never floods the Page with history
 MAX_POSTS = 3
 QUEUE_FILE = Path(__file__).resolve().parent.parent / 'content/queue.json'
-MORNING, MIDDAY, AFTERNOON, EVENING, NIGHT = range(8, 12), range(12, 15), range(15, 17), range(17, 21), range(21, 23)   # Toronto time
+MORNING, MIDDAY, AFTERNOON, EVENING, NIGHT = range(8, 12), range(12, 15), range(15, 17), range(17, 21), range(21, 24)   # Toronto time; 21:00-23:59 is morning in South and East Asia
 FULL_WEEK, LATE = range(19, 20), range(20, 21)   # next week's full forecast, then Friday/monthly recaps
 # Mornings carry the forecast post (Monday: the outlook); planned explainers go midday and evening, and in the
 # afternoon too once this many verified posts wait. No fixed daily cap (owner, 2026-12-26): only the fatigue guard lowers
 # it, when results show reach per post falling.
-THIRD_SLOT_AT, FOURTH_SLOT_AT, DAILY_MAX, LOW_SUPPLY = 20, 30, None, 14   # at least 4-5 posts a day; more as supply allows
+THIRD_SLOT_AT, DAILY_MAX, LOW_SUPPLY = 20, None, 14   # at least 4-5 posts a day; more as supply allows (the night slot is always on)
 FEED = ('facebook', 'instagram', 'threads', 'bluesky')   # explainers go to the feed platforms, not the Telegram alerts
 FONTS = Path(__file__).resolve().parent.parent / 'site/assets/fonts'
 INK, PAPER, GOLD, SOFT, GREEN, RED = '#0F2347', '#F7F5F0', '#DCA744', '#B9C3D3', '#096A5C', '#B42318'
@@ -53,7 +53,7 @@ def day(iso):
 
 KINDS = (('Round #', 'round result'), ('Draw watch', 'forecast'), ('Category spotlight', 'forecast'), ("Next week's forecast", 'forecast'),
          ('Week of', 'forecast'), ('Week in review', 'track record'), ('Forecast record', 'track record'), ('IRCC update', 'IRCC news'),
-         ('Quiz: ', 'quiz'), ('Video: Quiz: ', 'quiz'), ('Express Entry pool', 'pool data'), ("What's next after round", 'forecast'), ('Latest Express Entry cutoffs', 'cutoffs'), ('Express Entry in ', 'track record'),
+         ('Quiz: ', 'quiz'), ('Video: Quiz: ', 'quiz'), ('Express Entry pool', 'pool data'), ("What's next after round", 'forecast'), ('Locked in: ', 'forecast'), ('This week so far: ', 'forecast'), ('Latest Express Entry cutoffs', 'cutoffs'), ('Express Entry in ', 'track record'),
          ('Video: Express Entry chances', 'forecast'), ('Video: Round #', 'round result'), ('Video: Latest Express Entry cutoffs', 'cutoffs'), ('Video: ', 'guide'))
 
 
@@ -180,7 +180,7 @@ def week_review(rounds, scorecard, now):
 
 
 DESK_MIN = 0.15   # categories below this chance are not featured
-FORECAST_TAGS = ('Week of', 'Draw watch', 'Category spotlight', "Next week's forecast", "What's next after round")   # held together with the outlook's sources
+FORECAST_TAGS = ('Week of', 'Draw watch', 'Category spotlight', "Next week's forecast", "What's next after round", 'Locked in: ', 'This week so far: ')   # held together with the outlook's sources
 _desk_values = {}
 
 
@@ -428,6 +428,51 @@ def after_round(week, rounds, posted_text, now):
     return out
 
 
+INDEPENDENT = ("Forecasts are DrawSight estimates from IRCC's past rounds and pool, not guarantees; IRCC does not announce round dates. "
+               "DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+
+
+def locked_in(week, now):
+    """Draw week (owner, 2026-12-29): once the week's forecast is locked after IRCC's pool snapshot, one post says it is locked, when,
+    and what it says, so the week's rounds can be checked against it. Written once per lock."""
+    out = []
+    for wk, key in (((week or {}).get('this_week') or {}, 'p_now'), ((week or {}).get('next_week') or {}, 'p_before_week')):
+        lk = wk.get('lock') or {}
+        if lk.get('basis') != 'pool_snapshot' or not wk.get('monday') or wk['monday'] < (now.date() - timedelta(days=now.weekday())).isoformat(): continue
+        items = week_items(wk, key)
+        if not items: continue
+        tag = f"Locked in: forecasts for the week of {day(wk['monday'])}"
+        caption = (f"{tag}\nIRCC's pool snapshot of {day(lk['snapshot_as_of'])} is in our models. These are the week's locked forecasts, "
+                   f"saved {day(lk['locked_at'][:10])} at {lk['locked_at'][11:16]} Toronto time. We'll be scored on them, round by round:\n"
+                   + '\n'.join(forecast_line(i) for i in items)
+                   + "\nIf anything changes them before a round, it's posted as an update and the locked version stays on record.\n"
+                   "Every category and your score's chances are in the first comment.\n" + INDEPENDENT)
+        out.append((tag, caption, lambda items=items, wk=wk: chance_cards('Locked forecast', f"Week of {day(wk['monday'])}", items), HOME + 'forecasts.html'))
+    return out
+
+
+def week_so_far(week, rounds, posted_text, now):
+    """Draw week (owner, 2026-12-29): after a second round in the same week, how the week's rounds fit together: each result beside
+    the locked call, the invitations so far, and what is still likely. Posted after that round's result and its 'What's next'."""
+    wk = (week or {}).get('this_week') or {}
+    happened = sorted(wk.get('happened') or [], key=lambda r: r['n'])
+    if len(happened) < 2 or not re.search(rf"What's next after round #{happened[-1]['n']}\b", posted_text): return []
+    tag = f"This week so far: {len(happened)} rounds, week of {day(wk['monday'])}"
+    def line(r):
+        ours = r.get('ours') or {}
+        call = (f"locked call {ours['forecast']:g} ({ours['low']:g}–{ours['high']:g}), {'inside' if ours.get('in_range') else 'outside'} the range"
+                if ours.get('forecast') is not None else 'no locked call')
+        return f"#{r['n']} {r['name']}, {day(r['date'])}: {r.get('size', 0):,} invited, cutoff {r['cutoff']} · {call}"
+    left = week_items(wk, 'p_now') if now.isoweekday() < 5 else []
+    caption = (f"{tag}\n" + '\n'.join(line(r) for r in happened)
+               + f"\n{sum(r.get('size', 0) for r in happened):,} invitations this week so far. Each round invites the highest-ranked people it covers, "
+               "so they leave the pool while new profiles keep arriving.\n"
+               + (('Still possible this week:\n' + '\n'.join(forecast_line(i) for i in left) + '\n') if left else '')
+               + "Every result and our full record are in the first comment.\n" + INDEPENDENT)
+    items = left or week_items((week or {}).get('next_week') or {}, 'p_before_week')
+    return [(tag, caption, lambda items=items: chance_cards('This week so far', f"{len(happened)} rounds this week", items), HOME + 'record.html')]
+
+
 def month_record(scorecard, now):
     """Early each month (days 1-7, late evening): last month's live forecast record, misses included."""
     if now.day > 7 or now.isoweekday() == 5 or now.hour not in LATE: return []   # Fridays at this hour: the week review
@@ -484,6 +529,25 @@ def last_label(queue, entries, text='message'):
 
 
 REEL_AFTER_DAYS, REEL_PLATFORMS = 1, ('facebook', 'instagram', 'youtube')   # owner: more Reels, sooner (reach and payouts)
+VIDEO_FIRST = ('facebook', 'instagram')   # owner, 2026-12-29: on these, video in every format; pictures only where a video doesn't fit
+VIDEO_FIRST_SKIP = ('Video: ', 'Quiz: ', 'Example: ', 'Round #')   # already video or with their own Reel; a round's result posts as a picture first, for speed
+
+
+def reel_first(it, platform):
+    """A guide that goes out as its Reel in place of its carousel."""
+    return platform in REEL_PLATFORMS and bool(it.get('reel_only'))   # guides keep their carousel too: one guide, two posts, supply for the floor
+
+
+def as_video(t, today):
+    """A picture post as a short video of its own cards (each long enough to read, music, the DrawSight end card); same tag and words."""
+    tag, caption, card, link = t
+    if tag.startswith(VIDEO_FIRST_SKIP): return t
+    def make():
+        c = card()
+        if isinstance(c, dict): return c
+        cs = c if isinstance(c, list) else [c]
+        return {'video': with_end_card(cs, [14] * len(cs), day(today.isoformat()))}
+    return tag, caption, make, link
 VIDEO_ONLY = ('youtube',)   # platforms that only take videos: every guide's Reel is offered there straight away
 REPEAT_DAYS = 56   # an evergreen guide can run again 8 weeks after it last ran on that platform, if its sources are unchanged
 
@@ -505,7 +569,7 @@ def reel_items(queue, posted_text, entries, now, text='message', when='created_t
             out.append({**it, 'tag': f"Video: {it['tag']}", 'caption': f"Video: {it.get('caption', it['tag'])}", 'label': f"{it['label']} video",
                         'platforms': [platform], 'format': 'reel', 'evergreen': False, 'priority': min(it.get('priority', 3), 5)})
             continue
-        reel_only = it.get('reel_only') and platform in REEL_PLATFORMS   # owner, 2026-12-29: a post that goes out as its Reel instead of its carousel
+        reel_only = reel_first(it, platform)   # owner, 2026-12-29: a post that goes out as its Reel instead of its carousel
         if not reel_only and it['tag'] not in posted_text and it['tag'] not in log: continue
         firsts = [] if reel_only else  [t.date() for e in entries if it['tag'] in (e.get(text) or '') and not (e.get(text) or '').startswith('Video: ')
                   if (t := local_time(e, when))] + ([date.fromisoformat(log[it['tag']])] if it['tag'] in log else [])
@@ -535,7 +599,7 @@ def ready_items(queue, posted_text, now, platform='facebook', log=None):
     import motion_reel   # a post the motion Reels replace (replaced_by: a content/reels/relatable.json id) waits while they run; it fills its slot while they're off
     gone = motion_reel.enabled()
     return [it for it in queue if it.get('approved') and it['after'] <= now.date().isoformat() <= it.get('until', '9999-12-31') and not (gone and it.get('replaced_by'))
-            and not (it.get('reel_only') and platform in REEL_PLATFORMS and it.get('format') != 'reel')   # its Reel goes in its place (reel_items)
+            and not (reel_first(it, platform) and it.get('format') != 'reel')   # its Reel goes in its place (reel_items)
             and (platform in (ps := it.get('platforms', FEED)) or (platform == 'telegram' and set(ps) & set(FEED) and it.get('format') != 'reel')) and unposted(it)]   # Telegram: the feed's posts too (owner, 2026-12-28: 6 a day on each platform)
 
 
@@ -563,7 +627,7 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     ready = [it for it in ready if not it.get('extra')]
     if not ready: return []
     active = [first, EVENING] + ([AFTERNOON] if first != AFTERNOON and supply >= THIRD_SLOT_AT and now.isoweekday() != 7 else []) \
-             + ([NIGHT] if supply >= FOURTH_SLOT_AT else [])   # Sunday afternoon: cutoff board; 21:xx is morning in South Asia
+             + [NIGHT]   # night posts now, without waiting for audience data (owner, 2026-12-29); Sunday afternoon: cutoff board
     allowed = sum(now.hour >= w.start for w in active) if any(now.hour in w for w in active) else 0
     extra_tags = [q['tag'] for q in queue if q.get('extra')]   # a guide's tag is part of its Reel's, so set posts are left out by their start
     in_slots = [e for e in entries if (ts := local_time(e, when)) and ts.hour >= MORNING.start   # a night-time launch adds to the day
@@ -589,10 +653,15 @@ def story_mix(entries, queue, now, moment, when='created_time', text='message'):
     return stories >= pb['target_story_share_between_rounds'] * (len(today) + 1)
 
 
+DRAW_WEEK = {'build_up', 'round_live', 'round_aftermath', 'surprise'}
+
+
 def behind(entries, now, when='created_time'):
     """True while the platform has fewer posts today than the floor's even share of the day so far (Toronto hours fill_from
     to fill_until) and its last post is at least min_gap_minutes old, so floor posts spread out instead of bunching."""
     f = playbook.floor()
+    if playbook.MOMENT and set(playbook.MOMENT.values()) & DRAW_WEEK:   # draw week: more posts, closer together (owner, 2026-12-29)
+        f = {**f, 'daily_floor': f.get('draw_week_floor', f['daily_floor']), 'min_gap_minutes': f.get('draw_week_gap_minutes', f['min_gap_minutes'])}
     if not f['fill_from'] <= now.hour <= f['fill_until']: return False
     today = sorted(ts for e in entries if (ts := local_time(e, when)) and ts.date() == now.date())
     share = math.ceil(f['daily_floor'] * (now.hour - f['fill_from'] + 1) / (f['fill_until'] - f['fill_from'] + 1))
@@ -840,6 +909,8 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     todo += [t for t in week_review(load('rounds.json'), load('scorecard.json'), now) if t[0] not in posted]   # Friday recap
     todo += [t for t in forecast_desk(load('week.json'), load('rounds.json'), at(9), posted) if t[0] not in posted]   # daily forecast post
     todo += [t for t in after_round(load('week.json'), load('rounds.json'), posted, now) if t[0] not in posted]   # recalculated chances after a round
+    todo += [t for t in locked_in(load('week.json'), now) if t[0] not in posted]   # draw week: the week's locked forecast, once
+    todo += [t for t in week_so_far(load('week.json'), load('rounds.json'), posted, now) if t[0] not in posted]   # draw week: how its rounds fit together
     todo += [t for t in month_record(load('scorecard.json'), now) if t[0] not in posted]   # monthly accuracy report
     todo += [t for t in cutoff_board(load('rounds.json'), now) if t[0] not in posted]   # Sunday reference card
     todo += [t for t in year_review(load('rounds.json'), now) if t[0] not in posted]   # January 3
@@ -875,6 +946,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
         todo = [t for t in todo if not t[0].startswith(FORECAST_TAGS)]
     try: playbook.MOMENT[platform] = playbook.moment(site, now, _news or [])   # recorded with each post, for learning per type
     except Exception as e: print('Playbook moment skipped:', e)
+    if platform in VIDEO_FIRST: todo = [as_video(t, now.date()) for t in todo]
     return [with_ask(t, platform, queue) for t in todo]
 
 
@@ -1275,6 +1347,12 @@ def main():
                 pid = str(done.get('post_id') or '')
                 post = {'id': (pid if '_' in pid else f"{page}_{pid}") if pid else session['video_id'], 'video': session['video_id']}
                 from reels import save_pack; save_pack(tag, caption, cards['video'])   # the same Reel, ready for TikTok by hand
+                try:   # the Reel as a Page video Story too (owner, 2026-12-29: video first, Stories included)
+                    vs = graph('POST', f'{page}/video_stories', token, upload_phase='start')
+                    rupload(vs['upload_url'], token, cards['video'])
+                    graph('POST', f'{page}/video_stories', token, video_id=vs['video_id'], upload_phase='finish'); print('Video Story posted:', tag)
+                except (RuntimeError, ValueError, KeyError) as e:
+                    print('Video Story not posted:', e)
             elif isinstance(cards, list):  # carousel: unpublished photos attached to one post
                 ids = [graph('POST', f'{page}/photos', token, files={'source': ('card.png', c)}, published='false')['id'] for c in cards]
                 post = graph('POST', f'{page}/feed', token, message=caption,

@@ -119,3 +119,37 @@ class CoverageTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SnapshotLockTests(unittest.TestCase):
+    """The forecasts recalculated after the week's pool snapshot become that week's locked forecast (owner, 2026-12-29)."""
+    def setUp(self):
+        import tempfile
+        self.dir = tempfile.mkdtemp()
+        self.snap = dict(as_of='2027-01-03', snapshot_sha256='a' * 64, observed_at='2027-01-05T15:00:00+00:00')
+        self.history = [dict(type='CEC', source='m', made_at='2027-01-04T09:00', forecast=530),
+                        dict(type='CEC', source='m', made_at='2027-01-05T11:30', forecast=541)]
+        self.rounds = pd.DataFrame(dict(date=pd.to_datetime([]), type=[], itas=[], crs=[], round=[]))
+        self.now = pd.Timestamp('2027-01-05T12:00')
+
+    def lock(self, standing):
+        return LP.snapshot_locks(self.history, self.rounds, self.dir, self.now, {'CEC'}, self.snap, standing)
+
+    def test_waits_for_the_recalculation_then_locks_once_with_a_timestamp(self):
+        self.assertEqual(self.lock('b' * 64)[0], {})   # simulations don't carry the snapshot yet
+        locks, bad = self.lock('a' * 64)
+        lock = locks[pd.Timestamp('2027-01-04')][0]
+        self.assertEqual((lock['basis'], lock['locked_at'], bad), ('pool_snapshot', '2027-01-05T12:00', []))
+        self.assertEqual(lock['entries'][0]['forecast'], 541)   # the recalculated forecast
+        self.history.append(dict(type='CEC', source='m', made_at='2027-01-05T13:00', forecast=560))
+        self.now = pd.Timestamp('2027-01-05T14:00')
+        locks, _ = self.lock('a' * 64)
+        self.assertEqual(len(locks[pd.Timestamp('2027-01-04')]), 1)   # never replaced by a later update
+        self.assertEqual(locks[pd.Timestamp('2027-01-04')][0]['entries'][0]['forecast'], 541)
+
+    def test_rounds_use_the_snapshot_lock_only_from_the_next_day(self):
+        snaps, _ = self.lock('a' * 64)
+        monday_lock = dict(week_start='2027-01-04', entries=[])
+        locks = {pd.Timestamp('2027-01-04'): monday_lock}
+        self.assertIs(LP.official_lock(locks, snaps, pd.Timestamp('2027-01-05')), monday_lock)   # same day as the lock: the Monday lock
+        self.assertEqual(LP.official_lock(locks, snaps, pd.Timestamp('2027-01-07'))['basis'], 'pool_snapshot')

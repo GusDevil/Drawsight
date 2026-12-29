@@ -652,8 +652,10 @@
     const unlikely = wk.expected.filter(e => e.p_now > 0 && e.p_now < 0.05);
     const nextMain = next ? next.expected.filter(e => e.p_now >= 0.10) : [];
     const nextLow = next ? next.expected.filter(e => e.p_now > 0 && e.p_now < 0.10) : [];
+    // the week's locked forecast and when it was locked: after IRCC's pool snapshot, else at the start of the week; later changes are labelled
+    const lockNote = wk => (wk && wk.lock) ? `<p class="small muted lock-note">🔒 <strong>Locked forecast</strong>, ${esc(fmtDate(wk.lock.locked_at.slice(0, 10), 'day'))} ${esc(wk.lock.locked_at.slice(11, 16))} Toronto time${wk.lock.basis === 'pool_snapshot' && wk.lock.snapshot_as_of ? `, after IRCC's pool snapshot of ${esc(fmtDate(wk.lock.snapshot_as_of, 'day'))}` : ', at the start of the week'}. This is the forecast we're scored on.${(wk.expected || []).some(e => e.updated_after_lock) ? ` Updated since the lock: ${wk.expected.filter(e => e.updated_after_lock).map(e => esc(typeName(e.type))).join(', ')}. The locked version is kept on record.` : ''}</p>` : '';
     const closedNote = wk => (wk && wk.closed_days && wk.closed_days.length) ? `<p class="holiday-note">🗓 <strong>Holiday schedule:</strong> ${wk.closed_days.map(d => esc(d.day + ' ' + fmtDate(d.date, 'day') + ' (' + d.reason + ')')).join(', ')}. IRCC does not draw on these days, so rounds are pushed earlier in the week or skipped, and chances are lower.</p>` : '';
-    const nextBlock = next ? `<span id="next-week"></span><h2>${today >= next.monday ? 'Expected draw week' : 'Next expected draw week'}: ${esc(fmtRange(next.monday, next.friday))}</h2>${closedNote(next)}
+    const nextBlock = next ? `<span id="next-week"></span><h2>${today >= next.monday ? 'Expected draw week' : 'Next expected draw week'}: ${esc(fmtRange(next.monday, next.friday))}</h2>${lockNote(next)}${closedNote(next)}
       <p class="muted">Early call${next.call_made_at ? `, saved ${esc(fmtDate(String(next.call_made_at).slice(0, 10), 'y'))}` : ''}. These are estimates, not an IRCC schedule; draws can happen in other weeks.${w.today !== today ? ' The view has not yet been updated today.' : ''}</p>
       <section class="week" aria-label="Next expected draw week, day by day">${weekStrip(Object.assign({happened: [], in_progress: false}, next), today, {minP: 0.10, anyMin: 0.10, context: modelContext})}
         <div class="legend"><span><span class="key f"></span>Forecast, with each model's projection and margin</span></div></section>
@@ -675,7 +677,7 @@
         <div id="draw-week"></div>
         ${ended ? nextBlock : ''}
         ${!ended ? `<h2>Express Entry rounds this week</h2>
-        <p class="lede">${esc(fmtRange(wk.monday, wk.friday))}. Rounds IRCC has confirmed are solid. Everything with a dotted edge is our forecast, with its chance and its likely range.</p>
+        ${lockNote(wk)}<p class="lede">${esc(fmtRange(wk.monday, wk.friday))}. Rounds IRCC has confirmed are solid. Everything with a dotted edge is our forecast, with its chance and its likely range.</p>
         <details class="panel read-guide"><summary>How to read this week's forecasts</summary>
           <ul class="small"><li>Solid green cards are rounds IRCC has confirmed; dotted gold cards are DrawSight forecasts, not announcements.</li>
             <li><b>Chance this week</b> estimates whether a round of that type will happen. <b>Your chance if it runs</b> estimates whether your score reaches its cutoff. They answer different questions.</li>
