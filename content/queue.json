@@ -274,14 +274,15 @@
       "More room for provincial nominees and the Atlantic program",
       "French-speaking immigration outside Quebec: 9.5% in 2027, rising to 12% in 2029"
     ],
-    "caption": "Canada's immigration plan for 2027 to 2029\nIRCC's levels plan, announced November 5, 2026, keeps permanent resident admissions at 380,000 a year, with more room for provincial nominees and a rising share of French-speaking immigrants outside Quebec. A one-time measure for up to 200,000 people already in Canada is planned for 2027; its rules are not published yet.\nThe details and IRCC's official links are in the first comment.\nSource: IRCC on canada.ca. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "caption": "Canada's immigration plan for 2027 to 2029\nIRCC's levels plan, announced November 5, 2026, keeps permanent resident admissions at 380,000 a year, with more room for provincial nominees and a rising share of French-speaking immigrants outside Quebec. A one-time measure for up to 200,000 people already in Canada is planned for 2027; IRCC's measures page lists the two groups it covers and says people don't need to apply separately.\nThe details and IRCC's official links are in the first comment.\nSource: IRCC on canada.ca. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
     "link": "whats-changed.html#levels-2027-2029",
     "sources": [
       "ircc_levels",
-      "ircc_levels_supplementary_2027"
+      "ircc_levels_supplementary_2027",
+      "ircc_measures"
     ],
     "after": "2026-12-26",
-    "checked": "Dec 25, 2026",
+    "checked": "Dec 29, 2026",
     "approved": true,
     "priority": 4,
     "topics": [

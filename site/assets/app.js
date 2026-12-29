@@ -245,7 +245,7 @@
   });
   function shell() {
     const page = document.body.dataset.page;
-    const here = (location.pathname.split('/').pop() || 'index.html');
+    const here = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') + '.html'; // live URLs drop .html
     let header = $('#site-header');
     if (!header) {
       header = document.createElement('header');

@@ -3,11 +3,12 @@ name: writer
 # subscription. Does nothing until the CLAUDE_CODE_OAUTH_TOKEN secret exists (made with `claude setup-token`).
 on:
   schedule:
-    - cron: '41 */3 * * *'   # every 3 hours: approvals, paused content re-checks, new guides when supply runs low
+    - cron: '41 */3 * * *'   # every 3 hours: approvals, paused content re-checks, new guides when supply runs low, Claude's steps (tools/claude_steps.py)
   workflow_dispatch:
 permissions:
   contents: write   # saves content/queue.json changes
-  issues: write     # draft issues, hold comments, alerts
+  issues: write     # draft issues, hold comments, alerts, machine-care issues
+  actions: read     # weekly machine care reads failed runs' logs
   id-token: write   # private machine state on the site Worker
 concurrency:
   group: writer
@@ -44,7 +45,7 @@ jobs:
       - name: Save queue changes
         if: steps.gate.outputs.on == 'true'
         run: |
-          git diff --quiet content/queue.json && exit 0
+          git diff --quiet content/queue.json content/surprise_notes.json && exit 0
           git config user.name machine; git config user.email machine@users.noreply.github.com
-          git add content/queue.json && git commit -q -m "Writer: queue update"
+          git add content/queue.json content/surprise_notes.json && git commit -q -m "Writer: queue update"
           for i in 1 2 3; do git pull --rebase -q origin main && git push -q && exit 0; sleep 15; done; exit 1
