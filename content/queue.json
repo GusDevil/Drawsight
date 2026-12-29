@@ -1765,7 +1765,7 @@
     "after": "2026-12-29",
     "checked": "Dec 29, 2026",
     "approved": true,
-    "priority": 3,
+    "priority": 5,
     "topics": [
       "timing"
     ],
@@ -1791,7 +1791,7 @@
     "after": "2026-12-29",
     "checked": "Dec 29, 2026",
     "approved": true,
-    "priority": 3,
+    "priority": 5,
     "topics": [
       "timing",
       "crs"
@@ -1819,7 +1819,7 @@
     "after": "2026-12-29",
     "checked": "Dec 29, 2026",
     "approved": true,
-    "priority": 3,
+    "priority": 5,
     "topics": [
       "documents",
       "crs"
@@ -1844,7 +1844,7 @@
     "after": "2026-12-29",
     "checked": "Dec 29, 2026",
     "approved": true,
-    "priority": 3,
+    "priority": 7,
     "topics": [
       "timing"
     ],
