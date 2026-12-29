@@ -31,7 +31,7 @@ Weekly, on CLAUDE_REVIEW_MODEL (the first writer run after 22:00 Toronto on Sund
 Caps (content/playbook.json "claude"): Claude calls per run and items per step, to stay inside the Pro plan's usage.
 Each step's outcome (ran / skipped / nothing to do) goes in the writer's machine state `steps`, for the report's status line.
 """
-import json, re, sys, urllib.error, urllib.request
+import json, os, re, sys, urllib.error, urllib.request
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -114,6 +114,13 @@ def verified(c, pieces):
     return {k for k, v in got.items() if k in pieces and isinstance(v, dict) and v.get('pass') is True}
 
 
+def recently(c, name):
+    """{key: date} a step tried in the last story_retry_days days (writer machine state), so a failure isn't re-asked every run."""
+    tried, cut = c.st.setdefault(name, {}), (c.now.date() - timedelta(days=c.cfg['story_retry_days'])).isoformat()
+    for k in [k for k, d in tried.items() if d < cut]: del tried[k]
+    return tried
+
+
 # ---------- 1. story fills ----------
 
 def fits(s, fill):
@@ -125,8 +132,7 @@ def fits(s, fill):
 
 def story_fills(c):
     import stories
-    fills, tried, today = get_state('story_fills'), c.st.setdefault('story_tried', {}), c.now.date()
-    for t in [t for t, d in tried.items() if d < (today - timedelta(days=c.cfg['story_retry_days'])).isoformat()]: del tried[t]
+    fills, tried, today = get_state('story_fills'), recently(c, 'story_tried'), c.now.date()
     want = []
     for k in range(c.cfg['story_days']):   # every story the next days will post, judged as a whole-day listing
         d = today + timedelta(days=k)
@@ -282,15 +288,16 @@ REEL = ("You rewrite the narration of short DrawSight videos (an independent Exp
 
 def reel_scripts(c):
     import motion_reel as m
-    saved = get_state('reel_scripts')
+    saved, tried = get_state('reel_scripts'), recently(c, 'reel_tried')
     todo = []
     for comp, ss, recheck in reel_candidates(c.site, c.queue, c.now):
         key = m.script_key(comp, ss)
-        if key not in saved and key not in {t[0] for t in todo} and any(isinstance(s['scene'], int) for s in ss): todo.append((key, ss, recheck))
+        if key not in saved and key not in tried and key not in {t[0] for t in todo} and m.page_lines(ss): todo.append((key, ss, recheck))
         if len(todo) >= c.cfg['reel_scripts_per_run']: break
     if not todo: return 'idle'
-    lines = lambda ss: [s['show'] for s in ss if isinstance(s['scene'], int)]
+    lines = m.page_lines
     got = parse_json(c.budget.ask(writer.WRITER_MODEL, REEL, json.dumps({k: lines(ss) for k, ss, _ in todo}, ensure_ascii=False)))
+    for key, _, _ in todo: tried[key] = c.now.date().isoformat()   # a script that fails keeps its template lines; asked again in a week
     passed = {}
     for key, ss, recheck in todo:
         try: new = recheck(m.splice(ss, got.get(key)))
@@ -317,12 +324,15 @@ HOOKS = ("You write alternative cover lines for DrawSight carousels (an independ
 
 def hook_variants(c):
     from facebook_post import FILL, explainer_card
+    tried = recently(c, 'hooks_tried')
     items = [it for it in c.queue if it.get('approved') and it.get('slides') and it.get('hook') and not it.get('hooks')
-             and it.get('lang', 'en') == 'en' and not FILL.search(it['hook'])][:c.cfg['hook_items_per_run']]
+             and it.get('lang', 'en') == 'en' and not FILL.search(it['hook']) and it['tag'] not in tried][:c.cfg['hook_items_per_run']]
     if not items: return 'idle'
     text = lambda it: ' '.join([it['title'], it['hook'], *it.get('points', []), *(f"{s['title']} {' '.join(s['points'])}" for s in it['slides'])])
-    got = parse_json(c.budget.ask(writer.WRITER_MODEL, HOOKS, json.dumps({str(i): {'title': it['title'], 'cover_line': it['hook'], 'post': text(it)}
+    rules = ' '.join(playbook.load()['craft']['hook'])   # the playbook's own hook craft rules, so they change in one place
+    got = parse_json(c.budget.ask(writer.WRITER_MODEL, HOOKS + ' Playbook rules for hooks: ' + rules, json.dumps({str(i): {'title': it['title'], 'cover_line': it['hook'], 'post': text(it)}
                                                                                   for i, it in enumerate(items)}, ensure_ascii=False)))
+    for it in items: tried[it['tag']] = c.now.date().isoformat()
     cand = {}
     for i, it in enumerate(items):
         alts = got.get(str(i))
@@ -366,7 +376,6 @@ def weekly(fn):
 
 def gh_log(path):
     """A job's log as text: GitHub answers with a short-lived redirect, followed without our token."""
-    import os
     from policy_watch import API
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, *a, **k): return None
@@ -491,8 +500,10 @@ def run_all(queue, notes, st, dry=False, now=None, site=SITE, steps=STEPS):
     cfg = config()
     c = SimpleNamespace(queue=queue, notes=notes, st=st, dry=dry, now=now or datetime.now(), site=Path(site), cfg=cfg, budget=Budget(cfg['calls_per_run']))
     log = [e for e in st.get('steps', []) if e.get('at', '') >= (c.now.date() - timedelta(days=cfg['keep_days'])).isoformat()]
+    off = not os.environ.get('CLAUDE_CODE_OAUTH_TOKEN')   # nothing is read or fetched: every step is a logged skip
     for step in steps:
         try:
+            if off: raise Skip('no CLAUDE_CODE_OAUTH_TOKEN secret (Claude is off; template text keeps posting)')
             result, why = step(c), ''
         except Skip as e:
             result, why = 'skipped', str(e)

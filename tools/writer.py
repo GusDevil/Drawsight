@@ -20,6 +20,8 @@ Run by .github/workflows/writer.yml. Three jobs:
    watches. Every claim carries a word-for-word quote of that page, every number in the post must appear in those
    quotes, banned wording (advice, guarantees, selling) fails, the cards must fit, and a second model must find nothing
    unsupported or misleading. Any failure discards the draft. Caps: 4 drafts a week, 5 hold checks a run.
+Then tools/claude_steps.py: story fills, surprise-round notes, motion Reel scripts, A/B cover lines and the weekly
+machine care, each step on its own (a skip or error in one never stops the others or posting).
 Usage: writer.py [--dry-run]
 """
 import argparse, json, os, re, subprocess, sys, tempfile
