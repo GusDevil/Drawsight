@@ -27,7 +27,7 @@
   const UP = I18N ? '../' : '';   // translated pages sit one folder down (/fr/, /hi/, /zh/)
   const link = h => !I18N || I18N.pages.includes(h.split(/[?#]/)[0].replace(/\.html$/, '')) ? h : UP + h;
   // Live languages and the pages each has, written by tools/build_languages.py: [[code, name, [pages]], ...].
-  const LIVE = [];
+  const LIVE = [["fr", "Français", ["404", "about", "alerts", "calculator", "cec-draws", "changelog", "crs-cutoff-guide", "explore", "express-entry-documents", "express-entry-process", "express-entry-programs", "forecasts", "french-draws", "healthcare-draws", "how", "how-to-calculate-crs", "immigration-scams", "index", "lookback", "pnp-draws", "pool", "privacy", "proof-of-funds", "readiness", "record", "stem-draws", "terms", "trade-draws", "whats-changed"]], ["hi", "हिन्दी", ["404", "about", "alerts", "calculator", "cec-draws", "changelog", "crs-cutoff-guide", "explore", "express-entry-documents", "express-entry-process", "express-entry-programs", "forecasts", "french-draws", "healthcare-draws", "how", "how-to-calculate-crs", "immigration-scams", "index", "lookback", "pnp-draws", "pool", "privacy", "proof-of-funds", "readiness", "record", "stem-draws", "terms", "trade-draws", "whats-changed"]], ["zh", "简体中文", ["404", "about", "alerts", "calculator", "cec-draws", "changelog", "crs-cutoff-guide", "explore", "express-entry-documents", "express-entry-process", "express-entry-programs", "forecasts", "french-draws", "healthcare-draws", "how", "how-to-calculate-crs", "immigration-scams", "index", "lookback", "pnp-draws", "pool", "privacy", "proof-of-funds", "readiness", "record", "stem-draws", "terms", "trade-draws", "whats-changed"]]];
 
   // ---------- helpers ----------
   const $ = (s, el) => (el || document).querySelector(s);
@@ -112,7 +112,8 @@
     const tot = withP.reduce((t, r) => t + r.p_size, 0);
     return withP.reduce((t, r) => t + r.p_size * pInvited(score, r), 0) / tot;
   }
-  const typeName = t => T({Healthcare: 'Healthcare and social services', CEC: 'Canadian Experience Class', PNP: 'Provincial Nominee Program', French: 'French-language proficiency',
+  // 'Education' is also a CRS factor: the round category has its own key in other languages
+  const typeName = t => t === 'Education' && I18N ? T('Education (round category)') : T({Healthcare: 'Healthcare and social services', CEC: 'Canadian Experience Class', PNP: 'Provincial Nominee Program', French: 'French-language proficiency',
     STEM: 'STEM', Trades: 'Trades', Education: 'Education', Transport: 'Transport', Physicians: 'Physicians (Canadian experience)', SeniorManagers: 'Senior managers (Canadian experience)',
     Researchers: 'Researchers (Canadian experience)', Military: 'Skilled military recruits', General: 'General', FSW: 'Federal Skilled Worker', FST: 'Federal Skilled Trades', Agriculture: 'Agriculture (retired)'}[t] || t);
   const confLabel = c => T({high: 'Tested model', medium: 'Partly tested', low: 'Rough guide', none: 'Not modelled'}[c] || c);
@@ -132,13 +133,13 @@
     const step = [5, 10, 20, 25, 50, 100, 200].find(st => (b - a) / st <= 6) || 200;
     for (let v = Math.ceil(a / step) * step; v <= b; v += step) ticks += `<line x1="${X(v)}" x2="${X(v)}" y1="34" y2="38" stroke="#B9C2D2"/><text x="${X(v)}" y="50" text-anchor="middle">${v}</text>`;
     // labels: "Most likely" above the band; your score below the axis (so they never collide); the tested cutoff as a dashed line
-    const youMark = you != null ? `<line x1="${X(you)}" x2="${X(you)}" y1="16" y2="40" stroke="var(--you)" stroke-width="2"/><circle cx="${X(you)}" cy="16" r="4" fill="var(--you)"/><text x="${X(you)}" y="64" text-anchor="${anchor(X(you))}" style="fill:var(--you);font-weight:700">You ${you}</text>` : '';
+    const youMark = you != null ? `<line x1="${X(you)}" x2="${X(you)}" y1="16" y2="40" stroke="var(--you)" stroke-width="2"/><circle cx="${X(you)}" cy="16" r="4" fill="var(--you)"/><text x="${X(you)}" y="64" text-anchor="${anchor(X(you))}" style="fill:var(--you);font-weight:700">${T('You {score}', {score: you})}</text>` : '';
     const testMark = tv != null ? `<line x1="${X(tv)}" x2="${X(tv)}" y1="18" y2="40" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2"/><polygon points="${X(tv) - 5},44 ${X(tv) + 5},44 ${X(tv)},38" fill="var(--ink)"/>` : '';
-    return `<svg class="chart ruler-svg" viewBox="0 -4 300 74" role="img" aria-label="Most likely cutoff ${Math.round(row.cutoff)}, likely between ${row.low} and ${row.high}${you != null ? ', your score ' + you : ''}${tv != null ? ', testing ' + tv : ''}">
+    return `<svg class="chart ruler-svg" viewBox="0 -4 300 74" role="img" aria-label="${T('Most likely cutoff {cutoff}, likely between {low} and {high}', {cutoff: Math.round(row.cutoff), low: row.low, high: row.high})}${you != null ? T(', your score {score}', {score: you}) : ''}${tv != null ? T(', testing {score}', {score: tv}) : ''}">
       <line x1="6" x2="294" y1="34" y2="34" stroke="#B9C2D2"/>${ticks}
       <rect x="${X(row.low)}" y="18" width="${Math.max(2, X(row.high) - X(row.low))}" height="16" fill="var(--forecast-fill)" opacity=".55" rx="2"/>
       <line x1="${X(row.cutoff)}" x2="${X(row.cutoff)}" y1="14" y2="34" stroke="var(--forecast)" stroke-width="3"/>
-      <text x="${X(row.cutoff)}" y="9" text-anchor="${anchor(X(row.cutoff))}" style="fill:var(--forecast);font-weight:700">Most likely ${Math.round(row.cutoff)}</text>${youMark}${testMark}</svg>`;
+      <text x="${X(row.cutoff)}" y="9" text-anchor="${anchor(X(row.cutoff))}" style="fill:var(--forecast);font-weight:700">${T('Most likely {cutoff}', {cutoff: Math.round(row.cutoff)})}</text>${youMark}${testMark}</svg>`;
   }
 
   // ---------- small charts (SVG) ----------
@@ -147,7 +148,7 @@
     opts = opts || {}; const w = opts.w || 760, h = opts.h || 260, m = {l: 44, r: 12, t: 12, b: 28};
     const xs = series.flatMap(s => s.points.map(p => D(p.x).getTime())).concat(series.flatMap(s => (s.band || []).map(p => D(p.x).getTime())));
     const ys = series.flatMap(s => s.points.map(p => p.y)).concat(series.flatMap(s => (s.band || []).flatMap(p => [p.lo, p.hi]))).concat(opts.yExtra || []);
-    if (!xs.length) return '<p class="muted">No data.</p>';
+    if (!xs.length) return `<p class="muted">${T('No data.')}</p>`;
     const x0 = Math.min(...xs), x1 = Math.max(...xs), yMin = opts.yMin != null ? opts.yMin : Math.floor(Math.min(...ys) / 10) * 10, yMax = opts.yMax != null ? opts.yMax : Math.ceil(Math.max(...ys) / 10) * 10;
     const X = t => m.l + (t - x0) / Math.max(1, x1 - x0) * (w - m.l - m.r), Y = v => m.t + (1 - (v - yMin) / Math.max(1, yMax - yMin)) * (h - m.t - m.b);
     let g = '';
@@ -165,17 +166,17 @@
         body += `<polygon points="${up} ${dn}" fill="${s.bandColor || 'var(--forecast-fill)'}" opacity=".35"/>`;
       }
       if (s.points.length > 1 && !s.dotsOnly) body += `<polyline fill="none" stroke="${s.color}" stroke-width="2" ${s.dash ? 'stroke-dasharray="4 4"' : ''} points="${s.points.map(p => `${X(D(p.x).getTime())},${Y(p.y)}`).join(' ')}"/>`;
-      body += s.points.map(p => `<circle cx="${X(D(p.x).getTime())}" cy="${Y(p.y)}" r="${s.r || 3}" fill="${s.hollow ? '#fff' : s.color}" stroke="${s.color}" stroke-width="${s.hollow ? 2 : 0}"><title>${esc(fmtDate(p.x, 'y'))}: ${esc(p.label || p.y)}</title></circle>`).join('');
+      body += s.points.map(p => `<circle cx="${X(D(p.x).getTime())}" cy="${Y(p.y)}" r="${s.r || 3}" fill="${s.hollow ? '#fff' : s.color}" stroke="${s.color}" stroke-width="${s.hollow ? 2 : 0}"><title>${T('{date}: {value}', {date: esc(fmtDate(p.x, 'y')), value: esc(p.label || p.y)})}</title></circle>`).join('');
     }
     if (opts.hline != null) body += `<line x1="${m.l}" x2="${w - m.r}" y1="${Y(opts.hline)}" y2="${Y(opts.hline)}" stroke="var(--you)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${w - m.r}" y="${Y(opts.hline) - 5}" text-anchor="end" style="fill:var(--you);font-weight:700">${esc(opts.hlineLabel || '')}</text>`;
     const leg = series.filter(s => s.name).map(s => `<span><span class="key" style="background:${s.hollow || s.dash ? 'transparent' : s.color};border:2px ${s.dash ? 'dashed' : 'solid'} ${s.color}"></span>${esc(s.name)}</span>`).join('');
-    return `<div class="chart-scroll" role="region" aria-label="${esc(opts.label || 'Chart')}, scroll horizontally for details" tabindex="0"><svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(opts.label || 'chart')}">${g}${body}</svg></div>${leg ? `<div class="legend">${leg}</div>` : ''}`;
+    return `<div class="chart-scroll" role="region" aria-label="${T('{label}, scroll horizontally for details', {label: esc(opts.label || T('Chart'))})}" tabindex="0"><svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(opts.label || T('chart'))}">${g}${body}</svg></div>${leg ? `<div class="legend">${leg}</div>` : ''}`;
   }
   function barsChart(items, opts) {
     // items: [{label, value, highlight}]
     opts = opts || {}; const w = opts.w || 760, rowH = 24, h = items.length * rowH + 8, lw = opts.labelW || 90;
     const mx = Math.max(...items.map(i => i.value), 1);
-    return `<div class="chart-scroll" role="region" aria-label="${esc(opts.label || 'Bar chart')}, scroll horizontally for details" tabindex="0"><svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(opts.label || 'bar chart')}">` + items.map((it, i) => {
+    return `<div class="chart-scroll" role="region" aria-label="${T('{label}, scroll horizontally for details', {label: esc(opts.label || T('Bar chart'))})}" tabindex="0"><svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(opts.label || T('bar chart'))}">` + items.map((it, i) => {
       const bw = (w - lw - 80) * it.value / mx;
       return `<text x="${lw - 8}" y="${i * rowH + 17}" text-anchor="end">${esc(it.label)}</text><rect x="${lw}" y="${i * rowH + 5}" width="${Math.max(1, bw)}" height="15" rx="2" fill="${it.highlight ? 'var(--you)' : 'var(--ink)'}" opacity="${it.highlight ? 1 : .8}"/><text x="${lw + bw + 6}" y="${i * rowH + 17}">${esc(it.text || n0(it.value))}</text>`;
     }).join('') + '</svg></div>';
@@ -235,16 +236,16 @@
     return links.length ? `<span class="follow-links">${links.join('')}</span>` : '';
   }
   function signupHtml(id) {
-    // The alerts and their consent wording are English only (worker/index.js CONSENT), so translated pages link to the English form.
-    if (I18N) return `<p class="small"><a href="${UP}alerts.html">${T('Email alerts (in English)')}</a></p>`;
+    // The emails and their consent wording are English only (worker/index.js CONSENT): translated pages link to their alerts page, which explains that.
+    if (I18N) return `<p class="small"><a href="${link('alerts.html')}">${T('Email alerts (in English)')}</a></p>`;
     return `<form class="signup" method="post" action="/subscribe" data-signup>
-      <label for="${id}-email"><b>Get round alerts and weekly forecasts by email</b></label>
-      <div class="signup-row"><input id="${id}-email" type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"><button class="btn primary" type="submit">Sign up</button></div>
-      <p class="signup-hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+      <label for="${id}-email"><b>${T('Get round alerts and weekly forecasts by email')}</b></label>
+      <div class="signup-row"><input id="${id}-email" type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"><button class="btn primary" type="submit">${T('Sign up')}</button></div>
+      <p class="signup-hp" aria-hidden="true"><label>${T('Leave this empty')} <input name="website" tabindex="-1" autocomplete="off"></label></p>
       <label class="signup-consent"><input type="checkbox" name="consent" value="yes" required> <span>${esc(SITE.consent.text)}</span></label>
       <input type="hidden" name="v" value="${esc(SITE.consent.v)}"><input type="hidden" name="page" value="${esc(location.pathname)}">
       <p class="signup-msg" role="status"></p>
-      <p class="small">We have not started sending yet. See <a href="privacy.html#email-alerts">what we keep and how to be removed</a>.</p></form>`;
+      <p class="small">${T('We have not started sending yet. See <a href="privacy.html#email-alerts">what we keep and how to be removed</a>.')}</p></form>`;
   }
   // with JavaScript the form answers in place; without it, the same form posts and the server shows a short result page
   document.addEventListener('submit', async e => {
@@ -252,13 +253,13 @@
     if (!form || !window.fetch) return;
     e.preventDefault();
     const msg = $('.signup-msg', form), button = $('button', form);
-    button.disabled = true; msg.textContent = 'Sending…';
+    button.disabled = true; msg.textContent = T('Sending…');
     try {
       const r = await fetch('/subscribe', {method: 'POST', body: new URLSearchParams(new FormData(form)), headers: {accept: 'application/json'}});
       const j = await r.json();
       msg.textContent = j.message;
       if (j.ok) form.reset();
-    } catch (err) { msg.textContent = 'Could not sign up just now. Please try again later.'; }
+    } catch (err) { msg.textContent = T('Could not sign up just now. Please try again later.'); }
     button.disabled = false;
   });
   function shell() {
@@ -304,7 +305,7 @@
     if (page === 'home' || page === 'forecasts') {
       const follow = document.createElement('section');
       follow.className = 'wrap follow-cta'; follow.setAttribute('aria-label', T('Round alerts'));
-      follow.innerHTML = `<p><b>${T('Get round alerts:')}</b> ${followHtml()} <a href="${UP}alerts.html">${(I18N ? T('by email (in English)') : 'by email')}</a></p>`;
+      follow.innerHTML = `<p><b>${T('Get round alerts:')}</b> ${followHtml()} <a href="${UP}alerts.html">${(I18N ? T('by email (in English)') : T('by email'))}</a></p>`;
       next.before(follow);
     }
     const followLinks = followHtml();   // the alerts page's follow section stays hidden until an address is set
@@ -344,6 +345,7 @@
     const box = document.createElement('div');
     box.className = 'lang-bar';
     box.innerHTML = `<nav class="wrap" aria-label="${T('Language')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>${items.map(([c, n]) => c === LANG ? `<b lang="${c}" aria-current="true">${esc(n)}</b>` : `<a href="${esc(to(c))}" lang="${c}" hreflang="${c}" data-lang="${c}">${esc(n)}</a>`).join('')}</nav>`;
+    if (I18N) box.querySelector('nav').insertAdjacentHTML('beforeend', `<a class="lang-report" href="mailto:${SITE.contact}?subject=${encodeURIComponent('Translation error (' + LANG + '): /' + LANG + '/' + slug)}">${T('Report a translation error')}</a>`);
     box.addEventListener('click', e => { const a = e.target.closest('[data-lang]'); if (a) store.set('lang', a.dataset.lang); });
     $('.status-bar', header).after(box);
     if (I18N && I18N.status !== 'live') {   // in the header: the calculator redraws all of <main>
@@ -460,28 +462,28 @@
   // ---------- "How we got this" panel ----------
   function explainType(e, week, opts) {
     const f = e.forecast || {}, m = e.margin || {}, rows = f.rows || [];
-    let h = `<h4>Understanding this estimate</h4><p>Chances use past draw patterns, not IRCC's plans. They can change and are not guarantees.</p>`;
+    let h = `<h4>${T('Understanding this estimate')}</h4><p>${T("Chances use past draw patterns, not IRCC's plans. They can change and are not guarantees.")}</p>`;
     if (week && week.call_made_at) {
-      h += `<p>Before the week started (${esc(fmtDate(week.call_made_at.slice(0, 10), 'y'))}), the estimated chance was <b>${pct(e.p_before_week)}</b>.</p>`;
+      h += `<p>${T('Before the week started ({date}), the estimated chance was <b>{chance}</b>.', {date: esc(fmtDate(week.call_made_at.slice(0, 10), 'y')), chance: pct(e.p_before_week)})}</p>`;
       if (week.in_progress && e.p_now !== e.p_before_week) {
-        h += `<p>The estimate has changed as the week has progressed.</p>`;
+        h += `<p>${T('The estimate has changed as the week has progressed.')}</p>`;
       }
     }
     if (rows.length) {
-      h += `<h4>Forecast cutoff by round size</h4><p>IRCC picks the size, so we forecast every likely size.${rows[0].p_size != null ? ' The chance of each size comes from IRCC\'s own past rounds of this type.' : ''}</p>
-        <div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Round size</th>${rows[0].p_size != null ? '<th class="r">Chance of this size</th>' : ''}<th class="r">Cutoff</th><th class="r">Estimated range</th>${rows.some(r => r.main != null) ? '<th class="r">Equation model</th>' : ''}${rows.some(r => r.sandbox != null) ? '<th class="r">Pool simulation</th>' : ''}${rows.some(r => r.statistical != null && r.sandbox != null) ? '<th class="r">Statistical model</th>' : ''}</tr></thead><tbody>` +
-        rows.map(r => `<tr><td class="num">${n0(r.size)}${r.extrapolated ? ' <span class="muted small">(extended beyond the model)</span>' : r.interpolated ? ' <span class="muted small">(in between)</span>' : ''}</td>${r.p_size != null ? `<td class="r num">${pct(r.p_size)}</td>` : ''}<td class="r num"><b>${n0(r.cutoff)}</b></td><td class="r num">${r.low}–${r.high}</td>${rows.some(x => x.main != null) ? `<td class="r num">${r.main != null ? n1(r.main) : ''}</td>` : ''}${rows.some(x => x.sandbox != null) ? `<td class="r num">${r.sandbox != null ? n1(r.sandbox) : ''}</td>` : ''}${rows.some(x => x.statistical != null && x.sandbox != null) ? `<td class="r num">${r.statistical != null ? n1(r.statistical) : ''}</td>` : ''}</tr>`).join('') + `</tbody></table></div>`;
+      h += `<h4>${T('Forecast cutoff by round size')}</h4><p>${T('IRCC picks the size, so we forecast every likely size.')}${rows[0].p_size != null ? ' ' + T("The chance of each size comes from IRCC's own past rounds of this type.") : ''}</p>
+        <div class="tbl" role="region" aria-label="${T('Data table, scroll horizontally for more columns')}" tabindex="0"><table><thead><tr><th>${T('Round size')}</th>${rows[0].p_size != null ? `<th class="r">${T('Chance of this size')}</th>` : ''}<th class="r">${T('Cutoff')}</th><th class="r">${T('Estimated range')}</th>${rows.some(r => r.main != null) ? `<th class="r">${T('Equation model')}</th>` : ''}${rows.some(r => r.sandbox != null) ? `<th class="r">${T('Pool simulation')}</th>` : ''}${rows.some(r => r.statistical != null && r.sandbox != null) ? `<th class="r">${T('Statistical model')}</th>` : ''}</tr></thead><tbody>` +
+        rows.map(r => `<tr><td class="num">${n0(r.size)}${r.extrapolated ? ` <span class="muted small">${T('(extended beyond the model)')}</span>` : r.interpolated ? ` <span class="muted small">${T('(in between)')}</span>` : ''}</td>${r.p_size != null ? `<td class="r num">${pct(r.p_size)}</td>` : ''}<td class="r num"><b>${n0(r.cutoff)}</b></td><td class="r num">${r.low}–${r.high}</td>${rows.some(x => x.main != null) ? `<td class="r num">${r.main != null ? n1(r.main) : ''}</td>` : ''}${rows.some(x => x.sandbox != null) ? `<td class="r num">${r.sandbox != null ? n1(r.sandbox) : ''}</td>` : ''}${rows.some(x => x.statistical != null && x.sandbox != null) ? `<td class="r num">${r.statistical != null ? n1(r.statistical) : ''}</td>` : ''}</tr>`).join('') + `</tbody></table></div>`;
     }
     const hm = f.models && f.models[0];
-    if (hm && hm.margin != null) h += `<h4>Estimated margin</h4><p>Projected margin of the headline: <b>±${n1(hm.margin)} points</b>, from ${esc(hm.basis)}. The tests behind it knew IRCC's actual round size, so live calls can miss by more; the track record shows live calls. Future coverage is not guaranteed. <a href="forecasts.html?type=${esc(e.type)}">See forecast comparisons</a></p>`;
-    else if (m && m.p80 != null) h += `<h4>Estimated margin</h4><p>Historical margin <b>±${n1(m.p80)} points</b> (${esc(m.basis || 'tests')}, ${m.n} calls). Average miss ${n1(m.mae)} points${m.within5 != null ? `; ${m.n < 10 ? `${Math.round(m.within5 * m.n)} of ${m.n} calls` : `${pct(m.within5)} of calls`} within 5 points` : ''}. These are retrospective tests that knew IRCC's actual round size, so live calls can miss by more; the track record shows live calls. These results do not guarantee future coverage. <a href="forecasts.html?type=${esc(e.type)}">See forecast comparisons</a></p>`;
-    h += `<p class="small muted">Where a comparable forecast was saved before a round, explore it alongside the confirmed result. See the <a href="record.html">track record</a> and <a href="lookback.html">look back</a> at past weeks; retrospective backtests are labelled separately.</p>`;
+    if (hm && hm.margin != null) h += `<h4>${T('Estimated margin')}</h4><p>${T("Projected margin of the headline: <b>±{margin} points</b>, from {basis}. The tests behind it knew IRCC's actual round size, so live calls can miss by more; the track record shows live calls. Future coverage is not guaranteed.", {margin: n1(hm.margin), basis: esc(T(hm.basis))})} <a href="forecasts.html?type=${esc(e.type)}">${T('See forecast comparisons')}</a></p>`;
+    else if (m && m.p80 != null) h += `<h4>${T('Estimated margin')}</h4><p>${T('Historical margin <b>±{margin} points</b> ({basis}, {n} calls).', {margin: n1(m.p80), basis: esc(m.basis ? T(m.basis) : T('tests')), n: m.n})} ${m.within5 == null ? T('Average miss {mae} points.', {mae: n1(m.mae)}) : m.n < 10 ? T('Average miss {mae} points; {k} of {n} calls within 5 points.', {mae: n1(m.mae), k: Math.round(m.within5 * m.n), n: m.n}) : T('Average miss {mae} points; {share} of calls within 5 points.', {mae: n1(m.mae), share: pct(m.within5)})} ${T("These are retrospective tests that knew IRCC's actual round size, so live calls can miss by more; the track record shows live calls. These results do not guarantee future coverage.")} <a href="forecasts.html?type=${esc(e.type)}">${T('See forecast comparisons')}</a></p>`;
+    h += `<p class="small muted">${T('Where a comparable forecast was saved before a round, explore it alongside the confirmed result. See the <a href="record.html">track record</a> and <a href="lookback.html">look back</a> at past weeks; retrospective backtests are labelled separately.')}</p>`;
     return h;
   }
   // what the pool simulation is and what feeds it (shown wherever its numbers appear)
   function simNote(short) {
-    const t = `<b>About the pool simulation.</b> This model uses fictional profiles based on published data and assumptions, not IRCC's real candidate records. Some inputs are dated or incomplete. Matching published score bands does not verify individual profiles, and future results may differ.`;
-    return short ? `<details class="small muted" style="margin-top:8px"><summary>What is the pool simulation?</summary><p style="margin-top:6px">${t.replace('<b>About the pool simulation.</b> ', '')}</p></details>` : `<div class="note">${t}</div>`;
+    const t = T("This model uses fictional profiles based on published data and assumptions, not IRCC's real candidate records. Some inputs are dated or incomplete. Matching published score bands does not verify individual profiles, and future results may differ.");
+    return short ? `<details class="small muted" style="margin-top:8px"><summary>${T('What is the pool simulation?')}</summary><p style="margin-top:6px">${t}</p></details>` : `<div class="note"><b>${T('About the pool simulation.')}</b> ${t}</div>`;
   }
   // Anonymous totals: no cookies, no identifiers. The social platform that brought the visit (utm_source on the landing
   // page) is kept in this tab's sessionStorage so a calculator use later in the same visit is credited to it.
