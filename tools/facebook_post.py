@@ -1010,11 +1010,13 @@ def explainer_card(it):
             d.text((120, y), line, font=font(38), fill=PAPER); y += 48
         y += 22
     if y > 915: raise ValueError(f"Card text overflows into the footer: {it['title'][:60]}")   # design QA: never clip text
-    if it.get('pin') and y <= 580:   # Pin, the host, waves from a cover or closing card when there is room (owner, 2026-12-29)
+    top = max(600, y + 15)   # Pin, the host, waves from a cover or closing card in the room under the text (owner, 2026-12-29)
+    look = it.get('pin') if isinstance(it.get('pin'), dict) else None   # an example story's person stands beside Pin
+    r = min(78, (925 - top) / 3.45, (890 - top) / 3.5 if look else 99)
+    if it.get('pin') and r >= 50:
         from cast_art import pin, person
-        look = it.get('pin') if isinstance(it.get('pin'), dict) else None   # an example story's person stands beside Pin
-        pin(d, 680 if look else 905, 600, 78)
-        if look: person(d, 900, 600, 72, look, look['name'], font(22, True))
+        pin(d, 680 if look else 905, top, r)
+        if look: person(d, 900, top, r * 0.92, look, look['name'], font(22, True))
     d.text((80, 955), it.get('source_line') or f"Source: IRCC, checked {it['checked']}. Not immigration advice.", font=font(30), fill=SOFT, anchor='ls')
     return png(im)
 
