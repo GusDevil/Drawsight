@@ -529,7 +529,9 @@ def ready_items(queue, posted_text, now, platform='facebook', log=None):
         if it['tag'] in posted_text: return False
         last = log.get(it['tag'])
         return not last or (it.get('evergreen') and date.fromisoformat(last) <= now.date() - timedelta(days=REPEAT_DAYS))
-    return [it for it in queue if it.get('approved') and it['after'] <= now.date().isoformat() <= it.get('until', '9999-12-31')
+    import motion_reel   # a post the motion Reels replace (replaced_by: a content/reels/relatable.json id) waits while they run; it fills its slot while they're off
+    gone = motion_reel.enabled()
+    return [it for it in queue if it.get('approved') and it['after'] <= now.date().isoformat() <= it.get('until', '9999-12-31') and not (gone and it.get('replaced_by'))
             and (platform in (ps := it.get('platforms', FEED)) or (platform == 'telegram' and set(ps) & set(FEED) and it.get('format') != 'reel')) and unposted(it)]   # Telegram: the feed's posts too (owner, 2026-12-28: 6 a day on each platform)
 
 
@@ -568,7 +570,8 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     boost = lambda it: min(sum(demand.get(t, 0) for t in it.get('topics', [])), 5) * 0.4   # what people are asking about
     fmt = lambda it: 'reel' if it.get('format') == 'reel' else 'carousel' if it.get('slides') else 'image'
     proven = lambda it: (1 if learned.get('format', {}).get(platform) == fmt(it) else 0) + playbook.tilt(it['tag'], queue, platform, learned, now)   # the format and types that held up in results
-    return [max(ready, key=lambda it: (it.get('priority', 3) + boost(it) + proven(it) - (1.5 if prev and it.get('label') == prev else 0), -ready.index(it)))]
+    return [max(ready, key=lambda it: (it.get('priority', 3) + boost(it) + proven(it) - (1.5 if prev and it.get('label') == prev else 0),
+                                       fmt(it) == 'reel', -ready.index(it)))]   # owner, 2026-12-29: at the same score a Reel goes first; other formats keep posting beside them
 
 
 def story_mix(entries, queue, now, moment, when='created_time', text='message'):
