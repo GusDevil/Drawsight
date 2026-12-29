@@ -1001,7 +1001,7 @@
       const inside = hasRange && r.actual >= r.low && r.actual <= r.high;
       const verdict = !ok ? 'not comparable (forecast for another round size)' : !hasRange ? 'no saved range' : inside ? 'inside our range' : `outside our range by ${n1(r.actual < r.low ? r.low - r.actual : r.actual - r.high)}`;
       const label = `Round #${r.round}, ${typeName(r.type)}: IRCC cutoff ${r.actual}, our call ${n1(r.forecast)}${hasRange ? `, range ${n0(r.low)} to ${n0(r.high)}` : ''}, ${verdict}`;
-      return `<div class="call-row"><p class="small"><b>#${r.round} ${esc(typeName(r.type))}</b> · ${esc(fmtDate(r.date, 'y'))} · <span class="${!ok || !hasRange ? 'muted' : inside ? 'ok' : 'bad'}">${esc(verdict)}</span></p>
+      return `<div class="call-row"><p class="small"><b>#${r.round} ${esc(typeName(r.type))}</b>${r.date ? ` · ${esc(fmtDate(r.date, 'y'))}` : ''} · <span class="${!ok || !hasRange ? 'muted' : inside ? 'ok' : 'bad'}">${esc(verdict)}</span></p>
         <svg class="chart" viewBox="0 -8 ${W} 56" role="img" aria-label="${esc(label)}"><line x1="${X0}" x2="${X1}" y1="22" y2="22" stroke="var(--line)"/>
         ${hasRange ? `<rect x="${X(r.low)}" y="14" width="${Math.max(2, X(r.high) - X(r.low))}" height="16" rx="3" fill="var(--forecast-fill)" opacity="${ok ? .55 : .25}"/>` : ''}
         <line x1="${X(r.forecast)}" x2="${X(r.forecast)}" y1="10" y2="34" stroke="var(--forecast)" stroke-width="3"${ok ? '' : ' stroke-dasharray="3 2"'}/>
