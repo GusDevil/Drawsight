@@ -1967,6 +1967,58 @@ class MachineWorkflowTests(unittest.TestCase):
             self.assertFalse((repo / ".git/rebase-merge").exists())
             self.assertFalse((repo / ".git/rebase-apply").exists())
 
+    def test_save_keeps_the_quick_rounds_public_files_when_only_they_clash(self):
+        """round-quick.yml publishes a new round while a long run works; the long run's save keeps main's newer public files."""
+        workflow = (ROOT / ".github/workflows/machine.yml").read_text()
+        step = workflow.split("- name: Save results", 1)[1]
+        step = step.split("- name: Schedule snapshot follow-up", 1)[0]
+        script = textwrap.dedent(step.split("run: |\n", 1)[1])
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+
+            def git(*args):
+                return subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True)
+
+            git("init", "-q", "-b", "main")
+            git("config", "user.name", "test")
+            git("config", "user.email", "test@example.invalid")
+            for name in ("site/data/rounds.json", "site/data/meta.json", "site/data/forecasts.json", "site/index.html",
+                         "site/draws.xml", "work/pipeline/machine_state.json", "work/ee_model/placeholder", "work/hist/placeholder",
+                         "work/sandbox/data/placeholder", "work/bt3/placeholder", "work/nov22/placeholder"):
+                path = repo / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('{"v":"base"}\n')
+            git("add", ".")
+            git("commit", "-qm", "base")
+            git("checkout", "-qb", "upstream")
+            for name in ("site/data/rounds.json", "site/data/meta.json", "site/index.html"):
+                (repo / name).write_text('{"v":"quick"}\n')
+            git("commit", "-qam", "quick round")
+            git("update-ref", "refs/remotes/origin/main", "HEAD")
+            git("checkout", "-q", "main")
+            for name in ("site/data/meta.json", "site/data/forecasts.json", "work/pipeline/machine_state.json"):
+                (repo / name).write_text('{"v":"long"}\n')
+            result = subprocess.run(
+                ["bash", "-e", "-c", """
+                    git() {
+                      case "$1" in
+                        fetch) return 0 ;;
+                        push) echo pushed; return 0 ;;
+                        *) command git "$@" ;;
+                      esac
+                    }
+                    sleep() { :; }
+                """ + script],
+                cwd=repo, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("pushed", result.stdout)
+            read = lambda name: json.loads((repo / name).read_text())["v"]
+            self.assertEqual([read(n) for n in ("site/data/rounds.json", "site/data/meta.json", "site/data/forecasts.json",
+                                                "work/pipeline/machine_state.json")], ["quick", "quick", "long", "long"])
+            self.assertEqual(git("status", "--porcelain").stdout, "")
+            self.assertFalse((repo / ".git/rebase-merge").exists())
+
     def test_unhealthy_state_check_runs_before_failure_alert(self):
         workflow = (ROOT / ".github/workflows/machine.yml").read_text()
         health_check = workflow.index("- name: Fail when machine state is not healthy")

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 (async () => {
   const source = fs.readFileSync('worker/index.js');
   const mod = await import('data:text/javascript;base64,' + source.toString('base64'));
-  const {verifyGithubToken, cards, state, go, hit, heartbeat, subscribe, unsubscribe, CONSENT} = mod;
+  const {verifyGithubToken, cards, state, go, hit, heartbeat, roundWatch, newestDraw, subscribe, unsubscribe, CONSENT} = mod;
   const pair = await crypto.subtle.generateKey({name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256'}, true, ['sign', 'verify']);
   const jwk = {...await crypto.subtle.exportKey('jwk', pair.publicKey), kid: 'k1'};
   const keys = async () => [jwk];
@@ -170,5 +170,41 @@ const fs = require('node:fs');
   assert.deepEqual(kept['state/heartbeat.json'], {at: '2026-12-29T15:00:00.000Z', key: false, checks: [], started: []});
   await heartbeat({CARDS: bucket, GH_DISPATCH_TOKEN: 't'}, sat, fakeGitHub({'social.yml': {status: 'completed', created_at: '2026-12-26T12:00:00Z'}}));
   assert.deepEqual(kept['state/heartbeat.json'].checks, [{file: 'social.yml', read: 200, minutes_since: 180, start: 204}]);
+  // round watch: reads the start of IRCC's feed, starts the quick round job once per new round, polite conditional requests
+  assert.equal(newestDraw('{"rounds":[{"drawNumber":"391","x":1},{"drawNumber":"390"}'), '391');
+  assert.equal(newestDraw('{"rounds":[{"drawNumber":"91b"},{"drawNumber":"91a"},{"drawNumber":"90"}'), '91b');
+  assert.equal(newestDraw('{"rounds":['), null);
+  const watchStore = new Map();
+  const watchBucket = {async get(k) { return watchStore.has(k) ? {body: watchStore.get(k)} : null; }, async put(k, v) { watchStore.set(k, v); }};
+  const sent = [];
+  const fakeFeed = (newest, {status = 200, dispatch = 204} = {}) => async (url, init = {}) => {
+    if (url.includes('canada.ca')) {
+      sent.push(['feed', init.headers['if-none-match'] || null]);
+      if (status !== 200) return new Response(null, {status});
+      const body = `{"classes":"","rounds":[{"drawNumber":"${newest}","drawDate":"2027-01-06"},{"drawNumber":"${Number(newest) - 1}"}` + ' '.repeat(40000) + ']}';
+      return new Response(body, {headers: {etag: '"v' + newest + '"'}});
+    }
+    sent.push([init.method, url.split('/workflows/')[1]]);
+    return new Response(null, {status: dispatch});
+  };
+  const wenv = {CARDS: watchBucket, GH_DISPATCH_TOKEN: 't'};
+  assert.equal(await roundWatch({CARDS: watchBucket}, tue, fakeFeed('390')), null, 'no token: nothing read');
+  let w = await roundWatch(wenv, tue, fakeFeed('390'));
+  assert.equal(w.newest, '390'); assert.equal(w.started, undefined, 'first tick only remembers the round');
+  w = await roundWatch(wenv, tue, fakeFeed('390', {status: 304}));
+  assert.deepEqual(sent.at(-1), ['feed', '"v390"'], 'conditional request with the saved etag');
+  assert.equal(w.feed, 304); assert.equal(w.newest, '390');
+  sent.length = 0;
+  w = await roundWatch(wenv, tue, fakeFeed('391', {dispatch: 500}));
+  assert.equal(w.newest, '390', 'a failed start is retried on the next tick');
+  sent.length = 0;
+  w = await roundWatch(wenv, tue, fakeFeed('391'));
+  assert.deepEqual(sent.slice(1), [['POST', 'round-quick.yml/dispatches'], ['POST', 'machine.yml/dispatches']]);
+  assert.equal(w.newest, '391'); assert.deepEqual(w.started, {'round-quick.yml': 204, 'machine.yml': 204});
+  sent.length = 0;
+  await roundWatch(wenv, tue, fakeFeed('391'));
+  assert.equal(sent.filter(x => x[0] === 'POST').length, 0, 'the same round starts nothing twice');
+  const cron = JSON.parse(wrangler.replace(/^\s*\/\/.*$/gm, '')).triggers.crons;
+  assert.deepEqual(cron, ['*/5 * * * *'], 'round watch every 5 minutes; the heartbeat keeps its 30-minute ticks inside it');
   console.log('worker cards ok');
 })().catch(e => { console.error(e); process.exit(1); });
