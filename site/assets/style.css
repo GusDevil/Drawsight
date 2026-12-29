@@ -612,3 +612,28 @@ a.g-res:hover .g-go { opacity: 1; text-decoration: underline; }
 .signup-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .signup-msg:empty { display: none; }
 .signup-msg { font-weight: 700; color: var(--ink); margin: 0; }
+
+/* ---------- languages (translated pages under /fr/, /hi/, /zh/; English pages show the bar only once a language is live) ---------- */
+.lang-bar { background: var(--ink); color: #DDE4F0; font-size: 14px; border-top: 1px solid rgba(255, 255, 255, .12); }
+.lang-bar nav { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; padding-top: 6px; padding-bottom: 6px; }
+.lang-bar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; flex: none; }
+.lang-bar a { color: #fff; }
+.lang-bar b { color: #FFD98A; }
+.review-note { background: var(--forecast-bg); border-bottom: 1px solid var(--forecast-fill); color: var(--ink); font-size: 14.5px; }
+.review-note p { margin: 0; padding-top: 8px; padding-bottom: 8px; }
+.scam-line { background: var(--alert-bg); border-left: 4px solid var(--alert); border-radius: var(--r); padding: 10px 14px; margin: 0 0 22px; color: var(--ink); }
+.scam-line a { color: var(--ink); }
+.intl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.intl-round h3 { margin: 0 0 6px; font-size: 18px; }
+.intl-round p { margin: 6px 0; }
+.intl-chance b { font-size: 28px; color: var(--ink); margin-right: 4px; }
+dl.glossary { display: grid; grid-template-columns: minmax(110px, max-content) 1fr; gap: 8px 16px; }
+dl.glossary dt { font-weight: 700; color: var(--ink); }
+dl.glossary dd { margin: 0; }
+@media (max-width: 560px) { dl.glossary { grid-template-columns: 1fr; } dl.glossary dd { margin-bottom: 8px; } }
+html:lang(hi) body, html:lang(zh-Hans) body { line-height: 1.7; }
+html:lang(zh-Hans) body { word-break: normal; overflow-wrap: anywhere; }
+/* right-to-left languages (Arabic, Persian, Urdu are planned): borders and inset sides follow the reading direction */
+[dir="rtl"] .note { border-left: 0; border-right: 4px solid var(--forecast-fill); }
+[dir="rtl"] .alert, [dir="rtl"] .scam-line { border-left: 0; border-right: 4px solid var(--alert); }
+[dir="rtl"] ul, [dir="rtl"] ol { padding-left: 0; padding-right: 22px; }

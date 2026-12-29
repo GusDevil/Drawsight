@@ -4,6 +4,8 @@
    Pure functions, no page code. Checked against worked profiles in tests/crs_test.js. */
 (function (root) {
   'use strict';
+  // Translated pages set window.DS_T (assets/i18n/<code>.js); in English and in Node it only fills in {placeholders}.
+  const T = (s, v) => (typeof window !== 'undefined' && window.DS_T ? window.DS_T : (x, w) => w ? x.replace(/\{(\w+)\}/g, (m, k) => k in w ? w[k] : m) : x)(s, v);
 
   // ---------- Grid ----------
   // index = age in years; with spouse (m) / without (s)
@@ -128,15 +130,15 @@
     const routeOffer = OFFER_PTS[Number(p.offerLevel)] || 0;
     const lmi = Math.min(withSp ? 140 : 150, Math.max(routeWork, routeOffer));
     const coreLines = [
-      {k: 'age', label: age == null ? 'Age' : `Age (${age})`, pts: aAge, max: withSp ? 100 : 110},
-      {k: 'edu', label: 'Education', pts: aEdu, max: withSp ? 140 : 150},
-      {k: 'lang1', label: 'First official language', pts: aL1, max: withSp ? 128 : 136},
-      {k: 'lang2', label: 'Second official language', pts: aL2, max: withSp ? 22 : 24},
-      {k: 'lmi', label: routeOffer > routeWork ? 'Labour market integration (job offer)' :
-        `Labour market integration (${cdn} yr Canadian work${hw ? ' + high-wage' : ''})`, pts: lmi, max: withSp ? 140 : 150,
+      {k: 'age', label: age == null ? T('Age') : T('Age ({age})', {age}), pts: aAge, max: withSp ? 100 : 110},
+      {k: 'edu', label: T('Education'), pts: aEdu, max: withSp ? 140 : 150},
+      {k: 'lang1', label: T('First official language'), pts: aL1, max: withSp ? 128 : 136},
+      {k: 'lang2', label: T('Second official language'), pts: aL2, max: withSp ? 22 : 24},
+      {k: 'lmi', label: routeOffer > routeWork ? T('Labour market integration (job offer)') :
+        hw ? T('Labour market integration ({years} yr Canadian work + high-wage)', {years: cdn}) : T('Labour market integration ({years} yr Canadian work)', {years: cdn}), pts: lmi, max: withSp ? 140 : 150,
         detail: {workLength: wl, highWage: hw, jobOffer: routeOffer, used: routeOffer > routeWork ? 'offer' : 'work'}}
     ];
-    out.sections.push({id: 'core', label: 'Core: you', lines: coreLines, pts: coreLines.reduce((t, l) => t + l.pts, 0), max: withSp ? 530 : 570});
+    out.sections.push({id: 'core', label: T('Core: you'), lines: coreLines, pts: coreLines.reduce((t, l) => t + l.pts, 0), max: withSp ? 530 : 570});
 
     // B. Spouse
     if (withSp) {
@@ -145,10 +147,10 @@
       const sl = ((s.lang && s.lang.clb) || [0, 0, 0, 0]).reduce((t, c) => t + spLangPerAbility(c), 0);
       const sc = SP_CDN[Math.min(5, workYears(s.cdnWork, on))];
       const lines = [
-        {k: 'sp_edu', label: "Partner's education", pts: se, max: 10},
-        {k: 'sp_lang', label: "Partner's first official language", pts: Math.min(20, sl), max: 20},
-        {k: 'sp_cdn', label: "Partner's Canadian work", pts: sc, max: 10}];
-      out.sections.push({id: 'spouse', label: 'Your partner', lines, pts: lines.reduce((t, l) => t + l.pts, 0), max: 40});
+        {k: 'sp_edu', label: T("Partner's education"), pts: se, max: 10},
+        {k: 'sp_lang', label: T("Partner's first official language"), pts: Math.min(20, sl), max: 20},
+        {k: 'sp_cdn', label: T("Partner's Canadian work"), pts: sc, max: 10}];
+      out.sections.push({id: 'spouse', label: T('Your partner'), lines, pts: lines.reduce((t, l) => t + l.pts, 0), max: 40});
     }
 
     // C. Skill transferability (uses first official language and years of Canadian work)
@@ -162,10 +164,10 @@
     const cq = p.coq ? (mn >= 7 ? 50 : mn >= 5 ? 25 : 0) : 0;
     const eduSub = Math.min(50, eA + eB), frnSub = Math.min(50, fA + fB), cqSub = Math.min(50, cq);
     const trTot = Math.min(100, eduSub + frnSub + cqSub);
-    out.sections.push({id: 'trans', label: 'Skill transferability', pts: trTot, max: 100, lines: [
-      {k: 'tr_edu', label: 'Education with language and Canadian work', pts: eduSub, max: 50, detail: {language: eA, canadian: eB}},
-      {k: 'tr_frn', label: `Foreign work (${frn >= 3 ? '3+' : frn} yr) with language and Canadian work`, pts: frnSub, max: 50, detail: {language: fA, canadian: fB}},
-      {k: 'tr_coq', label: 'Trade certificate of qualification', pts: cqSub, max: 50}]});
+    out.sections.push({id: 'trans', label: T('Skill transferability'), pts: trTot, max: 100, lines: [
+      {k: 'tr_edu', label: T('Education with language and Canadian work'), pts: eduSub, max: 50, detail: {language: eA, canadian: eB}},
+      {k: 'tr_frn', label: T('Foreign work ({years} yr) with language and Canadian work', {years: frn >= 3 ? '3+' : frn}), pts: frnSub, max: 50, detail: {language: fA, canadian: fB}},
+      {k: 'tr_coq', label: T('Trade certificate of qualification'), pts: cqSub, max: 50}]});
 
     // D. Additional
     const langs = [p.lang1, p.lang2].filter(x => x && x.clb);
@@ -174,11 +176,11 @@
     if (fr && Math.min(...fr.clb) >= 7) frPts = en && Math.min(...en.clb) >= 5 ? 50 : 25;
     const cdnEdu = p.cdnEdu === '3yr' ? 30 : p.cdnEdu === '1yr' ? 15 : 0;
     const add = [
-      {k: 'pnp', label: 'Provincial or territorial nomination', pts: p.pnp ? 600 : 0, max: 600},
-      {k: 'french', label: 'French-language skills', pts: frPts, max: 50},
-      {k: 'cdnedu', label: 'Post-secondary education in Canada', pts: cdnEdu, max: 30},
-      {k: 'sib', label: 'Brother or sister in Canada', pts: p.sibling ? 15 : 0, max: 15}];
-    out.sections.push({id: 'add', label: 'Additional points', lines: add, pts: Math.min(600, add.reduce((t, l) => t + l.pts, 0)), max: 600});
+      {k: 'pnp', label: T('Provincial or territorial nomination'), pts: p.pnp ? 600 : 0, max: 600},
+      {k: 'french', label: T('French-language skills'), pts: frPts, max: 50},
+      {k: 'cdnedu', label: T('Post-secondary education in Canada'), pts: cdnEdu, max: 30},
+      {k: 'sib', label: T('Brother or sister in Canada'), pts: p.sibling ? 15 : 0, max: 15}];
+    out.sections.push({id: 'add', label: T('Additional points'), lines: add, pts: Math.min(600, add.reduce((t, l) => t + l.pts, 0)), max: 600});
 
     out.total = out.sections.reduce((t, s) => t + s.pts, 0);
     if (p.lang1 && p.lang1.testDate && D(addYears(p.lang1.testDate, 2)) <= D(on))
@@ -208,14 +210,14 @@
       const d = addYears(l.testDate, 2); if (d > D(from) && d <= end) dates.add(iso(d));
     }
     const base = score(p, from);
-    const rows = [{date: from, total: base.total, change: 0, why: 'Today'}];
+    const rows = [{date: from, total: base.total, change: 0, why: T('Today')}];
     let prev = base;
     for (const d of [...dates].sort()) {
       const s = score(p, d);
       const why = [];
-      if (s.age !== prev.age) why.push(`turn ${s.age}`);
-      if (s.cdnYears !== prev.cdnYears) why.push(`${s.cdnYears} year${s.cdnYears > 1 ? 's' : ''} of Canadian work`);
-      if (s.notes.some(n => n.includes('2 years old')) && !prev.notes.some(n => n.includes('2 years old'))) why.push('language test expires');
+      if (s.age !== prev.age) why.push(T('turn {age}', {age: s.age}));
+      if (s.cdnYears !== prev.cdnYears) why.push(s.cdnYears > 1 ? T('{years} years of Canadian work', {years: s.cdnYears}) : T('{years} year of Canadian work', {years: s.cdnYears}));
+      if (s.notes.some(n => n.includes('2 years old')) && !prev.notes.some(n => n.includes('2 years old'))) why.push(T('language test expires'));
       if (s.total !== prev.total || why.length) rows.push({date: d, total: s.total, change: s.total - prev.total, why: why.join(', ')});
       prev = s;
     }
@@ -231,41 +233,41 @@
     const tryIt = (label, f, how) => {
       const q = clone(p); if (f(q) === false) return;
       const s = score(q, on).total;
-      if (s > base) out.push({label, gain: s - base, total: s, how: how || ''});
+      if (s > base) out.push({label, gain: s - base, total: s, how: how ? T(how) : ''});
     };
     const l1 = (p.lang1 && p.lang1.clb) || [0, 0, 0, 0];
     if (p.lang1 && p.lang1.clb) {
       l1.forEach((c, i) => {
-        if (c < 10) tryIt(`${ABIL[i]} one level higher (CLB ${c} to ${c + 1})`, q => { q.lang1.clb[i] = c + 1; }, 'Retake the test');
+        if (c < 10) tryIt(T('{ability} one level higher (CLB {from} to {to})', {ability: T(ABIL[i]), from: c, to: c + 1}), q => { q.lang1.clb[i] = c + 1; }, 'Retake the test');
       });
-      if (Math.min(...l1) < 9) tryIt('CLB 9 in all four abilities', q => { q.lang1.clb = q.lang1.clb.map(c => Math.max(c, 9)); }, 'Retake the test');
-      if (Math.min(...l1) < 10) tryIt('CLB 10 in all four abilities', q => { q.lang1.clb = q.lang1.clb.map(c => Math.max(c, 10)); }, 'Retake the test');
+      if (Math.min(...l1) < 9) tryIt(T('CLB 9 in all four abilities'), q => { q.lang1.clb = q.lang1.clb.map(c => Math.max(c, 9)); }, 'Retake the test');
+      if (Math.min(...l1) < 10) tryIt(T('CLB 10 in all four abilities'), q => { q.lang1.clb = q.lang1.clb.map(c => Math.max(c, 10)); }, 'Retake the test');
     }
     const hasFr = [p.lang1, p.lang2].some(x => x && x.lang === 'fr' && Math.min(...x.clb) >= 7);
     if (!hasFr) {
-      tryIt('French at NCLC 7 in all four abilities', q => { q.lang2 = {lang: 'fr', clb: [7, 7, 7, 7]}; }, 'TEF Canada or TCF Canada');
-      tryIt('French at NCLC 9 in all four abilities', q => { q.lang2 = {lang: 'fr', clb: [9, 9, 9, 9]}; }, 'TEF Canada or TCF Canada');
-      tryIt('French at NCLC 5 in all four abilities', q => { q.lang2 = {lang: 'fr', clb: [5, 5, 5, 5]}; }, 'TEF Canada or TCF Canada');
+      tryIt(T('French at NCLC 7 in all four abilities'), q => { q.lang2 = {lang: 'fr', clb: [7, 7, 7, 7]}; }, 'TEF Canada or TCF Canada');
+      tryIt(T('French at NCLC 9 in all four abilities'), q => { q.lang2 = {lang: 'fr', clb: [9, 9, 9, 9]}; }, 'TEF Canada or TCF Canada');
+      tryIt(T('French at NCLC 5 in all four abilities'), q => { q.lang2 = {lang: 'fr', clb: [5, 5, 5, 5]}; }, 'TEF Canada or TCF Canada');
     }
     const cdn = workYears(p.cdnWork, on);
-    if (cdn < 5) tryIt('One more year of Canadian work', q => { q.cdnWork = {years: cdn + 1}; }, 'Keep working in a skilled job');
+    if (cdn < 5) tryIt(T('One more year of Canadian work'), q => { q.cdnWork = {years: cdn + 1}; }, 'Keep working in a skilled job');
     const ei = EDU.findIndex(e => e.id === p.edu);
     for (const id of ['two', 'mast', 'phd']) {
       const j = EDU.findIndex(e => e.id === id);
-      if (j > ei) { tryIt(`Add a credential: ${EDU[j].label.split(',')[0].toLowerCase()}`, q => { q.edu = id; }, 'Get it assessed (ECA) if from outside Canada'); break; }
+      if (j > ei) { tryIt(T('Add a credential: {credential}', {credential: T(EDU[j].label) === EDU[j].label ? EDU[j].label.split(',')[0].toLowerCase() : T(EDU[j].label).split(/[,，、]/)[0]}), q => { q.edu = id; }, 'Get it assessed (ECA) if from outside Canada'); break; }
     }
-    if (p.cdnEdu !== '3yr') tryIt(p.cdnEdu === '1yr' ? 'Canadian credential of 3+ years' : 'Canadian credential of 1 to 2 years',
+    if (p.cdnEdu !== '3yr') tryIt(p.cdnEdu === '1yr' ? T('Canadian credential of 3+ years') : T('Canadian credential of 1 to 2 years'),
       q => { q.cdnEdu = p.cdnEdu === '1yr' ? '3yr' : '1yr'; }, 'Study in Canada');
-    if (!p.offerLevel) for (const lv of [20, 40, 70]) tryIt(`Job offer in a high-wage occupation (${HW_LEVELS[lv]})`,
+    if (!p.offerLevel) for (const lv of [20, 40, 70]) tryIt(T('Job offer in a high-wage occupation ({level})', {level: T(HW_LEVELS[lv])}),
       q => { q.offerLevel = lv; }, 'Only occupations on IRCC\'s high-wage list count');
     if (p.spouse === 'accompanying') {
       const s = p.sp || {};
       const sl = (s.lang && s.lang.clb) || [0, 0, 0, 0];
-      if (Math.min(...sl) < 9) tryIt("Partner reaches CLB 9 in all four", q => { q.sp = q.sp || {}; q.sp.lang = {lang: 'en', clb: [9, 9, 9, 9]}; }, 'Partner takes or retakes a test');
-      tryIt('Apply as a single applicant (partner not coming)', q => { q.spouse = 'none'; },
+      if (Math.min(...sl) < 9) tryIt(T('Partner reaches CLB 9 in all four'), q => { q.sp = q.sp || {}; q.sp.lang = {lang: 'en', clb: [9, 9, 9, 9]}; }, 'Partner takes or retakes a test');
+      tryIt(T('Apply as a single applicant (partner not coming)'), q => { q.spouse = 'none'; },
         'Only if true: points are counted without a partner when your partner is a Canadian citizen or PR, or is not coming with you');
     }
-    if (!p.pnp) tryIt('Provincial nomination', q => { q.pnp = true; }, 'Apply to a province\'s Express Entry stream');
+    if (!p.pnp) tryIt(T('Provincial nomination'), q => { q.pnp = true; }, 'Apply to a province\'s Express Entry stream');
     return out.sort((a, b) => b.gain - a.gain);
   }
 
