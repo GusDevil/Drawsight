@@ -61,6 +61,7 @@ class Skip(Exception):
 
 def ask(model, system, user):
     """One text-only answer from Claude Code headless, signed in by CLAUDE_CODE_OAUTH_TOKEN. Raises Skip on any failure."""
+    if not os.environ.get('CLAUDE_CODE_OAUTH_TOKEN'): raise Skip('no CLAUDE_CODE_OAUTH_TOKEN secret (Claude is off)')
     cmd = [CLAUDE, '-p', '--model', model, '--output-format', 'json', '--system-prompt', system,
            '--tools', '', '--disallowedTools', '*',               # no tools at all, MCP included: it can't edit or run anything
            '--strict-mcp-config', '--disable-slash-commands', '--permission-mode', 'dontAsk',
@@ -160,19 +161,22 @@ def check_draft(d, page):
 
 # ---------- 1. approvals ----------
 
-def apply_approvals(queue, issues, st):
-    """Labels on draft issues decide: approved drafts publish, rejected ones are dropped. Returns issues to close."""
-    done = []
+def apply_approvals(queue, issues, st, notes=None):
+    """Labels on draft issues decide: approved drafts publish, rejected ones are dropped. Returns issues to close.
+    `notes` (content/surprise_notes.json, by round) are surprise-round notes drafted by tools/claude_steps.py: same labels."""
+    done, notes = [], notes if notes is not None else {}
     for i in issues:
         labels = {l['name'] for l in i.get('labels', [])}
         n = i['number']
         if 'draft-rejected' in labels and n not in st.setdefault('rejected', []):   # works even after approval
             queue[:] = [it for it in queue if it.get('draft_issue') != n]; st['streak'] = 0
+            for v in notes.values():   # kept as rejected, so the same round isn't drafted again
+                if v.get('draft_issue') == n: v.update(approved=False, rejected=True)
             st['rejected'].append(n); done.append(n)
         elif 'draft-approved' in labels and 'draft-rejected' not in labels and n not in st.setdefault('applied', []):
-            for it in queue:
-                if it.get('draft_issue') == n: it['approved'] = True
-            if 'draft-auto' not in labels: st['streak'] = st.get('streak', 0) + 1
+            for it in [*queue, *notes.values()]:
+                if it.get('draft_issue') == n and not it.get('rejected'): it['approved'] = True
+            if not labels & {'draft-auto', 'surprise-note'}: st['streak'] = st.get('streak', 0) + 1   # notes never count toward automatic guides
             st['applied'].append(n); done.append(n)
     return done
 
@@ -314,8 +318,10 @@ def main():
     import machine_state
     st = machine_state.state('writer') if machine_state.available() else {}
     queue = json.loads(QUEUE_FILE.read_text())
-    before = json.dumps(queue)
-    for n in apply_approvals(queue, gh('GET', f'/repos/{repo()}/issues?labels=draft&state=all&per_page=50') or [], st):
+    import claude_steps
+    notes = claude_steps.load_notes()
+    before_q, before_n = json.dumps(queue), json.dumps(notes)
+    for n in apply_approvals(queue, gh('GET', f'/repos/{repo()}/issues?labels=draft&state=all&per_page=50') or [], st, notes):
         if not a.dry_run: gh('PATCH', f'/repos/{repo()}/issues/{n}', {'state': 'closed'})
     try:
         check_holds(queue, st, a.dry_run)
@@ -328,10 +334,13 @@ def main():
     except Skip as e:   # not a failure: what finished before it is kept, the step it stopped changed nothing
         print(f'::notice::Writer skipped the rest of this run: {e}')
         st['last_skip'] = f"{datetime.now().isoformat(timespec='minutes')} {str(e)[:300]}"
-    if json.dumps(queue) != before and not a.dry_run:
+    claude_steps.run_all(queue, notes, st, a.dry_run)   # each step on its own: a skip or error in one never stops the others
+    if json.dumps(queue) != before_q and not a.dry_run:
         QUEUE_FILE.write_text(json.dumps(queue, indent=2, ensure_ascii=False) + '\n'); print('Queue updated.')
+    if json.dumps(notes) != before_n and not a.dry_run:
+        claude_steps.save_notes(notes); print('Surprise notes updated.')
     if machine_state.available() and not a.dry_run:
-        for k in ('holds_checked', 'applied', 'rejected'): st[k] = st.get(k, [])[-200:]
+        for k in ('holds_checked', 'applied', 'rejected', 'steps'): st[k] = st.get(k, [])[-200:]
         machine_state.state('writer', st)
     return 0
 
