@@ -50,7 +50,7 @@ class Script(unittest.TestCase):
     def test_spoken_text_reads_dates_and_the_address_aloud(self):
         self.assertEqual(m.say('Week of January 4, 2027'), 'Week of January 4th')
         self.assertEqual(m.spoken_day('March 22, 2027 and May 11, 2027'), 'March 22nd and May 11th')
-        self.assertIn('Express Entry DrawSight dot com', m.say('Every category: expressentrydrawsight.com.'))
+        self.assertIn('Express Entry Draw Sight dot com', m.say('Every category: expressentrydrawsight.com.'))
 
 
 class Timing(unittest.TestCase):
@@ -376,7 +376,7 @@ class ShortForms(unittest.TestCase):
         self.assertEqual(m.say("Source: IRCC's official pages."), "Source: I R C C's official pages.")
         self.assertEqual(m.say('CRS, CEC, ECA, NOC, LMIA, PNP, NCLC 7'), 'C R S, C E C, E C A, N O C, L M I A, P N P, N C L C 7')
         self.assertEqual(m.say('STEM jobs and IELTS results'), 'STEM jobs and IELTS results')   # said as words
-        self.assertEqual(m.say('Express Entry DrawSight'), 'Express Entry DrawSight')
+        self.assertEqual(m.say('Express Entry Draw Sight'), 'Express Entry Draw Sight')
 
 
 class Cast(unittest.TestCase):
@@ -390,10 +390,12 @@ class Cast(unittest.TestCase):
 
     def test_jokes_have_no_numbers_and_no_worry_words(self):
         import playbook
-        for topic, jokes in m.CAST['humour']['jokes'].items():
-            for j in jokes:
-                self.assertFalse(re.search(r'\d', j), j)
-                self.assertFalse(playbook.worried(j), j)
+        lines = [j['text'] for j in m.CAST['humour']['jokes']] + [o['text'] for o in m.CAST['host_frames']['openers']] \
+            + m.CAST['host_frames']['turns'] + m.CAST['host_frames']['closers'] + m.CAST['host_frames']['example_intros']
+        self.assertGreaterEqual(len({j['type'] for j in m.CAST['humour']['jokes']}), 5)    # real variety, not one kind of joke
+        for j in lines:
+            self.assertFalse(re.search(r'\d', j), j)
+            self.assertFalse(playbook.worried(j), j)
 
     def test_who_stands_on_the_cover(self):
         self.assertEqual(m.cast_for({'tag': 'Video: Example: Mei, former student: the score'})['person']['name'], 'Mei')
@@ -404,7 +406,9 @@ class Cast(unittest.TestCase):
         quiet = datetime(2026, 12, 29, 12)
         guide = {'tag': 'How your CRS score adds up', 'label': 'Guide', 'topics': ['crs']}
         self.assertIsNotNone(m.joke_for(guide, quiet))
-        self.assertEqual(m.joke_for(guide, quiet), m.joke_for(guide, quiet))             # a post keeps its joke
+        m._LOG.clear(); m._LOG.update({'jokes': {}, 'frames': {}})
+        told = [m.joke_for({**guide, 'tag': f'Guide {i}'}, quiet) for i in range(len(m.CAST['humour']['jokes']))]
+        self.assertEqual(len(set(told)), len(told))                                        # never the same joke twice in the window
         self.assertIsNone(m.joke_for({**guide, 'topics': ['scams']}, quiet))
         self.assertIsNone(m.joke_for({**guide, 'topics': ['funds']}, quiet))
         self.assertIsNone(m.joke_for({**guide, 'label': 'Stay safe'}, quiet))
@@ -417,3 +421,40 @@ class Cast(unittest.TestCase):
         it = {'tag': 'T', 'label': 'Guide', 'title': 'T', 'checked': 'Dec 29, 2026', 'points': ['A point.']}
         ss = m.guide_script(it, {'title': 'T', 'cover': ''}, joke='A joke.')
         self.assertEqual([s['show'] for s in ss if s['scene'] == 'hook'][-1], 'A joke.')
+
+
+class HostFrames(unittest.TestCase):
+    def test_consecutive_posts_never_open_turn_or_close_the_same_way(self):
+        m._LOG.clear(); m._LOG.update({'jokes': {}, 'frames': {}})
+        now = datetime(2026, 12, 30, 12)
+        a, b = m.frames_for({'tag': 'A'}, now), m.frames_for({'tag': 'B'}, now)
+        for k in ('opener', 'turn', 'closer'): self.assertNotEqual(a[k], b[k], k)
+
+    def test_an_example_story_opens_on_its_person_and_still_says_example(self):
+        f = m.frames_for({'tag': 'Video: Example: Mei, former student: the score'}, datetime(2026, 12, 30, 12))
+        self.assertIn('Mei', f['intro']); self.assertIn('not a real person', f['intro'].lower())
+
+    def test_frames_wrap_the_verified_text_without_changing_it(self):
+        it = {'tag': 'T', 'label': 'Guide', 'title': 'T', 'checked': 'Dec 29, 2026',
+              'slides': [{'title': 'One', 'points': ['A point.']}, {'title': 'Two', 'points': ['Another point.']}]}
+        ss = m.guide_script(it, {'title': 'T', 'cover': ''}, frames={'opener': 'O.', 'turn': 'Turn.', 'closer': 'C.'})
+        shows = [x['show'] for x in ss]
+        self.assertLess(shows.index('Turn.'), shows.index('Two.')); self.assertEqual(shows[-3], 'C.')
+        self.assertEqual([x for x in shows if x not in ('O.', 'Turn.', 'C.')],
+                         [x['show'] for x in m.guide_script(it, {'title': 'T', 'cover': ''})])
+
+
+class ReadAloud(unittest.TestCase):
+    def test_links_handles_and_codes_are_read_as_people_say_them(self):
+        self.assertIn('Express Entry Draw Sight dot com', m.say('Check it at expressentrydrawsight.com.'))
+        self.assertEqual(m.say('Get round alerts: follow this Page, and find us on Instagram @drawsight and Telegram t.me/DrawSight.'),
+                         'Get round alerts: follow this Page, and find Draw Sight on Instagram and Telegram.')
+        self.assertIn('N O C 3 1 3 0 1', m.say('Registered nurses (NOC 31301)'))
+        self.assertIn('1,365 dollars', m.say('The fee is $1,365 CAD.'))
+        self.assertNotIn('www', m.say('www.expressentrydrawsight.com'))
+
+    def test_ircc_in_full_the_first_time_in_a_guide_then_letters(self):
+        import delivery
+        ss = delivery.full_name_first([{'show': 'No IRCC here? IRCC twice.'}, {'show': 'IRCC again.'}])
+        self.assertTrue(ss[0]['spoken'].startswith('No Immigration, Refugees and Citizenship Canada here? IRCC twice'))
+        self.assertNotIn('spoken', ss[1])
