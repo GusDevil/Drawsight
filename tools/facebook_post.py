@@ -12,11 +12,14 @@ The Page's own recent posts are the record of what was posted (each carries "Rou
 failed or repeated run never posts the same thing twice.
 Usage: facebook_post.py [--check] [--site site] [--preview DIR]
 """
-import argparse, io, json, os, re, sys, urllib.error, urllib.parse, urllib.request, uuid
+import argparse, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, uuid
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import playbook  # noqa: E402
 
 GRAPH = 'https://graph.facebook.com/v26.0'
 HOME = 'https://expressentrydrawsight.com/'
@@ -476,15 +479,17 @@ def ready_items(queue, posted_text, now, platform='facebook', log=None):
             and platform in it.get('platforms', FEED) and unposted(it)]
 
 
-def queue_due(queue, posted_text, entries, now, platform='facebook', text='message', when='created_time', demand=None, log=None, learned=None):
+def queue_due(queue, posted_text, entries, now, platform='facebook', text='message', when='created_time', demand=None, log=None, learned=None, only=None):
     """The planned post for this run, if any: one midday and one in the evening, a third in the afternoon once
     THIRD_SLOT_AT approved posts wait; none past the fatigue guard's cap, if results set one; never one already posted; never the
-    same kind (label) twice in a row when another is available; higher priority (plus demand) first, then queue order."""
+    same kind (label) twice in a row when another is available; higher priority (plus demand) first, then queue order.
+    `only` keeps the items it accepts (Instagram's feed gate: tools/playbook.py)."""
     queue = queue + reel_items(queue, posted_text, entries, now, text, when, log, platform)
     ready = ready_items(queue, posted_text, now, platform, log)
     supply = len(ready)   # all verified content waiting, quizzes and posts set for a day or hour included, decides the extra slots
     quiz_today = planned_today(entries, [q['tag'] for q in queue if q.get('options')], now, text, when)
     ready = [it for it in ready if not it.get('options') or (now.hour in learned_quiz_hours(learned, platform) and not quiz_today)]
+    ready = [it for it in ready if not only or only(it)]
     learned = learned or {}
     cap = learned.get('daily_max', {}).get(platform, DAILY_MAX)
     if not ready or (cap and planned_today(entries, [''], now, text, when) >= cap): return []
@@ -679,6 +684,8 @@ def after_post(tag, platform='facebook'):
     if tag.startswith("Next week's forecast") and _desk_values.get('next_week'):
         forecast_history(datetime.now(), save=_desk_values['next_week'])
     queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
+    try: playbook.record(tag, platform, queue)   # type and moment, so results are learned per post type
+    except Exception as e: print(f'Playbook log not updated for {tag}: {e}')
     if tag.startswith('Video: ') or any(it['tag'] == tag for it in queue):
         try:
             import machine_state
@@ -690,23 +697,26 @@ def after_post(tag, platform='facebook'):
             print(f'WARNING: post log not updated for {tag}: {e}')
 
 
-def plan(site, posted, entries, now, text='message', when='created_time', platform='facebook', launch=False):
+def plan(site, posted, entries, now, text='message', when='created_time', platform='facebook', launch=False, whole_day=False):
     """Everything due on one platform: new rounds, the Monday outlook and today's planned post, minus anything
     paused by an open policy hold. `posted`/`entries` are that platform's own recent posts (the record of what went out).
-    launch=True (owner, once): today's forecast post, next week's forecast and a planned guide go out now, whatever the hour."""
-    at = (lambda h: now.replace(hour=h, minute=23)) if launch else (lambda h: now)
+    launch=True (owner, once): today's forecast post, next week's forecast and a planned guide go out now, whatever the hour.
+    From Dec 29, 2026 Instagram's feed goes through the playbook's gate (tools/playbook.py); whole_day=True lists every
+    feed post the day can bring, each made as at its usual hour, for the gate's daily pick."""
+    at = (lambda h: now.replace(hour=h, minute=23)) if launch or whole_day else (lambda h: now)
+    late = at if whole_day else (lambda h: now)
     from policy_watch import held, is_held  # an official page changed and is not yet re-verified: dependent posts wait
     load = lambda f: json.load(open(f'{site}/data/{f}'))
-    todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, now)
+    todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, late(9))
     todo += [t for t in news_posts(now, platform) if t[0] not in posted]   # IRCC announcements go out immediately
     todo += [t for t in pool_post(load('pool.json'), now) if t[0] not in posted]   # new IRCC pool data, immediately
-    todo += [t for t in week_review(load('rounds.json'), load('scorecard.json'), now) if t[0] not in posted]   # Friday recap
+    todo += [t for t in week_review(load('rounds.json'), load('scorecard.json'), late(20)) if t[0] not in posted]   # Friday recap
     todo += [t for t in forecast_desk(load('week.json'), load('rounds.json'), at(9), posted) if t[0] not in posted]   # daily forecast post
     todo += [t for t in after_round(load('week.json'), load('rounds.json'), posted, now) if t[0] not in posted]   # recalculated chances after a round
-    todo += [t for t in month_record(load('scorecard.json'), now) if t[0] not in posted]   # monthly accuracy report
-    todo += [t for t in cutoff_board(load('rounds.json'), now) if t[0] not in posted]   # Sunday reference card
-    todo += [t for t in year_review(load('rounds.json'), now) if t[0] not in posted]   # January 3
-    if platform in REEL_PLATFORMS:   # Reels only where video goes
+    todo += [t for t in month_record(load('scorecard.json'), late(20)) if t[0] not in posted]   # monthly accuracy report
+    todo += [t for t in cutoff_board(load('rounds.json'), late(15)) if t[0] not in posted]   # Sunday reference card
+    todo += [t for t in year_review(load('rounds.json'), late(20)) if t[0] not in posted]   # January 3
+    if platform in REEL_PLATFORMS and not whole_day:   # Reels only where video goes
         todo += [t for t in video_events(load('week.json'), load('rounds.json'), load('scorecard.json'), posted, now) if t[0] not in posted]
     prev = forecast_history(now) if at(19).hour in FULL_WEEK else None
     todo += [t for t in next_week_forecast(load('week.json'), at(19), prev, load('rounds.json')) if t[0] not in posted]   # outside draw weeks
@@ -721,14 +731,28 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     fresh = {t for i in (_news or []) for t in topics_of(i['title'] + ' ' + i['summary']) if t != 'general'}
     if launch and planned_today(entries, [q['tag'] for q in queue], now, text, when): queue = []   # one launch guide a day, even if run twice
     week = load('week.json')   # an item quoting a forecast that isn't there yet never takes a slot from another post
-    for it in queue_due([q for q in queue if not set(q.get('topics', [])) & fresh and with_forecast(q, week) is not None], posted, entries, at(12), platform, text, when,
-                        demand_counts(now) if queue else None, log, learned_rules() if queue else None):   # same topic as a fresh IRCC announcement: waits up to 2 days
+    gate = not launch and playbook.gate_on(now, platform)
+    learned = learned_rules() if queue or gate else None
+    # Instagram's gate: the usual slots carry Reels and owner-dated posts; feed guides compete in the day's pick (whole_day)
+    only = (lambda it: it.get('format') != 'reel' and not it.get('extra')) if whole_day else (lambda it: it.get('extra') or it.get('format') == 'reel') if gate else None
+    feed_entries = [e for e in entries if not (e.get(text) or '').startswith('Video: ')] if whole_day else entries
+    picks = [it for h in ((12, 18) if whole_day else (12,)) for it in queue_due(
+        [q for q in queue if not set(q.get('topics', [])) & fresh and with_forecast(q, week) is not None], posted, feed_entries, at(h), platform, text, when,
+        demand_counts(now) if queue else None, log, learned, only)]   # same topic as a fresh IRCC announcement: waits up to 2 days
+    for it in {it['tag']: it for it in picks}.values():
         why = held(it['sources'])
         if why: print(f"Planned post '{it['tag']}' paused:", why)
         else: todo.append(queued(with_forecast(it, week)))
     if any(t[0].startswith(FORECAST_TAGS) for t in todo) and (why := is_held('facebook_week_ahead')):
         print('Week ahead post paused:', why)
         todo = [t for t in todo if not t[0].startswith(FORECAST_TAGS)]
+    if whole_day: return todo
+    try:
+        playbook.MOMENT[platform] = moment = playbook.moment(site, now, _news or [])
+        if gate:
+            todo = playbook.instagram_feed(todo, lambda: plan(site, posted, entries, now, text, when, platform, whole_day=True), entries, now, queue, learned, moment, text, when)
+    except Exception as e:   # the playbook never stops posting: this run's posts go out as they were planned
+        print('Playbook step skipped:', e)
     return todo
 
 
@@ -997,7 +1021,23 @@ def graph(verb, path, token, files=None, **params):
             return json.load(resp)
     except urllib.error.HTTPError as e:  # report Meta's reason, never the token
         err = json.loads(e.read() or b'{}').get('error', {})
-        raise RuntimeError(f"Facebook refused {verb} {path}: HTTP {e.code} {err.get('message', '')}") from None
+        code = f" (code {err.get('code')}, subcode {err.get('error_subcode')})" if err.get('code') else ''
+        raise RuntimeError(f"Facebook refused {verb} {path}: HTTP {e.code} {err.get('message', '')}{code}") from None
+
+
+def reel_live(video_id, token, tries=36, wait=5, get=None, sleep=time.sleep):
+    """A Reel exists as a post only once Facebook has processed and published it, which takes a while after the
+    finish call; a comment sent before then is refused as 'does not exist'. True once publishing is complete."""
+    get = get or (lambda: graph('GET', video_id, token, fields='status').get('status') or {})
+    for _ in range(tries):
+        try:
+            st = get()
+        except RuntimeError as e:   # a failed status check never stops the other posts; the description keeps the link
+            print('Reel status check failed:', e); return False
+        if (st.get('publishing_phase') or {}).get('status') == 'complete' or st.get('video_status') == 'published': return True
+        if st.get('video_status') == 'error' or 'error' in (st.get('processing_phase') or {}): return False
+        sleep(wait)
+    return False
 
 
 
@@ -1069,7 +1109,7 @@ def main():
                              video_state='PUBLISHED', description=reel_description(caption, msg))
                 # a Reel's post_id comes back bare; comments need the full page_post id (bare one: error #12)
                 pid = str(done.get('post_id') or '')
-                post = {'id': (pid if '_' in pid else f"{page}_{pid}") if pid else session['video_id']}
+                post = {'id': (pid if '_' in pid else f"{page}_{pid}") if pid else session['video_id'], 'video': session['video_id']}
                 from reels import save_pack; save_pack(tag, caption, cards['video'])   # the same Reel, ready for TikTok by hand
             elif isinstance(cards, list):  # carousel: unpublished photos attached to one post
                 ids = [graph('POST', f'{page}/photos', token, files={'source': ('card.png', c)}, published='false')['id'] for c in cards]
@@ -1087,11 +1127,18 @@ def main():
                     print('Story not posted:', e)
         except (RuntimeError, ValueError) as e:   # one bad post never stops the others
             print(e); failed += 1; continue
-        if isinstance(cards, dict): continue   # a Reel already carries the link in its description
-        try:  # the link goes in the first comment, which Facebook's feed favours over links in the post itself
-            graph('POST', f"{post.get('post_id') or post['id']}/comments", token, message=msg)
-        except RuntimeError as e:
-            print('Posted without the link comment:', e)
+        # the link goes in the first comment, which Facebook's feed favours over links in the post itself;
+        # a Reel also keeps it in its description until its comments are proven to work
+        targets = [post.get('post_id') or post['id']]
+        if isinstance(cards, dict):
+            if not reel_live(post['video'], token):
+                print('Reel not live yet; its link stays in the description only.'); continue
+            targets = list(dict.fromkeys(targets + [post['video']]))   # the Reel's post, then the video itself
+        for target in targets:
+            try:
+                graph('POST', f'{target}/comments', token, message=msg); print('Link comment posted.'); break
+            except RuntimeError as e:
+                print('Posted without the link comment:', e)
     if page and token:
         try:
             answer_comments(page, token, posts, datetime.now())

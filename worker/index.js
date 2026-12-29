@@ -210,6 +210,104 @@ async function hit(request, env, ctx) {
   return new Response(null, {status: 204, headers: {'cache-control': 'no-store'}});
 }
 
+// ---------- email signup: express consent under Canada's anti-spam law (CASL), kept in the private state/subscribers.json ----------
+// The exact wording a visitor ticked, by version; the site's forms send the version and tests/worker_cards_test.js checks that the
+// forms show this same text. Changing the wording means adding a new version here, never editing an old one (proof of consent).
+const CONSENT = {
+  '2026-12-28': 'Yes, email me Express Entry round alerts and weekly forecasts from DrawSight (expressentrydrawsight.com, contact@expressentrydrawsight.com). I can unsubscribe at any time.',
+};
+const SUBSCRIBERS = 'state/subscribers.json';
+const MAX_SUBSCRIBERS = 5000;   // about 1 MB of JSON; past this the form says the list is full rather than growing the file without end
+const EMAIL = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+const SIGNUP_PAGE = /^\/[a-z0-9-]{0,60}(?:\.html)?$/;
+const TOKEN = /^[0-9a-f]{32}$/;
+const OK_SIGNUP = "You're on the list. We'll start sending round alerts and weekly forecasts soon.";
+
+function noticePage(title, message, status = 200) {
+  const esc = s => s.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  return new Response(`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>${esc(title)} | DrawSight</title><link rel="stylesheet" href="/assets/style.css"></head>
+<body><main id="main"><div class="wrap"><h1>${esc(title)}</h1>${message}<p><a href="/">Back to DrawSight</a></p></div></main></body></html>`,
+  {status, headers: {'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex'}});
+}
+
+async function readSubscribers(env) {
+  const object = await env.CARDS.get(SUBSCRIBERS);
+  return object ? {list: JSON.parse(await new Response(object.body).text()), etag: object.etag} : {list: {}, etag: null};
+}
+
+// Read, change, write back only if nobody wrote in between (R2's etag condition), so two signups at once cannot drop one.
+async function changeSubscribers(env, change) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const {list, etag} = await readSubscribers(env);
+    const result = change(list);
+    if (!result.write) return result;
+    // shortcut: the very first write has no etag to check, so two first-ever signups in the same instant could keep only one
+    const written = await env.CARDS.put(SUBSCRIBERS, JSON.stringify(list),
+      {httpMetadata: {contentType: 'application/json'}, ...(etag ? {onlyIf: {etagMatches: etag}} : {})});
+    if (written) return result;
+  }
+  return {busy: true};
+}
+
+async function subscribe(request, env, url) {
+  const json = (request.headers.get('accept') || '').includes('application/json');
+  const reply = (ok, message, status) => json
+    ? new Response(JSON.stringify({ok, message}), {status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}})
+    : noticePage(ok ? 'Signed up' : 'Not signed up', `<p>${message}</p>`, status);
+  if (request.method !== 'POST') return new Response('Method not allowed', {status: 405, headers: {allow: 'POST'}});
+  const origin = request.headers.get('origin');
+  if (origin ? origin !== url.origin : request.headers.get('sec-fetch-site') !== 'same-origin') {
+    return reply(false, 'Please sign up from the form on expressentrydrawsight.com.', 403);
+  }
+  if (!(request.headers.get('content-type') || '').startsWith('application/x-www-form-urlencoded')) {
+    return reply(false, 'Please use the signup form.', 415);
+  }
+  const text = await request.text();
+  if (text.length > 2048) return reply(false, 'Please use the signup form.', 413);
+  const form = new URLSearchParams(text);
+  // honeypot field or a robot: answer as if it worked and keep nothing
+  if (form.get('website') || ROBOT.test(request.headers.get('user-agent') || '')) return reply(true, OK_SIGNUP, 200);
+  const email = (form.get('email') || '').trim().toLowerCase(), version = form.get('v') || '';
+  if (email.length > 254 || !EMAIL.test(email)) return reply(false, 'Please enter a valid email address.', 400);
+  if (form.get('consent') !== 'yes' || !Object.hasOwn(CONSENT, version)) {
+    return reply(false, 'Please tick the box to agree to receive the emails.', 400);
+  }
+  if (!env.CARDS) return reply(false, 'Signup is not available right now. Please try again later.', 503);
+  const page = SIGNUP_PAGE.test(form.get('page') || '') ? form.get('page') : '/';
+  const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+  const result = await changeSubscribers(env, list => {
+    if (Object.hasOwn(list, email)) return {};   // already on the list: keep the first consent record, and say the same as a new signup
+    if (Object.keys(list).length >= MAX_SUBSCRIBERS) return {full: true};
+    // proof of consent: when, which exact wording, where and how; no IP address or other detail is kept
+    list[email] = {consent_at: new Date().toISOString(), consent_version: version, page, method: 'web form, unticked checkbox', token};
+    return {write: true};
+  }).catch(error => { console.error('Signup not saved', error); return {busy: true}; });
+  if (result.full) return reply(false, 'The list is full for now. Please follow DrawSight on Telegram for round alerts.', 503);
+  if (result.busy) return reply(false, 'Signup is not available right now. Please try again later.', 503);
+  return reply(true, OK_SIGNUP, 200);
+}
+
+// The link in every email: GET shows a button (so mail scanners that open links do not unsubscribe anyone), POST removes the
+// entry, which also serves one-click unsubscribe (RFC 8058) from mail apps. The answer is the same whether the token was known.
+async function unsubscribe(request, env, url) {
+  if (!['GET', 'POST'].includes(request.method)) return new Response('Method not allowed', {status: 405, headers: {allow: 'GET, POST'}});
+  const token = url.searchParams.get('token') || '';
+  if (!TOKEN.test(token)) return noticePage('Unsubscribe', '<p>This unsubscribe link is not complete. Please email contact@expressentrydrawsight.com and we will remove you.</p>', 400);
+  if (request.method === 'GET') {
+    return noticePage('Unsubscribe', `<p>Stop all DrawSight emails to this address?</p><form method="post" action="/unsubscribe?token=${token}"><button class="btn primary" type="submit">Unsubscribe</button></form>`);
+  }
+  if (!env.CARDS) return noticePage('Unsubscribe', '<p>Please try again later, or email contact@expressentrydrawsight.com and we will remove you.</p>', 503);
+  const result = await changeSubscribers(env, list => {
+    const email = Object.keys(list).find(key => list[key].token === token);
+    if (!email) return {};
+    delete list[email];
+    return {write: true};
+  }).catch(error => { console.error('Unsubscribe not saved', error); return {busy: true}; });
+  if (result.busy) return noticePage('Unsubscribe', '<p>Please try again later, or email contact@expressentrydrawsight.com and we will remove you.</p>', 503);
+  return noticePage('Unsubscribed', '<p>You will not get any more DrawSight emails at this address.</p>');
+}
+
 // ---------- heartbeat: GitHub drops scheduled runs under load (Dec 25-26 2026: 0 of 5 hourly social slots and 2 of 22 weekday machine
 // slots ran), so every 30 minutes this starts the posting run when it has not run for 55 minutes, and a machine check in the machine's
 // weekday hours when the machine has not run for 40. Does nothing until the GH_DISPATCH_TOKEN secret exists (a fine-grained token for
@@ -255,7 +353,7 @@ async function heartbeat(env, now = new Date(), fetchFn = fetch) {
   return started;
 }
 
-export { publicData, verifyGithubToken, cards, state, go, hit, heartbeat };
+export { publicData, verifyGithubToken, cards, state, go, hit, heartbeat, subscribe, unsubscribe, CONSENT };
 
 export default {
   async fetch(request, env, ctx) {
@@ -274,6 +372,8 @@ export default {
     if (path.startsWith('/state/')) return state(request, env, path);
     if (path.startsWith('/go/')) return go(request, env, path, ctx);
     if (path === '/hit') return hit(request, env, ctx);
+    if (path === '/subscribe') return subscribe(request, env, url);
+    if (path === '/unsubscribe') return unsubscribe(request, env, url);
     if (path === '/meta.json') path = '/data/meta.json';
     if (path.startsWith('/data/')) {
       const name = path.slice('/data/'.length);

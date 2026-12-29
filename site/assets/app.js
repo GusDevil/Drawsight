@@ -9,7 +9,11 @@
     domain: 'expressentrydrawsight.com',     // set with tools/set_domain.py
     contact: 'contact@expressentrydrawsight.com',   // forwards to your inbox with Cloudflare Email Routing (see HOSTING-GUIDE.md)
     adsenseClient: 'ca-pub-5928139543583447', // Must match the content-page account metadata and ads.txt.
-    adSlots: {home: '', forecasts: '', calculator: '', lookback: ''}
+    adSlots: {home: '', forecasts: '', calculator: '', lookback: ''},
+    // Follow links, set with tools/set_social.py. An empty address shows no link at all (never a dead or placeholder link).
+    social: {telegram: '', facebook: '', instagram: ''},
+    // Email signup consent (CASL): must match a version in worker/index.js CONSENT word for word (tests check this).
+    consent: {v: '2026-12-28', text: 'Yes, email me Express Entry round alerts and weekly forecasts from DrawSight (expressentrydrawsight.com, contact@expressentrydrawsight.com). I can unsubscribe at any time.'}
   };
   window.SITE = SITE;
 
@@ -203,6 +207,42 @@
     }
     return selected;
   }
+  // ---------- follow links and email signup ----------
+  const FOLLOW = [
+    ['telegram', 'Telegram', '<path d="M21 4 3 11.5l6.5 2L11 20l3.2-4.2 4.8 3.7z M9.5 13.5 21 4"/>'],
+    ['facebook', 'Facebook', '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M15.5 8H14a2.5 2.5 0 0 0-2.5 2.5V21 M9 13h6"/>'],
+    ['instagram', 'Instagram', '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/>']
+  ];
+  function followHtml() {
+    const links = FOLLOW.filter(([key]) => /^https:\/\//.test(SITE.social[key] || '')).map(([key, name, icon]) =>
+      `<a href="${esc(SITE.social[key])}" rel="me noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg><span>${name}</span></a>`);
+    return links.length ? `<span class="follow-links">${links.join('')}</span>` : '';
+  }
+  function signupHtml(id) {
+    return `<form class="signup" method="post" action="/subscribe" data-signup>
+      <label for="${id}-email"><b>Get round alerts and weekly forecasts by email</b></label>
+      <div class="signup-row"><input id="${id}-email" type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"><button class="btn primary" type="submit">Sign up</button></div>
+      <p class="signup-hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+      <label class="signup-consent"><input type="checkbox" name="consent" value="yes" required> <span>${esc(SITE.consent.text)}</span></label>
+      <input type="hidden" name="v" value="${esc(SITE.consent.v)}"><input type="hidden" name="page" value="${esc(location.pathname)}">
+      <p class="signup-msg" role="status"></p>
+      <p class="small">We have not started sending yet. See <a href="privacy.html#email-alerts">what we keep and how to be removed</a>.</p></form>`;
+  }
+  // with JavaScript the form answers in place; without it, the same form posts and the server shows a short result page
+  document.addEventListener('submit', async e => {
+    const form = e.target.closest && e.target.closest('form[data-signup]');
+    if (!form || !window.fetch) return;
+    e.preventDefault();
+    const msg = $('.signup-msg', form), button = $('button', form);
+    button.disabled = true; msg.textContent = 'Sending…';
+    try {
+      const r = await fetch('/subscribe', {method: 'POST', body: new URLSearchParams(new FormData(form)), headers: {accept: 'application/json'}});
+      const j = await r.json();
+      msg.textContent = j.message;
+      if (j.ok) form.reset();
+    } catch (err) { msg.textContent = 'Could not sign up just now. Please try again later.'; }
+    button.disabled = false;
+  });
   function shell() {
     const page = document.body.dataset.page;
     const here = (location.pathname.split('/').pop() || 'index.html');
@@ -243,10 +283,19 @@
     next.className = 'wrap where-next'; next.setAttribute('aria-labelledby', 'wn-h');
     next.innerHTML = `<h2 id="wn-h">Where to next?</h2><div class="goal-grid">${picks.map(([h, t, d]) => `<a href="${esc(h)}"><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join('')}</div>`;
     const mainEl = document.querySelector('main'); if (mainEl) mainEl.after(next);
+    if (page === 'home' || page === 'forecasts') {
+      const follow = document.createElement('section');
+      follow.className = 'wrap follow-cta'; follow.setAttribute('aria-label', 'Round alerts');
+      follow.innerHTML = `<p><b>Get round alerts:</b> ${followHtml()} <a href="alerts.html">by email</a></p>`;
+      next.before(follow);
+    }
+    const followLinks = followHtml();   // the alerts page's follow section stays hidden until an address is set
+    $$('[data-follow]').forEach(el => { if (!followLinks) return; $$('[data-follow-links]', el).forEach(p => { p.innerHTML = followLinks; }); el.hidden = false; });
     const f = document.createElement('footer');
     f.innerHTML = `<div class="wrap"><div class="cols"><div class="disclaimer"><a class="footer-brand" href="index.html"><img src="assets/brand-mark.svg?v=202612150440" width="40" height="40" alt="" loading="lazy"><span><strong>${esc(SITE.name)}</strong><small>${esc(SITE.tagline)}</small></span></a><p><b>${esc(SITE.name)}</b> is an independent project. It is not affiliated with Immigration, Refugees and Citizenship Canada (IRCC) or the Government of Canada.
       Forecasts are estimates from statistical models and can be wrong. They are not immigration or legal advice. Official round results are published by IRCC on canada.ca.</p></div>
-      <nav class="footer-links" aria-label="About and policies"><b>About and policies</b><a href="about.html">About</a><a href="how.html">How it works</a><a href="privacy.html">Privacy and cookies</a><a href="#" id="ad-choices">Ad choices</a><a href="terms.html">Terms</a></nav></div></div>`;
+      <nav class="footer-links" aria-label="About and policies"><b>About and policies</b><a href="about.html">About</a><a href="how.html">How it works</a><a href="privacy.html">Privacy and cookies</a><a href="#" id="ad-choices">Ad choices</a><a href="terms.html">Terms</a><a href="alerts.html">Email alerts</a></nav></div>
+      <div class="footer-follow">${followHtml() ? `<p><b>Follow DrawSight</b> ${followHtml()}</p>` : ''}${$('form[data-signup]') ? '' : signupHtml('ft')}</div></div>`;
     document.body.append(f);
     $('#ad-choices', f).addEventListener('click', adChoices);
     data('meta').then(m => {
@@ -394,7 +443,7 @@
       if (navigator.sendBeacon) navigator.sendBeacon('/hit', JSON.stringify({e: event, p: page, s: sessionStorage.getItem('ds_src') || 'direct'}));
     } catch (e) {}
   }
-  window.DS = {count, simNote, SITE, $, $$, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvited, pInvitedRound, typeName, confLabel, Phi, DAYS, MON, wireTabs, headerHtml, nextCards};
+  window.DS = {count, simNote, followHtml, signupHtml, SITE, $, $$, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvited, pInvitedRound, typeName, confLabel, Phi, DAYS, MON, wireTabs, headerHtml, nextCards};
   document.addEventListener('DOMContentLoaded', () => {
     shell();
     count('view');

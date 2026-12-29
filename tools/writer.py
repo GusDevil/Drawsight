@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""The machine's own writer and checker. Off until the ANTHROPIC_API_KEY secret exists.
+"""The machine's own writer and checker. Off until the CLAUDE_CODE_OAUTH_TOKEN secret exists.
+
+Claude runs through Claude Code in headless mode (`claude -p`), signed in with the owner's Claude Pro subscription
+(token from `claude setup-token`, saved only as that secret), so there is no API bill; it shares the owner's Pro usage.
+Every call is text in, text out: no tools, no files, no commands. When Claude can't be used (usage limit, sign-in, refusal,
+any error) the run is recorded as skipped: nothing more is changed and template posting carries on without it.
+Models (.github/claude-models.env): the lighter CLAUDE_DAILY_MODEL writes drafts; CLAUDE_REVIEW_MODEL checks them, so
+the check is on a different model.
 
 Run by .github/workflows/writer.yml. Three jobs:
 1. Approvals: machine drafts wait in content/queue.json with approved=false and a `draft` issue. The owner labels the
@@ -15,7 +22,7 @@ Run by .github/workflows/writer.yml. Three jobs:
    unsupported or misleading. Any failure discards the draft. Caps: 4 drafts a week, 5 hold checks a run.
 Usage: writer.py [--dry-run]
 """
-import argparse, json, os, re, sys, urllib.error, urllib.request
+import argparse, json, os, re, subprocess, sys, tempfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -25,9 +32,11 @@ from facebook_post import LOW_SUPPLY, QUEUE_FILE, carousel_cards, day, demand_co
 from policy_watch import HOLD, REGISTER, alert, fetch, gh, page_lines, repo  # noqa: E402
 from work.model_lab.source_monitor import SOURCES  # noqa: E402
 
-API_URL = 'https://api.anthropic.com/v1/messages'
-WRITER_MODEL = os.environ.get('WRITER_MODEL', 'claude-opus-5-5')
-CHECKER_MODEL = os.environ.get('CHECKER_MODEL', 'claude-sonnet-5-5')   # a different model, so the check is independent
+CLAUDE = os.environ.get('CLAUDE_BIN', 'claude')   # Claude Code CLI; tests point this at a fake
+# Aliases, not dated IDs, so they follow current models. Defaults mirror .github/claude-models.env.
+WRITER_MODEL = os.environ.get('CLAUDE_DAILY_MODEL') or 'haiku'
+CHECKER_MODEL = os.environ.get('CLAUDE_REVIEW_MODEL') or 'default'   # a different model, so the check is independent
+USED = {}   # model setting -> the model Claude Code actually ran, to prove the two really differ
 AUTO_AFTER, DRAFTS_PER_WEEK, HOLD_CHECKS_PER_RUN = 20, 4, 5
 LABELS = {"Guide", "Myth or fact", "Stay safe", "What's changed", "What's coming"}
 IND = 'DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.'
@@ -46,16 +55,35 @@ SITE = {  # official source -> (our page that explains it, where the traffic goe
 
 # ---------- model calls ----------
 
-def ask(model, system, user, max_tokens=4000):
-    req = urllib.request.Request(API_URL, method='POST', data=json.dumps(
-        {'model': model, 'max_tokens': max_tokens, 'system': system, 'messages': [{'role': 'user', 'content': user}]}).encode(),
-        headers={'x-api-key': os.environ['ANTHROPIC_API_KEY'], 'anthropic-version': '2023-06-01', 'content-type': 'application/json'})
+class Skip(Exception):
+    """Claude can't be used this run (usage limit, sign-in, refusal, crash): stop Claude work, change nothing more."""
+
+
+def ask(model, system, user):
+    """One text-only answer from Claude Code headless, signed in by CLAUDE_CODE_OAUTH_TOKEN. Raises Skip on any failure."""
+    cmd = [CLAUDE, '-p', '--model', model, '--output-format', 'json', '--system-prompt', system,
+           '--tools', '', '--disallowedTools', '*',               # no tools at all, MCP included: it can't edit or run anything
+           '--strict-mcp-config', '--disable-slash-commands', '--permission-mode', 'dontAsk',
+           '--max-turns', '1', '--no-session-persistence']        # no --bare: bare mode ignores CLAUDE_CODE_OAUTH_TOKEN
+    env = {k: v for k, v in os.environ.items() if k not in ('ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN')}   # these outrank the Pro token
+    env['CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK'] = '1'   # fail rather than quietly swap to the checker's model
     try:
-        with urllib.request.urlopen(req, timeout=300) as r:
-            out = json.load(r)
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f'Claude API refused: HTTP {e.code} {e.read()[:300]!r}') from None
-    return ''.join(b.get('text', '') for b in out.get('content', []))
+        with tempfile.TemporaryDirectory() as cwd:   # empty folder: no repo hooks, CLAUDE.md or .mcp.json get loaded
+            r = subprocess.run(cmd, input=user, capture_output=True, text=True, timeout=300, cwd=cwd, env=env)
+        out = json.loads(r.stdout)
+    except (OSError, subprocess.TimeoutExpired, ValueError) as e:
+        raise Skip(f'Claude Code did not answer: {e}') from None
+    # usage limits and failed sign-ins come back as is_error with subtype "success"; the text is the error
+    if out.get('is_error') or out.get('subtype') != 'success' or out.get('stop_reason') == 'refusal' or r.returncode:
+        raise Skip(f"Claude Code ({model}): {out.get('subtype')} {out.get('stop_reason')} {str(out.get('result', ''))[:300]!r}")
+    mu = out.get('modelUsage') or {}
+    if mu: USED[model] = max(mu, key=lambda k: (mu[k] or {}).get('outputTokens', 0))
+    return out.get('result') or ''
+
+
+def independent():
+    """False when the writer and checker settings ran the same model (e.g. both resolved to the account default)."""
+    return WRITER_MODEL != CHECKER_MODEL and not (USED.get(WRITER_MODEL) and USED.get(WRITER_MODEL) == USED.get(CHECKER_MODEL))
 
 
 def parse_json(text):
@@ -140,8 +168,8 @@ IMPACT = ("You check whether a change on an official Government of Canada page m
 def impact(model, change, official, content):
     """(affected, statements, why) from one model; unverifiable answers count as affected."""
     try:
-        a = parse_json(ask(model, IMPACT, f"CHANGE (from the issue):\n{change[:6000]}\n\nOFFICIAL PAGE NOW:\n{official[:30000]}\n\nOUR CONTENT:\n{content[:12000]}", 1500))
-    except (ValueError, RuntimeError) as e:
+        a = parse_json(ask(model, IMPACT, f"CHANGE (from the issue):\n{change[:6000]}\n\nOFFICIAL PAGE NOW:\n{official[:30000]}\n\nOUR CONTENT:\n{content[:12000]}"))
+    except ValueError as e:   # an unreadable answer counts as affected; Skip (Claude unavailable) goes up and changes nothing
         return True, [], f'check failed: {e}'
     stmts = [s for s in a.get('statements', []) if isinstance(s, str)]
     if any(norm(s) not in norm(content) for s in stmts): return True, stmts, 'quoted words not found in our content'
@@ -179,11 +207,12 @@ def check_holds(queue, st, dry):
         for name, text, it in dependents(sources, queue):
             a, b = impact(WRITER_MODEL, i['body'], official, text), impact(CHECKER_MODEL, i['body'], official, text)
             verdicts.append((name, it, a[0] or b[0], a[1] + [s for s in b[1] if s not in a[1]], a[2] or b[2]))
+        if not independent(): raise Skip(f'writer and checker both ran {USED.get(WRITER_MODEL)}: set CLAUDE_DAILY_MODEL and CLAUDE_REVIEW_MODEL apart')
         hit = [v for v in verdicts if v[2]]
         stuck = [v for v in hit if v[1] is None]   # site pages and forecast posts can't be pulled automatically
         lines = [f"- {'AFFECTED' if v[2] else 'not affected'}: {v[0]}" + (f" — {v[4]}" if v[2] else '') +
                  ''.join(f"\n  > {s[:300]}" for s in v[3]) for v in verdicts] or ['- nothing relies on this source']
-        body = (f"Automatic re-check by the writer ({WRITER_MODEL} and {CHECKER_MODEL}, independently):\n\n" + '\n'.join(lines) +
+        body = (f"Automatic re-check by the writer ({USED.get(WRITER_MODEL, WRITER_MODEL)} and {USED.get(CHECKER_MODEL, CHECKER_MODEL)}, independently):\n\n" + '\n'.join(lines) +
                 ("\n\nBoth checks found nothing affected, so the hold is released." if not hit else
                  "\n\nAffected queued posts are pulled (approved=false) until rewritten and re-verified." +
                  (" Site pages or forecast posts are affected, so the hold stays until they are updated." if stuck else " The hold is released for everything else.")))
@@ -229,8 +258,9 @@ def draft_guide(queue, st, dry):
     d = parse_json(ask(WRITER_MODEL, WRITE, f"OFFICIAL PAGE ({source['url']}):\n{page[:40000]}\n\nEXISTING POSTS ON THIS PAGE:\n{existing}"))
     problems = check_draft(d, page) + ([f"tag already used: {d['tag']!r}"] if any(it['tag'] == d.get('tag') for it in queue) else [])
     if not problems:
-        c = parse_json(ask(CHECKER_MODEL, CHECK, f"OFFICIAL PAGE:\n{page[:40000]}\n\nPOST:\n{post_text(d)}", 1500))
+        c = parse_json(ask(CHECKER_MODEL, CHECK, f"OFFICIAL PAGE:\n{page[:40000]}\n\nPOST:\n{post_text(d)}"))
         if c.get('verdict') != 'pass' or c.get('problems'): problems = [f"checker: {p}" for p in c.get('problems', [])] or ['checker did not pass it']
+        elif not independent(): problems = [f'checker ran the same model as the writer ({USED.get(WRITER_MODEL)})']
     if problems:
         print(f"Writer: draft on {src} discarded:\n- " + '\n- '.join(problems)); st['drafts'].append(date.today().isoformat()); return None
     auto = st.get('streak', 0) >= AUTO_AFTER
@@ -243,7 +273,7 @@ def draft_guide(queue, st, dry):
     claims = '\n'.join(f"- {c['text']}\n  > {c['quote']}" for c in d['claims'])
     body = (f"{'Published automatically (20 approved in a row). Label `draft-rejected` to pull it.' if auto else 'Label this issue `draft-approved` to publish or `draft-rejected` to drop it.'}\n\n"
             f"**{item['tag']}**\n\n{item['caption']}\n\nCard points:\n" + '\n'.join(f'- {p}' for p in item['points']) +
-            f"\n\nClaims and the official words behind them ({source['url']}):\n{claims}\n\nPassed: word-for-word quotes, numbers, wording, card fit, and an independent check by {CHECKER_MODEL}.")
+            f"\n\nClaims and the official words behind them ({source['url']}):\n{claims}\n\nPassed: word-for-word quotes, numbers, wording, card fit, and an independent check by {USED.get(CHECKER_MODEL, CHECKER_MODEL)}.")
     if dry: print(f'Would queue and open an issue:\n{body}'); return None
     issue = gh('POST', f'/repos/{repo()}/issues', {'title': f"Draft guide: {item['title']}", 'body': body, 'labels': ['draft'] + (['draft-auto', 'draft-approved'] if auto else [])})
     item['draft_issue'] = issue['number']
@@ -259,21 +289,25 @@ def draft_guide(queue, st, dry):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--dry-run', action='store_true'); a = ap.parse_args()
-    if not os.environ.get('ANTHROPIC_API_KEY'):
-        print('Writer is off: no ANTHROPIC_API_KEY secret. Verified posts written in Claude sessions keep running.'); return 0
+    if not os.environ.get('CLAUDE_CODE_OAUTH_TOKEN'):
+        print('Writer is off: no CLAUDE_CODE_OAUTH_TOKEN secret. Template posts and verified posts keep running.'); return 0
     import machine_state
     st = machine_state.state('writer') if machine_state.available() else {}
     queue = json.loads(QUEUE_FILE.read_text())
     before = json.dumps(queue)
     for n in apply_approvals(queue, gh('GET', f'/repos/{repo()}/issues?labels=draft&state=all&per_page=50') or [], st):
         if not a.dry_run: gh('PATCH', f'/repos/{repo()}/issues/{n}', {'state': 'closed'})
-    check_holds(queue, st, a.dry_run)
-    log = post_log('facebook') or {}
-    if len(ready_items(queue, '', datetime.now(), 'facebook', log)) < LOW_SUPPLY:
-        try:
-            draft_guide(queue, st, a.dry_run)
-        except (ValueError, RuntimeError, KeyError, OSError) as e:
-            print('Writer: no draft this run:', e)
+    try:
+        check_holds(queue, st, a.dry_run)
+        log = post_log('facebook') or {}
+        if len(ready_items(queue, '', datetime.now(), 'facebook', log)) < LOW_SUPPLY:
+            try:
+                draft_guide(queue, st, a.dry_run)
+            except (ValueError, RuntimeError, KeyError, OSError) as e:
+                print('Writer: no draft this run:', e)
+    except Skip as e:   # not a failure: what finished before it is kept, the step it stopped changed nothing
+        print(f'::notice::Writer skipped the rest of this run: {e}')
+        st['last_skip'] = f"{datetime.now().isoformat(timespec='minutes')} {str(e)[:300]}"
     if json.dumps(queue) != before and not a.dry_run:
         QUEUE_FILE.write_text(json.dumps(queue, indent=2, ensure_ascii=False) + '\n'); print('Queue updated.')
     if machine_state.available() and not a.dry_run:

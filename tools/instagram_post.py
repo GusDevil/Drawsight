@@ -157,7 +157,8 @@ def main():
     ig, posted, media = None, '', []
     if ready:
         ig = ig_account(page, token)
-        media = graph('GET', f'{ig}/media', token, fields='id,caption,timestamp', limit=25).get('data', [])
+        # 50 covers the feed gate's 7 days: Reels are capped at 2 a day (round Reels aside), so 50 in a week means the feed is past its target
+        media = graph('GET', f'{ig}/media', token, fields='id,caption,timestamp,media_product_type', limit=50).get('data', [])
         posted = '\n'.join(m.get('caption', '') for m in media)
     todo = plan(a.site, posted, media, datetime.now(), text='caption', when='timestamp', platform='instagram', launch=a.launch)
     if not todo: print('Nothing new to post on Instagram.')
@@ -185,7 +186,7 @@ def main():
             print(e); failed += 1
     if ready:
         try:
-            answer_ig_comments(ig, token, graph('GET', ig, token, fields='username').get('username'), media, datetime.now(timezone.utc))
+            answer_ig_comments(ig, token, graph('GET', ig, token, fields='username').get('username'), media[:25], datetime.now(timezone.utc))
         except RuntimeError as e:  # comments never stop the posts
             print('Instagram comment handling stopped:', e)
     return 1 if failed else 0
