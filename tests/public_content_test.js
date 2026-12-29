@@ -167,7 +167,7 @@ const vm = require('node:vm');
     data: async name => name === 'scorecard'
       ? {backtest_summary: {}, live: [], backtest: [], notes: []}
       : {types: {}, pooled_small: {}},
-    esc: String, n0: String, n1: String, pct: String, typeName: String, lineChart: () => ''
+    esc: String, n0: String, n1: String, pct: String, typeName: String, fmtDate: String, lineChart: () => ''
   }};
   vm.runInNewContext(fs.readFileSync('site/assets/pages.js', 'utf8'), {window: recordWindow});
   await recordWindow.PAGES.record();
@@ -191,6 +191,7 @@ const vm = require('node:vm');
   assert.match(row(1), /at size 1000/);
   assert.equal((row(1).match(/Not comparable/g) || []).length, 2);
   assert.match(row(2), /-1/);
+  assert.match(main.innerHTML, /#1 CEC[\s\S]*?not comparable/);  // a call for another size is drawn but never scored as a hit
   assert.match(row(2), />Yes</);
   assert.doesNotMatch(row(2), /at size/);
   assert.match(row(3), /Not saved/);

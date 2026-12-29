@@ -987,6 +987,33 @@
   };
 
   // ---------- TRACK RECORD ----------
+  // One row per live call: our saved range (band), our call (tick) and IRCC's cutoff (dot), each on its own scale so
+  // a 400 French round and a 700 PNP round both stay readable. Calls made for another size are drawn but marked.
+  function liveCallsChart(rows, comparable) {
+    const calls = rows.filter(r => r.forecast != null && Number.isFinite(r.actual));
+    if (!calls.length) return '';
+    const W = 300, X0 = 10, X1 = 290;
+    const body = calls.map(r => {
+      const hasRange = r.low != null && r.high != null, ok = comparable(r);
+      const pts = [r.actual, r.forecast].concat(hasRange ? [r.low, r.high] : []);
+      const pad = Math.max(5, (Math.max(...pts) - Math.min(...pts)) * 0.25), a = Math.min(...pts) - pad, b = Math.max(...pts) + pad;
+      const X = v => X0 + (v - a) / (b - a) * (X1 - X0);
+      const inside = hasRange && r.actual >= r.low && r.actual <= r.high;
+      const verdict = !ok ? 'not comparable (forecast for another round size)' : !hasRange ? 'no saved range' : inside ? 'inside our range' : `outside our range by ${n1(r.actual < r.low ? r.low - r.actual : r.actual - r.high)}`;
+      const label = `Round #${r.round}, ${typeName(r.type)}: IRCC cutoff ${r.actual}, our call ${n1(r.forecast)}${hasRange ? `, range ${n0(r.low)} to ${n0(r.high)}` : ''}, ${verdict}`;
+      return `<div class="call-row"><p class="small"><b>#${r.round} ${esc(typeName(r.type))}</b>${r.date ? ` · ${esc(fmtDate(r.date, 'y'))}` : ''} · <span class="${!ok || !hasRange ? 'muted' : inside ? 'ok' : 'bad'}">${esc(verdict)}</span></p>
+        <svg class="chart" viewBox="0 -8 ${W} 56" role="img" aria-label="${esc(label)}"><line x1="${X0}" x2="${X1}" y1="22" y2="22" stroke="var(--line)"/>
+        ${hasRange ? `<rect x="${X(r.low)}" y="14" width="${Math.max(2, X(r.high) - X(r.low))}" height="16" rx="3" fill="var(--forecast-fill)" opacity="${ok ? .55 : .25}"/>` : ''}
+        <line x1="${X(r.forecast)}" x2="${X(r.forecast)}" y1="10" y2="34" stroke="var(--forecast)" stroke-width="3"${ok ? '' : ' stroke-dasharray="3 2"'}/>
+        <circle cx="${X(r.actual)}" cy="22" r="6" fill="var(--confirmed)" stroke="var(--surface)" stroke-width="2"/>
+        <text x="${X(r.actual)}" y="44" text-anchor="${X(r.actual) < 40 ? 'start' : X(r.actual) > 260 ? 'end' : 'middle'}">IRCC ${r.actual}</text>
+        <text x="${X(r.forecast)}" y="7" text-anchor="${X(r.forecast) < 40 ? 'start' : X(r.forecast) > 260 ? 'end' : 'middle'}" style="fill:var(--forecast)">Our call ${n1(r.forecast)}</text></svg></div>`;
+    }).join('');
+    return `<h3>Each live call against IRCC's cutoff</h3><div class="call-rows">${body}</div>
+      <div class="legend"><span><span class="key" style="background:var(--forecast-fill)"></span>Our saved range</span><span><span class="key" style="background:var(--forecast)"></span>Our call</span><span><span class="key" style="background:var(--confirmed);border-radius:50%"></span>IRCC cutoff</span></div>
+      <p class="small muted">Each row has its own points scale. Misses are shown as they happened; the table above has the same numbers.</p>`;
+  }
+  P.liveCallsChart = liveCallsChart;
   P.record = async function () {
     const [sc, fc] = await Promise.all([data('scorecard'), data('forecasts')]);
     const main = $('#main');
@@ -997,6 +1024,7 @@
     main.innerHTML = `<div class="wrap"><h1>Track record</h1>
       <p class="lede">Compare saved live calls with confirmed rounds, misses included. Backtests are retrospective re-runs, not live calls; historical publication times and some input vintages have not been independently verified.</p>
       <h2>Live calls</h2>${sc.live.filter(r => r.forecast != null).length ? `<div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Round</th><th>Type</th><th class="r">Invited</th><th class="r">Actual</th><th class="r">Our call</th><th class="r">Range</th><th class="r">Miss</th><th>Inside range?</th><th>Saved</th></tr></thead><tbody>${sc.live.filter(r => r.forecast != null).map(r => `<tr><td>#${r.round}</td><td>${esc(typeName(r.type))}</td><td class="r num">${n0(r.size)}</td><td class="r num"><b>${r.actual}</b></td><td class="r num">${n1(r.forecast)}${r.size_used && !sameForecastSize(r.size_used, r.size) ? `<br><span class="small muted">at size ${n0(+r.size_used)}</span>` : ''}</td><td class="r num">${r.low != null && r.high != null ? `${n0(r.low)}–${n0(r.high)}` : 'Not saved'}</td><td class="r num">${comparable(r) && Number.isFinite(r.error) ? `${r.error > 0 ? '+' : ''}${n1(r.error)}` : 'Not comparable'}</td><td>${!comparable(r) ? 'Not comparable' : r.in_range === true || r.in_range === 'True' ? '<span class="ok">Yes</span>' : r.in_range === false || r.in_range === 'False' ? '<span class="bad">No</span>' : 'Not available'}</td><td class="small">${esc(String(r.made_at).slice(0, 10))}</td></tr>`).join('')}</tbody></table></div>` : '<p>No live calls scored yet.</p>'}
+      ${liveCallsChart(sc.live, comparable)}
       <p class="small muted">Comparisons require the actual invitation size or a size-independent forecast, and no scenario selected using later events. The live record is short because the current models started on Oct 28, 2026.</p>
       <h2>Backtests by round type</h2><div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Type</th>${yrs.map(y => `<th class="r">${y}: average miss</th><th class="r">${y}: within 5</th><th class="r">${y}: rounds</th>`).join('')}</tr></thead><tbody>${types.map(t => `<tr><td>${esc(typeName(t))}</td>${yrs.map(y => { const s = sc.backtest_summary[y][t]; return s ? `<td class="r num">${n1(s.mae)}</td><td class="r num">${pct(s.within5)}</td><td class="r num">${s.n}</td>` : '<td></td><td></td><td></td>'; }).join('')}</tr>`).join('')}</tbody></table></div>
       <p class="small muted">These backtests are of the statistical ensemble (the bt25 walk-forward), not of the headline method each type uses; every method is compared in the next table. Small samples cannot establish reliable accuracy. Blank cells mean no backtest result for that category and year.</p>

@@ -1,7 +1,10 @@
 /* Interactive summaries of published rounds; no forecasts or personal data. */
 (function () {
   'use strict';
-  const {data, esc, fmtDate, n0, n1, typeName, $} = window.DS;
+  const {data, esc, fmtDate, n0, n1, typeName, $, lineChart, barsChart} = window.DS;
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  // Validated pair (dataviz validator, light surface): blue #2555A4 and amber #8A5700; the second is also dashed and hollow
+  const SERIES = ['#2555A4', '#8A5700'];
   const P = window.PAGES = window.PAGES || {};
 
   function summarize(rounds, type, year) {
@@ -17,6 +20,44 @@
     };
   }
   P.summarizeDraws = summarize;
+
+  // Invitations per month for one round type: the chosen year's months, or the 12 months ending with the latest round.
+  // Months with no round stay in the list (an honest gap, not a dropped bar).
+  function monthly(rounds, type, year) {
+    const last = rounds.reduce((m, r) => r.date > m ? r.date : m, '');
+    if (!last) return [];
+    const end = year ? (year === last.slice(0, 4) ? last.slice(0, 7) : year + '-12') : last.slice(0, 7);
+    const months = [];
+    for (let y = +end.slice(0, 4), m = +end.slice(5, 7); months.length < (year ? +end.slice(5, 7) : 12); m--) {
+      if (m === 0) { m = 12; y--; }
+      months.unshift(`${y}-${String(m).padStart(2, '0')}`);
+    }
+    return months.map(key => {
+      const inMonth = rounds.filter(r => r.type === type && r.date.slice(0, 7) === key);
+      const known = inMonth.every(r => Number.isFinite(r.size));
+      return {month: key, rounds: inMonth.length, invitations: known ? inMonth.reduce((sum, r) => sum + r.size, 0) : null};
+    });
+  }
+  P.monthlyInvitations = monthly;
+  const monthName = key => `${MONTHS[+key.slice(5, 7) - 1]} ${key.slice(0, 4)}`;
+
+  function chartsHtml(rounds, summaries, year) {
+    const withCutoffs = summaries.map(s => ({...s, scored: s.rounds.filter(r => Number.isFinite(r.cutoff)).slice().reverse()})).filter(s => s.scored.length > 1);
+    const names = summaries.map(s => typeName(s.type)).join(' and ');
+    const line = withCutoffs.length ? `<h2>Cutoffs over time</h2>${lineChart(withCutoffs.map((s, i) => ({
+      name: withCutoffs.length > 1 ? typeName(s.type) : '', color: SERIES[i], dash: i === 1, hollow: i === 1,
+      points: s.scored.map(r => ({x: r.date, y: r.cutoff, label: `${r.cutoff} (${n0(r.size)} invited, round #${r.n})`}))
+    })), {h: 240, label: `Lowest CRS score invited in each ${names} round${year ? ' in ' + year : ''}. Every value is in the matching rounds table below.`})}` : '';
+    const bars = summaries.map(s => {
+      const rows = monthly(rounds, s.type, year);
+      if (!rows.some(r => r.rounds)) return '';
+      const title = `${typeName(s.type)}: invitations by month, ${year || 'last 12 months'}`;
+      return `<h3>${esc(title)}</h3>${barsChart(rows.map(r => ({label: monthName(r.month), value: r.invitations || 0,
+        text: r.rounds ? (r.invitations == null ? 'Not published' : n0(r.invitations)) : 'No round'})), {label: title, labelW: 84})}
+        <details class="small"><summary>Show as a table</summary><div class="tbl" role="region" aria-label="${esc(title)}, table" tabindex="0"><table><thead><tr><th>Month</th><th class="r">Rounds</th><th class="r">Invitations</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(monthName(r.month))}</td><td class="r num">${r.rounds}</td><td class="r num">${r.rounds ? (r.invitations == null ? 'Not published' : n0(r.invitations)) : '—'}</td></tr>`).join('')}</tbody></table></div></details>`;
+    }).join('');
+    return line + (bars ? `<h2>Invitations by month</h2>${bars}` : '');
+  }
 
   P.explore = async function () {
     const rounds = await data('rounds');
@@ -51,7 +92,7 @@
       const list = [...new Map(summaries.flatMap(s => s.rounds).map(r => [r.n, r])).values()]
         .sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n);
       $('#draw-count').textContent = `${list.length} matching round${list.length === 1 ? '' : 's'}.`;
-      $('#draw-results').innerHTML = `<div class="explorer-summary">${cards}</div><h2>Matching rounds</h2>
+      $('#draw-results').innerHTML = `<div class="explorer-summary">${cards}</div>${chartsHtml(rounds, summaries, year.value)}<h2>Matching rounds</h2>
         ${list.length ? `<div class="tbl" role="region" aria-label="Data table, scroll horizontally for more columns" tabindex="0"><table><thead><tr><th>Round</th><th>Date</th><th>Category</th><th class="r">Invitations</th><th class="r">Cutoff</th></tr></thead><tbody>${list.map(r => `<tr><td>#${n0(r.n)}</td><td>${esc(fmtDate(r.date, 'y'))}</td><td>${esc(typeName(r.type))}</td><td class="r num">${r.size == null ? '—' : n0(r.size)}</td><td class="r num">${r.cutoff == null ? '—' : n0(r.cutoff)}</td></tr>`).join('')}</tbody></table></div>` : '<p>No matching rounds were found.</p>'}`;
     };
     [first, second, year].forEach(el => el.addEventListener('change', draw));
