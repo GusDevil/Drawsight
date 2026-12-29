@@ -384,6 +384,11 @@ Licences (checked 2026-12-28):
   bill), the machine's writer (`tools/writer.py`) also drafts from official page text with automatic quote, number,
   wording and fit checks plus an independent model check, and re-checks paused content. Models: `.github/claude-models.env`
   (lighter CLAUDE_DAILY_MODEL writes, CLAUDE_REVIEW_MODEL checks). A usage limit or sign-in error skips the run cleanly.
+  C$0 holds only while usage credits (extra usage) stay off in Claude's Settings > Usage: when on, Claude Code use past
+  the plan's limits bills at standard API rates (Anthropic help centre, read 2026-12-29). The call runs with no tools,
+  in an empty folder, with hooks off (`--settings '{"disableAllHooks": true}'`, which outranks user settings: Claude Code
+  hooks and settings docs, read 2026-12-29); an answer that doesn't name the model that ran, isn't a JSON object or
+  comes from the same model as its pair's other half skips the run.
 
 ## Draw-cycle posts and Meta's Page-assistant suggestions (owner's plan, Phase 3; Dec 29, 2026)
 
