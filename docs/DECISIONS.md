@@ -279,6 +279,61 @@ Daily rhythm (Toronto time; hourly runs post at :23):
 - Evergreen rotation: items marked `evergreen` (timeless guides; not news or year-named titles) may run again 8 weeks
   after their last run on that platform, only while their sources are unchanged (policy holds apply).
 
+## Motion Reels: voice, music, animation (Phase 5; owner's stack, approved 2026-12-28)
+
+Ian's words: "Animation: Remotion is free for you as a team of 3 or fewer. Rendering: on GitHub. It's free if the code
+is in a public repository. Voice: Kokoro or Piper, run inside the machine with no outside AI. Each voice has its own
+licence, so the machine should use only voices whose licence allows commercial use. Music: machine."
+
+- What: `tools/motion_reel.py` makes the week's forecast as a ~30-35 s Reel (first template; the afternoon "Express
+  Entry chances" Reel, which on an outlook Monday is the week outlook). Hook on screen from frame 0 (likeliest round
+  and its chance), then every kind of round with its chance, expected cutoff and size (4 per page; numbers count up,
+  bars fill, rows slide in), then the DrawSight end card. Voice reads a script made from the same numbers (template
+  now; `script()` holds the slot where Claude will write it, and `check()` refuses any number not in the forecast and
+  any script without IRCC as the source and "not immigration advice"). Captions on screen follow the voice: each
+  sentence is voiced on its own, so its start and end are exact; within a sentence, words are timed by letters.
+- Layout: `video/src/layout.json` (shared by the Remotion composition and the tests): all text between y 290 and
+  1240 of 1920 (Reels safe area: clear of the top 14% and bottom 35%), captions clear of the right-hand buttons
+  (x <= 900). Brand: INK #0F2347, GOLD #DCA744, PAPER #F7F5F0, Atkinson Hyperlegible from `site/assets/fonts`.
+- Output meets the same Meta specs as `tools/reels.py` (final ffmpeg encode: H.264 high 4:2:0, 30 fps, GOP 2 s,
+  AAC stereo 48 kHz 128 kbps, moov first). Audio: music ~14 LU under the voice and ducked further while it speaks
+  (sidechain), whole mix -14 LUFS, true peak under -1.5 dBTP.
+- Switch: GitHub repository variable `MOTION_REELS` = `on`. Off by default: Ian watches the first Reel before any
+  posts. `MOTION_MUSIC` (calm, upbeat, building, off) overrides the mood while Ian chooses; by default calm for
+  guides and next week, upbeat for round results, building for "likely this week" (`tools/music.py` MOOD_FOR).
+- Never stops posting: any failure (voice model missing, render error, the 6-minute budget `MOTION_BUDGET`) and the
+  silent card Reel goes out instead. One render per run serves Facebook, Instagram and YouTube (cache in /tmp).
+  The tools are set up in `social.yml` only when the switch is on and in the Reel's hours (15:00-16:59) or on a
+  manual run; node_modules (with Remotion's browser) and the voice model are cached. Measured on a 4-core machine:
+  ~1.5-2 min a Reel (voice ~20 s, music ~20 s, frames ~60 s, encode ~10 s).
+- AI label: Instagram's Help Center (help.instagram.com/761121959519495, read 2026-12-28): "Meta requires you to
+  label content you share that has photorealistic video or realistic-sounding audio" made or altered with AI;
+  labelled posts show "Made with AI"/"AI info". No Graph API field to set that label was found in the IG media
+  reference or the Instagram Platform changelog (2026-12-28), so the label is on screen ("AI VOICE" and "Voice:
+  AI-generated." on the end card) and in the caption ("Narration in DrawSight videos is AI-generated."). YouTube
+  uploads with an AI voice set `containsSyntheticMedia` (we label when unsure). To check by hand after the first
+  post: whether Meta asks for its own label in the app.
+- Opening A/B (Phase 2): `tools/variants.py`. The week Reel has 3 openings (A chance, B "Next round?", C cutoff); a
+  carousel item may carry `hooks` (2 more cover lines, written and verified with it). Openings rotate by day, so every
+  platform shows the same one that day; the one used is saved with the post (`state/variants.json`) and the weekly
+  social report compares openings within a series. Nothing is adopted automatically.
+- Instagram trial reels: Meta's changelog (2025-12-03, all versions): "Introducing Trial Reels Support in Instagram API
+  with Facebook Login ... trial_params is optional and part of the create media endpoint" (graduation_strategy MANUAL or
+  SS_PERFORMANCE). Instagram's Help Center sets a follower minimum for trial reels (200 for professional accounts, as
+  reported 2026-12-28); our account's eligibility is not confirmed, so trial reels are not used yet.
+
+Licences (checked 2026-12-28):
+- Remotion 4.0.552 (`video/package.json`, pinned): remotion.dev licence (github.com/remotion-dev/remotion/blob/main/LICENSE.md):
+  free for individuals, for-profit organizations with up to 3 employees, and non-profits, "non-commercially or
+  commercially for the purpose of creating videos and images". A company licence is needed past 3 people.
+- Kokoro-82M v1.0 (huggingface.co/hexgrad/Kokoro-82M): Apache-2.0; "trained exclusively on permissive/non-copyrighted
+  audio data". Voice `af_heart` (grade A, the best in VOICES.md; the voices ship with the Apache-2.0 model). Run as ONNX
+  with kokoro-onnx 0.4.9 (MIT, github.com/thewh1teagle/kokoro-onnx; model files from its release model-files-v1.0,
+  SHA-256 checked before use).
+- Piper (not used): each voice has its own MODEL_CARD; e.g. en_US-lessac's dataset licence is the Blizzard 2013 Lessac
+  licence (not cleared for commercial use), en_US-ljspeech's dataset is public domain. Kokoro sounds more natural.
+- Music: made in code by `tools/music.py` (numpy synthesis; no samples), so no rights to clear.
+
 ## How the brain works today (and what is still to build)
 
 - Listens: IRCC news feed (hourly, every day), 39 official pages (daily text diffs), comments on our own posts.

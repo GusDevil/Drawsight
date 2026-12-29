@@ -113,6 +113,8 @@ class QueueContent(unittest.TestCase):
                 cards = carousel_cards(it)
                 self.assertEqual(len(cards), len(it['slides']) + 1)
                 self.assertLessEqual(len(cards), 10)   # Instagram carousels hold at most 10
+            for h in it.get('hooks', []):   # alternative openings (A/B) fit the cover too
+                self.assertTrue(explainer_card({**it, 'points': [h]}).startswith(b'\x89PNG'), it['tag'])
             known = {t for t, _ in DEMAND_TOPICS}
             self.assertTrue(it.get('topics') and set(it['topics']) <= known, it['tag'])
 

@@ -3,7 +3,8 @@
 
 A Reel is the carousel's cards, one after another, on a 9:16 frame, with every line of text inside the area that
 both Reels (clear of the top 14% and bottom 35%) and the 4:5 feed preview show. Each card stays on screen long
-enough to read. The sound track is silent (no music rights to manage); text is the message.
+enough to read. The sound track is silent (no music rights to manage); text is the message. These are the fallback:
+when MOTION_REELS is on, the week's forecast Reel is a motion Reel with voice and music (tools/motion_reel.py).
 Specs met (Meta, checked 2026-12-26): MP4 with the moov atom first, H.264 4:2:0, closed GOP of 2 s, 30 fps,
 1080x1920, AAC stereo 48 kHz 128 kbps, 3-90 seconds (Facebook Page reels; Instagram allows longer).
 """

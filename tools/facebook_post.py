@@ -315,8 +315,10 @@ def video_events(week, rounds, scorecard, posted_text, now):
                        "\nEvery category and your score's chances are in the first comment.\nChances are DrawSight estimates from the timing of IRCC's past rounds; "
                        "IRCC does not announce round dates. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
             cards = lambda items=items, wk=wk: chance_cards('Chances this week' if draw else 'Chances next week', f"Week of {day(wk['monday'])}", items)
-            out.append((tag, caption, lambda c=cards, items=items: {'video': with_end_card(c() if isinstance(c(), list) else [c()],
-                        [12] * len(range(0, len(items), 4)), day(today))}, HOME + 'forecasts.html'))
+            if motion_on(): caption += '\nNarration in DrawSight videos is AI-generated.'   # Meta: label realistic-sounding AI audio
+            out.append((tag, caption, lambda c=cards, items=items, wk=wk, draw=draw, tag=tag: week_video(
+                tag, 'This week in Express Entry' if draw else 'Next week in Express Entry', wk, items, 'this_week' if draw else 'next_week', c, today, now),
+                HOME + 'forecasts.html'))
     calls = {c['round']: c for c in (scorecard or {}).get('live', [])}
     for r in rounds:
         if date.fromisoformat(r['date']) >= now.date() - timedelta(days=RECENT_DAYS) and re.search(rf"Round #{r['n']}\b", posted_text) \
@@ -329,6 +331,21 @@ def video_events(week, rounds, scorecard, posted_text, now):
             tag, caption, cards, link = board[0]
             out.append(('Video: ' + tag, 'Video: ' + caption, lambda c=cards: {'video': with_end_card(c(), [14] * len(c()), day(today))}, link))
     return out
+
+
+def motion_on():
+    from motion_reel import enabled
+    return enabled()
+
+
+def week_video(tag, label, wk, items, kind, cards, today, now):
+    """The week's chances as a Reel: the motion Reel (voice, music; tools/motion_reel.py) when switched on and it renders
+    in time, otherwise the silent card Reel, so the Reel always goes out."""
+    from motion_reel import week_reel
+    video = week_reel(tag, label, f"Week of {day(wk['monday'])}", items, kind, now)
+    if video: return {'video': video, 'ai_voice': True}
+    c = cards(); c = c if isinstance(c, list) else [c]
+    return {'video': with_end_card(c, [12] * len(c), day(today))}
 
 
 def after_round(week, rounds, posted_text, now):
@@ -543,14 +560,23 @@ def reel_video(it):
         return with_end_card(quiz_cards(it), [len(f"{it['title']} {' '.join(it['options'])}".split()) + 8, len(it['explanation'].split())], it['checked'])
     if not it.get('slides'):
         return with_end_card([explainer_card(it)], [len(f"{it['title']} {' '.join(it['points'])}".split())], it['checked'])
-    texts = [f"{it['title']} {it.get('hook', '')}"] + [f"{sl['title']} {' '.join(sl['points'])}" for sl in it['slides']]
-    cover = explainer_card({**it, 'points': [re.sub(r'\s*Swipe[^.]*\.', '', it.get('hook') or '').strip() or it['title']]})   # no "swipe" in a video
+    hook = cover_hook(it)
+    texts = [f"{it['title']} {hook or ''}"] + [f"{sl['title']} {' '.join(sl['points'])}" for sl in it['slides']]
+    cover = explainer_card({**it, 'points': [re.sub(r'\s*Swipe[^.]*\.', '', hook or '').strip() or it['title']]})   # no "swipe" in a video
     return with_end_card([cover] + carousel_cards(it)[1:], [len(t.split()) for t in texts], it['checked'])
+
+
+def cover_hook(it, now=None):
+    """The cover's line. An item may carry `hooks` (2 more openings, written and verified with it): then the openings
+    rotate by day and the one used is recorded with the post (A/B test of opening cards, by series = label)."""
+    if not it.get('hooks'): return it.get('hook')
+    import variants
+    return variants.pick(it['tag'], it['label'], [it.get('hook')] + list(it['hooks']), now or datetime.now())[1]
 
 
 def carousel_cards(it):
     n = len(it['slides'])
-    cover = {**it, 'points': [it.get('hook') or 'Swipe for the details']}   # a cover, so slide 1 never repeats the summary
+    cover = {**it, 'points': [cover_hook(it) or 'Swipe for the details']}   # a cover, so slide 1 never repeats the summary
     return [explainer_card(cover)] + [explainer_card({'label': f"{it['label']}  ·  {i}/{n}", 'title': sl['title'], 'points': sl['points'],
                                                    'checked': it['checked']}) for i, sl in enumerate(it['slides'], 1)]
 
@@ -653,6 +679,8 @@ def learned_rules():
 
 def after_post(tag, platform='facebook'):
     """Record a planned post in the durable log; remember what a next-week forecast said, so tomorrow's can say what changed."""
+    import variants
+    variants.record(tag, date.today().isoformat())   # the opening this post used (A/B), for social_report.py
     if tag.startswith("Next week's forecast") and _desk_values.get('next_week'):
         forecast_history(datetime.now(), save=_desk_values['next_week'])
     queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
