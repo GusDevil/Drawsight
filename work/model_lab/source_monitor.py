@@ -122,6 +122,12 @@ SOURCES = (
         "format": "html",
     },
     {
+        "id": "ircc_measures",
+        "topic": "time-limited measure for 2027: workers and humanitarian cohorts",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/immigration-system/measures.html",
+        "format": "html",
+    },
+    {
         "id": "ircc_representative_penalties",
         "topic": "penalties for unauthorized paid immigration advice",
         "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/partners-service-providers/break-rules-advice-representation.html",

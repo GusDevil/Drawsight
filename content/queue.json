@@ -581,18 +581,19 @@
     "points": [
       "Announced with the 2027-2029 levels plan on November 5, 2026",
       "Up to 200,000 people already living in Canada, in two cohorts",
-      "Workers cohort: up to 100,000, identified by provinces and territories",
-      "IRCC has not published the full rules yet"
+      "Workers outside Quebec: up to 100,000, with provinces and territories",
+      "Humanitarian cohort: up to 100,000. No separate application needed"
     ],
-    "caption": "Up to 200,000 people in Canada may get a path to PR in 2027\nWith the 2027-2029 levels plan, IRCC announced a time-limited measure to help up to 200,000 people already living in Canada become permanent residents in 2027, in a workers cohort and a humanitarian cohort. The rules are not published yet.\nThe details and IRCC's official links are in the first comment.\nSource: IRCC on canada.ca. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "caption": "Up to 200,000 people in Canada may get a path to PR in 2027\nWith the 2027-2029 levels plan, IRCC announced a time-limited measure to help up to 200,000 people already living in Canada become permanent residents in 2027, up to 100,000 in a workers cohort, worked out with provinces and territories, and up to 100,000 in a humanitarian cohort. IRCC says people don't need to apply separately or take extra steps to be considered.\nThe details and IRCC's official links are in the first comment.\nSource: IRCC on canada.ca. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
     "link": "whats-changed.html#levels-2027-2029",
     "sources": [
       "ircc_levels",
       "ircc_levels_supplementary_2027",
+      "ircc_measures",
       "ircc_news"
     ],
     "after": "2026-12-26",
-    "checked": "Dec 25, 2026",
+    "checked": "Dec 29, 2026",
     "approved": true,
     "priority": 4,
     "topics": [
