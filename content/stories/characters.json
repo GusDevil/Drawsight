@@ -1,0 +1,96 @@
+{
+  "about": "Example candidates for DrawSight's story posts (tools/stories.py). Every one is made up: each card and caption says 'Example: not a real person'. Scores come from the site's own CRS calculator (site/assets/crs.js) on the date below; tests/stories_test.py re-runs the calculator so the numbers can't drift. Ages and years of work are fixed numbers, so the scores don't change as the calendar moves.",
+  "label": "Example: not a real person",
+  "scored_on": "2026-12-29",
+  "checked": {
+    "crs_grid": {"source": "ircc_crs_criteria", "page": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/crs-criteria.html", "checked": "2026-12-29", "page_modified": "2026-11-03", "note": "Grid as in force from November 3, 2026 (Labour Market Integration factor); matches site/assets/crs.js."},
+    "categories": {"source": "ircc_category_selection", "page": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations/category-based-selection.html", "checked": "2026-12-29", "page_modified": "2026-11-18", "note": "10 categories; NOC codes used here (31301, 21300, 72106) are on site/data/categories_2026.json, taken from this page."}
+  },
+  "characters": [
+    {
+      "id": "amara", "name": "Amara", "role": "registered nurse", "role_short": "nurse", "noc": "31301", "pool": "a nurse in healthcare, working in Canada",
+      "feeling": "waiting on round day",
+      "profile": {"spouse": "none", "age": 29, "edu": "bach", "lang1": {"lang": "en", "clb": [9, 9, 9, 9]}, "cdnWork": {"years": 1}, "frnYears": 2},
+      "profile_lines": ["Registered nurse, age 29, single", "Bachelor's degree", "English: CLB 9 in all 4 abilities", "1 year of work in Canada, 2 abroad"],
+      "crs": 470, "sections": {"core": 394, "trans": 76, "add": 0},
+      "category": {"id": "Healthcare", "name": "Healthcare and social services", "fact": "cat_12_months", "line": "Registered nurses (NOC 31301) are on IRCC's healthcare list"},
+      "program": "Canadian Experience Class",
+      "rounds": ["Healthcare", "CEC"],
+      "what_if": {"label": "CLB 10 in all 4 abilities", "change": {"lang1": {"lang": "en", "clb": [10, 10, 10, 10]}}, "crs": 482},
+      "beats": [
+        {"title": "Meet Amara (example)", "points": ["{profile_lines}"], "next": "what the healthcare category asks for"},
+        {"title": "What the healthcare category asks", "points": ["12 months of full-time work (or the same part-time) in the past 3 years", "In one occupation on IRCC's list, in Canada or abroad", "{category_line}", "Plus one of the 3 Express Entry programs"], "next": "round day, and the wait"},
+        {"title": "Round day and the wait", "points": ["{latest_line:Healthcare}", "Amara's example score: {crs}, {vs_latest:Healthcare}", "A round's cutoff is only known when IRCC publishes it"], "next": "what could change Amara's score"},
+        {"title": "What could change Amara's score", "points": ["{what_if_label}: {what_if_crs} points (+{gain})", "Points from the DrawSight calculator, on IRCC's grid", "Test results must be under 2 years old"], "next": "a new example"}
+      ]
+    },
+    {
+      "id": "luc", "name": "Luc", "role": "French speaker applying from abroad", "role_short": "French speaker", "noc": null, "pool": "a French speaker, applying from abroad",
+      "feeling": "the relief of an invitation",
+      "profile": {"spouse": "none", "age": 29, "edu": "2yr", "lang1": {"lang": "fr", "clb": [9, 9, 9, 9]}, "lang2": {"lang": "en", "clb": [5, 5, 5, 5]}, "frnYears": 3},
+      "profile_lines": ["Age 29, single, applying from abroad", "French: NCLC 9 in all 4 abilities", "English: CLB 5 in all 4 abilities", "Two-year college diploma, 3 years of work"],
+      "crs": 461, "sections": {"core": 336, "trans": 75, "add": 50},
+      "category": {"id": "French", "name": "French-language proficiency", "fact": "french_nclc7", "line": "IRCC asks for NCLC 7 or higher in all 4 abilities"},
+      "program": "Federal Skilled Worker",
+      "rounds": ["French"],
+      "what_if": {"label": "English at CLB 7 in all 4 abilities", "change": {"lang2": {"lang": "en", "clb": [7, 7, 7, 7]}}, "crs": 469},
+      "beats": [
+        {"title": "Meet Luc (example)", "points": ["{profile_lines}"], "next": "what the French category asks for"},
+        {"title": "What the French category asks", "points": ["NCLC 7 or higher in all 4 abilities", "On an approved French test", "Plus one of the 3 Express Entry programs", "French skills add {add} points on Luc's score"], "next": "round day"},
+        {"title": "Round day", "points": ["{latest_line:French}", "Luc's example score: {crs}, {vs_latest:French}", "A round's cutoff is only known when IRCC publishes it"], "next": "what an invitation starts"},
+        {"title": "What an invitation starts", "points": ["IRCC: an invitation is valid for 60 days", "A complete application goes in within that time", "Test results must still be under 2 years old", "Not used or declined in time: it expires"], "next": "a new example"}
+      ]
+    },
+    {
+      "id": "mei", "name": "Mei", "role": "former international student", "role_short": "former student", "noc": null, "pool": "an international student who graduated in Canada",
+      "feeling": "missing by a few points",
+      "profile": {"spouse": "none", "age": 26, "edu": "two", "lang1": {"lang": "en", "clb": [10, 10, 10, 10]}, "cdnWork": {"years": 2}, "frnYears": 0, "cdnEdu": "1yr"},
+      "profile_lines": ["Age 26, single, studied in Canada", "Two-year college program in Canada", "Bachelor's degree from abroad before that", "English CLB 10; 2 years of work in Canada"],
+      "crs": 492, "sections": {"core": 427, "trans": 50, "add": 15},
+      "category": {"id": "CEC", "name": "Canadian Experience Class", "fact": "cec_1_year", "line": "No category fits; the Canadian Experience Class program does"},
+      "program": "Canadian Experience Class",
+      "rounds": ["CEC"],
+      "what_if": {"label": "French at NCLC 7 in all 4 abilities", "change": {"lang2": {"lang": "fr", "clb": [7, 7, 7, 7]}}, "crs": 554},
+      "beats": [
+        {"title": "Meet Mei (example)", "points": ["{profile_lines}"], "next": "which work counts"},
+        {"title": "Which work counts", "points": ["1 year of skilled work in Canada in the past 3 years", "That's 1,560 hours (30 hours a week)", "Work while studying full time doesn't count", "Co-op terms don't count either"], "next": "round day"},
+        {"title": "Round day, so close", "points": ["{latest_line:CEC}", "Mei's example score: {crs}, {vs_latest:CEC}", "Cutoffs change from round to round"], "next": "what could change Mei's score"},
+        {"title": "What could change Mei's score", "points": ["{what_if_label}: {what_if_crs} points (+{gain})", "Points from the DrawSight calculator, on IRCC's grid", "Test results must be under 2 years old"], "next": "a new example"}
+      ]
+    },
+    {
+      "id": "daniel", "name": "Daniel", "role": "civil engineer applying from abroad", "role_short": "civil engineer", "noc": "21300", "pool": "someone applying from abroad",
+      "feeling": "saving for funds",
+      "profile": {"spouse": "accompanying", "age": 34, "edu": "mast", "lang1": {"lang": "en", "clb": [9, 9, 9, 9]}, "frnYears": 3, "sp": {"edu": "bach", "lang": {"lang": "en", "clb": [7, 7, 7, 7]}}},
+      "profile_lines": ["Civil engineer, age 34, applying from abroad", "Master's degree, 3 years of work abroad", "English: CLB 9 in all 4 abilities", "Married; partner coming too (CLB 7)"],
+      "crs": 437, "sections": {"core": 317, "spouse": 20, "trans": 100, "add": 0},
+      "category": {"id": "STEM", "name": "STEM occupations", "fact": "cat_12_months", "line": "Civil engineers (NOC 21300) are on IRCC's STEM list"},
+      "program": "Federal Skilled Worker",
+      "rounds": ["STEM"],
+      "what_if": {"label": "Partner at CLB 9 in all 4 abilities", "change": {"sp": {"edu": "bach", "lang": {"lang": "en", "clb": [9, 9, 9, 9]}}}, "crs": 445},
+      "beats": [
+        {"title": "Meet Daniel (example)", "points": ["{profile_lines}"], "next": "saving for proof of funds"},
+        {"title": "Saving for proof of funds", "points": ["Federal Skilled Worker candidates show funds", "IRCC's minimum for a family of 1: $15,263", "Check IRCC's table for your family size", "Not needed for CEC; IRCC lists other exceptions"], "next": "the STEM category"},
+        {"title": "The STEM category", "points": ["{category_line}", "12 months of work in the past 3 years, in Canada or abroad", "{latest_line:STEM}", "Daniel's example score: {crs}, {vs_latest:STEM}"], "next": "what could change Daniel's score"},
+        {"title": "What could change Daniel's score", "points": ["{what_if_label}: {what_if_crs} points (+{gain})", "Points from the DrawSight calculator, on IRCC's grid", "Test results must be under 2 years old"], "next": "a new example"}
+      ]
+    },
+    {
+      "id": "jo", "name": "Jo", "role": "welder working in Canada", "role_short": "welder", "noc": "72106", "pool": "a tradesperson retaking a language test",
+      "feeling": "retaking a test",
+      "profile": {"spouse": "none", "age": 33, "edu": "1yr", "lang1": {"lang": "en", "clb": [7, 7, 7, 7]}, "cdnWork": {"years": 3}, "frnYears": 3},
+      "profile_lines": ["Welder, age 33, single", "One-year trade program", "English: CLB 7 in all 4 abilities", "3 years of work in Canada, 3 abroad"],
+      "crs": 398, "sections": {"core": 310, "trans": 88, "add": 0},
+      "category": {"id": "Trades", "name": "Trade occupations", "fact": "cat_12_months", "line": "Welders (NOC 72106) are on IRCC's trades list"},
+      "program": "Canadian Experience Class",
+      "rounds": ["Trades", "CEC"],
+      "what_if": {"label": "CLB 9 in all 4 abilities", "change": {"lang1": {"lang": "en", "clb": [9, 9, 9, 9]}}, "crs": 466},
+      "beats": [
+        {"title": "Meet Jo (example)", "points": ["{profile_lines}"], "next": "retaking the English test"},
+        {"title": "Retaking the English test", "points": ["Jo is retaking the test, aiming for CLB 9", "{what_if_label}: {what_if_crs} points (+{gain})", "Points from the DrawSight calculator, on IRCC's grid", "Results must be under 2 years old"], "next": "the trades category"},
+        {"title": "The trades category", "points": ["{category_line}", "12 months of work in the past 3 years, in Canada or abroad", "Plus one of the 3 Express Entry programs"], "next": "round day"},
+        {"title": "Round day", "points": ["{latest_line:Trades}", "Jo's example score after the retake: {what_if_crs}", "A round's cutoff is only known when IRCC publishes it"], "next": "a new example"}
+      ]
+    }
+  ]
+}

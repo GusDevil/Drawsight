@@ -11,7 +11,7 @@
     adsenseClient: 'ca-pub-5928139543583447', // Must match the content-page account metadata and ads.txt.
     adSlots: {home: '', forecasts: '', calculator: '', lookback: ''},
     // Follow links, set with tools/set_social.py. An empty address shows no link at all (never a dead or placeholder link).
-    social: {telegram: '', facebook: '', instagram: ''},
+    social: {telegram: 'https://t.me/DrawSight', facebook: 'https://www.facebook.com/share/1AF4ibUtsg/', instagram: 'https://www.instagram.com/drawsight'},
     // Email signup consent (CASL): must match a version in worker/index.js CONSENT word for word (tests check this).
     consent: {v: '2026-12-28', text: 'Yes, email me Express Entry round alerts and weekly forecasts from DrawSight (expressentrydrawsight.com, contact@expressentrydrawsight.com). I can unsubscribe at any time.'}
   };

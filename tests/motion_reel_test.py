@@ -121,6 +121,45 @@ class Openings(unittest.TestCase):
                               {'Video: Express Entry chances, week of January 4, 2027': {'series': 'week forecast reel', 'variant': 'B', 'date': '2027-01-04'}})
         self.assertEqual((rows[0]['series'], rows[0]['variant']), ('week forecast reel', 'B')); self.assertNotIn('series', rows[1])
 
+    def test_the_week_reel_always_opens_with_b_the_owners_pick_and_records_it_as_b(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(m, 'CACHE', Path(tmp)), mock.patch.dict(os.environ, {'MOTION_REELS': 'on'}), \
+                mock.patch.object(m.shutil, 'which', return_value='/usr/bin/npx'), \
+                mock.patch.object(m, 'make', side_effect=lambda c, ss, *a: Path(a[-2]).write_bytes(ss[0]['show'].encode())):
+            for d in range(4):   # every day, never rotating
+                said = m.week_reel(f'Video: w{d}', 'Next week', WEEK, ITEMS, 'next_week', datetime(2027, 1, 4 + d, 15)).decode()
+                self.assertTrue(said.startswith('Which Express Entry round is most likely next week?'), said)
+                self.assertEqual(variants.chosen[f'Video: w{d}'], {'series': 'week forecast reel', 'variant': 'B'})
+        self.assertEqual(m.hooks(ITEMS[0], WEEK)[m.WEEK_OPENING]['big'], 'Next round?')
+
+    def test_guide_and_quiz_openings_put_a_question_or_a_number_first_from_the_items_own_words(self):
+        self.assertEqual(m.question('Myth: the CEC needs a degree'), 'Myth or fact? The CEC needs a degree')
+        self.assertEqual(m.question('What the tie-breaking rule means'), 'Do you know what the tie-breaking rule means?')
+        self.assertEqual(m.question('CEC: what work doesn\'t count'), 'CEC: do you know what work doesn\'t count?')
+        self.assertEqual(m.question('Federal Skilled Worker: the 67-point test'), 'Federal Skilled Worker: the 67-point test')
+        self.assertEqual(m.question('Federal Skilled Trades: the basics'), 'Federal Skilled Trades: the basics')   # no question form: as written
+        quiz = {'title': 'How many CRS points does a provincial or territorial nomination add?', 'options': ['50', '600']}
+        self.assertEqual([h['title'] for h in m.guide_hooks(quiz)],
+                         [quiz['title'], 'Quick quiz: how many CRS points does a provincial or territorial nomination add?'])
+        guide = {'title': 'Federal Skilled Worker: the 67-point test', 'hook': 'Six factors, 100 points, a pass mark of 67. Swipe for the details.'}
+        self.assertEqual(m.guide_hooks(guide), [{'title': guide['title'], 'cover': 'Six factors, 100 points, a pass mark of 67.'},
+                                                {'title': 'Six factors, 100 points, a pass mark of 67.', 'cover': guide['title']}])   # number first
+        self.assertEqual(len(m.guide_hooks({'title': 'Myth: x', 'hook': 'No numbers here.'})), 1)
+        asks = 0
+        for it in queue_items():
+            for h in m.guide_hooks(it):
+                ss = m.guide_check(m.guide_script(it, h), it)   # no number the item doesn't have
+                self.assertEqual(ss[0]['show'], m.sentence(h['title']))   # what is big on screen from frame 0 is said first
+                asks += '?' in h['title'] or any(c.isdigit() for c in h['title'])
+        self.assertGreater(asks / sum(len(m.guide_hooks(it)) for it in queue_items()), 0.85)
+
+    def test_one_ai_voice_line_everywhere(self):
+        import tools.facebook_post as fb
+        self.assertEqual(m.AI_LINE, 'Narration in this video is AI-generated.')
+        self.assertEqual(fb.AI_VOICE_LINE, m.AI_LINE); self.assertIn(m.AI_LINE, m.END_LINES)
+        for tsx in ('WeekForecast', 'RoundResult', 'GuideExplainer'):
+            self.assertIn(m.AI_LINE, (ROOT / f'video/src/{tsx}.tsx').read_text())
+
     def test_carousel_cover_rotates_only_for_items_with_written_alternatives(self):
         from tools.facebook_post import cover_hook
         it = {'tag': 'Guide X', 'label': 'Guide', 'hook': 'One', 'hooks': ['Two', 'Three']}
@@ -156,6 +195,135 @@ class YouTube(unittest.TestCase):
         now = datetime(2027, 1, 4, 15)
         self.assertTrue(metadata('Video: x', 'c', 'https://expressentrydrawsight.com/', now, True)['status']['containsSyntheticMedia'])
         self.assertFalse(metadata('Video: x', 'c', 'https://expressentrydrawsight.com/', now)['status']['containsSyntheticMedia'])
+
+
+ROUND = {'n': 460, 'date': '2026-12-16', 'type': 'French', 'name': 'French-Language proficiency 2026-Version 2', 'size': 3000, 'cutoff': 424}
+CALL = {'round': 460, 'actual': 424, 'forecast': 400.1, 'low': 388, 'high': 412, 'in_range': False}
+WHEN = 'December 16, 2026'
+
+
+class RoundReel(unittest.TestCase):
+    def test_every_opening_shows_the_cutoff_first_and_the_script_holds_only_the_rounds_numbers(self):
+        fc = m.forecast_call(CALL, ROUND['cutoff'])
+        self.assertEqual(fc, {'value': 400, 'low': 388, 'high': 412, 'miss': 24, 'inside': False})
+        for h in m.round_hooks(ROUND, WHEN):
+            self.assertEqual(h['big'], '424'); self.assertIn('424', h['say']); self.assertIn('3,000', h['say'])
+            ss = m.round_check(m.round_script(ROUND, fc, h), ROUND, fc, WHEN)
+            text = ' '.join(s['show'] for s in ss)
+            self.assertIn('Our forecast before the round: 400, likely 388–412.', text)
+            self.assertIn('24 points off, outside our range.', text)   # the miss, named plainly
+            self.assertIn("What's next", text); self.assertIn('not immigration advice', text)
+        with self.assertRaises(ValueError):
+            m.round_check(ss + [{'scene': 'end', 'show': 'Cutoff about 431.'}], ROUND, fc, WHEN)
+
+    def test_the_reel_says_what_the_round_post_says(self):
+        from tools.facebook_post import round_post
+        fc = m.forecast_call(CALL, ROUND['cutoff'])
+        self.assertIn(f"{fc['value']} ({fc['miss']} points off, outside our range)", round_post(ROUND, CALL))
+        inside = m.forecast_call({**CALL, 'forecast': 423.6, 'in_range': True}, 424)
+        self.assertEqual((inside['miss'], inside['inside']), (0, True))
+        self.assertIn('Exactly on the cutoff, inside our range.', ' '.join(s['show'] for s in m.round_script(ROUND, inside, m.round_hooks(ROUND, WHEN)[0])))
+
+    def test_a_round_without_a_forecast_says_so_and_props_follow_the_voice(self):
+        self.assertIsNone(m.forecast_call({'round': 461, 'forecast': None}, 518))
+        ss = m.round_check(m.round_script(ROUND, None, m.round_hooks(ROUND, WHEN)[0]), ROUND, None, WHEN)
+        self.assertIn('DrawSight made no forecast for this round.', [s['show'] for s in ss])
+        tl = m.timeline(ss, [2.0] * len(ss))
+        p = m.round_props(ROUND, None, m.round_hooks(ROUND, WHEN)[0], WHEN, tl, ss)
+        self.assertIsNone(p['forecast']); self.assertIsNone(p['verdict'])
+        self.assertLess(0, p['compare']); self.assertLess(p['compare'], p['next']); self.assertLess(p['next'], p['end']); self.assertLess(p['end'], p['duration'])
+
+    def test_spoken_names_are_short_and_ircc_capitals_do_not_matter(self):
+        self.assertEqual(m.round_name('French-Language proficiency 2026-Version 2'), 'French')
+        self.assertEqual(m.round_name('Researchers with Canadian Work Experience, 2026-Version 2'), 'Researchers')
+        self.assertEqual(m.round_name('Healthcare and Social Services Occupations, 2026-Version 3'), 'Healthcare')
+        self.assertEqual(m.round_name('STEM occupations, 2026-Version 3'), 'STEM')
+        self.assertEqual(m.round_name('Canadian Experience Class'), 'Canadian Experience Class')
+        self.assertEqual(m.say('likely 388–412, round #460'), 'likely 388 to 412, round 460')
+
+
+def queue_items():
+    from tools.facebook_post import with_forecast, QUEUE_FILE
+    week = json.loads((ROOT / 'site/data/week.json').read_text())
+    return [it for it in (with_forecast(q, week) for q in json.loads(QUEUE_FILE.read_text())) if it]
+
+
+class GuideReel(unittest.TestCase):
+    def test_every_queue_item_becomes_a_checked_script_that_reads_all_its_text(self):
+        items = queue_items()
+        self.assertTrue(any(i.get('slides') for i in items) and any(i.get('options') for i in items))
+        for it in items:
+            for hook in m.guide_hooks(it):
+                ss = m.guide_check(m.guide_script(it, hook), it)
+                text = ' '.join(s['show'] for s in ss)
+                if it.get('options'):
+                    for o in it['options']: self.assertIn(o, text, it['tag'])
+                    continue
+                for sl in m.guide_slides(it) if it.get('slides') else [{'title': '', 'points': it['points']}]:
+                    self.assertIn(m.unnumbered(sl['title']), text, it['tag'])
+                    for pt in sl['points']: self.assertIn(pt.rstrip('.'), text, it['tag'])
+                self.assertNotIn('Swipe', text, it['tag'])
+                tl = m.timeline(ss, [1.0] * len(ss))
+                p = m.guide_props(it, hook, tl, ss)
+                for sl in p['slides']:   # each point slides in as the voice reaches it, in order, after its slide is up
+                    ats = [pt['at'] for pt in sl['points']]
+                    self.assertEqual(ats, sorted(ats)); self.assertGreaterEqual(ats[0], sl['start'] - 0.2, it['tag'])
+                self.assertEqual(sum(len(sl['points']) for sl in p['slides']),
+                                 sum(len(sl['points']) for sl in it['slides']) if it.get('slides') else len(it['points']))
+
+    def test_a_quiz_pauses_before_the_answer(self):
+        it = next(i for i in queue_items() if i.get('options'))
+        ss = m.guide_script(it, m.guide_hooks(it)[0])
+        tl = m.timeline(ss, [2.0] * len(ss))
+        ans = next(s for s in ss if s.get('answer'))
+        before = ss[ss.index(ans) - 1]
+        self.assertAlmostEqual(ans['start'] - before['end'], m.SCENE_GAP + m.QUIZ_PAUSE, places=3)
+        q = m.guide_props(it, m.guide_hooks(it)[0], tl, ss)['quiz']
+        self.assertLess(q['pause'], q['reveal']); self.assertGreaterEqual(q['pause'], before['end'])
+        self.assertIn(it['options'][it['answer']], ans['show'])
+
+    def test_a_number_not_in_the_guide_is_refused(self):
+        it = next(i for i in queue_items() if i.get('slides'))
+        ss = m.guide_script(it, m.guide_hooks(it)[0])
+        with self.assertRaises(ValueError): m.guide_check(ss + [{'scene': 0, 'show': 'You need 999 points.'}], it)
+        with self.assertRaises(ValueError): m.guide_check([s for s in ss if s['scene'] != 'end'], it)   # no source / not-advice
+
+
+class Wiring(unittest.TestCase):
+    def test_round_and_guide_reels_fall_back_to_card_reels_and_only_a_voiced_reel_says_ai(self):
+        import tools.facebook_post as fb
+        now = datetime(2027, 1, 4, 15)
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(m, 'CACHE', Path(tmp)), mock.patch.dict(os.environ, {'MOTION_REELS': 'on'}), \
+                mock.patch.object(m, 'make', side_effect=RuntimeError('render failed')), \
+                mock.patch.object(fb, 'with_end_card', return_value=b'CARDS'), mock.patch.object(fb, 'reel_video', return_value=b'GUIDE'):
+            made = fb.round_video('Video: Round #460', ROUND, CALL, '2027-01-04', now)
+            self.assertEqual(made, {'video': b'CARDS'})
+            self.assertEqual(fb.guide_video(queue_items()[0]), {'video': b'GUIDE'})
+        self.assertEqual(fb.voiced('Caption', made), 'Caption')
+        self.assertEqual(fb.voiced('Caption', {'video': b'x', 'ai_voice': True}), f'Caption\n{fb.AI_VOICE_LINE}')
+        with mock.patch.object(m, 'round_reel', return_value=b'MOTION'):
+            self.assertEqual(fb.round_video('Video: Round #460', ROUND, CALL, '2027-01-04', now), {'video': b'MOTION', 'ai_voice': True})
+
+    def test_video_events_and_queued_reels_use_the_motion_paths(self):
+        import tools.facebook_post as fb
+        it = {**queue_items()[0], 'format': 'reel'}
+        with mock.patch.object(fb, 'guide_video', return_value={'video': b'G'}) as g:
+            self.assertEqual(fb.queued(it)[2](), {'video': b'G'}); g.assert_called_once()
+        rounds = [{**ROUND, 'date': '2027-01-03'}]
+        with mock.patch.object(fb, 'round_video', return_value={'video': b'R'}) as rv:
+            ev = [e for e in fb.video_events({}, rounds, {'live': [CALL]}, 'New Express Entry round: Round #460', datetime(2027, 1, 4, 10)) if e[0] == 'Video: Round #460']
+            self.assertEqual(ev[0][2](), {'video': b'R'})
+        self.assertEqual(rv.call_args.args[2], CALL)
+
+    def test_renders_stop_once_the_runs_budget_is_used(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(m, 'CACHE', Path(tmp)), \
+                mock.patch.dict(os.environ, {'MOTION_REELS': 'on', 'GITHUB_RUN_ID': '7'}), mock.patch.object(m.shutil, 'which', return_value='/usr/bin/npx'), \
+                mock.patch.object(m, 'make') as make:
+            (Path(tmp) / 'spent-7').write_text(str(m.RUN_BUDGET - 30))
+            self.assertIsNone(m.round_reel('Video: Round #460', ROUND, CALL, WHEN, datetime(2027, 1, 4, 15)))
+            make.assert_not_called()
 
 
 if __name__ == '__main__':

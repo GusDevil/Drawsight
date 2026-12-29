@@ -15,6 +15,7 @@
     "ircc_representative_penalties",
     "ircc_levels",
     "ircc_levels_supplementary_2027",
+    "ircc_measures",
     "ircc_category_consultations_2026"
   ],
   "site_how_to_calculate_crs": [
@@ -27,15 +28,27 @@
   ],
   "site_express_entry_documents": [
     "ircc_ee_documents",
-    "ircc_proof_of_funds"
+    "ircc_proof_of_funds",
+    "ircc_fee_list",
+    "ircc_pr_fees_2026"
   ],
   "site_immigration_scams": [
-    "ircc_representative_penalties"
+    "ircc_representative_penalties",
+    "ircc_fraud_online",
+    "ircc_report_fraud"
   ],
   "site_express_entry_programs": [
     "ircc_fsw_requirements",
     "ircc_cec_requirements",
     "ircc_fst_requirements",
     "ircc_language_tests"
+  ],
+  "story_posts": [
+    "ircc_apply_pr",
+    "ircc_category_selection",
+    "ircc_cec_requirements",
+    "ircc_crs_criteria",
+    "ircc_language_tests",
+    "ircc_proof_of_funds"
   ]
 }

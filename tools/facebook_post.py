@@ -20,6 +20,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import playbook  # noqa: E402
+import stories  # noqa: E402
 
 GRAPH = 'https://graph.facebook.com/v26.0'
 HOME = 'https://expressentrydrawsight.com/'
@@ -72,6 +73,7 @@ def track(link, src, tag, now):
 def link_line(link, tag, now):
     """The line that carries a post's link on Facebook (first comment on feed posts, end of the description on Reels)."""
     kind = ('Official IRCC announcement' if 'canada.ca' in link else 'Forecasts and your score chances' if re.search(r'(-draws|forecasts)\.html', link)
+            else 'Check your own CRS score' if 'calculator.html' in link
             else 'Our full forecast record' if 'record.html' in link else 'Details and official IRCC links')
     return f'{kind}: {track(link, "fb", tag, now)}'
 
@@ -91,10 +93,10 @@ def link_comment(targets, msg, token, post=None):
 # and each platform rewrites it the way it rewrites the English one. Their not-advice line is in that language too.
 LINK_WORDS = {'fr': {'comment': 'dans le premier commentaire.', 'bio': 'sur le site : lien dans la bio.', 'here': 'ici : {link}', 'below': 'ci-dessous.'},
               'es': {'comment': 'en el primer comentario.', 'bio': 'en el sitio: enlace en la bio.', 'here': 'aquí: {link}', 'below': 'abajo.'}}
-NOT_ADVICE_IN = {'en': 'not immigration advice', 'fr': "pas des conseils en immigration", 'es': 'no es asesoría migratoria'}
+NOT_ADVICE_IN = {'en': 'not immigration advice', 'fr': "pas un avis en matière d'immigration", 'es': 'no es asesoría de inmigración'}
 END_CARD = {'en': ('Free Express Entry forecasts and guides', 'Independent: not IRCC, not the Government of Canada, and not immigration advice'),
-            'fr': ('Prévisions et guides Entrée express gratuits', "Indépendant : ni IRCC ni le gouvernement du Canada, et pas des conseils en immigration"),
-            'es': ('Pronósticos y guías gratuitos de Express Entry', 'Independiente: no es IRCC ni el Gobierno de Canadá, y no es asesoría migratoria')}
+            'fr': ('Prévisions et guides Entrée express gratuits', "Indépendant : ni IRCC ni le gouvernement du Canada, et pas un avis en matière d'immigration"),
+            'es': ('Pronósticos y guías gratuitos de Express Entry', 'Independiente: no es IRCC ni el Gobierno de Canadá, y no es asesoría de inmigración')}
 
 
 def localized(caption, where, link=''):
@@ -347,7 +349,6 @@ def video_events(week, rounds, scorecard, posted_text, now):
                        "\nEvery category and your score's chances are in the first comment.\nChances are DrawSight estimates from the timing of IRCC's past rounds; "
                        "IRCC does not announce round dates. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
             cards = lambda items=items, wk=wk: chance_cards('Chances this week' if draw else 'Chances next week', f"Week of {day(wk['monday'])}", items)
-            if motion_on(): caption += '\nNarration in DrawSight videos is AI-generated.'   # Meta: label realistic-sounding AI audio
             out.append((tag, caption, lambda c=cards, items=items, wk=wk, draw=draw, tag=tag: week_video(
                 tag, 'This week in Express Entry' if draw else 'Next week in Express Entry', wk, items, 'this_week' if draw else 'next_week', c, today, now),
                 HOME + 'forecasts.html'))
@@ -356,7 +357,7 @@ def video_events(week, rounds, scorecard, posted_text, now):
         if date.fromisoformat(r['date']) >= now.date() - timedelta(days=RECENT_DAYS) and re.search(rf"Round #{r['n']}\b", posted_text) \
                 and f"Video: Round #{r['n']}" not in posted_text:
             out.append((f"Video: Round #{r['n']}", f"Video: {round_post(r, calls.get(r['n']))}",
-                        lambda r=r: {'video': with_end_card([round_card(r, calls.get(r['n']))], [14], day(today))}, HOME + PAGES.get(r['type'], 'forecasts.html')))
+                        lambda r=r: round_video(f"Video: Round #{r['n']}", r, calls.get(r['n']), today, now), HOME + PAGES.get(r['type'], 'forecasts.html')))
     if now.isoweekday() == 7 and now.hour == 16:
         board = cutoff_board(rounds, now.replace(hour=15))
         if board:
@@ -365,9 +366,12 @@ def video_events(week, rounds, scorecard, posted_text, now):
     return out
 
 
-def motion_on():
-    from motion_reel import enabled
-    return enabled()
+from motion_reel import AI_LINE as AI_VOICE_LINE  # noqa: E402  (one wording everywhere; added only when the Reel has the voice)
+
+
+def voiced(caption, made):
+    """The caption for what was actually made: the AI-voice line only on a motion Reel (never on the silent fallback)."""
+    return f'{caption}\n{AI_VOICE_LINE}' if isinstance(made, dict) and made.get('ai_voice') else caption
 
 
 def week_video(tag, label, wk, items, kind, cards, today, now):
@@ -378,6 +382,23 @@ def week_video(tag, label, wk, items, kind, cards, today, now):
     if video: return {'video': video, 'ai_voice': True}
     c = cards(); c = c if isinstance(c, list) else [c]
     return {'video': with_end_card(c, [12] * len(c), day(today))}
+
+
+def round_video(tag, r, call, today, now):
+    """A round's result as a Reel: the motion Reel (cutoff first, our forecast and the miss beside it) when switched on
+    and it renders in time, otherwise the silent card Reel."""
+    from motion_reel import round_reel
+    video = round_reel(tag, r, call, day(r['date']), now)
+    if video: return {'video': video, 'ai_voice': True}
+    return {'video': with_end_card([round_card(r, call)], [14], day(today))}
+
+
+def guide_video(it):
+    """A queue guide or quiz as a Reel: the motion Reel (slides animated, the voice reading them) when switched on and it
+    renders in time, otherwise the card Reel (reel_video)."""
+    from motion_reel import guide_reel
+    video = guide_reel(it, datetime.now()) if it.get('lang', 'en') == 'en' else None   # the voice is English: French and Spanish guides get the card Reel
+    return {'video': video, 'ai_voice': True} if video else {'video': reel_video(it)}
 
 
 def after_round(week, rounds, posted_text, now):
@@ -486,7 +507,8 @@ def reel_items(queue, posted_text, entries, now, text='message', when='created_t
         firsts = [t.date() for e in entries if it['tag'] in (e.get(text) or '') and not (e.get(text) or '').startswith('Video: ')
                   if (t := local_time(e, when))] + ([date.fromisoformat(log[it['tag']])] if it['tag'] in log else [])
         if firsts and max(firsts) > now.date() - timedelta(days=REEL_AFTER_DAYS): continue
-        base = {k: v for k, v in it.items() if k not in ('at', 'extra')} if 'at' in it else it   # a post set for an hour is a one-off: its Reel joins the usual plan
+        base = {k: v for k, v in it.items() if k not in ('at', 'extra', 'reel_at')} if 'at' in it or 'reel_at' in it else it   # a post set for an hour is a one-off: its Reel joins the usual plan
+        if 'reel_at' in it: base = {**base, 'at': it['reel_at'], 'extra': True}   # unless the Reel itself is set for an hour (owner, 2026-12-29)
         out.append({**base, 'tag': f"Video: {it['tag']}", 'caption': f"Video: {it.get('caption', it['tag'])}", 'label': f"{it['label']} video",
                     'platforms': [p for p in it.get('platforms', FEED) if p in REEL_PLATFORMS], 'format': 'reel',
                     'priority': min(it.get('priority', 3), 5)})   # a post dated to its day (priority 9) doesn't make its Reel jump the queue
@@ -534,7 +556,9 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     active = [first, EVENING] + ([AFTERNOON] if first != AFTERNOON and supply >= THIRD_SLOT_AT and now.isoweekday() != 7 else []) \
              + ([NIGHT] if supply >= FOURTH_SLOT_AT else [])   # Sunday afternoon: cutoff board; 21:xx is morning in South Asia
     allowed = sum(now.hour >= w.start for w in active) if any(now.hour in w for w in active) else 0
-    in_slots = [e for e in entries if (ts := local_time(e, when)) and ts.hour >= MORNING.start]   # a night-time launch adds to the day
+    extra_tags = [q['tag'] for q in queue if q.get('extra')]   # a guide's tag is part of its Reel's, so set posts are left out by their start
+    in_slots = [e for e in entries if (ts := local_time(e, when)) and ts.hour >= MORNING.start   # a night-time launch adds to the day
+                and not any((e.get(text) or '').startswith(t) for t in extra_tags)]
     if planned_today(in_slots, [q['tag'] for q in queue if not q.get('extra')], now, text, when) >= allowed and not behind(entries, now, when): return []
     prev = last_label([q for q in queue if not q.get('extra')], entries, text)   # extras don't change the day's plan
     demand = demand or {}
@@ -574,7 +598,7 @@ def queued(it):
     returns a list of cards (summary first, then one card per slide), which every poster handles."""
     if it.get('question'):   # a genuine question about what to explain next (never "comment YES" bait, never about anyone's own case)
         it = {**it, 'caption': it['caption'].replace('\nSource:', f"\n{it['question']}\nSource:", 1)}
-    if it.get('format') == 'reel': return (it['tag'], it['caption'], lambda: {'video': reel_video(it)}, HOME + it['link'])
+    if it.get('format') == 'reel': return (it['tag'], it['caption'], lambda: guide_video(it), HOME + it['link'])
     if it.get('options'): return (it['tag'], it['caption'], lambda: quiz_cards(it), HOME + it['link'])
     return (it['tag'], it['caption'], (lambda: carousel_cards(it)) if it.get('slides') else (lambda: explainer_card(it)), HOME + it['link'])
 
@@ -758,6 +782,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     todo += [t for t in month_record(load('scorecard.json'), now) if t[0] not in posted]   # monthly accuracy report
     todo += [t for t in cutoff_board(load('rounds.json'), now) if t[0] not in posted]   # Sunday reference card
     todo += [t for t in year_review(load('rounds.json'), now) if t[0] not in posted]   # January 3
+    todo += stories.posts(site, lambda h: now, posted, entries, now, text, when, platform)   # example, round, journey and forecast stories, judged by the real hour (not launch's); never raises
     if platform in REEL_PLATFORMS:   # Reels only where video goes
         todo += [t for t in video_events(load('week.json'), load('rounds.json'), load('scorecard.json'), posted, now) if t[0] not in posted]
     prev = forecast_history(now) if at(19).hour in FULL_WEEK else None
@@ -1142,7 +1167,7 @@ def main():
                 session = graph('POST', f'{page}/video_reels', token, upload_phase='start')
                 rupload(session['upload_url'], token, cards['video'])
                 done = graph('POST', f'{page}/video_reels', token, video_id=session['video_id'], upload_phase='finish',
-                             video_state='PUBLISHED', description=caption)
+                             video_state='PUBLISHED', description=voiced(caption, cards))
                 # a Reel's post_id comes back bare; comments need the full page_post id (bare one: error #12)
                 pid = str(done.get('post_id') or '')
                 post = {'id': (pid if '_' in pid else f"{page}_{pid}") if pid else session['video_id'], 'video': session['video_id']}
@@ -1170,7 +1195,7 @@ def main():
             targets = list(dict.fromkeys(targets + [post['video']])) if reel_live(post['video'], token) else []
         if not link_comment(targets, msg, token) and reel:   # no comment: the link goes in the Reel's text instead
             try:
-                graph('POST', post['video'], token, description=reel_description(caption, msg)); print("Link added to the Reel's text instead.")
+                graph('POST', post['video'], token, description=reel_description(voiced(caption, cards), msg)); print("Link added to the Reel's text instead.")
             except RuntimeError as e:
                 print('Reel posted without its link:', e)
     if page and token:

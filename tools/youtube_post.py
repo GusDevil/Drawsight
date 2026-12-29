@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facebook_post import after_post, localized, plan, post_log, track  # noqa: E402
+from facebook_post import after_post, localized, plan, post_log, track, voiced  # noqa: E402
 from machine_state import available  # noqa: E402
 
 TOKEN_URL = 'https://oauth2.googleapis.com/token'
@@ -51,7 +51,8 @@ def title(tag):
 
 
 def description(caption, link):
-    text = localized(caption.replace(' in the first comment.', f' here: {link}'), 'here', link)
+    text = caption.replace(' in the first comment.', f' here: {link}')
+    text = localized(text, 'here', link)   # French and Spanish posts
     if len(text) + len(SHORTS) > MAX_DESC: text = text[:MAX_DESC - len(SHORTS) + 1].rsplit(None, 1)[0]
     return text + SHORTS
 
@@ -99,7 +100,7 @@ def main():
         try:
             made = card()
             if not (isinstance(made, dict) and 'video' in made): continue
-            video = upload(token, made['video'], metadata(tag, caption, link, now, made.get('ai_voice', False)))
+            video = upload(token, made['video'], metadata(tag, voiced(caption, made), link, now, made.get('ai_voice', False)))
             print('Uploaded to YouTube:', tag, video['id']); after_post(tag, 'youtube')
         except (RuntimeError, ValueError) as e:   # one failed upload never stops the others
             print(e); failed += 1

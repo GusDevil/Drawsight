@@ -36,7 +36,10 @@
   legacy or incomplete runs trigger a rebuild and are not published as verified combinations.
   The calendar conditions chances on the day, not measured intraday publication times. Completed weeks include
   weeks with a pre-week call even when no round is recorded; late data can change the displayed outcomes.
-  A pool-snapshot-triggered immutable weekly forecast lock is not yet implemented. Snapshot dates are as-of dates,
+  Each Toronto week's forecasts are locked once at the first check of the week (`work/pipeline/live_proof.py`, files in
+  `work/ee_model/live/locks/`, hashed, never replaced; a later edit to the saved history is flagged). Locks for weeks before the
+  first run are marked backfilled. The same step scores live rounds from the lock at IRCC's actual size against repeat-last,
+  scores round size on its own and flags round types with no method (`work/pipeline/live_proof_latest.json`). Snapshot dates are as-of dates,
   not independently verified publication times, and a forecast made after a draw cannot be scored against that draw.
   The look-back accuracy explorer filters saved calls by category, source and year. Its summary excludes calls
   saved at a different invitation size; it counts forecasts rather than distinct rounds and excludes backtests.

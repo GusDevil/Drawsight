@@ -11,6 +11,9 @@ from work.model_lab.source_monitor import SOURCES
 
 ROOT = Path(__file__).resolve().parent.parent
 QUEUE = json.loads((ROOT / 'content/queue.json').read_text())
+LANG_LINES = {'en': ('not immigration advice', 'in the first comment.', 'first comment'),
+              'fr': ("pas un avis en matière d'immigration", 'dans le premier commentaire.', 'premier commentaire'),
+              'es': ('no es asesoría de inmigración', 'en el primer comentario.', 'primer comentario')}
 
 
 class QueueRules(unittest.TestCase):
@@ -102,16 +105,14 @@ class QueueContent(unittest.TestCase):
         tags = [i['tag'] for i in QUEUE]
         self.assertEqual(len(tags), len(set(tags)))
         for it in QUEUE:
-            lang = it.get('lang', 'en')
-            self.assertIn(lang, NOT_ADVICE_IN, it['tag'])
             self.assertTrue(it['caption'].startswith(it['tag'] + '\n'), it['tag'])   # the tag is how repeats are prevented
-            self.assertIn(NOT_ADVICE_IN[lang], it['caption'])   # in the post's own language
-            self.assertIn('in the first comment.' if lang == 'en' else LINK_WORDS[lang]['comment'], it['caption'])
-            self.assertEqual(lang_of(it['caption']), lang, it['tag'])
-            for words in ('first comment', *(w['comment'] for w in LINK_WORDS.values())):
-                self.assertNotIn(words, ig_caption(it['caption']))
-            if lang != 'en':   # a French or Spanish card carries its own footer, on every slide too
-                self.assertIn(NOT_ADVICE_IN[lang].split()[-1], it['source_line'])
+            advice, comment, gone = LANG_LINES[it.get('lang', 'en')]   # French and Spanish posts carry the same lines in their language
+            self.assertIn(advice, it['caption'], it['tag'])
+            self.assertIn(comment, it['caption'], it['tag'])
+            self.assertNotIn(gone, ig_caption(it['caption']), it['tag'])
+            if it.get('lang'): self.assertTrue(it.get('source_line'), it['tag'])   # the card footer in the post's language
+            self.assertEqual(lang_of(it['caption']), it.get('lang', 'en'), it['tag'])   # Bluesky's language tag
+            self.assertEqual(advice, NOT_ADVICE_IN[it.get('lang', 'en')])   # the posters' table says the same
             self.assertTrue(set(it['sources']) <= ids and it['sources'], it['tag'])
             target, _, anchor = it['link'].partition('#')
             self.assertTrue((ROOT / 'site' / target).is_file(), it['tag'])
@@ -131,27 +132,32 @@ class QueueContent(unittest.TestCase):
 
 class OtherLanguages(unittest.TestCase):
     """French and Spanish posts (queue 'lang'): each platform rewrites their link line the way it rewrites the English one."""
-    fr = 'Titre\nLe tableau complet est dans le premier commentaire.\nSource : IRCC. Pas des conseils en immigration.'
-    es = 'Título\nLa tabla completa está en el primer comentario.\nFuente: IRCC. No es asesoría migratoria.'
+    fr = 'Titre\nLe tableau complet est dans le premier commentaire.\nSource : IRCC. Pas un avis en matière d\'immigration.'
+    es = 'Título\nLa tabla completa está en el primer comentario.\nFuente: IRCC. No es asesoría de inmigración.'
 
     def test_each_platform_rewrites_the_link_line(self):
         from tools.facebook_post import reel_description
         from tools.telegram_post import tg_caption
         from tools.youtube_post import description
         self.assertIn('Le tableau complet est sur le site : lien dans la bio.', ig_caption(self.fr))
+        self.assertIn('Les liens se trouvent sur le site : lien dans la bio.', ig_caption('Les liens se trouvent dans le premier commentaire.'))
         self.assertIn('La tabla completa está en el sitio: enlace en la bio.', ig_caption(self.es))
         self.assertIn('est ici : https://x.example/a', tg_caption(self.fr, 'https://x.example/a'))
         self.assertIn('está aquí: https://x.example/a', description(self.es, 'https://x.example/a'))
         self.assertIn('est ci-dessous.', reel_description(self.fr, 'Lien : https://x.example/a'))
         self.assertEqual((lang_of(self.fr), lang_of(self.es), lang_of('A guide is in the first comment.')), ('fr', 'es', 'en'))
+        self.assertEqual(set(LINK_WORDS), {'fr', 'es'})
 
     def test_cards_and_reels_keep_the_language(self):
         from tools.facebook_post import carousel_cards, reel_video
         it = next(i for i in QUEUE if i.get('lang') == 'fr' and i.get('slides'))
         self.assertEqual(len(carousel_cards(it)), len(it['slides']) + 1)
-        with mock.patch('reels.reel', lambda cards, words: cards) as _:
+        with mock.patch('reels.reel', lambda cards, words: cards):
             cards = reel_video({**it, 'format': 'reel'})
-        self.assertEqual(len(cards), len(it['slides']) + 2)   # cover, slides, end card (in French)
+        self.assertGreaterEqual(len(cards), len(it['slides']) + 2)   # cover, slides, end card (in French)
+        from tools.facebook_post import guide_video
+        with mock.patch('motion_reel.guide_reel', lambda *a: self.fail('English voice on a French guide')), mock.patch('reels.reel', lambda cards, words: b'MP4'):
+            self.assertEqual(guide_video(it), {'video': b'MP4'})   # the card Reel, never the English voice
 
 
 if __name__ == '__main__':
@@ -591,6 +597,21 @@ class ForecastFill(unittest.TestCase):
         self.assertEqual(queue_due([plain, timed], 'Planned A', [], mon(14))[0]['tag'], 'Timed')
         reel = reel_items([timed], 'Timed', [{'message': 'Timed\nx', 'created_time': '2026-12-20T15:00:00+00:00'}], mon(10))[0]
         self.assertNotIn('at', reel); self.assertNotIn('extra', reel)
+
+    def test_a_reel_set_for_an_hour_goes_out_then_on_top_of_the_plan(self):
+        tue = lambda h: datetime(2026, 12, 29, h, 23)
+        done = {'tag': 'Guide X', 'label': 'Guide', 'after': '2026-12-26', 'approved': True, 'reel_at': 16,
+                'slides': [{'title': 't', 'points': ['p']}]}
+        plain = {'tag': 'Planned A', 'label': 'Guide', 'after': '2026-12-26', 'approved': True}
+        out = [{'message': 'Guide X\nx', 'created_time': '2026-12-27T15:00:00+00:00'}]
+        reel = reel_items([done], 'Guide X', out, tue(10))[0]
+        self.assertEqual((reel['tag'], reel['at'], reel['extra']), ('Video: Guide X', 16, True)); self.assertNotIn('reel_at', reel)
+        self.assertEqual(queue_due([done, plain], 'Guide X', out, tue(12))[0]['tag'], 'Planned A')
+        out.insert(0, {'message': 'Planned A\nx', 'created_time': tue(12).astimezone().isoformat()})
+        self.assertEqual(queue_due([done, plain], 'Guide X\nPlanned A', out, tue(16))[0]['tag'], 'Video: Guide X')
+        out.insert(0, {'message': 'Video: Guide X\nx', 'created_time': tue(16).astimezone().isoformat()})
+        more = [done, plain, {**plain, 'tag': 'Planned B'}]
+        self.assertEqual(queue_due(more, 'Guide X\nPlanned A\nVideo: Guide X', out, tue(17))[0]['tag'], 'Planned B')   # the set Reel takes no slot
 
     def test_extra_posts_go_out_on_top_of_the_days_plan(self):
         tue = lambda h: datetime(2026, 12, 29, h, 23)

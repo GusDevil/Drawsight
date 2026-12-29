@@ -323,17 +323,21 @@ licence, so the machine should use only voices whose licence allows commercial u
   guides and next week, upbeat for round results, building for "likely this week" (`tools/music.py` MOOD_FOR).
 - Never stops posting: any failure (voice model missing, render error, the 6-minute budget `MOTION_BUDGET`) and the
   silent card Reel goes out instead. One render per run serves Facebook, Instagram and YouTube (cache in /tmp).
-  The tools are set up in `social.yml` only when the switch is on and in the Reel's hours (15:00-16:59) or on a
-  manual run; node_modules (with Remotion's browser) and the voice model are cached. Measured on a 4-core machine:
+  The tools are set up in `social.yml` whenever the switch is on (every run since 2026-12-29: see More templates); node_modules (with Remotion's browser) and the voice model are cached. Measured on a 4-core machine:
   ~1.5-2 min a Reel (voice ~20 s, music ~20 s, frames ~60 s, encode ~10 s).
 - AI label: Instagram's Help Center (help.instagram.com/761121959519495, read 2026-12-28): "Meta requires you to
   label content you share that has photorealistic video or realistic-sounding audio" made or altered with AI;
   labelled posts show "Made with AI"/"AI info". No Graph API field to set that label was found in the IG media
-  reference or the Instagram Platform changelog (2026-12-28), so the label is on screen ("AI VOICE" and "Voice:
-  AI-generated." on the end card) and in the caption ("Narration in DrawSight videos is AI-generated."). YouTube
+  reference or the Instagram Platform changelog (2026-12-28), so the label is on screen (the "AI VOICE" badge, and on
+  the end card one line, worded the same everywhere: "Narration in this video is AI-generated.") and in the caption
+  (that same line, only on a Reel that has the voice; `motion_reel.AI_LINE` is the one copy). YouTube
   uploads with an AI voice set `containsSyntheticMedia` (we label when unsure). To check by hand after the first
   post: whether Meta asks for its own label in the app.
-- Opening A/B (Phase 2): `tools/variants.py`. The week Reel has 3 openings (A chance, B "Next round?", C cutoff); a
+- Owner chose opening B on Dec 28, 2026: after watching the two Monday-forecast samples, Ian picked B, the hook
+  ("Next round?" on screen, "Which Express Entry round is most likely next week?" spoken first). The week Reel now
+  always opens with B (`motion_reel.WEEK_OPENING`; `variants.pick(..., fixed=1)` still records it as variant B, so the
+  weekly report stays comparable with earlier weeks). A and C stay in `hooks()` only for `--variant` samples.
+- Opening A/B (Phase 2): `tools/variants.py`. The week Reel was tested with 3 openings (A chance, B "Next round?", C cutoff); a
   carousel item may carry `hooks` (2 more cover lines, written and verified with it). Openings rotate by day, so every
   platform shows the same one that day; the one used is saved with the post (`state/variants.json`) and the weekly
   social report compares openings within a series. Nothing is adopted automatically.
@@ -341,6 +345,40 @@ licence, so the machine should use only voices whose licence allows commercial u
   with Facebook Login ... trial_params is optional and part of the create media endpoint" (graduation_strategy MANUAL or
   SS_PERFORMANCE). Instagram's Help Center sets a follower minimum for trial reels (200 for professional accounts, as
   reported 2026-12-28); our account's eligibility is not confirmed, so trial reels are not used yet.
+
+- More templates (2026-12-29), same voice, captions, music, A/B openings, cache, switch and fallback:
+  - RoundResult (`video/src/RoundResult.tsx`; the "Video: Round #N" Reel an hour after a round's picture): the cutoff
+    as the big number from frame 0 (3 openings: statement, question, "Round #N is in"; all speak the size), then IRCC's
+    cutoff beside our forecast, a number line with our likely range, our forecast and the cutoff sliding in, and the miss
+    named plainly in green (inside our range) or red (outside), the same numbers as the round post; a round with no saved
+    forecast says "DrawSight made no forecast for this round". Then "What's next" (updated chances for every kind of
+    round follow, with no numbers, so never a partial list), the end card. Mood: upbeat.
+  - GuideExplainer (`video/src/GuideExplainer.tsx`; every guide Reel from the queue: carousels, single-card guides,
+    quizzes): the cover, then slide by slide, each
+    point sliding in as the voice reaches it; text size fitted to the slide. The voice reads the item's own verified
+    text (forecast numbers already filled by `with_forecast`); `guide_check()` refuses any number not in the item and
+    any script without IRCC and "not immigration advice". Quizzes: question and options, a 3-second countdown with no
+    voice, then the answer lights up and the explanation follows. Mood: calm. The longest carousel (the 5-point
+    checklist) runs ~89 s, just inside the 90 s Page reel limit; anything longer falls back to the card Reel. Claude's
+    script slot (`guide_script`, `round_script`) will tighten long ones.
+  - Openings, in the spirit of Ian's pick (a question or a number big on screen from frame 0 and spoken first), still
+    rotating by day as an A/B test, recorded with the post: round result A "424 / lowest score invited", B "424 / What
+    score did round #N take?", C "424 / Round #N is in" (the cutoff is the big number in all three). Guides: A question
+    first (the title as a question built only from its own words: "Myth: X" -> "Myth or fact? X", "What/Why/How ..." ->
+    "Do you know what/why/how ...?", a title that already asks or has a number stays as written; the item's opening line
+    under it, one opening per written `hooks` line), B number first where the opening line has a number (that line big,
+    the title under it). Quizzes: A the question, B "Quick quiz: " and the question. Titles with neither a question form
+    nor a number stay as written until a verified opening line is added to the item.
+  - The week's chances Reel ("likely this week" in a draw week, next week otherwise) stays the WeekForecast template;
+    its mood is building in a draw week, calm for next week (MOOD_FOR).
+- Captions: the line "Narration in this video is AI-generated." is added by each poster (`voiced()`) only when the
+  Reel actually has the voice, so a card Reel that went out as the fallback never claims an AI voice.
+- Time: the tools are set up every run once the switch is on (a round's or a guide's Reel can be due at any hour);
+  a Reel renders only when one is due, once per run for every platform. Each render has `MOTION_BUDGET` (360 s) and all
+  renders in a run share `MOTION_RUN_BUDGET` (600 s), inside the job's 20 minutes; past either, the card Reel goes out.
+  Remotion's frames are an intermediate (x264 veryfast; the final encode makes the posted file). Measured on a 4-core
+  machine (2026-12-29): round 30 s Reel in 62 s, quiz 31 s in 65 s, guide 57 s in 110 s, week 34 s in 72 s, the 89 s
+  checklist in 205 s (voice ~25%, music and mix ~15%, frames ~55%, encode ~10%).
 
 Licences (checked 2026-12-28):
 - Remotion 4.0.552 (`video/package.json`, pinned): remotion.dev licence (github.com/remotion-dev/remotion/blob/main/LICENSE.md):
@@ -384,6 +422,11 @@ Licences (checked 2026-12-28):
   bill), the machine's writer (`tools/writer.py`) also drafts from official page text with automatic quote, number,
   wording and fit checks plus an independent model check, and re-checks paused content. Models: `.github/claude-models.env`
   (lighter CLAUDE_DAILY_MODEL writes, CLAUDE_REVIEW_MODEL checks). A usage limit or sign-in error skips the run cleanly.
+  C$0 holds only while usage credits (extra usage) stay off in Claude's Settings > Usage: when on, Claude Code use past
+  the plan's limits bills at standard API rates (Anthropic help centre, read 2026-12-29). The call runs with no tools,
+  in an empty folder, with hooks off (`--settings '{"disableAllHooks": true}'`, which outranks user settings: Claude Code
+  hooks and settings docs, read 2026-12-29); an answer that doesn't name the model that ran, isn't a JSON object or
+  comes from the same model as its pair's other half skips the run.
 
 ## Draw-cycle posts and Meta's Page-assistant suggestions (owner's plan, Phase 3; Dec 29, 2026)
 
@@ -422,3 +465,40 @@ Licences (checked 2026-12-28):
   proof of funds (2026-11-18), rounds of invitations (2026-12-21), category-based selection (2026-11-18), Canadian
   Experience Class (2026-11-18), Federal Skilled Worker (2026-11-18), Express Entry changes (2026-11-18), paid-advice
   penalties (2026-10-28).
+
+## Story posts (owner's plan, Phase 4; built 2026-12-29)
+
+- What: `tools/stories.py`, text in `content/stories/templates.json`, example people in `content/stories/characters.json`.
+  Four formats, each a carousel made with the existing card makers, every one ending on "Where would you land?" with the
+  CRS calculator as the link (first comment on Facebook, link in bio on Instagram):
+  example-candidate carousels (two angles: "the score", "what could change"), round stories with a reveal, the weekly
+  journey series (Saturdays from 2027-01-02, each example's 4 beats in turn, each ending "Next week: ..."), and
+  forecast vs reality (1-3 days after a scored round; a miss is called a miss).
+- Example people: Amara (registered nurse, healthcare), Luc (French speaker abroad), Mei (former international student,
+  CEC), Daniel (civil engineer abroad, STEM, saving for funds), Jo (welder retaking a test, trades). Every card label and
+  caption says "Example: not a real person"; no pronouns, in templates or in Claude's fills. Real people's stories only with
+  written consent (none used).
+- CRS points come from `site/assets/crs.js` (scored 2026-12-29 with fixed ages and years, so they don't drift);
+  `tests/stories_test.py` re-runs the calculator and fails if any number differs.
+- IRCC facts the stories use, checked 2026-12-29 (WebFetch, canada.ca copies retrieved 2026-12-28):
+  CRS criteria (page modified 2026-11-03; grid matches crs.js), category-based selection (2026-11-18: 10 categories,
+  12 months in 3 years, French NCLC 7 in all 4, must also be eligible for FSW, FST or CEC; no category for students),
+  Canadian Experience Class (2026-11-18: 1 year or 1,560 hours in Canada in 3 years; full-time study, co-op and
+  self-employment don't count), language tests (2026-10-16: results under 2 years old at profile and at application),
+  apply for PR (2026-11-18: an invitation is valid 60 days; not used or declined, it expires and the profile leaves the
+  pool), proof of funds (2026-11-18: FSW and FST only; $15,263 for 1 person; CEC and authorized workers with a valid
+  job offer exempt). Stories list their sources; an open policy hold on any of them pauses the story
+  (`content/source_register.json` "story_posts").
+- Mix (`content/playbook.json` "stories"): about 60% stories between rounds, about 40% fast data on round days. Between
+  rounds an example carousel goes out at 10:00 and 16:00 (one a run; Saturdays also the journey); on round days and the
+  2 days after, examples and the journey wait, the round's data leads, one round story goes out in the evening (or next
+  morning) and forecast vs reality follows. Results can move the example hours per platform (learned.json "story_hours").
+  They count toward each platform's 6-a-day floor like any other post (#114 removed Instagram's feed gate); they wait in
+  the same moments as the draw-cycle calm (`round_aftermath`, `surprise`), and on round days too (`round_live`).
+- Round story: the example nearest IRCC's cutoff among those who could be in that kind of round, within 40 points and
+  never level (IRCC's tie-breaking would decide). Above: "In this example: an invitation" plus the 60-day rule. Below:
+  what to check next, with one change scored by the calculator.
+- Claude slots: `[[slot]]` pieces (cover hook, caption story line, the round-day wait) can be written by Claude through
+  `writer.ask` (`stories.ask_fills`), saved as machine state "story_fills" {tag: {slot: text}}. A fill posts only if it
+  fits the slot's length, has no banned, worry or urgency words, no pronoun, no link or hashtag, every number is in the
+  post's facts, and the cards still fit; otherwise the template text posts. Not wired into `writer.yml` yet.

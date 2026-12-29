@@ -122,20 +122,32 @@ SOURCES = (
         "format": "html",
     },
     {
+        "id": "ircc_measures",
+        "topic": "time-limited measure for 2027: workers and humanitarian cohorts",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/immigration-system/measures.html",
+        "format": "html",
+    },
+    {
         "id": "ircc_representative_penalties",
         "topic": "penalties for unauthorized paid immigration advice",
         "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/partners-service-providers/break-rules-advice-representation.html",
         "format": "html",
     },
     {
-        "id": "ircc_fees",
-        "topic": "IRCC application fee list, including Express Entry permanent residence fees",
-        "url": "https://www.ircc.canada.ca/english/information/fees/fees.asp",
+        "id": "ircc_fee_list",
+        "topic": "IRCC fee list: permanent residence and biometrics fees",
+        "url": "https://www.ircc.canada.ca/english/information/fees/fees.asp",   # fetch() takes www.ircc.canada.ca only
+        "format": "html",
+    },
+    {
+        "id": "ircc_pr_fees_2026",
+        "topic": "notice: permanent residence fees increasing on April 30, 2026",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/news/notices/permanent-residence-fees-increasing.html",
         "format": "html",
     },
     {
         "id": "ircc_fraud_online",
-        "topic": "online and telephone immigration scams: how IRCC does and does not contact people",
+        "topic": "online and telephone immigration scams: what IRCC never does",
         "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/protect-fraud/internet-email-telephone.html",
         "format": "html",
     },
@@ -143,6 +155,12 @@ SOURCES = (
         "id": "ircc_fraud_newcomers",
         "topic": "fraud targeting newcomers: what IRCC employees will never ask for",
         "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/protect-fraud/newcomers.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_report_fraud",
+        "topic": "how to report immigration fraud or abuse",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/protect-fraud/report-fraud.html",
         "format": "html",
     },
     {

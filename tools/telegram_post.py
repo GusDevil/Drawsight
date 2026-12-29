@@ -21,7 +21,8 @@ KEEP = 200
 
 
 def tg_caption(caption, link):
-    text = localized(re.sub(r'(are|is) in the first comment\.', rf'\1 here: {link}', caption), 'here', link)
+    text = re.sub(r'(are|is) in the first comment\.', rf'\1 here: {link}', caption)
+    text = localized(text, 'here', link)   # French and Spanish posts
     return text if link in text else f'{text}\n{link}'
 
 

@@ -1,0 +1,112 @@
+{
+  "about": "Story templates (owner's plan, Phase 4, approved Dec 28 2026), read by tools/stories.py. Each template's text posts as it is. [[slot]] marks a claude_slot: Claude (tools/writer.py ask) may write that piece later, within the slot's rules; a fill that fails any check (length, card fit, banned or worry words, a number not in the post's facts, a pronoun, a link) is dropped and the template text posts. {name} fields are filled from content/stories/characters.json, IRCC's rounds (site/data/rounds.json) and DrawSight's scorecard (site/data/scorecard.json). Every number a post can carry comes from those or from the IRCC facts below.",
+  "checked": "Dec 29, 2026",
+  "label": "Example: not a real person",
+  "independent": "DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+  "facts": {
+    "crs_grid": {"text": "CRS points follow IRCC's Comprehensive Ranking System grid as in force from November 3, 2026.", "source": "ircc_crs_criteria", "checked": "2026-12-29", "page_modified": "2026-11-03"},
+    "cat_12_months": {"text": "Healthcare, STEM, trades, education and transport categories: at least 12 months of full-time work (or the same amount part-time) in the past 3 years, in one listed occupation, in Canada or abroad; it doesn't have to be continuous.", "short": "12 months of work in the past 3 years, in a listed job", "source": "ircc_category_selection", "checked": "2026-12-29", "page_modified": "2026-11-18"},
+    "cat_programs": {"text": "Category candidates must also be eligible for 1 of the 3 Express Entry programs: Federal Skilled Worker, Federal Skilled Trades or Canadian Experience Class.", "source": "ircc_category_selection", "checked": "2026-12-29", "page_modified": "2026-11-18"},
+    "french_nclc7": {"text": "French-language proficiency category: French test results of at least NCLC 7 in all 4 language abilities.", "short": "NCLC 7 or higher in all 4 French abilities", "source": "ircc_category_selection", "checked": "2026-12-29", "page_modified": "2026-11-18"},
+    "cec_1_year": {"text": "Canadian Experience Class: at least 1 year of skilled work, or 1,560 hours total (30 hours per week), in Canada in the 3 years before applying, while authorized to work; work while studying full time, co-op terms and self-employment don't count.", "short": "1 year of skilled work in Canada in the past 3 years", "source": "ircc_cec_requirements", "checked": "2026-12-29", "page_modified": "2026-11-18"},
+    "lang_2_years": {"text": "Language test results must be less than 2 years old when completing the Express Entry profile and when submitting the application for permanent residence.", "source": "ircc_language_tests", "checked": "2026-12-29", "page_modified": "2026-10-16"},
+    "ita_60_days": {"text": "An invitation to apply is valid for 60 days only. If it isn't declined and no application goes in within 60 days, it expires and the profile is removed from the pool.", "source": "ircc_apply_pr", "checked": "2026-12-29", "page_modified": "2026-11-18"},
+    "pof_family1": {"text": "Proof of funds is needed for the Federal Skilled Worker and Federal Skilled Trades programs: $15,263 for a family of 1 (IRCC's table, updated July 7, 2025). Not needed for the Canadian Experience Class, or when authorized to work in Canada with a valid job offer.", "source": "ircc_proof_of_funds", "checked": "2026-12-29", "page_modified": "2026-11-18"}
+  },
+  "templates": {
+    "example_candidate": {
+      "type": "example_character",
+      "what": "A labelled example candidate as a carousel, ending on 'Where would you land?' and the calculator.",
+      "angles": {
+        "score": {"tag": "Example: {name}, {role_short}: the score", "title": "{name}, {role}: {crs} CRS points",
+                  "hook": "[[hook]]", "hook_default": "Swipe to see how the points add up",
+                  "slides": [
+                    {"title": "{name}'s profile", "points": ["{profile_lines}"]},
+                    {"title": "{crs} CRS points", "points": ["{section_lines}"]},
+                    {"title": "What to check: {category_name}", "points": ["{category_line}", "{category_rule}", "Plus one of the 3 Express Entry programs"]},
+                    {"title": "Where would you land?", "points": ["Same grid, your own details", "Free CRS calculator: expressentrydrawsight.com", "DrawSight is not IRCC"]}],
+                  "lines": ["{section_sentence}", "{category_line}."]},
+        "change": {"tag": "Example: {name}, {role_short}: what could change", "title": "What could change {name}'s {crs} points?",
+                   "hook": "[[hook]]", "hook_default": "Swipe for one change and its points",
+                   "slides": [
+                     {"title": "{name}'s profile", "points": ["{profile_lines}"]},
+                     {"title": "One change: {what_if_label}", "points": ["Today: {crs} points", "With it: {what_if_crs} points (+{gain})", "From the DrawSight calculator, on IRCC's grid"]},
+                     {"title": "What to check", "points": ["Test results must be under 2 years old", "{category_line}"]},
+                     {"title": "Where would you land?", "points": ["Same grid, your own details", "Free CRS calculator: expressentrydrawsight.com", "DrawSight is not IRCC"]}],
+                   "lines": ["{what_if_label} would take the example to {what_if_crs} points (+{gain}).", "Language test results must be under 2 years old when you complete a profile and when you apply."]}
+      },
+      "caption": ["{tag}", "Example: not a real person. [[story]]", "{lines}", "Where would you land? The CRS calculator is in the first comment.",
+                  "Source: IRCC (CRS criteria and category-based selection pages), checked {checked}. Scores from DrawSight's CRS calculator. {independent}"],
+      "slots": {
+        "hook": {"where": "cover card, under the title", "what": "One line that makes someone stop scrolling: the example's situation in plain words. No advice, no promises.", "max_chars": 70},
+        "story": {"where": "caption, after the example label", "what": "One or two sentences on the example's situation and feeling ({feeling}); plain, warm, no advice, no promises, only numbers from the facts.", "max_chars": 220, "default": "{name} is {pool}, with {crs} points on IRCC's current CRS grid."}
+      },
+      "sources": ["ircc_crs_criteria", "ircc_category_selection", "ircc_language_tests"]
+    },
+    "round_story": {
+      "type": "round_story",
+      "what": "After a real IRCC round: an example candidate near the cutoff, the wait, then IRCC's real cutoff and size as the reveal.",
+      "near_points": 40,
+      "tag": "Round story: round #{n} and {name}, an example",
+      "title": "Round day: did {name} make it?",
+      "hook": "[[hook]]", "hook_default": "{name} has {crs} points. Swipe for IRCC's cutoff",
+      "slides": [
+        {"title": "Round day for {name}", "points": ["{profile_line_1}", "Example score: {crs}", "Round: {round_name}"]},
+        {"title": "The wait", "points": ["[[wait]]", "IRCC publishes the cutoff with the round"]},
+        {"title": "IRCC's cutoff: {cutoff}", "points": ["{size} invitations on {date_long}", "Lowest score invited: {cutoff}", "{name}'s example score: {crs}"]}],
+      "invited": {"slides": [
+        {"title": "{name} is {gap} points above it", "points": ["In this example: an invitation", "IRCC: an invitation is valid for 60 days", "A complete application goes in within that time", "Test results must still be under 2 years old"]}],
+        "line": "In this example, {name}'s {crs} is {gap} points above the cutoff. IRCC says an invitation is valid for 60 days.",
+        "sources": ["ircc_apply_pr", "ircc_language_tests"]},
+      "missed": {"slides": [
+        {"title": "{name} is {gap} points below it", "points": ["In this example: no invitation this time", "What to check: test results under 2 years old", "{what_if_label}: {what_if_crs} points", "From the DrawSight calculator"]}],
+        "line": "In this example, {name}'s {crs} is {gap} points below the cutoff. One change to check: {what_if_label} ({what_if_crs} points on the calculator).",
+        "sources": ["ircc_language_tests", "ircc_crs_criteria"]},
+      "end": {"title": "Where would you land?", "points": ["Same grid, your own details", "Free CRS calculator: expressentrydrawsight.com", "DrawSight is not IRCC"]},
+      "caption": ["{tag}", "Example: not a real person. [[story]]", "{outcome_line}", "Where would you land? The CRS calculator is in the first comment.",
+                  "Source: IRCC (round results and Express Entry pages), checked {checked}. Example score from DrawSight's CRS calculator. {independent}"],
+      "slots": {
+        "hook": {"where": "cover card, under the title", "what": "One line for the cover that builds the wait before the reveal; must not give away the outcome.", "max_chars": 70},
+        "wait": {"where": "'The wait' card, first point", "what": "One short line on how waiting on round day feels for the example; no numbers.", "max_chars": 80, "default": "Checking IRCC's rounds page, again"},
+        "story": {"where": "caption, after the example label", "what": "One or two sentences retelling IRCC's round (date, size, cutoff) as the reveal for the example; only numbers from the facts.", "max_chars": 220, "default": "On {date_long}, IRCC invited {size} candidates in a {round_name} round. The lowest score invited was {cutoff}."}
+      },
+      "sources": ["ircc_crs_criteria"]
+    },
+    "weekly_journey": {
+      "type": "weekly_journey",
+      "what": "One example's journey, one beat a week, each episode ending on what happens next week.",
+      "start": "2027-01-02",
+      "days": [6],
+      "tag": "Journey week {k}: {name}, {role_short} (example)",
+      "title": "{name}'s journey, week {k}",
+      "hook": "[[hook]]", "hook_default": "This week: {beat_title_lower}",
+      "next": {"title": "Next week: {next}", "points": ["Week {k_next} of the series", "Where would you land? Free CRS calculator: expressentrydrawsight.com"]},
+      "caption": ["{tag}", "Example: not a real person. [[story]]", "{beat_sentences}", "Next week: {next}.", "Where would you land? The CRS calculator is in the first comment.",
+                  "Source: IRCC (Express Entry pages), checked {checked}. Example score from DrawSight's CRS calculator. {independent}"],
+      "slots": {
+        "hook": {"where": "cover card, under the title", "what": "One line that pulls a follower into this week's step.", "max_chars": 70},
+        "story": {"where": "caption, after the example label", "what": "One sentence on how this week feels for the example ({feeling}); no advice, no promises, only numbers from the facts.", "max_chars": 200, "default": "{name} is {pool}. This week: {beat_title_lower}."}
+      },
+      "sources": ["ircc_crs_criteria"]
+    },
+    "forecast_vs_reality": {
+      "type": "forecast_vs_reality",
+      "what": "DrawSight's saved forecast for a real round against IRCC's real cutoff, the miss named plainly.",
+      "tag": "Forecast vs reality: round #{n}, {round_name}",
+      "title": "Our forecast vs IRCC's cutoff: round #{n}",
+      "hook": "[[hook]]", "hook_default": "We said {forecast}. IRCC's cutoff was {actual}",
+      "slides": [
+        {"title": "What we said", "points": ["Forecast saved before the round: {forecast}", "Our likely range: {low} to {high}", "Saved {made_long}"]},
+        {"title": "What IRCC did", "points": ["{round_name}", "{size} invitations on {date_long}", "Lowest score invited: {actual}"]},
+        {"title": "{miss_title}", "points": ["{range_line}", "Every forecast, hit or miss, stays on our record page", "Forecasts are estimates, not guarantees"]},
+        {"title": "Where would you land against {actual}?", "points": ["Free CRS calculator: expressentrydrawsight.com", "DrawSight is not IRCC"]}],
+      "caption": ["{tag}", "[[story]]", "{miss_sentence}", "Where would you land against {actual}? The CRS calculator is in the first comment.",
+                  "Source: IRCC round results; DrawSight's forecast saved {made_long}, before the round. Forecasts are estimates, not guarantees. {independent}"],
+      "slots": {
+        "hook": {"where": "cover card, under the title", "what": "One plain line: what we said and what IRCC did.", "max_chars": 70},
+        "story": {"where": "caption, first line after the title", "what": "One or two plain sentences on the forecast against the result, naming a miss as a miss; no excuses, no promises, only numbers from the facts.", "max_chars": 220, "default": "Before round #{n}, DrawSight's forecast was {forecast} (likely {low} to {high}). IRCC's lowest score invited was {actual}."}
+      },
+      "sources": []
+    }
+  }
+}

@@ -3,8 +3,12 @@
 animation in Remotion (video/, free licence for a company of up to 3 people), rendered on GitHub's runners; the voice
 made inside the runner with Kokoro (Apache-2.0 weights, voice af_heart; no outside AI); music made in code (music.py).
 
-First template: the week's forecast as a ~30-second Reel. A hook on screen from the first frame (the likeliest round
-and its chance; 3 openings rotate for the A/B test), then every kind of round with its chance and expected cutoff
+Templates (one Remotion composition each, video/src/): WeekForecast (the week's chances), RoundResult (a round's
+cutoff with our forecast beside it) and GuideExplainer (a queue guide or quiz, slide by slide). All share the voice,
+captions, music, A/B openings, cache and fallback below.
+
+WeekForecast: the week's forecast as a ~30-second Reel. A hook on screen from the first frame ("Next round?" and the
+likeliest round with its chance: opening B, Ian's pick on Dec 28, 2026, after watching A/B/C), then every kind of round with its chance and expected cutoff
 (4 per page, numbers counting and bars filling), then the DrawSight end card. The voice reads a script made from the
 same numbers; captions on screen follow it sentence by sentence (each sentence is voiced on its own, so its start
 and end are exact). IRCC as the source and "not immigration advice" are spoken and on screen throughout, and the voice
@@ -12,7 +16,8 @@ is labelled as AI on screen and in the caption (Meta asks for a label on realist
 
 Off unless MOTION_REELS=on (GitHub repository variable): Ian watches the first one before any posts. Whatever fails
 (voice, music, render, the time budget), the caller posts today's silent card Reel instead, so posting never stops.
-Usage: motion_reel.py [--week this|next] [--variant 0|1|2] [--out FILE.mp4]   (renders one Reel and its caption text)
+Usage: motion_reel.py [--kind week|round|guide] [--week this|next] [--round N] [--tag GUIDE_TAG] [--variant 0|1|2] [--out FILE.mp4]
+       (renders one sample Reel and its caption text)
 """
 import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, wave
 from datetime import datetime
@@ -27,14 +32,16 @@ VOICE, VOICE_SPEED = 'af_heart', 1.15  # Kokoro's best-graded voice (A in VOICES
 MODEL_FILES = {'kokoro-v1.0.onnx': '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5',
                'voices-v1.0.bin': 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d'}
 BUDGET = float(os.environ.get('MOTION_BUDGET', 480))   # seconds for voice + music + render; past it, the card Reel goes out
+RUN_BUDGET = float(os.environ.get('MOTION_RUN_BUDGET', 600))   # all renders in one workflow run (every poster step), inside the job's 20 minutes
 CACHE = Path(os.environ.get('MOTION_CACHE', Path(tempfile.gettempdir()) / 'drawsight-motion'))   # one render serves every platform in a run
-VERSION = 1   # bump when the look or script changes, so cached renders are not reused
+VERSION = 3   # bump when the look or script changes, so cached renders are not reused
 LOW = 0.15    # kinds of round under this chance are read out together (all still on screen)
+MAX_SECONDS = 90   # Facebook Page reels: 3-90 s
 GAP, SCENE_GAP, LEAD, TAIL = 0.25, 0.45, 0.15, 1.5   # seconds of silence between sentences / scenes; before the voice; after it
 SOURCE = 'Source: IRCC rounds of invitations · Not immigration advice'
+AI_LINE = 'Narration in this video is AI-generated.'   # the one AI-voice line: end card and caption, only on a voiced Reel (Meta: label realistic-sounding AI audio)
 END_LINES = ['Source: IRCC rounds of invitations. DrawSight estimates, not guarantees.',
-             'Not IRCC, not the Government of Canada, and not immigration advice.', 'Voice: AI-generated.']
-AI_LINE = 'The voice in this video is AI-generated.'   # for captions (Meta: label realistic-sounding AI audio)
+             'Not IRCC, not the Government of Canada, and not immigration advice.', AI_LINE]
 
 
 def enabled():
@@ -62,8 +69,12 @@ def listed(names):
     return ', '.join(names[:-1]) + ' and ' + names[-1] if len(names) > 1 else names[0]
 
 
+WEEK_OPENING = 1   # Ian watched A/B/C samples and chose B, the "Next round?" hook (Dec 28, 2026): the week Reel always opens with it
+
+
 def hooks(top, week, when='next week'):
-    """The 3 openings (A/B/C) for a week's forecast: what shows in the first second and the first thing the voice says."""
+    """The 3 openings tested (A/B/C) for a week's forecast: what shows in the first second and the first thing the voice
+    says. Only B (WEEK_OPENING) goes out now; A and C stay for --variant samples and the record of the test."""
     name, ch, cut = top['name'], pct(top['chance']), top['cutoff']
     return [
         {'big': ch, 'line': f'chance of a {name} round', 'sub': week, 'chance': top['chance'],
@@ -95,22 +106,34 @@ def script(week, items, hook):
 
 
 def say(text):
-    """What the voice reads for a caption line: names said whole, dates as ordinals, the site's address as words."""
+    """What the voice reads for a caption line: names said whole, dates as ordinals, the site's address as words,
+    "604–811" as "604 to 811", "round #461" as "round 461"."""
     text = spoken_day(text).replace('expressentrydrawsight.com', 'Express Entry DrawSight dot com')
-    return text
+    return re.sub(r'(\d)\s*[–-]\s*(\d)', r'\1 to \2', text).replace('#', '')
+
+
+def guard(sentences, ok, what):
+    """Guards for any script (template now, Claude later): the source and the not-advice line are spoken, and every
+    number spoken is one of `ok` (the data's own numbers)."""
+    text = ' '.join(s['show'] for s in sentences)
+    if 'IRCC' not in text or 'not immigration advice' not in text.lower(): raise ValueError('Script lacks the IRCC source or "not immigration advice".')
+    bad = [n for n in re.findall(r'\d[\d,]*', text) if n.rstrip(',') not in ok]
+    if bad: raise ValueError(f'Script has numbers not in {what}: {bad}')
+    return sentences
+
+
+def numbers(*texts):
+    """Every number written in the texts, as written and without thousands commas."""
+    found = {n.rstrip(',') for t in texts for n in re.findall(r'\d[\d,]*', str(t))}
+    return found | {n.replace(',', '') for n in found}
 
 
 def check(sentences, items, week):
-    """Guards for any script (template now, Claude later): the source and the not-advice line are spoken, and every
-    number spoken is one of the forecast's own (chances, cutoffs, ranges, sizes) or the week's date."""
-    text = ' '.join(s['show'] for s in sentences)
-    if 'IRCC' not in text or 'not immigration advice' not in text: raise ValueError('Script lacks the IRCC source or "not immigration advice".')
+    """The week's script: every number is one of the forecast's own (chances, cutoffs, ranges, sizes) or the week's date."""
     ok = {str(round(i['chance'] * 100)) for i in items} | {str(i[k]) for i in items for k in ('cutoff', 'low', 'high')} \
         | {f"{i['size']:,}" for i in items} | {str(i['size']) for i in items} | set(re.findall(r'\d+', week))
     ok |= {str(n) for n in range(5, 101, 5)}   # "under N%" bands
-    bad = [n for n in re.findall(r'\d[\d,]*', text) if n.rstrip(',') not in ok]
-    if bad: raise ValueError(f'Script has numbers not in the forecast: {bad}')
-    return sentences
+    return guard(sentences, ok, 'the forecast')
 
 
 def chunks(text, start, end, words=6):
@@ -134,6 +157,7 @@ def timeline(sentences, durations):
     t, prev = LEAD, None
     for s, d in zip(sentences, durations):
         if prev is not None: t += SCENE_GAP if s['scene'] != prev else GAP
+        t += s.get('pause', 0)   # a quiz's time to guess before the answer
         s['start'], s['end'] = round(t, 3), round(t + d, 3); t += d; prev = s['scene']
     pages = sorted({s['scene'] for s in sentences if isinstance(s['scene'], int)})
     first = lambda scene: min(s['start'] for s in sentences if s['scene'] == scene)
@@ -148,6 +172,178 @@ def props(label, week, items, hook, tl):
             'pages': [{'start': tl['pages'][p // 4], 'items': [{**i, 'pct': round(i['chance'] * 100)} for i in items[p:p + 4]]}
                       for p in range(0, len(items), 4)],   # pct: Python's rounding, as in the voice and every card
             'end': tl['end'], 'captions': tl['captions'], 'source': SOURCE, 'endLines': END_LINES}
+
+
+# ---------- RoundResult: a round's cutoff, with our forecast beside it ----------
+
+def round_name(name):
+    """A spoken name for an IRCC round ("Researchers with Canadian Work Experience, 2026-Version 2" -> "Researchers")."""
+    name = re.sub(r' (with Canadian work experience|occupations)$', '', re.sub(r',?\s*\d{4}-Version \d+$', '', name), flags=re.I)
+    return next((v for k, v in SHORT.items() if k.lower() == name.lower()), name)   # IRCC's capitals vary ("French-Language")
+
+
+def forecast_call(call, cutoff):
+    """Our forecast for the round as the screen and the voice give it, or None when the machine made none."""
+    if not call or call.get('forecast') is None: return None
+    return {'value': round(call['forecast']), 'low': round(call['low']), 'high': round(call['high']),
+            'miss': abs(round(call['forecast'] - cutoff)), 'inside': bool(call.get('in_range'))}
+
+
+def round_hooks(r, when):
+    """3 openings (A/B/C); each shows the cutoff as the big number from the first frame (the date is on screen)."""
+    n, name, cut, size = r['n'], round_name(r['name']), r['cutoff'], f"{r['size']:,}"
+    sub = f"{r['name']} · {size} invitations · {when}"
+    return [{'big': str(cut), 'line': 'lowest score invited', 'sub': sub,
+             'say': f"{cut}: the lowest score invited in IRCC's {name} round, with {size} invitations."},
+            {'big': str(cut), 'line': f'What score did round #{n} take?', 'sub': sub,
+             'say': f"What score did IRCC's {name} round take? {cut}, with {size} invitations."},
+            {'big': str(cut), 'line': f'Round #{n} is in', 'sub': sub,
+             'say': f"Round {n} is in: {name}, {size} invitations, lowest score invited {cut}."}]
+
+
+def round_script(r, fc, hook):
+    """Sentences: the hook; our forecast and the miss, named plainly (scene 0); what's next (scene 1); the end.
+    CLAUDE SLOT: Claude will write these lines later (same scenes, same numbers); round_check() guards what it writes."""
+    out = [{'scene': 'hook', 'show': hook['say']}]
+    if fc:
+        off = 'Exactly on the cutoff' if fc['miss'] == 0 else f"{fc['miss']} point{'' if fc['miss'] == 1 else 's'} off"
+        out += [{'scene': 0, 'show': f"Our forecast before the round: {fc['value']}, likely {fc['low']}–{fc['high']}."},
+                {'scene': 0, 'show': f"{off}, {'inside' if fc['inside'] else 'outside'} our range.", 'verdict': True}]
+    else:
+        out.append({'scene': 0, 'show': 'DrawSight made no forecast for this round.'})
+    out += [{'scene': 1, 'show': "What's next: updated chances for every kind of round, with this one included."},
+            {'scene': 'end', 'show': 'Source: IRCC rounds of invitations. Estimates, not guarantees, and not immigration advice.'},
+            {'scene': 'end', 'show': 'Every category: expressentrydrawsight.com.'}]
+    return out
+
+
+def round_check(sentences, r, fc, when):
+    ok = numbers(r['n'], r['cutoff'], f"{r['size']:,}", r['name'], when, *((fc or {}).values()))
+    return guard(sentences, ok, "IRCC's round and our forecast")
+
+
+def round_props(r, fc, hook, when, tl, sentences):
+    verdict = next((s['start'] for s in sentences if s.get('verdict')), None)
+    return {'duration': tl['duration'], 'label': f"Express Entry round #{r['n']}", 'hook': {k: hook[k] for k in ('big', 'line', 'sub')},
+            'name': r['name'], 'when': when, 'cutoff': r['cutoff'], 'size': r['size'], 'forecast': fc,
+            'compare': tl['pages'][0], 'verdict': max(0.0, verdict - 0.1) if verdict else None, 'next': tl['pages'][1],
+            'nextLine': 'Updated chances for every kind of round, with this one included', 'end': tl['end'],
+            'captions': tl['captions'], 'source': SOURCE, 'endLines': END_LINES}
+
+
+def round_reel(tag, r, call, when, now):
+    """The motion Reel for a round's result (RoundResult), or None (then the card Reel)."""
+    fc = forecast_call(call, r['cutoff'])
+    return reel(tag, 'round result reel', round_hooks(r, when), now, 'round', 'RoundResult',
+                lambda hook: round_check(round_script(r, fc, hook), r, fc, when),
+                lambda hook: lambda tl, ss: round_props(r, fc, hook, when, tl, ss), [r, fc, when])
+
+
+# ---------- GuideExplainer: a queue guide, carousel or quiz, slide by slide ----------
+
+QUIZ_PAUSE = 3.0   # seconds to guess, a countdown on screen, before the answer
+LETTERS = 'ABCD'
+
+
+def sentence(text):
+    text = ' '.join(str(text).split())
+    return text if text[-1:] in '.?!' else text + '.'
+
+
+def unnumbered(title):
+    """"2-3. Your test results" is read as "Your test results" (the slide's number is on screen)."""
+    return re.sub(r'^\d+(-\d+)?\.\s*', '', title)
+
+
+def cover_line(hook):
+    return re.sub(r'\s*Swipe[^.]*\.?', '', hook or '').strip()   # no "swipe" in a video
+
+
+WH = re.compile(r'(What|Why|How|Who|Which|When|Where)\b', re.I)
+
+
+def lowered(text):
+    return text[0].lower() + text[1:] if text[1:2].islower() else text   # "How many" -> "how many"; "IRCC's" stays
+
+
+def question(title):
+    """The title as a hook-style opening, in the spirit of the week Reel's "Next round?" (Ian's pick, Dec 28, 2026): a
+    question or a number on screen and spoken first. Only the title's own words are rearranged; no fact or number is added.
+    A title with neither and no question form ("Federal Skilled Trades: the basics") stays as written."""
+    if title.startswith('Myth: '): return f'Myth or fact? {title[6].upper()}{title[7:]}'
+    if '?' in title or re.search(r'\d', title): return title
+    head, colon, clause = title.rpartition(': ')
+    if WH.match(clause): return f"{head}: do you know {lowered(clause)}?" if colon else f'Do you know {lowered(clause)}?'
+    return title
+
+
+def guide_hooks(it):
+    """The openings tested for a guide or quiz Reel (A/B, rotating by day; the one used is recorded with the post), each
+    {title: the big line on screen from frame 0 and spoken first, cover: the line under it}. A guide: question first (the
+    title as a question, its own opening line under it; one per written alternative line), then, where the opening line
+    holds a number, number first (that line big, the title under it). A quiz: its question, then "Quick quiz: " and it."""
+    lead = question(it['title'])
+    if it.get('options'): return [{'title': lead, 'cover': ''}, {'title': f'Quick quiz: {lowered(lead)}', 'cover': ''}]
+    lines = [cover_line(h) for h in [it.get('hook')] + list(it.get('hooks') or [])]
+    return [{'title': lead, 'cover': c} for c in lines] + [{'title': lines[0], 'cover': it['title']} for _ in [0] if re.search(r'\d', lines[0])]
+
+
+def guide_slides(it):
+    """The item as slides: its carousel slides, or its points as one slide (a single-card guide)."""
+    return it['slides'] if it.get('slides') else [{'title': it['title'], 'points': it['points']}]
+
+
+def guide_script(it, hook):
+    """Sentences from the item's own verified text: the cover (title and opening line), each slide's title and points
+    (one sentence each, so each point slides in as the voice reaches it), or for a quiz the question and options, a pause,
+    then the answer and why. CLAUDE SLOT: Claude will write these lines later from the same text; guide_check() guards them."""
+    if it.get('options'):
+        out = [{'scene': 'hook', 'show': sentence(hook['title'])},
+               {'scene': 'hook', 'show': ' '.join(f"{LETTERS[i]}: {sentence(o)}" for i, o in enumerate(it['options']))},
+               {'scene': 0, 'show': f"The answer: {LETTERS[it['answer']]}, {sentence(it['options'][it['answer']])}", 'pause': QUIZ_PAUSE, 'answer': True}]
+        out += [{'scene': 0, 'show': x} for x in re.split(r'(?<=[.?!])\s+', it['explanation'].strip()) if x]
+    else:
+        out = [{'scene': 'hook', 'show': sentence(t)} for t in (hook['title'], hook['cover']) if t]
+        for k, sl in enumerate(guide_slides(it) if it.get('slides') else [{'title': None, 'points': it['points']}]):
+            if sl['title']: out.append({'scene': k, 'show': sentence(unnumbered(sl['title'])), 'title': True})
+            for j, pt in enumerate(sl['points']):
+                if pt[:1].islower() and out[-1].get('points'):   # "...your profile" + "and again when you apply...": one spoken sentence
+                    out[-1] = {**out[-1], 'show': f"{out[-1]['show'][:-1]}, {sentence(pt)}", 'points': out[-1]['points'] + [j]}
+                else:
+                    out.append({'scene': k, 'show': sentence(pt), 'points': [j]})
+    return out + [{'scene': 'end', 'show': "Source: IRCC's official pages. DrawSight guides are not immigration advice."},
+                  {'scene': 'end', 'show': 'The full guide: expressentrydrawsight.com.'}]
+
+
+def guide_check(sentences, it):
+    ok = numbers(it['title'], it.get('hook'), *(it.get('hooks') or []), *it.get('points', []), *it.get('options', []), it.get('explanation', ''),
+                 *(x for sl in it.get('slides', []) for x in [sl['title'], *sl['points']]), it['checked'])
+    return guard(sentences, ok, "the guide's verified text")
+
+
+def guide_props(it, hook, tl, sentences):
+    at = lambda s: max(0.0, s['start'] - 0.15)
+    base = {'duration': tl['duration'], 'label': it['label'].replace(' video', ''), 'title': hook['title'], 'cover': hook['cover'],
+            'end': tl['end'], 'captions': tl['captions'], 'source': f"Source: IRCC, checked {it['checked']} · Not immigration advice",
+            'endLines': [f"Source: IRCC's official pages, checked {it['checked']}.", END_LINES[1], END_LINES[2]]}
+    if it.get('options'):
+        ans = next(s for s in sentences if s.get('answer'))
+        return {**base, 'quiz': {'options': it['options'], 'answer': it['answer'], 'explanation': it['explanation'],
+                                 'pause': round(ans['start'] - QUIZ_PAUSE, 3), 'reveal': at(ans)}, 'slides': []}
+    slides = guide_slides(it) if it.get('slides') else [{'title': '', 'points': it['points']}]
+    return {**base, 'quiz': None, 'slides': [
+        {'start': tl['pages'][k], 'title': sl['title'] if it.get('slides') else '',
+         'points': [{'text': pt, 'at': at(next(s for s in sentences if s['scene'] == k and j in s.get('points', ())))} for j, pt in enumerate(sl['points'])]}
+        for k, sl in enumerate(slides)]}
+
+
+def guide_reel(it, now):
+    """The motion Reel for a queue guide or quiz (GuideExplainer), or None (then the card Reel). Numbers in the item
+    are already the latest forecast's (with_forecast fills them before this runs)."""
+    return reel(it['tag'], it['label'], guide_hooks(it), now, 'guide', 'GuideExplainer',
+                lambda hook: guide_check(guide_script(it, hook), it),
+                lambda hook: lambda tl, ss: guide_props(it, hook, tl, ss),
+                {k: it.get(k) for k in ('tag', 'label', 'title', 'hook', 'hooks', 'points', 'slides', 'options', 'answer', 'explanation', 'checked')})
 
 
 # ---------- making it ----------
@@ -199,22 +395,22 @@ def run(args, deadline, what):
 
 
 def mix(voice_wav, music_wav, duration, out_wav, deadline):
-    """Voice over music: the music sits ~14 LU under the voice and ducks further while it speaks (sidechain), then the whole is set to -14 LUFS, peaks under -1.5 dB."""
+    """Voice over music: the music sits ~14 LU under the voice and ducks further while it speaks (sidechain), then the whole is set to -14 LUFS, true peak -2 dB (the AAC encode adds a few tenths; the posted file stays under -1.5)."""
     if music_wav:
         graph = ('[0:a]aresample=48000,pan=stereo|c0=c0|c1=c0,asplit=2[v1][v2];[1:a]volume=0.12[m];'
                  '[m][v1]sidechaincompress=threshold=0.02:ratio=10:attack=15:release=400[md];'
-                 '[md][v2]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]')
+                 '[md][v2]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-2:LRA=11,aresample=48000[a]')
         args = ['-i', str(voice_wav), '-i', str(music_wav), '-filter_complex', graph]
     else:
-        args = ['-i', str(voice_wav), '-filter_complex', '[0:a]pan=stereo|c0=c0|c1=c0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]']
+        args = ['-i', str(voice_wav), '-filter_complex', '[0:a]pan=stereo|c0=c0|c1=c0,loudnorm=I=-14:TP=-2:LRA=11,aresample=48000[a]']
     run(['ffmpeg', '-y', '-loglevel', 'error', *args, '-map', '[a]', '-t', f'{duration:.3f}', '-ar', '48000', '-ac', '2', str(out_wav)], deadline, 'Audio mix')
 
 
-def render(p, out_mp4, deadline):
+def render(composition, p, out_mp4, deadline):
     """Remotion draws the frames (silent); the voice and music are added afterwards with ffmpeg."""
     tmp = Path(out_mp4).with_suffix('.props.json'); tmp.write_text(json.dumps(p))
-    args = ['npx', '--no-install', 'remotion', 'render', 'src/index.ts', 'WeekForecast', str(out_mp4), f'--props={tmp}',
-            f'--public-dir={FONTS}', '--muted', '--crf=16', '--log=error']
+    args = ['npx', '--no-install', 'remotion', 'render', 'src/index.ts', composition, str(out_mp4), f'--props={tmp}',
+            f'--public-dir={FONTS}', '--muted', '--crf=16', '--x264-preset=veryfast', '--log=error']   # an intermediate: encode() makes the final file
     if os.environ.get('MOTION_BROWSER'): args.append(f"--browser-executable={os.environ['MOTION_BROWSER']}")
     left = deadline - time.monotonic()
     if left <= 5: raise TimeoutError('No time left for the render.')
@@ -232,21 +428,26 @@ def encode(video, audio, duration, out, deadline):
          '-t', f'{duration:.3f}', '-movflags', '+faststart', str(out)], deadline, 'Final encode')
 
 
-def make(label, week, items, hook, mood, out, deadline):
-    """Render one Reel to `out`. Raises on any failure (the caller falls back)."""
-    sentences = check(script(week, items, hook), items, week)
+def make(composition, sentences, build, mood, out, deadline):
+    """Render one Reel to `out`: `sentences` (already checked) voiced, `build(timeline, sentences)` gives the
+    composition's props. Raises on any failure (the caller falls back). Prints the time each step took."""
+    took, mark = [], time.monotonic()
+    def step(name):
+        nonlocal mark
+        took.append(f'{name} {time.monotonic() - mark:.0f} s'); mark = time.monotonic()
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        durations = synthesize(sentences, tmp / 'voice.wav')
+        durations = synthesize(sentences, tmp / 'voice.wav'); step('voice')
         tl = timeline(sentences, durations)
-        if not 3 <= tl['duration'] <= 90: raise ValueError(f"Reel would last {tl['duration']:.1f} s; Page reels must be 3-90 s.")
+        if not 3 <= tl['duration'] <= MAX_SECONDS: raise ValueError(f"Reel would last {tl['duration']:.1f} s; DrawSight Reels last 3-{MAX_SECONDS} s.")
         music = None
         if mood:
             import music as m
             m.save(m.track(mood, tl['duration']), tmp / 'music.wav'); music = tmp / 'music.wav'
-        mix(tmp / 'voice.wav', music, tl['duration'], tmp / 'mix.wav', deadline)
-        render(props(label, week, items, hook, tl), tmp / 'frames.mp4', deadline)
-        encode(tmp / 'frames.mp4', tmp / 'mix.wav', tl['duration'], out, deadline)
+        mix(tmp / 'voice.wav', music, tl['duration'], tmp / 'mix.wav', deadline); step('music and mix')
+        render(composition, build(tl, sentences), tmp / 'frames.mp4', deadline); step('frames')
+        encode(tmp / 'frames.mp4', tmp / 'mix.wav', tl['duration'], out, deadline); step('encode')
+    print(f"{composition}: {tl['duration']:.1f} s long; {', '.join(took)}.")
     return sentences, tl
 
 
@@ -258,50 +459,94 @@ def caption_text(tag, sentences):
                       'DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.', AI_LINE])
 
 
-def week_reel(tag, label, week, items, kind, now):
-    """MP4 bytes of the motion Reel for a week's forecast, or None (then the caller posts the card Reel).
-    The opening rotates by day (A/B/C) and is recorded with the post; one render serves every platform in the run."""
-    if not enabled() or not items: return None
-    import variants
-    i, hook = variants.pick(tag, 'week forecast reel', hooks(items[0], week, kind.replace('_', ' ')), now)
-    import music
+def spent(add=0.0):
+    """Seconds spent rendering in this workflow run, across the poster steps (Facebook, Instagram, YouTube are separate processes)."""
+    f = CACHE / f"spent-{os.environ.get('GITHUB_RUN_ID', 'local')}"
+    total = (float(f.read_text()) if f.is_file() else 0.0) + add
+    if add: f.write_text(f'{total:.1f}')
+    return total
+
+
+def reel(tag, series, options, now, kind, composition, sentences_for, build, key_data, fixed=None):
+    """MP4 bytes of a motion Reel, or None (then the caller posts the card Reel). The opening (one of `options`) rotates
+    by day, or is always `fixed`, and is recorded with the post; one render serves every platform in the run (cache by content); renders stop
+    once the run's budget is used. `sentences_for(opening)` gives the checked script, `build(opening)` the props maker."""
+    if not enabled() or not options: return None
+    import variants, music
+    i, opening = variants.pick(tag, series, options, now, fixed)
     mood = music.mood_for(kind)
-    key = hashlib.sha256(json.dumps([VERSION, label, week, items, i, mood, VOICE], sort_keys=True).encode()).hexdigest()[:16]
+    key = hashlib.sha256(json.dumps([VERSION, composition, key_data, i, mood, VOICE], sort_keys=True, default=str).encode()).hexdigest()[:16]
     out = CACHE / f'{key}.mp4'
     if out.is_file(): return out.read_bytes()
     start = time.monotonic()
     try:
         CACHE.mkdir(parents=True, exist_ok=True)
+        left = min(BUDGET, RUN_BUDGET - spent())
+        if left < 60: raise TimeoutError(f'This run has used its {RUN_BUDGET:.0f} s for motion Reels.')
         if not shutil.which('npx'): raise RuntimeError('Node (npx) is not installed.')
-        make(label, week, items, hook, mood, out.with_suffix('.part.mp4'), start + BUDGET)
+        make(composition, sentences_for(opening), build(opening), mood, out.with_suffix('.part.mp4'), start + left)
         out.with_suffix('.part.mp4').rename(out)
-        print(f'Motion Reel rendered in {time.monotonic() - start:.0f} s (opening {chr(65 + i)}, music {mood or "off"}).')
+        print(f'Motion Reel ({composition}) rendered in {time.monotonic() - start:.0f} s (opening {chr(65 + i)}, music {mood or "off"}).')
         return out.read_bytes()
     except Exception as e:   # anything at all: the silent card Reel goes out instead
-        print(f'Motion Reel not made ({type(e).__name__}: {str(e)[:300]}); posting the card Reel instead.')
+        print(f'Motion Reel ({composition}) not made ({type(e).__name__}: {str(e)[:300]}); posting the card Reel instead.')
         return None
+    finally:
+        spent(time.monotonic() - start)
+
+
+def week_reel(tag, label, week, items, kind, now):
+    """The motion Reel for a week's forecast (WeekForecast), or None."""
+    if not items: return None
+    return reel(tag, 'week forecast reel', hooks(items[0], week, kind.replace('_', ' ')), now, kind, 'WeekForecast',
+                lambda hook: check(script(week, items, hook), items, week),
+                lambda hook: lambda tl, ss: props(label, week, items, hook, tl), [label, week, items], fixed=WEEK_OPENING)
+
+
+def sample(kind, out, variant=None, site='site', week_of='next', round_n=None, tag=None):
+    """Render one sample Reel from the site's data or the queue (for Ian to watch before the switch goes on)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from facebook_post import day, week_items, with_forecast, round_post, QUEUE_FILE
+    import music
+    pick = lambda opts: opts[datetime.now().date().toordinal() % len(opts) if variant is None else variant]
+    if kind == 'week':
+        wk = json.load(open(f'{site}/data/week.json')).get(f'{week_of}_week') or {}
+        items = week_items(wk, 'p_now' if week_of == 'this' else 'p_before_week')
+        if not items or not wk.get('monday'): raise SystemExit('No forecast for that week.')
+        week = f"Week of {day(wk['monday'])}"
+        label = 'This week in Express Entry' if week_of == 'this' else 'Next week in Express Entry'
+        hook = hooks(items[0], week, f'{week_of} week')[WEEK_OPENING if variant is None else variant]
+        ss, comp, build = check(script(week, items, hook), items, week), 'WeekForecast', lambda tl, ss: props(label, week, items, hook, tl)
+        mood = music.mood_for('this_week' if week_of == 'this' else 'next_week')
+        caption = lambda ss: caption_text(f'Video: Express Entry chances, {week[0].lower() + week[1:]}', ss)
+    elif kind == 'round':
+        rounds = json.load(open(f'{site}/data/rounds.json'))
+        r = next(x for x in rounds if x['n'] == round_n) if round_n else max(rounds, key=lambda x: x['n'])
+        call = {c['round']: c for c in json.load(open(f'{site}/data/scorecard.json')).get('live', [])}.get(r['n'])
+        fc, when = forecast_call(call, r['cutoff']), day(r['date'])
+        hook = pick(round_hooks(r, when))
+        ss, comp, build = round_check(round_script(r, fc, hook), r, fc, when), 'RoundResult', lambda tl, ss: round_props(r, fc, hook, when, tl, ss)
+        mood, caption = music.mood_for('round'), lambda ss: f"Video: {round_post(r, call)}\n{AI_LINE}"
+    else:
+        week = json.load(open(f'{site}/data/week.json'))
+        it = next(q for q in json.load(open(QUEUE_FILE)) if (q['tag'] == tag if tag else q.get('slides')))
+        it = with_forecast(it, week)
+        if it is None: raise SystemExit("That guide quotes a forecast that isn't there yet.")
+        hook = pick(guide_hooks(it))
+        ss, comp, build = guide_check(guide_script(it, hook), it), 'GuideExplainer', lambda tl, ss: guide_props(it, hook, tl, ss)
+        mood, caption = music.mood_for('guide'), lambda ss: f"Video: {it['caption']}\n{AI_LINE}"
+    t = time.monotonic()
+    ss, tl = make(comp, ss, build, mood, Path(out), t + BUDGET)
+    print(f'Rendered {out}: {tl["duration"]:.1f} s, music {mood}, in {time.monotonic() - t:.0f} s.')
+    Path(out).with_suffix('.txt').write_text(caption(ss) + '\n')  # the caption the machine posts with it
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--week', choices=('this', 'next'), default='next')
+    ap = argparse.ArgumentParser(); ap.add_argument('--kind', choices=('week', 'round', 'guide'), default='week')
+    ap.add_argument('--week', choices=('this', 'next'), default='next'); ap.add_argument('--round', type=int); ap.add_argument('--tag')
     ap.add_argument('--variant', type=int); ap.add_argument('--out', default='motion-reel.mp4'); ap.add_argument('--site', default='site')
     a = ap.parse_args()
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from facebook_post import day, week_items
-    import music
-    data = json.load(open(f'{a.site}/data/week.json'))
-    wk = data.get(f'{a.week}_week') or {}
-    items = week_items(wk, 'p_now' if a.week == 'this' else 'p_before_week')
-    if not items or not wk.get('monday'): raise SystemExit('No forecast for that week.')
-    week = f"Week of {day(wk['monday'])}"
-    label = 'This week in Express Entry' if a.week == 'this' else 'Next week in Express Entry'
-    opts = hooks(items[0], week, f'{a.week} week')
-    i = datetime.now().date().toordinal() % len(opts) if a.variant is None else a.variant
-    mood = music.mood_for('this_week' if a.week == 'this' else 'next_week')
-    t = time.monotonic()
-    sentences, tl = make(label, week, items, opts[i], mood, Path(a.out), t + BUDGET)
-    print(f'Rendered {a.out}: {tl["duration"]:.1f} s, opening {chr(65 + i)}, music {mood}, in {time.monotonic() - t:.0f} s.')
-    Path(a.out).with_suffix('.txt').write_text(caption_text(f'Video: Express Entry chances, {week[0].lower() + week[1:]}', sentences) + '\n')
+    sample(a.kind, a.out, a.variant, a.site, a.week, a.round, a.tag)
 
 
 if __name__ == '__main__':

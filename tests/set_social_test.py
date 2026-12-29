@@ -13,6 +13,7 @@ class SetSocialTest(unittest.TestCase):
         self.dir = tempfile.mkdtemp()
         self.app = Path(self.dir) / "app.js"
         shutil.copy(Path(__file__).resolve().parents[1] / "site" / "assets" / "app.js", self.app)
+        set_social.main(["--telegram", "", "--facebook", "", "--instagram", ""], app=self.app)  # start from no links, whatever the live app.js has
 
     def tearDown(self):
         shutil.rmtree(self.dir)
@@ -28,14 +29,18 @@ class SetSocialTest(unittest.TestCase):
         set_social.main(["--telegram", ""], app=self.app)
         self.assertEqual(self.social()[0], "")
 
+    def test_accepts_a_facebook_share_link(self):
+        # the owner's Page link is a share link (opens the Page); facebook.com/<page name> can replace it later
+        set_social.main(["--facebook", "https://www.facebook.com/share/1AF4ibUtsg/"], app=self.app)
+        self.assertEqual(self.social()[1], "https://www.facebook.com/share/1AF4ibUtsg/")
+
     def test_refuses_anything_but_the_platforms_own_https_page(self):
         for platform, url in [("telegram", "http://t.me/x"), ("telegram", "https://evil.example/x"), ("facebook", "https://t.me/x"),
                               ("instagram", "https://www.instagram.com/x?ref=1"), ("facebook", "https://www.facebook.com/x'+alert(1)+'"),
                               ("telegram", "https://t.me/"), ("instagram", "javascript:alert(1)")]:
             with self.assertRaises(SystemExit, msg=url):
                 set_social.main(["--" + platform, url], app=self.app)
-        self.assertEqual(self.social(), set_social.LINE.search(
-            (Path(__file__).resolve().parents[1] / "site" / "assets" / "app.js").read_text(encoding="utf-8")).groups())
+        self.assertEqual(self.social(), ("", "", ""))  # nothing refused was written
 
 
 if __name__ == "__main__":

@@ -41,8 +41,8 @@ class PlaybookFile(unittest.TestCase):
         self.assertEqual(pb.type_of('Video: Myth: an LMIA still adds CRS points', QUEUE), 'myth_or_fact')
         for t in ('likely_this_week', 'invited_60_days', 'missed_this_one', 'surprise_explainer', 'waiting_game'):
             self.assertEqual(book['types'][t]['status'], 'live')                     # draw-cycle posts (tools/draw_cycle.py)
-        for t in ('example_character', 'round_story', 'weekly_journey'):
-            self.assertEqual(book['types'][t]['status'], 'planned')                  # room for the post types later PRs add
+        for t in ('example_character', 'round_story', 'weekly_journey', 'forecast_vs_reality'):
+            self.assertEqual(book['types'][t]['status'], 'live')                     # story posts (tools/stories.py)
 
     def test_score_follows_the_weights_and_learns_audience_pull(self):
         quiet = pb.score('guide', 'quiet')
@@ -133,6 +133,12 @@ class DailyFloor(unittest.TestCase):
         with mock.patch.object(pb, 'load', side_effect=ValueError('broken playbook')):
             self.assertEqual(pb.floor()['daily_floor'], 6)
             self.assertTrue(fb.behind([], TUE.replace(hour=10), 'timestamp'))
+
+    def test_a_caption_that_says_there_is_no_guarantee_is_not_worry(self):
+        for safe in ('with no guarantee of another invitation', "doesn't guarantee an invitation", 'offers of guaranteed or faster immigration'):
+            self.assertFalse(pb.worried(safe), safe)
+        for scary in ('Guaranteed invitation!', 'We guarantee your spot'):
+            self.assertTrue(pb.worried(scary), scary)
 
 
 class PlanOnInstagramAndFacebook(unittest.TestCase):
