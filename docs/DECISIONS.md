@@ -303,14 +303,13 @@ licence, so the machine should use only voices whose licence allows commercial u
   guides and next week, upbeat for round results, building for "likely this week" (`tools/music.py` MOOD_FOR).
 - Never stops posting: any failure (voice model missing, render error, the 6-minute budget `MOTION_BUDGET`) and the
   silent card Reel goes out instead. One render per run serves Facebook, Instagram and YouTube (cache in /tmp).
-  The tools are set up in `social.yml` only when the switch is on and in the Reel's hours (15:00-16:59) or on a
-  manual run; node_modules (with Remotion's browser) and the voice model are cached. Measured on a 4-core machine:
+  The tools are set up in `social.yml` whenever the switch is on (every run since 2026-12-29: see More templates); node_modules (with Remotion's browser) and the voice model are cached. Measured on a 4-core machine:
   ~1.5-2 min a Reel (voice ~20 s, music ~20 s, frames ~60 s, encode ~10 s).
 - AI label: Instagram's Help Center (help.instagram.com/761121959519495, read 2026-12-28): "Meta requires you to
   label content you share that has photorealistic video or realistic-sounding audio" made or altered with AI;
   labelled posts show "Made with AI"/"AI info". No Graph API field to set that label was found in the IG media
   reference or the Instagram Platform changelog (2026-12-28), so the label is on screen ("AI VOICE" and "Voice:
-  AI-generated." on the end card) and in the caption ("Narration in DrawSight videos is AI-generated."). YouTube
+  AI-generated." on the end card) and in the caption ("Narration in this video is AI-generated.", only on a Reel that has the voice). YouTube
   uploads with an AI voice set `containsSyntheticMedia` (we label when unsure). To check by hand after the first
   post: whether Meta asks for its own label in the app.
 - Opening A/B (Phase 2): `tools/variants.py`. The week Reel has 3 openings (A chance, B "Next round?", C cutoff); a
@@ -321,6 +320,32 @@ licence, so the machine should use only voices whose licence allows commercial u
   with Facebook Login ... trial_params is optional and part of the create media endpoint" (graduation_strategy MANUAL or
   SS_PERFORMANCE). Instagram's Help Center sets a follower minimum for trial reels (200 for professional accounts, as
   reported 2026-12-28); our account's eligibility is not confirmed, so trial reels are not used yet.
+
+- More templates (2026-12-29), same voice, captions, music, A/B openings, cache, switch and fallback:
+  - RoundResult (`video/src/RoundResult.tsx`; the "Video: Round #N" Reel an hour after a round's picture): the cutoff
+    as the big number from frame 0 (3 openings: statement, question, "Round #N is in"; all speak the size), then IRCC's
+    cutoff beside our forecast, a number line with our likely range, our forecast and the cutoff sliding in, and the miss
+    named plainly in green (inside our range) or red (outside), the same numbers as the round post; a round with no saved
+    forecast says "DrawSight made no forecast for this round". Then "What's next" (updated chances for every kind of
+    round follow, with no numbers, so never a partial list), the end card. Mood: upbeat.
+  - GuideExplainer (`video/src/GuideExplainer.tsx`; every guide Reel from the queue: carousels, single-card guides,
+    quizzes): the cover (title and opening line; the item's `hooks` rotate as on its carousel), then slide by slide, each
+    point sliding in as the voice reaches it; text size fitted to the slide. The voice reads the item's own verified
+    text (forecast numbers already filled by `with_forecast`); `guide_check()` refuses any number not in the item and
+    any script without IRCC and "not immigration advice". Quizzes: question and options, a 3-second countdown with no
+    voice, then the answer lights up and the explanation follows. Mood: calm. The longest carousel (the 5-point
+    checklist) runs ~89 s, just inside the 90 s Page reel limit; anything longer falls back to the card Reel. Claude's
+    script slot (`guide_script`, `round_script`) will tighten long ones.
+  - The week's chances Reel ("likely this week" in a draw week, next week otherwise) stays the WeekForecast template;
+    its mood is building in a draw week, calm for next week (MOOD_FOR).
+- Captions: the line "Narration in this video is AI-generated." is added by each poster (`voiced()`) only when the
+  Reel actually has the voice, so a card Reel that went out as the fallback never claims an AI voice.
+- Time: the tools are set up every run once the switch is on (a round's or a guide's Reel can be due at any hour);
+  a Reel renders only when one is due, once per run for every platform. Each render has `MOTION_BUDGET` (360 s) and all
+  renders in a run share `MOTION_RUN_BUDGET` (600 s), inside the job's 20 minutes; past either, the card Reel goes out.
+  Remotion's frames are an intermediate (x264 veryfast; the final encode makes the posted file). Measured on a 4-core
+  machine (2026-12-29): round 30 s Reel in 62 s, quiz 31 s in 65 s, guide 57 s in 110 s, week 34 s in 72 s, the 89 s
+  checklist in 205 s (voice ~25%, music and mix ~15%, frames ~55%, encode ~10%).
 
 Licences (checked 2026-12-28):
 - Remotion 4.0.552 (`video/package.json`, pinned): remotion.dev licence (github.com/remotion-dev/remotion/blob/main/LICENSE.md):
