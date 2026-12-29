@@ -55,7 +55,7 @@ const fs = require('node:fs');
   const click = (path, ua = 'Mozilla/5.0') => go(new Request('https://example.test' + path, {headers: {'user-agent': ua}}), env, path);
   let r = await click('/go/fb/forecast-1226/forecasts.html');
   assert.equal(r.status, 302);
-  assert.equal(r.headers.get('location'), 'https://example.test/forecasts.html?utm_source=fb&utm_medium=social&utm_campaign=forecast-1226');
+  assert.equal(r.headers.get('location'), 'https://example.test/forecasts?utm_source=fb&utm_medium=social&utm_campaign=forecast-1226');
   await click('/go/fb/forecast-1226/forecasts.html');
   await click('/go/fb/forecast-1226/forecasts.html', 'facebookexternalhit/1.1');
   const day = Object.values(JSON.parse(store.get('state/clicks.json')))[0];
@@ -63,6 +63,7 @@ const fs = require('node:fs');
   assert.equal((await click('/go/fb/x/https:%2F%2Fevil.example')).headers.get('location'), 'https://example.test/');
   assert.equal((await click('/go/zz/x/index.html')).headers.get('location'), 'https://example.test/');
   assert.equal((await click('/go/ig/bio/')).headers.get('location'), 'https://example.test/?utm_source=ig&utm_medium=social&utm_campaign=bio');
+  assert.equal((await click('/go/ig/bio/index.html')).headers.get('location'), 'https://example.test/?utm_source=ig&utm_medium=social&utm_campaign=bio');
   // anonymous visit totals: views and calculator uses by source; robots, bad input and other methods are not counted
   const beacon = (body, ua = 'Mozilla/5.0', method = 'POST') => hit(new Request('https://example.test/hit', {method, body: method === 'POST' ? body : undefined, headers: {'user-agent': ua}}), env);
   assert.equal((await beacon(JSON.stringify({e: 'view', p: 'calculator', s: 'fb'}))).status, 204);
