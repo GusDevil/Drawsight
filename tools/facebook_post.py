@@ -503,8 +503,9 @@ def reel_items(queue, posted_text, entries, now, text='message', when='created_t
             out.append({**it, 'tag': f"Video: {it['tag']}", 'caption': f"Video: {it.get('caption', it['tag'])}", 'label': f"{it['label']} video",
                         'platforms': [platform], 'format': 'reel', 'evergreen': False, 'priority': min(it.get('priority', 3), 5)})
             continue
-        if it['tag'] not in posted_text and it['tag'] not in log: continue
-        firsts = [t.date() for e in entries if it['tag'] in (e.get(text) or '') and not (e.get(text) or '').startswith('Video: ')
+        reel_only = it.get('reel_only') and platform in REEL_PLATFORMS   # owner, 2026-12-29: a post that goes out as its Reel instead of its carousel
+        if not reel_only and it['tag'] not in posted_text and it['tag'] not in log: continue
+        firsts = [] if reel_only else  [t.date() for e in entries if it['tag'] in (e.get(text) or '') and not (e.get(text) or '').startswith('Video: ')
                   if (t := local_time(e, when))] + ([date.fromisoformat(log[it['tag']])] if it['tag'] in log else [])
         if firsts and max(firsts) > now.date() - timedelta(days=REEL_AFTER_DAYS): continue
         base = {k: v for k, v in it.items() if k not in ('at', 'extra', 'reel_at')} if 'at' in it or 'reel_at' in it else it   # a post set for an hour is a one-off: its Reel joins the usual plan
@@ -532,6 +533,7 @@ def ready_items(queue, posted_text, now, platform='facebook', log=None):
     import motion_reel   # a post the motion Reels replace (replaced_by: a content/reels/relatable.json id) waits while they run; it fills its slot while they're off
     gone = motion_reel.enabled()
     return [it for it in queue if it.get('approved') and it['after'] <= now.date().isoformat() <= it.get('until', '9999-12-31') and not (gone and it.get('replaced_by'))
+            and not (it.get('reel_only') and platform in REEL_PLATFORMS and it.get('format') != 'reel')   # its Reel goes in its place (reel_items)
             and (platform in (ps := it.get('platforms', FEED)) or (platform == 'telegram' and set(ps) & set(FEED) and it.get('format') != 'reel')) and unposted(it)]   # Telegram: the feed's posts too (owner, 2026-12-28: 6 a day on each platform)
 
 
