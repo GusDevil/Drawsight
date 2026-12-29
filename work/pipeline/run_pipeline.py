@@ -230,6 +230,13 @@ if direct_feed_fresh:
         save_state()
         sys.exit(1)
 st.pop('rejected_simulation', None)   # fixed batches are published now; drop the old rejection marker
+# Phase 7: lock the week's forecasts (once, at the first run of each Toronto week), score live rounds at IRCC's actual size against
+# repeat-last, and score round size on its own. Cheap; runs on every check so a new week is locked even without a new round.
+proof_ok, proof_out = run('live proof', PY + [f'{P}/live_proof.py'], cwd=P, timeout=300)
+for flag in (line[6:] for line in proof_out.splitlines() if line.startswith('FLAG: ')):
+    if flag not in st.get('live_proof_flags', []):
+        st.setdefault('live_proof_flags', []).append(flag)
+        changelog('review', 'Round type without a forecast method', f'{flag}. It is flagged for review; nothing is forecast for it yet.')
 if 'NO NEW ROUNDS' in out and not ('--force' in sys.argv or '--refresh' in sys.argv or st.get('pending_rebuild') or schedule_stale or snapshot_pending or seeds_changed or capacity_stale or replay_stale or replay_retry):
     if feed_back or review:
         save_state()
