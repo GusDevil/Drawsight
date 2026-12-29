@@ -39,7 +39,9 @@ class PlaybookFile(unittest.TestCase):
         for tag, want in cases.items(): self.assertEqual(pb.type_of(tag), want, tag)
         self.assertEqual(pb.type_of('Week of January 4: your 5-point Express Entry checklist', QUEUE), 'checklist')   # label before prefix
         self.assertEqual(pb.type_of('Video: Myth: an LMIA still adds CRS points', QUEUE), 'myth_or_fact')
-        for t in ('likely_this_week', 'invited_60_days', 'missed_this_one', 'surprise_explainer', 'example_character', 'round_story', 'weekly_journey'):
+        for t in ('likely_this_week', 'invited_60_days', 'missed_this_one', 'surprise_explainer', 'waiting_game'):
+            self.assertEqual(book['types'][t]['status'], 'live')                     # draw-cycle posts (tools/draw_cycle.py)
+        for t in ('example_character', 'round_story', 'weekly_journey'):
             self.assertEqual(book['types'][t]['status'], 'planned')                  # room for the post types later PRs add
 
     def test_score_follows_the_weights_and_learns_audience_pull(self):
