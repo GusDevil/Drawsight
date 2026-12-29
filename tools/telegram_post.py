@@ -16,7 +16,7 @@ from facebook_post import QUEUE_FILE, after_post, plan, track  # noqa: E402
 from instagram_post import state  # noqa: E402
 
 ALERTS = ('Round #', 'Week of', 'IRCC update', 'Draw watch', "Next week's forecast", 'Category spotlight',
-          'Latest Express Entry cutoffs', 'Week in review', 'Forecast record', "What's next after round", 'Quiz: ')   # quizzes as native polls   # rounds, forecasts, IRCC news and the record   # the channel is for alerts; explainers stay on the feed platforms
+          'Latest Express Entry cutoffs', 'Week in review', 'Forecast record', "What's next after round", 'Quiz: ')   # quizzes as native polls; rounds, forecasts, IRCC news and the record; verified guides from the queue go too (owner, 2026-12-28: 6 a day on each platform)
 KEEP = 200
 
 
@@ -76,7 +76,9 @@ def main():
         return 0
     ready = bool(token and channel)
     done = (state('telegram') if ready else {}).get('posted', [])
-    todo = [t for t in plan(a.site, '\n'.join(d['tag'] for d in done), done, datetime.now(), text='tag', when='at', platform='telegram', launch=a.launch) if t[0].startswith(ALERTS)]
+    queued = {q['tag'] for q in json.load(open(QUEUE_FILE))} if os.path.exists(QUEUE_FILE) else set()   # verified guides keep the daily floor (owner, 2026-12-28)
+    todo = [t for t in plan(a.site, '\n'.join(d['tag'] for d in done), done, datetime.now(), text='tag', when='at', platform='telegram', launch=a.launch)
+            if t[0].startswith(ALERTS) or t[0] in queued]
     if not todo: print('Nothing new to post on Telegram.')
     failed = 0
     for tag, caption, card, link in todo:
