@@ -1247,7 +1247,7 @@ def graph(verb, path, token, files=None, **params):
         for k, v in params.items():
             body += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
         for k, (name, data) in files.items():
-            kind = 'image/jpeg' if name.endswith('.jpg') else 'image/png'
+            kind = 'image/jpeg' if name.endswith('.jpg') else 'application/x-subrip' if name.endswith('.srt') else 'image/png'
             body += f'--{b}\r\nContent-Disposition: form-data; name="{k}"; filename="{name}"\r\nContent-Type: {kind}\r\n\r\n'.encode() + data + b'\r\n'
         req = urllib.request.Request(f'{GRAPH}/{path}', data=body + f'--{b}--\r\n'.encode(), method='POST',
                                      headers={'Content-Type': f'multipart/form-data; boundary={b}'})
@@ -1349,6 +1349,11 @@ def main():
                 pid = str(done.get('post_id') or '')
                 post = {'id': (pid if '_' in pid else f"{page}_{pid}") if pid else session['video_id'], 'video': session['video_id']}
                 from reels import save_pack; save_pack(tag, caption, cards['video'])   # the same Reel, ready for TikTok by hand
+                try:   # subtitles in the other live languages follow once their lines are translated (tools/subtitles.py)
+                    import subtitles, machine_state
+                    if machine_state.available():
+                        machine_state.state('subtitles', subtitles.remember(machine_state.state('subtitles'), session['video_id'], cards['video'], date.today()))
+                except Exception as e: print('Subtitles not queued:', e)
                 try:   # the Reel as a Page video Story too (owner, 2026-12-29: video first, Stories included)
                     vs = graph('POST', f'{page}/video_stories', token, upload_phase='start')
                     rupload(vs['upload_url'], token, cards['video'])
@@ -1381,6 +1386,13 @@ def main():
                 graph('POST', post['video'], token, description=reel_description(voiced(caption, cards), msg)); print("Link added to the Reel's text instead.")
             except RuntimeError as e:
                 print('Reel posted without its link:', e)
+    if page and token:
+        try:   # Reels whose lines are now translated get their subtitle tracks
+            import subtitles, machine_state
+            if not machine_state.available(): raise RuntimeError('machine state is not available')
+            send = lambda vid, name, data: graph('POST', f'{vid}/captions', token, files={'captions_file': (name, data)})
+            machine_state.state('subtitles', subtitles.upload_pending(machine_state.state('subtitles'), send, date.today()))
+        except Exception as e: print('Subtitles skipped:', e)
     if page and token:
         try:
             answer_comments(page, token, posts, datetime.now())

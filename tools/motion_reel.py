@@ -658,15 +658,18 @@ def reel(tag, series, options, now, kind, composition, sentences_for, build, key
     mood = music.mood_for(kind)
     key = hashlib.sha256(json.dumps([VERSION, composition, key_data, i, mood, VOICE], sort_keys=True, default=str).encode()).hexdigest()[:16]
     out = CACHE / f'{key}.mp4'
-    if out.is_file(): return out.read_bytes()
+    if out.is_file(): return out.read_bytes()   # its lines were saved when it was rendered
     start = time.monotonic()
     try:
         CACHE.mkdir(parents=True, exist_ok=True)
         left = min(BUDGET, RUN_BUDGET - spent())
         if left < 60: raise TimeoutError(f'This run has used its {RUN_BUDGET:.0f} s for motion Reels.')
         if not shutil.which('npx'): raise RuntimeError('Node (npx) is not installed.')
-        make(composition, sentences_for(opening), build(opening), mood, out.with_suffix('.part.mp4'), start + left)
+        said, _ = make(composition, sentences_for(opening), build(opening), mood, out.with_suffix('.part.mp4'), start + left)
         out.with_suffix('.part.mp4').rename(out)
+        try:   # its spoken lines and their timing, for subtitles in the other live languages (tools/subtitles.py)
+            import subtitles; subtitles.save_lines(out.read_bytes(), said)
+        except Exception as e: print('Subtitle lines not saved:', e)
         print(f'Motion Reel ({composition}) rendered in {time.monotonic() - start:.0f} s (opening {chr(65 + i)}, music {mood or "off"}).')
         return out.read_bytes()
     except Exception as e:   # anything at all: the silent card Reel goes out instead
