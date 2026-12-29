@@ -254,7 +254,7 @@
     const ei = EDU.findIndex(e => e.id === p.edu);
     for (const id of ['two', 'mast', 'phd']) {
       const j = EDU.findIndex(e => e.id === id);
-      if (j > ei) { tryIt(T('Add a credential: {credential}', {credential: T(EDU[j].label).split(/[,，、]/)[0].toLowerCase()}), q => { q.edu = id; }, 'Get it assessed (ECA) if from outside Canada'); break; }
+      if (j > ei) { tryIt(T('Add a credential: {credential}', {credential: T(EDU[j].label) === EDU[j].label ? EDU[j].label.split(',')[0].toLowerCase() : T(EDU[j].label).split(/[,，、]/)[0]}), q => { q.edu = id; }, 'Get it assessed (ECA) if from outside Canada'); break; }
     }
     if (p.cdnEdu !== '3yr') tryIt(p.cdnEdu === '1yr' ? T('Canadian credential of 3+ years') : T('Canadian credential of 1 to 2 years'),
       q => { q.cdnEdu = p.cdnEdu === '1yr' ? '3yr' : '1yr'; }, 'Study in Canada');

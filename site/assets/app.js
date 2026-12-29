@@ -33,12 +33,15 @@
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const names = (o, days) => days.map(d => new Intl.DateTimeFormat(LOC, Object.assign({timeZone: 'UTC'}, o)).format(new Date(Date.UTC(2026, 0, d))));
+  // translated pages: month and day names in the page's language (Jan 4, 2026 was a Sunday)
+  const MON = I18N ? names({month: 'short'}, [15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349]) : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DAYS = I18N ? names({weekday: 'long'}, [4, 5, 6, 7, 8, 9, 10]) : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const D = s => new Date(String(s).slice(0, 10) + 'T12:00:00Z');
   const intlDate = (d, o) => new Intl.DateTimeFormat(LOC, Object.assign({timeZone: 'UTC', month: 'short', day: 'numeric'}, o)).format(d);
   const fmtDate = (s, opt) => { if (!s) return ''; const d = D(s); if (I18N) return intlDate(d, Object.assign(opt === 'day' ? {weekday: 'short'} : {}, opt === 'y' ? {year: 'numeric'} : {})); return (opt === 'day' ? DAYS[d.getUTCDay()].slice(0, 3) + ' ' : '') + MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + (opt === 'y' ? ', ' + d.getUTCFullYear() : ''); };
-  const fmtRange = (a, b) => { const x = D(a), y = D(b); if (I18N) return new Intl.DateTimeFormat(LOC, {timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric'}).formatRange(x, y); return x.getUTCMonth() === y.getUTCMonth() ? `${MON[x.getUTCMonth()]} ${x.getUTCDate()} to ${y.getUTCDate()}, ${y.getUTCFullYear()}` : `${fmtDate(a)} to ${fmtDate(b, 'y')}`; };
+  const fmtRange = (a, b) => { const x = D(a), y = D(b); if (LANG === 'zh') return `${fmtDate(a, 'y')}至${fmtDate(b, x.getUTCFullYear() === y.getUTCFullYear() ? '' : 'y')}`;   // ICU's Chinese range is all digits
+    if (I18N) return new Intl.DateTimeFormat(LOC, {timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric'}).formatRange(x, y); return x.getUTCMonth() === y.getUTCMonth() ? `${MON[x.getUTCMonth()]} ${x.getUTCDate()} to ${y.getUTCDate()}, ${y.getUTCFullYear()}` : `${fmtDate(a)} to ${fmtDate(b, 'y')}`; };
   const pct = p => p == null ? '' : (p < 0.01 && p > 0 ? '<1%' : p > 0.99 && p < 1 ? '>99%' : Math.round(p * 100) + '%');
   const n0 = x => x == null ? '' : Math.round(x).toLocaleString(LOC);
   const n1 = x => x == null ? '' : (Math.round(x * 10) / 10).toLocaleString(LOC);
