@@ -1,0 +1,327 @@
+{
+  "about": "Short motion Reels with personality (owner, Dec 28 2026: 'short, relatable video content to show personality and keep the feed from feeling too clinical', and story-driven pieces 'done to perfection'). Two series: 'Pool moments' (relatable moments of waiting in the Express Entry pool, light and warm, each ending on one checked, useful line) and 'Behind the forecast' (how DrawSight makes and scores its forecasts, from the site's own record). Rendered by tools/relatable.py with the RelatableMoment Remotion template; one a day at the midday slot, only when MOTION_REELS is on.",
+  "rules": [
+    "Every number on screen, spoken or in the caption comes from what the script cites: verified queue items (content/queue.json, by tag), DrawSight's saved forecasts (site/data/scorecard.json 'live', by round) or IRCC's rounds (site/data/rounds.json, by round). tools/relatable.py check() refuses anything else, so no number is ever made up, not even in a joke.",
+    "No real people, no faces, no stock footage, nothing that looks like IRCC's branding or the Government of Canada's wordmark or flag: shapes, icons and type only.",
+    "Light and warm, never mocking anyone's situation; no fear, urgency or promised outcomes. The useful line says what IRCC says or what to check, never what someone should do.",
+    "Spoken and on screen: IRCC as the source and 'not immigration advice'. The AI-voice line (motion_reel.AI_LINE) is on the end card and in the caption.",
+    "Pool moments wait on round days and the 2 days after (playbook moments round_live, round_aftermath, surprise), when many people just missed a cutoff; Behind the forecast waits only on round day itself."
+  ],
+  "beat_markup": "In 'screen' text, *word* is shown in gold (the punchline). Markup is never spoken.",
+  "checked_on_canada_ca": [
+    {"page": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/apply-permanent-residence.html", "modified": "2026-11-18", "checked": "Dec 29, 2026", "says": "Your invitation to apply is valid for 60 days only; if you neither apply nor decline, it expires and your profile is removed from the pool; declining puts you back in the pool."},
+    {"page": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html", "modified": "2026-10-16", "checked": "Dec 29, 2026", "says": "Results must be less than 2 years old when you complete your profile and when you apply; applications with expired results are refused."},
+    {"page": "https://www.canada.ca/en/immigration-refugees-citizenship/services/protect-fraud/internet-email-telephone.html", "modified": "2026-09-01", "checked": "Dec 29, 2026", "says": "IRCC will never start a conversation through social media, never sends an email asking for your private information, never asks for any sort of payment by telephone."},
+    {"page": "https://www.canada.ca/en/immigration-refugees-citizenship/services/protect-fraud/newcomers.html", "modified": "2025-01-14", "checked": "Dec 29, 2026", "says": "IRCC employees will never ask you to transfer money or pay fees using prepaid credit cards, Western Union, Money Gram, gift cards or any other similar services."},
+    {"page": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/submit-profile/rounds-invitations.html", "modified": "2026-12-21", "checked": "Dec 29, 2026", "says": "Each round lists its date and time, the CRS score of the lowest-ranked candidate invited, the number of invitations, the rank needed and the tie-breaking rule (date and time profiles were submitted)."},
+    {"page": "https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json", "checked": "Dec 29, 2026", "says": "Round 460: 2026-12-16, French-Language proficiency 2026-Version 2, 3,000 invitations, CRS 424. Round 459: 2026-12-14, Skilled Military Recruits, 2 invitations, CRS 367. Round 457: 2026-12-07, Provincial Nominee Program, 717 invitations, CRS 688."}
+  ],
+  "reels": [
+    {
+      "id": "refresh", "series": "relatable", "title": "Refreshing the rounds page again", "motif": "refresh",
+      "hooks": [
+        {"big": "Refresh. Refresh. *Refresh.*", "line": "The Express Entry rounds page, again", "say": "Refresh. Refresh. Okay, one more refresh."},
+        {"big": "Just *one* more refresh?", "line": "We've all been there", "say": "Just one more refresh of the rounds page. Right?"}
+      ],
+      "beats": [
+        {"screen": "Nothing new.", "say": "Nothing new. Same page as last time."},
+        {"screen": "Refresh *anyway.*", "say": "Refresh anyway. Just in case."},
+        {"screen": "Then a new round *lands.*", "say": "Then a new round lands, and it's a wall of numbers."}
+      ],
+      "fact": {"screen": "Every round on IRCC's page lists its date and time, the lowest score invited, the number of invitations and the tie-breaking rule.",
+               "say": "Here's what IRCC lists for every round: the date and time, the score of the lowest-ranked candidate invited, the number of invitations, and the tie-breaking rule."},
+      "cites": {"queue": ["Refreshing the rounds page again? Here's what each line means"]},
+      "body": "We all do it. Each round on IRCC's rounds of invitations page lists its date and time, the CRS score of the lowest-ranked candidate invited, the number of invitations and the rank needed, plus a tie-breaking rule.",
+      "more": "Every round, with our forecast beside it, is in the first comment.",
+      "source": "IRCC on canada.ca (rounds of invitations page, checked Dec 29, 2026)", "link": "explore.html"
+    },
+    {
+      "id": "work-year", "series": "relatable", "title": "My CRS after one more year of work", "motif": "score",
+      "hooks": [
+        {"big": "One more year of *work.*", "line": "Time to open the CRS calculator", "say": "One more year of work experience. Time to open the CRS calculator. Again."},
+        {"big": "My CRS after *one more year* of work", "line": "Let's do the math", "say": "My CRS score after one more year of work experience? Let's do the math."}
+      ],
+      "beats": [
+        {"screen": "Open the *calculator.*", "say": "Open the calculator."},
+        {"screen": "Type it in. *Slowly.*", "say": "Type it in. Slowly. Very slowly."},
+        {"screen": "Hold your *breath…*", "say": "And hold your breath."}
+      ],
+      "fact": {"screen": "Since November 3, 2026, Canadian work experience counts under IRCC's Labour Market Integration factor: up to 150 points, or 140 with a spouse or partner. It's that or a high-wage job offer, not both.",
+               "say": "Since November 3, 2026, Canadian work experience counts under IRCC's new Labour Market Integration factor: up to 150 points, or 140 with a spouse or partner. It's that or a high-wage job offer, not both."},
+      "cites": {"queue": ["How your CRS score adds up in 2026"]},
+      "body": "Another year of work, another trip to the calculator. Since November 3, 2026, Canadian work experience counts under IRCC's new Labour Market Integration factor: up to 150 points, or 140 with a spouse or partner, and only one of Canadian work experience or a high-wage job offer is used.",
+      "more": "The free CRS calculator, to check your own points, is in the first comment.",
+      "source": "IRCC on canada.ca (CRS criteria and Express Entry changes pages, checked Dec 25, 2026)", "link": "calculator.html"
+    },
+    {
+      "id": "sixty-days", "series": "relatable", "title": "The 60-day clock after an invitation", "motif": "countdown",
+      "hooks": [
+        {"big": "*Invited!*", "line": "…and the 60-day clock starts", "say": "You got the invitation. Celebrate. Then meet the 60-day clock."},
+        {"big": "60 days. *Starting now.*", "line": "The moment after an invitation", "say": "60 days. Starting now. That's the moment after an invitation."}
+      ],
+      "beats": [
+        {"screen": "First: the *happy dance.*", "say": "First: the happy dance."},
+        {"screen": "Then: the *document list.*", "say": "Then: the document list."},
+        {"screen": "Police certificates. Proof of funds. *A medical exam.*", "say": "Police certificates. Proof of funds. A medical exam, for most people."}
+      ],
+      "fact": {"screen": "An invitation to apply is valid for 60 days. If you neither apply nor decline in that time, it expires and your profile is removed from the pool.",
+               "say": "IRCC says an invitation to apply is valid for 60 days. If you neither apply nor decline in that time, it expires and your profile is removed from the pool."},
+      "cites": {"queue": ["Got an Express Entry invitation? Your 60 days"]},
+      "body": "The best news, then the busiest weeks. An invitation to apply is valid for 60 days. If you neither apply nor decline in that time, it expires and your profile is removed from the pool. Most applicants need police certificates and proof of funds, and a medical exam from a panel physician.",
+      "more": "The documents guide is in the first comment.",
+      "source": "IRCC on canada.ca (apply for permanent residence page, modified November 18, 2026, checked Dec 29, 2026)", "link": "express-entry-documents.html"
+    },
+    {
+      "id": "dinner", "series": "relatable", "title": "Explaining Express Entry at dinner", "motif": "chat",
+      "hooks": [
+        {"big": "\"So… when do you *hear back?*\"", "line": "Explaining Express Entry at dinner", "say": "So, when do you hear back? Every family dinner, ever."},
+        {"big": "Explain Express Entry at dinner, *they said.*", "line": "It'll be easy, they said", "say": "Explaining Express Entry at family dinner. It'll be easy, they said."}
+      ],
+      "beats": [
+        {"screen": "\"It's a pool.\" \"Like *swimming?*\"", "say": "It's a pool. Like swimming? No. Well, no."},
+        {"screen": "\"There are rounds.\" \"*When?*\"", "say": "There are rounds. When? Good question."},
+        {"screen": "\"And a score.\" \"Is yours *good?*\"", "say": "And a score. Is yours good? Pass the rice, please."}
+      ],
+      "fact": {"screen": "To enter the pool, you qualify for one of 3 programs. When IRCC holds a round, it invites the highest-ranking candidates eligible for it.",
+               "say": "The short version: to enter the pool, you qualify for one of 3 programs. When IRCC holds a round, it picks the round type and invites the highest-ranking candidates eligible for it."},
+      "cites": {"queue": ["Who can apply for Express Entry? The 3 programs", "Between rounds: the quiet weeks are part of Express Entry"]},
+      "body": "Every family dinner, ever. The short version: to enter the Express Entry pool you qualify for one of 3 programs (Federal Skilled Worker, Canadian Experience Class or Federal Skilled Trades). When IRCC holds a round, it picks the round type and invites the highest-ranking candidates eligible for it.",
+      "more": "A plain guide to the 3 programs is in the first comment, ready to send to the family group chat.",
+      "source": "IRCC on canada.ca (program requirements and rounds of invitations pages, checked Dec 25 and Dec 29, 2026)", "link": "express-entry-programs.html"
+    },
+    {
+      "id": "test-expiry", "series": "relatable", "title": "The date everyone forgets: your test results", "motif": "calendar",
+      "hooks": [
+        {"big": "That date you *forgot about*", "line": "Your language test results", "say": "There's one date everyone forgets: the day your language test results get too old."},
+        {"big": "Your test results have an *age limit*", "line": "Did you check it?", "say": "Your language test results have an age limit. Did you check it?"}
+      ],
+      "beats": [
+        {"screen": "Profile: *done.*", "say": "Profile: done."},
+        {"screen": "Documents: *sorted.*", "say": "Documents: sorted."},
+        {"screen": "Test date: *…wait.*", "say": "Language test date: wait. When was that again?"}
+      ],
+      "fact": {"screen": "Results must be under 2 years old when you complete your profile and when you apply. Applications with expired results are refused.",
+               "say": "IRCC says your results must be less than 2 years old when you complete your profile and when you apply for permanent residence. Applications with expired results are refused."},
+      "cites": {"queue": ["Language tests for Express Entry: which ones count"]},
+      "body": "The date nobody puts in their calendar. IRCC says language test results must be less than 2 years old both when you complete your Express Entry profile and when you submit your permanent residence application; applications with expired results are refused.",
+      "more": "How language scores add CRS points is in the first comment.",
+      "source": "IRCC on canada.ca (language test page, modified October 16, 2026, checked Dec 29, 2026)", "link": "how-to-calculate-crs.html"
+    },
+    {
+      "id": "behind-how", "series": "behind", "title": "How a DrawSight forecast is made", "motif": "pipeline",
+      "hooks": [
+        {"big": "Where does a forecast *come from?*", "line": "Behind the forecast", "say": "Where does a DrawSight forecast actually come from? No crystal ball, promise."},
+        {"big": "No *crystal ball.*", "line": "How we make a forecast", "say": "No crystal ball. Here's how a DrawSight forecast gets made."}
+      ],
+      "beats": [
+        {"screen": "IRCC's published *rounds and pool data*", "say": "It starts with IRCC's published rounds and pool data."},
+        {"screen": "Models + simulated pools of *fictional profiles*", "say": "Then statistical models, and simulated pools of fictional profiles built from published data."},
+        {"screen": "Saved *before* the round. Scored *after.*", "say": "We save the forecast before the round, then score it against IRCC's cutoff. Hits and misses."}
+      ],
+      "fact": {"screen": "Our track record counts only forecasts published before the round. Ranges and chances are estimates, not guarantees.",
+               "say": "Our track record counts only forecasts published before the round. Ranges and chances are estimates, not guarantees."},
+      "cites": {"site": ["how.html", "scorecard notes"]},
+      "body": "No crystal ball. A DrawSight forecast starts with IRCC's published rounds and pool data, then statistical models and simulated pools of fictional profiles built from published data. Each forecast is saved before the round and scored against IRCC's cutoff afterwards, misses included.",
+      "more": "How the forecasts work, and the full track record, are in the first comment.",
+      "source": "IRCC rounds of invitations; DrawSight's How it works page and saved forecasts", "link": "how.html"
+    },
+    {
+      "id": "quiet-weeks", "series": "relatable", "title": "No round this week. Again.", "motif": "moon",
+      "hooks": [
+        {"big": "No round this week. *Again.*", "line": "Welcome to the quiet weeks", "say": "No round this week. Again. Welcome to the quiet weeks."},
+        {"big": "Is it just me, or is it *quiet?*", "line": "Between Express Entry rounds", "say": "Is it just me, or is it really quiet out there?"}
+      ],
+      "beats": [
+        {"screen": "Checked the *page.*", "say": "Checked the page."},
+        {"screen": "Checked the *group chat.*", "say": "Checked the group chat."},
+        {"screen": "Checked the page *again.*", "say": "Checked the page again. Still quiet."}
+      ],
+      "fact": {"screen": "Some weeks bring no round at all. When IRCC holds one, it reads the profiles already in the pool.",
+               "say": "Some weeks bring no round at all, and that's part of how Express Entry works. When IRCC holds a round, it reads the profiles already in the pool."},
+      "cites": {"queue": ["Between rounds: the quiet weeks are part of Express Entry"]},
+      "body": "The quiet weeks are part of it. Some weeks bring no round at all. When IRCC holds a round, it picks the round type and invites the highest-ranking candidates eligible for it, from the profiles already in the pool.",
+      "more": "Our chances for the coming weeks are in the first comment.",
+      "source": "IRCC on canada.ca (rounds of invitations page, checked Dec 29, 2026)", "link": "forecasts.html"
+    },
+    {
+      "id": "dm-scam", "series": "relatable", "title": "Is this message really from IRCC?", "motif": "phone",
+      "hooks": [
+        {"big": "\"Hello, this is *IRCC.*\"", "line": "…in your DMs?", "say": "A message in your DMs: Hello, this is IRCC. Hmm."},
+        {"big": "Is this message *really* from IRCC?", "line": "The moment we've all had", "say": "Is this message really from IRCC? Let's check."}
+      ],
+      "beats": [
+        {"screen": "It says *urgent.*", "say": "It says urgent."},
+        {"screen": "It offers a *faster visa.*", "say": "It offers a faster visa, just for you."},
+        {"screen": "It wants your *details.*", "say": "And it wants your details."}
+      ],
+      "fact": {"screen": "IRCC says it will never start a conversation with you through social media, and never sends an email asking for your private information.",
+               "say": "IRCC says it will never start a conversation with you through social media, and it will never send you an email asking for your private information."},
+      "cites": {"queue": ["Messages \"from IRCC\" on social media? Read this", "An email \"from IRCC\" asking for your bank details or password? Read this"]},
+      "body": "That moment when a message 'from IRCC' lands in your DMs. IRCC says it will never start a conversation with you through social media, and it will never send you an email asking for your private information. Offers of faster immigration are a common scam sign.",
+      "more": "How to spot scams and check a representative, with IRCC's links, is in the first comment. Worth sending to anyone in the pool.",
+      "source": "IRCC on canada.ca (online and telephone scams page, modified September 1, 2026, checked Dec 29, 2026)", "link": "immigration-scams.html"
+    },
+    {
+      "id": "birthday", "series": "relatable", "title": "Happy birthday... to my CRS?", "motif": "cake",
+      "hooks": [
+        {"big": "Happy birthday… *to my CRS?*", "line": "The age-points moment", "say": "Happy birthday! Now, about your CRS score."},
+        {"big": "Cake: yes. *Age points: let's check.*", "line": "Birthdays and Express Entry", "say": "Birthday cake: yes. Age points: let's check."}
+      ],
+      "beats": [
+        {"screen": "Candles: *lit.*", "say": "Candles: lit."},
+        {"screen": "Wish: *made.*", "say": "Wish: made."},
+        {"screen": "CRS calculator: *open.*", "say": "CRS calculator: open, just to see."}
+      ],
+      "fact": {"screen": "Age points peak from 20 to 29: 110, or 100 with a spouse. They drop each year after that, to 0 at 45.",
+               "say": "In IRCC's table, age points peak from 20 to 29, at 110, or 100 with a spouse or partner. They drop each year after that, to 0 at 45."},
+      "cites": {"queue": ["New year, new age: how a birthday changes your CRS points"]},
+      "body": "Cake first, then the calculator. CRS age points peak from 20 to 29 (110 points, or 100 with a spouse or partner) and drop with each birthday after that, to 0 at 45.",
+      "more": "The free CRS calculator, to check your own points, is in the first comment.",
+      "source": "IRCC on canada.ca (CRS criteria page, checked Dec 29, 2026)", "link": "calculator.html"
+    },
+    {
+      "id": "wrong-cutoff", "series": "relatable", "title": "Comparing your score with the wrong cutoff", "motif": "bars:compare",
+      "hooks": [
+        {"big": "That cutoff was a *nominee round.*", "line": "Comparing with the wrong cutoff", "say": "You see a huge cutoff and your heart drops. Then you read the round type."},
+        {"big": "Which cutoff are you *comparing with?*", "line": "They're not all the same kind", "say": "Which cutoff are you comparing your score with? They're not all the same kind."}
+      ],
+      "beats": [
+        {"screen": "See a *huge* cutoff.", "say": "See a huge cutoff."},
+        {"screen": "Heart *drops.*", "say": "Heart drops."},
+        {"screen": "Read the round type: *Provincial Nominee Program.*", "say": "Then read the round type: Provincial Nominee Program."}
+      ],
+      "fact": {"screen": "A provincial nomination adds 600 points, so nominee rounds have far higher cutoffs. A cutoff only compares with rounds of the same kind.",
+               "say": "A provincial nomination adds 600 CRS points, so nominee rounds have far higher cutoffs. A cutoff only compares with rounds of the same kind."},
+      "cites": {"queue": ["Why cutoffs differ so much from round to round"]},
+      "body": "Before the heart drops, read the round type. A provincial nomination adds 600 CRS points, which is why nominee rounds have far higher cutoffs. Category rounds rank only the candidates who meet that category's criteria, so a cutoff only tells you about rounds of the same kind.",
+      "more": "Every category's recent cutoffs and forecasts are in the first comment.",
+      "source": "IRCC on canada.ca (rounds of invitations, CRS criteria and category-based selection pages, checked Dec 26, 2026)", "link": "forecasts.html"
+    },
+    {
+      "id": "behind-460", "series": "behind", "title": "Our miss on round #460, and what it taught us", "motif": "range:miss",
+      "hooks": [
+        {"big": "We missed round #460 by *24 points.*", "line": "What it taught us", "say": "We missed round 460 by 24 points. Here's what it taught us."},
+        {"big": "*424*", "line": "IRCC's cutoff in round #460. We said 400.", "say": "424. That was IRCC's cutoff in round 460. We said 400."}
+      ],
+      "beats": [
+        {"screen": "Our forecast: *400*, likely 388–412", "say": "Our forecast, saved the day before: 400, likely 388 to 412."},
+        {"screen": "IRCC's cutoff: *424.* Outside our range.", "say": "IRCC's cutoff: 424. Outside our range. A miss is a miss."},
+        {"screen": "We assumed 4,000 invitations. IRCC invited *3,000.*", "say": "Our forecast assumed 4,000 invitations. IRCC invited 3,000."}
+      ],
+      "fact": {"screen": "With the same pool, fewer invitations can only keep the cutoff level or push it up. That's why our forecasts show more than one invitation size.",
+               "say": "With the same pool, fewer invitations can only keep the cutoff level or push it higher. That's why our forecasts show more than one invitation size."},
+      "cites": {"scorecard": [460], "rounds": [460]},
+      "body": "We publish our misses too. For IRCC's French-language proficiency round #460 on December 16, 2026, our forecast saved the day before was 400, likely 388 to 412. IRCC's cutoff was 424, outside our range. Our forecast assumed 4,000 invitations; IRCC invited 3,000. With the same pool, fewer invitations can only keep the cutoff level or push it higher, which is why our forecasts show more than one invitation size.",
+      "more": "Every forecast and every miss is in our track record, linked in the first comment.",
+      "source": "IRCC rounds of invitations (round #460, checked Dec 29, 2026); DrawSight's forecast saved December 15, 2026", "link": "record.html"
+    },
+    {
+      "id": "eca-expiry", "series": "relatable", "title": "Your ECA has an expiry date too", "motif": "calendar",
+      "hooks": [
+        {"big": "Your ECA has an *expiry date* too", "line": "The other date to check", "say": "Your language test isn't the only thing with an expiry date. Meet your ECA."},
+        {"big": "Found the ECA. *Checked the date?*", "line": "The folder moment", "say": "You found your ECA in the folder. Did you check the date?"}
+      ],
+      "beats": [
+        {"screen": "The folder: *found.*", "say": "The folder: found."},
+        {"screen": "The ECA: *inside.*", "say": "The ECA: inside."},
+        {"screen": "The issue date: *hmm.*", "say": "The issue date: hmm."}
+      ],
+      "fact": {"screen": "While you wait in the pool, IRCC says language results must stay under 2 years old and an ECA under 5 years old.",
+               "say": "While you wait in the pool, IRCC says language results must stay under 2 years old, and an ECA under 5 years old."},
+      "cites": {"queue": ["Waiting in the pool? What IRCC says to keep current"]},
+      "body": "The other date in the folder. While you wait in the pool, IRCC says language results must stay under 2 years old and an educational credential assessment (ECA) under 5 years old.",
+      "more": "Our readiness planner is in the first comment.",
+      "source": "IRCC on canada.ca (submit a profile, language test and education assessment pages, checked Dec 29, 2026)", "link": "readiness.html"
+    },
+    {
+      "id": "life-update", "series": "relatable", "title": "Life changed. Did your profile?", "motif": "checklist",
+      "hooks": [
+        {"big": "New job. New ring. *New… profile update?*", "line": "Life happens while you wait", "say": "New job. New ring. New baby. And your Express Entry profile?"},
+        {"big": "Life changed. *Did your profile?*", "line": "Life happens while you wait", "say": "Life changed while you waited. Did your profile?"}
+      ],
+      "beats": [
+        {"screen": "Life: *keeps happening.*", "say": "Life keeps happening."},
+        {"screen": "The pool: *keeps waiting.*", "say": "The pool keeps waiting."},
+        {"screen": "Your profile: *still says last year.*", "say": "And your profile still says last year."}
+      ],
+      "fact": {"screen": "IRCC says you must update your profile when your situation changes: a job offer, a new language test, marriage or divorce, a child.",
+               "say": "IRCC says you must update your profile when your situation changes: a job offer, a new language test, marriage or divorce, or a child."},
+      "cites": {"queue": ["Your Express Entry profile: the 60-day limit and keeping it current"]},
+      "body": "Life doesn't pause for the pool. IRCC says you must update your Express Entry profile when your situation changes, for example a new career, a job offer, a new language test, marriage or divorce, or having or adopting a child.",
+      "more": "How each change affects your CRS score is in the first comment.",
+      "source": "IRCC on canada.ca (submit a profile page, modified November 18, 2026, checked Dec 26, 2026)", "link": "how-to-calculate-crs.html"
+    },
+    {
+      "id": "tie-break", "series": "relatable", "title": "Same score as the cutoff?", "motif": "bars:tie",
+      "hooks": [
+        {"big": "Same score as the *cutoff?*", "line": "The tie-breaking rule, explained", "say": "Your score matches the cutoff exactly. So what decides it?"},
+        {"big": "A tie at the cutoff. *Now what?*", "line": "The tie-breaking rule, explained", "say": "A tie at the cutoff score. Who gets invited?"}
+      ],
+      "beats": [
+        {"screen": "Same *score.*", "say": "Same score."},
+        {"screen": "Same *round.*", "say": "Same round."},
+        {"screen": "Different *timestamp.*", "say": "Different timestamp."}
+      ],
+      "fact": {"screen": "When several candidates share the lowest score, IRCC bases the cut-off on the date and time they submitted their profiles.",
+               "say": "When several candidates share the lowest score invited, IRCC bases the cut-off on the date and time they submitted their Express Entry profiles."},
+      "cites": {"queue": ["What the tie-breaking rule means in a round"]},
+      "body": "Same score, different timestamp. When several candidates share the lowest score invited in a round, IRCC says the cut-off is based on the date and time they submitted their Express Entry profiles; each recent round lists that date and time as its tie-breaking rule.",
+      "more": "Forecasts for the next rounds are in the first comment.",
+      "source": "IRCC on canada.ca (rounds of invitations page, modified December 21, 2026, checked Dec 29, 2026)", "link": "forecasts.html"
+    },
+    {
+      "id": "gift-cards", "series": "relatable", "title": "\"IRCC\" wants a gift card?", "motif": "phone",
+      "hooks": [
+        {"big": "\"IRCC\" wants a *gift card?*", "line": "A payment request to double-check", "say": "An IRCC fee, payable in gift cards? Let's pause on that one."},
+        {"big": "Pay your fee… *with gift cards?*", "line": "A payment request to double-check", "say": "Pay your immigration fee with gift cards? Really?"}
+      ],
+      "beats": [
+        {"screen": "An *urgent* fee.", "say": "An urgent fee."},
+        {"screen": "Gift cards *only.*", "say": "Gift cards only."},
+        {"screen": "Pay *by phone.*", "say": "Pay by phone, right now."}
+      ],
+      "fact": {"screen": "IRCC says its employees never ask you to pay with gift cards, prepaid credit cards, Western Union or MoneyGram, and IRCC never asks for any payment by telephone.",
+               "say": "IRCC says its employees will never ask you to pay with gift cards, prepaid credit cards, Western Union or MoneyGram. And IRCC will never ask you for any sort of payment by telephone."},
+      "cites": {"queue": ["IRCC will never ask you to pay with gift cards or prepaid credit cards"]},
+      "body": "Gift cards are for birthdays, not immigration fees. IRCC says its employees will never ask you to pay with prepaid credit cards, Western Union, MoneyGram, gift cards or similar services, and IRCC will never ask you for any sort of payment by telephone. IRCC accepts payment online, following the instructions on its website.",
+      "more": "How to spot scams and report them, with IRCC's links, is in the first comment. Worth sending to anyone in the pool.",
+      "source": "IRCC on canada.ca (Fraud targeting newcomers and Online and telephone immigration scams pages, checked Dec 29, 2026)", "link": "immigration-scams.html#signs"
+    },
+    {
+      "id": "sibling", "series": "relatable", "title": "A sibling in Canada, worth points?", "motif": "chat",
+      "hooks": [
+        {"big": "Your sibling in Canada, *worth points?*", "line": "The family group chat moment", "say": "Your brother or sister lives in Canada. Could that be worth CRS points?"},
+        {"big": "Tell your sibling: *you count.*", "line": "In the CRS, at least", "say": "Tell your sibling in Canada: you count. In the CRS, at least."}
+      ],
+      "beats": [
+        {"screen": "Family group chat: *busy.*", "say": "The family group chat: busy."},
+        {"screen": "Your sibling: *in Canada.*", "say": "Your sibling: in Canada."},
+        {"screen": "Your CRS: *listening.*", "say": "Your CRS score: listening."}
+      ],
+      "fact": {"screen": "IRCC's CRS gives up to 15 additional points for a brother or sister living in Canada who is 18 or older and a Canadian citizen or permanent resident.",
+               "say": "IRCC's CRS gives up to 15 additional points for a brother or sister living in Canada who is 18 or older and a Canadian citizen or permanent resident."},
+      "cites": {"queue": ["A brother or sister in Canada can add 15 CRS points: who counts"]},
+      "body": "The family group chat, but make it CRS. IRCC's CRS criteria give up to 15 additional points for a brother or sister living in Canada who is 18 or older and a Canadian citizen or permanent resident.",
+      "more": "The full list of additional points, with IRCC's links, is in the first comment.",
+      "source": "IRCC on canada.ca (CRS criteria page, checked Dec 29, 2026)", "link": "how-to-calculate-crs.html#additional-points"
+    },
+    {
+      "id": "behind-ranges", "series": "behind", "title": "Why we show ranges, not one number", "motif": "range:inside",
+      "hooks": [
+        {"big": "Why a range, *not one number?*", "line": "Behind the forecast", "say": "Why do our forecasts come with a range instead of one number?"},
+        {"big": "1 point off. Then *55 points off.*", "line": "Both inside our range", "say": "One round, we were 1 point off. Another, 55 points off. Both inside our range."}
+      ],
+      "beats": [
+        {"screen": "Round #459: we said 368. IRCC: *367.*", "say": "Round 459: we said 368. IRCC's cutoff: 367."},
+        {"screen": "Round #457: we said 743. IRCC: *688.*", "say": "Round 457: we said 743. IRCC's cutoff: 688. 55 points off."},
+        {"screen": "Our range: 680–806. *Inside.*", "say": "But our range was 680 to 806, and the cutoff landed inside it."}
+      ],
+      "fact": {"screen": "A single number hides how sure a forecast is. The range shows it. Every range is an estimate, not a guarantee.",
+               "say": "A single number hides how sure a forecast is. The range shows it. And every range is an estimate, not a guarantee."},
+      "cites": {"scorecard": [457, 459], "rounds": [457, 459]},
+      "body": "Why every DrawSight forecast comes with a range. Round #459: we said 368 and IRCC's cutoff was 367. Round #457: we said 743 and IRCC's cutoff was 688, 55 points off, but inside our range of 680 to 806. A single number hides how sure a forecast is; the range shows it. Every range is an estimate, not a guarantee.",
+      "more": "Every saved forecast and its result is in our track record, linked in the first comment.",
+      "source": "IRCC rounds of invitations (rounds #457 and #459, checked Dec 29, 2026); DrawSight's forecasts saved before each round", "link": "record.html"
+    }
+  ]
+}
