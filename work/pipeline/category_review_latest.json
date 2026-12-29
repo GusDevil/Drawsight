@@ -479,7 +479,7 @@
   },
   {
    "category": "PNP",
-   "active_method": "mean_last3",
+   "active_method": "last_size_adj",
    "comparisons": [
     {
      "challenger": "repeat_last",
@@ -487,17 +487,36 @@
      "by_year": {
       "2025": {
        "rounds": 19,
-       "baseline_mae": 28.48421052631578,
+       "baseline_mae": 37.78421052631579,
        "challenger_mae": 37.526315789473685
       },
       "2026": {
        "rounds": 23,
-       "baseline_mae": 33.08695652173913,
+       "baseline_mae": 30.317391304347833,
        "challenger_mae": 32.130434782608695
       }
      },
-     "baseline_mae": 31.0047619047619,
+     "baseline_mae": 33.695238095238096,
      "challenger_mae": 34.57142857142857,
+     "eligible_for_review_rule": true
+    },
+    {
+     "challenger": "mean_last3",
+     "paired_rounds": 42,
+     "by_year": {
+      "2025": {
+       "rounds": 19,
+       "baseline_mae": 37.78421052631579,
+       "challenger_mae": 28.48421052631578
+      },
+      "2026": {
+       "rounds": 23,
+       "baseline_mae": 30.317391304347833,
+       "challenger_mae": 33.08695652173913
+      }
+     },
+     "baseline_mae": 33.695238095238096,
+     "challenger_mae": 31.0047619047619,
      "eligible_for_review_rule": true
     },
     {
@@ -506,36 +525,17 @@
      "by_year": {
       "2025": {
        "rounds": 19,
-       "baseline_mae": 28.48421052631578,
+       "baseline_mae": 37.78421052631579,
        "challenger_mae": 29.526315789473685
       },
       "2026": {
        "rounds": 23,
-       "baseline_mae": 33.08695652173913,
+       "baseline_mae": 30.317391304347833,
        "challenger_mae": 35.17391304347826
       }
      },
-     "baseline_mae": 31.0047619047619,
+     "baseline_mae": 33.695238095238096,
      "challenger_mae": 32.61904761904762,
-     "eligible_for_review_rule": true
-    },
-    {
-     "challenger": "last_size_adj",
-     "paired_rounds": 42,
-     "by_year": {
-      "2025": {
-       "rounds": 19,
-       "baseline_mae": 28.48421052631578,
-       "challenger_mae": 37.78421052631579
-      },
-      "2026": {
-       "rounds": 23,
-       "baseline_mae": 33.08695652173913,
-       "challenger_mae": 30.317391304347833
-      }
-     },
-     "baseline_mae": 31.0047619047619,
-     "challenger_mae": 33.695238095238096,
      "eligible_for_review_rule": true
     },
     {
@@ -544,16 +544,16 @@
      "by_year": {
       "2025": {
        "rounds": 19,
-       "baseline_mae": 28.48421052631578,
+       "baseline_mae": 37.78421052631579,
        "challenger_mae": 35.56315789473685
       },
       "2026": {
        "rounds": 21,
-       "baseline_mae": 30.19047619047619,
+       "baseline_mae": 29.65238095238096,
        "challenger_mae": 32.357142857142854
       }
      },
-     "baseline_mae": 29.379999999999995,
+     "baseline_mae": 33.515,
      "challenger_mae": 33.88,
      "eligible_for_review_rule": true
     },
@@ -563,16 +563,16 @@
      "by_year": {
       "2025": {
        "rounds": 4,
-       "baseline_mae": 16.67500000000001,
+       "baseline_mae": 38.275000000000006,
        "challenger_mae": 14.899999999999977
       },
       "2026": {
        "rounds": 5,
-       "baseline_mae": 24.760000000000037,
+       "baseline_mae": 19.119999999999983,
        "challenger_mae": 28.44000000000001
       }
      },
-     "baseline_mae": 21.166666666666693,
+     "baseline_mae": 27.633333333333326,
      "challenger_mae": 22.422222222222217,
      "eligible_for_review_rule": true
     },
@@ -582,16 +582,16 @@
      "by_year": {
       "2025": {
        "rounds": 4,
-       "baseline_mae": 16.67500000000001,
+       "baseline_mae": 38.275000000000006,
        "challenger_mae": 13.474999999999994
       },
       "2026": {
        "rounds": 5,
-       "baseline_mae": 24.760000000000037,
+       "baseline_mae": 19.119999999999983,
        "challenger_mae": 24.879999999999995
       }
      },
-     "baseline_mae": 21.166666666666693,
+     "baseline_mae": 27.633333333333326,
      "challenger_mae": 19.811111111111106,
      "eligible_for_review_rule": true
     },
@@ -601,16 +601,16 @@
      "by_year": {
       "2025": {
        "rounds": 4,
-       "baseline_mae": 16.67500000000001,
+       "baseline_mae": 38.275000000000006,
        "challenger_mae": 12.125
       },
       "2026": {
        "rounds": 5,
-       "baseline_mae": 24.760000000000037,
+       "baseline_mae": 19.119999999999983,
        "challenger_mae": 17.880000000000017
       }
      },
-     "baseline_mae": 21.166666666666693,
+     "baseline_mae": 27.633333333333326,
      "challenger_mae": 15.322222222222232,
      "eligible_for_review_rule": true
     },
@@ -620,16 +620,16 @@
      "by_year": {
       "2025": {
        "rounds": 19,
-       "baseline_mae": 28.48421052631578,
+       "baseline_mae": 37.78421052631579,
        "challenger_mae": 26.905263157894733
       },
       "2026": {
        "rounds": 23,
-       "baseline_mae": 33.08695652173913,
+       "baseline_mae": 30.317391304347833,
        "challenger_mae": 26.973913043478255
       }
      },
-     "baseline_mae": 31.0047619047619,
+     "baseline_mae": 33.695238095238096,
      "challenger_mae": 26.94285714285714,
      "eligible_for_review_rule": true
     },
@@ -639,16 +639,16 @@
      "by_year": {
       "2025": {
        "rounds": 19,
-       "baseline_mae": 28.48421052631578,
+       "baseline_mae": 37.78421052631579,
        "challenger_mae": 26.110526315789457
       },
       "2026": {
        "rounds": 23,
-       "baseline_mae": 33.08695652173913,
+       "baseline_mae": 30.317391304347833,
        "challenger_mae": 25.739130434782602
       }
      },
-     "baseline_mae": 31.0047619047619,
+     "baseline_mae": 33.695238095238096,
      "challenger_mae": 25.907142857142848,
      "eligible_for_review_rule": true
     },
@@ -658,16 +658,16 @@
      "by_year": {
       "2025": {
        "rounds": 19,
-       "baseline_mae": 28.48421052631578,
+       "baseline_mae": 37.78421052631579,
        "challenger_mae": 25.547368421052624
       },
       "2026": {
        "rounds": 23,
-       "baseline_mae": 33.08695652173913,
+       "baseline_mae": 30.317391304347833,
        "challenger_mae": 25.904347826086955
       }
      },
-     "baseline_mae": 31.0047619047619,
+     "baseline_mae": 33.695238095238096,
      "challenger_mae": 25.74285714285714,
      "eligible_for_review_rule": true
     },
@@ -677,16 +677,16 @@
      "by_year": {
       "2025": {
        "rounds": 19,
-       "baseline_mae": 28.48421052631578,
+       "baseline_mae": 37.78421052631579,
        "challenger_mae": 25.547368421052624
       },
       "2026": {
        "rounds": 23,
-       "baseline_mae": 33.08695652173913,
+       "baseline_mae": 30.317391304347833,
        "challenger_mae": 25.904347826086955
       }
      },
-     "baseline_mae": 31.0047619047619,
+     "baseline_mae": 33.695238095238096,
      "challenger_mae": 25.74285714285714,
      "eligible_for_review_rule": true
     }
@@ -1207,10 +1207,10 @@
   }
  ],
  "flags": [
-  "PNP: \"avg_sim_size\" beats the method in use (\"mean_last3\") in every year (average miss 15.3 vs 21.2 on 9 paired rounds)",
-  "PNP: \"ev_min\" beats the method in use (\"mean_last3\") in every year (average miss 26.9 vs 31.0 on 42 paired rounds)",
-  "PNP: \"size_gap_eq\" beats the method in use (\"mean_last3\") in every year (average miss 25.9 vs 31.0 on 42 paired rounds)",
-  "PNP: \"combo_pnp\" beats the method in use (\"mean_last3\") in every year (average miss 25.7 vs 31.0 on 42 paired rounds)",
-  "PNP: \"combo_pnp_guard\" beats the method in use (\"mean_last3\") in every year (average miss 25.7 vs 31.0 on 42 paired rounds)"
+  "PNP: \"avg_sim_size\" beats the method in use (\"last_size_adj\") in every year (average miss 15.3 vs 27.6 on 9 paired rounds)",
+  "PNP: \"ev_min\" beats the method in use (\"last_size_adj\") in every year (average miss 26.9 vs 33.7 on 42 paired rounds)",
+  "PNP: \"size_gap_eq\" beats the method in use (\"last_size_adj\") in every year (average miss 25.9 vs 33.7 on 42 paired rounds)",
+  "PNP: \"combo_pnp\" beats the method in use (\"last_size_adj\") in every year (average miss 25.7 vs 33.7 on 42 paired rounds)",
+  "PNP: \"combo_pnp_guard\" beats the method in use (\"last_size_adj\") in every year (average miss 25.7 vs 33.7 on 42 paired rounds)"
  ]
 }

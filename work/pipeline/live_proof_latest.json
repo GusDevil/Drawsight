@@ -1,0 +1,2454 @@
+{
+ "made_at": "2026-12-28T23:49",
+ "lock_from": "2026-10-26",
+ "min_live": 3,
+ "note": "Phase 7: prove each live method against \"repeat the last cutoff\", lock each week's forecasts, and score round size on its own.",
+ "lock_mismatches": [],
+ "gate": {
+  "CEC": {
+   "method": "simulation",
+   "past": {
+    "method": {
+     "n": 28,
+     "mae": 1.0,
+     "best": 0.0,
+     "middle": 0.9,
+     "worst": 4.0,
+     "within5": 1.0
+    },
+    "repeat_last": {
+     "n": 28,
+     "mae": 3.8,
+     "best": 0.0,
+     "middle": 2.0,
+     "worst": 31.0,
+     "within5": 0.82
+    }
+   },
+   "live": {
+    "basis": "locked headline at the actual size",
+    "headline": null,
+    "repeat_last": null,
+    "rounds": [],
+    "size_not_covered": [
+     458
+    ],
+    "no_locked_headline": []
+   },
+   "verdict": "not proven yet: 0 of 3 locked live rounds",
+   "proven": false,
+   "formula_methods": {
+    "mean_last3": {
+     "past": {
+      "method": {
+       "n": 31,
+       "mae": 6.1,
+       "best": 0.3,
+       "middle": 3.7,
+       "worst": 31.3,
+       "within5": 0.55
+      },
+      "repeat_last": {
+       "n": 31,
+       "mae": 5.1,
+       "best": 0.0,
+       "middle": 2.0,
+       "worst": 31.0,
+       "within5": 0.74
+      }
+     },
+     "live": {
+      "method": {
+       "n": 1,
+       "mae": 31.3,
+       "best": 31.3,
+       "middle": 31.3,
+       "worst": 31.3,
+       "within5": 0.0
+      },
+      "repeat_last": {
+       "n": 1,
+       "mae": 31.0,
+       "best": 31.0,
+       "middle": 31.0,
+       "worst": 31.0,
+       "within5": 0.0
+      },
+      "rounds": [
+       458
+      ]
+     },
+     "passes": false
+    },
+    "last_size_adj": {
+     "past": {
+      "method": {
+       "n": 31,
+       "mae": 7.5,
+       "best": 0.0,
+       "middle": 4.5,
+       "worst": 44.7,
+       "within5": 0.52
+      },
+      "repeat_last": {
+       "n": 31,
+       "mae": 5.1,
+       "best": 0.0,
+       "middle": 2.0,
+       "worst": 31.0,
+       "within5": 0.74
+      }
+     },
+     "live": {
+      "method": {
+       "n": 1,
+       "mae": 44.7,
+       "best": 44.7,
+       "middle": 44.7,
+       "worst": 44.7,
+       "within5": 0.0
+      },
+      "repeat_last": {
+       "n": 1,
+       "mae": 31.0,
+       "best": 31.0,
+       "middle": 31.0,
+       "worst": 31.0,
+       "within5": 0.0
+      },
+      "rounds": [
+       458
+      ]
+     },
+     "passes": false
+    }
+   }
+  },
+  "Education": {
+   "method": "last_size_adj",
+   "past": {
+    "method": {
+     "n": 1,
+     "mae": 17.0,
+     "best": 17.0,
+     "middle": 17.0,
+     "worst": 17.0,
+     "within5": 0.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 17.0,
+     "best": 17.0,
+     "middle": 17.0,
+     "worst": 17.0,
+     "within5": 0.0
+    }
+   },
+   "live": {
+    "basis": "formula from rounds before the lock",
+    "headline": null,
+    "repeat_last": null,
+    "rounds": [],
+    "size_not_covered": [],
+    "no_locked_headline": []
+   },
+   "verdict": "too few past rounds (1)",
+   "proven": false,
+   "formula_methods": {
+    "mean_last3": {
+     "past": null,
+     "live": null,
+     "passes": false
+    },
+    "last_size_adj": {
+     "past": {
+      "method": {
+       "n": 1,
+       "mae": 17.0,
+       "best": 17.0,
+       "middle": 17.0,
+       "worst": 17.0,
+       "within5": 0.0
+      },
+      "repeat_last": {
+       "n": 1,
+       "mae": 17.0,
+       "best": 17.0,
+       "middle": 17.0,
+       "worst": 17.0,
+       "within5": 0.0
+      }
+     },
+     "live": null,
+     "passes": false
+    }
+   }
+  },
+  "French": {
+   "method": "avg_sim_ens",
+   "past": {
+    "method": {
+     "n": 17,
+     "mae": 5.2,
+     "best": 0.0,
+     "middle": 2.4,
+     "worst": 22.0,
+     "within5": 0.71
+    },
+    "repeat_last": {
+     "n": 17,
+     "mae": 20.5,
+     "best": 1.0,
+     "middle": 11.0,
+     "worst": 102.0,
+     "within5": 0.18
+    }
+   },
+   "live": {
+    "basis": "locked headline at the actual size",
+    "headline": null,
+    "repeat_last": null,
+    "rounds": [],
+    "size_not_covered": [
+     460
+    ],
+    "no_locked_headline": [
+     452,
+     455
+    ]
+   },
+   "verdict": "not proven yet: 0 of 3 locked live rounds",
+   "proven": false,
+   "formula_methods": {
+    "mean_last3": {
+     "past": {
+      "method": {
+       "n": 20,
+       "mae": 17.8,
+       "best": 3.0,
+       "middle": 10.7,
+       "worst": 75.3,
+       "within5": 0.2
+      },
+      "repeat_last": {
+       "n": 20,
+       "mae": 20.2,
+       "best": 1.0,
+       "middle": 12.5,
+       "worst": 102.0,
+       "within5": 0.15
+      }
+     },
+     "live": {
+      "method": {
+       "n": 3,
+       "mae": 7.0,
+       "best": 4.3,
+       "middle": 7.0,
+       "worst": 9.7,
+       "within5": 0.33
+      },
+      "repeat_last": {
+       "n": 3,
+       "mae": 19.0,
+       "best": 6.0,
+       "middle": 23.0,
+       "worst": 28.0,
+       "within5": 0.0
+      },
+      "rounds": [
+       452,
+       455,
+       460
+      ]
+     },
+     "passes": true
+    },
+    "last_size_adj": {
+     "past": {
+      "method": {
+       "n": 20,
+       "mae": 20.4,
+       "best": 3.1,
+       "middle": 11.8,
+       "worst": 102.0,
+       "within5": 0.05
+      },
+      "repeat_last": {
+       "n": 20,
+       "mae": 20.2,
+       "best": 1.0,
+       "middle": 12.5,
+       "worst": 102.0,
+       "within5": 0.15
+      }
+     },
+     "live": {
+      "method": {
+       "n": 3,
+       "mae": 14.4,
+       "best": 3.1,
+       "middle": 12.1,
+       "worst": 28.0,
+       "within5": 0.33
+      },
+      "repeat_last": {
+       "n": 3,
+       "mae": 19.0,
+       "best": 6.0,
+       "middle": 23.0,
+       "worst": 28.0,
+       "within5": 0.0
+      },
+      "rounds": [
+       452,
+       455,
+       460
+      ]
+     },
+     "passes": false
+    }
+   }
+  },
+  "Healthcare": {
+   "method": "avg_sim_ens",
+   "past": {
+    "method": {
+     "n": 8,
+     "mae": 2.4,
+     "best": 0.3,
+     "middle": 1.4,
+     "worst": 6.2,
+     "within5": 0.88
+    },
+    "repeat_last": {
+     "n": 8,
+     "mae": 9.6,
+     "best": 0.0,
+     "middle": 8.5,
+     "worst": 29.0,
+     "within5": 0.38
+    }
+   },
+   "live": {
+    "basis": "locked headline at the actual size",
+    "headline": null,
+    "repeat_last": null,
+    "rounds": [],
+    "size_not_covered": [],
+    "no_locked_headline": []
+   },
+   "verdict": "not proven yet: 0 of 3 locked live rounds",
+   "proven": false,
+   "formula_methods": {
+    "mean_last3": {
+     "past": {
+      "method": {
+       "n": 10,
+       "mae": 18.3,
+       "best": 2.3,
+       "middle": 10.7,
+       "worst": 66.7,
+       "within5": 0.2
+      },
+      "repeat_last": {
+       "n": 10,
+       "mae": 13.0,
+       "best": 0.0,
+       "middle": 8.5,
+       "worst": 47.0,
+       "within5": 0.3
+      }
+     },
+     "live": null,
+     "passes": false
+    },
+    "last_size_adj": {
+     "past": {
+      "method": {
+       "n": 10,
+       "mae": 12.2,
+       "best": 2.0,
+       "middle": 5.9,
+       "worst": 47.0,
+       "within5": 0.4
+      },
+      "repeat_last": {
+       "n": 10,
+       "mae": 13.0,
+       "best": 0.0,
+       "middle": 8.5,
+       "worst": 47.0,
+       "within5": 0.3
+      }
+     },
+     "live": null,
+     "passes": false
+    }
+   }
+  },
+  "Military": {
+   "method": "last_size_adj",
+   "past": {
+    "method": {
+     "n": 1,
+     "mae": 11.9,
+     "best": 11.9,
+     "middle": 11.9,
+     "worst": 11.9,
+     "within5": 0.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 1.0,
+     "best": 1.0,
+     "middle": 1.0,
+     "worst": 1.0,
+     "within5": 1.0
+    }
+   },
+   "live": {
+    "basis": "formula from rounds before the lock",
+    "headline": {
+     "n": 1,
+     "mae": 11.9,
+     "best": 11.9,
+     "middle": 11.9,
+     "worst": 11.9,
+     "within5": 0.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 1.0,
+     "best": 1.0,
+     "middle": 1.0,
+     "worst": 1.0,
+     "within5": 1.0
+    },
+    "rounds": [
+     459
+    ],
+    "size_not_covered": [],
+    "no_locked_headline": []
+   },
+   "verdict": "too few past rounds (1)",
+   "proven": false,
+   "formula_methods": {
+    "mean_last3": {
+     "past": null,
+     "live": null,
+     "passes": false
+    },
+    "last_size_adj": {
+     "past": {
+      "method": {
+       "n": 1,
+       "mae": 11.9,
+       "best": 11.9,
+       "middle": 11.9,
+       "worst": 11.9,
+       "within5": 0.0
+      },
+      "repeat_last": {
+       "n": 1,
+       "mae": 1.0,
+       "best": 1.0,
+       "middle": 1.0,
+       "worst": 1.0,
+       "within5": 1.0
+      }
+     },
+     "live": {
+      "method": {
+       "n": 1,
+       "mae": 11.9,
+       "best": 11.9,
+       "middle": 11.9,
+       "worst": 11.9,
+       "within5": 0.0
+      },
+      "repeat_last": {
+       "n": 1,
+       "mae": 1.0,
+       "best": 1.0,
+       "middle": 1.0,
+       "worst": 1.0,
+       "within5": 1.0
+      },
+      "rounds": [
+       459
+      ]
+     },
+     "passes": false
+    }
+   }
+  },
+  "PNP": {
+   "method": "last_size_adj",
+   "past": {
+    "method": {
+     "n": 42,
+     "mae": 33.7,
+     "best": 0.5,
+     "middle": 32.4,
+     "worst": 109.0,
+     "within5": 0.1
+    },
+    "repeat_last": {
+     "n": 42,
+     "mae": 34.6,
+     "best": 2.0,
+     "middle": 29.0,
+     "worst": 109.0,
+     "within5": 0.07
+    }
+   },
+   "live": {
+    "basis": "formula from rounds before the lock",
+    "headline": {
+     "n": 3,
+     "mae": 28.3,
+     "best": 1.1,
+     "middle": 10.2,
+     "worst": 73.5,
+     "within5": 0.33
+    },
+    "repeat_last": {
+     "n": 3,
+     "mae": 38.0,
+     "best": 11.0,
+     "middle": 15.0,
+     "worst": 88.0,
+     "within5": 0.0
+    },
+    "rounds": [
+     451,
+     454,
+     457
+    ],
+    "size_not_covered": [],
+    "no_locked_headline": []
+   },
+   "verdict": "proven",
+   "proven": true,
+   "formula_methods": {
+    "mean_last3": {
+     "past": {
+      "method": {
+       "n": 42,
+       "mae": 31.0,
+       "best": 0.7,
+       "middle": 23.3,
+       "worst": 82.3,
+       "within5": 0.17
+      },
+      "repeat_last": {
+       "n": 42,
+       "mae": 34.6,
+       "best": 2.0,
+       "middle": 29.0,
+       "worst": 109.0,
+       "within5": 0.07
+      }
+     },
+     "live": {
+      "method": {
+       "n": 3,
+       "mae": 48.1,
+       "best": 17.3,
+       "middle": 47.3,
+       "worst": 79.7,
+       "within5": 0.0
+      },
+      "repeat_last": {
+       "n": 3,
+       "mae": 38.0,
+       "best": 11.0,
+       "middle": 15.0,
+       "worst": 88.0,
+       "within5": 0.0
+      },
+      "rounds": [
+       451,
+       454,
+       457
+      ]
+     },
+     "passes": false
+    },
+    "last_size_adj": {
+     "past": {
+      "method": {
+       "n": 42,
+       "mae": 33.7,
+       "best": 0.5,
+       "middle": 32.4,
+       "worst": 109.0,
+       "within5": 0.1
+      },
+      "repeat_last": {
+       "n": 42,
+       "mae": 34.6,
+       "best": 2.0,
+       "middle": 29.0,
+       "worst": 109.0,
+       "within5": 0.07
+      }
+     },
+     "live": {
+      "method": {
+       "n": 3,
+       "mae": 28.3,
+       "best": 1.1,
+       "middle": 10.2,
+       "worst": 73.5,
+       "within5": 0.33
+      },
+      "repeat_last": {
+       "n": 3,
+       "mae": 38.0,
+       "best": 11.0,
+       "middle": 15.0,
+       "worst": 88.0,
+       "within5": 0.0
+      },
+      "rounds": [
+       451,
+       454,
+       457
+      ]
+     },
+     "passes": true
+    }
+   }
+  },
+  "Physicians": {
+   "method": "last_size_adj",
+   "past": {
+    "method": {
+     "n": 2,
+     "mae": 37.9,
+     "best": 27.7,
+     "middle": 37.9,
+     "worst": 48.1,
+     "within5": 0.0
+    },
+    "repeat_last": {
+     "n": 2,
+     "mae": 39.5,
+     "best": 25.0,
+     "middle": 39.5,
+     "worst": 54.0,
+     "within5": 0.0
+    }
+   },
+   "live": {
+    "basis": "formula from rounds before the lock",
+    "headline": null,
+    "repeat_last": null,
+    "rounds": [],
+    "size_not_covered": [],
+    "no_locked_headline": []
+   },
+   "verdict": "too few past rounds (2)",
+   "proven": false,
+   "formula_methods": {
+    "mean_last3": {
+     "past": null,
+     "live": null,
+     "passes": false
+    },
+    "last_size_adj": {
+     "past": {
+      "method": {
+       "n": 2,
+       "mae": 37.9,
+       "best": 27.7,
+       "middle": 37.9,
+       "worst": 48.1,
+       "within5": 0.0
+      },
+      "repeat_last": {
+       "n": 2,
+       "mae": 39.5,
+       "best": 25.0,
+       "middle": 39.5,
+       "worst": 54.0,
+       "within5": 0.0
+      }
+     },
+     "live": null,
+     "passes": false
+    }
+   }
+  },
+  "Researchers": {
+   "method": "last_size_adj",
+   "live": {
+    "basis": "formula from rounds before the lock",
+    "headline": null,
+    "repeat_last": null,
+    "rounds": [],
+    "size_not_covered": [],
+    "no_locked_headline": []
+   },
+   "verdict": "no past test against repeat_last",
+   "proven": false,
+   "formula_methods": {
+    "mean_last3": {
+     "past": null,
+     "live": null,
+     "passes": false
+    },
+    "last_size_adj": {
+     "past": null,
+     "live": null,
+     "passes": false
+    }
+   }
+  },
+  "STEM": {
+   "method": "last_size_adj",
+   "past": {
+    "method": {
+     "n": 1,
+     "mae": 24.5,
+     "best": 24.5,
+     "middle": 24.5,
+     "worst": 24.5,
+     "within5": 0.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 56.0,
+     "best": 56.0,
+     "middle": 56.0,
+     "worst": 56.0,
+     "within5": 0.0
+    }
+   },
+   "live": {
+    "basis": "formula from rounds before the lock",
+    "headline": {
+     "n": 1,
+     "mae": 24.5,
+     "best": 24.5,
+     "middle": 24.5,
+     "worst": 24.5,
+     "within5": 0.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 56.0,
+     "best": 56.0,
+     "middle": 56.0,
+     "worst": 56.0,
+     "within5": 0.0
+    },
+    "rounds": [
+     456
+    ],
+    "size_not_covered": [],
+    "no_locked_headline": []
+   },
+   "verdict": "too few past rounds (1)",
+   "proven": false,
+   "formula_methods": {
+    "mean_last3": {
+     "past": {
+      "method": {
+       "n": 1,
+       "mae": 61.0,
+       "best": 61.0,
+       "middle": 61.0,
+       "worst": 61.0,
+       "within5": 0.0
+      },
+      "repeat_last": {
+       "n": 1,
+       "mae": 56.0,
+       "best": 56.0,
+       "middle": 56.0,
+       "worst": 56.0,
+       "within5": 0.0
+      }
+     },
+     "live": {
+      "method": {
+       "n": 1,
+       "mae": 61.0,
+       "best": 61.0,
+       "middle": 61.0,
+       "worst": 61.0,
+       "within5": 0.0
+      },
+      "repeat_last": {
+       "n": 1,
+       "mae": 56.0,
+       "best": 56.0,
+       "middle": 56.0,
+       "worst": 56.0,
+       "within5": 0.0
+      },
+      "rounds": [
+       456
+      ]
+     },
+     "passes": false
+    },
+    "last_size_adj": {
+     "past": {
+      "method": {
+       "n": 1,
+       "mae": 24.5,
+       "best": 24.5,
+       "middle": 24.5,
+       "worst": 24.5,
+       "within5": 0.0
+      },
+      "repeat_last": {
+       "n": 1,
+       "mae": 56.0,
+       "best": 56.0,
+       "middle": 56.0,
+       "worst": 56.0,
+       "within5": 0.0
+      }
+     },
+     "live": {
+      "method": {
+       "n": 1,
+       "mae": 24.5,
+       "best": 24.5,
+       "middle": 24.5,
+       "worst": 24.5,
+       "within5": 0.0
+      },
+      "repeat_last": {
+       "n": 1,
+       "mae": 56.0,
+       "best": 56.0,
+       "middle": 56.0,
+       "worst": 56.0,
+       "within5": 0.0
+      },
+      "rounds": [
+       456
+      ]
+     },
+     "passes": false
+    }
+   }
+  },
+  "SeniorManagers": {
+   "method": "last_size_adj",
+   "past": {
+    "method": {
+     "n": 2,
+     "mae": 19.9,
+     "best": 13.9,
+     "middle": 19.9,
+     "worst": 26.0,
+     "within5": 0.0
+    },
+    "repeat_last": {
+     "n": 2,
+     "mae": 20.0,
+     "best": 3.0,
+     "middle": 20.0,
+     "worst": 37.0,
+     "within5": 0.5
+    }
+   },
+   "live": {
+    "basis": "formula from rounds before the lock",
+    "headline": null,
+    "repeat_last": null,
+    "rounds": [],
+    "size_not_covered": [],
+    "no_locked_headline": []
+   },
+   "verdict": "too few past rounds (2)",
+   "proven": false,
+   "formula_methods": {
+    "mean_last3": {
+     "past": null,
+     "live": null,
+     "passes": false
+    },
+    "last_size_adj": {
+     "past": {
+      "method": {
+       "n": 2,
+       "mae": 19.9,
+       "best": 13.9,
+       "middle": 19.9,
+       "worst": 26.0,
+       "within5": 0.0
+      },
+      "repeat_last": {
+       "n": 2,
+       "mae": 20.0,
+       "best": 3.0,
+       "middle": 20.0,
+       "worst": 37.0,
+       "within5": 0.5
+      }
+     },
+     "live": null,
+     "passes": false
+    }
+   }
+  },
+  "Trades": {
+   "method": "simulation",
+   "past": {
+    "method": {
+     "n": 3,
+     "mae": 14.8,
+     "best": 3.0,
+     "middle": 16.2,
+     "worst": 25.2,
+     "within5": 0.33
+    },
+    "repeat_last": {
+     "n": 3,
+     "mae": 33.7,
+     "best": 1.0,
+     "middle": 28.0,
+     "worst": 72.0,
+     "within5": 0.33
+    }
+   },
+   "live": {
+    "basis": "locked headline at the actual size",
+    "headline": null,
+    "repeat_last": null,
+    "rounds": [],
+    "size_not_covered": [],
+    "no_locked_headline": []
+   },
+   "verdict": "not proven yet: 0 of 3 locked live rounds",
+   "proven": false,
+   "formula_methods": {
+    "mean_last3": {
+     "past": {
+      "method": {
+       "n": 3,
+       "mae": 32.3,
+       "best": 4.3,
+       "middle": 19.0,
+       "worst": 73.7,
+       "within5": 0.33
+      },
+      "repeat_last": {
+       "n": 3,
+       "mae": 33.7,
+       "best": 1.0,
+       "middle": 28.0,
+       "worst": 72.0,
+       "within5": 0.33
+      }
+     },
+     "live": null,
+     "passes": false
+    },
+    "last_size_adj": {
+     "past": {
+      "method": {
+       "n": 3,
+       "mae": 29.1,
+       "best": 1.4,
+       "middle": 13.9,
+       "worst": 72.0,
+       "within5": 0.33
+      },
+      "repeat_last": {
+       "n": 3,
+       "mae": 33.7,
+       "best": 1.0,
+       "middle": 28.0,
+       "worst": 72.0,
+       "within5": 0.33
+      }
+     },
+     "live": null,
+     "passes": false
+    }
+   }
+  },
+  "Transport": {
+   "method": "last_size_adj",
+   "past": {
+    "method": {
+     "n": 2,
+     "mae": 12.6,
+     "best": 3.9,
+     "middle": 12.6,
+     "worst": 21.3,
+     "within5": 0.5
+    },
+    "repeat_last": {
+     "n": 2,
+     "mae": 23.5,
+     "best": 7.0,
+     "middle": 23.5,
+     "worst": 40.0,
+     "within5": 0.0
+    }
+   },
+   "live": {
+    "basis": "formula from rounds before the lock",
+    "headline": {
+     "n": 1,
+     "mae": 3.9,
+     "best": 3.9,
+     "middle": 3.9,
+     "worst": 3.9,
+     "within5": 1.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 7.0,
+     "best": 7.0,
+     "middle": 7.0,
+     "worst": 7.0,
+     "within5": 0.0
+    },
+    "rounds": [
+     453
+    ],
+    "size_not_covered": [],
+    "no_locked_headline": []
+   },
+   "verdict": "too few past rounds (2)",
+   "proven": false,
+   "formula_methods": {
+    "mean_last3": {
+     "past": {
+      "method": {
+       "n": 2,
+       "mae": 34.3,
+       "best": 32.0,
+       "middle": 34.3,
+       "worst": 36.7,
+       "within5": 0.0
+      },
+      "repeat_last": {
+       "n": 2,
+       "mae": 23.5,
+       "best": 7.0,
+       "middle": 23.5,
+       "worst": 40.0,
+       "within5": 0.0
+      }
+     },
+     "live": {
+      "method": {
+       "n": 1,
+       "mae": 32.0,
+       "best": 32.0,
+       "middle": 32.0,
+       "worst": 32.0,
+       "within5": 0.0
+      },
+      "repeat_last": {
+       "n": 1,
+       "mae": 7.0,
+       "best": 7.0,
+       "middle": 7.0,
+       "worst": 7.0,
+       "within5": 0.0
+      },
+      "rounds": [
+       453
+      ]
+     },
+     "passes": false
+    },
+    "last_size_adj": {
+     "past": {
+      "method": {
+       "n": 2,
+       "mae": 12.6,
+       "best": 3.9,
+       "middle": 12.6,
+       "worst": 21.3,
+       "within5": 0.5
+      },
+      "repeat_last": {
+       "n": 2,
+       "mae": 23.5,
+       "best": 7.0,
+       "middle": 23.5,
+       "worst": 40.0,
+       "within5": 0.0
+      }
+     },
+     "live": {
+      "method": {
+       "n": 1,
+       "mae": 3.9,
+       "best": 3.9,
+       "middle": 3.9,
+       "worst": 3.9,
+       "within5": 1.0
+      },
+      "repeat_last": {
+       "n": 1,
+       "mae": 7.0,
+       "best": 7.0,
+       "middle": 7.0,
+       "worst": 7.0,
+       "within5": 0.0
+      },
+      "rounds": [
+       453
+      ]
+     },
+     "passes": false
+    }
+   }
+  }
+ },
+ "side_by_side": {
+  "CEC": {
+   "nov 22 refit": {
+    "model": {
+     "n": 1,
+     "mae": 0.0,
+     "best": 0.0,
+     "middle": 0.0,
+     "worst": 0.0,
+     "within5": 1.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 31.0,
+     "best": 31.0,
+     "middle": 31.0,
+     "worst": 31.0,
+     "within5": 0.0
+    },
+    "beats_repeat_last": 1,
+    "rounds": [
+     458
+    ]
+   }
+  },
+  "French": {},
+  "Military": {
+   "next_round": {
+    "model": {
+     "n": 1,
+     "mae": 1.0,
+     "best": 1.0,
+     "middle": 1.0,
+     "worst": 1.0,
+     "within5": 1.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 1.0,
+     "best": 1.0,
+     "middle": 1.0,
+     "worst": 1.0,
+     "within5": 1.0
+    },
+    "beats_repeat_last": 0,
+    "rounds": [
+     459
+    ]
+   }
+  },
+  "PNP": {
+   "next_round": {
+    "model": {
+     "n": 1,
+     "mae": 55.0,
+     "best": 55.0,
+     "middle": 55.0,
+     "worst": 55.0,
+     "within5": 0.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 15.0,
+     "best": 15.0,
+     "middle": 15.0,
+     "worst": 15.0,
+     "within5": 0.0
+    },
+    "beats_repeat_last": 0,
+    "rounds": [
+     457
+    ]
+   }
+  },
+  "Researchers": {},
+  "STEM": {},
+  "Transport": {}
+ },
+ "side_by_side_latest": {
+  "CEC": {
+   "nov 22 refit": {
+    "model": {
+     "n": 1,
+     "mae": 0.0,
+     "best": 0.0,
+     "middle": 0.0,
+     "worst": 0.0,
+     "within5": 1.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 31.0,
+     "best": 31.0,
+     "middle": 31.0,
+     "worst": 31.0,
+     "within5": 0.0
+    },
+    "beats_repeat_last": 1,
+    "rounds": [
+     458
+    ]
+   }
+  },
+  "French": {
+   "next_round": {
+    "model": {
+     "n": 1,
+     "mae": 2.6,
+     "best": 2.6,
+     "middle": 2.6,
+     "worst": 2.6,
+     "within5": 1.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 6.0,
+     "best": 6.0,
+     "middle": 6.0,
+     "worst": 6.0,
+     "within5": 0.0
+    },
+    "beats_repeat_last": 1,
+    "rounds": [
+     455
+    ]
+   }
+  },
+  "Military": {
+   "next_round": {
+    "model": {
+     "n": 1,
+     "mae": 1.0,
+     "best": 1.0,
+     "middle": 1.0,
+     "worst": 1.0,
+     "within5": 1.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 1.0,
+     "best": 1.0,
+     "middle": 1.0,
+     "worst": 1.0,
+     "within5": 1.0
+    },
+    "beats_repeat_last": 0,
+    "rounds": [
+     459
+    ]
+   }
+  },
+  "PNP": {
+   "next_round": {
+    "model": {
+     "n": 1,
+     "mae": 55.0,
+     "best": 55.0,
+     "middle": 55.0,
+     "worst": 55.0,
+     "within5": 0.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 15.0,
+     "best": 15.0,
+     "middle": 15.0,
+     "worst": 15.0,
+     "within5": 0.0
+    },
+    "beats_repeat_last": 0,
+    "rounds": [
+     457
+    ]
+   }
+  },
+  "Researchers": {},
+  "STEM": {},
+  "Transport": {}
+ },
+ "side_by_side_extrapolated": {
+  "CEC": {
+   "cec combined (dec 1 audit): mean of structural (nov 24) and flow-anchored refit": {
+    "model": {
+     "n": 1,
+     "mae": 3.1,
+     "best": 3.1,
+     "middle": 3.1,
+     "worst": 3.1,
+     "within5": 1.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 31.0,
+     "best": 31.0,
+     "middle": 31.0,
+     "worst": 31.0,
+     "within5": 0.0
+    },
+    "beats_repeat_last": 1,
+    "rounds": [
+     458
+    ]
+   },
+   "cec official (structural 70/30 blend), transcribed from the 2026-11-24t10:25 week call": {
+    "model": {
+     "n": 1,
+     "mae": 3.1,
+     "best": 3.1,
+     "middle": 3.1,
+     "worst": 3.1,
+     "within5": 1.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 31.0,
+     "best": 31.0,
+     "middle": 31.0,
+     "worst": 31.0,
+     "within5": 0.0
+    },
+    "beats_repeat_last": 1,
+    "rounds": [
+     458
+    ]
+   },
+   "next_round": {
+    "model": {
+     "n": 1,
+     "mae": 29.0,
+     "best": 29.0,
+     "middle": 29.0,
+     "worst": 29.0,
+     "within5": 0.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 31.0,
+     "best": 31.0,
+     "middle": 31.0,
+     "worst": 31.0,
+     "within5": 0.0
+    },
+    "beats_repeat_last": 1,
+    "rounds": [
+     458
+    ]
+   },
+   "nov 22 refit": {
+    "model": {
+     "n": 1,
+     "mae": 0.0,
+     "best": 0.0,
+     "middle": 0.0,
+     "worst": 0.0,
+     "within5": 1.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 31.0,
+     "best": 31.0,
+     "middle": 31.0,
+     "worst": 31.0,
+     "within5": 0.0
+    },
+    "beats_repeat_last": 1,
+    "rounds": [
+     458
+    ]
+   },
+   "rebuild: data-only cec change model": {
+    "model": {
+     "n": 1,
+     "mae": 20.2,
+     "best": 20.2,
+     "middle": 20.2,
+     "worst": 20.2,
+     "within5": 0.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 31.0,
+     "best": 31.0,
+     "middle": 31.0,
+     "worst": 31.0,
+     "within5": 0.0
+    },
+    "beats_repeat_last": 1,
+    "rounds": [
+     458
+    ]
+   },
+   "rescore model": {
+    "model": {
+     "n": 1,
+     "mae": 2.1,
+     "best": 2.1,
+     "middle": 2.1,
+     "worst": 2.1,
+     "within5": 1.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 31.0,
+     "best": 31.0,
+     "middle": 31.0,
+     "worst": 31.0,
+     "within5": 0.0
+    },
+    "beats_repeat_last": 1,
+    "rounds": [
+     458
+    ]
+   }
+  },
+  "French": {
+   "average": {
+    "model": {
+     "n": 1,
+     "mae": 9.7,
+     "best": 9.7,
+     "middle": 9.7,
+     "worst": 9.7,
+     "within5": 0.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 23.0,
+     "best": 23.0,
+     "middle": 23.0,
+     "worst": 23.0,
+     "within5": 0.0
+    },
+    "beats_repeat_last": 1,
+    "rounds": [
+     460
+    ]
+   },
+   "next_round": {
+    "model": {
+     "n": 2,
+     "mae": 8.8,
+     "best": 2.6,
+     "middle": 8.8,
+     "worst": 14.9,
+     "within5": 0.5
+    },
+    "repeat_last": {
+     "n": 2,
+     "mae": 14.5,
+     "best": 6.0,
+     "middle": 14.5,
+     "worst": 23.0,
+     "within5": 0.0
+    },
+    "beats_repeat_last": 2,
+    "rounds": [
+     455,
+     460
+    ]
+   },
+   "pool simulation": {
+    "model": {
+     "n": 1,
+     "mae": 4.8,
+     "best": 4.8,
+     "middle": 4.8,
+     "worst": 4.8,
+     "within5": 1.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 23.0,
+     "best": 23.0,
+     "middle": 23.0,
+     "worst": 23.0,
+     "within5": 0.0
+    },
+    "beats_repeat_last": 1,
+    "rounds": [
+     460
+    ]
+   }
+  },
+  "Military": {
+   "next_round": {
+    "model": {
+     "n": 1,
+     "mae": 1.0,
+     "best": 1.0,
+     "middle": 1.0,
+     "worst": 1.0,
+     "within5": 1.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 1.0,
+     "best": 1.0,
+     "middle": 1.0,
+     "worst": 1.0,
+     "within5": 1.0
+    },
+    "beats_repeat_last": 0,
+    "rounds": [
+     459
+    ]
+   }
+  },
+  "PNP": {
+   "next_round": {
+    "model": {
+     "n": 1,
+     "mae": 55.0,
+     "best": 55.0,
+     "middle": 55.0,
+     "worst": 55.0,
+     "within5": 0.0
+    },
+    "repeat_last": {
+     "n": 1,
+     "mae": 15.0,
+     "best": 15.0,
+     "middle": 15.0,
+     "worst": 15.0,
+     "within5": 0.0
+    },
+    "beats_repeat_last": 0,
+    "rounds": [
+     457
+    ]
+   }
+  },
+  "Researchers": {},
+  "STEM": {},
+  "Transport": {}
+ },
+ "round_size": {
+  "summary": {
+   "rounds": 11,
+   "with_size_forecast": 4,
+   "most_likely_near": 0.25,
+   "repeat_last_near": 0.25,
+   "actual_size_listed": 0.25
+  },
+  "rounds": [
+   {
+    "round": 451,
+    "date": "2026-10-26",
+    "type": "PNP",
+    "actual": 792,
+    "repeat_last_size": 752,
+    "repeat_last_near": true
+   },
+   {
+    "round": 452,
+    "date": "2026-10-27",
+    "type": "French",
+    "actual": 5000,
+    "repeat_last_size": 5000,
+    "repeat_last_near": true
+   },
+   {
+    "round": 453,
+    "date": "2026-10-28",
+    "type": "Transport",
+    "actual": 150,
+    "repeat_last_size": 300,
+    "repeat_last_near": false
+   },
+   {
+    "round": 454,
+    "date": "2026-11-23",
+    "type": "PNP",
+    "actual": 1999,
+    "repeat_last_size": 792,
+    "repeat_last_near": false
+   },
+   {
+    "round": 455,
+    "date": "2026-11-25",
+    "type": "French",
+    "actual": 6000,
+    "repeat_last_size": 5000,
+    "repeat_last_near": true,
+    "most_likely": 5000,
+    "most_likely_near": true,
+    "actual_listed": false,
+    "p_nearest_listed": 1.0,
+    "nearest_listed": 5000,
+    "log_score": -0.0
+   },
+   {
+    "round": 456,
+    "date": "2026-11-26",
+    "type": "STEM",
+    "actual": 600,
+    "repeat_last_size": 4500,
+    "repeat_last_near": false
+   },
+   {
+    "round": 457,
+    "date": "2026-12-07",
+    "type": "PNP",
+    "actual": 717,
+    "repeat_last_size": 1999,
+    "repeat_last_near": false
+   },
+   {
+    "round": 458,
+    "date": "2026-12-09",
+    "type": "CEC",
+    "actual": 6000,
+    "repeat_last_size": 2500,
+    "repeat_last_near": false,
+    "most_likely": 2500,
+    "most_likely_near": false,
+    "actual_listed": true,
+    "p_nearest_listed": 0.022,
+    "nearest_listed": 6000,
+    "log_score": 3.835
+   },
+   {
+    "round": 459,
+    "date": "2026-12-14",
+    "type": "Military",
+    "actual": 2,
+    "repeat_last_size": 4,
+    "repeat_last_near": false,
+    "most_likely": 4,
+    "most_likely_near": false,
+    "actual_listed": false,
+    "p_nearest_listed": 1.0,
+    "nearest_listed": 4,
+    "log_score": -0.0
+   },
+   {
+    "round": 460,
+    "date": "2026-12-16",
+    "type": "French",
+    "actual": 3000,
+    "repeat_last_size": 6000,
+    "repeat_last_near": false,
+    "most_likely": 5000,
+    "most_likely_near": false,
+    "actual_listed": false,
+    "p_nearest_listed": 0.18,
+    "nearest_listed": 4000,
+    "log_score": 1.713
+   },
+   {
+    "round": 461,
+    "date": "2026-12-17",
+    "type": "Researchers",
+    "actual": 500,
+    "repeat_last_size": null,
+    "repeat_last_near": null
+   }
+  ]
+ },
+ "coverage_flags": [],
+ "rows": [
+  {
+   "round": 451,
+   "date": "2026-10-26",
+   "type": "PNP",
+   "size": 792,
+   "actual": 761,
+   "basis": "locked",
+   "repeat_last_miss": 11.0,
+   "last_size_adj_miss": 10.2,
+   "mean_last3_miss": -17.3,
+   "source": null,
+   "family": null,
+   "headline": false,
+   "status": "no forecast"
+  },
+  {
+   "round": 451,
+   "date": "2026-10-26",
+   "type": "PNP",
+   "size": 792,
+   "actual": 761,
+   "basis": "latest",
+   "repeat_last_miss": 11.0,
+   "last_size_adj_miss": 10.2,
+   "mean_last3_miss": -17.3,
+   "source": null,
+   "family": null,
+   "headline": false,
+   "status": "no forecast"
+  },
+  {
+   "round": 452,
+   "date": "2026-10-27",
+   "type": "French",
+   "size": 5000,
+   "actual": 407,
+   "basis": "locked",
+   "repeat_last_miss": 28.0,
+   "last_size_adj_miss": 28.0,
+   "mean_last3_miss": -4.3,
+   "source": null,
+   "family": null,
+   "headline": false,
+   "status": "no forecast"
+  },
+  {
+   "round": 452,
+   "date": "2026-10-27",
+   "type": "French",
+   "size": 5000,
+   "actual": 407,
+   "basis": "latest",
+   "repeat_last_miss": 28.0,
+   "last_size_adj_miss": 28.0,
+   "mean_last3_miss": -4.3,
+   "source": null,
+   "family": null,
+   "headline": false,
+   "status": "no forecast"
+  },
+  {
+   "round": 453,
+   "date": "2026-10-28",
+   "type": "Transport",
+   "size": 150,
+   "actual": 477,
+   "basis": "locked",
+   "repeat_last_miss": -7.0,
+   "last_size_adj_miss": 3.9,
+   "mean_last3_miss": -32.0,
+   "source": null,
+   "family": null,
+   "headline": false,
+   "status": "no forecast"
+  },
+  {
+   "round": 453,
+   "date": "2026-10-28",
+   "type": "Transport",
+   "size": 150,
+   "actual": 477,
+   "basis": "latest",
+   "repeat_last_miss": -7.0,
+   "last_size_adj_miss": 3.9,
+   "mean_last3_miss": -32.0,
+   "source": null,
+   "family": null,
+   "headline": false,
+   "status": "no forecast"
+  },
+  {
+   "round": 454,
+   "date": "2026-11-23",
+   "type": "PNP",
+   "size": 1999,
+   "actual": 673,
+   "basis": "locked",
+   "repeat_last_miss": 88.0,
+   "last_size_adj_miss": 73.5,
+   "mean_last3_miss": 79.7,
+   "source": null,
+   "family": null,
+   "headline": false,
+   "status": "no forecast"
+  },
+  {
+   "round": 454,
+   "date": "2026-11-23",
+   "type": "PNP",
+   "size": 1999,
+   "actual": 673,
+   "basis": "latest",
+   "repeat_last_miss": 88.0,
+   "last_size_adj_miss": 73.5,
+   "mean_last3_miss": 79.7,
+   "source": null,
+   "family": null,
+   "headline": false,
+   "status": "no forecast"
+  },
+  {
+   "round": 455,
+   "date": "2026-11-25",
+   "type": "French",
+   "size": 6000,
+   "actual": 401,
+   "basis": "locked",
+   "repeat_last_miss": 6.0,
+   "last_size_adj_miss": 3.1,
+   "mean_last3_miss": 7.0,
+   "source": "rescore model",
+   "family": "rescore model",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-10-28",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": null
+  },
+  {
+   "round": 455,
+   "date": "2026-11-25",
+   "type": "French",
+   "size": 6000,
+   "actual": 401,
+   "basis": "latest",
+   "repeat_last_miss": 6.0,
+   "last_size_adj_miss": 3.1,
+   "mean_last3_miss": 7.0,
+   "source": "rescore model",
+   "family": "rescore model",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-10-28",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": null
+  },
+  {
+   "round": 455,
+   "date": "2026-11-25",
+   "type": "French",
+   "size": 6000,
+   "actual": 401,
+   "basis": "latest",
+   "repeat_last_miss": 6.0,
+   "last_size_adj_miss": 3.1,
+   "mean_last3_miss": 7.0,
+   "source": "next_round",
+   "family": "next_round",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": true,
+   "made_at": "2026-11-24",
+   "status": "ok",
+   "forecast": 403.6,
+   "miss": 2.6,
+   "extrapolated_miss": null
+  },
+  {
+   "round": 456,
+   "date": "2026-11-26",
+   "type": "STEM",
+   "size": 600,
+   "actual": 547,
+   "basis": "locked",
+   "repeat_last_miss": -56.0,
+   "last_size_adj_miss": -24.5,
+   "mean_last3_miss": -61.0,
+   "source": null,
+   "family": null,
+   "headline": false,
+   "status": "no forecast"
+  },
+  {
+   "round": 456,
+   "date": "2026-11-26",
+   "type": "STEM",
+   "size": 600,
+   "actual": 547,
+   "basis": "latest",
+   "repeat_last_miss": -56.0,
+   "last_size_adj_miss": -24.5,
+   "mean_last3_miss": -61.0,
+   "source": null,
+   "family": null,
+   "headline": false,
+   "status": "no forecast"
+  },
+  {
+   "round": 457,
+   "date": "2026-12-07",
+   "type": "PNP",
+   "size": 717,
+   "actual": 688,
+   "basis": "locked",
+   "repeat_last_miss": -15.0,
+   "last_size_adj_miss": 1.1,
+   "mean_last3_miss": 47.3,
+   "source": "next_round",
+   "family": "next_round",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-11-27",
+   "status": "any",
+   "forecast": 743.0,
+   "miss": 55.0,
+   "extrapolated_miss": null
+  },
+  {
+   "round": 457,
+   "date": "2026-12-07",
+   "type": "PNP",
+   "size": 717,
+   "actual": 688,
+   "basis": "latest",
+   "repeat_last_miss": -15.0,
+   "last_size_adj_miss": 1.1,
+   "mean_last3_miss": 47.3,
+   "source": "next_round",
+   "family": "next_round",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-11-27",
+   "status": "any",
+   "forecast": 743.0,
+   "miss": 55.0,
+   "extrapolated_miss": null
+  },
+  {
+   "round": 458,
+   "date": "2026-12-09",
+   "type": "CEC",
+   "size": 6000,
+   "actual": 550,
+   "basis": "locked",
+   "repeat_last_miss": -31.0,
+   "last_size_adj_miss": -44.7,
+   "mean_last3_miss": -31.3,
+   "source": "CEC combined (Dec 1 audit): mean of structural (Nov 24) and flow-anchored refit ",
+   "family": "cec combined (dec 1 audit): mean of structural (nov 24) and flow-anchored refit",
+   "headline": true,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-12-01T19:40",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -3.1
+  },
+  {
+   "round": 458,
+   "date": "2026-12-09",
+   "type": "CEC",
+   "size": 6000,
+   "actual": 550,
+   "basis": "locked",
+   "repeat_last_miss": -31.0,
+   "last_size_adj_miss": -44.7,
+   "mean_last3_miss": -31.3,
+   "source": "CEC official (structural 70/30 blend), transcribed from the 2026-11-24T10:25 wee",
+   "family": "cec official (structural 70/30 blend), transcribed from the 2026-11-24t10:25 week call",
+   "headline": true,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-11-24T10:25",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -3.1
+  },
+  {
+   "round": 458,
+   "date": "2026-12-09",
+   "type": "CEC",
+   "size": 6000,
+   "actual": 550,
+   "basis": "locked",
+   "repeat_last_miss": -31.0,
+   "last_size_adj_miss": -44.7,
+   "mean_last3_miss": -31.3,
+   "source": "Nov 22 refit (nov22/calib.py + hc_post2.py)",
+   "family": "nov 22 refit",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-11-23",
+   "status": "ok",
+   "forecast": 550.0,
+   "miss": 0.0,
+   "extrapolated_miss": null
+  },
+  {
+   "round": 458,
+   "date": "2026-12-09",
+   "type": "CEC",
+   "size": 6000,
+   "actual": 550,
+   "basis": "locked",
+   "repeat_last_miss": -31.0,
+   "last_size_adj_miss": -44.7,
+   "mean_last3_miss": -31.3,
+   "source": "next_round",
+   "family": "next_round",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": true,
+   "made_at": "2026-11-27",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -29.6
+  },
+  {
+   "round": 458,
+   "date": "2026-12-09",
+   "type": "CEC",
+   "size": 6000,
+   "actual": 550,
+   "basis": "locked",
+   "repeat_last_miss": -31.0,
+   "last_size_adj_miss": -44.7,
+   "mean_last3_miss": -31.3,
+   "source": "rebuild: data-only CEC change model (rebuild/, fit on 42 CEC rounds 2024-26; ext",
+   "family": "rebuild: data-only cec change model",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-11-24T10:05",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -20.2
+  },
+  {
+   "round": 458,
+   "date": "2026-12-09",
+   "type": "CEC",
+   "size": 6000,
+   "actual": 550,
+   "basis": "locked",
+   "repeat_last_miss": -31.0,
+   "last_size_adj_miss": -44.7,
+   "mean_last3_miss": -31.3,
+   "source": "rescore model (data_ircc/final7.py + hc_dist/hc_bands3.py)",
+   "family": "rescore model",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-10-28",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -2.1
+  },
+  {
+   "round": 458,
+   "date": "2026-12-09",
+   "type": "CEC",
+   "size": 6000,
+   "actual": 550,
+   "basis": "latest",
+   "repeat_last_miss": -31.0,
+   "last_size_adj_miss": -44.7,
+   "mean_last3_miss": -31.3,
+   "source": "rescore model (data_ircc/final7.py + hc_dist/hc_bands3.py)",
+   "family": "rescore model",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-10-28",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -2.1
+  },
+  {
+   "round": 458,
+   "date": "2026-12-09",
+   "type": "CEC",
+   "size": 6000,
+   "actual": 550,
+   "basis": "latest",
+   "repeat_last_miss": -31.0,
+   "last_size_adj_miss": -44.7,
+   "mean_last3_miss": -31.3,
+   "source": "Nov 22 refit (nov22/calib.py + hc_post2.py)",
+   "family": "nov 22 refit",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-11-23",
+   "status": "ok",
+   "forecast": 550.0,
+   "miss": 0.0,
+   "extrapolated_miss": null
+  },
+  {
+   "round": 458,
+   "date": "2026-12-09",
+   "type": "CEC",
+   "size": 6000,
+   "actual": 550,
+   "basis": "latest",
+   "repeat_last_miss": -31.0,
+   "last_size_adj_miss": -44.7,
+   "mean_last3_miss": -31.3,
+   "source": "rebuild: data-only CEC change model (rebuild/, fit on 42 CEC rounds 2024-26; ext",
+   "family": "rebuild: data-only cec change model",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-11-24T10:05",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -20.2
+  },
+  {
+   "round": 458,
+   "date": "2026-12-09",
+   "type": "CEC",
+   "size": 6000,
+   "actual": 550,
+   "basis": "latest",
+   "repeat_last_miss": -31.0,
+   "last_size_adj_miss": -44.7,
+   "mean_last3_miss": -31.3,
+   "source": "next_round",
+   "family": "next_round",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": true,
+   "made_at": "2026-12-08",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -29.0
+  },
+  {
+   "round": 458,
+   "date": "2026-12-09",
+   "type": "CEC",
+   "size": 6000,
+   "actual": 550,
+   "basis": "latest",
+   "repeat_last_miss": -31.0,
+   "last_size_adj_miss": -44.7,
+   "mean_last3_miss": -31.3,
+   "source": "CEC official (structural 70/30 blend), transcribed from the 2026-11-24T10:25 wee",
+   "family": "cec official (structural 70/30 blend), transcribed from the 2026-11-24t10:25 week call",
+   "headline": true,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-11-24T10:25",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -3.1
+  },
+  {
+   "round": 458,
+   "date": "2026-12-09",
+   "type": "CEC",
+   "size": 6000,
+   "actual": 550,
+   "basis": "latest",
+   "repeat_last_miss": -31.0,
+   "last_size_adj_miss": -44.7,
+   "mean_last3_miss": -31.3,
+   "source": "CEC combined (Dec 1 audit): mean of structural (Nov 24) and flow-anchored refit ",
+   "family": "cec combined (dec 1 audit): mean of structural (nov 24) and flow-anchored refit",
+   "headline": true,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-12-01T19:40",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -3.1
+  },
+  {
+   "round": 459,
+   "date": "2026-12-14",
+   "type": "Military",
+   "size": 2,
+   "actual": 367,
+   "basis": "locked",
+   "repeat_last_miss": 1.0,
+   "last_size_adj_miss": 11.9,
+   "source": "last_size_adj (site headline)",
+   "family": "last_size_adj",
+   "headline": true,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-12-13T15:25",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": null
+  },
+  {
+   "round": 459,
+   "date": "2026-12-14",
+   "type": "Military",
+   "size": 2,
+   "actual": 367,
+   "basis": "locked",
+   "repeat_last_miss": 1.0,
+   "last_size_adj_miss": 11.9,
+   "source": "next_round",
+   "family": "next_round",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-12-13",
+   "status": "any",
+   "forecast": 368.0,
+   "miss": 1.0,
+   "extrapolated_miss": null
+  },
+  {
+   "round": 459,
+   "date": "2026-12-14",
+   "type": "Military",
+   "size": 2,
+   "actual": 367,
+   "basis": "latest",
+   "repeat_last_miss": 1.0,
+   "last_size_adj_miss": 11.9,
+   "source": "next_round",
+   "family": "next_round",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-12-13",
+   "status": "any",
+   "forecast": 368.0,
+   "miss": 1.0,
+   "extrapolated_miss": null
+  },
+  {
+   "round": 459,
+   "date": "2026-12-14",
+   "type": "Military",
+   "size": 2,
+   "actual": 367,
+   "basis": "latest",
+   "repeat_last_miss": 1.0,
+   "last_size_adj_miss": 11.9,
+   "source": "last_size_adj (site headline)",
+   "family": "last_size_adj",
+   "headline": true,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-12-13T15:25",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": null
+  },
+  {
+   "round": 460,
+   "date": "2026-12-16",
+   "type": "French",
+   "size": 3000,
+   "actual": 424,
+   "basis": "locked",
+   "repeat_last_miss": -23.0,
+   "last_size_adj_miss": -12.1,
+   "mean_last3_miss": -9.7,
+   "source": "average (site headline)",
+   "family": "average",
+   "headline": true,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-12-13T15:25",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -14.4
+  },
+  {
+   "round": 460,
+   "date": "2026-12-16",
+   "type": "French",
+   "size": 3000,
+   "actual": 424,
+   "basis": "locked",
+   "repeat_last_miss": -23.0,
+   "last_size_adj_miss": -12.1,
+   "mean_last3_miss": -9.7,
+   "source": "next_round",
+   "family": "next_round",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-12-13",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -14.9
+  },
+  {
+   "round": 460,
+   "date": "2026-12-16",
+   "type": "French",
+   "size": 3000,
+   "actual": 424,
+   "basis": "locked",
+   "repeat_last_miss": -23.0,
+   "last_size_adj_miss": -12.1,
+   "mean_last3_miss": -9.7,
+   "source": "pool simulation",
+   "family": "pool simulation",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-12-13T15:25",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -13.7
+  },
+  {
+   "round": 460,
+   "date": "2026-12-16",
+   "type": "French",
+   "size": 3000,
+   "actual": 424,
+   "basis": "locked",
+   "repeat_last_miss": -23.0,
+   "last_size_adj_miss": -12.1,
+   "mean_last3_miss": -9.7,
+   "source": "rescore model",
+   "family": "rescore model",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-10-28",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": null
+  },
+  {
+   "round": 460,
+   "date": "2026-12-16",
+   "type": "French",
+   "size": 3000,
+   "actual": 424,
+   "basis": "latest",
+   "repeat_last_miss": -23.0,
+   "last_size_adj_miss": -12.1,
+   "mean_last3_miss": -9.7,
+   "source": "rescore model",
+   "family": "rescore model",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-10-28",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": null
+  },
+  {
+   "round": 460,
+   "date": "2026-12-16",
+   "type": "French",
+   "size": 3000,
+   "actual": 424,
+   "basis": "latest",
+   "repeat_last_miss": -23.0,
+   "last_size_adj_miss": -12.1,
+   "mean_last3_miss": -9.7,
+   "source": "next_round",
+   "family": "next_round",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-12-15",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -14.9
+  },
+  {
+   "round": 460,
+   "date": "2026-12-16",
+   "type": "French",
+   "size": 3000,
+   "actual": 424,
+   "basis": "latest",
+   "repeat_last_miss": -23.0,
+   "last_size_adj_miss": -12.1,
+   "mean_last3_miss": -9.7,
+   "source": "average (site headline)",
+   "family": "average",
+   "headline": true,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-12-15T19:42",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -9.7
+  },
+  {
+   "round": 460,
+   "date": "2026-12-16",
+   "type": "French",
+   "size": 3000,
+   "actual": 424,
+   "basis": "latest",
+   "repeat_last_miss": -23.0,
+   "last_size_adj_miss": -12.1,
+   "mean_last3_miss": -9.7,
+   "source": "pool simulation",
+   "family": "pool simulation",
+   "headline": false,
+   "display_only": false,
+   "baseline_only": false,
+   "made_at": "2026-12-15T19:42",
+   "status": "outside",
+   "forecast": null,
+   "miss": null,
+   "extrapolated_miss": -4.8
+  },
+  {
+   "round": 461,
+   "date": "2026-12-17",
+   "type": "Researchers",
+   "size": 500,
+   "actual": 518,
+   "basis": "locked",
+   "source": null,
+   "family": null,
+   "headline": false,
+   "status": "no forecast"
+  },
+  {
+   "round": 461,
+   "date": "2026-12-17",
+   "type": "Researchers",
+   "size": 500,
+   "actual": 518,
+   "basis": "latest",
+   "source": null,
+   "family": null,
+   "headline": false,
+   "status": "no forecast"
+  }
+ ]
+}

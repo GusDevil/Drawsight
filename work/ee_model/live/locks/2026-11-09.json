@@ -1,0 +1,154 @@
+{
+ "week_start": "2026-11-09",
+ "entries": [
+  {
+   "made_at": "2026-10-28",
+   "source": "rescore model (data_ircc/final7.py + hc_dist/hc_bands3.py)",
+   "type": "CEC",
+   "expected_date": "2026-11-24",
+   "by_size": {
+    "2000": {
+     "forecast": 564,
+     "low": 556,
+     "high": 570
+    },
+    "2500": {
+     "forecast": 560,
+     "low": 554,
+     "high": 567
+    },
+    "3000": {
+     "forecast": 558,
+     "low": 552,
+     "high": 565
+    },
+    "3500": {
+     "forecast": 556,
+     "low": 549,
+     "high": 564
+    },
+    "4000": {
+     "forecast": 554,
+     "low": 547,
+     "high": 562
+    }
+   },
+   "note": "first CEC round after the Nov 3 rescore; central 558 (551-567) at 3,000"
+  },
+  {
+   "made_at": "2026-10-28",
+   "source": "rescore model",
+   "type": "French",
+   "expected_date": "2026-11-25",
+   "by_size": {
+    "5000": {
+     "forecast": 410.1,
+     "low": 398.1,
+     "high": 420.7
+    }
+   }
+  },
+  {
+   "made_at": "2026-10-28",
+   "source": "rescore model",
+   "type": "Healthcare",
+   "expected_date": "2026-12-10",
+   "by_size": {
+    "2500": {
+     "forecast": 493.7,
+     "low": 486.3,
+     "high": 502.8,
+     "cautious": [
+      485.0,
+      496.9,
+      508.5
+     ]
+    },
+    "3500": {
+     "forecast": 483.1,
+     "low": 474.8,
+     "high": 490.8,
+     "cautious": [
+      474.9,
+      486.2,
+      496.5
+     ]
+    },
+    "5000": {
+     "forecast": 474.1,
+     "low": 466.8,
+     "high": 482.9,
+     "cautious": [
+      466.8,
+      475.9,
+      490.1
+     ]
+    },
+    "4000": {
+     "forecast": 479.8,
+     "low": 473.1,
+     "high": 485.7,
+     "cautious": [
+      473.0,
+      482.9,
+      492.0
+     ]
+    }
+   },
+   "count_model": {
+    "3500": 487,
+    "4000": 483,
+    "2500": 498
+   },
+   "highest_realistic_3500": 504,
+   "p491": {
+    "next_healthcare_round": [
+     0.88,
+     0.78
+    ],
+    "by_dec31": [
+     0.74,
+     0.67
+    ],
+    "by_jan31": [
+     0.85,
+     0.77
+    ],
+    "dec10_2500": [
+     0.32,
+     0.23
+    ],
+    "dec10_3500": [
+     0.95,
+     0.78
+    ],
+    "dec10_4000": [
+     0.99,
+     0.93
+    ],
+    "note": "pairs are [model, cautious]; user's CRS is 491, NOC 42201 (no high-wage points)"
+   }
+  }
+ ],
+ "size_probs": {
+  "CEC": {
+   "2000": 0.2554,
+   "2500": 0.2575,
+   "3000": 0.2135,
+   "3500": 0.1598,
+   "4000": 0.1138
+  },
+  "French": {
+   "5000": 1.0
+  },
+  "Healthcare": {
+   "2500": 0.1967,
+   "3500": 0.291,
+   "4000": 0.287,
+   "5000": 0.2252
+  }
+ },
+ "sha256": "8fbbfa9a61c4f4b4856ea44ce2a75bdcfc684433955b2942b224da87ff643acd",
+ "locked_at": "2026-12-28T23:49",
+ "backfilled": true
+}

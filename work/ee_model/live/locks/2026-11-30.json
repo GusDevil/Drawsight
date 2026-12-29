@@ -1,0 +1,715 @@
+{
+ "week_start": "2026-11-30",
+ "entries": [
+  {
+   "made_at": "2026-11-24T10:25",
+   "source": "CEC official (structural 70/30 blend), transcribed from the 2026-11-24T10:25 week call",
+   "type": "CEC",
+   "primary": true,
+   "level": 0.8,
+   "expected_date": "2026-12-08",
+   "by_size": {
+    "2000": {
+     "forecast": 565,
+     "low": 555.0,
+     "high": 575.0
+    },
+    "2500": {
+     "forecast": 561,
+     "low": 551.0,
+     "high": 571.0
+    },
+    "3000": {
+     "forecast": 558,
+     "low": 548.0,
+     "high": 568.0
+    },
+    "3500": {
+     "forecast": 555,
+     "low": 545.0,
+     "high": 565.0
+    },
+    "4000": {
+     "forecast": 553,
+     "low": 543.0,
+     "high": 563.0
+    }
+   },
+   "note": "Same numbers as the week call entry; range given only at 3,000 (548-568), applied as +/-10 at every size. Transcribed 2026-12-01; not a new forecast."
+  },
+  {
+   "made_at": "2026-11-23",
+   "source": "Nov 22 refit (nov22/calib.py + hc_post2.py)",
+   "type": "CEC",
+   "expected_date": "2026-11-24",
+   "by_size": {
+    "1000": {
+     "forecast": 580,
+     "low": 573,
+     "high": 586
+    },
+    "1500": {
+     "forecast": 575,
+     "low": 567,
+     "high": 581
+    },
+    "2000": {
+     "forecast": 570,
+     "low": 562,
+     "high": 577
+    },
+    "2500": {
+     "forecast": 565,
+     "low": 558,
+     "high": 573
+    },
+    "3000": {
+     "forecast": 562,
+     "low": 556,
+     "high": 569
+    },
+    "3500": {
+     "forecast": 559,
+     "low": 553,
+     "high": 565
+    },
+    "4000": {
+     "forecast": 557,
+     "low": 551,
+     "high": 563
+    },
+    "5000": {
+     "forecast": 553,
+     "low": 547,
+     "high": 559
+    },
+    "6000": {
+     "forecast": 550,
+     "low": 544,
+     "high": 555
+    }
+   },
+   "note": "80% ranges; first CEC round after the Nov 3 rescore, calibrated to IRCC's Nov 22 distribution"
+  },
+  {
+   "made_at": "2026-11-27",
+   "source": "next_round",
+   "type": "CEC",
+   "expected_date": "2026-12-08",
+   "baseline_only": true,
+   "by_size": {
+    "2000": {
+     "forecast": 530.0,
+     "low": 525,
+     "high": 535
+    },
+    "2500": {
+     "forecast": 528.4,
+     "low": 524,
+     "high": 533
+    },
+    "3000": {
+     "forecast": 526.9,
+     "low": 522,
+     "high": 532
+    },
+    "4000": {
+     "forecast": 524.2,
+     "low": 519,
+     "high": 529
+    }
+   }
+  },
+  {
+   "made_at": "2026-11-24T10:05",
+   "source": "rebuild: data-only CEC change model (rebuild/, fit on 42 CEC rounds 2024-26; extrapolating: 501+ ratio 2.15x vs max 1.43x seen)",
+   "type": "CEC",
+   "expected_date": "2026-11-24",
+   "by_size": {
+    "2000": 540.6,
+    "2500": 538.4,
+    "3000": 536.5,
+    "3500": 535.0,
+    "4000": 533.7
+   },
+   "note": "competes with the structural refit (562 at 3,000) recorded Nov 23"
+  },
+  {
+   "made_at": "2026-10-28",
+   "source": "rescore model (data_ircc/final7.py + hc_dist/hc_bands3.py)",
+   "type": "CEC",
+   "expected_date": "2026-11-24",
+   "by_size": {
+    "2000": {
+     "forecast": 564,
+     "low": 556,
+     "high": 570
+    },
+    "2500": {
+     "forecast": 560,
+     "low": 554,
+     "high": 567
+    },
+    "3000": {
+     "forecast": 558,
+     "low": 552,
+     "high": 565
+    },
+    "3500": {
+     "forecast": 556,
+     "low": 549,
+     "high": 564
+    },
+    "4000": {
+     "forecast": 554,
+     "low": 547,
+     "high": 562
+    }
+   },
+   "note": "first CEC round after the Nov 3 rescore; central 558 (551-567) at 3,000"
+  },
+  {
+   "made_at": "2026-11-27",
+   "source": "next_round",
+   "type": "French",
+   "expected_date": "2026-12-09",
+   "baseline_only": false,
+   "by_size": {
+    "4000": {
+     "forecast": 386.8,
+     "low": 370,
+     "high": 404
+    },
+    "5000": {
+     "forecast": 379.9,
+     "low": 363,
+     "high": 397
+    },
+    "6000": {
+     "forecast": 366.0,
+     "low": 349,
+     "high": 383
+    }
+   }
+  },
+  {
+   "made_at": "2026-10-28",
+   "source": "rescore model",
+   "type": "French",
+   "expected_date": "2026-11-25",
+   "by_size": {
+    "5000": {
+     "forecast": 410.1,
+     "low": 398.1,
+     "high": 420.7
+    }
+   }
+  },
+  {
+   "made_at": "2026-11-23",
+   "source": "Nov 22 refit",
+   "type": "Healthcare",
+   "expected_date": "2026-12-10",
+   "by_date_size": {
+    "2026-11-26": {
+     "2500": 500,
+     "3000": 494,
+     "3500": 488,
+     "4000": 483,
+     "5000": 474
+    },
+    "2026-12-10": {
+     "2500": 501,
+     "3000": 496,
+     "3500": 490,
+     "4000": 486,
+     "5000": 477
+    },
+    "2026-12-17": {
+     "2500": 503,
+     "3000": 498,
+     "3500": 493,
+     "4000": 488,
+     "5000": 480
+    }
+   },
+   "ranges_dec10_p10_p90": {
+    "2500": [
+     494,
+     510
+    ],
+    "3500": [
+     483,
+     500
+    ],
+    "4000": [
+     478,
+     495
+    ],
+    "5000": [
+     470,
+     487
+    ]
+   },
+   "p491_next_healthcare_round": 0.52,
+   "p491_by_size_dec10": {
+    "2500": 0.03,
+    "3000": 0.2,
+    "3500": 0.54,
+    "4000": 0.75,
+    "5000": 0.96
+   },
+   "note": "blend of three readings of the Nov 22 pool (CEC-concentrated 45%, one-off updates 40%, ongoing surge 15%)"
+  },
+  {
+   "made_at": "2026-11-23T14:10",
+   "source": "Nov 22 refit, refined (nov22/hc_refine.py): extra Nov 3 jumps weighted toward non-healthcare occupations",
+   "type": "Healthcare",
+   "expected_date": "2026-12-10",
+   "by_date_size": {
+    "2026-11-26": {
+     "2500": 497,
+     "3500": 485,
+     "4000": 479,
+     "5000": 472
+    },
+    "2026-12-10": {
+     "2500": 498,
+     "3500": 487,
+     "4000": 483,
+     "5000": 474
+    }
+   },
+   "ranges_dec10_p10_p90": {
+    "2500": [
+     492,
+     505
+    ],
+    "3500": [
+     481,
+     494
+    ],
+    "4000": [
+     477,
+     489
+    ],
+    "5000": [
+     469,
+     481
+    ]
+   },
+   "hc_491plus_dec10": {
+    "median": 3211,
+    "p5": 2907,
+    "p95": 3789,
+    "no_change": 2066
+   },
+   "hc_gainers": {
+    "median": 2447,
+    "p5": 1674,
+    "p95": 3311
+   },
+   "p491_next_healthcare_round": 0.62,
+   "note": "weights C .55 / A .35 / B .10; healthcare share of the unexplained high-score excess 0.1-0.6x the pool average"
+  },
+  {
+   "made_at": "2026-11-27",
+   "source": "next_round",
+   "type": "Healthcare",
+   "expected_date": "2026-12-10",
+   "baseline_only": true,
+   "by_size": {
+    "2500": {
+     "forecast": 489.1,
+     "low": 480,
+     "high": 499
+    },
+    "3500": {
+     "forecast": 480.9,
+     "low": 471,
+     "high": 490
+    },
+    "4000": {
+     "forecast": 477.6,
+     "low": 468,
+     "high": 487
+    }
+   }
+  },
+  {
+   "made_at": "2026-11-24T10:05",
+   "source": "rebuild: combined healthcare (data-only size+gap baseline, walk-forward MAE 5.9, + structural rule-change effect; equal-weight with structural)",
+   "type": "Healthcare",
+   "expected_date": "2026-12-10",
+   "by_date_size": {
+    "nov26": {
+     "2500": 495,
+     "3500": 485,
+     "4000": 480,
+     "5000": 473
+    },
+    "dec10": {
+     "2500": 497,
+     "3500": 487,
+     "4000": 483,
+     "5000": 475
+    },
+    "dec17": {
+     "2500": 499,
+     "3500": 489,
+     "4000": 485,
+     "5000": 478
+    }
+   },
+   "ranges_p10_p90": {
+    "nov26": {
+     "2500": [
+      484,
+      503
+     ],
+     "3500": [
+      476,
+      494
+     ],
+     "4000": [
+      472,
+      489
+     ],
+     "5000": [
+      465,
+      482
+     ]
+    },
+    "dec10": {
+     "2500": [
+      486,
+      505
+     ],
+     "3500": [
+      478,
+      496
+     ],
+     "4000": [
+      474,
+      491
+     ],
+     "5000": [
+      467,
+      485
+     ]
+    },
+    "dec17": {
+     "2500": [
+      487,
+      507
+     ],
+     "3500": [
+      478,
+      497
+     ],
+     "4000": [
+      475,
+      493
+     ],
+     "5000": [
+      469,
+      487
+     ]
+    }
+   },
+   "p491_next_healthcare_round": 0.674,
+   "p491_data_based": 0.682,
+   "p491_structural": 0.664,
+   "note": "2026-like size mix incl. 7% chance of a 1,000 round; no 2027 shrink"
+  },
+  {
+   "made_at": "2026-10-28",
+   "source": "rescore model",
+   "type": "Healthcare",
+   "expected_date": "2026-12-10",
+   "by_size": {
+    "2500": {
+     "forecast": 493.7,
+     "low": 486.3,
+     "high": 502.8,
+     "cautious": [
+      485.0,
+      496.9,
+      508.5
+     ]
+    },
+    "3500": {
+     "forecast": 483.1,
+     "low": 474.8,
+     "high": 490.8,
+     "cautious": [
+      474.9,
+      486.2,
+      496.5
+     ]
+    },
+    "5000": {
+     "forecast": 474.1,
+     "low": 466.8,
+     "high": 482.9,
+     "cautious": [
+      466.8,
+      475.9,
+      490.1
+     ]
+    },
+    "4000": {
+     "forecast": 479.8,
+     "low": 473.1,
+     "high": 485.7,
+     "cautious": [
+      473.0,
+      482.9,
+      492.0
+     ]
+    }
+   },
+   "count_model": {
+    "3500": 487,
+    "4000": 483,
+    "2500": 498
+   },
+   "highest_realistic_3500": 504,
+   "p491": {
+    "next_healthcare_round": [
+     0.88,
+     0.78
+    ],
+    "by_dec31": [
+     0.74,
+     0.67
+    ],
+    "by_jan31": [
+     0.85,
+     0.77
+    ],
+    "dec10_2500": [
+     0.32,
+     0.23
+    ],
+    "dec10_3500": [
+     0.95,
+     0.78
+    ],
+    "dec10_4000": [
+     0.99,
+     0.93
+    ],
+    "note": "pairs are [model, cautious]; user's CRS is 491, NOC 42201 (no high-wage points)"
+   }
+  },
+  {
+   "made_at": "2026-11-25T22:05",
+   "source": "tightened healthcare model: level = data model crs~ln(itas)+ln(gap)+previous healthcare cutoff (nested LOO MAE 3.06, strict walk-forward MAE 2.51 vs 7.03/5.82 old) + structural rule effect re-simulated on actual schedule (no CEC Nov 24, French 6000@401 Nov 25, CEC ~Dec 8), readings C .55/A .40/B .05",
+   "type": "Healthcare",
+   "expected_date": "2026-12-10 or 2026-12-11 (if in week of Dec 7; P(healthcare that week)=0.40)",
+   "by_size": {
+    "1000": {
+     "forecast": 514,
+     "p25_p75": [
+      511,
+      518
+     ],
+     "p10_p90": [
+      508,
+      521
+     ],
+     "p491": 0.0
+    },
+    "2500": {
+     "forecast": 494,
+     "p25_p75": [
+      491,
+      497
+     ],
+     "p10_p90": [
+      488,
+      500
+     ],
+     "p491": 0.268
+    },
+    "3000": {
+     "forecast": 490,
+     "p25_p75": [
+      487,
+      493
+     ],
+     "p10_p90": [
+      484,
+      496
+     ],
+     "p491": 0.577
+    },
+    "3500": {
+     "forecast": 486,
+     "p25_p75": [
+      483,
+      489
+     ],
+     "p10_p90": [
+      480,
+      492
+     ],
+     "p491": 0.84
+    },
+    "4000": {
+     "forecast": 483,
+     "p25_p75": [
+      480,
+      486
+     ],
+     "p10_p90": [
+      477,
+      489
+     ],
+     "p491": 0.947
+    },
+    "5000": {
+     "forecast": 477,
+     "p25_p75": [
+      474,
+      480
+     ],
+     "p10_p90": [
+      472,
+      483
+     ],
+     "p491": 0.997
+    }
+   },
+   "p491_size_weighted_if_that_week": 0.745
+  },
+  {
+   "made_at": "2026-11-27",
+   "source": "next_round",
+   "type": "Military",
+   "expected_date": "2026-07-23",
+   "baseline_only": false,
+   "by_size": {
+    "any": {
+     "forecast": 368.0,
+     "low": 312,
+     "high": 424
+    }
+   }
+  },
+  {
+   "made_at": "2026-11-27",
+   "source": "next_round",
+   "type": "PNP",
+   "expected_date": "2026-12-07",
+   "baseline_only": false,
+   "by_size": {
+    "any": {
+     "forecast": 743.0,
+     "low": 680,
+     "high": 806
+    }
+   }
+  },
+  {
+   "made_at": "2026-11-27",
+   "source": "next_round",
+   "type": "Physicians",
+   "expected_date": "2026-09-03",
+   "baseline_only": false,
+   "by_size": {
+    "any": {
+     "forecast": 198.0,
+     "low": 142,
+     "high": 254
+    }
+   }
+  },
+  {
+   "made_at": "2026-11-27",
+   "source": "next_round",
+   "type": "STEM",
+   "expected_date": "2026-11-26",
+   "baseline_only": false,
+   "by_size": {
+    "any": {
+     "forecast": 547.0,
+     "low": 491,
+     "high": 603
+    }
+   }
+  },
+  {
+   "made_at": "2026-11-27",
+   "source": "next_round",
+   "type": "SeniorManagers",
+   "expected_date": "2026-09-16",
+   "baseline_only": false,
+   "by_size": {
+    "any": {
+     "forecast": 389.0,
+     "low": 333,
+     "high": 445
+    }
+   }
+  },
+  {
+   "made_at": "2026-11-27",
+   "source": "next_round",
+   "type": "Trades",
+   "expected_date": "2026-10-01",
+   "baseline_only": false,
+   "by_size": {
+    "any": {
+     "forecast": 476.0,
+     "low": 420,
+     "high": 532
+    }
+   }
+  },
+  {
+   "made_at": "2026-11-27",
+   "source": "next_round",
+   "type": "Transport",
+   "expected_date": "2026-10-28",
+   "baseline_only": false,
+   "by_size": {
+    "any": {
+     "forecast": 477.0,
+     "low": 421,
+     "high": 533
+    }
+   }
+  }
+ ],
+ "size_probs": {
+  "CEC": {
+   "1000": 0.0439,
+   "1500": 0.1321,
+   "2000": 0.1955,
+   "2500": 0.1972,
+   "3000": 0.1629,
+   "3500": 0.1209,
+   "4000": 0.0851,
+   "5000": 0.0408,
+   "6000": 0.0216
+  },
+  "French": {
+   "4000": 0.2816,
+   "5000": 0.3594,
+   "6000": 0.3591
+  },
+  "Healthcare": {
+   "1000": 0.0295,
+   "2500": 0.1508,
+   "3000": 0.2014,
+   "3500": 0.2242,
+   "4000": 0.2211,
+   "5000": 0.173
+  }
+ },
+ "sha256": "5bb381b5af0df2514b773f2d3e1880e6470a0ffd7c224604680cc9eafe25e224",
+ "locked_at": "2026-12-28T23:49",
+ "backfilled": true
+}
