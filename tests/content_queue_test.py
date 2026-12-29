@@ -479,6 +479,17 @@ class ReelLink(unittest.TestCase):
         self.assertEqual(link_line('https://www.canada.ca/x.html', 'T', datetime(2026, 12, 28)), 'Official IRCC announcement: https://www.canada.ca/x.html')
 
 
+class LinkComment(unittest.TestCase):
+    def test_first_target_that_takes_the_comment_wins(self):
+        from tools.facebook_post import link_comment
+        tried = []
+        def post(target):
+            tried.append(target)
+            if target == 'p1': raise RuntimeError('Facebook refused POST p1/comments: HTTP 400')
+        self.assertTrue(link_comment(['p1', 'v1', 'v2'], 'line', 't', post)); self.assertEqual(tried, ['p1', 'v1'])
+        self.assertFalse(link_comment([], 'line', 't', post))
+
+
 class ReelLive(unittest.TestCase):
     def test_comments_wait_until_facebook_has_published_the_reel(self):
         from tools.facebook_post import reel_live

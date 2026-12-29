@@ -76,6 +76,17 @@ def link_line(link, tag, now):
     return f'{kind}: {track(link, "fb", tag, now)}'
 
 
+def link_comment(targets, msg, token, post=None):
+    """The link line as a comment on the first target that takes it; False if none did."""
+    post = post or (lambda target: graph('POST', f'{target}/comments', token, message=msg))
+    for target in targets:
+        try:
+            post(target); print('Link comment posted.'); return True
+        except RuntimeError as e:
+            print('Posted without the link comment:', e)
+    return False
+
+
 def reel_description(caption, line):
     """Facebook refuses comments on Reels, so a Reel carries its link line under the caption."""
     return f"{caption.replace('in the first comment', 'below')}\n\n{line}"
@@ -1104,9 +1115,8 @@ def main():
             if isinstance(cards, dict):  # a Reel: start an upload session, send the video, publish
                 session = graph('POST', f'{page}/video_reels', token, upload_phase='start')
                 rupload(session['upload_url'], token, cards['video'])
-                # Facebook refuses comments on Reels, so the link goes in the description (owner, 2026-12-28: links in Reels with Meta One)
                 done = graph('POST', f'{page}/video_reels', token, video_id=session['video_id'], upload_phase='finish',
-                             video_state='PUBLISHED', description=reel_description(caption, msg))
+                             video_state='PUBLISHED', description=caption)
                 # a Reel's post_id comes back bare; comments need the full page_post id (bare one: error #12)
                 pid = str(done.get('post_id') or '')
                 post = {'id': (pid if '_' in pid else f"{page}_{pid}") if pid else session['video_id'], 'video': session['video_id']}
@@ -1127,18 +1137,16 @@ def main():
                     print('Story not posted:', e)
         except (RuntimeError, ValueError) as e:   # one bad post never stops the others
             print(e); failed += 1; continue
-        # the link goes in the first comment, which Facebook's feed favours over links in the post itself;
-        # a Reel also keeps it in its description until its comments are proven to work
+        # the link goes in the first comment, which Facebook's feed favours over links in the post itself
         targets = [post.get('post_id') or post['id']]
-        if isinstance(cards, dict):
-            if not reel_live(post['video'], token):
-                print('Reel not live yet; its link stays in the description only.'); continue
-            targets = list(dict.fromkeys(targets + [post['video']]))   # the Reel's post, then the video itself
-        for target in targets:
+        reel = isinstance(cards, dict)
+        if reel:   # a Reel takes comments only once Facebook has published it: its post, then the video itself
+            targets = list(dict.fromkeys(targets + [post['video']])) if reel_live(post['video'], token) else []
+        if not link_comment(targets, msg, token) and reel:   # no comment: the link goes in the Reel's text instead
             try:
-                graph('POST', f'{target}/comments', token, message=msg); print('Link comment posted.'); break
+                graph('POST', post['video'], token, description=reel_description(caption, msg)); print("Link added to the Reel's text instead.")
             except RuntimeError as e:
-                print('Posted without the link comment:', e)
+                print('Reel posted without its link:', e)
     if page and token:
         try:
             answer_comments(page, token, posts, datetime.now())
