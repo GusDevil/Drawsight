@@ -1,4 +1,4 @@
-"""Build the website's data files from the machine's current state. Usage: python3 export_site.py <site_dir> [--today YYYY-MM-DD] [--week-only]
+"""Build the website's data files from the machine's current state. Usage: python3 export_site.py <site_dir> [--today YYYY-MM-DD] [--week-only | --rounds-only]
 Reads only files the models already produce; writes <site_dir>/data/*.json. Never edits model files.
 Every number the site shows comes from here, so the pages never compute forecasts themselves (they only filter and display)."""
 import sys, os, json, glob, math, datetime, tempfile, itertools, numpy as np, pandas as pd
@@ -925,6 +925,8 @@ dump('meta.json', dict(updated=NOW, today=str(TODAY.date()), last_round=dict(n=l
 output_files = sorted(glob.glob(f'{OUT}/*.json'))
 if '--week-only' in sys.argv:
     output_files = [path for path in output_files if os.path.basename(path) in ('week.json', 'wayback.json', 'scorecard.json')]
+elif '--rounds-only' in sys.argv:   # the quick round job (quick_round.py): the new round and its score, before the long run re-forecasts
+    output_files = [path for path in output_files if os.path.basename(path) in ('rounds.json', 'scorecard.json', 'meta.json')]
 for path in output_files:
     with open(path, encoding='utf-8') as handle:
         json.load(handle)

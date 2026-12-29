@@ -14,8 +14,9 @@
   "r2_buckets": [
     { "binding": "CARDS", "bucket_name": "drawsight-cards" }
   ],
-  // Heartbeat (worker/index.js): starts the posting run and machine checks that GitHub's own schedule dropped.
-  "triggers": { "crons": ["*/30 * * * *"] },
+  // Every 5 minutes: the round watch (worker/index.js) reads IRCC's feed and starts the quick round job when a round appears;
+  // on the hour and half hour the heartbeat also starts the posting run and machine checks that GitHub's own schedule dropped.
+  "triggers": { "crons": ["*/5 * * * *"] },
   // Keep values added in the Cloudflare dashboard when a commit redeploys (the heartbeat key, even if saved as text).
   "keep_vars": true,
   "routes": [

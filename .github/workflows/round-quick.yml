@@ -1,0 +1,81 @@
+# The quick round job: a new IRCC round on the site and in the posting run within minutes. The machine's long simulation runs can hold
+# its lock for over an hour, so this runs on its own, publishes only the round, its score and the round pages, and leaves learning and
+# re-forecasting to the machine (which the round watch starts at the same time). Started by the site Worker's round watch (every 5
+# minutes) and by the watchers' file; it does nothing when IRCC's feed has no new round.
+name: round-quick
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['work/feed/watcher_rounds.txt']
+concurrency:
+  group: round-quick
+  cancel-in-progress: false
+permissions:
+  actions: write    # starts the posting run
+  contents: write
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Set up paths
+        run: bash setup_paths.sh
+      - name: Read IRCC's feed and add the new round
+        id: round
+        env:
+          SITE_DIR: ${{ github.workspace }}/site
+          TZ: America/Toronto
+          IRCC_EVIDENCE_DIR: ${{ runner.temp }}/quick-official-evidence
+        run: python3 work/pipeline/quick_round.py
+      - name: Archive official evidence to private storage
+        id: evidence_archive
+        if: steps.round.outputs.new == 'true'
+        env:
+          SOURCE_ARCHIVE_BUCKET: ${{ secrets.SOURCE_ARCHIVE_BUCKET }}
+          SOURCE_ARCHIVE_ENDPOINT: ${{ secrets.SOURCE_ARCHIVE_ENDPOINT }}
+          SOURCE_ARCHIVE_REGION: ${{ secrets.SOURCE_ARCHIVE_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SOURCE_ARCHIVE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_ARCHIVE_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: |
+          python -m work.model_lab.s3_evidence_archive --source-dir "$RUNNER_TEMP/quick-official-evidence" \
+            --kind machine --run-id "${{ github.run_id }}" --attempt "${{ github.run_attempt }}" \
+            --receipt "$RUNNER_TEMP/official-evidence-receipt.json"
+      - name: Refresh the round pages
+        if: steps.evidence_archive.outcome == 'success'
+        run: |
+          python3 tools/generate_category_pages.py --rounds site/data/rounds.json --site site
+          node tools/prerender_home.js site
+          python3 tools/generate_draw_feed.py
+          node .github/scripts/filter-public-data.mjs
+      - name: Save the round
+        id: save
+        if: steps.evidence_archive.outcome == 'success'
+        run: |
+          git config user.name "machine"
+          git config user.email "machine@users.noreply.github.com"
+          git add -A site/data site/*.html site/draws.xml
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git commit -q -m "Quick round $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4 5; do
+            if git fetch -q origin main && git rebase -q --autostash origin/main && git push -q; then exit 0; fi
+            git rebase --abort >/dev/null 2>&1 || true
+            sleep $((i * 5))
+          done
+          exit 1
+      - name: Start the posting run
+        if: steps.save.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run social.yml --repo "$GITHUB_REPOSITORY" --ref main

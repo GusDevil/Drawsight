@@ -353,7 +353,78 @@ async function heartbeat(env, now = new Date(), fetchFn = fetch) {
   return started;
 }
 
-export { publicData, verifyGithubToken, cards, state, go, hit, heartbeat, subscribe, unsubscribe, CONSENT };
+// ---------- round watch: IRCC publishes a round with no set time, and the machine's own checks run every 30 minutes (and wait behind
+// long simulation runs). Every 5 minutes this reads the start of IRCC's rounds feed (newest round first) and, when the newest draw
+// number changes, starts the quick round job (posts the result within minutes) and a machine check (learns from it). Polite to
+// canada.ca: one small conditional request per tick, about 290 a day. Does nothing until the GH_DISPATCH_TOKEN secret exists.
+const IRCC_FEED = 'https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json';
+const FEED_HEAD_BYTES = 32 * 1024;   // the newest ~15 rounds; IRCC lists the newest first
+const WATCH_STATE = 'state/round-watch.json';
+const WATCH_STARTS = [{file: 'round-quick.yml', inputs: {}}, {file: 'machine.yml', inputs: {mode: 'check'}}];
+const drawBase = n => Number(String(n).replace(/[ab]$/, ''));
+
+async function feedHead(response) {
+  // reads only the first part of the feed, so a tick stays well inside the Worker's CPU limit
+  const reader = response.body.getReader(), decoder = new TextDecoder();
+  let text = '';
+  while (text.length < FEED_HEAD_BYTES) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    text += decoder.decode(value, {stream: true});
+  }
+  await reader.cancel().catch(() => {});
+  return text;
+}
+
+function newestDraw(text) {
+  const numbers = [...text.matchAll(/"drawNumber"\s*:\s*"?(\d+[ab]?)"?/g)].map(m => m[1]);
+  return numbers.length ? numbers.reduce((a, b) => (drawBase(b) > drawBase(a) || (drawBase(b) === drawBase(a) && b > a) ? b : a)) : null;
+}
+
+async function roundWatch(env, now = new Date(), fetchFn = fetch) {
+  if (!env.CARDS || !env.GH_DISPATCH_TOKEN) return null;
+  const saved = await env.CARDS.get(WATCH_STATE).then(o => o ? new Response(o.body).json() : {}).catch(() => ({}));
+  const headers = {'user-agent': 'DrawSight/1.0 (Express Entry forecasts; +https://expressentrydrawsight.com; contact@expressentrydrawsight.com)',
+    accept: 'application/json'};
+  if (saved.etag) headers['if-none-match'] = saved.etag;
+  if (saved.modified) headers['if-modified-since'] = saved.modified;
+  const record = {...saved, at: now.toISOString()};
+  let response;
+  try { response = await fetchFn(IRCC_FEED, {headers, redirect: 'manual'}); }
+  catch (error) { console.error('Round watch: IRCC feed did not answer', String(error)); record.feed = 'unreachable'; }
+  if (response) {
+    record.feed = response.status;
+    if (response.status === 200) {
+      record.etag = response.headers.get('etag') || undefined;
+      record.modified = response.headers.get('last-modified') || undefined;
+      const newest = newestDraw(await feedHead(response));
+      if (!newest) console.error('Round watch: no draw number at the start of the feed');
+      else if (!saved.newest) record.newest = newest;   // first tick: remember the current round, start nothing
+      else if (drawBase(newest) > drawBase(saved.newest) || (drawBase(newest) === drawBase(saved.newest) && newest > saved.newest)) {
+        const gh = {authorization: `Bearer ${env.GH_DISPATCH_TOKEN}`, accept: 'application/vnd.github+json', 'content-type': 'application/json',
+          'user-agent': 'drawsight-round-watch', 'x-github-api-version': '2022-11-28'};
+        record.started = {};
+        for (const job of WATCH_STARTS) {
+          const sent = await fetchFn(`${GH_API}/${job.file}/dispatches`, {method: 'POST', headers: gh, body: JSON.stringify({ref: 'main', inputs: job.inputs})})
+            .then(r => r.status).catch(() => 'failed');
+          record.started[job.file] = sent;
+          if (sent !== 204) console.error('Round watch could not start', job.file, sent);
+        }
+        // the round counts as handled only once the quick job is started; otherwise the next tick tries again
+        if (record.started['round-quick.yml'] === 204) { record.newest = newest; record.found_at = now.toISOString(); }
+        console.log('Round watch: new round', newest, JSON.stringify(record.started));
+      }
+    } else if (response.status !== 304) {
+      await response.body?.cancel().catch(() => {});
+      console.error('Round watch: IRCC feed answered', response.status);
+    }
+  }
+  await env.CARDS.put(WATCH_STATE, JSON.stringify(record), {httpMetadata: {contentType: 'application/json'}})
+    .catch(error => console.error('Round watch not recorded', error));
+  return record;
+}
+
+export { publicData, verifyGithubToken, cards, state, go, hit, heartbeat, roundWatch, newestDraw, subscribe, unsubscribe, CONSENT };
 
 export default {
   async fetch(request, env, ctx) {
@@ -404,6 +475,8 @@ export default {
     return env.ASSETS.fetch(request);
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(heartbeat(env, new Date(event.scheduledTime)));
+    const now = new Date(event.scheduledTime);
+    ctx.waitUntil(roundWatch(env, now));   // every 5 minutes
+    if (now.getUTCMinutes() % 30 === 0) ctx.waitUntil(heartbeat(env, now));   // every 30 minutes, as before
   },
 };
