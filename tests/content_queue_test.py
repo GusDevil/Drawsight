@@ -707,13 +707,11 @@ class DrawWeek(unittest.TestCase):
         self.assertIn('locked call 518', out[0][1])
 
     def test_draw_week_raises_the_floor(self):
-        from tools import facebook_post as fp; playbook = fp.playbook
-        with mock.patch.dict(playbook.MOMENT, {'facebook': 'build_up'}, clear=True):
-            now = datetime(2027, 1, 5, 20, 30)
-            posted = [{'created_time': datetime(2027, 1, 5, h, 0).astimezone().isoformat()} for h in (10, 12, 14, 16, 18, 19)]
-            self.assertTrue(fp.behind(posted, now))   # 6 by 8 PM is behind in a draw week
-        with mock.patch.dict(playbook.MOMENT, {'facebook': 'quiet'}, clear=True):
-            self.assertFalse(fp.behind(posted, now))
+        from tools import facebook_post as fp
+        now = datetime(2027, 1, 5, 20, 30)
+        posted = [{'created_time': datetime(2027, 1, 5, h, 0).astimezone().isoformat()} for h in (10, 12, 14, 16, 18, 19)]
+        self.assertTrue(fp.behind(posted, now, moment='build_up'))   # 6 by 8 PM is behind in a draw week
+        self.assertFalse(fp.behind(posted, now, moment='quiet'))
 
 
 class VideoFirst(unittest.TestCase):
@@ -726,3 +724,17 @@ class VideoFirst(unittest.TestCase):
         for keep in ('Round #470', 'Quiz: x', 'Example: x', 'Video: x'):
             self.assertIs(fp.as_video((keep, '', None, ''), date(2027, 1, 5))[2], None)
         self.assertEqual(fp.VIDEO_FIRST, ('facebook', 'instagram'))
+
+
+class WorldSlots(unittest.TestCase):
+    @mock.patch('tools.facebook_post.behind', lambda *a, **k: False)
+    def test_one_post_at_asian_midday_and_one_at_european_morning(self):
+        from tools.facebook_post import queue_due
+        item = {'tag': 'P', 'label': 'Guide', 'after': '2026-12-20', 'approved': True}
+        q = [{**item, 'tag': f'P{i}'} for i in range(10)]
+        at = lambda h: datetime(2026, 12, 30, h, 23)
+        self.assertEqual(len(queue_due(q, '', [], at(1))), 1)
+        one = [{'message': 'P0\nx', 'created_time': at(1).astimezone().isoformat()}]
+        self.assertEqual(queue_due(q, 'P0', one, at(2)), [])          # one in the first world slot
+        self.assertEqual(len(queue_due(q, 'P0', one, at(4))), 1)     # then Europe and Africa
+        self.assertEqual(len(queue_due(q, 'P0', one, at(12))), 1)    # the day's own plan is unchanged by the night's posts

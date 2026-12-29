@@ -36,6 +36,7 @@ RECENT_DAYS = 7    # only rounds this recent are posted, so a first run never fl
 MAX_POSTS = 3
 QUEUE_FILE = Path(__file__).resolve().parent.parent / 'content/queue.json'
 MORNING, MIDDAY, AFTERNOON, EVENING, NIGHT = range(8, 12), range(12, 15), range(15, 17), range(17, 21), range(21, 24)   # Toronto time; 21:00-23:59 is morning in South and East Asia
+WORLD = (range(0, 3), range(3, 7))   # owner, 2026-12-29 ("our platforms are seen worldwide"): midday in India, the Philippines, China and the Gulf; then morning in Nigeria and Europe
 FULL_WEEK, LATE = range(19, 20), range(20, 21)   # next week's full forecast, then Friday/monthly recaps
 # Mornings carry the forecast post (Monday: the outlook); planned explainers go midday and evening, and in the
 # afternoon too once this many verified posts wait. No fixed daily cap (owner, 2026-12-26): only the fatigue guard lowers
@@ -617,7 +618,7 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     ready = [it for it in ready if not playbook.worried(it.get('caption'))]   # never a post that sells worry (playbook rule)
     if (mix := story_mix(entries, queue, now, moment, when, text)) is not None:   # between rounds: stories hold their share (owner, Dec 29: about 60%)
         story = set(playbook.load()['stories']['story_types'])
-        ready = [it for it in ready if playbook.type_of(it['tag'], queue) in story or it.get('extra') or 'at' in it or mix or behind(entries, now, when)]   # an hour or day Ian set isn't held
+        ready = [it for it in ready if playbook.type_of(it['tag'], queue) in story or it.get('extra') or 'at' in it or mix or behind(entries, now, when, moment)]   # an hour or day Ian set isn't held
     learned = learned or {}
     cap = learned.get('daily_max', {}).get(platform, DAILY_MAX)
     if not ready or (cap and planned_today(entries, [''], now, text, when) >= cap): return []
@@ -628,11 +629,12 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     if not ready: return []
     active = [first, EVENING] + ([AFTERNOON] if first != AFTERNOON and supply >= THIRD_SLOT_AT and now.isoweekday() != 7 else []) \
              + [NIGHT]   # night posts now, without waiting for audience data (owner, 2026-12-29); Sunday afternoon: cutoff board
-    allowed = sum(now.hour >= w.start for w in active) if any(now.hour in w for w in active) else 0
     extra_tags = [q['tag'] for q in queue if q.get('extra')]   # a guide's tag is part of its Reel's, so set posts are left out by their start
-    in_slots = [e for e in entries if (ts := local_time(e, when)) and ts.hour >= MORNING.start   # a night-time launch adds to the day
+    early = now.hour < MORNING.start   # the world slots before Toronto's morning count on their own, so the day's plan stays as it was
+    allowed = sum(now.hour >= w.start for w in (WORLD if early else active)) if any(now.hour in w for w in (WORLD if early else active)) else 0
+    in_slots = [e for e in entries if (ts := local_time(e, when)) and (ts.hour < MORNING.start) == early   # a night-time launch adds to the day
                 and not any((e.get(text) or '').startswith(t) for t in extra_tags)]
-    if planned_today(in_slots, [q['tag'] for q in queue if not q.get('extra')], now, text, when) >= allowed and not behind(entries, now, when): return []
+    if planned_today(in_slots, [q['tag'] for q in queue if not q.get('extra')], now, text, when) >= allowed and (early or not behind(entries, now, when, moment)): return []
     prev = last_label([q for q in queue if not q.get('extra')], entries, text)   # extras don't change the day's plan
     demand = demand or {}
     boost = lambda it: min(sum(demand.get(t, 0) for t in it.get('topics', [])), 5) * 0.4   # what people are asking about
@@ -656,11 +658,11 @@ def story_mix(entries, queue, now, moment, when='created_time', text='message'):
 DRAW_WEEK = {'build_up', 'round_live', 'round_aftermath', 'surprise'}
 
 
-def behind(entries, now, when='created_time'):
+def behind(entries, now, when='created_time', moment=None):
     """True while the platform has fewer posts today than the floor's even share of the day so far (Toronto hours fill_from
     to fill_until) and its last post is at least min_gap_minutes old, so floor posts spread out instead of bunching."""
     f = playbook.floor()
-    if playbook.MOMENT and set(playbook.MOMENT.values()) & DRAW_WEEK:   # draw week: more posts, closer together (owner, 2026-12-29)
+    if moment in DRAW_WEEK:   # draw week: more posts, closer together (owner, 2026-12-29)
         f = {**f, 'daily_floor': f.get('draw_week_floor', f['daily_floor']), 'min_gap_minutes': f.get('draw_week_gap_minutes', f['min_gap_minutes'])}
     if not f['fill_from'] <= now.hour <= f['fill_until']: return False
     today = sorted(ts for e in entries if (ts := local_time(e, when)) and ts.date() == now.date())
