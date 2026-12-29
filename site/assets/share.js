@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  const {T = (s, v) => v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s} = (typeof window !== 'undefined' && window.DS) || {};
   const button = document.getElementById('share-site');
   const status = document.getElementById('share-status');
   if (!button || !status) return;
@@ -12,7 +13,7 @@
       try {
         await navigator.share({
           title: 'DrawSight',
-          text: 'Independent Express Entry draw results and forecasts.',
+          text: T('Independent Express Entry draw results and forecasts.'),
           url,
         });
         return;
@@ -23,12 +24,12 @@
     if (navigator.clipboard && navigator.clipboard.writeText) {
       try {
         await navigator.clipboard.writeText(url);
-        status.textContent = 'Link copied.';
+        status.textContent = T('Link copied.');
         return;
       } catch (error) {
         console.error('Could not copy the sharing link:', error.name);
       }
     }
-    status.textContent = `Copy this link: ${url}`;
+    status.textContent = T('Copy this link: {url}', {url});
   });
 })();
