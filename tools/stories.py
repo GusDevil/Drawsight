@@ -199,8 +199,13 @@ def item_of(st, fill):
 
 
 def render(st, fills=None):
-    """(tag, caption, card maker, link). Fills that fail a check, or make a card overflow, are dropped: the template text posts."""
-    from facebook_post import HOME, carousel_cards
+    """(tag, caption, card maker, link). Fills that fail a check, or make a card overflow, are dropped: the template text posts.
+    A Reel (st['reel']) is the same carousel as a card Reel, its caption led by 'Video: ' like every guide Reel."""
+    from facebook_post import HOME, carousel_cards, reel_video
+    if st.get('reel'):
+        tag, caption, _, link = render({**st, 'tag': st['tag'].removeprefix('Video: '), 'reel': False}, fills)
+        item = item_of({**st, 'tag': tag}, {k: t.strip() for k, t in (fills or {}).items() if not check_fill(st, k, t)})[0]
+        return (st['tag'], f'Video: {caption}', lambda: {'video': reel_video(item)}, link)
     fill = {k: t.strip() for k, t in (fills or {}).items() if not check_fill(st, k, t)}
     if fill:
         try: carousel_cards(item_of(st, fill)[0])
@@ -277,6 +282,19 @@ def due(site, at, posted, entries, now, text='message', when='created_time', pla
             for a, c in combos[start:] + combos[:start]:
                 st = example_story(c, a, rounds, today)
                 if st['tag'] not in posted and st['tag'] not in {s['tag'] for s in out} and not recent(st['tag']): out.append(st); break
+        if platform in ('facebook', 'instagram', 'youtube'):   # an earlier day's example carousel as a Reel (new people, one more story slot)
+            from facebook_post import local_time
+            ran = {e.get(text, '').split('\n', 1)[0]: ts.date() for e in entries if (ts := local_time(e, when))} | \
+                  {k: date.fromisoformat(v[:10]) for k, v in (log or {}).items() if k.startswith('Example: ')}
+            mine = {f"Video: {example_story(c, a, rounds, today)['tag']}" for a, c in combos}   # not the queue's 'Video: Example: …' Reels
+            done = [ts.hour for e in entries if (ts := local_time(e, when)) and ts.date() == today and (e.get(text) or '').split('\n', 1)[0] in mine]
+            for h in pb.get('example_reel_hours', []):
+                t = at(h)   # one Reel per slot, none caught up later, so a missed slot doesn't bunch them at night
+                if t.hour not in range(h, h + WINDOW) or any(x in range(h, h + WINDOW) for x in done) or any(s.get('reel') for s in out): continue
+                for a, c in combos:
+                    st = example_story(c, a, rounds, today); vt = f"Video: {st['tag']}"
+                    if ran.get(st['tag']) and ran[st['tag']] < today and vt not in posted and vt not in (log or {}) and vt not in {s['tag'] for s in out}:
+                        out.append({**st, 'tag': vt, 'reel': True}); break
         j = tpl['templates']['weekly_journey']
         t = at(pb['journey_hour'])
         if t.isoweekday() in j['days'] and t.hour in range(pb['journey_hour'], pb['journey_hour'] + WINDOW) and (st := journey_story(cs, rounds, today)):
@@ -303,7 +321,7 @@ def posts(site, at, posted, entries, now, text='message', when='created_time', p
         fills, out = saved_fills(), []
         for st in due(site, at, posted, entries, now, text, when, platform, post_log(platform)):
             if why := held(st['sources']): print(f"Story '{st['tag']}' paused:", why); continue
-            out.append(render(st, fills.get(st['tag'])))
+            out.append(render(st, fills.get(st['tag'].removeprefix('Video: '))))
         return out
     except Exception as e:   # the machine keeps posting everything else
         print('Story posts skipped this run:', repr(e)); return []

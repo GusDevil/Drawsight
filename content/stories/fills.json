@@ -1,5 +1,5 @@
 {
- "about": "Reviewed fills for the example story posts, {tag: {slot: text}} (tools/stories.py saved_fills()). Written Dec 29 2026 to DrawSight's content strategy; each passes stories.check_fill (length, banned and worry words, no pronouns, no links, numbers only from the facts) and the cards still fit. A fill the machine saves for the same slot takes its place.",
+ "about": "Reviewed fills for the example story posts, {tag: {slot: text}} (tools/stories.py saved_fills()). Written Dec 29 2026 (52: 13 examples x 4 angles) to DrawSight's content strategy; each passes stories.check_fill (length, banned and worry words, no pronouns, no links, numbers only from the facts) and the cards still fit. A fill the machine saves for the same slot takes its place.",
  "fills": {
   "Example: Amara, nurse: the score": {
    "hook": "A nurse, 470 points, and a grid that explains each one",
@@ -13,6 +13,10 @@
    "hook": "470 points, a night shift and one question",
    "story": "Round days look the same for Amara: a shift, a break, and one question about the next cutoff. 470 points, and a healthcare job on IRCC's list."
   },
+  "Example: Amara, nurse: keeping the profile current": {
+   "hook": "Amara's profile has a date on every test result",
+   "story": "Amara works nights on a ward and keeps the Express Entry profile open on breaks. Nothing has changed this month, and Amara checks anyway."
+  },
   "Example: Luc, French speaker: the score": {
    "hook": "French first, English second: how 461 points add up",
    "story": "Luc speaks French every day and English well enough to get by, and applies from abroad. French adds points of its own: 461 in all."
@@ -24,6 +28,10 @@
   "Example: Luc, French speaker: round-day wait": {
    "hook": "A round can land in the middle of the night",
    "story": "From abroad, Luc's round days start whenever IRCC posts. 461 points, French at NCLC 9, and a quiet hope for a French round."
+  },
+  "Example: Luc, French speaker: keeping the profile current": {
+   "hook": "Two languages, two test dates for Luc",
+   "story": "Luc is applying from abroad and plans the move around round days. Two languages mean two sets of results to keep current."
   },
   "Example: Mei, former student: the score": {
    "hook": "Studied here, worked here: 492 points and counting",
@@ -37,6 +45,10 @@
    "hook": "Date, size, cutoff: Mei knows the order by heart",
    "story": "Mei reads every round the same way: the date, the size, then the cutoff. 492 points, 2 years of work in Canada, and another round day."
   },
+  "Example: Mei, former student: keeping the profile current": {
+   "hook": "Mei's work in Canada, counted inside IRCC's window",
+   "story": "Mei stayed on to work after college in Canada. Each month of that work is now part of the profile, and part of the score."
+  },
   "Example: Daniel, civil engineer: the score": {
    "hook": "An engineer, a partner and 437 points from abroad",
    "story": "Daniel is a civil engineer applying from abroad, with a partner coming too. 437 points, and a savings account growing for proof of funds."
@@ -48,6 +60,10 @@
   "Example: Daniel, civil engineer: round-day wait": {
    "hook": "Two numbers to watch: savings and cutoffs",
    "story": "Daniel watches two numbers on round day: the savings balance and the STEM cutoff. 437 points, and a job on IRCC's STEM list."
+  },
+  "Example: Daniel, civil engineer: keeping the profile current": {
+   "hook": "Daniel's partner has test results in the profile too",
+   "story": "Daniel is saving for the move from abroad. The partner is coming too, so Daniel's profile holds two people's details."
   },
   "Example: Jo, welder: the score": {
    "hook": "Welding in Canada, 398 points on the grid",
@@ -61,6 +77,10 @@
    "hook": "Studying for a retake, one eye on trades rounds",
    "story": "Jo keeps one eye on trades rounds and the other on practice tests. 398 points today, and a retake on the calendar."
   },
+  "Example: Jo, welder: keeping the profile current": {
+   "hook": "Jo's retake means a profile update",
+   "story": "Jo studied for weeks before the retake. When the new results came in, the profile had to change with them, because IRCC asks for that."
+  },
   "Example: Rosa, cook: the score": {
    "hook": "No age points, and 719 in all: here's why",
    "story": "Rosa is a cook working in Canada with a provincial nomination. At 46 there are no age points on IRCC's grid, and the nomination adds 600."
@@ -72,6 +92,10 @@
   "Example: Rosa, cook: round-day wait": {
    "hook": "600 points from a nomination, and still checking",
    "story": "Rosa knows the nomination adds 600 points, and still waits for the next provincial nominee round like everyone else. 719 points in all."
+  },
+  "Example: Rosa, cook: keeping the profile current": {
+   "hook": "Rosa has a nomination in hand and a test date to watch",
+   "story": "Rosa got the provincial nomination after a year of cooking in Canada. The nomination is in the profile, and the rest of it still has to stay current."
   },
   "Example: Ravi, carpenter: the score": {
    "hook": "A carpenter's certificate is worth points too",
@@ -85,6 +109,10 @@
    "hook": "Boots still on at the end of the day",
    "story": "Ravi's round-day routine starts when the work day ends, boots still on. 455 points, and a job on IRCC's trades list."
   },
+  "Example: Ravi, carpenter: keeping the profile current": {
+   "hook": "Ravi's certificate and test results sit side by side",
+   "story": "Ravi earned the certificate of qualification after years on job sites. Both the certificate and the language results now sit in the profile."
+  },
   "Example: Noor, early childhood educator: the score": {
    "hook": "Two people, one profile: how 399 points add up",
    "story": "Noor is an early childhood educator in Canada, applying with a partner. 399 points, and some of them come from the partner's side of the grid."
@@ -96,6 +124,10 @@
   "Example: Noor, early childhood educator: round-day wait": {
    "hook": "Round day for two",
    "story": "Noor and the partner read every round together and talk about what it means for them. 399 points, and a job on IRCC's education list."
+  },
+  "Example: Noor, early childhood educator: keeping the profile current": {
+   "hook": "Noor and a partner, one profile, two sets of results",
+   "story": "Noor and the partner talk through every change before it goes in the profile. One profile, two people, and a list of things that can change."
   },
   "Example: Elena, teacher: the score": {
    "hook": "A teacher, a birthday and 414 points",
@@ -109,6 +141,10 @@
    "hook": "Up early, a world away from Canada",
    "story": "Elena's mornings abroad start with IRCC's latest round. 414 points, and a teaching job on IRCC's education list."
   },
+  "Example: Elena, teacher: keeping the profile current": {
+   "hook": "Elena's profile changes on each birthday",
+   "story": "Elena teaches secondary school and is applying from abroad. Age is one line of the score, and Elena knows that line moves every year."
+  },
   "Example: Yusuf, technologist: the score": {
    "hook": "A 3-year Canadian credential, 462 points",
    "story": "Yusuf studied engineering technology in Canada for 3 years and now works in the field. 462 points, and the months of work keep adding up."
@@ -120,6 +156,10 @@
   "Example: Yusuf, technologist: round-day wait": {
    "hook": "Every month of work counts, round day too",
    "story": "Yusuf marks each month of work in Canada on a calendar. 462 points, and a job on IRCC's STEM list."
+  },
+  "Example: Yusuf, technologist: keeping the profile current": {
+   "hook": "Yusuf is counting the months of work in Canada",
+   "story": "Yusuf finished a Canadian diploma and went straight to work. The profile is where those months of work show up."
   },
   "Example: Aminata, French speaker in Canada: the score": {
    "hook": "Two languages, 415 points, outside Quebec",
@@ -133,6 +173,10 @@
    "hook": "Close to a French cutoff, in two languages",
    "story": "Aminata reads each round in French first, then in English. 415 points, and French at NCLC 8 in all 4 abilities."
   },
+  "Example: Aminata, French speaker in Canada: keeping the profile current": {
+   "hook": "Aminata keeps a French and an English test current",
+   "story": "Aminata works in two languages every day, outside Quebec. The profile holds both test results, and Aminata keeps both in date."
+  },
   "Example: Ines, physician: the score": {
    "hook": "A family doctor's 471 points, line by line",
    "story": "Ines works as a family physician in Canada. 471 points on IRCC's grid, and a category written for physicians with Canadian work experience."
@@ -145,6 +189,10 @@
    "hook": "Between patients, one round to read",
    "story": "Ines reads each round between appointments, then gets back to work. 471 points, and a job on IRCC's physicians list."
   },
+  "Example: Ines, physician: keeping the profile current": {
+   "hook": "Ines's year of work in Canada is the part that counts here",
+   "story": "Ines is a family physician in Canada. For the physicians category, the profile has to show the work done in Canada, and Ines keeps it accurate."
+  },
   "Example: Kai, developer: the score": {
    "hook": "451 points, and a test date to watch",
    "story": "Kai is a software developer in Canada whose English results are nearly 2 years old. 451 points on IRCC's grid, for now."
@@ -156,6 +204,10 @@
   "Example: Kai, developer: round-day wait": {
    "hook": "Round day, with a test date in mind",
    "story": "Kai keeps two dates in mind: the next round and the day the old test results turn 2 years old. 451 points, and a new test to book."
+  },
+  "Example: Kai, developer: keeping the profile current": {
+   "hook": "Kai's test results are close to their 2-year mark",
+   "story": "Kai has worked in Canada as a developer for 2 years. Results that expire can make a profile ineligible, so a new English test is next on Kai's list."
   }
  }
 }
