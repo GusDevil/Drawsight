@@ -693,6 +693,8 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     prev = forecast_history(now) if at(19).hour in FULL_WEEK else None
     todo += [t for t in next_week_forecast(load('week.json'), at(19), prev, load('rounds.json')) if t[0] not in posted]   # outside draw weeks
     queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
+    try: import draw_cycle; todo, queue = draw_cycle.apply(site, todo, queue, posted, now, platform, _news or [])   # Phase 3: draw-cycle posts, calm after rounds
+    except Exception as e: print('Draw-cycle step skipped:', e)   # never stops the rest of the plan
     log = post_log(platform) if queue else {}
     if log is None:   # without the durable log a guide could repeat: planned posts wait, everything else still goes
         print('Planned posts skipped this run: the post log could not be read.'); queue = []
@@ -925,12 +927,15 @@ def demand_counts(now):
 NOT_ADVICE = 'DrawSight is independent: not IRCC, and not immigration advice. (Automated reply.)'
 TOKEN_HELP = "The Facebook Page token was refused, so DrawSight cannot post to Facebook or Instagram until it is replaced. Make a new never-expiring Page token (steps in docs/BUILD_PLAN.md, 'Page token'), update the FB_PAGE_TOKEN secret, run the facebook-check workflow, then close this issue."
 COMMENT_DAYS, MAX_REPLIES = 7, 10
+KEYWORD = re.compile(r'^\W*(crs|calculator)\W*$', re.I)   # a one-word comment asking for the calculator (keyword call to action)
 
 
 def classify(text):
     """('hide', None) for service selling, ('reply', text) for a question, ('skip', None) otherwise."""
     if not text or not text.strip(): return 'skip', None
     if SCAM.search(text): return 'hide', None
+    if KEYWORD.match(text):   # the link only: the calculator shows where points come from, never an assessment of their case
+        return 'reply', f"Here's the free CRS score calculator: {HOME}calculator.html It shows where CRS points come from; it can't assess your own case. {NOT_ADVICE}"
     if not QUESTION.search(text): return 'skip', None
     url, what = HOME + 'forecasts.html', 'the latest forecasts for every category'
     for pat, page, desc in TOPICS:

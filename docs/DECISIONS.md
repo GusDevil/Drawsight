@@ -309,3 +309,41 @@ Daily rhythm (Toronto time; hourly runs post at :23):
   bill), the machine's writer (`tools/writer.py`) also drafts from official page text with automatic quote, number,
   wording and fit checks plus an independent model check, and re-checks paused content. Models: `.github/claude-models.env`
   (lighter CLAUDE_DAILY_MODEL writes, CLAUDE_REVIEW_MODEL checks). A usage limit or sign-in error skips the run cleanly.
+
+## Draw-cycle posts and Meta's Page-assistant suggestions (owner's plan, Phase 3; Dec 29, 2026)
+
+- Draw cycle (`tools/draw_cycle.py`, one guarded call in `plan()`; a failure is logged and the plan goes on):
+  Sunday from 10:00 "Likely this week: week of ..." when a round next week is 50%+ likely (the playbook's build-up
+  chance), with four things IRCC says to keep current; "Invited? Your 60 days after round #N" once a round's result is
+  out (what IRCC lists for the 60 days; links the 60-day guide's page); "Missed this one? After round #N" the day after,
+  from 10:00, once the forecast includes the round (the next likely round and where CRS points come from; links the
+  calculator); "Why the cutoff surprised us: round #N" the day after, from 12:00, when the cutoff fell outside the range
+  saved before the round: forecast, range, IRCC's cutoff and size, the miss in points, and the size we assumed if it
+  differed. Its "What changed" slot is filled only by an approved, sourced note in `content/surprise_notes.json`
+  (written and checked later, e.g. by the in-machine writer); without one the post stands on the facts. Every round
+  gets its own tags. Facebook, Instagram, Threads and Bluesky; not Telegram. Until PR #114 removes Instagram's weekly
+  feed gate, these compete in that gate's daily pick on Instagram like any other feed post.
+- Calm after rounds: in the playbook's `round_aftermath` and `surprise` moments, queue posts whose type is
+  `paused_in` that moment (quizzes, myths, the waiting game) wait; owner-dated posts (`extra`/`at`) still go.
+- Meta's Page assistant (owner's screenshots, Dec 28, 2026; Meta AI's opinions, not facts). Applied: myth-busting
+  posts ("Myth: ..." first line, "Fact: ..." from canada.ca), long saveable checklists (incl. a New Year checklist that
+  names no round date: Meta's "January 4th draw" is unconfirmed), light waiting-game posts (new type `waiting_game`),
+  genuine question lines, `canada.ca` named in every queue caption, Instagram hashtags `#ExpressEntry
+  #CanadaImmigration #CRS #CanadaPR` (never `#cdnpoli`). Skipped: political debate and partisan figures, alarming
+  unrelated hooks, off-topic money news, document checks and personal advice (the owner is not an RCIC).
+- Questions: "What's your CRS?" was not used. The repo rule (`queued()`) keeps questions off anyone's own case; the
+  questions ask what to explain next or what people notice. Owner's call if he wants it.
+- Keyword call to action ("Comment CRS and we'll reply with the calculator link"): `content/playbook.json`
+  `keyword_cta`, off on Facebook and Instagram. Facebook: Meta's Content Distribution Guidelines, engagement bait
+  (https://transparency.meta.com/features/approach-to-ranking/content-distribution-guidelines/engagement-bait/, read
+  Dec 29, 2026) demote posts that explicitly ask for comments outside the listed calls to action (missing people,
+  fundraising, petitions). Instagram: its @Creators account named "comment a specific word" as engagement bait that
+  can limit recommendations (June 2024, reported by Social Media Today), then said comment/DM lead generation isn't the
+  target; how it tells them apart isn't public. The reply itself is on everywhere comments are handled: a one-word
+  "CRS" or "calculator" comment gets the calculator link and the not-advice line (`classify()`, within MAX_REPLIES).
+- Craft rules (hooks, carousels, captions, A/B tests) live in `content/playbook.json` `craft` as data for the writer.
+- Facts checked on canada.ca on Dec 29, 2026 (page, date modified): apply for permanent residence (2026-11-18), submit
+  a profile (2026-11-18), CRS criteria (2026-11-03), language test (2026-10-16), education assessment (2026-10-16),
+  proof of funds (2026-11-18), rounds of invitations (2026-12-21), category-based selection (2026-11-18), Canadian
+  Experience Class (2026-11-18), Federal Skilled Worker (2026-11-18), Express Entry changes (2026-11-18), paid-advice
+  penalties (2026-10-28).

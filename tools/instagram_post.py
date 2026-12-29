@@ -23,7 +23,7 @@ from machine_state import CARDS_BASE, OIDC_VARS, oidc_token, state  # noqa: E402
 from facebook_post import GOLD, GRAPH, INK, MAX_REPLIES, COMMENT_DAYS, after_post, classify, graph, plan, record_demand, round_card, rupload, topics_of  # noqa: E402
 from reels import story  # noqa: E402
 
-HASHTAGS = '#ExpressEntry #CanadaImmigration #CRSscore'   # Instagram allows at most 5 hashtags per post
+HASHTAGS = '#ExpressEntry #CanadaImmigration #CRS #CanadaPR'   # Instagram allows at most 5 hashtags per post; never #cdnpoli (political)
 
 
 def ig_caption(caption):
