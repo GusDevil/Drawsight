@@ -343,9 +343,11 @@ def video_events(week, rounds, scorecard, posted_text, now):
         draw = any((e.get('p_now') or 0) >= 0.5 for e in (week.get('this_week') or {}).get('expected', [])) and now.isoweekday() < 5
         wk, key = ((week.get('this_week') or {}), 'p_now') if draw else ((week.get('next_week') or {}), 'p_before_week')
         items = week_items(wk, key)
-        if items and wk.get('monday'):
+        lines = '\n'.join(forecast_line(i) for i in items)
+        same = bool(wk.get('monday')) and f"Video: Express Entry chances, week of {day(wk['monday'])}" in posted_text and lines in posted_text   # owner, 2026-12-29: only when the numbers change
+        if items and wk.get('monday') and not same:
             tag = f"Video: Express Entry chances, week of {day(wk['monday'])}, {day(today)}"
-            caption = (f"{tag}\nEvery kind of Express Entry round and its chance in the week of {day(wk['monday'])}:\n" + '\n'.join(forecast_line(i) for i in items) +
+            caption = (f"{tag}\nEvery kind of Express Entry round and its chance in the week of {day(wk['monday'])}:\n" + lines +
                        "\nEvery category and your score's chances are in the first comment.\nChances are DrawSight estimates from the timing of IRCC's past rounds; "
                        "IRCC does not announce round dates. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
             cards = lambda items=items, wk=wk: chance_cards('Chances this week' if draw else 'Chances next week', f"Week of {day(wk['monday'])}", items)

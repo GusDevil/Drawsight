@@ -664,3 +664,18 @@ class ReelOnly(unittest.TestCase):
         self.assertEqual([(r['tag'], r['at'], r['extra']) for r in reels], [('Video: Guide X', 12, True)])
         self.assertEqual(fb.ready_items([it], '', now, platform='facebook'), [])
         self.assertEqual([r['tag'] for r in fb.ready_items([it], '', now, platform='telegram')], ['Guide X'])
+
+
+class ChancesOnlyWhenChanged(unittest.TestCase):
+    def test_the_chances_reel_waits_until_its_numbers_change(self):
+        import facebook_post as fb
+        week = json.loads(Path('site/data/week.json').read_text())
+        now = fb.datetime(2026, 12, 29, 15, 23)
+        first = [t for t in fb.video_events(week, [], None, '', now) if 'chances' in t[0]]
+        self.assertEqual(len(first), 1)
+        posted = first[0][0] + '\n' + first[0][1]
+        later = now.replace(day=30)
+        self.assertEqual([t for t in fb.video_events(week, [], None, posted, later) if 'chances' in t[0]], [])
+        e = max(week['next_week']['expected'], key=lambda e: e.get('p_before_week') or 0)
+        e['p_before_week'] = (e['p_before_week'] or 0) / 2
+        self.assertEqual(len([t for t in fb.video_events(week, [], None, posted, later) if 'chances' in t[0]]), 1)
