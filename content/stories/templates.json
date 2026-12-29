@@ -51,7 +51,15 @@
                    {"title": "What IRCC publishes with a round", "points": ["The date and the number of invitations", "The lowest score invited: the cutoff", "{category_line}"]},
                    {"title": "Where would you land?", "points": ["Same grid, your own details", "Free CRS calculator: expressentrydrawsight.com", "DrawSight is not IRCC"]}],
                  "lines": ["{wait_line}.", "{latest_line:main}; {name}'s example score is {crs}, {vs_latest:main}."],
-                 "source_pages": "rounds of invitations, CRS criteria and category-based selection pages", "sources": ["ircc_rounds_page"]}
+                 "source_pages": "rounds of invitations, CRS criteria and category-based selection pages", "sources": ["ircc_rounds_page"]},
+        "update": {"tag": "Example: {name}, {role_short}: keeping the profile current", "title": "What would change {name}'s profile?",
+                   "hook": "[[hook]]", "hook_default": "A profile changes when life does",
+                   "slides": [{"title": "{name}'s profile", "points": ["{profile_lines}"]},
+                              {"title": "When IRCC says to update a profile", "points": ["A new language test result", "A job offer", "Marriage or divorce, or a child"]},
+                              {"title": "What can make a profile ineligible", "points": ["Language test results that expire", "An educational credential assessment (ECA) that expires", "{check_line}"]},
+                              {"title": "Where would you land?", "points": ["Same grid, your own details", "Free CRS calculator: expressentrydrawsight.com", "DrawSight is not IRCC"]}],
+                   "lines": ["{check_line}.", "IRCC says a profile must be updated when the situation changes, such as a new language test, a job offer, marriage or divorce, or a child, and it can become ineligible if language test results or the ECA expire."],
+                   "source_pages": "submit a profile, CRS criteria, category-based selection and language test pages", "sources": ["ircc_submit_profile", "ircc_cec_requirements"]}
       },
       "caption": ["{tag}", "Example: not a real person. [[story]]", "{lines}", "Where would you land? The CRS calculator is in the first comment.",
                   "Source: IRCC ({source_pages}), checked {checked}. Scores from DrawSight's CRS calculator. {independent}"],

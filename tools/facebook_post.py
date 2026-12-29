@@ -533,7 +533,7 @@ def ready_items(queue, posted_text, now, platform='facebook', log=None):
             and (platform in (ps := it.get('platforms', FEED)) or (platform == 'telegram' and set(ps) & set(FEED) and it.get('format') != 'reel')) and unposted(it)]   # Telegram: the feed's posts too (owner, 2026-12-28: 6 a day on each platform)
 
 
-def queue_due(queue, posted_text, entries, now, platform='facebook', text='message', when='created_time', demand=None, log=None, learned=None):
+def queue_due(queue, posted_text, entries, now, platform='facebook', text='message', when='created_time', demand=None, log=None, learned=None, moment=None):
     """The planned post for this run, if any: one midday and one in the evening, a third in the afternoon once
     THIRD_SLOT_AT approved posts wait; none past the fatigue guard's cap, if results set one; never one already posted; never the
     same kind (label) twice in a row when another is available; higher priority (plus demand) first, then queue order.
@@ -545,6 +545,9 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     quiz_today = planned_today(entries, [q['tag'] for q in queue if q.get('options')], now, text, when)
     ready = [it for it in ready if not it.get('options') or (now.hour in learned_quiz_hours(learned, platform) and not quiz_today)]
     ready = [it for it in ready if not playbook.worried(it.get('caption'))]   # never a post that sells worry (playbook rule)
+    if (mix := story_mix(entries, queue, now, moment, when, text)) is not None:   # between rounds: stories hold their share (owner, Dec 29: about 60%)
+        story = set(playbook.load()['stories']['story_types'])
+        ready = [it for it in ready if playbook.type_of(it['tag'], queue) in story or it.get('extra') or 'at' in it or mix or behind(entries, now, when)]   # an hour or day Ian set isn't held
     learned = learned or {}
     cap = learned.get('daily_max', {}).get(platform, DAILY_MAX)
     if not ready or (cap and planned_today(entries, [''], now, text, when) >= cap): return []
@@ -566,6 +569,17 @@ def queue_due(queue, posted_text, entries, now, platform='facebook', text='messa
     fmt = lambda it: 'reel' if it.get('format') == 'reel' else 'carousel' if it.get('slides') else 'image'
     proven = lambda it: (1 if learned.get('format', {}).get(platform) == fmt(it) else 0) + playbook.tilt(it['tag'], queue, platform, learned, now)   # the format and types that held up in results
     return [max(ready, key=lambda it: (it.get('priority', 3) + boost(it) + proven(it) - (1.5 if prev and it.get('label') == prev else 0), -ready.index(it)))]
+
+
+def story_mix(entries, queue, now, moment, when='created_time', text='message'):
+    """Between rounds: True while one more non-story post keeps today's story share at the playbook's target, False when it
+    wouldn't; None in other moments (round days and the calm after: data leads, nothing is held for the mix)."""
+    if moment not in ('quiet', 'build_up', 'policy_change'): return None   # plan() passes the moment it just worked out
+    try: pb = playbook.load()['stories']
+    except Exception as e: print('Story mix skipped:', e); return None   # a broken playbook never stops posting
+    today = [(e.get(text) or '').split('\n', 1)[0] for e in entries if (ts := local_time(e, when)) and ts.date() == now.date()]
+    stories = sum(playbook.type_of(t, queue) in pb['story_types'] for t in today)
+    return stories >= pb['target_story_share_between_rounds'] * (len(today) + 1)
 
 
 def behind(entries, now, when='created_time'):
@@ -805,7 +819,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     if launch and planned_today(entries, [q['tag'] for q in queue], now, text, when): queue = []   # one launch guide a day, even if run twice
     week = load('week.json')   # an item quoting a forecast that isn't there yet never takes a slot from another post
     for it in queue_due([q for q in queue if not set(q.get('topics', [])) & fresh and with_forecast(q, week) is not None], posted, entries, at(12), platform, text, when,
-                        demand_counts(now) if queue else None, log, learned_rules() if queue else None):   # same topic as a fresh IRCC announcement: waits up to 2 days
+                        demand_counts(now) if queue else None, log, learned_rules() if queue else None, playbook.MOMENT.get(platform)):   # same topic as a fresh IRCC announcement: waits up to 2 days
         why = held(it['sources'])
         if why: print(f"Planned post '{it['tag']}' paused:", why)
         else: todo.append(queued(with_forecast(it, week)))

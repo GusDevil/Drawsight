@@ -223,6 +223,19 @@ class Due(unittest.TestCase):
         pairs = {(angles[i % len(angles)], cs[i % len(cs)]['id']) for i in range(len(angles) * len(cs))}
         self.assertEqual(len(pairs), len(angles) * len(cs))   # fails if the counts share a factor: add or drop an example
 
+    def test_an_earlier_days_example_comes_back_as_one_reel_per_slot(self):
+        mon, tue = datetime(2026, 12, 28, 10, 5), datetime(2026, 12, 29, 14, 5)
+        first = self.due(mon)[0]
+        seen = [{'caption': f'{first}\nmore', 'timestamp': mon.astimezone().isoformat()}]
+        queue_reel = {'caption': 'Video: Example: 4 New Year resolutions\nmore', 'timestamp': tue.replace(hour=12).astimezone().isoformat()}
+        reels = [t for t in self.due(tue, entries=seen + [queue_reel]) if t.startswith('Video: ')]
+        self.assertEqual(reels, [f'Video: {first}'])   # the queue's own Reel doesn't use up the slot
+        posted = {'caption': f'Video: {first}\nmore', 'timestamp': tue.astimezone().isoformat()}
+        self.assertFalse([t for t in self.due(tue.replace(minute=35), entries=seen + [posted], posted=f'Video: {first}') if t.startswith('Video: ')])
+        self.assertFalse([t for t in self.due(tue.replace(hour=16), entries=seen + [posted], posted=f'Video: {first}') if t.startswith('Video: ')])   # one per slot
+        self.assertEqual(len([t for t in self.due(tue.replace(hour=18), entries=seen + [posted], posted=f'Video: {first}') if t.startswith('Video: ')]), 0)   # Mon had one example: nothing new to replay
+        self.assertFalse([t for t in self.due(tue, 'round_live', entries=seen) if t.startswith('Video: ')])
+
     def test_whole_day_pick_sees_each_slot(self):
         self.assertEqual(len(self.due(datetime(2026, 12, 29, 8, 5), whole=True)), 3)
 
@@ -263,3 +276,18 @@ class Hook(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Mix(unittest.TestCase):
+    def mix(self, tags, moment='quiet'):
+        now = datetime(2026, 12, 30, 15, 5)
+        entries = [{'message': t, 'created_time': now.replace(hour=8 + i).astimezone().isoformat()} for i, t in enumerate(tags)]
+        return fb.story_mix(entries, json.loads(fb.QUEUE_FILE.read_text()), now, moment)
+
+    def test_non_story_posts_wait_while_stories_are_under_the_target_between_rounds(self):
+        share = fb.playbook.load()['stories']['target_story_share_between_rounds']
+        self.assertEqual(share, 0.6)
+        ex = [f'Example: {c["name"]}, x: the score' for c in CS]
+        self.assertFalse(self.mix(['Latest Express Entry cutoffs, December 30, 2026']))
+        self.assertTrue(self.mix(ex[:3] + ['Latest Express Entry cutoffs, December 30, 2026']))
+        self.assertIsNone(self.mix([], 'round_live'))
