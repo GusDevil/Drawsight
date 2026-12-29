@@ -12,11 +12,12 @@ from datetime import date
 chosen = {}   # tag -> {'series', 'variant'}: openings picked this run, saved with the post in after_post()
 
 
-def pick(tag, series, options, when):
-    """(index, option) for this post: options rotate by day. Recorded for `tag` until the post is logged."""
+def pick(tag, series, options, when, fixed=None):
+    """(index, option) for this post: options rotate by day, or always option `fixed` once the owner chose one.
+    Recorded for `tag` (under the option's letter) until the post is logged."""
     if not options: raise ValueError(f'No openings for {series}.')
     day = when if isinstance(when, date) and not hasattr(when, 'hour') else when.date()
-    i = day.toordinal() % len(options)
+    i = day.toordinal() % len(options) if fixed is None else fixed
     chosen[tag] = {'series': series, 'variant': chr(ord('A') + i)}
     return i, options[i]
 

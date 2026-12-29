@@ -36,15 +36,14 @@ jobs:
       - run: pip install pillow==13.0.0
       - name: Video tools (Reels)
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-      # Motion Reels (voice, music, animation; tools/motion_reel.py). Off until Ian turns on the repository variable
-      # MOTION_REELS = on (Settings > Secrets and variables > Actions > Variables). Tools are set up only in the hours the
-      # week's chances Reel can go out (15:00-16:59 Toronto) or on a manual run; if any step fails, the card Reel goes out.
+      # Motion Reels (voice, music, animation; tools/motion_reel.py): the week's chances, each round's result and the
+      # guide Reels. Off until Ian turns on the repository variable MOTION_REELS = on (Settings > Secrets and variables >
+      # Actions > Variables). Once on, the tools are set up every run (a round's Reel or a guide's can be due at any hour;
+      # ~30-60 s with the caches); a Reel is rendered only when one is due. If any step fails, the card Reel goes out.
       - name: Motion Reels wanted this run?
         id: motion
         if: vars.MOTION_REELS == 'on'
-        run: |
-          h=$(date +%-H)
-          if [ "$h" -ge 15 ] && [ "$h" -le 16 ] || [ "${{ github.event_name }}" = workflow_dispatch ]; then echo want=yes >> "$GITHUB_OUTPUT"; fi
+        run: echo want=yes >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v6
         if: steps.motion.outputs.want == 'yes'
         continue-on-error: true
@@ -91,6 +90,7 @@ jobs:
           MOTION_REELS: ${{ steps.motiontools.outputs.ready }}
           MOTION_MUSIC: ${{ vars.MOTION_MUSIC }}
           MOTION_BUDGET: '360'
+          MOTION_RUN_BUDGET: '600'
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
         run: python3 tools/facebook_post.py --site site ${{ inputs.launch && '--launch' || '' }}
@@ -100,6 +100,7 @@ jobs:
           MOTION_REELS: ${{ steps.motiontools.outputs.ready }}
           MOTION_MUSIC: ${{ vars.MOTION_MUSIC }}
           MOTION_BUDGET: '360'
+          MOTION_RUN_BUDGET: '600'
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
         run: python3 tools/instagram_post.py --site site ${{ inputs.launch && '--launch' || '' }}
@@ -119,6 +120,7 @@ jobs:
           MOTION_REELS: ${{ steps.motiontools.outputs.ready }}
           MOTION_MUSIC: ${{ vars.MOTION_MUSIC }}
           MOTION_BUDGET: '360'
+          MOTION_RUN_BUDGET: '600'
         run: python3 tools/youtube_post.py --site site
       - name: Bluesky
         continue-on-error: true

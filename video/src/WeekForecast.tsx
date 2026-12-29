@@ -1,20 +1,10 @@
 import React from 'react';
-import {AbsoluteFill, Easing, Sequence, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Easing, Sequence, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import L from './layout.json';
+import {Background, Bar, Captions, End, FONT, GOLD, Header, PAPER, SOFT, enter, sec, type Caption} from './parts';
 
-// Brand (tools/facebook_post.py): ink, paper, gold; Atkinson Hyperlegible from site/assets/fonts (the render's public dir).
-const INK = '#0F2347', PAPER = '#F7F5F0', GOLD = '#DCA744', SOFT = '#B9C3D3', TRACK = '#22365E';
-const FONT = 'Atkinson Hyperlegible';
-
-if (typeof document !== 'undefined') {
-  const wait = delayRender('Loading Atkinson Hyperlegible');
-  Promise.all(([['400', 'atkinson-hyperlegible-latin-400-normal.woff2'], ['700', 'atkinson-hyperlegible-latin-700-normal.woff2']] as const)
-    .map(([weight, file]) => new FontFace(FONT, `url(${staticFile(file)})`, {weight}).load().then((f) => document.fonts.add(f))))
-    .then(() => continueRender(wait), (e) => { throw e; });   // a missing font fails the render (the machine then posts the card Reel)
-}
 
 export type Item = {name: string; chance: number; pct: number; cutoff: number; low: number; high: number; size: number};
-export type Caption = {start: number; end: number; text: string};
 export type Props = {
   duration: number;                       // seconds; the voice sets it
   label: string;                          // e.g. "Next week in Express Entry"
@@ -26,36 +16,6 @@ export type Props = {
   source: string;                         // on screen throughout
   endLines: string[];                     // the end card's small print
 };
-
-const sec = (s: number, fps: number) => Math.round(s * fps);
-const enter = (frame: number, fps: number, delay = 0) => spring({frame: frame - delay, fps, config: {damping: 200}, durationInFrames: 14});
-
-const Background: React.FC = () => {
-  const frame = useCurrentFrame();
-  const x = interpolate(frame, [0, 900], [260, 820], {extrapolateRight: 'clamp'});   // a slow gold glow, so even still moments move
-  return (
-    <AbsoluteFill style={{backgroundColor: INK}}>
-      <AbsoluteFill style={{background: `radial-gradient(circle at ${x}px 700px, rgba(220,167,68,0.16), rgba(15,35,71,0) 560px)`}} />
-      <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 14, background: GOLD}} />
-    </AbsoluteFill>
-  );
-};
-
-const Header: React.FC<{label: string; source: string}> = ({label, source}) => (
-  <div style={{position: 'absolute', left: L.left, top: L.header.top, width: L.right - L.left}}>
-    <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
-      <div style={{color: GOLD, fontSize: 34, fontWeight: 700, letterSpacing: 1}}>{label.toUpperCase()}</div>
-      <div style={{color: INK, background: SOFT, fontSize: 24, fontWeight: 700, padding: '4px 14px', borderRadius: 20}}>AI VOICE</div>
-    </div>
-    <div style={{color: SOFT, fontSize: 28, marginTop: 10}}>{source}</div>
-  </div>
-);
-
-const Bar: React.FC<{chance: number; progress: number; width: number; height?: number}> = ({chance, progress, width, height = 16}) => (
-  <div style={{width, height, borderRadius: height / 2, background: TRACK, overflow: 'hidden'}}>
-    <div style={{width: Math.max(chance > 0 ? height : 0, width * chance * progress), height, borderRadius: height / 2, background: GOLD}} />
-  </div>
-);
 
 const Hook: React.FC<{hook: Props['hook']; week: string}> = ({hook, week}) => {
   const frame = useCurrentFrame();
@@ -111,38 +71,6 @@ const Page: React.FC<{items: Item[]; week: string; n: number; of: number}> = ({i
   );
 };
 
-const End: React.FC<{lines: string[]}> = ({lines}) => {
-  const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const t = enter(frame, fps);
-  return (
-    <div style={{position: 'absolute', left: L.left, top: L.end.top, width: L.right - L.left, height: L.end.bottom - L.end.top,
-                 display: 'flex', flexDirection: 'column', justifyContent: 'center', opacity: t, transform: `scale(${0.96 + 0.04 * t})`}}>
-      <div style={{color: PAPER, fontSize: 110, fontWeight: 700}}>DrawSight</div>
-      <div style={{width: 180 * t, height: 10, background: GOLD, margin: '18px 0 30px'}} />
-      <div style={{color: PAPER, fontSize: 46, fontWeight: 700}}>Free Express Entry forecasts and guides</div>
-      <div style={{color: GOLD, fontSize: 48, fontWeight: 700, marginTop: 18}}>expressentrydrawsight.com</div>
-      {lines.map((l) => <div key={l} style={{color: SOFT, fontSize: 31, marginTop: 18, lineHeight: 1.3}}>{l}</div>)}
-    </div>
-  );
-};
-
-const Captions: React.FC<{captions: Caption[]}> = ({captions}) => {
-  const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const now = frame / fps;
-  const c = captions.find((x) => x.start <= now && now < x.end);
-  if (!c) return null;
-  const t = enter(frame, fps, sec(c.start, fps));
-  return (
-    <div style={{position: 'absolute', left: L.left, top: L.captions.top, width: L.captions.right - L.left, height: L.captions.bottom - L.captions.top,
-                 display: 'flex', alignItems: 'center'}}>
-      <div style={{color: PAPER, fontSize: 46, fontWeight: 700, lineHeight: 1.2, background: 'rgba(247,245,240,0.10)', borderRadius: 18,
-                   padding: '12px 22px', transform: `scale(${0.97 + 0.03 * t})`, transformOrigin: 'left center'}}>{c.text}</div>
-    </div>
-  );
-};
-
 export const WeekForecast: React.FC<Props> = (p) => {
   const frame = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
@@ -172,5 +100,5 @@ export const sample: Props = {
                              {name: 'Canadian Experience Class', chance: 0.612, pct: 61, cutoff: 547, low: 542, high: 552, size: 6000}]}],
   end: 8, captions: [{start: 0, end: 3, text: 'Sample captions'}],
   source: 'Source: IRCC rounds of invitations · Not immigration advice',
-  endLines: ['Source: IRCC rounds of invitations. DrawSight estimates, not guarantees.', 'Not IRCC, not the Government of Canada, and not immigration advice.', 'Voice: AI-generated.'],
+  endLines: ['Source: IRCC rounds of invitations. DrawSight estimates, not guarantees.', 'Not IRCC, not the Government of Canada, and not immigration advice.', 'Narration in this video is AI-generated.'],
 };
