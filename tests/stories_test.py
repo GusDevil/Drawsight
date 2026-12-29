@@ -70,7 +70,7 @@ class Characters(unittest.TestCase):
     def test_categories_and_nocs_are_on_irccs_lists(self):
         cats = {k['id']: k for k in json.loads((ROOT / 'site/data/categories_2026.json').read_text())['categories']}
         for c in CS:
-            if c['category']['id'] == 'CEC': continue   # a program, not a category
+            if c['category']['id'] in ('CEC', 'PNP'): continue   # programs, not categories
             self.assertIn(c['category']['id'], cats)
             if c['noc']: self.assertIn(c['noc'], {n['code'] for n in cats[c['category']['id']]['nocs']}, c['id'])
 
@@ -126,13 +126,13 @@ class Reveal(unittest.TestCase):
         r = BY_N[441]   # Healthcare, Sep 4 2026: cutoff 475, 3,500 invitations
         s = stories.round_story(r, CS, TODAY)
         caption = stories.item_of(s, {})[1]
-        self.assertIn('Amara', s['tag'])
-        for want in ('475', '3,500', 'September 4, 2026', '5 points below'):
+        self.assertIn('Ines', s['tag'])   # 471, the nearest example who could be in a Healthcare round
+        for want in ('475', '3,500', 'September 4, 2026', '4 points below'):
             self.assertIn(want, caption)
         self.assertEqual(s['slides'][2]['title'], "IRCC's cutoff: 475")
 
     def test_invited_reveal_carries_irccs_60_day_rule(self):
-        s = stories.round_story(BY_N[460], CS, TODAY)   # French, cutoff 424
+        s = stories.round_story({**BY_N[460], 'cutoff': 455}, CS, TODAY)   # French: Luc (461) is the nearest, and above it
         caption = stories.item_of(s, {})[1]
         self.assertIn('Luc', s['tag'])
         self.assertIn('60 days', caption)
@@ -141,8 +141,8 @@ class Reveal(unittest.TestCase):
         self.assertEqual(TPL['facts']['ita_60_days']['source'], 'ircc_apply_pr')
 
     def test_no_story_when_no_example_is_near_or_level(self):
-        self.assertIsNone(stories.round_story({**BY_N[457]}, CS, TODAY))   # PNP: no example could be in it
-        self.assertIsNone(stories.round_story({**BY_N[441], 'cutoff': 470}, CS, TODAY))   # level: tie-breaking would decide
+        self.assertIsNone(stories.round_story({**BY_N[459]}, CS, TODAY))   # Military: no example could be in it
+        self.assertIsNone(stories.round_story({**BY_N[441], 'type': 'Physicians', 'cutoff': 471}, CS, TODAY))   # level (Ines, 471): tie-breaking would decide
         self.assertIsNone(stories.round_story({**BY_N[441], 'cutoff': 300}, CS, TODAY))   # too far to be a story
 
     def test_forecast_story_names_the_miss(self):
@@ -218,8 +218,13 @@ class Due(unittest.TestCase):
         self.assertEqual(len(second), 1)
         self.assertNotEqual(second[0].split(':')[1], first.split(':')[1])   # a different example
 
+    def test_example_rotation_covers_every_person_and_angle(self):
+        angles, cs = list(TPL['templates']['example_candidate']['angles']), CS
+        pairs = {(angles[i % len(angles)], cs[i % len(cs)]['id']) for i in range(len(angles) * len(cs))}
+        self.assertEqual(len(pairs), len(angles) * len(cs))   # fails if the counts share a factor: add or drop an example
+
     def test_whole_day_pick_sees_each_slot(self):
-        self.assertEqual(len(self.due(datetime(2026, 12, 29, 8, 5), whole=True)), 2)
+        self.assertEqual(len(self.due(datetime(2026, 12, 29, 8, 5), whole=True)), 3)
 
     def test_journey_on_saturdays_and_round_stories_after_a_round(self):
         sat = datetime(2027, 1, 2, 11, 5)
@@ -230,8 +235,8 @@ class Due(unittest.TestCase):
             (Path(site) / 'data/rounds.json').write_text(json.dumps(ROUNDS + [{**BY_N[441], 'n': 470, 'date': '2027-01-05'}]))
             evening = self.due(datetime(2027, 1, 5, 18, 5), 'round_live', site=site)
             morning = self.due(datetime(2027, 1, 6, 10, 5), 'round_aftermath', site=site)
-        self.assertIn('Round story: round #470 and Amara, an example', evening)
-        self.assertIn('Round story: round #470 and Amara, an example', morning)
+        self.assertIn('Round story: round #470 and Ines, an example', evening)
+        self.assertIn('Round story: round #470 and Ines, an example', morning)
 
     def test_forecast_story_a_day_to_three_after_a_scored_round(self):
         self.assertIn('Forecast vs reality: round #460, French-Language proficiency 2026-Version 2', self.due(datetime(2026, 12, 18, 12, 5), 'round_aftermath'))

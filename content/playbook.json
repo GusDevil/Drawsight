@@ -65,7 +65,7 @@
     "target_story_share_between_rounds": 0.6,
     "target_data_share_round_days": 0.4,
     "how": "Between rounds (moments quiet, build_up, policy_change) an example carousel goes out at each example hour (Saturdays also a journey episode), next to the machine's data and guide posts. On round days and the 2 days after, example carousels and the journey wait: the round result, What's next and the other data posts lead, with one round story in the evening (or next morning) and a forecast-vs-reality story 1-3 days later. Learned results can move the example hours per platform (learned.json 'story_hours').",
-    "example_hours": [10, 16],
+    "example_hours": [10, 13, 16],
     "journey_hour": 11,
     "round_story_hour": 17,
     "forecast_story_hour": 12,

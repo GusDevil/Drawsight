@@ -755,7 +755,7 @@ def after_post(tag, platform='facebook'):
     queue = json.load(open(QUEUE_FILE)) if QUEUE_FILE.exists() else []
     try: playbook.record(tag, platform, queue)   # type and moment, so results are learned per post type
     except Exception as e: print(f'Playbook log not updated for {tag}: {e}')
-    if tag.startswith('Video: ') or any(it['tag'] == tag for it in queue):
+    if tag.startswith(('Video: ', 'Example: ')) or any(it['tag'] == tag for it in queue):   # example stories too (stories.REPEAT_DAYS)
         try:
             import machine_state
             if not machine_state.available(): return
