@@ -362,7 +362,7 @@ def video_events(week, rounds, scorecard, posted_text, now):
         board = cutoff_board(rounds, now.replace(hour=15))
         if board:
             tag, caption, cards, link = board[0]
-            out.append(('Video: ' + tag, 'Video: ' + caption, lambda c=cards: {'video': with_end_card(c(), [14] * len(c()), day(today))}, link))
+            out.append(('Video: ' + tag, 'Video: ' + caption, lambda c=cards: {'video': with_end_card(c(), [14] * len(c()), day(today), kind='round')}, link))
     return out
 
 
@@ -381,7 +381,7 @@ def week_video(tag, label, wk, items, kind, cards, today, now):
     video = week_reel(tag, label, f"Week of {day(wk['monday'])}", items, kind, now)
     if video: return {'video': video, 'ai_voice': True}
     c = cards(); c = c if isinstance(c, list) else [c]
-    return {'video': with_end_card(c, [12] * len(c), day(today))}
+    return {'video': with_end_card(c, [12] * len(c), day(today), kind=kind)}
 
 
 def round_video(tag, r, call, today, now):
@@ -390,7 +390,7 @@ def round_video(tag, r, call, today, now):
     from motion_reel import round_reel
     video = round_reel(tag, r, call, day(r['date']), now)
     if video: return {'video': video, 'ai_voice': True}
-    return {'video': with_end_card([round_card(r, call)], [14], day(today))}
+    return {'video': with_end_card([round_card(r, call)], [14], day(today), kind='round')}
 
 
 def guide_video(it):
@@ -630,13 +630,13 @@ def quiz_cards(it):
     return [explainer_card(q), explainer_card(a)]
 
 
-def with_end_card(cards, words, checked, lang='en'):
-    """MP4: the cards, each long enough to read, then a DrawSight card (in the post's language)."""
+def with_end_card(cards, words, checked, lang='en', kind='guide'):
+    """MP4: the cards, each long enough to read, then a DrawSight card (in the post's language), over music for `kind`."""
     from reels import reel
     title, independent = END_CARD.get(lang, END_CARD['en'])
     end = {'label': 'DrawSight', 'title': title, 'checked': checked, 'points': ['expressentrydrawsight.com', independent],
            **({'source_line': ' '} if lang != 'en' else {})}   # the English footer line has no place on a French or Spanish card
-    return reel(cards + [explainer_card(end)], words + [12])
+    return reel(cards + [explainer_card(end)], words + [12], kind)
 
 
 def reel_video(it):

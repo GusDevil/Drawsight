@@ -3,7 +3,8 @@
 
 A Reel is the carousel's cards, one after another, on a 9:16 frame, with every line of text inside the area that
 both Reels (clear of the top 14% and bottom 35%) and the 4:5 feed preview show. Each card stays on screen long
-enough to read. The sound track is silent (no music rights to manage); text is the message. These are the fallback:
+enough to read. Under the cards plays DrawSight's own code-made music (tools/music.py: no samples, so no music
+rights to manage; silent only if numpy is missing or MOTION_MUSIC is off; owner, 2026-12-29: every Reel has sound). These are the fallback:
 when MOTION_REELS is on, the week's chances, round result and guide Reels are motion Reels with voice and music (tools/motion_reel.py).
 Specs met (Meta, checked 2026-12-26): MP4 with the moov atom first, H.264 4:2:0, closed GOP of 2 s, 30 fps,
 1080x1920, AAC stereo 48 kHz 128 kbps, 3-90 seconds (Facebook Page reels; Instagram allows longer).
@@ -35,8 +36,27 @@ def seconds_for(words):
     return max(3.0, min(7.0, 2.5 + 0.25 * words))
 
 
-def reel(cards, words):
-    """MP4 bytes: `cards` are PNG bytes, `words` the number of words on each (sets how long it stays)."""
+MUSIC_CACHE = Path.home() / '.cache/drawsight-music'
+
+
+def music_bed(kind):
+    """A 90 s WAV of the music for this kind of Reel (made once per mood, then cut to each Reel), or None for silence."""
+    try:
+        import music
+        mood = music.mood_for(kind)
+        if not mood: return None
+        out = MUSIC_CACHE / f'{mood}-90.wav'
+        if not out.is_file():
+            MUSIC_CACHE.mkdir(parents=True, exist_ok=True)
+            music.save(music.track(mood, 90), out.with_suffix('.part.wav')); out.with_suffix('.part.wav').rename(out)
+        return out
+    except Exception as e:   # no numpy, a full disk: the Reel still goes out, silent
+        print(f'Reel music unavailable ({type(e).__name__}: {e}); the card Reel is silent.')
+        return None
+
+
+def reel(cards, words, kind='guide'):
+    """MP4 bytes: `cards` are PNG bytes, `words` the number of words on each (sets how long it stays); `kind` picks the music's mood."""
     durs = [seconds_for(w) for w in words]
     total = sum(durs) - FADE * (len(durs) - 1)
     if not 3 <= total <= 90: raise ValueError(f'Reel would last {total:.1f} s; Page reels must be 3-90 s.')
@@ -45,15 +65,19 @@ def reel(cards, words):
         for i, (c, d) in enumerate(zip(cards, durs)):
             p = Path(tmp) / f'{i}.png'; frame(c).save(p)
             args += ['-loop', '1', '-framerate', str(FPS), '-t', f'{d:.2f}', '-i', str(p)]
-        args += ['-f', 'lavfi', '-t', f'{total:.2f}', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000']
+        bed = music_bed(kind)
+        args += ['-i', str(bed)] if bed else ['-f', 'lavfi', '-t', f'{total:.2f}', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000']
         chain, last, offset = [], '[0:v]', 0.0
         for i in range(1, len(cards)):
             offset += durs[i - 1] - FADE
             chain.append(f'{last}[{i}:v]xfade=transition=slideleft:duration={FADE}:offset={offset:.2f}[v{i}]'); last = f'[v{i}]'
         # a thin gold bar fills under the card as the video plays: viewers see how long is left (helps them finish)
         chain.append(f'color=c=0xDCA744:s={W}x10:r={FPS}[bar];{last}[bar]overlay=x=-w+w*t/{total:.2f}:y={CARD_TOP + CARD_SIZE + 12}:shortest=1,format=yuv420p[out]')
+        if bed:   # faded in and out, set to -18 LUFS: a bed under reading, quieter than a voiced Reel's -14
+            chain.append(f'[{len(cards)}:a]atrim=0:{total:.2f},afade=t=in:d=0.5,afade=t=out:st={max(0.0, total - 1.5):.2f}:d=1.5,'
+                         f'loudnorm=I=-18:TP=-2:LRA=11,aresample=48000[a]')
         out = Path(tmp) / 'reel.mp4'
-        args += ['-filter_complex', ';'.join(chain), '-map', '[out]', '-map', f'{len(cards)}:a',
+        args += ['-filter_complex', ';'.join(chain), '-map', '[out]', '-map', '[a]' if bed else f'{len(cards)}:a',
                  '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'high', '-r', str(FPS), '-g', str(2 * FPS),
                  '-keyint_min', str(2 * FPS), '-sc_threshold', '0', '-b:v', '5M', '-maxrate', '8M', '-bufsize', '10M',
                  '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-ac', '2', '-t', f'{total:.2f}', '-movflags', '+faststart', str(out)]
