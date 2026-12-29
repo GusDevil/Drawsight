@@ -561,6 +561,21 @@ class ForecastFill(unittest.TestCase):
         reel = reel_items([timed], 'Timed', [{'message': 'Timed\nx', 'created_time': '2026-12-20T15:00:00+00:00'}], mon(10))[0]
         self.assertNotIn('at', reel); self.assertNotIn('extra', reel)
 
+    def test_a_reel_set_for_an_hour_goes_out_then_on_top_of_the_plan(self):
+        tue = lambda h: datetime(2026, 12, 29, h, 23)
+        done = {'tag': 'Guide X', 'label': 'Guide', 'after': '2026-12-26', 'approved': True, 'reel_at': 16,
+                'slides': [{'title': 't', 'points': ['p']}]}
+        plain = {'tag': 'Planned A', 'label': 'Guide', 'after': '2026-12-26', 'approved': True}
+        out = [{'message': 'Guide X\nx', 'created_time': '2026-12-27T15:00:00+00:00'}]
+        reel = reel_items([done], 'Guide X', out, tue(10))[0]
+        self.assertEqual((reel['tag'], reel['at'], reel['extra']), ('Video: Guide X', 16, True)); self.assertNotIn('reel_at', reel)
+        self.assertEqual(queue_due([done, plain], 'Guide X', out, tue(12))[0]['tag'], 'Planned A')
+        out.insert(0, {'message': 'Planned A\nx', 'created_time': tue(12).astimezone().isoformat()})
+        self.assertEqual(queue_due([done, plain], 'Guide X\nPlanned A', out, tue(16))[0]['tag'], 'Video: Guide X')
+        out.insert(0, {'message': 'Video: Guide X\nx', 'created_time': tue(16).astimezone().isoformat()})
+        more = [done, plain, {**plain, 'tag': 'Planned B'}]
+        self.assertEqual(queue_due(more, 'Guide X\nPlanned A\nVideo: Guide X', out, tue(17))[0]['tag'], 'Planned B')   # the set Reel takes no slot
+
     def test_extra_posts_go_out_on_top_of_the_days_plan(self):
         tue = lambda h: datetime(2026, 12, 29, h, 23)
         plain = {'tag': 'Planned A', 'label': 'Guide', 'after': '2026-12-26', 'approved': True}
