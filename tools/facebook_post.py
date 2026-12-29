@@ -315,7 +315,6 @@ def video_events(week, rounds, scorecard, posted_text, now):
                        "\nEvery category and your score's chances are in the first comment.\nChances are DrawSight estimates from the timing of IRCC's past rounds; "
                        "IRCC does not announce round dates. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
             cards = lambda items=items, wk=wk: chance_cards('Chances this week' if draw else 'Chances next week', f"Week of {day(wk['monday'])}", items)
-            if motion_on(): caption += '\nNarration in DrawSight videos is AI-generated.'   # Meta: label realistic-sounding AI audio
             out.append((tag, caption, lambda c=cards, items=items, wk=wk, draw=draw, tag=tag: week_video(
                 tag, 'This week in Express Entry' if draw else 'Next week in Express Entry', wk, items, 'this_week' if draw else 'next_week', c, today, now),
                 HOME + 'forecasts.html'))
@@ -324,7 +323,7 @@ def video_events(week, rounds, scorecard, posted_text, now):
         if date.fromisoformat(r['date']) >= now.date() - timedelta(days=RECENT_DAYS) and re.search(rf"Round #{r['n']}\b", posted_text) \
                 and f"Video: Round #{r['n']}" not in posted_text:
             out.append((f"Video: Round #{r['n']}", f"Video: {round_post(r, calls.get(r['n']))}",
-                        lambda r=r: {'video': with_end_card([round_card(r, calls.get(r['n']))], [14], day(today))}, HOME + PAGES.get(r['type'], 'forecasts.html')))
+                        lambda r=r: round_video(f"Video: Round #{r['n']}", r, calls.get(r['n']), today, now), HOME + PAGES.get(r['type'], 'forecasts.html')))
     if now.isoweekday() == 7 and now.hour == 16:
         board = cutoff_board(rounds, now.replace(hour=15))
         if board:
@@ -333,9 +332,12 @@ def video_events(week, rounds, scorecard, posted_text, now):
     return out
 
 
-def motion_on():
-    from motion_reel import enabled
-    return enabled()
+AI_VOICE_LINE = 'Narration in this video is AI-generated.'   # Meta: label realistic-sounding AI audio; added only when the Reel has the voice
+
+
+def voiced(caption, made):
+    """The caption for what was actually made: the AI-voice line only on a motion Reel (never on the silent fallback)."""
+    return f'{caption}\n{AI_VOICE_LINE}' if isinstance(made, dict) and made.get('ai_voice') else caption
 
 
 def week_video(tag, label, wk, items, kind, cards, today, now):
@@ -346,6 +348,23 @@ def week_video(tag, label, wk, items, kind, cards, today, now):
     if video: return {'video': video, 'ai_voice': True}
     c = cards(); c = c if isinstance(c, list) else [c]
     return {'video': with_end_card(c, [12] * len(c), day(today))}
+
+
+def round_video(tag, r, call, today, now):
+    """A round's result as a Reel: the motion Reel (cutoff first, our forecast and the miss beside it) when switched on
+    and it renders in time, otherwise the silent card Reel."""
+    from motion_reel import round_reel
+    video = round_reel(tag, r, call, day(r['date']), now)
+    if video: return {'video': video, 'ai_voice': True}
+    return {'video': with_end_card([round_card(r, call)], [14], day(today))}
+
+
+def guide_video(it):
+    """A queue guide or quiz as a Reel: the motion Reel (slides animated, the voice reading them) when switched on and it
+    renders in time, otherwise the card Reel (reel_video)."""
+    from motion_reel import guide_reel
+    video = guide_reel(it, datetime.now())
+    return {'video': video, 'ai_voice': True} if video else {'video': reel_video(it)}
 
 
 def after_round(week, rounds, posted_text, now):
@@ -531,7 +550,7 @@ def queued(it):
     returns a list of cards (summary first, then one card per slide), which every poster handles."""
     if it.get('question'):   # a genuine question about what to explain next (never "comment YES" bait, never about anyone's own case)
         it = {**it, 'caption': it['caption'].replace('\nSource:', f"\n{it['question']}\nSource:", 1)}
-    if it.get('format') == 'reel': return (it['tag'], it['caption'], lambda: {'video': reel_video(it)}, HOME + it['link'])
+    if it.get('format') == 'reel': return (it['tag'], it['caption'], lambda: guide_video(it), HOME + it['link'])
     if it.get('options'): return (it['tag'], it['caption'], lambda: quiz_cards(it), HOME + it['link'])
     return (it['tag'], it['caption'], (lambda: carousel_cards(it)) if it.get('slides') else (lambda: explainer_card(it)), HOME + it['link'])
 
@@ -1106,7 +1125,7 @@ def main():
                 rupload(session['upload_url'], token, cards['video'])
                 # Facebook refuses comments on Reels, so the link goes in the description (owner, 2026-12-28: links in Reels with Meta One)
                 done = graph('POST', f'{page}/video_reels', token, video_id=session['video_id'], upload_phase='finish',
-                             video_state='PUBLISHED', description=reel_description(caption, msg))
+                             video_state='PUBLISHED', description=reel_description(voiced(caption, cards), msg))
                 # a Reel's post_id comes back bare; comments need the full page_post id (bare one: error #12)
                 pid = str(done.get('post_id') or '')
                 post = {'id': (pid if '_' in pid else f"{page}_{pid}") if pid else session['video_id'], 'video': session['video_id']}
