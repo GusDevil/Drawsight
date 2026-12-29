@@ -231,8 +231,14 @@ Daily rhythm (Toronto time; hourly runs post at :23):
   the cap only if results show reach per post falling.
 - At least 4-5 posts a day, more when the strategist has verified supply (owner, 2026-12-26): planned slots midday and
   evening, afternoon with 20+ waiting, 21:xx with 30+ waiting; no fixed cap.
-  From Dec 29, 2026 this holds for Facebook, Threads, Bluesky, Telegram and YouTube; Instagram's feed follows the
-  playbook rule below (owner's plan, Dec 28, 2026).
+  Daily floor (owner, 2026-12-28, in his words: "No minimum posts are 6 per day", "In each platform"; replaces the
+  plan's 6-9 Instagram feed posts a week): at least 6 posts a day on every platform the machine posts to (Facebook,
+  Instagram, Telegram; Threads, Bluesky and YouTube once switched on). Pictures, carousels, Reels and alerts count; a
+  Story that goes with a feed post doesn't count separately. On top of the slots, while a platform has fewer posts
+  today than the floor's even share of the day so far (10:00-21:00 Toronto) and its last post is 75+ minutes old,
+  the next verified queue post goes out (`behind()`; `content/playbook.json` volume), never the same label twice in a
+  row when another waits. Telegram now takes the feed's verified guides too (not Reels). Only approved, sourced queue
+  items fill the floor; if they run out, it posts fewer and the content-supply alert asks for more.
 - More Reels and Stories (owner, 2026-12-26: they reach the most people and carry most payouts): every guide (cards too)
   returns as a Reel 1 day after its post; a forecast Reel every afternoon (15:xx: the week's chances, every category);
   a Reel of each round an hour after its picture; a Reel of the Sunday cutoff board (16:xx); every feed post is also a
@@ -262,22 +268,91 @@ Daily rhythm (Toronto time; hourly runs post at :23):
   change (IRCC news or a pool snapshot under 2 days old), build-up (a round 50%+ likely in the rest of this week, or
   next week from Thursday), quiet. Score: useful now 30%, trust 25%, audience pull 20% (sends + saves per reach of that
   type, learned nightly into `learned.pull` once a type has 3 posts; neutral until then), fresh 15% (same type not on the
-  feed in the last 7 days), platform fit 10%. Captions with urgency words are never picked: the score never rewards
-  worry. About 1 day in 5 the pick is the type with the fewest results (try something new), otherwise the best score.
+  feed in the last 7 days), platform fit 10%. Queue items with urgency words in the caption never post: the score never
+  rewards worry.
   Each post's type and moment is kept 30 days (`state/playbook.json`, Facebook and Instagram) and joins its results, so
   the Sunday report shows results by playbook type.
-- Instagram feed (owner's plan, Dec 28, 2026: move toward the 6-9 feed posts a week the research found work best, from
-  7-11 a day; from Dec 29, 2026, Toronto time): round results, IRCC updates and owner-dated queue items (`extra` or
-  `at`) always go out and count toward the week. Everything else gets at most one pick a day, chosen by the playbook
-  score from every feed post the day can bring, at the weekday's slot hour (Mon 9:00, Tue-Fri 18:00, Sat 12:00,
-  Sun 15:00) or the first run after it, only while the rolling 7 days (from Dec 29) hold fewer than 7 feed posts, and
-  never the same type as the feed post before it. Only real news can take the week past 9. A candidate that loses
-  doesn't post on Instagram (it still posts on Facebook) and gets no Story; every feed post that goes out keeps its
-  Story. Reels: at most 2 a day, round Reels first and always. Instagram's media list is read 50 deep (with
-  media_product_type) so the 7 days are always covered; comment handling still reads the latest 25. An owner launch
-  (`--launch`) skips the gate. If the playbook can't be read, Instagram posts as before.
+- Instagram's weekly feed gate (6-9 feed posts a week, Dec 28 plan) was removed the same day by the owner's daily floor
+  above, before it took effect; Instagram plans like Facebook again. Its media list is read 50 deep (with
+  media_product_type) so nothing already posted is offered again; comment handling reads the latest 25.
 - Evergreen rotation: items marked `evergreen` (timeless guides; not news or year-named titles) may run again 8 weeks
   after their last run on that platform, only while their sources are unchanged (policy holds apply).
+- Learn what works (owner, 2026-12-29: shift post types and posting times, day by day, toward what gets the most views
+  and follows). Collected nightly beside reach, shares, saves and visits: Instagram `views` on every post, `follows` and
+  `profile_visits` on feed posts only, and Facebook `post_media_view` (Meta's IG Media Insights reference, v26.0: follows
+  and profile visits are FEED/STORY only, not REELS; Page insights reference: no per-post follows metric on Facebook,
+  `page_follows` is page-level and isn't credited to posts; `post_impressions*` reach metrics are deprecated, replaced by
+  `post_total_media_view_unique` / `post_media_view`). Where Meta gives no per-post follows (Reels, Facebook) there is no
+  honest stand-in: website visits from our counted links are the nearest action, and they already weigh as much as follows.
+  Score (`social_report.per_reach`, weights in `content/playbook.json` learning): follows 4, visits 4, sends 3, saves 2,
+  views 1, each per person reached and as a multiple of the average for the same format on that platform (Reels against
+  Reels); a metric Meta doesn't give for a post is left out of its score, not counted as zero. Post types are ranked by
+  that score, pulled toward the platform average by 5 imaginary average posts (small samples can't claim a lead). The
+  planner leans on the ranking only once `held_out` confirms the leader (led on earlier weeks and still leads on the
+  latest week, 3+ posts each, 3+ weeks of results, and now at least one rival on both sides). Then a queue post gains up
+  to 1 priority point for a better type and loses up to 1 for a worse one (types with 3+ posts); about 1 run in 5 gives
+  the points to the least-tested types instead, so new types still get tried. The time of day is learned the same way from
+  the queue's own posts (round results and news go out when IRCC acts, so their hour teaches nothing) and moves the first
+  planned slot (morning, midday or afternoon; evening is always a slot). Once adopted, the ranking also replaces
+  sends + saves as the playbook score's audience pull. Never changed by learning: how many posts go out (the daily floor
+  and slots decide that), owner-dated posts, holds, and quizzes and myths never gain points in a moment they wait in
+  (after rounds); the moment is read before the queue pick, and with it unknown they gain none. The Sunday report shows
+  the ranking against the average, whether it is adopted, and every change since the last report in plain words.
+
+## Motion Reels: voice, music, animation (Phase 5; owner's stack, approved 2026-12-28)
+
+Ian's words: "Animation: Remotion is free for you as a team of 3 or fewer. Rendering: on GitHub. It's free if the code
+is in a public repository. Voice: Kokoro or Piper, run inside the machine with no outside AI. Each voice has its own
+licence, so the machine should use only voices whose licence allows commercial use. Music: machine."
+
+- What: `tools/motion_reel.py` makes the week's forecast as a ~30-35 s Reel (first template; the afternoon "Express
+  Entry chances" Reel, which on an outlook Monday is the week outlook). Hook on screen from frame 0 (likeliest round
+  and its chance), then every kind of round with its chance, expected cutoff and size (4 per page; numbers count up,
+  bars fill, rows slide in), then the DrawSight end card. Voice reads a script made from the same numbers (template
+  now; `script()` holds the slot where Claude will write it, and `check()` refuses any number not in the forecast and
+  any script without IRCC as the source and "not immigration advice"). Captions on screen follow the voice: each
+  sentence is voiced on its own, so its start and end are exact; within a sentence, words are timed by letters.
+- Layout: `video/src/layout.json` (shared by the Remotion composition and the tests): all text between y 290 and
+  1240 of 1920 (Reels safe area: clear of the top 14% and bottom 35%), captions clear of the right-hand buttons
+  (x <= 900). Brand: INK #0F2347, GOLD #DCA744, PAPER #F7F5F0, Atkinson Hyperlegible from `site/assets/fonts`.
+- Output meets the same Meta specs as `tools/reels.py` (final ffmpeg encode: H.264 high 4:2:0, 30 fps, GOP 2 s,
+  AAC stereo 48 kHz 128 kbps, moov first). Audio: music ~14 LU under the voice and ducked further while it speaks
+  (sidechain), whole mix -14 LUFS, true peak under -1.5 dBTP.
+- Switch: GitHub repository variable `MOTION_REELS` = `on`. Off by default: Ian watches the first Reel before any
+  posts. `MOTION_MUSIC` (calm, upbeat, building, off) overrides the mood while Ian chooses; by default calm for
+  guides and next week, upbeat for round results, building for "likely this week" (`tools/music.py` MOOD_FOR).
+- Never stops posting: any failure (voice model missing, render error, the 6-minute budget `MOTION_BUDGET`) and the
+  silent card Reel goes out instead. One render per run serves Facebook, Instagram and YouTube (cache in /tmp).
+  The tools are set up in `social.yml` only when the switch is on and in the Reel's hours (15:00-16:59) or on a
+  manual run; node_modules (with Remotion's browser) and the voice model are cached. Measured on a 4-core machine:
+  ~1.5-2 min a Reel (voice ~20 s, music ~20 s, frames ~60 s, encode ~10 s).
+- AI label: Instagram's Help Center (help.instagram.com/761121959519495, read 2026-12-28): "Meta requires you to
+  label content you share that has photorealistic video or realistic-sounding audio" made or altered with AI;
+  labelled posts show "Made with AI"/"AI info". No Graph API field to set that label was found in the IG media
+  reference or the Instagram Platform changelog (2026-12-28), so the label is on screen ("AI VOICE" and "Voice:
+  AI-generated." on the end card) and in the caption ("Narration in DrawSight videos is AI-generated."). YouTube
+  uploads with an AI voice set `containsSyntheticMedia` (we label when unsure). To check by hand after the first
+  post: whether Meta asks for its own label in the app.
+- Opening A/B (Phase 2): `tools/variants.py`. The week Reel has 3 openings (A chance, B "Next round?", C cutoff); a
+  carousel item may carry `hooks` (2 more cover lines, written and verified with it). Openings rotate by day, so every
+  platform shows the same one that day; the one used is saved with the post (`state/variants.json`) and the weekly
+  social report compares openings within a series. Nothing is adopted automatically.
+- Instagram trial reels: Meta's changelog (2025-12-03, all versions): "Introducing Trial Reels Support in Instagram API
+  with Facebook Login ... trial_params is optional and part of the create media endpoint" (graduation_strategy MANUAL or
+  SS_PERFORMANCE). Instagram's Help Center sets a follower minimum for trial reels (200 for professional accounts, as
+  reported 2026-12-28); our account's eligibility is not confirmed, so trial reels are not used yet.
+
+Licences (checked 2026-12-28):
+- Remotion 4.0.552 (`video/package.json`, pinned): remotion.dev licence (github.com/remotion-dev/remotion/blob/main/LICENSE.md):
+  free for individuals, for-profit organizations with up to 3 employees, and non-profits, "non-commercially or
+  commercially for the purpose of creating videos and images". A company licence is needed past 3 people.
+- Kokoro-82M v1.0 (huggingface.co/hexgrad/Kokoro-82M): Apache-2.0; "trained exclusively on permissive/non-copyrighted
+  audio data". Voice `af_heart` (grade A, the best in VOICES.md; the voices ship with the Apache-2.0 model). Run as ONNX
+  with kokoro-onnx 0.4.9 (MIT, github.com/thewh1teagle/kokoro-onnx; model files from its release model-files-v1.0,
+  SHA-256 checked before use).
+- Piper (not used): each voice has its own MODEL_CARD; e.g. en_US-lessac's dataset licence is the Blizzard 2013 Lessac
+  licence (not cleared for commercial use), en_US-ljspeech's dataset is public domain. Kokoro sounds more natural.
+- Music: made in code by `tools/music.py` (numpy synthesis; no samples), so no rights to clear.
 
 ## How the brain works today (and what is still to build)
 
@@ -310,6 +385,44 @@ Daily rhythm (Toronto time; hourly runs post at :23):
   wording and fit checks plus an independent model check, and re-checks paused content. Models: `.github/claude-models.env`
   (lighter CLAUDE_DAILY_MODEL writes, CLAUDE_REVIEW_MODEL checks). A usage limit or sign-in error skips the run cleanly.
 
+## Draw-cycle posts and Meta's Page-assistant suggestions (owner's plan, Phase 3; Dec 29, 2026)
+
+- Draw cycle (`tools/draw_cycle.py`, one guarded call in `plan()`; a failure is logged and the plan goes on):
+  Sunday from 10:00 "Likely this week: week of ..." when a round next week is 50%+ likely (the playbook's build-up
+  chance), with four things IRCC says to keep current; "Invited? Your 60 days after round #N" once a round's result is
+  out (what IRCC lists for the 60 days; links the 60-day guide's page); "Missed this one? After round #N" the day after,
+  from 10:00, once the forecast includes the round (the next likely round and where CRS points come from; links the
+  calculator); "Why the cutoff surprised us: round #N" the day after, from 12:00, when the cutoff fell outside the range
+  saved before the round: forecast, range, IRCC's cutoff and size, the miss in points, and the size we assumed if it
+  differed. Its "What changed" slot is filled only by an approved, sourced note in `content/surprise_notes.json`
+  (written and checked later, e.g. by the in-machine writer); without one the post stands on the facts. Every round
+  gets its own tags. Facebook, Instagram, Threads and Bluesky; not Telegram. Until PR #114 removes Instagram's weekly
+  feed gate, these compete in that gate's daily pick on Instagram like any other feed post.
+- Calm after rounds: in the playbook's `round_aftermath` and `surprise` moments, queue posts whose type is
+  `paused_in` that moment (quizzes, myths, the waiting game) wait; owner-dated posts (`extra`/`at`) still go.
+- Meta's Page assistant (owner's screenshots, Dec 28, 2026; Meta AI's opinions, not facts). Applied: myth-busting
+  posts ("Myth: ..." first line, "Fact: ..." from canada.ca), long saveable checklists (incl. a New Year checklist that
+  names no round date: Meta's "January 4th draw" is unconfirmed), light waiting-game posts (new type `waiting_game`),
+  genuine question lines, `canada.ca` named in every queue caption, Instagram hashtags `#ExpressEntry
+  #CanadaImmigration #CRS #CanadaPR` (never `#cdnpoli`). Skipped: political debate and partisan figures, alarming
+  unrelated hooks, off-topic money news, document checks and personal advice (the owner is not an RCIC).
+- Questions: "What's your CRS?" was not used. The repo rule (`queued()`) keeps questions off anyone's own case; the
+  questions ask what to explain next or what people notice. Owner's call if he wants it.
+- Keyword call to action ("Comment CRS and we'll reply with the calculator link"): `content/playbook.json`
+  `keyword_cta`, off on Facebook and Instagram. Facebook: Meta's Content Distribution Guidelines, engagement bait
+  (https://transparency.meta.com/features/approach-to-ranking/content-distribution-guidelines/engagement-bait/, read
+  Dec 29, 2026) demote posts that explicitly ask for comments outside the listed calls to action (missing people,
+  fundraising, petitions). Instagram: its @Creators account named "comment a specific word" as engagement bait that
+  can limit recommendations (June 2024, reported by Social Media Today), then said comment/DM lead generation isn't the
+  target; how it tells them apart isn't public. The reply itself is on everywhere comments are handled: a one-word
+  "CRS" or "calculator" comment gets the calculator link and the not-advice line (`classify()`, within MAX_REPLIES).
+- Craft rules (hooks, carousels, captions, A/B tests) live in `content/playbook.json` `craft` as data for the writer.
+- Facts checked on canada.ca on Dec 29, 2026 (page, date modified): apply for permanent residence (2026-11-18), submit
+  a profile (2026-11-18), CRS criteria (2026-11-03), language test (2026-10-16), education assessment (2026-10-16),
+  proof of funds (2026-11-18), rounds of invitations (2026-12-21), category-based selection (2026-11-18), Canadian
+  Experience Class (2026-11-18), Federal Skilled Worker (2026-11-18), Express Entry changes (2026-11-18), paid-advice
+  penalties (2026-10-28).
+
 ## Story posts (owner's plan, Phase 4; built 2026-12-29)
 
 - What: `tools/stories.py`, text in `content/stories/templates.json`, example people in `content/stories/characters.json`.
@@ -337,7 +450,8 @@ Daily rhythm (Toronto time; hourly runs post at :23):
   rounds an example carousel goes out at 10:00 and 16:00 (one a run; Saturdays also the journey); on round days and the
   2 days after, examples and the journey wait, the round's data leads, one round story goes out in the evening (or next
   morning) and forecast vs reality follows. Results can move the example hours per platform (learned.json "story_hours").
-  Instagram's feed gate treats these like any other non-exempt post (one pick a day).
+  They count toward each platform's 6-a-day floor like any other post (#114 removed Instagram's feed gate); they wait in
+  the same moments as the draw-cycle calm (`round_aftermath`, `surprise`), and on round days too (`round_live`).
 - Round story: the example nearest IRCC's cutoff among those who could be in that kind of round, within 40 points and
   never level (IRCC's tie-breaking would decide). Above: "In this example: an invitation" plus the 60-day rule. Below:
   what to check next, with one change scored by the calculator.

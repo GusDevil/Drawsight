@@ -233,8 +233,8 @@ def today_count(entries, prefix, now, text, when):
 
 
 def due(site, at, posted, entries, now, text='message', when='created_time', platform='facebook'):
-    """Story posts due this run (st dicts). `at(h)` is the time to judge slot hour h by (plan(): now, or the slot's hour for
-    Instagram's whole-day pick)."""
+    """Story posts due this run (st dicts). `at(h)` is the time to judge slot hour h by (plan() passes the real time;
+    a caller listing a whole day can pass the slot's hour)."""
     import playbook
     chars, tpl = data()
     cs = chars['characters']
@@ -250,7 +250,7 @@ def due(site, at, posted, entries, now, text='message', when='created_time', pla
         angles = list(tpl['templates']['example_candidate']['angles'])
         combos = [(a, c) for a in angles for c in cs]   # angle-major: back-to-back posts are different people
         seen = set()
-        for h in hours:   # one example a run; Instagram's whole-day pick sees one per slot
+        for h in hours:   # one example a run; a whole-day listing sees one per slot
             t = at(h)
             if t in seen or not any(t.hour in range(x, x + WINDOW) for x in hours): continue
             seen.add(t)
