@@ -60,7 +60,7 @@
     "platform_fit": "The type's starting fit for the platform.",
     "never": "Worry words in a caption remove the candidate; no part of the score counts fear, urgency or comment volume."
   },
-  "worry_words": "\\b(hurry|act now|last chance|don't miss|before it's too late|running out|panic|guaranteed?)\\b",
+  "worry_words": "\\b(hurry|act now|last chance|don't miss|before it's too late|running out|panic|(?<!no )(?<!not )(?<!n't )(?<!of )guaranteed?)\\b",
   "volume": {"daily_floor": 6, "fill_from": 10, "fill_until": 21, "min_gap_minutes": 75,
     "counts": "Every post on the platform that day: pictures, carousels, Reels and alerts. A Story that goes with a feed post is not counted separately.",
     "how": "Owner, 2026-12-28: 'minimum posts are 6 per day', 'in each platform' (replaces the plan's 6-9 Instagram feed posts a week). No fixed daily cap (owner, 2026-12-26; the fatigue guard lowers it only when results show reach per post falling). The usual plan runs as before; while a platform has fewer posts today than the floor's even share of the day so far (fill_from to fill_until, Toronto time) and its last post is at least min_gap_minutes old, the next verified queue post goes out, never the same label twice in a row when another is waiting. Only approved, sourced queue items fill the floor; if they run out it posts fewer, and the content-supply alert asks for more."},
