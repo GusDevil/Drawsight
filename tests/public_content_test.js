@@ -79,7 +79,7 @@ const vm = require('node:vm');
   assert.match(readiness, /noc\.esdc\.gc\.ca\/Search\/AdvancedSearch/);
   assert.match(readiness, /express-entry-process\.html#profile-changes/);
   assert.match(readiness, /Official links on this page were last checked <time datetime="2026-12-19">December 19, 2026<\/time>/);
-  assert.ok(sitemap.includes('https://expressentrydrawsight.com/readiness.html'));
+  assert.ok(sitemap.includes('<loc>https://expressentrydrawsight.com/readiness</loc>'));
   assert.match(processGuide, /check-processing-times\.html/);
   assert.match(fs.readFileSync('site/privacy.html', 'utf8'), /work-hours and proof-of-funds calculators/);
   const readinessWindow = {DS: {}};
@@ -95,7 +95,7 @@ const vm = require('node:vm');
     ['stem-draws.html', 'STEM'], ['trade-draws.html', 'Trades']
   ]) {
     const html = fs.readFileSync(`site/${file}`, 'utf8');
-    const canonical = `https://expressentrydrawsight.com/${file}`;
+    const canonical = `https://expressentrydrawsight.com/${file.replace(/\.html$/, '')}`;
     assert.ok(homepage.includes(`href="${file}"`), `${file}: missing crawlable homepage link`);
     assert.ok(sitemap.includes(`<loc>${canonical}</loc>`), `${file}: missing sitemap entry`);
     assert.ok(html.includes(`rel="canonical" href="${canonical}"`), `${file}: incorrect canonical`);
@@ -118,7 +118,10 @@ const vm = require('node:vm');
   }
   assert.equal(titles.size, 6);
   assert.equal(descriptions.size, 6);
-  assert.equal(JSON.parse(homepage.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@type'], 'WebSite');
+  const homeGraph = JSON.parse(homepage.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+  assert.ok(homeGraph.some(item => item['@type'] === 'WebSite'));
+  const org = homeGraph.find(item => item['@type'] === 'Organization');
+  assert.match(org.description, /Not IRCC or the Government of Canada/);  // the independence line travels with the schema
   const css = fs.readFileSync('site/assets/style.css', 'utf8');
   const colour = name => {
     const match = css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'));
@@ -249,7 +252,7 @@ const vm = require('node:vm');
   assert.match(appSource, /<div class="footer-follow">\$\{followHtml\(\)/, 'footer must carry the follow links');
   assert.match(appSource, /signupHtml\('ft'\)/, 'footer must carry the signup form');
   assert.match(appSource, /<a href="alerts\.html">Email alerts<\/a><\/nav>/);
-  assert.ok(sitemap.includes('https://expressentrydrawsight.com/alerts.html'));
+  assert.ok(sitemap.includes('<loc>https://expressentrydrawsight.com/alerts</loc>'));
   const followWindow = {};
   vm.runInNewContext(appSource, {window: followWindow, location: {pathname: '/forecasts.html', search: ''},
     document: {addEventListener() {}, querySelector: () => null, querySelectorAll: () => []}});

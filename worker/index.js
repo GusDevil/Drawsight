@@ -166,7 +166,8 @@ async function go(request, env, path, ctx) {
   const m = GO_PATH.exec(path);
   if (!m) return Response.redirect(new URL('/', request.url).toString(), 302);
   const [, src, post, page] = m;
-  const target = new URL('/' + page, request.url);
+  // Land on the URL Cloudflare serves (it answers /page.html with a 307 to /page), saving a redirect per click
+  const target = new URL('/' + page.replace(/^index\.html$/, '').replace(/\.html$/, ''), request.url);
   target.search = new URLSearchParams({utm_source: src, utm_medium: 'social', utm_campaign: post}).toString();
   if (env.CARDS && !ROBOT.test(request.headers.get('user-agent') || '')) {
     // shortcut: read-modify-write can drop a click when two land at once; fine at this volume, use a Durable Object if traffic grows

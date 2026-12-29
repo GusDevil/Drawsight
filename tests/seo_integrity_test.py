@@ -87,9 +87,14 @@ class SeoIntegrityTest(unittest.TestCase):
             robots = [m.get("content", "").lower() for m in page.meta if m.get("name") == "robots"]
             if any("noindex" in value for value in robots):
                 continue
-            url = base if path.name == "index.html" else base + path.name
+            # Cloudflare answers /page.html with a 307 to /page, so canonical URLs are the extensionless ones
+            url = base if path.name == "index.html" else base + path.stem
             expected.add(url)
             self.assertEqual(page.canonicals, [url], path.name)
+            og_url = [m.get("content") for m in page.meta if m.get("property") == "og:url"]
+            self.assertEqual(og_url, [url], path.name)
+            self.assertNotRegex("".join(page.schema), r"expressentrydrawsight\.com/[a-z0-9-]+\.html", path.name)
+            self.assertGreaterEqual(len(description := [m.get("content", "") for m in page.meta if m.get("name") == "description"][0]), 50, path.name)
             self.assertEqual(page.titles, 1, path.name)
             self.assertTrue(page.title.strip(), path.name)
             self.assertNotIn(page.title, titles, path.name)
