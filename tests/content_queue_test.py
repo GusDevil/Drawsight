@@ -11,6 +11,9 @@ from work.model_lab.source_monitor import SOURCES
 
 ROOT = Path(__file__).resolve().parent.parent
 QUEUE = json.loads((ROOT / 'content/queue.json').read_text())
+LANG_LINES = {'en': ('not immigration advice', 'in the first comment.', 'first comment'),
+              'fr': ("pas un avis en matière d'immigration", 'dans le premier commentaire.', 'premier commentaire'),
+              'es': ('no es asesoría de inmigración', 'en el primer comentario.', 'primer comentario')}
 
 
 class QueueRules(unittest.TestCase):
@@ -103,9 +106,11 @@ class QueueContent(unittest.TestCase):
         self.assertEqual(len(tags), len(set(tags)))
         for it in QUEUE:
             self.assertTrue(it['caption'].startswith(it['tag'] + '\n'), it['tag'])   # the tag is how repeats are prevented
-            self.assertIn('not immigration advice', it['caption'])
-            self.assertIn('in the first comment.', it['caption'])
-            self.assertNotIn('first comment', ig_caption(it['caption']))
+            advice, comment, gone = LANG_LINES[it.get('lang', 'en')]   # French and Spanish posts carry the same lines in their language
+            self.assertIn(advice, it['caption'], it['tag'])
+            self.assertIn(comment, it['caption'], it['tag'])
+            self.assertNotIn(gone, ig_caption(it['caption']), it['tag'])
+            if it.get('lang'): self.assertTrue(it.get('source_line'), it['tag'])   # the card footer in the post's language
             self.assertTrue(set(it['sources']) <= ids and it['sources'], it['tag'])
             target, _, anchor = it['link'].partition('#')
             self.assertTrue((ROOT / 'site' / target).is_file(), it['tag'])

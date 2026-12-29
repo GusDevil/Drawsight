@@ -134,6 +134,30 @@ SOURCES = (
         "format": "html",
     },
     {
+        "id": "ircc_fee_list",
+        "topic": "IRCC fee list: permanent residence and biometrics fees",
+        "url": "https://ircc.canada.ca/english/information/fees/fees.asp",
+        "format": "html",
+    },
+    {
+        "id": "ircc_pr_fees_2026",
+        "topic": "notice: permanent residence fees increasing on April 30, 2026",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/news/notices/permanent-residence-fees-increasing.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_fraud_online",
+        "topic": "online and telephone immigration scams: what IRCC never does",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/protect-fraud/internet-email-telephone.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_report_fraud",
+        "topic": "how to report immigration fraud or abuse",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/protect-fraud/report-fraud.html",
+        "format": "html",
+    },
+    {
         "id": "ircc_category_consultations_2026",
         "topic": "consultation on 2027 Express Entry categories",
         "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/transparency/consultations/2026-consultations-express-entry-selection.html",

@@ -2007,5 +2007,696 @@
       "bluesky",
       "telegram"
     ]
+  },
+  {
+    "tag": "Express Entry fees in 2026: what a family of 4 pays IRCC",
+    "label": "Guide",
+    "title": "Express Entry fees: what a family pays",
+    "points": [
+      "You and your spouse or partner: $1,590 each",
+      "Each dependent child: $270",
+      "The $1,590 includes the $600 right of permanent residence fee",
+      "Biometrics: $85 for one person, $170 for a family"
+    ],
+    "caption": "Express Entry fees in 2026: what a family of 4 pays IRCC\nBudgeting for 2027? IRCC's fee for an Express Entry application is $1,590 for you and $1,590 for a spouse or partner, which includes the $600 right of permanent residence fee, plus $270 for each dependent child. A couple with two children pays $3,720, plus $170 for the family's biometrics if they need to give them. These fees apply to applications IRCC received on or after April 30, 2026.\nIRCC asks for its fees to be paid to the Receiver General for Canada, and its employees never ask you to deposit money into a personal bank account.\nThe full breakdown and IRCC's fee list are in the first comment.\nSource: IRCC on canada.ca (fee list, fee notice and fraud pages, checked Dec 29, 2026). DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "express-entry-documents.html#fees",
+    "sources": [
+      "ircc_fee_list",
+      "ircc_pr_fees_2026",
+      "ircc_fraud_online"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 5,
+    "topics": [
+      "funds",
+      "documents"
+    ],
+    "evergreen": true,
+    "hook": "$3,720 for a couple with 2 children, before biometrics. Swipe for the breakdown.",
+    "slides": [
+      {
+        "title": "The fees, per person (CAD)",
+        "points": [
+          "You, the principal applicant: $1,590",
+          "Your spouse or partner: $1,590",
+          "Each dependent child: $270",
+          "For applications received on or after April 30, 2026"
+        ]
+      },
+      {
+        "title": "What the $1,590 covers",
+        "points": [
+          "The processing fee",
+          "and the $600 right of permanent residence fee",
+          "Both are in the $1,590, not on top of it"
+        ]
+      },
+      {
+        "title": "Example: a couple with 2 children",
+        "points": [
+          "2 adults: 2 × $1,590 = $3,180",
+          "2 children: 2 × $270 = $540",
+          "Application fees: $3,720",
+          "Biometrics, if needed: $170 for the family"
+        ]
+      },
+      {
+        "title": "Pay only IRCC",
+        "points": [
+          "IRCC asks for fees to be paid to the Receiver General for Canada",
+          "IRCC never asks you to deposit money into a personal bank account",
+          "Processing fees are the same in Canada and around the world"
+        ]
+      }
+    ],
+    "question": "What else would you like broken down before you apply?"
+  },
+  {
+    "tag": "Married to a Canadian citizen or PR? How Express Entry counts your spouse",
+    "label": "Guide",
+    "title": "Married to a Canadian citizen or PR?",
+    "points": [
+      "CRS: you're scored as if you had no spouse or partner",
+      "The same if your spouse is not coming with you",
+      "Proof of funds: your spouse still counts in your family size",
+      "Two rules, two answers: check both"
+    ],
+    "caption": "Married to a Canadian citizen or PR? How Express Entry counts your spouse\nHere's a detail many people miss. For your CRS score, IRCC gives you points as if you had no spouse or partner when they are a Canadian citizen or permanent resident, or when they aren't coming with you. But for proof of funds, IRCC says you must include your spouse or partner and dependent children in your family size, even if they are citizens or permanent residents, and even if they aren't coming.\nHow each part of the CRS works, and IRCC's links, are in the first comment.\nSource: IRCC on canada.ca (CRS criteria and proof of funds pages, checked Dec 29, 2026). DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "how-to-calculate-crs.html#four-parts",
+    "sources": [
+      "ircc_crs_criteria",
+      "ircc_proof_of_funds"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 5,
+    "topics": [
+      "crs",
+      "funds"
+    ],
+    "evergreen": true,
+    "hook": "One spouse, two different rules. Swipe to see which applies where.",
+    "slides": [
+      {
+        "title": "In your CRS score",
+        "points": [
+          "If your spouse or partner is a Canadian citizen or PR",
+          "or isn't coming with you to Canada",
+          "IRCC gives you points as if you had no spouse"
+        ]
+      },
+      {
+        "title": "What that changes",
+        "points": [
+          "Core points: up to 570, the column without a spouse",
+          "With a scored spouse: up to 530",
+          "plus up to 40 from your spouse or partner"
+        ]
+      },
+      {
+        "title": "In proof of funds",
+        "points": [
+          "Your spouse or partner and dependent children count",
+          "even if they are Canadian citizens or PRs",
+          "even if they are not coming with you",
+          "Only if you need to show funds at all"
+        ]
+      }
+    ],
+    "question": "Did you know these two rules were different?"
+  },
+  {
+    "tag": "Your spouse's CRS points: where the 40 points come from",
+    "label": "Guide",
+    "title": "Your spouse's CRS points: up to 40",
+    "points": [
+      "Education: up to 10 points",
+      "Language: up to 20 points, 5 per ability",
+      "Canadian work experience: up to 10 points",
+      "Only if they're coming with you and aren't a Canadian citizen or PR"
+    ],
+    "caption": "Your spouse's CRS points: where the 40 points come from\nIf your spouse or partner is coming with you, their education, language and Canadian work experience can add up to 40 CRS points: up to 10 for education, 20 for their first official language (5 per ability) and 10 for Canadian work experience. Swipe for every level in IRCC's tables.\nYour own points, part by part, are in the first comment.\nSource: IRCC on canada.ca (CRS criteria page, checked Dec 29, 2026). DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "how-to-calculate-crs.html#four-parts",
+    "sources": [
+      "ircc_crs_criteria"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "crs"
+    ],
+    "evergreen": true,
+    "hook": "Up to 40 points from your spouse or partner. Swipe for IRCC's tables.",
+    "slides": [
+      {
+        "title": "Education (up to 10)",
+        "points": [
+          "Less than high school: 0",
+          "High school: 2",
+          "One-year program: 6",
+          "Two-year program: 7"
+        ]
+      },
+      {
+        "title": "Education, continued",
+        "points": [
+          "Bachelor's or 3+ year program: 8",
+          "Two or more credentials, one of 3+ years: 9",
+          "Master's or professional degree: 10",
+          "Doctorate (PhD): 10"
+        ]
+      },
+      {
+        "title": "Language, per ability (up to 20)",
+        "points": [
+          "CLB 4 or less: 0",
+          "CLB 5 or 6: 1",
+          "CLB 7 or 8: 3",
+          "CLB 9 or more: 5"
+        ]
+      },
+      {
+        "title": "Canadian work experience (up to 10)",
+        "points": [
+          "Less than 1 year: 0",
+          "1 year: 5 · 2 years: 7",
+          "3 years: 8 · 4 years: 9",
+          "5 years or more: 10"
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "Quiz: the most CRS points a spouse's factors can add",
+    "label": "Quiz",
+    "title": "The most CRS points your spouse's education, language and Canadian work can add?",
+    "points": [
+      "A. 10",
+      "B. 20",
+      "C. 40",
+      "D. 50"
+    ],
+    "caption": "Quiz: the most CRS points a spouse's factors can add\nThe most CRS points your spouse's education, language and Canadian work can add?\nA. 10\nB. 20\nC. 40\nD. 50\nSwipe for the answer.\nSource: IRCC on canada.ca (CRS criteria page, checked Dec 29, 2026). The full guide is in the first comment.\nDrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "how-to-calculate-crs.html#four-parts",
+    "sources": [
+      "ircc_crs_criteria"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "crs"
+    ],
+    "evergreen": true,
+    "options": [
+      "10",
+      "20",
+      "40",
+      "50"
+    ],
+    "answer": 2,
+    "platforms": [
+      "facebook",
+      "instagram",
+      "threads",
+      "bluesky",
+      "telegram"
+    ],
+    "explanation": "40: up to 10 for education, 20 for language and 10 for Canadian work experience."
+  },
+  {
+    "tag": "Myth: a spouse who is a Canadian PR adds to your CRS score",
+    "label": "Myth or fact",
+    "title": "Myth: a Canadian PR spouse adds CRS points",
+    "points": [
+      "Fact: IRCC scores you as if you had no spouse",
+      "when your spouse is a Canadian citizen or PR",
+      "or when they aren't coming with you",
+      "Then the column without a spouse applies"
+    ],
+    "caption": "Myth: a spouse who is a Canadian PR adds to your CRS score\nFact: when your spouse or partner is a Canadian citizen or permanent resident, or isn't coming with you to Canada, IRCC gives you CRS points as if you had no spouse or partner. Their education, language and work don't add spouse points, and your own points use the column without a spouse.\nHow the four parts of the CRS add up is in the first comment.\nSource: IRCC on canada.ca (CRS criteria page, checked Dec 29, 2026). DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "how-to-calculate-crs.html#four-parts",
+    "sources": [
+      "ircc_crs_criteria"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "crs"
+    ],
+    "evergreen": true
+  },
+  {
+    "tag": "Asked to pay \"IRCC\" into a personal bank account? It's a scam",
+    "label": "Stay safe",
+    "title": "Asked to pay into a personal account?",
+    "points": [
+      "IRCC employees never ask you to deposit money into a personal bank account",
+      "or to send money through a private money transfer service",
+      "IRCC fees are paid to the Receiver General for Canada",
+      "IRCC: no one can promise you a job or a visa to Canada"
+    ],
+    "caption": "Asked to pay \"IRCC\" into a personal bank account? It's a scam\nIRCC says its employees will never ask you to deposit money into a personal bank account, send money through a private money transfer service, threaten you or offer special deals to people who want to immigrate. IRCC asks for its fees to be paid to the Receiver General for Canada. And IRCC says no one can promise you a job or a visa to Canada.\nIRCC's full list of warning signs is in the first comment.\nSource: IRCC on canada.ca (online and telephone scams page, checked Dec 29, 2026). DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "immigration-scams.html#signs",
+    "sources": [
+      "ircc_fraud_online"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 5,
+    "topics": [
+      "scams"
+    ],
+    "evergreen": true
+  },
+  {
+    "tag": "An email \"from IRCC\" asking for your bank details or password? Read this",
+    "label": "Stay safe",
+    "title": "An email asking for your details?",
+    "points": [
+      "IRCC: \"We will never send you an email asking for your private information\"",
+      "IRCC never contacts you from Gmail, Yahoo or Hotmail",
+      "Warning signs: \"Dear customer\", or a message that is only an image",
+      "IRCC never asks for payment by telephone"
+    ],
+    "caption": "An email \"from IRCC\" asking for your bank details or password? Read this\nScam emails often look official. IRCC says it will never send you an email asking for your private information, and its employees never use free email services such as Hotmail, Gmail or Yahoo Mail to contact you. Other warning signs IRCC lists: a standard greeting like \"Dear customer\", an email you didn't expect, or a message that is an image instead of text.\nHow to spot scams and check a representative is in the first comment.\nSource: IRCC on canada.ca (online and telephone scams page, checked Dec 29, 2026). DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "immigration-scams.html#signs",
+    "sources": [
+      "ircc_fraud_online"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "scams"
+    ],
+    "evergreen": true
+  },
+  {
+    "tag": "Shared your details with a scammer? Where to report it in Canada",
+    "label": "Stay safe",
+    "title": "Scammed? Where to report it",
+    "points": [
+      "Online, phone or text scams: the Canadian Anti-Fraud Centre",
+      "Gave personal or financial details by mistake: police or the RCMP",
+      "Immigration fraud: the CBSA's Border Watch Line",
+      "A dishonest representative: report them to IRCC"
+    ],
+    "caption": "Shared your details with a scammer? Where to report it in Canada\nIf a scam reached you, IRCC lists where to report it: online, phone or text scams to the Canadian Anti-Fraud Centre, immigration fraud to the Canada Border Services Agency's Border Watch Line, and a dishonest representative to IRCC. If you gave your personal or financial information by mistake, IRCC says to contact your local police or the RCMP.\nIRCC's reporting links are in the first comment.\nSource: IRCC on canada.ca (report fraud page, checked Dec 29, 2026). DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "immigration-scams.html#report",
+    "sources": [
+      "ircc_report_fraud"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 4,
+    "topics": [
+      "scams"
+    ],
+    "evergreen": true
+  },
+  {
+    "tag": "Express Entry in 2026: the rule changes to know going into 2027",
+    "label": "What's changed",
+    "title": "2026: the rule changes to know",
+    "points": [
+      "Nov 3: new Labour Market Integration factor in the CRS",
+      "Nov 3: job offer points are back: 50, 70 or 100, no LMIA needed",
+      "Nov 17: changes to the researchers category",
+      "Apr 30: permanent residence fees went up"
+    ],
+    "caption": "Express Entry in 2026: the rule changes to know going into 2027\n2026 changed Express Entry more than most years. From November 3, IRCC added a Labour Market Integration factor to the CRS and brought back job offer points for high-wage occupations (50, 70 or 100), with no LMIA needed; you get points for Canadian work experience or a qualifying job offer, not both. Researchers category rules changed on November 17. And permanent residence fees rose for applications received from April 30.\nEvery change, with IRCC's links, is in the first comment.\nSource: IRCC on canada.ca (Express Entry changes page and fee notice, checked Dec 29, 2026). DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "whats-changed.html#in-effect",
+    "sources": [
+      "ircc_express_entry_changes",
+      "ircc_crs_criteria",
+      "ircc_pr_fees_2026"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 6,
+    "topics": [
+      "changes",
+      "crs"
+    ],
+    "until": "2027-01-31",
+    "hook": "4 changes from 2026 that shape your 2027. Swipe through them.",
+    "slides": [
+      {
+        "title": "Nov 3: a new CRS factor",
+        "points": [
+          "Labour Market Integration: up to 150 points",
+          "Points for Canadian work experience or a qualifying job offer",
+          "not both"
+        ]
+      },
+      {
+        "title": "Nov 3: job offers",
+        "points": [
+          "Job offer points are back: 50, 70 or 100",
+          "for offers in high-wage occupations",
+          "No LMIA needed for points",
+          "An LMIA adds no extra points"
+        ]
+      },
+      {
+        "title": "Nov 17: researchers",
+        "points": [
+          "Stipends and grants can count for professors and lecturers (NOC 41200)",
+          "Teaching and research assistant work (NOC 41201) no longer counts for that category"
+        ]
+      },
+      {
+        "title": "Apr 30: fees",
+        "points": [
+          "Right of permanent residence fee: $575 to $600",
+          "For applications received on or after April 30, 2026"
+        ]
+      }
+    ],
+    "question": "Which of these changes affects you most?"
+  },
+  {
+    "tag": "New year, new age: how a birthday changes your CRS points",
+    "label": "Guide",
+    "title": "A birthday can change your CRS points",
+    "points": [
+      "Age points peak from 20 to 29: 110, or 100 with a spouse",
+      "At 30: 105, or 95 with a spouse",
+      "They drop each year after that, to 0 at 45",
+      "Recalculate your score after each birthday"
+    ],
+    "caption": "New year, new age: how a birthday changes your CRS points\nTurning 30 or older in 2027? CRS age points peak from 20 to 29 (110 points, or 100 with a spouse or partner) and drop with each birthday after that: 105 at 30, 77 at 35, 50 at 40 and 0 at 45, in the column without a spouse. Swipe for every age in IRCC's table.\nThe free CRS calculator, to check your own points, is in the first comment.\nSource: IRCC on canada.ca (CRS criteria page, checked Dec 29, 2026). DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "calculator.html",
+    "sources": [
+      "ircc_crs_criteria"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 4,
+    "topics": [
+      "crs",
+      "timing"
+    ],
+    "evergreen": true,
+    "hook": "From 30, every birthday costs CRS points. Swipe for your age.",
+    "slides": [
+      {
+        "title": "Ages 30 to 33",
+        "points": [
+          "30: 105, or 95 with a spouse",
+          "31: 99, or 90 with a spouse",
+          "32: 94, or 85 with a spouse",
+          "33: 88, or 80 with a spouse"
+        ]
+      },
+      {
+        "title": "Ages 34 to 37",
+        "points": [
+          "34: 83, or 75 with a spouse",
+          "35: 77, or 70 with a spouse",
+          "36: 72, or 65 with a spouse",
+          "37: 66, or 60 with a spouse"
+        ]
+      },
+      {
+        "title": "Ages 38 to 41",
+        "points": [
+          "38: 61, or 55 with a spouse",
+          "39: 55, or 50 with a spouse",
+          "40: 50, or 45 with a spouse",
+          "41: 39, or 35 with a spouse"
+        ]
+      },
+      {
+        "title": "Ages 42 to 45",
+        "points": [
+          "42: 28, or 25 with a spouse",
+          "43: 17, or 15 with a spouse",
+          "44: 6, or 5 with a spouse",
+          "45 or older: 0"
+        ]
+      }
+    ],
+    "question": "How old will you be at 2027's first round?"
+  },
+  {
+    "tag": "Myth: only family members coming with you count for proof of funds",
+    "label": "Myth or fact",
+    "title": "Myth: only people coming with you count",
+    "points": [
+      "Fact: your spouse or partner and dependent children count",
+      "even if they aren't coming to Canada with you",
+      "even if they are Canadian citizens or PRs",
+      "Family of 3: $23,360 · family of 4: $28,362"
+    ],
+    "caption": "Myth: only family members coming with you count for proof of funds\nFact: for Express Entry proof of funds, IRCC says you must include your spouse or common-law partner and dependent children in your family size even if they're Canadian citizens or permanent residents, and even if they aren't coming to Canada with you. For a family of three that's $23,360, and $28,362 for four (IRCC's table, updated July 7, 2025).\nThe full table and what counts are in the first comment.\nSource: IRCC on canada.ca (proof of funds page, checked Dec 29, 2026). DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "proof-of-funds.html#amounts",
+    "sources": [
+      "ircc_proof_of_funds"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "funds"
+    ],
+    "evergreen": true
+  },
+  {
+    "tag": "Frais d'Entrée express en 2026 : combien paie une famille",
+    "label": "Guide",
+    "title": "Frais d'Entrée express : combien paie une famille",
+    "points": [
+      "Vous et votre époux ou conjoint de fait : 1 590 $ chacun",
+      "Chaque enfant à charge : 270 $",
+      "Les 1 590 $ incluent les frais de 600 $ relatifs au droit de résidence permanente",
+      "Biométrie : 85 $ par personne, 170 $ pour une famille"
+    ],
+    "caption": "Frais d'Entrée express en 2026 : combien paie une famille\nVous préparez votre budget pour 2027 ? Les frais d'une demande Entrée express sont de 1 590 $ pour vous et de 1 590 $ pour votre époux ou conjoint de fait, ce qui inclut les frais de 600 $ relatifs au droit de résidence permanente, plus 270 $ par enfant à charge. Un couple avec deux enfants paie 3 720 $, plus 170 $ pour la biométrie de la famille si elle est requise. Ces frais s'appliquent aux demandes reçues à partir du 30 avril 2026.\nIRCC demande que ses frais soient payés au receveur général du Canada, et ses employés ne vous demandent jamais de déposer de l'argent dans un compte bancaire personnel.\nLe guide complet (en anglais) et les liens officiels d'IRCC se trouvent dans le premier commentaire.\nSource : IRCC sur canada.ca (liste des frais et page sur la fraude, vérifié le 29 décembre 2026). DrawSight est indépendant : ni IRCC, ni le gouvernement du Canada, et pas un avis en matière d'immigration.",
+    "link": "express-entry-documents.html#fees",
+    "sources": [
+      "ircc_fee_list",
+      "ircc_pr_fees_2026",
+      "ircc_fraud_online"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "funds",
+      "documents",
+      "french"
+    ],
+    "evergreen": true,
+    "lang": "fr",
+    "source_line": "Source : IRCC, vérifié le 29 déc. 2026. Pas un avis en immigration."
+  },
+  {
+    "tag": "Marié à un citoyen canadien ou à un résident permanent ? Ce que ça change pour Entrée express",
+    "label": "Guide",
+    "title": "Époux citoyen canadien ou résident permanent ?",
+    "points": [
+      "SCG : vos points sont calculés comme si vous n'aviez pas d'époux",
+      "Même chose si votre époux ne vient pas avec vous",
+      "Preuve de fonds : votre époux compte quand même dans votre famille",
+      "Deux règles, deux réponses"
+    ],
+    "caption": "Marié à un citoyen canadien ou à un résident permanent ? Ce que ça change pour Entrée express\nUn détail que beaucoup ignorent. Pour votre note au Système de classement global (SCG), IRCC vous accorde des points comme si vous n'aviez pas d'époux ou de conjoint de fait lorsqu'il est citoyen canadien ou résident permanent, ou lorsqu'il ne vient pas au Canada avec vous. Mais pour la preuve de fonds, IRCC précise que vous devez inclure votre époux ou conjoint de fait et vos enfants à charge, même s'ils sont citoyens canadiens ou résidents permanents, et même s'ils ne viennent pas avec vous.\nLe guide complet (en anglais) et les liens officiels d'IRCC se trouvent dans le premier commentaire.\nSource : IRCC sur canada.ca (critères du SCG et preuve de fonds, vérifié le 29 décembre 2026). DrawSight est indépendant : ni IRCC, ni le gouvernement du Canada, et pas un avis en matière d'immigration.",
+    "link": "how-to-calculate-crs.html#four-parts",
+    "sources": [
+      "ircc_crs_criteria",
+      "ircc_proof_of_funds"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "crs",
+      "funds",
+      "french"
+    ],
+    "evergreen": true,
+    "lang": "fr",
+    "source_line": "Source : IRCC, vérifié le 29 déc. 2026. Pas un avis en immigration."
+  },
+  {
+    "tag": "On vous demande de payer « IRCC » dans un compte personnel ? C'est une fraude",
+    "label": "Stay safe",
+    "title": "Payer dans un compte personnel ?",
+    "points": [
+      "IRCC ne vous demandera jamais de déposer de l'argent dans un compte bancaire personnel",
+      "ni d'envoyer de l'argent par un service privé de transfert",
+      "Les frais d'IRCC sont payés au receveur général du Canada",
+      "Personne ne peut vous garantir un emploi ou un visa pour le Canada"
+    ],
+    "caption": "On vous demande de payer « IRCC » dans un compte personnel ? C'est une fraude\nIRCC indique que ses employés ne vous demanderont jamais de déposer de l'argent dans un compte bancaire personnel, d'envoyer de l'argent par un service privé de transfert, de vous menacer ou de vous proposer des offres spéciales pour immigrer. Les frais d'IRCC sont payés au receveur général du Canada, et personne ne peut vous garantir un emploi ou un visa.\nLe guide complet (en anglais) et les liens officiels d'IRCC se trouvent dans le premier commentaire.\nSource : IRCC sur canada.ca (page sur les escroqueries en ligne et par téléphone, vérifié le 29 décembre 2026). DrawSight est indépendant : ni IRCC, ni le gouvernement du Canada, et pas un avis en matière d'immigration.",
+    "link": "immigration-scams.html#signs",
+    "sources": [
+      "ircc_fraud_online"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "scams",
+      "french"
+    ],
+    "evergreen": true,
+    "lang": "fr",
+    "source_line": "Source : IRCC, vérifié le 29 déc. 2026. Pas un avis en immigration."
+  },
+  {
+    "tag": "Preuve de fonds Entrée express : combien faut-il en 2026 ?",
+    "label": "Guide",
+    "title": "Preuve de fonds : combien faut-il ?",
+    "points": [
+      "1 personne : 15 263 $ · 2 personnes : 19 001 $",
+      "3 personnes : 23 360 $ · 4 personnes : 28 362 $",
+      "Pas requise pour la catégorie de l'expérience canadienne",
+      "L'argent emprunté et les capitaux immobiliers ne comptent pas"
+    ],
+    "caption": "Preuve de fonds Entrée express : combien faut-il en 2026 ?\nLes candidats du Programme des travailleurs qualifiés (fédéral) et du Programme des travailleurs de métiers spécialisés (fédéral) doivent prouver des fonds : 15 263 $ pour une personne et 28 362 $ pour une famille de quatre, selon le tableau d'IRCC mis à jour le 7 juillet 2025. Ce n'est pas requis pour la catégorie de l'expérience canadienne, ni si vous êtes autorisé à travailler au Canada et avez une offre d'emploi valide. Votre époux et vos enfants à charge comptent, même s'ils ne viennent pas.\nLe guide complet (en anglais) et les liens officiels d'IRCC se trouvent dans le premier commentaire.\nSource : IRCC sur canada.ca (page sur la preuve de fonds, vérifié le 29 décembre 2026). DrawSight est indépendant : ni IRCC, ni le gouvernement du Canada, et pas un avis en matière d'immigration.",
+    "link": "proof-of-funds.html#amounts",
+    "sources": [
+      "ircc_proof_of_funds"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "funds",
+      "french"
+    ],
+    "evergreen": true,
+    "lang": "fr",
+    "source_line": "Source : IRCC, vérifié le 29 déc. 2026. Pas un avis en immigration."
+  },
+  {
+    "tag": "Tarifas de Express Entry en 2026: cuánto paga una familia",
+    "label": "Guide",
+    "title": "Tarifas de Express Entry: cuánto paga una familia",
+    "points": [
+      "Usted y su cónyuge o pareja: $1,590 CAD cada uno",
+      "Cada hijo dependiente: $270",
+      "Los $1,590 incluyen la tarifa de $600 por el derecho de residencia permanente",
+      "Biometría: $85 por persona, $170 por familia"
+    ],
+    "caption": "Tarifas de Express Entry en 2026: cuánto paga una familia\n¿Planificando su presupuesto para 2027? La tarifa de una solicitud de Express Entry es de $1,590 CAD para usted y $1,590 para su cónyuge o pareja, e incluye la tarifa de $600 por el derecho de residencia permanente, más $270 por cada hijo dependiente. Una pareja con dos hijos paga $3,720, más $170 por la biometría de la familia si la necesitan. Estas tarifas aplican a solicitudes recibidas desde el 30 de abril de 2026.\nIRCC pide que sus tarifas se paguen al Receiver General for Canada, y sus empleados nunca le piden depositar dinero en una cuenta bancaria personal.\nLa guía completa (en inglés) y los enlaces oficiales de IRCC están en el primer comentario.\nFuente: IRCC en canada.ca (lista de tarifas y página de fraude, revisado el 29 de diciembre de 2026; IRCC publica en inglés y francés, traducción de DrawSight). DrawSight es independiente: no es IRCC ni el Gobierno de Canadá, y no es asesoría de inmigración.",
+    "link": "express-entry-documents.html#fees",
+    "sources": [
+      "ircc_fee_list",
+      "ircc_pr_fees_2026",
+      "ircc_fraud_online"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "funds",
+      "documents"
+    ],
+    "evergreen": true,
+    "lang": "es",
+    "source_line": "Fuente: IRCC, revisado el 29 dic. 2026. No es asesoría migratoria."
+  },
+  {
+    "tag": "¿Casado con un ciudadano o residente permanente de Canadá? Así cuenta su cónyuge en Express Entry",
+    "label": "Guide",
+    "title": "¿Su cónyuge es ciudadano o residente de Canadá?",
+    "points": [
+      "CRS: le dan puntos como si no tuviera cónyuge",
+      "Lo mismo si su cónyuge no viene con usted",
+      "Fondos: su cónyuge sí cuenta en el tamaño de su familia",
+      "Dos reglas, dos respuestas"
+    ],
+    "caption": "¿Casado con un ciudadano o residente permanente de Canadá? Así cuenta su cónyuge en Express Entry\nUn detalle que muchos pasan por alto. Para su puntaje CRS, IRCC le da puntos como si no tuviera cónyuge o pareja cuando esa persona es ciudadana canadiense o residente permanente, o cuando no viene con usted a Canadá. Pero para la prueba de fondos, IRCC dice que debe incluir a su cónyuge o pareja y a sus hijos dependientes, aunque sean ciudadanos o residentes permanentes, y aunque no vengan con usted.\nLa guía completa (en inglés) y los enlaces oficiales de IRCC están en el primer comentario.\nFuente: IRCC en canada.ca (criterios del CRS y prueba de fondos, revisado el 29 de diciembre de 2026; IRCC publica en inglés y francés, traducción de DrawSight). DrawSight es independiente: no es IRCC ni el Gobierno de Canadá, y no es asesoría de inmigración.",
+    "link": "how-to-calculate-crs.html#four-parts",
+    "sources": [
+      "ircc_crs_criteria",
+      "ircc_proof_of_funds"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "crs",
+      "funds"
+    ],
+    "evergreen": true,
+    "lang": "es",
+    "source_line": "Fuente: IRCC, revisado el 29 dic. 2026. No es asesoría migratoria."
+  },
+  {
+    "tag": "¿Le piden pagar a \"IRCC\" en una cuenta personal? Es una estafa",
+    "label": "Stay safe",
+    "title": "¿Le piden pagar en una cuenta personal?",
+    "points": [
+      "IRCC nunca le pide depositar dinero en una cuenta bancaria personal",
+      "ni enviar dinero por un servicio privado de transferencias",
+      "Las tarifas de IRCC se pagan al Receiver General for Canada",
+      "Nadie puede garantizarle un empleo o una visa para Canadá"
+    ],
+    "caption": "¿Le piden pagar a \"IRCC\" en una cuenta personal? Es una estafa\nIRCC dice que sus empleados nunca le pedirán depositar dinero en una cuenta bancaria personal, enviar dinero por un servicio privado de transferencias, amenazarle ni ofrecer ofertas especiales para inmigrar. Las tarifas de IRCC se pagan al Receiver General for Canada, y nadie puede garantizarle un empleo o una visa.\nLa guía completa (en inglés) y los enlaces oficiales de IRCC están en el primer comentario.\nFuente: IRCC en canada.ca (página de estafas en línea y por teléfono, revisado el 29 de diciembre de 2026; IRCC publica en inglés y francés, traducción de DrawSight). DrawSight es independiente: no es IRCC ni el Gobierno de Canadá, y no es asesoría de inmigración.",
+    "link": "immigration-scams.html#signs",
+    "sources": [
+      "ircc_fraud_online"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "scams"
+    ],
+    "evergreen": true,
+    "lang": "es",
+    "source_line": "Fuente: IRCC, revisado el 29 dic. 2026. No es asesoría migratoria."
+  },
+  {
+    "tag": "Prueba de fondos de Express Entry: cuánto necesita en 2026",
+    "label": "Guide",
+    "title": "Prueba de fondos: cuánto necesita",
+    "points": [
+      "1 persona: $15,263 · 2 personas: $19,001",
+      "3 personas: $23,360 · 4 personas: $28,362",
+      "No se pide en la Canadian Experience Class",
+      "El dinero prestado y el valor de una propiedad no cuentan"
+    ],
+    "caption": "Prueba de fondos de Express Entry: cuánto necesita en 2026\nLos candidatos de Federal Skilled Worker y Federal Skilled Trades deben demostrar fondos: $15,263 CAD para una persona y $28,362 para una familia de cuatro, según la tabla de IRCC actualizada el 7 de julio de 2025. No se pide en la Canadian Experience Class, ni si usted tiene autorización para trabajar en Canadá y una oferta de empleo válida. Su cónyuge e hijos dependientes cuentan aunque no vengan.\nLa guía completa (en inglés) y los enlaces oficiales de IRCC están en el primer comentario.\nFuente: IRCC en canada.ca (página de prueba de fondos, revisado el 29 de diciembre de 2026; IRCC publica en inglés y francés, traducción de DrawSight). DrawSight es independiente: no es IRCC ni el Gobierno de Canadá, y no es asesoría de inmigración.",
+    "link": "proof-of-funds.html#amounts",
+    "sources": [
+      "ircc_proof_of_funds"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "funds"
+    ],
+    "evergreen": true,
+    "lang": "es",
+    "source_line": "Fuente: IRCC, revisado el 29 dic. 2026. No es asesoría migratoria."
   }
 ]
