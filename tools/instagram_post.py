@@ -103,7 +103,12 @@ def finish(ig, token, container, wait, tries):
         time.sleep(wait)
     else:
         raise RuntimeError('Instagram took too long to process the media.')
-    return graph('POST', f'{ig}/media_publish', token, creation_id=container)['id']
+    for attempt in range(6):   # a FINISHED container can still answer 'Media ID is not available' (code 9007) for a few seconds
+        try:
+            return graph('POST', f'{ig}/media_publish', token, creation_id=container)['id']
+        except RuntimeError as e:
+            if 'code 9007' not in str(e) or attempt == 5: raise
+            time.sleep(max(wait, 5))
 
 
 def ig_comment_actions(comments, username):
