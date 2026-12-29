@@ -2698,5 +2698,331 @@
     "evergreen": true,
     "lang": "es",
     "source_line": "Fuente: IRCC, revisado el 29 dic. 2026. No es asesoría migratoria."
+  },
+  {
+    "tag": "2026 in Express Entry: 73 rounds, 168,227 invitations, and where each cutoff landed",
+    "label": "Year in review",
+    "title": "2026 in Express Entry",
+    "points": [
+      "73 rounds from January 5 to December 17",
+      "168,227 invitations to apply",
+      "Most invitations: French-language proficiency (69,500)",
+      "Most rounds: Provincial Nominee Program (23)"
+    ],
+    "caption": "2026 in Express Entry: 73 rounds, 168,227 invitations, and where each cutoff landed\nIRCC's published rounds for 2026, January 5 to December 17:\n- 73 rounds and 168,227 invitations to apply\n- French-language proficiency: 14 rounds, 69,500 invitations, cutoffs 382 to 435\n- Canadian Experience Class: 19 rounds, 63,750 invitations, cutoffs 507 to 550\n- Provincial Nominee Program: 23 rounds, 13,530 invitations, cutoffs 673 to 805\n- Healthcare and social services: 3 rounds, 11,500 invitations, cutoffs 467 to 475\n- Trades: 2 rounds, 6,500 invitations, cutoffs 476 to 477\n- Also: senior managers 1,000 invitations, physicians 891, STEM 600, researchers 500, transport 450 and skilled military recruits 6\nA cutoff only compares candidates in the same kind of round. Save this for the year ahead.\nEvery 2026 round, kind by kind, is in the first comment.\nSource: IRCC rounds of invitations on canada.ca (checked Dec 29, 2026). DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "explore.html",
+    "sources": [
+      "ircc_rounds_page",
+      "ircc_rounds_complete",
+      "ircc_crs_criteria"
+    ],
+    "after": "2026-12-31",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 6,
+    "topics": [
+      "timing",
+      "french",
+      "cec",
+      "pnp"
+    ],
+    "until": "2027-01-02",
+    "extra": true,
+    "at": 12,
+    "hook": "73 rounds and 168,227 invitations, January 5 to December 17. Swipe for each kind of round.",
+    "slides": [
+      {
+        "title": "The year in numbers",
+        "points": [
+          "73 rounds, January 5 to December 17",
+          "168,227 invitations to apply",
+          "Largest round: 8,500 (French, February 6)",
+          "Most rounds: Provincial Nominee Program (23)"
+        ]
+      },
+      {
+        "title": "French-language proficiency",
+        "points": [
+          "14 rounds",
+          "69,500 invitations, the most of any kind",
+          "Cutoffs from 382 to 435"
+        ]
+      },
+      {
+        "title": "Canadian Experience Class",
+        "points": [
+          "19 rounds",
+          "63,750 invitations",
+          "Cutoffs from 507 to 550"
+        ]
+      },
+      {
+        "title": "Provincial Nominee Program",
+        "points": [
+          "23 rounds",
+          "13,530 invitations",
+          "Cutoffs from 673 to 805",
+          "A nomination adds 600 CRS points"
+        ]
+      },
+      {
+        "title": "Healthcare and trades",
+        "points": [
+          "Healthcare and social services: 3 rounds, 11,500 invitations, cutoffs 467 to 475",
+          "Trades: 2 rounds, 6,500 invitations, cutoffs 476 to 477"
+        ]
+      },
+      {
+        "title": "STEM, transport and researchers",
+        "points": [
+          "STEM: 1 round, 600 invitations, cutoff 547",
+          "Transport: 2 rounds, 450 invitations, cutoffs 470 to 477",
+          "Researchers: 1 round, 500 invitations, cutoff 518"
+        ]
+      },
+      {
+        "title": "Physicians, senior managers, military",
+        "points": [
+          "Physicians: 3 rounds, 891 invitations, cutoffs 169 to 223",
+          "Senior managers: 3 rounds, 1,000 invitations, cutoffs 389 to 429",
+          "Skilled military recruits: 2 rounds, 6 invitations, cutoffs 367 to 368"
+        ]
+      },
+      {
+        "title": "Reading these numbers",
+        "points": [
+          "A cutoff compares candidates in the same kind of round only",
+          "Each round has its own size and cutoff",
+          "Every round is listed on IRCC's rounds page"
+        ]
+      }
+    ],
+    "question": "Which kind of round would you like us to look at more closely in 2027?",
+    "platforms": [
+      "facebook",
+      "instagram",
+      "threads",
+      "bluesky",
+      "telegram"
+    ]
+  },
+  {
+    "tag": "IRCC will never ask you to pay with gift cards or prepaid credit cards",
+    "label": "Stay safe",
+    "title": "How IRCC will never ask you to pay",
+    "points": [
+      "Gift cards or prepaid credit cards",
+      "Western Union, MoneyGram or similar services",
+      "Any payment by telephone",
+      "IRCC fees are paid online, following IRCC's instructions"
+    ],
+    "caption": "IRCC will never ask you to pay with gift cards or prepaid credit cards\nIRCC says its employees will never ask you to pay with prepaid credit cards, Western Union, MoneyGram, gift cards or similar services, and IRCC will never ask you for any sort of payment by telephone. Its employees also won't threaten to arrest or deport you over unpaid fees. IRCC accepts payment online, following the instructions on its website.\nHow to spot scams and report them, with IRCC's links, is in the first comment.\nSource: IRCC on canada.ca (Fraud targeting newcomers and Online and telephone immigration scams pages, checked Dec 29, 2026). DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "immigration-scams.html#signs",
+    "sources": [
+      "ircc_fraud_newcomers",
+      "ircc_fraud_online"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "scams"
+    ],
+    "evergreen": true,
+    "platforms": [
+      "facebook",
+      "instagram",
+      "threads",
+      "bluesky",
+      "telegram"
+    ]
+  },
+  {
+    "tag": "A brother or sister in Canada can add 15 CRS points: who counts",
+    "label": "Guide",
+    "title": "A brother or sister in Canada: 15 CRS points",
+    "points": [
+      "Up to 15 additional points",
+      "Your brother or sister is 18 or older",
+      "A Canadian citizen or permanent resident",
+      "Living in Canada"
+    ],
+    "caption": "A brother or sister in Canada can add 15 CRS points: who counts\nIRCC's CRS criteria give up to 15 additional points for a brother or sister living in Canada who is 18 or older and a Canadian citizen or permanent resident. It sits with the other additional points: French-language skills (up to 50) and a provincial or territorial nomination (600).\nThe full list of additional points, with IRCC's links, is in the first comment.\nSource: IRCC on canada.ca (CRS criteria page, checked Dec 29, 2026). DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+    "link": "how-to-calculate-crs.html#additional-points",
+    "sources": [
+      "ircc_crs_criteria"
+    ],
+    "after": "2026-12-29",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "crs"
+    ],
+    "evergreen": true,
+    "platforms": [
+      "facebook",
+      "instagram",
+      "threads",
+      "bluesky",
+      "telegram"
+    ]
+  },
+  {
+    "tag": "Janvier : 5 points à vérifier dans votre profil Entrée express avant les premières rondes de 2027",
+    "label": "Checklist",
+    "title": "Janvier : 5 points à vérifier",
+    "points": [
+      "Résultats de test de langue : moins de 2 ans",
+      "Catégorie français : NCLC 7 dans les 4 compétences",
+      "Points SCG pour le français : 25 ou 50",
+      "Preuve de fonds : qui doit la fournir"
+    ],
+    "caption": "Janvier : 5 points à vérifier dans votre profil Entrée express avant les premières rondes de 2027\nCinq points à vérifier sur canada.ca avant les premières rondes d'Entrée express de 2027 :\n1. Test de langue : vos résultats doivent dater de moins de 2 ans quand vous remplissez votre profil et quand vous présentez votre demande (TEF Canada ou TCF Canada pour le français)\n2. Catégorie français : IRCC demande une note minimale de 7 aux NCLC dans les 4 compétences\n3. Points pour le français : 25 points (NCLC 7+ en français, CLB 4 ou moins en anglais) ou 50 points (NCLC 7+ en français, CLB 5+ en anglais)\n4. Famille : si votre époux ne vous accompagne pas, ou s'il est citoyen ou résident permanent, vos points sont calculés comme si vous n'aviez pas d'époux; un frère ou une sœur au Canada peut ajouter 15 points\n5. Preuve de fonds : requise pour les travailleurs qualifiés et les métiers spécialisés (fédéral), pas pour la catégorie de l'expérience canadienne\nÀ garder pour janvier.\nNotre planificateur (en anglais) et les liens officiels d'IRCC sont dans le premier commentaire.\nSource : IRCC sur canada.ca (pages « Résultats d'examen linguistique », « Sélection axée sur les catégories », « Critères du SCG » et « Preuve de fonds suffisants », consultées le 29 décembre 2026). DrawSight est indépendant : ni IRCC, ni le gouvernement du Canada, et pas un avis en matière d'immigration.",
+    "link": "readiness.html",
+    "sources": [
+      "ircc_language_tests",
+      "ircc_category_selection",
+      "ircc_crs_criteria",
+      "ircc_proof_of_funds"
+    ],
+    "after": "2027-01-02",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 5,
+    "topics": [
+      "french",
+      "documents",
+      "crs"
+    ],
+    "until": "2027-01-31",
+    "hook": "Cinq points à vérifier sur canada.ca avant les premières rondes de 2027. Faites défiler.",
+    "slides": [
+      {
+        "title": "1. Vos résultats de test de langue",
+        "points": [
+          "Moins de 2 ans quand vous remplissez votre profil",
+          "Et quand vous présentez votre demande",
+          "Français : TEF Canada ou TCF Canada"
+        ]
+      },
+      {
+        "title": "2. La catégorie français",
+        "points": [
+          "Une note minimale de 7 aux NCLC",
+          "Dans les 4 compétences linguistiques",
+          "Et les exigences des instructions de chaque ronde"
+        ]
+      },
+      {
+        "title": "3. Vos points pour le français",
+        "points": [
+          "25 points : NCLC 7+ en français et CLB 4 ou moins en anglais (ou aucun test d'anglais)",
+          "50 points : NCLC 7+ en français et CLB 5+ en anglais, dans les 4 compétences"
+        ]
+      },
+      {
+        "title": "4. Votre situation familiale",
+        "points": [
+          "Époux qui ne vous accompagne pas : calcul comme sans époux",
+          "Même chose si votre époux est citoyen ou résident permanent",
+          "Frère ou sœur au Canada (18 ans+, citoyen ou RP) : 15 points"
+        ]
+      },
+      {
+        "title": "5. La preuve de fonds",
+        "points": [
+          "Requise : travailleurs qualifiés et métiers spécialisés (fédéral)",
+          "Pas requise : catégorie de l'expérience canadienne",
+          "Ni avec une offre d'emploi valide et l'autorisation de travailler au Canada"
+        ]
+      }
+    ],
+    "question": "Quel sujet voulez-vous qu'on explique en français avant les premières rondes de 2027?",
+    "lang": "fr",
+    "source_line": "Source : IRCC, vérifié le 29 déc. 2026. Pas un avis en immigration.",
+    "extra": true,
+    "at": 12,
+    "platforms": [
+      "facebook",
+      "instagram",
+      "threads",
+      "bluesky",
+      "telegram"
+    ],
+    "card_label": "Liste de vérification"
+  },
+  {
+    "tag": "Catégorie francophone d'Entrée express : ce que demande IRCC, en 4 points",
+    "label": "Guide",
+    "title": "La catégorie compétence linguistique en français",
+    "points": [
+      "NCLC 7 minimum dans les 4 compétences",
+      "Tests acceptés : TEF Canada ou TCF Canada",
+      "Résultats de moins de 2 ans",
+      "Jusqu'à 50 points SCG de plus pour le français"
+    ],
+    "caption": "Catégorie francophone d'Entrée express : ce que demande IRCC, en 4 points\nPour la catégorie compétence linguistique en français, IRCC demande une note minimale de 7 aux Niveaux de compétence linguistique canadiens (NCLC) dans les 4 compétences, ainsi que les exigences des instructions de chaque ronde. Les tests acceptés pour le français sont le TEF Canada et le TCF Canada, avec des résultats de moins de 2 ans. Le français peut aussi ajouter 25 ou 50 points au SCG. En 2026, IRCC a tenu 14 rondes de cette catégorie (69 500 invitations, notes les plus basses invitées de 382 à 435).\nNos prévisions et l'historique des rondes francophones (en anglais) sont dans le premier commentaire.\nSource : IRCC sur canada.ca (pages « Sélection axée sur les catégories », « Résultats d'examen linguistique » et « Critères du SCG », et rondes d'invitations, consultées le 29 décembre 2026). DrawSight est indépendant : ni IRCC, ni le gouvernement du Canada, et pas un avis en matière d'immigration.",
+    "link": "french-draws.html#category-results",
+    "sources": [
+      "ircc_category_selection",
+      "ircc_language_tests",
+      "ircc_crs_criteria",
+      "ircc_rounds_page"
+    ],
+    "after": "2027-01-06",
+    "checked": "Dec 29, 2026",
+    "approved": true,
+    "priority": 3,
+    "topics": [
+      "french"
+    ],
+    "evergreen": true,
+    "hook": "Le niveau demandé, les tests acceptés et les points en plus. Faites défiler.",
+    "slides": [
+      {
+        "title": "Le niveau demandé",
+        "points": [
+          "Une note minimale de 7 aux NCLC",
+          "Dans les 4 compétences linguistiques",
+          "Et les exigences des instructions de chaque ronde"
+        ]
+      },
+      {
+        "title": "Les tests acceptés",
+        "points": [
+          "TEF Canada : Test d'évaluation de français",
+          "TCF Canada : Test de connaissance du français",
+          "Résultats de moins de 2 ans, au profil et à la demande"
+        ]
+      },
+      {
+        "title": "Les points SCG en plus",
+        "points": [
+          "25 points : NCLC 7+ en français (4 compétences) et CLB 4 ou moins en anglais, ou aucun test d'anglais",
+          "50 points : NCLC 7+ en français et CLB 5+ en anglais (4 compétences)"
+        ]
+      },
+      {
+        "title": "Les rondes de 2026",
+        "points": [
+          "14 rondes, 69 500 invitations",
+          "Notes les plus basses invitées : de 382 à 435",
+          "Chaque ronde est publiée sur canada.ca"
+        ]
+      }
+    ],
+    "lang": "fr",
+    "source_line": "Source : IRCC, vérifié le 29 déc. 2026. Pas un avis en immigration.",
+    "extra": true,
+    "at": 12,
+    "platforms": [
+      "facebook",
+      "instagram",
+      "threads",
+      "bluesky",
+      "telegram"
+    ]
   }
 ]

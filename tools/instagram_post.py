@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from machine_state import CARDS_BASE, OIDC_VARS, oidc_token, state  # noqa: E402,F401
-from facebook_post import GOLD, GRAPH, INK, MAX_REPLIES, COMMENT_DAYS, after_post, classify, graph, plan, record_demand, round_card, rupload, topics_of, voiced  # noqa: E402
+from facebook_post import GOLD, GRAPH, INK, localized, MAX_REPLIES, COMMENT_DAYS, after_post, classify, graph, plan, record_demand, round_card, rupload, topics_of, voiced  # noqa: E402
 from reels import story  # noqa: E402
 
 HASHTAGS = '#ExpressEntry #CanadaImmigration #CRS #CanadaPR'   # Instagram allows at most 5 hashtags per post; never #cdnpoli (political)
@@ -30,8 +30,7 @@ def ig_caption(caption):
     """Instagram captions cannot carry links, so the Facebook 'first comment' line points to the bio link instead."""
     caption = caption.replace('the link is in the first comment.', 'search its title on canada.ca.')  # an IRCC release
     caption = re.sub(r'(are|is) in the first comment\.', r'\1 on the site: link in bio.', caption)
-    caption = re.sub(r'(se trouvent|se trouve) dans le premier commentaire\.', r'\1 sur le site : lien dans la bio.', caption)   # French posts
-    caption = re.sub(r'(están|está) en el primer comentario\.', r'\1 en el sitio: enlace en la bio.', caption)   # Spanish posts
+    caption = localized(caption, 'bio')   # French and Spanish posts
     return f'{caption}\n\n{HASHTAGS}'
 
 

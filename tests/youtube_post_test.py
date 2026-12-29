@@ -3,6 +3,7 @@ import io
 import json
 import os
 import sys
+import re
 import unittest
 import urllib.error
 from datetime import datetime
@@ -63,7 +64,7 @@ class Metadata(unittest.TestCase):
     def test_every_queued_reel_caption_gets_its_link(self):
         for it in json.loads((ROOT / 'content/queue.json').read_text()):
             if it.get('slides'):
-                self.assertIn(f'here: {LINK}', yt.description(f"Video: {it['caption']}", LINK), it['tag'])
+                self.assertRegex(yt.description(f"Video: {it['caption']}", LINK), rf'(here|ici|aquí) ?: {re.escape(LINK)}', it['tag'])   # French and Spanish posts too
 
 
 class Upload(unittest.TestCase):

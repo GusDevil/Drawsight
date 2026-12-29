@@ -136,7 +136,7 @@ SOURCES = (
     {
         "id": "ircc_fee_list",
         "topic": "IRCC fee list: permanent residence and biometrics fees",
-        "url": "https://ircc.canada.ca/english/information/fees/fees.asp",
+        "url": "https://www.ircc.canada.ca/english/information/fees/fees.asp",   # fetch() takes www.ircc.canada.ca only
         "format": "html",
     },
     {
@@ -149,6 +149,12 @@ SOURCES = (
         "id": "ircc_fraud_online",
         "topic": "online and telephone immigration scams: what IRCC never does",
         "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/protect-fraud/internet-email-telephone.html",
+        "format": "html",
+    },
+    {
+        "id": "ircc_fraud_newcomers",
+        "topic": "fraud targeting newcomers: what IRCC employees will never ask for",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/protect-fraud/newcomers.html",
         "format": "html",
     },
     {
