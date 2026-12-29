@@ -36,6 +36,49 @@ jobs:
       - run: pip install pillow==13.0.0
       - name: Video tools (Reels)
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      # Motion Reels (voice, music, animation; tools/motion_reel.py). Off until Ian turns on the repository variable
+      # MOTION_REELS = on (Settings > Secrets and variables > Actions > Variables). Tools are set up only in the hours the
+      # week's chances Reel can go out (15:00-16:59 Toronto) or on a manual run; if any step fails, the card Reel goes out.
+      - name: Motion Reels wanted this run?
+        id: motion
+        if: vars.MOTION_REELS == 'on'
+        run: |
+          h=$(date +%-H)
+          if [ "$h" -ge 15 ] && [ "$h" -le 16 ] || [ "${{ github.event_name }}" = workflow_dispatch ]; then echo want=yes >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v6
+        if: steps.motion.outputs.want == 'yes'
+        continue-on-error: true
+        with:
+          node-version: 22
+      - name: Cache Remotion (with its browser)
+        if: steps.motion.outputs.want == 'yes'
+        continue-on-error: true
+        uses: actions/cache@v5
+        with:
+          path: video/node_modules
+          key: remotion-${{ runner.os }}-${{ hashFiles('video/package-lock.json') }}
+      - name: Cache the Kokoro voice model
+        if: steps.motion.outputs.want == 'yes'
+        continue-on-error: true
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/drawsight-voice
+          key: kokoro-onnx-v1.0
+      - name: Motion Reel tools (Remotion, Kokoro voice)
+        id: motiontools
+        if: steps.motion.outputs.want == 'yes'
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          set -e
+          [ -d video/node_modules/remotion ] || npm ci --prefix video --no-audit --no-fund
+          (cd video && npx --no-install remotion browser ensure)
+          pip install kokoro-onnx==0.4.9 onnxruntime==1.32.0 espeakng-loader==0.2.4 phonemizer-fork==3.3.2 numpy==2.5.3
+          mkdir -p ~/.cache/drawsight-voice
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do   # Kokoro v1.0 as ONNX (kokoro-onnx's release; checksums checked in motion_reel.py)
+            [ -f ~/.cache/drawsight-voice/$f ] || curl -fsSL -o ~/.cache/drawsight-voice/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f
+          done
+          echo ready=on >> "$GITHUB_OUTPUT"
       - name: Heartbeat health
         continue-on-error: true
         run: python3 tools/heartbeat_status.py
@@ -45,12 +88,18 @@ jobs:
       - name: Facebook
         continue-on-error: true
         env:
+          MOTION_REELS: ${{ steps.motiontools.outputs.ready }}
+          MOTION_MUSIC: ${{ vars.MOTION_MUSIC }}
+          MOTION_BUDGET: '360'
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
         run: python3 tools/facebook_post.py --site site ${{ inputs.launch && '--launch' || '' }}
       - name: Instagram
         continue-on-error: true
         env:
+          MOTION_REELS: ${{ steps.motiontools.outputs.ready }}
+          MOTION_MUSIC: ${{ vars.MOTION_MUSIC }}
+          MOTION_BUDGET: '360'
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
         run: python3 tools/instagram_post.py --site site ${{ inputs.launch && '--launch' || '' }}
@@ -67,6 +116,9 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_PRIVACY: private
+          MOTION_REELS: ${{ steps.motiontools.outputs.ready }}
+          MOTION_MUSIC: ${{ vars.MOTION_MUSIC }}
+          MOTION_BUDGET: '360'
         run: python3 tools/youtube_post.py --site site
       - name: Bluesky
         continue-on-error: true

@@ -56,10 +56,10 @@ def description(caption, link):
     return text + SHORTS
 
 
-def metadata(tag, caption, link, now):
+def metadata(tag, caption, link, now, ai_voice=False):
     return {'snippet': {'title': title(tag), 'description': description(caption, track(link, 'yt', tag, now)), 'categoryId': EDUCATION},
             'status': {'privacyStatus': os.environ.get('YOUTUBE_PRIVACY', '').strip() or 'private',   # nothing public until the owner says so
-                       'selfDeclaredMadeForKids': False, 'containsSyntheticMedia': False}}
+                       'selfDeclaredMadeForKids': False, 'containsSyntheticMedia': ai_voice}}   # an AI voice: disclosed
 
 
 def upload(token, video, meta):
@@ -99,7 +99,7 @@ def main():
         try:
             made = card()
             if not (isinstance(made, dict) and 'video' in made): continue
-            video = upload(token, made['video'], metadata(tag, caption, link, now))
+            video = upload(token, made['video'], metadata(tag, caption, link, now, made.get('ai_voice', False)))
             print('Uploaded to YouTube:', tag, video['id']); after_post(tag, 'youtube')
         except (RuntimeError, ValueError) as e:   # one failed upload never stops the others
             print(e); failed += 1

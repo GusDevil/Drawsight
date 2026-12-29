@@ -3,6 +3,7 @@ import re
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest import mock
 
 from tools.facebook_post import DEMAND_TOPICS, explainer_card, posted_today_from, queue_due, reel_items, topics_of
 from tools.instagram_post import ig_caption
@@ -14,6 +15,9 @@ QUEUE = json.loads((ROOT / 'content/queue.json').read_text())
 
 class QueueRules(unittest.TestCase):
     item = {'tag': 'Planned A', 'label': 'Guide', 'after': '2026-12-29', 'approved': True}
+
+    def setUp(self):   # these tests check the slots; the daily floor on top of them is tested in playbook_test.DailyFloor
+        patcher = mock.patch('tools.facebook_post.behind', lambda *a, **k: False); patcher.start(); self.addCleanup(patcher.stop)
 
     def entry(self, tag, when):
         return {'message': f'{tag}\nmore', 'created_time': when.astimezone().isoformat()}
@@ -82,7 +86,7 @@ class QueueRules(unittest.TestCase):
         tue_9 = datetime(2026, 12, 29, 13)
         self.assertEqual(len(queue_due(q, '', [], tue_9, platform='facebook')), 1)
         self.assertEqual(queue_due(q, '', [], tue_9, platform='instagram'), [])
-        self.assertEqual(queue_due([self.item], '', [], tue_9, platform='telegram'), [])   # explainers never go to alerts
+        self.assertEqual(len(queue_due([self.item], '', [], tue_9, platform='telegram')), 1)   # owner, 2026-12-28: 6 a day on each platform, Telegram too
 
     def test_posted_today_reads_local_dates(self):
         now = datetime(2026, 12, 29, 12)
@@ -113,6 +117,8 @@ class QueueContent(unittest.TestCase):
                 cards = carousel_cards(it)
                 self.assertEqual(len(cards), len(it['slides']) + 1)
                 self.assertLessEqual(len(cards), 10)   # Instagram carousels hold at most 10
+            for h in it.get('hooks', []):   # alternative openings (A/B) fit the cover too
+                self.assertTrue(explainer_card({**it, 'points': [h]}).startswith(b'\x89PNG'), it['tag'])
             known = {t for t, _ in DEMAND_TOPICS}
             self.assertTrue(it.get('topics') and set(it['topics']) <= known, it['tag'])
 
@@ -400,6 +406,7 @@ class MoreVideo(unittest.TestCase):
         it = next(i for i in QUEUE if not i.get('slides'))
         self.assertTrue(reel_video(it)[4:8] == b'ftyp')
 
+    @mock.patch('tools.facebook_post.behind', lambda *a, **k: False)   # the slots alone; the floor is tested in playbook_test
     def test_night_slot_opens_only_with_a_deep_queue(self):
         item = {'tag': 'P', 'label': 'Guide', 'after': '2026-12-20', 'approved': True}
         deep = [{**item, 'tag': f'P{i}'} for i in range(34)]   # 31 still waiting after today's 3
@@ -475,6 +482,17 @@ class ReelLink(unittest.TestCase):
         desc = reel_description('Video: Guide A\nDetails are in the first comment.\nSource: IRCC.', line)
         self.assertNotIn('first comment', desc); self.assertIn('Details are below.', desc); self.assertTrue(desc.endswith(line))
         self.assertEqual(link_line('https://www.canada.ca/x.html', 'T', datetime(2026, 12, 28)), 'Official IRCC announcement: https://www.canada.ca/x.html')
+
+
+class LinkComment(unittest.TestCase):
+    def test_first_target_that_takes_the_comment_wins(self):
+        from tools.facebook_post import link_comment
+        tried = []
+        def post(target):
+            tried.append(target)
+            if target == 'p1': raise RuntimeError('Facebook refused POST p1/comments: HTTP 400')
+        self.assertTrue(link_comment(['p1', 'v1', 'v2'], 'line', 't', post)); self.assertEqual(tried, ['p1', 'v1'])
+        self.assertFalse(link_comment([], 'line', 't', post))
 
 
 class ReelLive(unittest.TestCase):

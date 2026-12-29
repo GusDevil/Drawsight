@@ -1,0 +1,15 @@
+{
+  "comment": "Every line of text sits inside the Reels safe area: clear of the top 14% (y < 269) and the bottom 35% (y > 1248) of a 1080x1920 frame, and clear of the right-hand buttons beside the captions. tests/motion_reel_test.py checks these numbers.",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "left": 80,
+  "right": 1000,
+  "header": {"top": 290, "bottom": 380},
+  "hook": {"top": 430, "bottom": 1040},
+  "heading": {"top": 400, "bottom": 450},
+  "rows": {"top": 470, "height": 142, "count": 4},
+  "end": {"top": 330, "bottom": 1040},
+  "bar": {"top": 1058, "height": 8},
+  "captions": {"top": 1086, "bottom": 1240, "right": 900}
+}
