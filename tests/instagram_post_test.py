@@ -64,6 +64,24 @@ class Publishing(unittest.TestCase):
             self.assertEqual(ig.publish('ig1', 't', ['https://x/1.jpg', 'https://x/2.jpg'], 'cap', wait=0), 'm1')
         self.assertEqual(calls[:3], [('POST', 'ig1/media', None, 'true'), ('POST', 'ig1/media', None, 'true'), ('POST', 'ig1/media', 'CAROUSEL', None)])
 
+    def test_publish_retries_while_the_media_is_not_available_yet(self):
+        busy = RuntimeError('Facebook refused POST ig1/media_publish: HTTP 400 Media ID is not available (code 9007, subcode 2207027)')
+        replies = iter([{'id': 'c1'}, {'status_code': 'FINISHED'}, busy, {'id': 'm1'}])
+        def fake(*a, **k):
+            r = next(replies)
+            if isinstance(r, Exception): raise r
+            return r
+        with mock.patch.object(ig, 'graph', fake), mock.patch.object(ig.time, 'sleep', lambda s: None):
+            self.assertEqual(ig.publish('ig1', 't', 'https://cards.example/s.jpg', '', story=True, wait=0), 'm1')
+
+    def test_other_publish_errors_are_not_retried(self):
+        replies = iter([{'id': 'c1'}, {'status_code': 'FINISHED'}])
+        def fake(verb, path, token, **kw):
+            if path.endswith('media_publish'): raise RuntimeError('Facebook refused POST ig1/media_publish: HTTP 400 (code 100, subcode 2207001)')
+            return next(replies)
+        with mock.patch.object(ig, 'graph', fake), self.assertRaises(RuntimeError):
+            ig.publish('ig1', 't', 'https://cards.example/s.jpg', '', wait=0)
+
     def test_processing_error_stops(self):
         replies = iter([{'id': 'c1'}, {'status_code': 'ERROR'}])
         with mock.patch.object(ig, 'graph', lambda *a, **k: next(replies)):
