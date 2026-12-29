@@ -272,6 +272,11 @@ it is held until re-verified.
 0. Writer and checker BUILT 2026-12-26 (`tools/writer.py`, `.github/workflows/writer.yml`, tests `tests/writer_test.py`),
    off until the owner saves the CLAUDE_CODE_OAUTH_TOKEN secret (made with `claude setup-token`; Claude Code on his Claude
    Pro subscription, no API key or bill; shares his Pro usage, and a usage limit or sign-in error skips the run cleanly).
+   To keep it at C$0, the owner should check that usage credits (extra usage) are off in Claude's Settings > Usage:
+   Anthropic's help page says paid plans can turn on usage credits that keep working past the plan's limits, billed "at
+   standard API pricing rates", and that they "apply to both Claude conversations and Claude Code terminal usage"; it says
+   they can be disabled any time in Settings > Usage (https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans,
+   read 2026-12-29). With them off, a limit only skips the writer's run.
    Every 3 hours: applies `draft-approved` / `draft-rejected` labels; re-checks open policy holds with two models (the
    lighter CLAUDE_DAILY_MODEL writes, CLAUDE_REVIEW_MODEL checks; set in `.github/claude-models.env`), releases a hold only when both say nothing is
    affected, pulls affected queued posts, keeps the hold when site pages or forecast posts are affected; writes a new guide

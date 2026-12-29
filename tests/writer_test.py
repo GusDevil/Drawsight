@@ -1,6 +1,6 @@
 import json
-import os
 import stat
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -104,18 +104,23 @@ class Drafting(unittest.TestCase):
         self.assertEqual(queue, [])
 
 
-# A stand-in for the `claude` CLI: records its arguments, stdin and environment, then answers as told (no network).
+# A stand-in for the `claude` CLI: records its arguments, stdin and the few environment variables the tests check, then
+# answers as told (no network). It never writes the rest of the environment anywhere.
 FAKE = """#!/usr/bin/env python3
 import json, os, sys
 d = os.environ['FAKE_DIR']
-json.dump({'argv': sys.argv[1:], 'stdin': sys.stdin.read(), 'env': dict(os.environ), 'cwd': os.getcwd()}, open(d + '/call.json', 'w'))
+keep = ('CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK')
+json.dump({'argv': sys.argv[1:], 'stdin': sys.stdin.read(), 'env': {k: os.environ[k] for k in keep if k in os.environ}, 'cwd': os.getcwd()},
+          open(d + '/call.json', 'w'))
+sys.stderr.write(open(d + '/stderr').read() if os.path.exists(d + '/stderr') else '')
 sys.stdout.write(open(d + '/answer.json').read()); sys.exit(int(open(d + '/exit').read()))
 """
+OK = {'type': 'result', 'subtype': 'success', 'is_error': False, 'stop_reason': 'end_turn', 'result': '{}'}
 
 
 class ClaudeCode(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup); self.dir = tmp.name   # removed after each test
         bin_ = Path(self.dir, 'claude'); bin_.write_text(FAKE); bin_.chmod(bin_.stat().st_mode | stat.S_IEXEC)
         self.env = mock.patch.dict('os.environ', {'FAKE_DIR': self.dir, 'CLAUDE_CODE_OAUTH_TOKEN': 'tok', 'ANTHROPIC_API_KEY': 'paid-key'})
         self.env.start(); self.addCleanup(self.env.stop)
@@ -136,6 +141,8 @@ class ClaudeCode(unittest.TestCase):
         self.assertIn('-p', a); self.assertNotIn('--bare', a)            # bare mode would ignore the Pro token
         self.assertEqual(call['env']['CLAUDE_CODE_OAUTH_TOKEN'], 'tok')
         self.assertNotIn('ANTHROPIC_API_KEY', call['env'])               # a paid key would outrank the Pro token
+        self.assertEqual(call['env']['CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK'], '1')
+        self.assertEqual(json.loads(a[a.index('--settings') + 1]), {'disableAllHooks': True})   # no hooks from user settings either
         self.assertNotEqual(Path(call['cwd']).resolve(), writer.ROOT)    # repo hooks or settings can't load
         self.assertEqual(writer.USED, {'haiku': 'claude-haiku-x'})
 
@@ -149,6 +156,39 @@ class ClaudeCode(unittest.TestCase):
         Path(self.dir, 'answer.json').write_text('not json')
         with self.assertRaises(writer.Skip): writer.ask('haiku', 's', 'u')
         with mock.patch.object(writer, 'CLAUDE', '/nonexistent/claude'), self.assertRaises(writer.Skip): writer.ask('haiku', 's', 'u')
+
+    def test_an_answer_without_the_model_that_ran_skips(self):
+        for usage in (None, {}, [], {'': {}}):
+            self.answer({**OK, **({'modelUsage': usage} if usage is not None else {})})
+            with mock.patch.dict(writer.USED, {'haiku': 'claude-haiku-earlier'}), self.assertRaises(writer.Skip):
+                writer.ask('haiku', 's', 'u')                            # an earlier call's model is never reused
+
+    def test_unusable_answers_skip_with_short_redacted_details(self):
+        for body in ('null', '[]', '"text"', ''):
+            Path(self.dir, 'answer.json').write_text(body); Path(self.dir, 'exit').write_text('3')
+            Path(self.dir, 'stderr').write_text('auth failed for tok and sk-ant-oat01-SECRETSECRET ' + 'x' * 500)
+            with self.assertRaises(writer.Skip) as e: writer.ask('haiku', 's', 'u')
+            msg = str(e.exception)
+            self.assertIn('exit 3', msg); self.assertNotIn('tok ', msg); self.assertNotIn('SECRET', msg); self.assertLess(len(msg), 320)
+
+    def test_a_timeout_message_leaves_out_the_command(self):
+        def slow(cmd, **kw): raise subprocess.TimeoutExpired(cmd, 300)
+        with mock.patch.object(writer.subprocess, 'run', slow), self.assertRaises(writer.Skip) as e:
+            writer.ask('haiku', 'THE SYSTEM PROMPT', 'u')
+        self.assertNotIn('SYSTEM PROMPT', str(e.exception)); self.assertNotIn('--model', str(e.exception))
+
+    def test_an_earlier_same_model_pair_skips_the_hold_without_writes(self):
+        q = [{'tag': t, 'caption': t, 'sources': ['ircc_crs_criteria'], 'approved': True} for t in ('P1', 'P2')]
+        issue = {'number': 7, 'body': 'Source: https://www.canada.ca/x.html\n<!-- sources=ircc_crs_criteria -->'}
+        ran = iter(['claude-same', 'claude-same', 'claude-haiku', 'claude-sonnet'])   # pair 1 on one model, pair 2 on two
+        def ask(model, system, user):
+            writer.USED[model] = next(ran); return json.dumps({'affected': False, 'statements': []})
+        writes, st = [], {}
+        gh = lambda m, path, body=None: [issue] if m == 'GET' else writes.append((m, path))
+        with mock.patch.object(writer, 'gh', gh), mock.patch.object(writer, 'ask', ask), mock.patch.object(writer, 'fetch', lambda u: b'<main><p>page</p></main>'), \
+             mock.patch.object(writer.REGISTER.__class__, 'read_text', lambda self: '{}'), self.assertRaises(writer.Skip):
+            writer.check_holds(q, st, dry=False)
+        self.assertEqual((writes, [i['approved'] for i in q], st.get('holds_checked')), ([], [True, True], []))
 
     def test_usage_limit_mid_hold_check_changes_nothing(self):
         self.answer({'subtype': 'success', 'is_error': True, 'result': "You've hit your weekly limit"}, 1)

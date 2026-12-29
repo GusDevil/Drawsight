@@ -64,25 +64,45 @@ def ask(model, system, user):
     cmd = [CLAUDE, '-p', '--model', model, '--output-format', 'json', '--system-prompt', system,
            '--tools', '', '--disallowedTools', '*',               # no tools at all, MCP included: it can't edit or run anything
            '--strict-mcp-config', '--disable-slash-commands', '--permission-mode', 'dontAsk',
-           '--max-turns', '1', '--no-session-persistence']        # no --bare: bare mode ignores CLAUDE_CODE_OAUTH_TOKEN
+           '--max-turns', '1', '--no-session-persistence',        # no --bare: bare mode ignores CLAUDE_CODE_OAUTH_TOKEN
+           '--settings', '{"disableAllHooks": true}']             # user-settings hooks would run too; --settings outranks user files
     env = {k: v for k, v in os.environ.items() if k not in ('ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN')}   # these outrank the Pro token
     env['CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK'] = '1'   # fail rather than quietly swap to the checker's model
     try:
         with tempfile.TemporaryDirectory() as cwd:   # empty folder: no repo hooks, CLAUDE.md or .mcp.json get loaded
             r = subprocess.run(cmd, input=user, capture_output=True, text=True, timeout=300, cwd=cwd, env=env)
+    except subprocess.TimeoutExpired:   # its message would repeat the command, system prompt included
+        raise Skip(f'Claude Code ({model}) did not answer within 300 s') from None
+    except OSError as e:
+        raise Skip(f'Claude Code could not start: {e.strerror or type(e).__name__}') from None
+    try:
         out = json.loads(r.stdout)
-    except (OSError, subprocess.TimeoutExpired, ValueError) as e:
-        raise Skip(f'Claude Code did not answer: {e}') from None
+    except ValueError:
+        out = None
+    if not isinstance(out, dict):   # null, a list or no JSON at all is no answer
+        raise Skip(f'Claude Code ({model}) gave no readable answer (exit {r.returncode}): {redact(r.stderr)!r}')
     # usage limits and failed sign-ins come back as is_error with subtype "success"; the text is the error
     if out.get('is_error') or out.get('subtype') != 'success' or out.get('stop_reason') == 'refusal' or r.returncode:
-        raise Skip(f"Claude Code ({model}): {out.get('subtype')} {out.get('stop_reason')} {str(out.get('result', ''))[:300]!r}")
-    mu = out.get('modelUsage') or {}
-    if mu: USED[model] = max(mu, key=lambda k: (mu[k] or {}).get('outputTokens', 0))
+        raise Skip(f"Claude Code ({model}, exit {r.returncode}): {out.get('subtype')} {out.get('stop_reason')} {redact(str(out.get('result', '')), 300)!r}")
+    mu = out.get('modelUsage')
+    ran = [k for k, v in mu.items() if isinstance(k, str) and k] if isinstance(mu, dict) else []
+    if not ran:   # without the model that really ran, the checker's independence can't be shown
+        raise Skip(f'Claude Code ({model}) did not say which model answered')
+    USED[model] = max(ran, key=lambda k: (mu[k] if isinstance(mu[k], dict) else {}).get('outputTokens', 0))
     return out.get('result') or ''
 
 
+def redact(text, limit=200):
+    """A short, safe excerpt of an error: no tokens or keys (the owner's sign-in token, sk-ant-... keys, long secrets)."""
+    text = text or ''
+    for secret in (os.environ.get('CLAUDE_CODE_OAUTH_TOKEN'), os.environ.get('ANTHROPIC_API_KEY')):
+        if secret: text = text.replace(secret, '[redacted]')
+    return re.sub(r'sk-ant-[\w-]+|\b[A-Za-z0-9_\-]{40,}\b', '[redacted]', text).strip()[:limit]
+
+
 def independent():
-    """False when the writer and checker settings ran the same model (e.g. both resolved to the account default)."""
+    """False when the writer and checker settings ran the same model (e.g. both resolved to the account default). Call it right
+    after each writer/checker pair: USED holds each setting's latest call only."""
     return WRITER_MODEL != CHECKER_MODEL and not (USED.get(WRITER_MODEL) and USED.get(WRITER_MODEL) == USED.get(CHECKER_MODEL))
 
 
@@ -206,8 +226,8 @@ def check_holds(queue, st, dry):
         verdicts = []
         for name, text, it in dependents(sources, queue):
             a, b = impact(WRITER_MODEL, i['body'], official, text), impact(CHECKER_MODEL, i['body'], official, text)
+            if not independent(): raise Skip(f'writer and checker both ran {USED.get(WRITER_MODEL)}: set CLAUDE_DAILY_MODEL and CLAUDE_REVIEW_MODEL apart')
             verdicts.append((name, it, a[0] or b[0], a[1] + [s for s in b[1] if s not in a[1]], a[2] or b[2]))
-        if not independent(): raise Skip(f'writer and checker both ran {USED.get(WRITER_MODEL)}: set CLAUDE_DAILY_MODEL and CLAUDE_REVIEW_MODEL apart')
         hit = [v for v in verdicts if v[2]]
         stuck = [v for v in hit if v[1] is None]   # site pages and forecast posts can't be pulled automatically
         lines = [f"- {'AFFECTED' if v[2] else 'not affected'}: {v[0]}" + (f" — {v[4]}" if v[2] else '') +
