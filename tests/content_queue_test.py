@@ -653,3 +653,14 @@ class ReelsFirst(unittest.TestCase):
         named = [i['replaced_by'] for i in QUEUE if 'replaced_by' in i]
         self.assertEqual(len(named), 4)
         self.assertLessEqual(set(named), ids)
+
+
+class ReelOnly(unittest.TestCase):
+    def test_a_reel_only_post_goes_out_as_its_reel_on_reel_platforms_and_as_itself_elsewhere(self):
+        import facebook_post as fb
+        it = {'tag': 'Guide X', 'label': 'Guide', 'approved': True, 'after': '2026-01-01', 'slides': [{}], 'reel_only': True, 'reel_at': 12}
+        now = fb.datetime(2026, 12, 29, 12, 5)
+        reels = fb.reel_items([it], '', [], now, platform='instagram')
+        self.assertEqual([(r['tag'], r['at'], r['extra']) for r in reels], [('Video: Guide X', 12, True)])
+        self.assertEqual(fb.ready_items([it], '', now, platform='facebook'), [])
+        self.assertEqual([r['tag'] for r in fb.ready_items([it], '', now, platform='telegram')], ['Guide X'])
