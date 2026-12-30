@@ -84,7 +84,7 @@ def captions(lines):
         for phrase in re.split(r'(?<=[.,?!…])\s+|\s*\|\s*', l['text'].strip()):
             ws = phrase.split()
             while ws:
-                if len(ws) <= 5: n = len(ws)
+                if len(ws) <= 8: n = len(ws)   # a whole phrase stays whole (two lines in the box at most); the scripts mark longer ones with |
                 else:   # 2-5 words, never ending on a word that leads into the next (a, the, for, six...)
                     def cost(n):   # lower is better: no dangling lead-in word, break before a new phrase, even halves
                         return (3 if ws[n - 1].lower().strip(',') in WEAK else 0) - (2 if ws[n].lower() in STARTS else 0) + abs(n - min(5, len(ws) / 2)) * 0.5

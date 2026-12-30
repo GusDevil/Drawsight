@@ -16,7 +16,7 @@ def show(lines):
     """Caption text: IRCC as a word, numbers as digits where the voice spells them."""
     swaps = [(IRCC, 'IRCC'), ('sixty', '60'), ('fifty-nine', '59'), ('eighteen', '18'), ('ten years', '10 years'), ('Day three', 'Day 3'),
              ('three days', '3 days'), ('six months', '6 months'), ('six hundred', '600'), ('one nineteen', '119'), ('seven nineteen', '719'),
-             ('C R S', 'CRS'), ('N C L C', 'NCLC'), ('Three fourteen', '314'), ('Four seventy-six', '476'), ('NCLC seven', 'NCLC 7'), ('four abilities', '4 abilities'), ('Thirty-nine', '39'), ('A hundred', '100'), ('Seven sixty-one', '761'), ('Six seventy-three', '673'), ('six eighty-eight', '688'), ('Six eighty-eight', '688'),
+             ('C R S', 'CRS'), ('twenty twenty-seven', '2027'), ('E C A', 'ECA'), ('twenty-five', '25'), ('One. ', '1. '), ('Two. ', '2. '), ('Three. ', '3. '), ('Four. ', '4. '), ('Five. ', '5. '), ('Six. ', '6. '), ('two years', '2 years'), ('five years', '5 years'), ('N C L C', 'NCLC'), ('Three fourteen', '314'), ('Four seventy-six', '476'), ('NCLC seven', 'NCLC 7'), ('four abilities', '4 abilities'), ('Thirty-nine', '39'), ('A hundred', '100'), ('Seven sixty-one', '761'), ('Six seventy-three', '673'), ('six eighty-eight', '688'), ('Six eighty-eight', '688'),
              ('ninety percent', '90%'), ('January fourth to eighth', 'January 4 to 8'), ('four seventy-six', '476'), ('four fourteen', '414'),
              ('three fourteen', '314'), ('twelve months', '12 months'), ('three years', '3 years'), ('fifty', '50'), ('twelve', '12')]
     out = {}
@@ -87,7 +87,7 @@ LETTER = [
     ('province', f'Provinces and territories run their own nominee programs. | {IRCC} suggests asking them to consider you | while you wait in the pool.', 1.02, 0.45),
     ('bars', "That's why nominee cutoffs look so high.", 0.98, 0.6),
     ('bars', 'Seven sixty-one in October.', 1.0, 0.25), ('bars', 'Six seventy-three in November.', 1.0, 0.2), ('bars', 'Six eighty-eight in December.', 1.0, 0.2),
-    ('forecast', 'For January fourth to eighth, | we estimate a ninety percent chance of a nominee round, | around six eighty-eight.', 1.0, 0.5),
+    ('forecast', 'For January fourth to eighth, | we estimate a ninety percent chance | of a nominee round, | around six eighty-eight.', 1.0, 0.5),
     ('forecast', "That's a nominee round. | Not the bar for everyone.", 0.97, 0.25),
     ('ask', 'Did you know a nomination was worth six hundred? | Yes or no, in the comments.', 1.0, 0.45),
     ('outro', "Follow for next week's forecast, | for every round.", 1.0, 0.35),
@@ -168,7 +168,7 @@ ELENA = [
     ('meet', "She's a teacher. | Thirty-nine, | with a master's | and strong English. | Here's where her points come from.", 1.0, 0.4),
     ('blocks', 'Three fourteen | from her age, education and language.', 1.0, 0.45),
     ('blocks', 'A hundred more | from how her education, language and work abroad combine.', 1.02, 0.25),
-    ('category', f"Teachers are on {IRCC}'s education list. | Education rounds ask for twelve months of full-time work | in a listed job, | in the past three years.", 1.02, 0.55),
+    ('category', f"Teachers are on {IRCC}'s education list. | Education rounds ask for | twelve months of full-time work | in a listed job, | in the past three years.", 1.02, 0.55),
     ('whatif', 'Now, the what-if. | If Elena reached N C L C seven in French, | in all four abilities, | she\'d get twelve points for a second language, | plus fifty | for strong French and English together.', 1.0, 0.5),
     ('whatif', 'Four seventy-six.', 0.92, 0.3),
     ('ask', "What's your score? | Comment it. | Are you above or below four seventy-six?", 1.0, 0.5),
@@ -191,24 +191,95 @@ def elena_music(sc, lines):
             (starts(lines, 'whatif')[1] - 0.1, 0.9), (starts(lines, 'whatif')[1] + 0.3, 1.4), (sc['outro']['end'], 1.2)]
 
 
-# the legal end lines (owner, Dec 30: protect us at the end of every video, only the lines that apply to it)
-NOT_ADVICE = 'Not immigration advice. Not affiliated with IRCC or the Government of Canada.'
-SOURCE = 'Source: IRCC, canada.ca'
-ESTIMATE = 'Forecasts are DrawSight estimates, not guarantees.'
-AI_VOICE = 'Narration is AI-generated.'
-CHECK = 'Check your situation on canada.ca or with a licensed consultant (RCIC) or lawyer.'
-example = lambda *names: f"{' and '.join(names)} {'is an example' if len(names) == 1 else 'are examples'}, not real people." if len(names) > 1 else f'{names[0]} is an example, not a real person.'
+# ---------------------------------------------------------------- 6 PM: Which round could invite you?
+# IRCC's category-based selection page (modified 2026-11-18): 3 programs; general, program-specific and category rounds; 10 categories
+DOORS = [
+    ('hook', "There's more than one way | to get invited.", 1.0, 0.55),
+    ('maze', 'If Express Entry feels like a maze, | here\'s the map.', 1.0, 0.35),
+    ('programs', 'First, you qualify for at least one of three programs. | Federal Skilled Worker. | Federal Skilled Trades. | Canadian Experience Class.', 1.02, 0.45),
+    ('programs', 'That gets you into the pool.', 1.0, 0.2),
+    ('rounds', f'Then {IRCC} invites people in rounds. | General rounds, | for anyone in the pool. | Program rounds, | for one program, | or only provincial nominees. | And category rounds.', 1.02, 0.45),
+    ('five', 'Now, the ten categories. | Five need twelve months of full-time work | in one listed job, | in the past three years, | in Canada or abroad.', 1.02, 0.5),
+    ('five', 'Healthcare and social services. | STEM. | Trades. | Education. | Transport.', 1.0, 0.2),
+    ('three', 'Three need that experience in Canada. | Physicians. | Senior managers. | Researchers.', 1.0, 0.45),
+    ('two', 'And two have their own rules. | French, | N C L C seven in all four abilities. | And skilled military recruits.', 1.0, 0.45),
+    ('ask', 'Which door is yours? | Comment your category.', 1.0, 0.45),
+    ('outro', 'Follow. | Every Sunday, | we forecast all of them.', 1.0, 0.35),
+]
 
+
+def doors_cues(sc, lines):
+    s = lambda k: sc[k]['start']
+    c = [(0.15, 'door'), (0.2, 'whoosh'), (s('maze') - 0.1, 'whoosh'), (s('maze') + 1.6, 'flip'), (s('programs') - 0.1, 'whoosh'),
+         (sc['programs']['end'] - 2.0, 'pop'), (s('rounds') - 0.1, 'whoosh'), (s('five') - 0.1, 'riser'), (s('three') - 0.1, 'whoosh'),
+         (s('two') - 0.1, 'whoosh'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
+    return sorted(c)
+
+
+def doors_music(sc, lines):
+    s = lambda k: sc[k]['start']
+    return [(0, 0.0), (0.3, 1.2), (s('maze'), 0.9), (s('five') - 0.2, 0.9), (s('five') + 0.5, 1.3), (s('three'), 1.0), (sc['outro']['end'], 1.2)]
+
+
+# ---------------------------------------------------------------- 9 PM: Countdown to 2027
+# queue item "New Year Express Entry checklist" (checked Dec 29, 2026: language test, ECA, submit a profile, category, CRS criteria
+# and proof of funds pages)
+COUNTDOWN = [
+    ('hook', f"Before {IRCC}'s first round of twenty twenty-seven, | check these six things.", 1.0, 0.5),
+    ('party', 'Yes, | even at the party.', 0.98, 0.35),
+    ('list', 'One. | Your language test. | Under two years old, | when you complete your profile, | and when you apply.', 1.02, 1.0),
+    ('list', 'Two. | Your E C A. | Under five years old, | only for education outside Canada.', 1.02, 1.0),
+    ('list', f'Three. | Your profile. | {IRCC} says update it when your situation changes. | A new job, | a marriage, | a child.', 1.02, 1.0),
+    ('list', 'Four. | Categories. | Twelve months in one listed job, | in the past three years.', 1.02, 1.0),
+    ('list', 'Five. | Your C R S points. | French adds twenty-five or fifty. | A nomination adds six hundred.', 1.02, 1.0),
+    ('list', f"Six. | Proof of funds. | Not needed for the Canadian Experience Class. | Most others, | check {IRCC}'s current table.", 1.02, 1.0),
+    ('midnight', 'Three, two, one. | Happy twenty twenty-seven.', 1.0, 0.6),
+    ('ask', 'Which one are you fixing first? | Comment the number.', 1.0, 0.45),
+    ('outro', "Follow, | and start twenty twenty-seven | with every round, | as soon as it's posted.", 1.0, 0.35),
+]
+
+
+def countdown_cues(sc, lines):
+    s = lambda k: sc[k]['start']
+    c = [(0.0, 'riser'), (s('party') - 0.1, 'whoosh')]
+    for x in starts(lines, 'list'): c += [(x - 0.8, 'whoosh'), (x - 0.35, 'firework')]
+    c += [(s('midnight') + 1.6, 'firework'), (s('midnight') + 1.9, 'firework'), (s('midnight') + 2.3, 'chime'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
+    return sorted(c)
+
+
+def countdown_music(sc, lines):
+    s = lambda k: sc[k]['start']
+    return [(0, 0.5), (s('party'), 1.0), (s('midnight'), 0.4), (s('midnight') + 1.6, 1.5), (s('ask'), 1.0), (sc['outro']['end'], 1.2)]
+
+
+# the legal end lines (owner, Dec 30: protect us at the end of every video, only the lines that apply to it). On screen: at most three
+# short lines, readable in the last seconds; legal_caption() gives the full set for the caption footer.
+NOT_ADVICE = 'Not immigration advice. Not affiliated with IRCC or the Government of Canada.'
+CHECK = 'Check your situation on canada.ca or with a licensed consultant (RCIC) or lawyer.'
+
+
+def legal(source='IRCC, canada.ca', example=None, estimate=False, check=False):
+    """The end lines that apply: who we are, then the facts' source with any example and forecast notes, then the check line."""
+    mid = [f'Source: {source}'] + ([example if ' ' in example and example.endswith('people') else f'{example} is an example, not a real person'] if example else []) + (['Forecasts are estimates, not guarantees'] if estimate else [])
+    return [NOT_ADVICE, ' · '.join(mid) + ' · AI narration'] + ([CHECK] if check else [])
+
+
+def legal_caption(lines):
+    return '\n'.join(l.replace(' · AI narration', '. Narration is AI-generated.').replace(' · ', '. ') for l in lines)
 
 EPISODES = {
+    'countdown': dict(comp='CountdownNine', lines=COUNTDOWN, cues=countdown_cues, mood='upbeat:1', music_shape=countdown_music,
+                      legal=legal(example='The people shown are examples, not real people', check=True)),
+    'doors': dict(comp='DoorsSix', lines=DOORS, cues=doors_cues, mood='upbeat:5', music_shape=doors_music,
+                  legal=legal('IRCC, canada.ca (category-based selection)', example='Daniel', check=True)),
     'elena': dict(comp='ElenaOne', lines=ELENA, cues=elena_cues, mood='calm:4', music_shape=elena_music,
-                  legal=[NOT_ADVICE, SOURCE + ' (CRS criteria and category pages)', example('Elena'), AI_VOICE]),
+                  legal=legal(example='Elena')),
     'refresh': dict(comp='RefreshTwelve', lines=REFRESH, cues=refresh_cues, mood='calm:2', music_shape=refresh_music, extra=lambda sc, lines: {'data': R457},
-                    legal=[NOT_ADVICE, SOURCE + ' (round 457)', example('Luc'), AI_VOICE]),
+                    legal=legal('IRCC, canada.ca (round 457)', example='Luc')),
     'letter': dict(comp='LetterNine', lines=LETTER, cues=letter_cues, mood='upbeat:4', music_shape=letter_music, extra=letter_data,
-                   legal=[NOT_ADVICE, SOURCE, ESTIMATE, example('Rosa'), AI_VOICE]),
+                   legal=legal(example='Rosa', estimate=True)),
     'clock': dict(comp='ClockSixty', lines=CLOCK, cues=clock_cues, mood='building:2', music_shape=clock_music,
-                  legal=[NOT_ADVICE, SOURCE + ', checked Dec 30, 2026', example('Aminata'), CHECK, AI_VOICE]),
+                  legal=legal('IRCC, canada.ca, checked Dec 30', example='Aminata', check=True)),
 }
 
 

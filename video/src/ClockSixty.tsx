@@ -72,7 +72,7 @@ export const ClockSixty: React.FC<ClockProps> = (p) => {
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
           <rect width={W} height={H} fill="#050915" />
           <g transform={`translate(540 860) scale(${lerp(slam, 3, 1.15) * push})`} opacity={Math.min(1, slam * 1.6)}>
-            <text x={0} y={190} textAnchor="middle" fontSize={620} fontWeight={700} fill={RED} opacity={0.9} style={{fontFamily: FONT}}>60</text>
+            <text x={0} y={190} textAnchor="middle" fontSize={620} fontWeight={700} fill={RED} opacity={0.7} style={{fontFamily: FONT}}>60</text>
           </g>
           <g transform={`translate(${buzz} 0) scale(${push})`} style={{transformOrigin: '540px 960px'}}>
             <Phone x={540} y={1010} w={420} glow={1} rot={-4}>

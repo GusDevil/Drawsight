@@ -9,6 +9,8 @@ import {ClockSixty, clockSample} from './ClockSixty';
 import {LetterNine, letterSample} from './LetterNine';
 import {RefreshTwelve, refreshSample} from './RefreshTwelve';
 import {ElenaOne, elenaSample} from './ElenaOne';
+import {DoorsSix, doorsSample} from './DoorsSix';
+import {CountdownNine, countdownSample} from './CountdownNine';
 
 // One composition per template. Length comes from the props (the voice decides it), never a fixed number.
 const length = ({props}: {props: {duration: number}}) => ({durationInFrames: Math.round(props.duration * 30)});
@@ -20,6 +22,8 @@ export const Root = () => (
     <Composition id="RoundResult" component={RoundResult} durationInFrames={Math.round(round.duration * 30)} defaultProps={round} {...common} />
     <Composition id="GuideExplainer" component={GuideExplainer} durationInFrames={Math.round(guide.duration * 30)} defaultProps={guide} {...common} />
     <Composition id="RelatableMoment" component={RelatableMoment} durationInFrames={Math.round(relatable.duration * 30)} defaultProps={relatable} {...common} />
+    <Composition id="CountdownNine" component={CountdownNine} durationInFrames={Math.round(countdownSample.duration * 30)} defaultProps={countdownSample} {...common} />
+    <Composition id="DoorsSix" component={DoorsSix} durationInFrames={Math.round(doorsSample.duration * 30)} defaultProps={doorsSample} {...common} />
     <Composition id="ElenaOne" component={ElenaOne} durationInFrames={Math.round(elenaSample.duration * 30)} defaultProps={elenaSample} {...common} />
     <Composition id="RefreshTwelve" component={RefreshTwelve} durationInFrames={Math.round(refreshSample.duration * 30)} defaultProps={refreshSample} {...common} />
     <Composition id="LetterNine" component={LetterNine} durationInFrames={Math.round(letterSample.duration * 30)} defaultProps={letterSample} {...common} />

@@ -12,10 +12,19 @@ export const mix = (a: string, b: string, t: number) => `rgb(${hex(a).map((x, i)
 export const RED = '#E0533D', GREEN = '#3FB47A', BLUE = '#5B8DEF';
 // content/cast.json
 export const CAST = {
-  aminata: {skin: '#6E4430', hair: '#141212', shirt: '#D4983A', style: 'bun'},
-  rosa: {skin: '#C68E68', hair: '#4A3226', shirt: '#B84A4A', style: 'long'},
+  amara: {skin: '#8D5A3B', hair: '#1E1A1A', shirt: '#3E9C8F', style: 'bun'},
   luc: {skin: '#E8C4A6', hair: '#6B4A2E', shirt: '#3C5A99', style: 'short'},
+  mei: {skin: '#E9C3A0', hair: '#2B2B33', shirt: '#4F7CAC', style: 'bun'},
+  daniel: {skin: '#C99772', hair: '#2A2320', shirt: '#7A6A9C', style: 'short'},
+  jo: {skin: '#F0CDB2', hair: '#B5532A', shirt: '#C47A2C', style: 'short'},
+  rosa: {skin: '#C68E68', hair: '#4A3226', shirt: '#B84A4A', style: 'long'},
+  ravi: {skin: '#9C6B4A', hair: '#1C1C1C', shirt: '#5B8C4A', style: 'short'},
+  noor: {skin: '#B88262', hair: '#2E2622', shirt: '#8E5B9C', style: 'long'},
   elena: {skin: '#EAC9AE', hair: '#8A8A8A', shirt: '#4A7C8C', style: 'bun'},
+  yusuf: {skin: '#A8754F', hair: '#1E1A18', shirt: '#2F7A9E', style: 'short'},
+  aminata: {skin: '#6E4430', hair: '#141212', shirt: '#D4983A', style: 'bun'},
+  ines: {skin: '#D9A982', hair: '#3A2A22', shirt: '#3E8E7E', style: 'long'},
+  kai: {skin: '#E2B98F', hair: '#2A2A2A', shirt: '#5E6E8E', style: 'short'},
 };
 
 // ---------- Pin, DrawSight's host: a gold map pin with a paper face ----------
@@ -163,10 +172,11 @@ export const Captions: React.FC<{caps: Cap[]; t: number; fps: number; top?: numb
 
 // kinetic words that pop in one by one; `gold` picks the words to colour
 export const Pop: React.FC<{words: string[]; k: number; fps: number; top: number; size?: number; gold?: number[]; delay?: number}> = ({words, k, fps, top, size = 104, gold = [], delay = 0.2}) => (
-  <div style={{position: 'absolute', left: 70, width: 940, top, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: size, lineHeight: 1.08, color: PAPER, textShadow: '0 6px 30px rgba(0,0,0,0.75)'}}>
-    {words.map((w, i) => {
+  <div style={{position: 'absolute', left: 70, width: 940, top, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: size * 0.28, rowGap: size * 0.05,
+    fontFamily: FONT, fontWeight: 700, fontSize: size, lineHeight: 1.08, color: PAPER, textShadow: '0 6px 30px rgba(0,0,0,0.75)'}}>
+    {words.map((w, i) => {   // each word keeps its own space while it pops (a flex gap, not a margin that scales with it)
       const pop = springK({frame: (k - delay - i * 0.12) * fps, fps, config: {damping: 11, stiffness: 200}});
-      return <span key={i} style={{display: 'inline-block', margin: '0 12px', transform: `scale(${pop}) translateY(${(1 - pop) * 30}px)`, opacity: pop, color: gold.includes(i) ? GOLD : PAPER}}>{w}</span>;
+      return <span key={i} style={{display: 'inline-block', transform: `scale(${pop}) translateY(${(1 - pop) * 30}px)`, opacity: Math.min(1, pop * 1.4), color: gold.includes(i) ? GOLD : PAPER}}>{w}</span>;
     })}
   </div>
 );
@@ -217,9 +227,9 @@ export const Outro: React.FC<{k: number; end: number; frame: number; fps: number
         <div style={{fontSize: 34, fontWeight: 700, color: PAPER, marginTop: 14}}>Instagram @drawsight · Telegram t.me/DrawSight</div>
       </div>
       {/* the legal end lines: only those that apply to this video (tools/episodes.py picks them) */}
-      <div style={{position: 'absolute', left: 70, width: 940, top: 1380, textAlign: 'center', fontFamily: FONT, fontSize: 30, fontWeight: 700, color: PAPER, lineHeight: 1.45,
-        background: 'rgba(5,10,28,0.55)', borderRadius: 20, padding: '14px 10px'}}>
-        {legal.map((l, i) => <div key={i} style={{color: i ? SOFT : PAPER, fontWeight: i ? 400 : 700}}>{l}</div>)}
+      <div style={{position: 'absolute', left: 70, width: 940, top: 1370, textAlign: 'center', fontFamily: FONT, color: PAPER, lineHeight: 1.35,
+        background: 'rgba(5,10,28,0.6)', borderRadius: 20, padding: '16px 14px'}}>
+        {legal.map((l, i) => <div key={i} style={{fontSize: i ? 30 : 36, color: i ? SOFT : PAPER, fontWeight: i ? 400 : 700, marginTop: i ? 8 : 0}}>{l}</div>)}
       </div>
     </AF>
   );
