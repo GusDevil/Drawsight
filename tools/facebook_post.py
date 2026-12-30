@@ -947,11 +947,13 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, now)
     todo += [t for t in news_posts(now, platform) if t[0] not in posted]   # IRCC announcements go out immediately
     todo += [t for t in pool_post(load('pool.json'), now) if t[0] not in posted]   # new IRCC pool data, immediately
-    if platform in REEL_PLATFORMS:   # the day's scheduled episodes (content/episodes/schedule.json), each at its own hour, like the urgent posts
+    if platform in REEL_PLATFORMS:   # the day's scheduled episodes (content/schedule.json), each at its own hour, like the urgent posts
         import episodes; todo += [t for t in episodes.posts(site, posted, entries, now, text, when, platform) if t[0] not in posted]
     urgent = {t[0] for t in todo}   # rounds, IRCC news and pool data: right away, at any hour, on top of the day's slots
     if os.environ.get('POSTING') == 'urgent_only':   # owner, 2026-12-29: scheduled posts paused while the new videos are rebuilt; rounds, IRCC news and pool data still post
-        print('Scheduled posts paused (POSTING=urgent_only in social.yml); only rounds, IRCC news and pool data post.')
+        print('POSTING=urgent_only: rounds, IRCC news, pool data, the scheduled episodes and checked episode blueprints post; the old cards do not.')
+        if platform in REEL_PLATFORMS and not episodes.scheduled(now) and behind(entries, now, when):   # an open slot on a normal day: the next checked episode
+            import blueprint; todo += [t for t in blueprint.posts(site, posted, entries, now, text, when, platform, post_log(platform))[:1] if t[0] not in posted]
         return [with_ask(t, platform, []) for t in todo]
     todo += [t for t in week_review(load('rounds.json'), load('scorecard.json'), now) if t[0] not in posted]   # Friday recap
     todo += [t for t in forecast_desk(load('week.json'), load('rounds.json'), at(9), posted) if t[0] not in posted]   # daily forecast post

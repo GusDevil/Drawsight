@@ -3,7 +3,7 @@
 line (Kokoro), scene times that follow the voice, Pin's mouth per frame (opening from loudness, shape from the spectrum), captions
 broken at natural phrases (a | in a line forces a break), code-made sound effects and a ducked music bed, then the render.
 Each episode (tools/hero_episode.py, tools/episodes.py) gives its lines, its cue sheet and its composition."""
-import json, re, subprocess, sys, tempfile, time, wave
+import json, os, re, subprocess, sys, tempfile, time, wave
 from pathlib import Path
 
 import numpy as np
@@ -16,32 +16,107 @@ FPS, SR = 30, 48000
 VOICE_CHAIN = ('highpass=f=80,equalizer=f=280:t=q:w=1:g=-2.5,equalizer=f=3200:t=q:w=1.2:g=2,'
                'acompressor=threshold=0.1:ratio=2.5:attack=8:release=120:makeup=1.4,aecho=0.8:0.5:28|41:0.08|0.05')
 
+# How a narrator really says it (owner, Dec 30: calibrated, synced, articulate, human speech patterns). Each line is spoken in its
+# phrase groups (the | marks and the sentence ends), each its own take, so every caption starts on its exact first word:
+LEXICON = [(r'\bI R C C\b', 'Eye R C C'), (r'\bR C I C\b', 'R C Eye C'), (r'\bIRCC\b', 'Eye R C C'), (r'\bCRS\b', 'C R S'),
+           (r'\bPNP\b', 'P N P'), (r'\bRCIC\b', 'R C Eye C'), (r'\bNCLC\b', 'N C L C'), (r'\bCLB\b', 'C L B'), (r'\bECA\b', 'E C A'),
+           (r'\bFSW\b', 'F S W'), (r'\bCEC\b', 'C E C'), (r'\bFST\b', 'F S T'), (r'\bSTEM\b', 'stem'), (r'canada\.ca', 'canada dot c a')]
+BREATH, STOP, REVEAL = 0.17, 0.32, 0.5   # pause at a comma or phrase mark, at a sentence end, before a reveal or twist
+KEY = re.compile(r'\d|I R C C|C R S|invit|categor|program|round|score|cutoff|tie|month|year|hundred|thousand|percent|sixty|seventy|eighty|ninety|nineteen|teen\b|\bonly\b|\bnot\b|\bnever\b|expire|removed|guarantee', re.I)
+TURN = re.compile(r'^(but|then|and then|yet|so|now|until|except|unless)\b', re.I)
+RATE = (150, 170)   # words a minute over the spoken stretch, pauses included
+
+
+def say(text):
+    """The text as Kokoro should read it: acronyms letter by letter (with the stressed 'Eye' for I), no stray digits."""
+    for a, b in LEXICON: text = re.sub(a, b, text)
+    if re.search(r'\d', text): raise ValueError(f'say the number in words: {text!r}')
+    return text
+
+
+def phrases(text):
+    """A line's phrase groups: the script's | marks first, then sentence ends."""
+    out = []
+    for chunk in (c.strip() for c in text.split('|')):
+        out += [p for p in re.split(r'(?<=[.?!])\s+(?=[A-Z])', chunk) if p]
+    return out
+
+
+def gap(prev, nxt):
+    """The pause between two phrase groups of a line, as a narrator breathes."""
+    if prev.endswith('?') or TURN.match(nxt) or nxt.startswith(('Then ', 'But ')): return REVEAL
+    return STOP if prev.endswith(('.', '!', '…')) else BREATH
+
+
 def voice(LINES, SHOW, outro=2.2, who=None):
     from kokoro_onnx import Kokoro
     tts = Kokoro(*mr.voice_files())
     style = tts.get_voice_style(who or mr.VOICE)
-    clips, t, out = [], 0.0, []
-    for scene, text, speed, pre in LINES:
-        audio, sr = tts.create(text.replace(' | ', ' '), voice=style, speed=speed, lang='en-us')
-        a = np.asarray(audio, dtype='float32'); loud = np.flatnonzero(np.abs(a) > 0.01)
-        a = a[max(0, loud[0] - 960):loud[-1] + 960] if loud.size else a
-        a = np.interp(np.arange(0, len(a), sr / SR), np.arange(len(a)), a).astype('float32')   # 24 kHz -> 48 kHz
-        f = min(len(a) // 4, int(0.015 * SR)); ramp = np.linspace(0, 1, f, dtype='float32')
-        a[:f] *= ramp; a[-f:] *= ramp[::-1]   # 15 ms fades: no clicks at the clip edges
-        t += pre
-        out.append({'scene': scene, 'text': SHOW.get(text, text), 'start': round(t, 3), 'end': round(t + len(a) / SR, 3)})
-        clips.append((t, a)); t += len(a) / SR
+    disp = SHOW if callable(SHOW) else (lambda x: SHOW.get(x, x))   # the caption text: a swap function, or a dict of whole lines
+    takes = {}
+
+    def take(text, speed):
+        k = (text, round(speed, 3))
+        if k not in takes:
+            audio, sr = tts.create(say(text), voice=style, speed=speed, lang='en-us')
+            a = np.asarray(audio, dtype='float32'); loud = np.flatnonzero(np.abs(a) > 0.01)
+            a = a[max(0, loud[0] - 240):loud[-1] + 960] if loud.size else a   # 10 ms of lead-in: the caption lands on the word itself
+            a = np.interp(np.arange(0, len(a), sr / SR), np.arange(len(a)), a).astype('float32')   # 24 kHz -> 48 kHz
+            f = min(len(a) // 4, int(0.008 * SR)); ramp = np.linspace(0, 1, f, dtype='float32')
+            a[:f] *= ramp; a[-f:] *= ramp[::-1]   # short fades: no clicks at the clip edges
+            takes[k] = a
+        return takes[k]
+
+    def build(pace):
+        clips, t, out = [], 0.0, []
+        for scene, text, speed, pre in LINES:
+            t += pre; parts, ps = [], phrases(text)
+            for i, ph in enumerate(ps):
+                if i: t += gap(ps[i - 1], ph)
+                words = len(ph.split())
+                sp = speed * pace * (0.94 if KEY.search(ph) else 1.03 if words <= 3 else 1.0)   # slower on the facts, lighter on links
+                a = take(ph, sp) * (1.12 if KEY.search(ph) else 1.0)   # a touch of weight on the fact
+                parts.append({'text': ph, 'start': round(t, 3), 'end': round(t + len(a) / SR, 3)}); clips.append((t, a)); t += len(a) / SR
+            for q in parts: q['said'], q['text'] = q['text'], disp(q['text'])
+            out.append({'scene': scene, 'text': disp(text), 'start': parts[0]['start'], 'end': parts[-1]['end'], 'parts': parts})
+        return out, clips, t
+
+    pace = 1.0
+    for _ in range(3):   # calibrate once or twice to the natural rate; never faster than 1.06 to fit a length
+        out, clips, t = build(pace)
+        wpm = rate(out)
+        if RATE[0] <= wpm <= RATE[1]: break
+        pace = float(np.clip(pace * 160 / wpm, 0.9, 1.06))
     total = t + outro   # the outro: Pin waves, the domain shows for the last 1.5 s
     track = np.zeros(int(total * SR) + SR, dtype='float32')
     for s, a in clips: i = int(s * SR); track[i:i + len(a)] += a
     return out, track[:int(total * SR)], total
 
 
+def rate(lines):
+    """Words a minute from the first word to the last, pauses included (what a listener hears)."""
+    words = sum(len(re.findall(r"[\w']+", p.get('said', p['text']))) for l in lines for p in l.get('parts', [l]))
+    return round(words / max(1e-6, lines[-1]['end'] - lines[0]['start']) * 60, 1)
+
+
+def sync(lines, caps, track):
+    """How far each caption's start is from the moment its words start sounding, in ms (the worst and the median)."""
+    hop = SR // 200; env = np.sqrt(np.convolve(track ** 2, np.ones(hop) / hop, mode='same'))
+    on = env > 0.01
+    rise = np.flatnonzero(on[1:] & ~on[:-1]) / SR   # every time the voice starts after a silence
+    d = []
+    for c in caps:
+        if any(abs(c['start'] - p['start']) < 1e-3 for l in lines for p in l['parts']):   # a phrase start: there's a real onset to measure
+            near = rise[np.argmin(np.abs(rise - c['start']))] if rise.size else c['start']
+            d.append(abs(near - c['start']) * 1000)
+    return {'worst_ms': round(max(d), 1) if d else None, 'median_ms': round(float(np.median(d)), 1) if d else None, 'measured': len(d)}
+
+
 def scenes(lines, total):
     """Each scene's start: its first line's start, a little before; the brief's beat order."""
     order = list(dict.fromkeys(l['scene'] for l in lines))
     first = {s: min(l['start'] for l in lines if l['scene'] == s) for s in order}
-    starts = {s: 0.0 if s == order[0] else round(first[s] - 0.35, 3) for s in order}
+    starts = {s: 0.0 if s == order[0] else round(first[s] - 0.1, 3) for s in order}
     return {s: {'start': starts[s], 'end': starts[order[i + 1]] if i + 1 < len(order) else round(total, 3)} for i, s in enumerate(order)}
 
 
@@ -76,24 +151,23 @@ STARTS = {'in', 'for', 'from', 'and', 'or', 'but', 'because', 'so', 'to', 'with'
 
 
 def captions(lines):
-    """Bold captions of 2-5 words, broken at the line's own phrases (full stops, commas) first, timed by their share of letters."""
-    import re
+    """Bold captions from the spoken phrase groups, each starting on its real first word; a group over 8 words splits into 2-5
+    word pieces (never ending on a lead-in word), timed by their share of letters inside the group."""
     out = []
     for l in lines:
-        parts = []
-        for phrase in re.split(r'(?<=[.,?!…])\s+|\s*\|\s*', l['text'].strip()):
-            ws = phrase.split()
+        for ph in l.get('parts') or [{'text': l['text'], 'start': l['start'], 'end': l['end']}]:
+            ws, parts = ph['text'].split(), []
             while ws:
-                if len(ws) <= 8: n = len(ws)   # a whole phrase stays whole (two lines in the box at most); the scripts mark longer ones with |
-                else:   # 2-5 words, never ending on a word that leads into the next (a, the, for, six...)
+                if len(ws) <= 8: n = len(ws)
+                else:
                     def cost(n):   # lower is better: no dangling lead-in word, break before a new phrase, even halves
                         return (3 if ws[n - 1].lower().strip(',') in WEAK else 0) - (2 if ws[n].lower() in STARTS else 0) + abs(n - min(5, len(ws) / 2)) * 0.5
                     n = min((n for n in range(2, 6) if len(ws) - n >= 2), key=cost)
                 parts.append(' '.join(ws[:n])); ws = ws[n:]
-        total, t = sum(len(p) for p in parts), l['start']
-        for p in parts:
-            d = (l['end'] - l['start']) * len(p) / total
-            out.append({'start': round(t, 3), 'end': round(t + d, 3), 'text': p}); t += d
+            total, t = sum(len(p) for p in parts), ph['start']
+            for p in parts:
+                d = (ph['end'] - ph['start']) * len(p) / total
+                out.append({'start': round(t, 3), 'end': round(t + d, 3), 'text': p}); t += d
     return out
 
 
@@ -201,6 +275,45 @@ def save(x, path, ch=1):
 
 
 
+def weight(lines, total):
+    """Whether the video holds its weight: enough said, at a natural rate, nothing rushed, no dead air. Returns (report, misses)."""
+    said = [p for l in lines for p in l['parts']]
+    words = sum(len(re.findall(r"[\w']+", p['said'])) for p in said)
+    facts = sum(bool(KEY.search(p['said'])) for p in said)
+    silences = [round(b['start'] - a['end'], 2) for a, b in zip(lines, lines[1:]) if b['scene'] not in ('ask', 'outro')]
+    rep = {'words': words, 'seconds': round(total, 1), 'wpm': rate(lines), 'fact_phrases': facts, 'longest_pause_s': max(silences or [0])}
+    miss = []
+    if words < 80: miss.append(f'thin: {words} words')
+    if facts < 3: miss.append(f'thin: {facts} phrases carry a fact')
+    if not RATE[0] - 5 <= rep['wpm'] <= RATE[1] + 3: miss.append(f"rate {rep['wpm']} words a minute")
+    if rep['longest_pause_s'] > 1.6: miss.append(f"dead air: {rep['longest_pause_s']} s between lines")
+    return rep, miss
+
+
+def hearing(audio, lines):
+    """What a listener hears, checked by an independent transcriber (faster-whisper, base.en), where its model can be fetched:
+    every number, acronym and name must come out, and the words must match the script (word error rate). None when it can't run."""
+    import difflib
+    try:
+        from faster_whisper import WhisperModel
+        model = WhisperModel('base.en', device='cpu', compute_type='int8')
+    except Exception as e:
+        return {'skipped': f'{type(e).__name__}: {str(e)[:120]}'}
+    segs, _ = model.transcribe(str(audio), language='en', word_timestamps=True, beam_size=5)
+    heard = [w for s in segs for w in s.words]
+    norm = lambda x: re.sub(r'(?<=\b\w) (?=\w\b)', '', re.sub(r"[^\w' ]+", ' ', x.lower().replace('%', ' percent'))).split()
+    want = [w for l in lines for p in l['parts'] for w in norm(p['text'])]
+    got = [w for h in heard for w in norm(h.word)]
+    sm = difflib.SequenceMatcher(a=want, b=got, autojunk=False)
+    wer = 1 - sum(b.size for b in sm.get_matching_blocks()) / max(1, len(want))
+    keys = [w for w in dict.fromkeys(want) if re.search(r'\d', w) or w in ('ircc', 'crs', 'pnp', 'rcic', 'nclc', 'clb', 'eca', 'canada')
+            or w[:1].isupper()]
+    caps = {w for l in lines for p in l['parts'] for w in re.findall(r"\b[A-Z][a-z]+\b", p['text'])} - {'The', 'And', 'But', 'If', 'A', 'Your', 'Then'}
+    keys += [c.lower() for c in caps]
+    missed = [k for k in dict.fromkeys(keys) if not any(difflib.SequenceMatcher(a=k, b=g).ratio() >= 0.8 for g in got)]
+    return {'wer': round(wer, 3), 'missed': missed, 'heard_words': len(got)}
+
+
 def run(comp, LINES, SHOW, cue_sheet, out, mood='upbeat:3', extra=None, source='Source: IRCC, canada.ca · Not immigration advice', outro=2.2, music_gain=0.09, frames=True, music_shape=None, who=None):
     """Voice, scene times, mouth, captions, sound design and music, then the render of composition `comp` to `out`.
     cue_sheet(scenes, lines) gives [(seconds, sfx name)]; extra(scenes, lines) gives more props for the composition."""
@@ -216,7 +329,15 @@ def run(comp, LINES, SHOW, cue_sheet, out, mood='upbeat:3', extra=None, source='
     music.save(bed, tmp / 'music.wav')
     save(sfx_track(cue_sheet(sc, lines), total, track), tmp / 'sfx.wav')
     master(tmp / 'voice.wav', tmp / 'music.wav', tmp / 'sfx.wav', total, tmp / 'audio.wav', music_gain)
-    props = {'duration': round(total, 3), 'scenes': sc, 'mouth': mouth(track, total), 'shapes': shapes(track, total), 'captions': captions(lines),
+    caps = captions(lines)
+    qa, miss = weight(lines, total)
+    qa['sync'] = sync(lines, caps, track)
+    if (qa['sync']['worst_ms'] or 0) > 150: miss.append(f"captions off the voice by {qa['sync']['worst_ms']} ms")
+    qa['heard'] = hearing(tmp / 'voice.wav', lines)
+    if qa['heard'].get('missed') or qa['heard'].get('wer', 0) > 0.12: miss.append(f"misheard: {qa['heard']}")
+    print('QA', json.dumps(qa))
+    if miss and not os.environ.get('EPISODE_QA_OFF'): raise ValueError('Fails the voice checks: ' + '; '.join(miss))
+    props = {'duration': round(total, 3), 'scenes': sc, 'mouth': mouth(track, total), 'shapes': shapes(track, total), 'captions': caps, 'qa': qa,
              'speaking': [[l['start'], l['end']] for l in lines], 'lines': lines, 'source': source, **(extra(sc, lines) if extra else {})}
     (tmp / 'props.json').write_text(json.dumps(props))
     print(json.dumps({'total': total, 'scenes': sc}))

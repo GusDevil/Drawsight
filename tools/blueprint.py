@@ -38,7 +38,11 @@ STANDARD = """DrawSight's episode standard (owner, Dec 30, 2026). Every episode:
 - keeps getting better: no worse than "The 60-day clock" in any way (story, depth, animation, sound, captions, legal line), and
   better in some way, without copying it.
 - speaks as Pin: warm, calm, a bit of a nerd about official sources. Humour punches up at paperwork and waiting, never at people.
-  No advice to a person, no promise, no fear or urgency, no links, handles or hashtags in anything spoken or shown."""
+  No advice to a person, no promise, no fear or urgency, no links, handles or hashtags in anything spoken or shown.
+- Weight (owner, Dec 30): every fact is the most useful thing to say at that point, said fully, correctly and as clearly as it can be:
+  the number with what it means for the viewer, the rule with who it applies to, nothing half-said, nothing padded or rushed.
+  A script that is thin for its length, skips the 'so what', or leaves a viewer unsure what to do is refused, not rendered.
+"""
 
 SCHEMA = """Return JSON only, one object: {"id": "kebab-case", "title": "under 60 characters", "mood": "calm|upbeat|building",
 "scenes": [{"id": "s1", "kind": one of hook, character, cards, bars, dial, gauge, chalk, doors, fork, reset, clock, quote, burst,

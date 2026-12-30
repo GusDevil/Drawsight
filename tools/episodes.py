@@ -22,13 +22,12 @@ def show(lines):
              ('C R S', 'CRS'), ('twenty twenty-seven', '2027'), ('E C A', 'ECA'), ('twenty-five', '25'), ('One. ', '1. '), ('Two. ', '2. '), ('Three. ', '3. '), ('Four. ', '4. '), ('Five. ', '5. '), ('Six. ', '6. '), ('two years', '2 years'), ('five years', '5 years'), ('N C L C', 'NCLC'), ('Three fourteen', '314'), ('Four seventy-six', '476'), ('NCLC seven', 'NCLC 7'), ('four abilities', '4 abilities'), ('Thirty-nine', '39'), ('A hundred', '100'), ('Seven sixty-one', '761'), ('Six seventy-three', '673'), ('six eighty-eight', '688'), ('Six eighty-eight', '688'),
              ('ninety percent', '90%'), ('January fourth to eighth', 'January 4 to 8'), ('four seventy-six', '476'), ('four fourteen', '414'),
              ('three fourteen', '314'), ('twelve months', '12 months'), ('three years', '3 years'), ('fifty', '50'), ('twelve', '12')]
-    out = {}
     swaps.sort(key=lambda ab: -len(ab[0]))   # longest first: 'Seven sixty-one' before 'sixty'
-    for _, text, *_ in lines:
-        s = text
-        for a, b in swaps: s = s.replace(a, b)
-        if s != text: out[text] = s
-    return out
+
+    def shown(text):   # any spoken text (a whole line or one phrase group) as the caption shows it
+        for a, b in swaps: text = text.replace(a, b)
+        return text
+    return shown
 
 
 def starts(lines, scene):
@@ -360,7 +359,7 @@ POST = {
     'clock': ('The 60-day clock', "Your invitation to apply is valid for 60 days.\nWhat you submit, the document that catches people out, and what happens if you miss it. Save this.\nWhich document took you longest?", 'express-entry-documents.html'),
     'countdown': ('Countdown to 2027', "6 things to check before IRCC's first round of 2027.\nWhich one are you fixing first? Comment the number.", 'readiness.html'),
 }
-SCHEDULE = ROOT / 'content/episodes/schedule.json'
+SCHEDULE = ROOT / 'content/schedule.json'   # not in content/episodes, which is the blueprint bank
 
 
 def srt_fr(name, lines):
@@ -407,7 +406,7 @@ def video(name):
 
 
 def scheduled(now):
-    """Today's scheduled episodes, [(hour, name)], from content/episodes/schedule.json."""
+    """Today's scheduled episodes, [(hour, name)], from content/schedule.json."""
     try: rows = json.loads(SCHEDULE.read_text())
     except (OSError, ValueError): return []
     return sorted((r['hour'], r['episode']) for r in rows if r.get('date') == now.date().isoformat() and r.get('episode') in EPISODES)
