@@ -691,7 +691,7 @@ def make(composition, sentences, build, mood, out, deadline):
             m.save(m.track(mood, tl['duration']), tmp / 'music.wav'); music = tmp / 'music.wav'
         mix(tmp / 'voice.wav', music, tl['duration'], tmp / 'mix.wav', deadline); step('music and mix')
         Path(out).with_suffix('.srt').write_text(srt(tl['captions']))   # Facebook's caption tracks (the poster uploads them)
-        if any(c.get('fr') for c in tl['captions']): Path(out).with_suffix('.fr.srt').write_text(srt([{**c, 'text': c.get('fr') or ''} for c in tl['captions'] if c.get('fr')]))
+        if all(x.get('fr') for x in sentences): Path(out).with_suffix('.fr.srt').write_text(srt([{**c, 'text': c.get('fr') or ''} for c in tl['captions'] if c.get('fr')]))
         if all(x.get('fr') for x in sentences if x['scene'] != 'end') and (end := [x['fr'] for x in sentences if x['scene'] == 'end' and x.get('fr')]):
             Path(out).with_suffix('.fr.txt').write_text('En français : ' + ' '.join([x['fr'] for x in sentences if x['scene'] != 'end'] + end[:1]))   # Instagram's French first comment
         tl['captions'] = [{k: v for k, v in c.items() if k != 'fr'} for c in tl['captions']]   # owner, 2026-12-29: one English line on screen; French only as Facebook's caption file
