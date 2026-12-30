@@ -545,7 +545,7 @@ def last_label(queue, entries, text='message'):
 REEL_AFTER_DAYS, REEL_PLATFORMS = 1, ('facebook', 'instagram', 'youtube')   # owner: more Reels, sooner (reach and payouts)
 VIDEO_FIRST = ('facebook', 'instagram')   # owner, 2026-12-29: on these, video in every format; pictures only where a video doesn't fit
 DATA_CAROUSEL = "Next week's forecast, every category"   # owner, 2026-12-29: video for everything, carousels only where needed and minimal: this full table, Sundays only
-VIDEO_FIRST_SKIP = ('Video: ', 'Quiz: ', 'Example: ', 'Round #')   # already video or with their own Reel; a round's result posts as a picture first, for speed
+VIDEO_FIRST_SKIP = ('Video: ', 'Quiz: ', 'Round #')   # already video or with their own Reel; a round's result posts as a picture first, for speed
 
 
 def reel_first(it, platform):
@@ -985,7 +985,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     try: playbook.MOMENT[platform] = playbook.moment(site, now, _news or [])   # recorded with each post, for learning per type
     except Exception as e: print('Playbook moment skipped:', e)
     if not launch and playbook.MOMENT.get(platform) not in DRAW_WEEK:   # owner, 2026-12-29: exactly 6 slots on a normal day, at Toronto's sweet spots
-        rest = [t for t in todo if t[0] not in urgent]
+        rest = sorted((t for t in todo if t[0] not in urgent), key=lambda t: platform in REEL_PLATFORMS and not t[0].startswith('Video: '))   # video first: a Reel takes the slot when one is due
         todo = [t for t in todo if t[0] in urgent] + (rest[:1] if rest and behind(entries, now, when) else [])
     if platform in VIDEO_FIRST: todo = [as_video(t, now.date()) for t in todo]
     return [with_ask(t, platform, queue) for t in todo]
