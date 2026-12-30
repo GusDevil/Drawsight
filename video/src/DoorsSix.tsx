@@ -48,18 +48,29 @@ export const DoorsSix: React.FC<EpProps> = (p) => {
   const glow = (a: number) => interpolate(t, [a - 0.15, a + 0.25], [0, 1], clamp);
 
   // HOOK: one big door slams open onto light
+  // HOOK: Daniel in a hall of three doors, chin in hand: which one is mine? They light up one after another.
   const hook = () => {
     const lk = k('hook');
-    const open = interpolate(lk, [0.15, 0.55], [0, 1], {...clamp, easing: ease});
-    const push = interpolate(lk, [0.4, len('hook')], [1, 1.5], clamp);
+    const lit = (i: number) => interpolate(lk, [0.2 + i * 0.35, 0.55 + i * 0.35], [0, 1], {...clamp, easing: ease});
+    const push = interpolate(lk, [0.3, len('hook')], [1, 1.12], clamp);
+    const bubble = spring({frame: (lk - 0.9) * fps, fps, config: {damping: 11, stiffness: 150}});
     return (
-      <AbsoluteFill style={{transform: `scale(${push})`, transformOrigin: '540px 1000px'}}>
+      <AbsoluteFill style={{transform: `scale(${push})`, transformOrigin: '540px 1100px'}}>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
           <Hall />
-          <Door x={290} y={560} w={500} h={900} sign="Express Entry" lit={open} open={open} />
-          {[...Array(20)].map((_, i) => <rect key={i} x={540} y={560} width={6} height={1200} fill="#FFE7B0" opacity={0.12 * open} transform={`rotate(${(i - 10) * 7} 540 1460)`} />)}
+          {[0, 1, 2].map((i) => <g key={i}>
+            <Door x={60 + i * 340} y={600} w={280} h={620} sign={['General', 'Program', 'Category'][i]} lit={lit(i)} open={lit(i) * 0.6} />
+            {[...Array(8)].map((_, j) => <rect key={j} x={200 + i * 340} y={600} width={5} height={900} fill="#FFE7B0" opacity={0.1 * lit(i)} transform={`rotate(${(j - 4) * 6} ${200 + i * 340} 1220)`} />)}
+          </g>)}
+          <Person look={CAST.daniel} x={540} y={1560} scale={0.95} pose="chin" face="worried" frame={frame} />
+          <g transform={`translate(800 1030) scale(${bubble})`} opacity={bubble}>
+            <circle cx={-150} cy={150} r={14} fill="#FFFFFF" /><circle cx={-120} cy={110} r={22} fill="#FFFFFF" />
+            <rect x={-200} y={-70} width={400} height={130} rx={60} fill="#FFFFFF" />
+            <text x={0} y={14} textAnchor="middle" fontSize={50} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>Which one is mine?</text>
+          </g>
+          <ExampleTag name="Daniel" x={90} y={1560} o={interpolate(lk, [0.3, 0.6], [0, 1], clamp)} />
         </svg>
-        <Pop words={['More', 'than', 'one', 'way', 'in.']} k={lk} fps={fps} top={330} size={104} gold={[3, 4]} delay={0.5} />
+        <Pop words={['More', 'than', 'one', 'way', 'in.']} k={lk} fps={fps} top={300} size={104} gold={[3, 4]} delay={0.5} />
       </AbsoluteFill>
     );
   };
