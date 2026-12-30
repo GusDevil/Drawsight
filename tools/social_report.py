@@ -299,6 +299,38 @@ def weekly_issue(rows, today, history=(), followers=None, visits=None, learned=N
     return {'title': f'Weekly social report: week to {today}', 'body': '\n'.join(lines), 'labels': ['social-report']}
 
 
+def cleanup_list(posts, now):
+    """The posts to suggest removing (owner, 2026-12-29: clean up non-performing posts). It only lists; nothing is deleted
+    until the owner says yes to this list. Cut-off: 3+ days old, Meta reported a reach or views, no visit, share, save or
+    comment, and a score in the bottom quarter of its platform. Posts with no reach or views are listed apart, never cut."""
+    old = [r for r in posts if (now - datetime.fromisoformat(r['at'].replace('+0000', '+00:00'))).days >= 3]
+    cut, unknown = [], [r for r in old if not (r.get('reach') or r.get('views'))]
+    for p in ('facebook', 'instagram'):
+        mine = sorted((r for r in old if r['platform'] == p and r not in unknown), key=score)
+        if not mine: continue
+        line = score(mine[(len(mine) - 1) // 4])
+        cut += [r for r in mine if score(r) <= line and not any(r.get(k) for k in ('visits', 'shares', 'saved', 'comments'))]
+    row = lambda r: (f"| {r['platform']} | {r['at'][:10]} | {r['title'].replace('|', '/')[:80]} | {r.get('reach', '')} | {r.get('views', '')} | "
+                     f"{r.get('reactions', '')} | {score(r):.1f} | {r['id']} |")
+    head = ['| Platform | Posted | Post | Reach | Views | Reactions | Score | Id |', '|---|---|---|---|---|---|---|---|']
+    lines = [f"Posts suggested for removal, from results saved by {now:%Y-%m-%d %H:%M} UTC. **Nothing has been deleted.**", '',
+             'Cut-off: posted 3 or more days ago, Meta reported its reach or views, it got no website visit, share, save or comment, '
+             "and its score is in the bottom quarter of its platform (score = 4 x visits + 3 x shares + 2 x saves + comments + 0.5 x reactions, per 100 people reached).", '',
+             f'**Suggested for removal ({len(cut)})**', '', *head, *map(row, sorted(cut, key=lambda r: (r['platform'], r['at'])))]
+    if unknown:
+        lines += ['', f'**No reach or views reported by Meta ({len(unknown)}): kept, since the numbers may be missing rather than zero**', '', *head, *map(row, unknown)]
+    return {'title': f"Clean-up candidates: {len(cut)} posts, {now:%Y-%m-%d}", 'body': '\n'.join(lines), 'labels': ['cleanup-list']}
+
+
+def open_issue(issue, label, colour):
+    import urllib.error
+    from policy_watch import gh, repo
+    try: gh('POST', f'/repos/{repo()}/labels', {'name': label, 'color': colour, 'description': 'Opened by tools/social_report.py'})
+    except urllib.error.HTTPError as e:
+        if e.code != 422: raise
+    gh('POST', f'/repos/{repo()}/issues', issue)
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--force', action='store_true'); ap.add_argument('--weekly', action='store_true')
     a = ap.parse_args()
@@ -340,18 +372,16 @@ def main():
     machine_state.state('learned', learned)
     print('Adopted:', {k: v for k, v in learned.items() if v and k not in ('as_of', 'week_before')} or 'nothing yet (needs 3 weeks of results)')
     print(f'Saved results for {len(rows)} posts.')
+    from policy_watch import gh, repo
+    if not gh('GET', f'/repos/{repo()}/issues?labels=cleanup-list&state=all&per_page=1'):   # once: the owner's yes/no list for the re-strategy
+        open_issue(cleanup_list(list(posts.values()), datetime.now(timezone.utc)), 'cleanup-list', 'b60205'); print('Clean-up list opened.')
     if weekly:
-        import urllib.error
-        from policy_watch import gh, repo
         try: visits = machine_state.state('visits') or {}
         except RuntimeError as e: print('Site totals unavailable:', e); visits = {}
         issue = weekly_issue(rows, now.date().isoformat(), posts.values(), followers, visits, learned, before, claude_line(now.date().isoformat()))
         if any(i['title'] == issue['title'] for i in gh('GET', f'/repos/{repo()}/issues?labels=social-report&state=all&per_page=10') or []):
             return 0
-        try: gh('POST', f'/repos/{repo()}/labels', {'name': 'social-report', 'color': '096a5c', 'description': 'Weekly social results'})
-        except urllib.error.HTTPError as e:
-            if e.code != 422: raise
-        gh('POST', f'/repos/{repo()}/issues', issue)
+        open_issue(issue, 'social-report', '096a5c')
         print('Weekly report opened.')
     return 0
 

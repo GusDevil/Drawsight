@@ -19,6 +19,13 @@ class Scripts(unittest.TestCase):
             self.assertGreaterEqual(len(s['hooks']), 2, s['id'])   # openings rotate (A/B)
             for h in s['hooks']: relatable.check(s, h, QUEUE, str(ROOT / 'site'))   # raises on a number not in what it cites
 
+    def test_pin_acts_beats_with_known_faces_only(self):
+        s = json.loads(json.dumps(relatable.scripts()[0]))
+        s['beats'][0].update(mood='worried', pose='shrug')
+        relatable.check(s, s['hooks'][0], QUEUE, str(ROOT / 'site'))
+        s['beats'][0]['mood'] = 'smug'
+        with self.assertRaises(ValueError): relatable.check(s, s['hooks'][0], QUEUE, str(ROOT / 'site'))
+
     def test_captions_carry_source_and_not_advice_and_ids_are_unique(self):
         ids = [s['id'] for s in relatable.scripts()]
         self.assertEqual(len(ids), len(set(ids)))

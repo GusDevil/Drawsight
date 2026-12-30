@@ -90,7 +90,7 @@ def score(ptype, now_moment, platform='instagram', learned=None, recent=()):
     return sum(wt[k] * parts[k] for k in WEIGHTS)
 
 
-FLOOR = {'daily_floor': 6, 'fill_from': 10, 'fill_until': 21, 'min_gap_minutes': 75}   # used if the playbook can't be read
+FLOOR = {'daily_floor': 6, 'fill_from': 10, 'fill_until': 21, 'min_gap_minutes': 90}   # used if the playbook can't be read
 
 
 def worried(caption):

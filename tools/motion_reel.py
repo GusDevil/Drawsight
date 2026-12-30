@@ -37,6 +37,7 @@ CACHE = Path(os.environ.get('MOTION_CACHE', Path(tempfile.gettempdir()) / 'draws
 VERSION = 9   # bump when the look or script changes, so cached renders are not reused
 LOW = 0.15    # kinds of round under this chance are read out together (all still on screen)
 MAX_SECONDS = 90   # Facebook Page reels: 3-90 s
+BEAT = 3.0   # the longest a caption stays on screen
 GAP, SCENE_GAP, LEAD, TAIL = 0.25, 0.45, 0.15, 1.5   # seconds of silence between sentences / scenes; before the voice; after it
 SOURCE = 'Source: IRCC rounds of invitations · Not immigration advice'
 AI_LINE = 'Narration in this video is AI-generated.'   # the one AI-voice line: end card and caption, only on a voiced Reel (Meta: label realistic-sounding AI audio)
@@ -192,7 +193,7 @@ def check(sentences, items, week):
     return guard(sentences, ok, 'the forecast')
 
 
-def chunks(text, start, end, words=6):
+def chunks(text, start, end, words=6, fr=None):
     """A line's captions: its sentences, each cut into parts of up to `words` words (no one- or two-word tail),
     timed by their share of the line's letters."""
     parts = []
@@ -201,11 +202,32 @@ def chunks(text, start, end, words=6):
         cut = [' '.join(ws[i:i + words]) for i in range(0, len(ws), words)]
         if len(cut) > 1 and len(cut[-1].split()) <= 2: cut[-2:] = [cut[-2] + ' ' + cut[-1]]
         parts += cut
-    total, t, out = sum(len(p) for p in parts), start, []
+    total = sum(len(p) for p in parts)
+    while True:   # a new caption every 3 s at most: the owner's beat (2026-12-29: something changes every 2.5-3 s)
+        slow = next((i for i, p in enumerate(parts) if (end - start) * len(p) / total > BEAT and len(p.split()) > 1), None)
+        if slow is None: break
+        ws = parts[slow].split(); parts[slow:slow + 1] = [' '.join(ws[:len(ws) // 2]), ' '.join(ws[len(ws) // 2:])]
+        total = sum(len(p) for p in parts)
+    t, out = start, []
     for p in parts:
         d = (end - start) * len(p) / total
         out.append({'start': round(t, 3), 'end': round(t + d, 3), 'text': p}); t += d
+    if fr:   # the French line, cut into as many parts as the English, in order (each part's words in proportion)
+        fw, n = fr.split(), len(out)
+        cuts = [round(len(fw) * sum(len(o['text']) for o in out[:i]) / total) for i in range(n + 1)]
+        for i, o in enumerate(out): o['fr'] = ' '.join(fw[cuts[i]:cuts[i + 1]])
     return out
+
+
+LAST_SRT = LAST_SRT_FR = LAST_FR = None   # the last Reel reel() handed out: its English and French caption tracks (SRT) and its French summary, or None
+FRENCH_FILE = ROOT / 'content/french.json'
+FRENCH = json.loads(FRENCH_FILE.read_text())['lines'] if FRENCH_FILE.is_file() else {}   # English line -> native French, written once
+
+
+def srt(captions):
+    """SubRip text of a Reel's captions, for Facebook's caption track (Graph API /{video_id}/captions)."""
+    ts = lambda t: f"{int(t // 3600):02}:{int(t % 3600 // 60):02}:{int(t % 60):02},{int(round(t % 1 * 1000)) % 1000:03}"
+    return ''.join(f"{i}\n{ts(c['start'])} --> {ts(c['end'])}\n{c['text']}\n\n" for i, c in enumerate(captions, 1))
 
 
 def timeline(sentences, durations):
@@ -217,7 +239,7 @@ def timeline(sentences, durations):
         s['start'], s['end'] = round(t, 3), round(t + d, 3); t += d; prev = s['scene']
     pages = sorted({s['scene'] for s in sentences if isinstance(s['scene'], int)})
     first = lambda scene: min(s['start'] for s in sentences if s['scene'] == scene)
-    caps = [c for s in sentences for c in chunks(s['show'], s['start'], s['end'])]
+    caps = [c for s in sentences for c in chunks(s['show'], s['start'], s['end'], fr=s.get('fr'))]
     return {'pages': {p: max(0.0, first(p) - 0.1) for p in pages}, 'end': max(0.0, first('end') - 0.1),
             'captions': caps, 'duration': round(t + TAIL, 3)}
 
@@ -610,7 +632,7 @@ def make(composition, sentences, build, mood, out, deadline):
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         import delivery
-        sentences = [{**s, 'show': delivery.for_the_ear(s['show'])} for s in sentences]   # said as people say it
+        sentences = [{**s, 'fr': s.get('fr') or FRENCH.get(s['show']), 'show': delivery.for_the_ear(s['show'])} for s in sentences]   # said as people say it; the French caption file where we have it
         if composition == 'GuideExplainer': delivery.full_name_first(sentences)   # IRCC's full name the first time in guides and safety Reels
         long = lambda d: timeline([dict(s) for s in sentences], d)['duration'] > MAX_SECONDS
         durations = synthesize(sentences, tmp / 'voice.wav')
@@ -626,6 +648,11 @@ def make(composition, sentences, build, mood, out, deadline):
             import music as m
             m.save(m.track(mood, tl['duration']), tmp / 'music.wav'); music = tmp / 'music.wav'
         mix(tmp / 'voice.wav', music, tl['duration'], tmp / 'mix.wav', deadline); step('music and mix')
+        Path(out).with_suffix('.srt').write_text(srt(tl['captions']))   # Facebook's caption tracks (the poster uploads them)
+        if any(c.get('fr') for c in tl['captions']): Path(out).with_suffix('.fr.srt').write_text(srt([{**c, 'text': c.get('fr') or ''} for c in tl['captions'] if c.get('fr')]))
+        if all(x.get('fr') for x in sentences if x['scene'] != 'end') and (end := [x['fr'] for x in sentences if x['scene'] == 'end' and x.get('fr')]):
+            Path(out).with_suffix('.fr.txt').write_text('En français : ' + ' '.join([x['fr'] for x in sentences if x['scene'] != 'end'] + end[:1]))   # Instagram's French first comment
+        tl['captions'] = [{k: v for k, v in c.items() if k != 'fr'} for c in tl['captions']]   # owner, 2026-12-29: one English line on screen; French only as Facebook's caption file
         render(composition, build(tl, sentences), tmp / 'frames.mp4', deadline); step('frames')
         encode(tmp / 'frames.mp4', tmp / 'mix.wav', tl['duration'], out, deadline); step('encode')
     print(f"{composition}: {tl['duration']:.1f} s long; {', '.join(took)}.")
@@ -655,9 +682,13 @@ def reel(tag, series, options, now, kind, composition, sentences_for, build, key
     if not enabled() or not options: return None
     import variants, music
     i, opening = variants.pick(tag, series, options, now, fixed)
-    mood = music.mood_for(kind)
+    mood = music.mood_for(kind, tag)
     key = hashlib.sha256(json.dumps([VERSION, composition, key_data, i, mood, VOICE], sort_keys=True, default=str).encode()).hexdigest()[:16]
+    global LAST_SRT, LAST_SRT_FR, LAST_FR
     out = CACHE / f'{key}.mp4'
+    LAST_SRT = out.with_suffix('.srt').read_text() if out.with_suffix('.srt').is_file() else None
+    LAST_SRT_FR = out.with_suffix('.fr.srt').read_text() if out.with_suffix('.fr.srt').is_file() else None
+    LAST_FR = out.with_suffix('.fr.txt').read_text() if out.with_suffix('.fr.txt').is_file() else None
     if out.is_file(): return out.read_bytes()
     start = time.monotonic()
     try:
@@ -667,6 +698,9 @@ def reel(tag, series, options, now, kind, composition, sentences_for, build, key
         if not shutil.which('npx'): raise RuntimeError('Node (npx) is not installed.')
         make(composition, sentences_for(opening), build(opening), mood, out.with_suffix('.part.mp4'), start + left)
         out.with_suffix('.part.mp4').rename(out)
+        for ext in ('.srt', '.fr.srt', '.fr.txt'):
+            if out.with_suffix('.part' + ext).is_file(): out.with_suffix('.part' + ext).rename(out.with_suffix(ext))
+        LAST_SRT, LAST_SRT_FR, LAST_FR = ((out.with_suffix(e).read_text() if out.with_suffix(e).is_file() else None) for e in ('.srt', '.fr.srt', '.fr.txt'))
         print(f'Motion Reel ({composition}) rendered in {time.monotonic() - start:.0f} s (opening {chr(65 + i)}, music {mood or "off"}).')
         return out.read_bytes()
     except Exception as e:   # anything at all: the silent card Reel goes out instead

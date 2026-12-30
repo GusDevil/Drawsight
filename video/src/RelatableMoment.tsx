@@ -7,7 +7,7 @@ import {Stage, type Cast, type Gag} from './cast';   // the cast steps back whil
 // Pool moments and Behind the forecast (tools/relatable.py): kinetic type over a drawn icon that changes with each beat,
 // then one checked line on a card, then the end card. Shapes, icons and type only: no people, no faces, no footage,
 // nothing that looks like IRCC's or the Government of Canada's branding.
-export type Beat = {start: number; screen: string; who?: string};   // who: 'pin' or 'person' when the Reel has a cast
+export type Beat = {start: number; screen: string; who?: string; mood?: string; pose?: string};   // mood/pose: Pin acts the beat (the arc: worried, thinking, relieved...)   // who: 'pin' or 'person' when the Reel has a cast
 export type Props = {
   duration: number;
   label: string;                                   // the series: "Pool moments" or "Behind the forecast"
@@ -323,10 +323,10 @@ export const RelatableMoment: React.FC<Props> = (p) => {
     <AbsoluteFill style={{fontFamily: FONT}}>
       <Background />
       {frame < sec(p.end, fps) && <Header label={p.label} source={p.source} />}
-      {step > 0 && !p.cast?.person && <Drawing motif={p.motif} step={step} since={since} />}
-      {(step === 0 || (p.cast?.person && step > 0)) && (
+      {step > 0 && !p.cast?.person && !p.beats[step - 1]?.mood && <Drawing motif={p.motif} step={step} since={since} />}
+      {(step === 0 || (step > 0 && (p.cast?.person || p.beats[step - 1]?.mood))) && (
         <svg width={W} height={ART.height} viewBox={`0 0 920 ${ART.height}`} style={{position: 'absolute', left: L.left, top: ART.top, overflow: 'visible'}}>
-          <Stage cast={p.cast ?? {}} who={step === 0 ? p.hook.who ?? 'pin' : p.beats[step - 1].who ?? 'pin'} since={since} width={920} wave={step === 0 && since < 40} gag={step === 0 ? p.gag : undefined} />
+          <Stage cast={p.cast ?? {}} who={step === 0 ? p.hook.who ?? 'pin' : p.beats[step - 1].who ?? 'pin'} since={since} width={920} wave={step === 0 && since < 40} gag={step === 0 ? p.gag : p.beats[step - 1]?.mood ? {mood: p.beats[step - 1].mood, pose: p.beats[step - 1].pose} : undefined} />
         </svg>
       )}
       <Sequence {...span(0, starts[1] ?? p.fact.start)} layout="none">

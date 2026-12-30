@@ -80,7 +80,7 @@ class SafeArea(unittest.TestCase):
         self.assertLessEqual(L['rows']['top'] + L['rows']['count'] * L['rows']['height'], L['bar']['top'])
         self.assertGreaterEqual(L['rows']['top'], L['heading']['bottom'])
         self.assertLessEqual(L['captions']['right'], 900)   # clear of the like/comment buttons on the right
-        self.assertGreaterEqual(L['left'], 60); self.assertLessEqual(L['right'], 1020)
+        self.assertGreaterEqual(L['left'], 65); self.assertLessEqual(L['right'], 960)   # the owner's brief box: x 65-960, y 270-1470
 
 
 class Switch(unittest.TestCase):
@@ -356,7 +356,7 @@ class EveryReelHasSound(unittest.TestCase):
             self.assertIsNone(reels.music_bed('guide'))
         with mock.patch.dict(os.environ, {'MOTION_MUSIC': ''}), mock.patch.object(reels, 'MUSIC_CACHE', Path('/tmp/drawsight-music-test')):
             bed = reels.music_bed('guide')
-            self.assertTrue(bed and bed.is_file() and bed.name == 'calm-90.wav')
+            self.assertTrue(bed and bed.is_file() and bed.name.startswith('calm-') and bed.name.endswith('-90.wav'))
 
     @unittest.skipUnless(__import__('shutil').which('ffmpeg'), 'ffmpeg not installed')
     def test_a_card_reel_is_not_silent(self):
@@ -458,3 +458,45 @@ class ReadAloud(unittest.TestCase):
         ss = delivery.full_name_first([{'show': 'No IRCC here? IRCC twice.'}, {'show': 'IRCC again.'}])
         self.assertTrue(ss[0]['spoken'].startswith('No Immigration, Refugees and Citizenship Canada here? IRCC twice'))
         self.assertNotIn('spoken', ss[1])
+
+
+class MusicVariety(unittest.TestCase):
+    def test_one_mood_has_several_tracks_picked_by_the_post(self):
+        import music
+        picks = {music.mood_for('guide', f'post {i}') for i in range(40)}
+        self.assertGreaterEqual(len(picks), 4)
+        self.assertTrue(all(p.startswith('calm:') for p in picks))
+        self.assertEqual(music.mood_for('guide', 'same'), music.mood_for('guide', 'same'))   # the same post keeps its track (cache)
+
+
+class Beat(unittest.TestCase):
+    def test_no_caption_stays_longer_than_3_seconds(self):
+        caps = m.chunks('Express Entry candidates in the Canadian Experience Class waited eleven weeks for a round.', 0, 9.0)
+        self.assertTrue(all(c['end'] - c['start'] <= m.BEAT + 1e-6 for c in caps), caps)
+        self.assertEqual(' '.join(c['text'] for c in caps), 'Express Entry candidates in the Canadian Experience Class waited eleven weeks for a round.')
+
+
+class CaptionTrack(unittest.TestCase):
+    def test_srt_matches_the_captions(self):
+        out = m.srt([{'start': 0.15, 'end': 2.5, 'text': 'Draw watch'}, {'start': 62.0, 'end': 64.25, 'text': 'Next'}])
+        self.assertEqual(out, '1\n00:00:00,150 --> 00:00:02,500\nDraw watch\n\n2\n00:01:02,000 --> 00:01:04,250\nNext\n\n')
+
+
+class FrenchUnder(unittest.TestCase):
+    def test_french_is_cut_into_as_many_parts_as_the_english_and_kept_whole(self):
+        fr = "Les rondes d'invitations d'IRCC indiquent la date, l'heure et le score le plus bas invité."
+        caps = m.chunks('Every IRCC round lists the date, the time and the lowest score invited.', 0, 6.0, fr=fr)
+        self.assertTrue(all(c['fr'] for c in caps))
+        self.assertEqual(' '.join(c['fr'] for c in caps), fr)
+        self.assertTrue(all(c['end'] - c['start'] <= m.BEAT + 1e-6 for c in caps))
+        self.assertNotIn('fr', m.chunks('No French here.', 0, 2.0)[0])
+
+
+class French(unittest.TestCase):
+    def test_every_french_line_keeps_the_english_numbers_and_every_pool_moment_line_has_french(self):
+        import re, relatable
+        num = lambda t: sorted(re.findall(r'\d+', re.sub(r'(?<=\d)[ ,\u202f](?=\d{3}\b)', '', t)))
+        for en, fr in m.FRENCH.items(): self.assertEqual(num(en), num(fr), en)
+        for s in relatable.scripts(static=True):
+            for h in s['hooks']:
+                for x in relatable.sentences(s, h): self.assertIn(x['show'], m.FRENCH, x['show'])

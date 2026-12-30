@@ -45,7 +45,7 @@ from writer import BANNED, Skip, norm, numbers, parse_json  # noqa: E402
 NOTES = ROOT / 'content/surprise_notes.json'
 SITE = ROOT / 'site'
 DEFAULTS = {'calls_per_run': 10, 'story_days': 2, 'stories_per_run': 3, 'story_retry_days': 7, 'reel_scripts_per_run': 4,
-            'hook_items_per_run': 3, 'care_failed_runs': 5, 'care_changes': 6, 'keep_days': 14}
+            'hook_items_per_run': 3, 'episodes_per_day': 2, 'care_failed_runs': 5, 'care_changes': 6, 'keep_days': 14}
 LINKISH = re.compile(r'https?:|www\.|\.com\b|[@#]', re.I)
 
 
@@ -313,6 +313,62 @@ def reel_scripts(c):
     return 'ran'
 
 
+# ---------- 3b. episodes: new Pool moments on facts we already checked ----------
+
+EPISODE = ("You are the showrunner, comedy writer and data journalist of DrawSight, an independent Express Entry information site "
+           "(not IRCC, not immigration advice). Its host is Pin, a gold map pin: warm, calm, a bit of a nerd about official sources. "
+           "For each base you get a verified IRCC fact and what it cites. Write one NEW 30-40 second Pool moment around that fact, "
+           "a relatable everyday moment for people waiting in the Express Entry pool. Arc: empathy (we've all been there), tension, "
+           "clarity (the fact), relief. Humour punches up at paperwork and waiting, never down at candidates, their scores, "
+           "countries or chances. No advice to a person, no promise, no urgency or fear, no links, handles or hashtags, no number "
+           "the base doesn't already use. Return JSON only: {\"<base id>\": {\"title\": \"...\", \"hooks\": [2 x {\"big\": \"under 40 "
+           "characters, *one* word or phrase in asterisks\", \"line\": \"under 50 characters\", \"say\": \"one spoken sentence\", \"say_fr\": \"the same sentence in natural Canadian French\"}], "
+           "\"beats\": [3 x {\"screen\": \"under 40 characters, *one* stressed word\", \"say\": \"one or two spoken sentences\", \"say_fr\": \"the same in natural Canadian French (IRCC's French terms: Entrée express, ronde, SCG)\", "
+           "\"mood\": one of worried, thinking, wow, relieved, proud, wink, \"pose\": point or shrug or omit}]}}. The fact itself is "
+           "added after your beats, word for word, so don't restate it.")
+EP_CHECK = ("You are an independent checker for DrawSight, an independent Express Entry information site (not IRCC, not immigration "
+            "advice). Each piece is a short comedy script and the verified fact it leads to. It passes only if: it doesn't mock or "
+            "belittle candidates, their scores, countries or chances; it gives no advice to a person, promise, urgency or fear; every "
+            "factual claim in it is in the verified fact; and nothing could mislead someone about Express Entry. Answer only with JSON: "
+            "{\"<id>\": {\"pass\": true or false, \"why\": \"short reason\"}} for every id.")
+
+
+def episodes(c):
+    """Up to `episodes_per_day` new Pool moments a day, each built on a static script's checked fact (the fact, cites,
+    source and link are copied, never written by Claude); saved in machine state `episodes`, used by tools/relatable.py."""
+    import relatable
+    saved, today = get_state('episodes'), c.now.date().isoformat()
+    if sum(v.get('at') == today for v in saved.values()) >= c.cfg['episodes_per_day']: return 'idle'
+    bases = sorted((s for s in relatable.scripts(static=True) if s['series'] == 'relatable'),
+                   key=lambda s: sum(v.get('base') == s['id'] for v in saved.values()))[:1]   # the least-used fact first
+    if not bases: return 'idle'
+    b = bases[0]
+    got = parse_json(c.budget.ask(writer.WRITER_MODEL, EPISODE, json.dumps({b['id']: {'fact': b['fact']['say'], 'body': b['body']}}, ensure_ascii=False)))
+    d = got.get(b['id']) if isinstance(got, dict) else None
+    if not isinstance(d, dict): return 'ran'
+    n = 1 + sum(v.get('base') == b['id'] for v in saved.values())
+    ep = {**{k: b[k] for k in ('series', 'motif', 'fact', 'cites', 'body', 'more', 'source', 'link')}, 'id': f"ep-{b['id']}-{n}",
+          'title': str(d.get('title', ''))[:70], 'hooks': d.get('hooks'), 'beats': d.get('beats')}
+    try:
+        if not ep['title'] or len(ep['hooks'] or []) != 2 or len(ep['beats'] or []) != 3: raise ValueError('wrong shape')
+        for h in ep['hooks'] + ep['beats']:
+            for k, v in h.items():
+                if not isinstance(v, str) or LINKISH.search(v) or BANNED.search(v): raise ValueError(f'{k}: {v[:60]!r}')
+            if len(relatable.plain(h.get('big') or h.get('screen') or '')) > 44: raise ValueError('screen text too long')
+        for h in ep['hooks']: relatable.check(ep, h, c.queue, str(c.site))
+    except (ValueError, TypeError, KeyError) as e:
+        print(f"Episode on '{b['id']}' discarded: {e}"); return 'ran'
+    script = ' / '.join([ep['hooks'][0]['say'], *(x['say'] for x in ep['beats'])])
+    piece = {ep['id']: {'script': script, 'verified fact': b['fact']['say']}}
+    ok = parse_json(c.budget.ask(writer.CHECKER_MODEL, EP_CHECK, json.dumps(piece, ensure_ascii=False)))
+    if not writer.independent() or not (isinstance(ok.get(ep['id']), dict) and ok[ep['id']].get('pass') is True):
+        print(f"Episode on '{b['id']}' not kept by the checker."); return 'ran'
+    saved[ep['id']] = {**ep, 'base': b['id'], 'at': today}
+    if not c.dry: put_state('episodes', dict(sorted(saved.items(), key=lambda kv: kv[1].get('at', ''))[-60:]))
+    print(f"Episode saved: {ep['id']} ({ep['title']}).")
+    return 'ran'
+
+
 # ---------- 4. cover-line A/B variants ----------
 
 HOOKS = ("You write alternative cover lines for DrawSight carousels (an independent Express Entry information site: not IRCC, not "
@@ -492,7 +548,7 @@ def care_review(c, wk):
 
 # ---------- run ----------
 
-STEPS = (story_fills, surprise_notes, reel_scripts, hook_variants, care_failures, care_ircc, care_review)
+STEPS = (story_fills, surprise_notes, reel_scripts, episodes, hook_variants, care_failures, care_ircc, care_review)
 
 
 def run_all(queue, notes, st, dry=False, now=None, site=SITE, steps=STEPS):

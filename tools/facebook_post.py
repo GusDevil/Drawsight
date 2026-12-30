@@ -79,6 +79,19 @@ def link_line(link, tag, now):
     return f'{kind}: {track(link, "fb", tag, now)}'
 
 
+LINKISH = re.compile(r'https?://\S+|\b(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|ca|me|org|net|io)(?:/\S*)?\b', re.I)
+CAPTION_LINKS = ((re.compile(r',? (?:free, )?(?:at|on) expressentrydrawsight\.com\.', re.I), {'facebook': ': the link is in the first comment.', 'instagram': ': link in bio.'}),
+                 (re.compile(r'\bt\.me/DrawSight\b', re.I), {'facebook': 'our Telegram channel, DrawSight', 'instagram': 'our Telegram channel, DrawSight'}),
+                 (re.compile(r'\b(?:on |at )?canada\.ca\b', re.I), {'facebook': "on the Government of Canada's website", 'instagram': "on the Government of Canada's website"}))
+
+
+def no_links(caption, platform):
+    """Facebook and Instagram captions carry no links or domains (owner's Meta brief, 2026-12-29): the site link goes in Facebook's
+    first comment and Instagram's bio, sources are named in words, and anything left that reads as a link is dropped."""
+    for pat, by in CAPTION_LINKS: caption = pat.sub(by[platform], caption)
+    return re.sub(r'[ \t]{2,}', ' ', LINKISH.sub('', caption))
+
+
 def link_comment(targets, msg, token, post=None):
     """The link line as a comment on the first target that takes it; False if none did."""
     post = post or (lambda target: graph('POST', f'{target}/comments', token, message=msg))
@@ -531,6 +544,7 @@ def last_label(queue, entries, text='message'):
 
 REEL_AFTER_DAYS, REEL_PLATFORMS = 1, ('facebook', 'instagram', 'youtube')   # owner: more Reels, sooner (reach and payouts)
 VIDEO_FIRST = ('facebook', 'instagram')   # owner, 2026-12-29: on these, video in every format; pictures only where a video doesn't fit
+DATA_CAROUSELS = ("Next week's forecast, every category", 'Latest Express Entry cutoffs')   # owner, 2026-12-29: a carousel where data needs swiping; each also has its own Reel
 VIDEO_FIRST_SKIP = ('Video: ', 'Quiz: ', 'Example: ', 'Round #')   # already video or with their own Reel; a round's result posts as a picture first, for speed
 
 
@@ -539,15 +553,27 @@ def reel_first(it, platform):
     return platform in REEL_PLATFORMS and bool(it.get('reel_only'))   # guides keep their carousel too: one guide, two posts, supply for the floor
 
 
+SKIP_SPOKEN = re.compile(r'first comment|link in bio|DrawSight is independent|not immigration advice|^Source|^Sources|#', re.I)
+
+
+def spoken_lines(caption, most=5):
+    """What Pin says over a card video: the caption's own lines in order (its facts), without the link, source and disclaimer lines,
+    which are on the cards and in the caption. The voice reads numbers and links the human way (delivery.py)."""
+    lines = [l.strip() for l in caption.split('\n') if l.strip() and not SKIP_SPOKEN.search(l)]
+    return lines[:most]
+
+
 def as_video(t, today):
     """A picture post as a short video of its own cards (each long enough to read, music, the DrawSight end card); same tag and words."""
     tag, caption, card, link = t
-    if tag.startswith(VIDEO_FIRST_SKIP): return t
+    if tag.startswith(VIDEO_FIRST_SKIP + DATA_CAROUSELS): return t
     def make():
         c = card()
         if isinstance(c, dict): return c
         cs = c if isinstance(c, list) else [c]
-        return {'video': with_end_card(cs, [14] * len(cs), day(today.isoformat()))}
+        import reels
+        video = with_end_card(cs, [14] * len(cs), day(today.isoformat()), script=spoken_lines(caption))
+        return {'video': video, 'ai_voice': reels.LAST_VOICED}
     return tag, caption, make, link
 VIDEO_ONLY = ('youtube',)   # platforms that only take videos: every guide's Reel is offered there straight away
 REPEAT_DAYS = 56   # an evergreen guide can run again 8 weeks after it last ran on that platform, if its sources are unchanged
@@ -705,13 +731,14 @@ def quiz_cards(it):
     return [explainer_card(q), explainer_card(a)]
 
 
-def with_end_card(cards, words, checked, lang='en', kind='guide'):
+def with_end_card(cards, words, checked, lang='en', kind='guide', script=None):
     """MP4: the cards, each long enough to read, then a DrawSight card (in the post's language), over music for `kind`."""
     from reels import reel
     title, independent = END_CARD.get(lang, END_CARD['en'])
     end = {'label': 'DrawSight', 'title': title, 'checked': checked, 'pin': True, 'points': ['expressentrydrawsight.com', 'Instagram @drawsight · Telegram t.me/DrawSight · Facebook: DrawSight', independent],
            **({'source_line': ' '} if lang != 'en' else {})}   # the English footer line has no place on a French or Spanish card
-    return reel(cards + [explainer_card(end)], words + [12], kind)
+    if not script: return reel(cards + [explainer_card(end)], words + [12], kind)
+    return reel(cards + [explainer_card(end)], words + [12], kind, script=script, end_seconds=1.5)
 
 
 def reel_video(it):
@@ -1247,7 +1274,7 @@ def graph(verb, path, token, files=None, **params):
         for k, v in params.items():
             body += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
         for k, (name, data) in files.items():
-            kind = 'image/jpeg' if name.endswith('.jpg') else 'image/png'
+            kind = 'image/jpeg' if name.endswith('.jpg') else 'application/x-subrip' if name.endswith('.srt') else 'image/png'
             body += f'--{b}\r\nContent-Disposition: form-data; name="{k}"; filename="{name}"\r\nContent-Type: {kind}\r\n\r\n'.encode() + data + b'\r\n'
         req = urllib.request.Request(f'{GRAPH}/{path}', data=body + f'--{b}--\r\n'.encode(), method='POST',
                                      headers={'Content-Type': f'multipart/form-data; boundary={b}'})
@@ -1331,6 +1358,7 @@ def main():
     failed = 0
     if not todo: print('Nothing new to post.')
     for tag, caption, card, link in todo:
+        caption = no_links(caption, 'facebook')   # the link goes in the first comment
         if not (page and token):
             print(f'Facebook not set up; would post {tag}:\n{caption}\n')
             if a.preview:
@@ -1339,6 +1367,7 @@ def main():
             continue
         msg = link_line(link, tag, datetime.now())
         try:
+            import motion_reel; motion_reel.LAST_SRT = motion_reel.LAST_SRT_FR = None
             cards = card()
             if isinstance(cards, dict):  # a Reel: start an upload session, send the video, publish
                 session = graph('POST', f'{page}/video_reels', token, upload_phase='start')
@@ -1348,6 +1377,11 @@ def main():
                 # a Reel's post_id comes back bare; comments need the full page_post id (bare one: error #12)
                 pid = str(done.get('post_id') or '')
                 post = {'id': (pid if '_' in pid else f"{page}_{pid}") if pid else session['video_id'], 'video': session['video_id']}
+                if motion_reel.LAST_SRT:   # English caption track, so Facebook's own caption tools get clean text (owner, 2026-12-29: Meta's translation)
+                    for loc, text in (('en_US', motion_reel.LAST_SRT), ('fr_CA', motion_reel.LAST_SRT_FR)):
+                        if not text: continue
+                        try: graph('POST', f"{session['video_id']}/captions", token, files={'captions_file': (f'drawsight.{loc}.srt', text.encode())}, default_locale='en_US')
+                        except (RuntimeError, ValueError, KeyError) as e: print(f'Caption track {loc} not added:', e)
                 from reels import save_pack; save_pack(tag, caption, cards['video'])   # the same Reel, ready for TikTok by hand
                 try:   # the Reel as a Page video Story too (owner, 2026-12-29: video first, Stories included)
                     vs = graph('POST', f'{page}/video_stories', token, upload_phase='start')

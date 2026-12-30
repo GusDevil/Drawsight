@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from machine_state import CARDS_BASE, OIDC_VARS, oidc_token, state  # noqa: E402,F401
-from facebook_post import GOLD, GRAPH, INK, localized, MAX_REPLIES, COMMENT_DAYS, after_post, classify, graph, plan, record_demand, round_card, rupload, topics_of, voiced  # noqa: E402
+from facebook_post import GOLD, GRAPH, INK, localized, MAX_REPLIES, COMMENT_DAYS, after_post, classify, graph, plan, no_links, record_demand, round_card, rupload, topics_of, voiced  # noqa: E402
 from reels import story  # noqa: E402
 
 HASHTAGS = '#ExpressEntry #CanadaImmigration #CRS #CanadaPR'   # Instagram allows at most 5 hashtags per post; never #cdnpoli (political)
@@ -31,7 +31,7 @@ def ig_caption(caption):
     caption = caption.replace('the link is in the first comment.', 'search its title on canada.ca.')  # an IRCC release
     caption = re.sub(r'(are|is) in the first comment\.', r'\1 on the site: link in bio.', caption)
     caption = localized(caption, 'bio')   # French and Spanish posts
-    return f'{caption}\n\n{HASHTAGS}'
+    return f"{no_links(caption, 'instagram')}\n\n{HASHTAGS}"
 
 
 def to_jpeg(png):
@@ -180,9 +180,13 @@ def main():
         if not ready:
             print(f'Instagram not set up; would post {tag}:\n{ig_caption(caption)}\n'); continue
         try:
+            import motion_reel; motion_reel.LAST_FR = None
             cards = card()
             if isinstance(cards, dict):
-                publish_reel(ig, token, cards['video'], ig_caption(voiced(caption, cards)))
+                media = publish_reel(ig, token, cards['video'], ig_caption(voiced(caption, cards)))
+                if motion_reel.LAST_FR:   # owner, 2026-12-29: French for Instagram without crowding the video; the Reel and caption stay English
+                    try: graph('POST', f'{media}/comments', token, message=motion_reel.LAST_FR[:2200])
+                    except (RuntimeError, ValueError) as e: print('French comment not posted:', e)
                 from reels import save_pack; save_pack(tag, caption, cards['video'])
                 try: publish_video_story(ig, token, cards['video']); print('Video Story posted:', tag)
                 except (RuntimeError, ValueError) as e: print('Video Story not posted:', e)   # the Reel is out either way

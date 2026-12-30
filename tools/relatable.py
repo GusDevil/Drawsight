@@ -32,6 +32,8 @@ QUEUE = ROOT / 'content/queue.json'
 HOUR, WINDOW = 11, 2   # late morning: between the first example story (10) and the midday guide (12), clear of the 1 PM example and the 3 PM forecast Reel
 SERIES = {'relatable': {'prefix': 'Pool moment: ', 'label': 'Pool moments', 'type': 'pool_moment', 'mood': 'relatable'},
           'behind': {'prefix': 'Behind the forecast: ', 'label': 'Behind the forecast', 'type': 'behind_forecast', 'mood': 'guide'}}
+MOODS = ('happy', 'wink', 'wow', 'proud', 'serious', 'worried', 'thinking', 'relieved')   # empathy -> tension -> clarity -> relief
+POSES = ('point', 'shrug')
 MARK = re.compile(r'\*([^*]+)\*')
 END = {'relatable': 'Source: IRCC on canada.ca. DrawSight is not immigration advice.',
        'behind': "Source: IRCC's rounds and DrawSight's saved forecasts. Not immigration advice."}
@@ -42,8 +44,17 @@ def plain(text):
     return MARK.sub(r'\1', text)
 
 
-def scripts():
-    return json.loads(FILE.read_text())['reels']
+def scripts(static=False):
+    """The checked scripts, with Claude's newest episodes first (machine state `episodes`, tools/claude_steps.py) where the
+    machine's state can be read; every episode passes check() like any script before it posts."""
+    out = json.loads(FILE.read_text())['reels']
+    if static: return out
+    try:
+        import machine_state
+        eps = (machine_state.state('episodes') or {}) if machine_state.available() else {}
+    except Exception as e:
+        print('Episodes unavailable:', e); eps = {}
+    return [{k: v for k, v in e.items() if k not in ('base', 'at')} for e in sorted(eps.values(), key=lambda e: e.get('at', ''), reverse=True)] + out
 
 
 def tag(s):
@@ -81,8 +92,8 @@ def caption(s):
 
 def sentences(s, hook):
     """Scenes: the hook; one per beat (0..n-1); the useful line (n); the end. `screen` is what the type shows."""
-    out = [{'scene': 'hook', 'show': hook['say']}]
-    out += [{'scene': i, 'show': b['say']} for i, b in enumerate(s['beats'])]
+    out = [{'scene': 'hook', 'show': hook['say'], 'fr': hook.get('say_fr')}]   # say_fr: Claude's native French for its episodes (Facebook caption file, Instagram comment)
+    out += [{'scene': i, 'show': b['say'], 'fr': b.get('say_fr')} for i, b in enumerate(s['beats'])]
     out += [{'scene': len(s['beats']), 'show': s['fact']['say'], 'fact': True},
             {'scene': 'end', 'show': END[s['series']]}, {'scene': 'end', 'show': SITE_LINE}]
     return out
@@ -95,7 +106,9 @@ def check(s, hook, queue, site='site'):
     ok = mr.numbers(*texts)
     ss = sentences(s, hook)
     screen = [hook['big'], hook['line'], *(b['screen'] for b in s['beats']), s['fact']['screen']]
-    mr.guard(ss + [{'show': plain(t)} for t in screen], ok, 'what the script cites')
+    for b in s['beats']:   # Pin's faces and poses in video/src/cast.tsx
+        if b.get('mood', 'happy') not in MOODS or b.get('pose', 'point') not in POSES: raise ValueError(f"{s['id']}: unknown mood or pose {b}")
+    mr.guard(ss + [{'show': x['fr']} for x in ss if x.get('fr')] + [{'show': plain(t)} for t in screen], ok, 'what the script cites')   # the French too
     mr.guard([{'show': caption(s)}], ok | mr.numbers(s['source']), 'what the script cites')   # the source line's page dates
     import playbook
     if playbook.worried(caption(s)): raise ValueError(f"{s['id']}: the caption has urgency words")
@@ -107,7 +120,7 @@ def props(s, hook, tl, ss):
     n = len(s['beats'])
     return {'duration': tl['duration'], 'label': SERIES[s['series']]['label'], 'motif': s['motif'],
             'source': 'Source: IRCC · Not immigration advice', 'hook': {'big': hook['big'], 'line': hook['line']},
-            'beats': [{'start': tl['pages'][i], 'screen': b['screen']} for i, b in enumerate(s['beats'])],
+            'beats': [{'start': tl['pages'][i], 'screen': b['screen'], **{k: b[k] for k in ('mood', 'pose') if b.get(k)}} for i, b in enumerate(s['beats'])],
             'fact': {'start': tl['pages'][n], 'screen': s['fact']['screen'], 'source': s['source']},
             'end': tl['end'], 'captions': tl['captions'], 'endLines': [END[s['series']], mr.END_LINES[1], mr.AI_LINE], 'cast': {}, 'gag': {'mood': 'wow'}}   # Pin hosts the opening, wide-eyed
 
@@ -157,7 +170,7 @@ def sample(sid, out, variant=None, site='site'):
     hook = s['hooks'][date.today().toordinal() % len(s['hooks']) if variant is None else variant]
     ss = check(s, hook, json.loads(QUEUE.read_text()), site)
     t = time.monotonic()
-    ss, tl = mr.make('RelatableMoment', ss, lambda tl, ss: props(s, hook, tl, ss), music.mood_for(SERIES[s['series']]['mood']), Path(out), t + mr.BUDGET)
+    ss, tl = mr.make('RelatableMoment', ss, lambda tl, ss: props(s, hook, tl, ss), music.mood_for(SERIES[s['series']]['mood'], s['id']), Path(out), t + mr.BUDGET)
     Path(out).with_suffix('.txt').write_text(f"{caption(s)}\n{mr.AI_LINE}\n")
     print(f'Rendered {out}: {tl["duration"]:.1f} s in {time.monotonic() - t:.0f} s ({datetime.now():%H:%M}).')
 

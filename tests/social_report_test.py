@@ -1,6 +1,7 @@
 import unittest
 
 from tools.social_report import add_visits, held_out, kind_of, readiness, score, site_use, tagged, weekly_issue
+import tools.social_report as sr
 
 
 class Report(unittest.TestCase):
@@ -76,3 +77,20 @@ class Learning(unittest.TestCase):
         self.assertEqual(out['daily_max'], {})
         tired = [post(d, 'image', 'evening', 1, 1000) for d in range(1, 15)] + [post(d, 'image', 'evening', 1, 400) for d in range(15, 29)]
         self.assertEqual(learn(tired, '2027-01-29')['daily_max'], {'instagram': 3})
+
+
+class CleanupList(unittest.TestCase):
+    def test_lists_only_quiet_old_posts_and_keeps_posts_with_no_numbers(self):
+        from datetime import datetime, timezone
+        now = datetime(2027, 1, 10, tzinfo=timezone.utc)
+        post = lambda i, at, **k: {'platform': 'facebook', 'id': i, 'title': f'Post {i}', 'at': at, **k}
+        posts = [post('quiet', '2027-01-01T12:00:00+0000', reach=50, reactions=0),
+                 post('shared', '2027-01-01T12:00:00+0000', reach=50, shares=1),
+                 post('new', '2027-01-09T12:00:00+0000', reach=50),
+                 post('nodata', '2027-01-01T12:00:00+0000', reach=0),
+                 *[post(f'good{i}', '2027-01-02T12:00:00+0000', reach=10, reactions=5) for i in range(4)]]
+        issue = sr.cleanup_list(posts, now)
+        body = issue['body'].split('No reach or views')
+        self.assertIn('| quiet |', body[0]); self.assertNotIn('| shared |', body[0]); self.assertNotIn('| new |', issue['body'])
+        self.assertIn('| nodata |', body[1]); self.assertNotIn('| good0 |', issue['body'])
+        self.assertIn('Nothing has been deleted', issue['body']); self.assertEqual(issue['labels'], ['cleanup-list'])

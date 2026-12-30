@@ -720,8 +720,8 @@ class VideoFirst(unittest.TestCase):
         t = ('Draw watch: Jan 5', 'cap', lambda: [b'a', b'b'], 'link')
         with mock.patch.object(fp, 'with_end_card', lambda cs, words, checked, **k: b'mp4:%d' % len(cs)):
             tag, cap, make, link = fp.as_video(t, date(2027, 1, 5))
-            self.assertEqual((tag, cap, make()), ('Draw watch: Jan 5', 'cap', {'video': b'mp4:2'}))
-        for keep in ('Round #470', 'Quiz: x', 'Example: x', 'Video: x'):
+            self.assertEqual((tag, cap, make()['video']), ('Draw watch: Jan 5', 'cap', b'mp4:2'))
+        for keep in ('Round #470', 'Quiz: x', 'Example: x', 'Video: x', "Next week's forecast, every category, Jan 5", 'Latest Express Entry cutoffs, Jan 5'):   # data carousels stay swipeable
             self.assertIs(fp.as_video((keep, '', None, ''), date(2027, 1, 5))[2], None)
         self.assertEqual(fp.VIDEO_FIRST, ('facebook', 'instagram'))
 
@@ -738,3 +738,20 @@ class WorldSlots(unittest.TestCase):
         self.assertEqual(queue_due(q, 'P0', one, at(2)), [])          # one in the first world slot
         self.assertEqual(len(queue_due(q, 'P0', one, at(4))), 1)     # then Europe and Africa
         self.assertEqual(len(queue_due(q, 'P0', one, at(12))), 1)    # the day's own plan is unchanged by the night's posts
+
+
+class NoLinksInCaptions(unittest.TestCase):
+    def test_facebook_and_instagram_captions_carry_no_links(self):
+        from tools.facebook_post import no_links, LINKISH
+        c = 'Check your own CRS score, free, at expressentrydrawsight.com.\nSource: IRCC on canada.ca. Join t.me/DrawSight. https://x.ca/p'
+        for p, pointer in (('facebook', 'first comment'), ('instagram', 'link in bio')):
+            out = no_links(c, p)
+            self.assertIsNone(LINKISH.search(out), out)
+            self.assertIn(pointer, out)
+
+
+class EveryVideoSpeaks(unittest.TestCase):
+    def test_card_videos_get_a_script_from_the_caption_facts(self):
+        from tools.facebook_post import spoken_lines
+        c = 'Draw watch: Jan 5\nA CEC round is 60% likely.\nWhy: 3 rounds in 6 weeks.\nEvery category is in the first comment.\nDrawSight is independent: not IRCC.'
+        self.assertEqual(spoken_lines(c), ['Draw watch: Jan 5', 'A CEC round is 60% likely.', 'Why: 3 rounds in 6 weeks.'])
