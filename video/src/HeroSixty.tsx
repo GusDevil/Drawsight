@@ -1,121 +1,19 @@
 import React from 'react';
 import {AbsoluteFill, Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {FONT, GOLD, INK, PAPER, SOFT} from './parts';
+import {CAST, Confetti, ExampleTag, H, Person, Pin, W, clamp, ease, lerp, mix, setShapes, RED, GREEN} from './kit';
 
 // Hero episode "The 60-day clock" (tools/hero_episode.py): eight full-frame scenes on the brief's beats, timed by Pin's voice.
 // Every shot moves: camera pushes and pulls, a whip pan, a freeze, a split screen, a map pull-back. Pin's mouth follows the
 // voice's loudness frame by frame. Aminata is one of DrawSight's example people and is always tagged as an example.
 
 type Span = {start: number; end: number};
-export type HeroProps = {duration: number; scenes: Record<string, Span>; mouth: number[]; captions: {start: number; end: number; text: string}[];
+export type HeroProps = {duration: number; scenes: Record<string, Span>; mouth: number[]; shapes?: number[]; captions: {start: number; end: number; text: string}[];
   speaking: [number, number][]; checks: number[]; source: string};
 
-const W = 1080, H = 1920;
-const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-const ease = Easing.bezier(0.33, 0, 0.2, 1);
-const lerp = (t: number, a: number, b: number) => a + (b - a) * t;
-const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-const mix = (a: string, b: string, t: number) => `rgb(${hex(a).map((x, i) => Math.round(lerp(Math.max(0, Math.min(1, t)), x, hex(b)[i]))).join(',')})`;
-const RED = '#E0533D', GREEN = '#3FB47A';
-const SKIN = '#6E4430', HAIR = '#141212', SHIRT = '#D4983A';   // content/cast.json: aminata
-
-// ---------- Pin, DrawSight's host: a gold map pin with a paper face ----------
-const PinFace: React.FC<{mood: string; mouth: number; blink: number}> = ({mood, mouth, blink}) => {
-  const eyes = mood === 'wow'
-    ? <><circle cx={-28} cy={50} r={17 * Math.max(blink, 0.15)} fill={INK} /><circle cx={28} cy={50} r={17 * Math.max(blink, 0.15)} fill={INK} /></>
-    : mood === 'proud'
-      ? <><path d="M -42 58 Q -28 42 -14 58" stroke={INK} strokeWidth={8} fill="none" strokeLinecap="round" /><path d="M 14 58 Q 28 42 42 58" stroke={INK} strokeWidth={8} fill="none" strokeLinecap="round" /></>
-      : <><ellipse cx={-28} cy={55} rx={12} ry={17 * blink} fill={INK} /><ellipse cx={28} cy={55} rx={12} ry={17 * blink} fill={INK} /></>;
-  const m = Math.max(0, Math.min(1, mouth));
-  return (<g>{eyes}
-    {m > 0.08
-      ? <ellipse cx={0} cy={104} rx={18 + 10 * m} ry={6 + 20 * m} fill={INK} />
-      : <path d={mood === 'wow' ? 'M -14 104 Q 0 116 14 104' : 'M -30 98 Q 0 124 30 98'} stroke={INK} strokeWidth={8} fill="none" strokeLinecap="round" />}
-  </g>);
-};
-
-const Pin: React.FC<{x: number; y: number; size: number; mouth?: number; mood?: string; pose?: string; spin?: number; lean?: number; frame: number; pop?: number}> =
-  ({x, y, size, mouth = 0, mood = 'happy', pose = 'rest', spin = 0, lean = 0, frame, pop = 1}) => {
-  const s = size / 300 * pop;
-  const blink = (frame % 97) < 4 ? 0.1 : 1;
-  const breath = 1 + 0.015 * Math.sin(frame / 14);
-  const arm = (side: number) => {
-    const wave = Math.sin(frame / 3.2) * 26;
-    const tips: Record<string, [number, number]> = {rest: [170 * side, 150], up: [150 * side, -40], point: side > 0 ? [205, 70] : [-170, 150],
-      wave: side > 0 ? [160 + wave * 0.3, -30 + wave] : [-170, 150], hips: [130 * side, 190]};
-    const [tx, ty] = tips[pose] ?? tips.rest;
-    return <line x1={112 * side} y1={120} x2={tx} y2={ty} stroke={GOLD} strokeWidth={15} strokeLinecap="round" />;
-  };
-  return (
-    <g transform={`translate(${x} ${y}) rotate(${lean}) scale(${s * Math.cos(spin * Math.PI * 2)} ${s * breath})`}>
-      <ellipse cx={0} cy={300} rx={70} ry={12} fill="#000" opacity={0.28} />
-      {arm(-1)}{arm(1)}
-      <path d="M0 290 C -40 220 -120 160 -120 80 A 120 120 0 1 1 120 80 C 120 160 40 220 0 290 Z" fill={GOLD} />
-      <path d="M -88 10 A 120 120 0 0 1 40 -38" stroke="#F3D17F" strokeWidth={10} fill="none" strokeLinecap="round" opacity={0.7} />
-      <circle cx={0} cy={70} r={78} fill={PAPER} />
-      {Math.abs(Math.cos(spin * Math.PI * 2)) > 0.25 && <PinFace mood={mood} mouth={mouth} blink={blink} />}
-    </g>
-  );
-};
-
-// ---------- Aminata (example person), full body ----------
-const Aminata: React.FC<{x: number; y: number; scale?: number; pose: 'up' | 'rest' | 'type' | 'hold'; face: 'jaw' | 'smile' | 'determined' | 'calm'; frame: number; sitting?: boolean}> =
-  ({x, y, scale = 1, pose, face, frame, sitting = true}) => {
-  const bob = Math.sin(frame / 18) * 3;
-  const shoulder = 0;
-  // arms: [upper angle, forearm angle] in degrees from straight down, per side
-  const wig = Math.sin(frame / 2.5) * 6;
-  const A: Record<string, [[number, number], [number, number]]> = {
-    up: [[-150 + wig, -170 + wig], [150 - wig, 170 - wig]], rest: [[-12, -6], [12, 6]], type: [[-25, -95 + wig * 0.6], [25, 95 - wig * 0.6]], hold: [[-20, -120], [18, 8]]};
-  const [L, R] = A[pose];
-  const limb = (side: number, [a1, a2]: [number, number]) => {
-    const r1 = (a1 * Math.PI) / 180, r2 = (a2 * Math.PI) / 180;
-    const sx = 92 * side, sy = 30, ex = sx + Math.sin(r1) * 120 * -1 * -1, ey = sy + Math.cos(r1) * 120;
-    const hx = ex + Math.sin(r2) * 110, hy = ey + Math.cos(r2) * 110;
-    return (<g>
-      <path d={`M ${sx} ${sy} L ${ex} ${ey}`} stroke={SHIRT} strokeWidth={46} strokeLinecap="round" />
-      <path d={`M ${ex} ${ey} L ${hx} ${hy}`} stroke={SKIN} strokeWidth={34} strokeLinecap="round" />
-      <circle cx={hx} cy={hy} r={22} fill={SKIN} />
-    </g>);
-  };
-  const brows = face === 'jaw' ? [-14, -14] : face === 'determined' ? [8, -8] : [0, 0];
-  return (
-    <g transform={`translate(${x} ${y + bob}) scale(${scale})`}>
-      {!sitting && <rect x={-70} y={260} width={140} height={260} rx={40} fill="#2B3A63" />}
-      {/* torso */}
-      <path d="M -105 40 Q -110 -10 -60 -20 L 60 -20 Q 110 -10 105 40 L 95 300 L -95 300 Z" fill={SHIRT} />
-      <path d="M -40 -20 Q 0 30 40 -20" fill={mix(SHIRT, '#000000', 0.25)} />
-      {limb(-1, L)}{limb(1, R)}
-      {/* neck and head */}
-      <rect x={-24} y={-70} width={48} height={60} fill={SKIN} />
-      <circle cx={0} cy={-150} r={92} fill={SKIN} />
-      <path d="M -94 -165 Q -90 -258 0 -258 Q 90 -258 94 -165 Q 60 -215 0 -212 Q -60 -215 -94 -165 Z" fill={HAIR} />
-      <circle cx={0} cy={-275} r={52} fill={HAIR} />
-      <ellipse cx={-92} cy={-148} rx={14} ry={22} fill={SKIN} /><ellipse cx={92} cy={-148} rx={14} ry={22} fill={SKIN} />
-      {/* face */}
-      <line x1={-52} y1={-190 + brows[0]} x2={-18} y2={-188 + brows[1] * -0.2} stroke={HAIR} strokeWidth={8} strokeLinecap="round" />
-      <line x1={18} y1={-188 + brows[1] * -0.2} x2={52} y2={-190 + brows[0]} stroke={HAIR} strokeWidth={8} strokeLinecap="round" />
-      {face === 'smile'
-        ? <><path d="M -50 -158 Q -35 -170 -20 -158" stroke={INK} strokeWidth={7} fill="none" strokeLinecap="round" /><path d="M 20 -158 Q 35 -170 50 -158" stroke={INK} strokeWidth={7} fill="none" strokeLinecap="round" /></>
-        : <><ellipse cx={-35} cy={-158} rx={9} ry={face === 'jaw' ? 15 : (frame % 113) < 4 ? 1 : 12} fill={INK} /><ellipse cx={35} cy={-158} rx={9} ry={face === 'jaw' ? 15 : (frame % 113) < 4 ? 1 : 12} fill={INK} /></>}
-      {face === 'jaw' ? <ellipse cx={0} cy={-100} rx={20} ry={30} fill="#3A1A12" />
-        : face === 'smile' ? <path d="M -38 -112 Q 0 -70 38 -112 Z" fill="#3A1A12" />
-          : face === 'determined' ? <path d="M -26 -104 Q 0 -96 26 -104" stroke="#3A1A12" strokeWidth={7} fill="none" strokeLinecap="round" />
-            : <path d="M -26 -106 Q 0 -92 26 -106" stroke="#3A1A12" strokeWidth={7} fill="none" strokeLinecap="round" />}
-      <ellipse cx={-62} cy={-118} rx={16} ry={9} fill="#C46A55" opacity={0.35} /><ellipse cx={62} cy={-118} rx={16} ry={9} fill="#C46A55" opacity={0.35} />
-    </g>
-  );
-};
-
-const ExampleTag: React.FC<{x: number; y: number; o?: number}> = ({x, y, o = 1}) => (
-  <g transform={`translate(${x} ${y})`} opacity={o}>
-    <rect x={0} y={0} width={300} height={54} rx={27} fill={INK} opacity={0.85} stroke={GOLD} strokeWidth={3} />
-    <text x={150} y={36} textAnchor="middle" fontSize={26} fontWeight={700} fill={PAPER} letterSpacing={2}>EXAMPLE · AMINATA</text>
-  </g>
-);
 
 // ---------- the bedroom (S1 behind the phone, S2, S3, S7) ----------
-const Bedroom: React.FC<{warm: number; lamp: number; frame: number; px?: number}> = ({warm, lamp, frame, px = 0}) => {
+export const Bedroom: React.FC<{warm: number; lamp: number; frame: number; px?: number}> = ({warm, lamp, frame, px = 0}) => {
   const wall = mix('#1B2347', '#E9B98A', warm), wall2 = mix('#0E1430', '#D9925F', warm);
   const sky1 = mix('#0B1230', '#FFD79A', warm), sky2 = mix('#2A2E63', '#FF9F6B', warm), sky3 = mix('#5B3B6E', '#FFE9C2', warm);
   return (
@@ -155,7 +53,7 @@ const Bedroom: React.FC<{warm: number; lamp: number; frame: number; px?: number}
   );
 };
 
-const Bed: React.FC<{warm: number; frame: number}> = ({warm, frame}) => (
+export const Bed: React.FC<{warm: number; frame: number}> = ({warm, frame}) => (
   <g>
     <rect x={60} y={880} width={700} height={260} rx={40} fill={mix('#2E2650', '#8B5638', warm)} />
     <rect x={40} y={1140} width={760} height={120} rx={20} fill={mix('#E7E2F0', '#FFF5E6', warm)} opacity={0.9} />
@@ -166,7 +64,7 @@ const Bed: React.FC<{warm: number; frame: number}> = ({warm, frame}) => (
   </g>
 );
 
-const Phone: React.FC<{x: number; y: number; w: number; glow: number; rot?: number; children?: React.ReactNode}> = ({x, y, w, glow, rot = 0, children}) => {
+export const Phone: React.FC<{x: number; y: number; w: number; glow: number; rot?: number; children?: React.ReactNode}> = ({x, y, w, glow, rot = 0, children}) => {
   const h = w * 2.05;
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot})`}>
@@ -179,16 +77,7 @@ const Phone: React.FC<{x: number; y: number; w: number; glow: number; rot?: numb
 };
 
 // ---------- small pieces ----------
-const Confetti: React.FC<{t: number; cx: number; cy: number}> = ({t, cx, cy}) => (
-  <g>{[...Array(90)].map((_, i) => {
-    const a = random(`a${i}`) * Math.PI * 2, v = 500 + random(`v${i}`) * 900;
-    const x = cx + Math.cos(a) * v * t * 0.8, y = cy - Math.abs(Math.sin(a)) * v * t + 900 * t * t;
-    const c = [GOLD, '#E0533D', '#3FB47A', '#5B8DEF', PAPER][i % 5];
-    return <rect key={i} x={x} y={y} width={14} height={24} fill={c} opacity={Math.max(0, 1 - t / 2.2)} transform={`rotate(${t * 720 * (random(`r${i}`) - 0.5)} ${x} ${y})`} />;
-  })}</g>
-);
-
-const Clock: React.FC<{x: number; y: number; r: number; t: number; color: string; left: number; label?: string}> = ({x, y, r, t, color, left, label = 'DAYS'}) => {
+export const Clock: React.FC<{x: number; y: number; r: number; t: number; color: string; left: number; label?: string; num?: string}> = ({x, y, r, t, color, left, label = 'DAYS', num = '60'}) => {
   const tick = Math.floor(t);   // the hand jumps once a second
   return (
     <g transform={`translate(${x} ${y})`}>
@@ -198,7 +87,7 @@ const Clock: React.FC<{x: number; y: number; r: number; t: number; color: string
       {[...Array(60)].map((_, i) => <line key={i} x1={0} y1={-(r - 8)} x2={0} y2={-(r - (i % 5 ? 18 : 30))} stroke={SOFT} strokeWidth={i % 5 ? 3 : 7} transform={`rotate(${i * 6})`} />)}
       <line x1={0} y1={30} x2={0} y2={-(r - 50)} stroke={color} strokeWidth={8} strokeLinecap="round" transform={`rotate(${tick * 6 + 6 * spring({frame: (t % 1) * 30, fps: 30, config: {damping: 9, stiffness: 300}})})`} />
       <circle r={14} fill={color} />
-      <text y={r * 0.08} textAnchor="middle" fontSize={r * 0.62} fontWeight={700} fill={PAPER}>60</text>
+      <text y={r * 0.08} textAnchor="middle" fontSize={r * 0.62} fontWeight={700} fill={PAPER}>{num}</text>
       <text y={r * 0.38} textAnchor="middle" fontSize={r * 0.17} fontWeight={700} fill={color} letterSpacing={8}>{label}</text>
     </g>
   );
@@ -232,7 +121,7 @@ const LAND = [
   'M 580 60 L 760 40 L 900 60 L 950 110 L 900 160 L 820 190 L 760 230 L 700 220 L 650 180 L 600 140 Z',
   'M 800 300 L 880 290 L 910 330 L 880 370 L 820 360 Z',
 ];
-const WorldMap: React.FC<{t: number; w: number}> = ({t, w}) => {
+export const WorldMap: React.FC<{t: number; w: number}> = ({t, w}) => {
   const s = w / 1000;
   const home = [282, 129], a = [452, 209], b = [506, 114];
   const arc = (p: number[], q: number[]) => `M ${p[0]} ${p[1]} Q ${(p[0] + q[0]) / 2} ${Math.min(p[1], q[1]) - 90} ${q[0]} ${q[1]}`;
@@ -246,12 +135,12 @@ const WorldMap: React.FC<{t: number; w: number}> = ({t, w}) => {
       {[home, a, b].map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={9 + 3 * Math.sin(t * 6 + i)} fill={i ? '#E0533D' : GOLD} />)}
       {[a, b].map((p, i) => {
         const o = interpolate(t, [1.4 + i * 0.4, 1.8 + i * 0.4], [0, 1], clamp);
-        return (<g key={i} transform={`translate(${p[0] + (i ? 30 : -150)} ${p[1] + (i ? -95 : 30)})`} opacity={o}>
-          <rect width={150} height={58} rx={12} fill={PAPER} />
-          <circle cx={26} cy={29} r={17} fill="none" stroke={RED} strokeWidth={4} />
-          <line x1={26} y1={29} x2={26} y2={17} stroke={RED} strokeWidth={4} strokeLinecap="round" transform={`rotate(${t * 240} 26 29)`} />
-          <text x={52} y={24} fontSize={15} fontWeight={700} fill={INK}>can take</text>
-          <text x={52} y={44} fontSize={15} fontWeight={700} fill={INK}>a long time</text>
+        return (<g key={i} transform={`translate(${p[0] + (i ? 20 : -280)} ${p[1] + (i ? -150 : 20)})`} opacity={o}>
+          <rect width={310} height={110} rx={18} fill={PAPER} />
+          <circle cx={50} cy={55} r={30} fill="none" stroke={RED} strokeWidth={7} />
+          <line x1={50} y1={55} x2={50} y2={33} stroke={RED} strokeWidth={7} strokeLinecap="round" transform={`rotate(${t * 240} 50 55)`} />
+          <text x={96} y={48} fontSize={38} fontWeight={700} fill={INK}>can take</text>
+          <text x={96} y={90} fontSize={38} fontWeight={700} fill={INK}>a long time</text>
         </g>);
       })}
     </g>
@@ -267,6 +156,7 @@ export const HeroSixty: React.FC<HeroProps> = (p) => {
   const t = frame / fps;
   const S = p.scenes;
   const m = p.mouth[frame] ?? 0;
+  setShapes(p.shapes);
   const talking = p.speaking.some(([a, b]) => t >= a && t < b);
   const mouth = talking ? m : 0;
   const local = (k: string) => t - S[k].start;
@@ -332,11 +222,11 @@ export const HeroSixty: React.FC<HeroProps> = (p) => {
           <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
             <Bedroom warm={warm} lamp={s7 ? 0.4 : 1} frame={ft} px={s2 ? -lk * 20 : 0} />
             <Bed warm={warm} frame={ft} />
-            <Aminata x={420} y={1000} pose={pose} face={face} frame={ft} />
+            <Person look={CAST.aminata} x={420} y={1000} pose={pose} face={face} frame={ft} />
             {s7 && <Phone x={300} y={1160} w={90} glow={1} rot={-20} />}
             <Pin x={530} y={790} size={150} pop={pinPop} spin={spin} mood={s7 ? 'proud' : 'wow'} pose={s2 ? 'up' : s7 ? 'wave' : 'rest'} mouth={s3 ? 0 : mouth} frame={ft} />
             {s2 && lk > 0.45 && <Confetti t={lk - 0.45} cx={420} cy={760} />}
-            <ExampleTag x={560} y={1180} o={interpolate(lk, [0.2, 0.5], [0, 1], clamp)} />
+            <ExampleTag name="Aminata" x={560} y={1180} o={interpolate(lk, [0.2, 0.5], [0, 1], clamp)} />
           </svg>
         </AbsoluteFill>
         {s3 && (() => {   // the clock slams in, the room dims behind it
@@ -386,7 +276,7 @@ export const HeroSixty: React.FC<HeroProps> = (p) => {
             <rect x={-200} y={-250} width={400} height={110} rx={26} fill={RED} />
             <text x={0} y={-175} textAnchor="middle" fontSize={44} fontWeight={700} fill={PAPER} style={{fontFamily: FONT}}>DAYS LEFT</text>
             <text x={0} y={120} textAnchor="middle" fontSize={230} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>{Math.max(1, 60 - flips - 1)}</text>
-            <g transform={`translate(0 ${-140}) rotate(${-part * 70}) translate(${part * -260} ${-part * 520})`} opacity={1 - part}>
+            <g transform={`translate(${-part * 520} ${-140 + part * part * 900}) rotate(${-part * 35})`} opacity={1 - part * part}>
               <rect x={-200} y={0} width={400} height={390} rx={20} fill="#FFFDF7" stroke="#E4DCCB" strokeWidth={3} />
               <text x={0} y={260} textAnchor="middle" fontSize={230} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>{60 - flips}</text>
             </g>
@@ -438,13 +328,15 @@ export const HeroSixty: React.FC<HeroProps> = (p) => {
           <defs><linearGradient id="office" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2A3A6E" /><stop offset="1" stopColor="#18244A" /></linearGradient></defs>
           <rect width={W} height={H} fill="url(#office)" />
           <g transform="translate(70 380)"><rect x={-16} y={-16} width={972} height={518} rx={24} fill="#0A1430" /><WorldMap t={k} w={940} />
-            <rect x={150} y={452} width={640} height={36} rx={18} fill="#0A1430" opacity={0.9} /><text x={470} y={477} textAnchor="middle" fontSize={19} fill={SOFT} style={{fontFamily: FONT}}>IRCC, canada.ca: each country you stayed in 6+ months in a row, last 10 years</text></g>
-          <rect x={130} y={940} width={200} height={14} rx={7} fill="#3B4C86" />
-          {[0, 1, 2].map((i) => <rect key={i} x={150 + i * 50} y={872} width={36} height={68} rx={4} fill={['#E0533D', GOLD, '#5B8DEF'][i]} />)}
-          <rect x={760} y={880} width={110} height={110} rx={6} fill="#F2E27A" transform={`rotate(4 815 935)`} />
-          <text x={815} y={928} textAnchor="middle" fontSize={20} fontWeight={700} fill={INK} transform="rotate(4 815 935)" style={{fontFamily: FONT}}>day 1:</text>
-          <text x={815} y={954} textAnchor="middle" fontSize={20} fontWeight={700} fill={INK} transform="rotate(4 815 935)" style={{fontFamily: FONT}}>the list</text>
-          <Aminata x={540} y={1260} pose="type" face="determined" frame={frame} sitting />
+</g>
+          <g opacity={pull}><rect x={70} y={900} width={940} height={110} rx={20} fill="#0A1430" opacity={0.92} />
+          <text x={540} y={950} textAnchor="middle" fontSize={36} fontWeight={700} fill={PAPER} style={{fontFamily: FONT}}>Each country you stayed in 6+ months in a row</text>
+          <text x={540} y={995} textAnchor="middle" fontSize={36} fill={SOFT} style={{fontFamily: FONT}}>in the last 10 years · IRCC, canada.ca</text></g>
+          <g transform="translate(0 100)">
+          <rect x={800} y={1060} width={150} height={150} rx={8} fill="#F2E27A" transform={`rotate(4 875 1135)`} />
+          <text x={875} y={1125} textAnchor="middle" fontSize={36} fontWeight={700} fill={INK} transform="rotate(4 875 1135)" style={{fontFamily: FONT}}>day 1:</text>
+          <text x={875} y={1168} textAnchor="middle" fontSize={36} fontWeight={700} fill={INK} transform="rotate(4 875 1135)" style={{fontFamily: FONT}}>the list</text>
+          <Person look={CAST.aminata} x={540} y={1260} pose="type" face="determined" frame={frame} sitting />
           {/* desk and laptop (its screen lights her face) */}
           <rect x={60} y={1420} width={960} height={40} rx={10} fill="#6B4A33" />
           <rect x={90} y={1460} width={30} height={260} fill="#4E3524" /><rect x={960} y={1460} width={30} height={260} fill="#4E3524" />
@@ -452,8 +344,9 @@ export const HeroSixty: React.FC<HeroProps> = (p) => {
           <ellipse cx={540} cy={1170} rx={260} ry={150} fill="#9DB8FF" opacity={0.12 + 0.04 * Math.sin(k * 5)} />
           <circle cx={540} cy={1335} r={18} fill="#E9EDF5" />
           <rect x={720} y={1350} width={90} height={70} rx={10} fill={PAPER} /><path d="M 810 1365 Q 845 1385 810 1405" stroke={PAPER} strokeWidth={10} fill="none" />
-          <ExampleTag x={700} y={1500} o={pull} />
+          <ExampleTag name="Aminata" x={700} y={1500} o={pull} />
           <g opacity={pull}><Pin x={210} y={1180} size={130} mood="happy" pose="point" lean={6} mouth={mouth} frame={frame} /></g>
+          </g>
         </svg>
       </AbsoluteFill>
     );
@@ -465,12 +358,13 @@ export const HeroSixty: React.FC<HeroProps> = (p) => {
     const inn = spring({frame: k * fps, fps, config: {damping: 12}});
     const brand = interpolate(end, [1.1, 1.5], [1, 0], clamp);
     return (
-      <AbsoluteFill>
+      <AbsoluteFill style={{transform: `scale(${1 + k * 0.012})`}}>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
           <defs><radialGradient id="out" cx="0.5" cy="0.45" r="0.7"><stop offset="0" stopColor="#24387A" /><stop offset="1" stopColor={INK} /></radialGradient></defs>
           <rect width={W} height={H} fill="url(#out)" />
           {[...Array(24)].map((_, i) => <circle key={i} cx={random(`ox${i}`) * W} cy={300 + random(`oy${i}`) * 1200} r={3 + random(`os${i}`) * 5} fill={GOLD} opacity={0.25 + 0.25 * Math.sin(k * 3 + i)} />)}
-          <g transform={`translate(540 ${640 + (1 - inn) * 300})`}><Pin x={0} y={0} size={360} mood="proud" pose="wave" mouth={mouth} frame={frame} /></g>
+          <g transform={`translate(540 ${640 + (1 - inn) * 300 - Math.abs(Math.sin(k * 4)) * 40}) rotate(${Math.sin(k * 2) * 6})`}><Pin x={0} y={0} size={360} mood="proud" pose="wave" mouth={mouth} frame={frame} /></g>
+          {[...Array(40)].map((_, i) => { const y = (1500 - ((k * (80 + random(`py${i}`) * 140) + random(`p0${i}`) * 1300) % 1300)); return <circle key={`p${i}`} cx={random(`px${i}`) * W + Math.sin(k * 2 + i) * 20} cy={y} r={4 + random(`pr${i}`) * 6} fill={i % 3 ? GOLD : PAPER} opacity={0.5} />; })}
           <text x={540} y={1130} textAnchor="middle" fontSize={120} fontWeight={700} fill={PAPER} opacity={inn} style={{fontFamily: FONT}}>DrawSight</text>
           <rect x={460} y={1160} width={160 * inn} height={10} fill={GOLD} />
           <g opacity={brand}>
@@ -501,7 +395,7 @@ export const HeroSixty: React.FC<HeroProps> = (p) => {
           <div style={{color: PAPER, fontSize: 32, fontWeight: 700, textShadow: '0 2px 12px rgba(0,0,0,0.6)'}}>DrawSight</div>
         </div>
       )}
-      {cap && !inSpan(t, S.s5) && t >= 0.5 && (() => {
+      {cap && !inSpan(t, S.s5) && !inSpan(t, S.s8) && t >= 0.5 && (() => {
         const pop = spring({frame: (t - cap.start) * fps, fps, config: {damping: 14, stiffness: 220}});
         return (
           <div style={{position: 'absolute', left: 80, width: 880, top: 1340, display: 'flex', justifyContent: 'center'}}>
