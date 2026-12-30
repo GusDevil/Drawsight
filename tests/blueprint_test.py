@@ -82,6 +82,12 @@ class Templates(unittest.TestCase):
         with mock.patch.object(B, 'video', return_value='v.mp4'):
             self.assertEqual(t[2](), 'v.mp4')
 
+    def test_recorded_template_approvals_match_the_wording(self):
+        """Ian approved these families' wording; changing a family's words lapses his approval, so the change must be approved again."""
+        rec = json.loads((ROOT / 'content/approvals.json').read_text()).get('templates', {})
+        for fam, r in rec.items():
+            self.assertEqual(r['wording'], self.T.wording(fam), f'{fam}: wording changed since Ian approved it')
+
     def test_spoken_lines_have_no_digits(self):
         rounds = json.loads((ROOT / 'site/data/rounds.json').read_text())
         r = next(x for x in rounds if x['n'] == 457)

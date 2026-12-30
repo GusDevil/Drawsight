@@ -25,5 +25,30 @@
    "at": "2026-12-30T05:54:27Z"
   }
  ],
- "templates": {}
+ "templates": {
+  "round": {
+   "by": "Wainaina (Ian), owner",
+   "words": "I approve the round, pool and news templates",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW6HPjjZnekxa1hNWD1nRZu3",
+   "at": "2026-12-30T06:03:52Z",
+   "approved_as": "drawsight-bank/templates-wording.md, with the coordinator review changes to the round template (rank needed, tie-break line, check your account, the last three like it)",
+   "wording": "102ee5522724fa4d"
+  },
+  "pool": {
+   "by": "Wainaina (Ian), owner",
+   "words": "I approve the round, pool and news templates",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW6HPjjZnekxa1hNWD1nRZu3",
+   "at": "2026-12-30T06:03:52Z",
+   "approved_as": "drawsight-bank/templates-wording.md, with the coordinator review changes to the round template (rank needed, tie-break line, check your account, the last three like it)",
+   "wording": "724434bf692af5b7"
+  },
+  "news": {
+   "by": "Wainaina (Ian), owner",
+   "words": "I approve the round, pool and news templates",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW6HPjjZnekxa1hNWD1nRZu3",
+   "at": "2026-12-30T06:03:52Z",
+   "approved_as": "drawsight-bank/templates-wording.md, with the coordinator review changes to the round template (rank needed, tie-break line, check your account, the last three like it)",
+   "wording": "471b1294a5f42be3"
+  }
+ }
 }
