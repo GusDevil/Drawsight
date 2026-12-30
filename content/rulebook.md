@@ -79,7 +79,7 @@ Before posting, the render must pass:
 
 ## 7. When a check fails
 
-- **Script fails:** Claude rewrites it once with the misses named. If it still fails, it is dropped from the bank and logged.
+- **Script fails** the checks or the review (section 10): Claude rewrites it with the misses named, at most twice. If it still fails, it is dropped and logged.
 - **Render fails:** re-render once. If it still fails, the slot stays empty and the failure is logged in the run. Never post something weak,
   and never fall back to the old card templates (retired Dec 30).
 - **Not reviewed:** scheduled videos post only when marked approved in content/schedule.json.
@@ -92,9 +92,70 @@ Before posting, the render must pass:
 - Triggered posts (rounds, pool data, IRCC news, category changes, forecast updates) go out immediately from the template families in
   tools/triggered.py, which meet the same rules.
 
+## 9. Information and storytelling craft (owner, Dec 30: "no surprises when you aren't there")
+
+Write every script the way an expert explainer team would: a producer who knows the audience, a researcher who checks every number,
+and a writer who makes it feel like a friend explaining it over coffee. The checks in the next section score it before it can render.
+
+**Information**
+- State the one teaching goal in a sentence before writing ("After this, a viewer knows a nomination adds 600 CRS points and why
+  nominee cutoffs look so high"). Every scene serves that goal, and anything that doesn't is cut.
+- Carry the facts a viewer needs to understand or act, each from a verified fact with its source and date. Say why each fact matters
+  to them ("so start your police certificates while you're still in the pool").
+- Numbers get context: compared to what, and when ("688, the lowest score invited in the Dec 7 nominee round"). Never a bare number.
+- No vague claims ("things are changing", "lots of people"), no filler, no rhetorical padding. If a fact is an estimate, it says so.
+
+**Structure** (the beats, in this order; a scene that earns no beat is cut)
+1. Hook, 0-2 s: the viewer's problem or stakes, in their words ("This email gives you 60 days").
+2. Relatable moment: an example person living it (tagged Example), with a feeling the viewer recognises.
+3. Tension: what could go wrong, or what's confusing.
+4. Clarity: the facts, in a logical order, each building on the last.
+5. Twist or reveal (14-34 s): the thing most people miss, or the number that changes the picture.
+6. Relief or takeaway: what the viewer now knows and can do.
+7. One action, then the engagement ask, then the follow line tied to value.
+
+**Story and conversation**
+- Characters behave like real people: tired after a shift, refreshing a page at 1 AM, happy when it works. Their faces match the
+  beat: joy uses raised brows and a smile, worry uses brows up in the middle.
+- Lines sound like speech, not a document: short phrases, contractions, one idea at a time. Read it aloud. If you'd never say it to a
+  friend, rewrite it.
+- The narrator talks to one person ("your score", "you'd get"), never "everyone" or "viewers".
+- Emotion follows the facts: no excitement over a rule that hurts people, no gloom over good news.
+- Every layer serves the same beat at the same moment: the picture shows what the voice says as it says it, the caption lands on the
+  word, the music drops for a crisis and lifts for the win, and the sound effects mark the beat, never compete with it.
+
+**Worked examples**
+- Good, "The 60-day clock" (8 PM, Dec 30): the hook is the email itself (stakes in 2 s); Aminata's joy is a real moment; tension
+  comes from the documents list; clarity is each document in order; the reset is the police certificates, "the one that sinks people";
+  the twist is that she asked months ago (IRCC's own tip); relief is "submitted, three days to spare"; then the fork (expiry or
+  decline). Each fact is IRCC's, said fully, and every scene earns its beat.
+- Good, "The 600-point letter" (9 AM, Dec 30): the hook is a number with stakes (+600); Rosa is a tired cook, and the letter turns her
+  evening; the gauge shows 119 becoming 719 as it's said; clarity is why nominee cutoffs look high, with the last 3 nominee rounds and
+  their dates; the takeaway is that it's a nominee round, not the bar for everyone; the estimate is labelled DrawSight's estimate.
+- Bad, the rejected Dec 30 card previews (Dec 29, 10:24 PM, rejected by the owner): a title card on a plain background, text read
+  out line by line, empty frames, no person, no tension, no twist, bare numbers without dates or context, and the same layout for
+  every topic. They taught nothing a viewer would remember. Never make that.
+
+## 10. Script review before render (automatic)
+
+An independent Claude checker scores every script 1 to 5 on each line below and explains any score under 4. A script renders only
+if every score is 4 or more and the total is 40 or more of 50. Below that, the writer rewrites it with the low scores named, at most
+twice; after 2 failed rewrites the script is dropped, never rendered. Every score is logged with the run.
+1. Teaching goal: one clear goal, and every scene serves it.
+2. Facts: every claim verified, sourced and dated; nothing stretched.
+3. Weight: the most useful facts, said fully, with why they matter and numbers in context.
+4. Hook: the viewer's problem or stakes in the first 2 seconds.
+5. Structure: the 7 beats in order, each scene earning its place.
+6. Twist: a real reveal or turn between 14 and 34 seconds.
+7. Story: real people, real moments, faces and emotion matching the facts.
+8. Speech: sounds like a person talking to one person; no document phrasing.
+9. Layers: picture, caption, voice, music and sound effects serve the same beat at the same moment.
+10. Ending: one action, one engagement ask, one follow line tied to value; legal lines only where they apply.
+
 ## Limits (read by the code)
 
 ```json
 {"wpm_min": 150, "wpm_max": 170, "sync_ms": 150, "dead_air_s": 1.6, "lufs": -14, "true_peak_db": -1.0, "seconds_max": 180,
- "words_min": 80, "fact_phrases_min": 3, "empty_frame_share": 0.9, "hook_s": 2, "cast_by_s": 8, "turn_from_s": 14, "turn_to_s": 34}
+ "words_min": 80, "fact_phrases_min": 3, "empty_frame_share": 0.9, "hook_s": 2, "cast_by_s": 8, "turn_from_s": 14, "turn_to_s": 34,
+ "review_min_each": 4, "review_min_total": 40, "review_rewrites": 2}
 ```

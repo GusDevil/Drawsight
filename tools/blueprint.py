@@ -173,6 +173,11 @@ def key(bp):
 ENGINE = 1
 
 
+def episode_limits():
+    import episode
+    return episode.LIMITS
+
+
 def render(bp, out, voice='af_bella'):
     """Render one checked blueprint to `out` (mp4); returns the props (captions, scenes) as tools/episode.py made them."""
     import episode
