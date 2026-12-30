@@ -119,7 +119,8 @@ export const LetterNine: React.FC<EpProps> = (p) => {
   // GAUGE: Core 106 + skills 13 = 119, then the nomination's 600 sends it to 719
   const gauge = () => {
     const lk = k('gauge');
-    const jump = interpolate(lk, [len('gauge') * 0.45, len('gauge') * 0.6], [0, 1], {...clamp, easing: Easing.out(Easing.back(1.4))});
+    const gl = p.lines.filter((l) => l.scene === 'gauge'), hit = ((gl[2] as any)?.parts?.[1]?.start ?? S.gauge.start + len('gauge') * 0.5) - S.gauge.start;
+    const jump = interpolate(lk, [hit - 0.1, hit + 0.5], [0, 1], {...clamp, easing: Easing.out(Easing.back(1.4))});   // lands on 'becomes seven nineteen'
     const v = interpolate(lk, [0, 0.8], [0, 119], {...clamp, easing: ease}) + 600 * jump;
     return (
       <AbsoluteFill>
@@ -186,6 +187,12 @@ export const LetterNine: React.FC<EpProps> = (p) => {
             </g>);
           })}
           <rect width={W} height={H} fill="#fff" opacity={interpolate(lk, [0, 0.12], [0.8, 0], clamp)} />
+          {(() => { const st = ls[4]?.start ?? S.bars.end - 4, o = interpolate(t, [st, st + 0.5], [0, 1], clamp), cut = interpolate(t, [st + 1.2, st + 2.0], [0, 1], {...clamp, easing: ease});
+            return <g opacity={o}>
+              <rect x={70} y={1410} width={940} height={150} rx={28} fill={PAPER} />
+              <text x={540} y={1478} textAnchor="middle" fontSize={50} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>{rounds[rounds.length - 1]?.cutoff} − 600 = {cut > 0.98 ? (rounds[rounds.length - 1]?.cutoff ?? 600) - 600 : '?'}</text>
+              <text x={540} y={1530} textAnchor="middle" fontSize={34} fill="#4A5572" style={{fontFamily: FONT}}>the lowest score in December, before the nomination</text>
+            </g>; })()}
         </svg>
         <Pop words={['The', 'last', '3', 'nominee', 'rounds']} k={lk} fps={fps} top={380} size={84} gold={[3, 4]} />
       </AbsoluteFill>
@@ -222,19 +229,93 @@ export const LetterNine: React.FC<EpProps> = (p) => {
     );
   };
 
+
+  // HOW: the two ways in, side by side: apply to a province's stream, or show interest in your profile and wait for a notification
+  const how = () => {
+    const lk = k('how'), ls = p.lines.filter((l) => l.scene === 'how');
+    const on = (i: number, d = 0.5) => interpolate(t, [(ls[i]?.start ?? S.how.start + i * 3) - 0.2, (ls[i]?.start ?? S.how.start + i * 3) + d], [0, 1], {...clamp, easing: ease});
+    const accept = on(4), notif = on(3);
+    return (
+      <AbsoluteFill style={{transform: `scale(${interpolate(lk, [0, len('how')], [1, 1.05], clamp)})`}}>
+        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+          <Kitchen frame={frame} dim={0.55} />
+          {/* way 1: a province's Express Entry stream */}
+          <g opacity={on(1)} transform={`translate(${lerp(on(1), -200, 0)} 0)`}>
+            <rect x={60} y={420} width={460} height={560} rx={30} fill="#16224A" stroke={GOLD} strokeWidth={6} />
+            <circle cx={120} cy={480} r={36} fill={GOLD} /><text x={120} y={496} textAnchor="middle" fontSize={44} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>1</text>
+            <text x={172} y={494} fontSize={34} fontWeight={700} fill={PAPER} style={{fontFamily: FONT}}>Apply to a stream</text>
+            <rect x={110} y={560} width={360} height={240} rx={18} fill="#24387A" />
+            {[0, 1, 2].map((j) => <g key={j}><rect x={140} y={600 + j * 64} width={30} height={30} rx={6} fill="none" stroke={PAPER} strokeWidth={4} />
+              {on(1, 0.4 + j * 0.5) > 0.9 && <path d={`M 146 ${615 + j * 64} L 154 ${624 + j * 64} L 168 ${606 + j * 64}`} stroke={GREEN} strokeWidth={5} fill="none" />}
+              <rect x={190} y={608 + j * 64} width={220 - j * 30} height={14} rx={7} fill="#5B6FA8" /></g>)}
+            <text x={290} y={870} textAnchor="middle" fontSize={32} fill={SOFT} style={{fontFamily: FONT}}>if you meet its requirements</text>
+            <text x={290} y={920} textAnchor="middle" fontSize={32} fill={SOFT} style={{fontFamily: FONT}}>(Express Entry stream)</text>
+          </g>
+          {/* way 2: interest in the profile, then a notification of interest */}
+          <g opacity={on(2)} transform={`translate(${lerp(on(2), 200, 0)} 0)`}>
+            <rect x={560} y={420} width={460} height={560} rx={30} fill="#16224A" stroke={GOLD} strokeWidth={6} />
+            <circle cx={620} cy={480} r={36} fill={GOLD} /><text x={620} y={496} textAnchor="middle" fontSize={44} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>2</text>
+            <text x={672} y={494} fontSize={34} fontWeight={700} fill={PAPER} style={{fontFamily: FONT}}>Show interest</text>
+            <rect x={610} y={560} width={360} height={110} rx={18} fill="#24387A" />
+            <text x={790} y={605} textAnchor="middle" fontSize={30} fill={SOFT} style={{fontFamily: FONT}}>Your profile: PNP interest</text>
+            <text x={790} y={648} textAnchor="middle" fontSize={34} fontWeight={700} fill={PAPER} style={{fontFamily: FONT}}>One province · or all</text>
+            <g opacity={notif} transform={`translate(0 ${(1 - notif) * 30})`}>
+              <rect x={610} y={700} width={360} height={150} rx={18} fill={PAPER} />
+              <text x={790} y={750} textAnchor="middle" fontSize={30} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>Notification of interest</text>
+              <text x={790} y={800} textAnchor="middle" fontSize={28} fill={RED} style={{fontFamily: FONT}}>Not a nomination yet</text>
+            </g>
+          </g>
+          {/* then: nominated, accept it within 30 days */}
+          <g opacity={accept} transform={`translate(0 ${(1 - accept) * 40})`}>
+            <rect x={160} y={1020} width={760} height={150} rx={30} fill={PAPER} />
+            <text x={540} y={1080} textAnchor="middle" fontSize={40} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>Nominated: accept it in your account</text>
+            <rect x={380} y={1100} width={320} height={56} rx={28} fill={GREEN} />
+            <text x={540} y={1140} textAnchor="middle" fontSize={34} fontWeight={700} fill={PAPER} style={{fontFamily: FONT}}>within 30 days</text>
+          </g>
+          <Person look={CAST.rosa} x={900} y={1640} scale={0.5} pose={accept > 0.5 ? 'up' : 'chin'} face={accept > 0.5 ? 'smile' : 'calm'} frame={frame} />
+          <Pin x={150} y={1330} size={100} mood="happy" pose="point" lean={8} mouth={mouth} frame={frame} />
+        </svg>
+      </AbsoluteFill>
+    );
+  };
+
+  // RECAP: the three things to remember, as a card to screenshot
+  const recap = () => {
+    const lk = k('recap');
+    const rows = ['A nomination adds 600 CRS points (once)', 'From a province: apply to a stream, or show interest', 'Nominee cutoffs already include the 600'];
+    return (
+      <AbsoluteFill>
+        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+          <Kitchen frame={frame} dim={0.7} />
+          <rect x={70} y={430} width={940} height={720} rx={40} fill={PAPER} />
+          <text x={540} y={520} textAnchor="middle" fontSize={52} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>Remember this</text>
+          {rows.map((r, i) => { const o = interpolate(lk, [0.6 + i * 1.3, 1.0 + i * 1.3], [0, 1], clamp);
+            return <g key={i} opacity={o}><circle cx={150} cy={630 + i * 170} r={40} fill={GOLD} />
+              <path d={`M 130 ${630 + i * 170} L 146 ${646 + i * 170} L 172 ${614 + i * 170}`} stroke={INK} strokeWidth={8} fill="none" strokeLinecap="round" />
+              <foreignObject x={210} y={590 + i * 170} width={760} height={120}><div style={{fontFamily: FONT, fontSize: 40, fontWeight: 700, color: INK, lineHeight: 1.2}}>{r}</div></foreignObject></g>; })}
+          <Person look={CAST.rosa} x={860} y={1640} scale={0.5} pose="wave" face="smile" frame={frame} />
+        </svg>
+      </AbsoluteFill>
+    );
+  };
+
   const end = p.duration - t;
   return (
     <AbsoluteFill style={{background: INK, fontFamily: FONT, overflow: 'hidden'}}>
       {at('hook') && hook()}
       {at('meet') && meet()}
       {at('gauge') && gauge()}
-      {at('province') && province()}
+      {at('how') && how()}
+      {at('recap') && recap()}
       {at('bars') && bars()}
       {at('forecast') && forecast()}
       {at('ask') && <AskScene k={k('ask')} frame={frame} fps={fps} text="Did you know a nomination was worth 600?" sub="Yes or no, in the comments" mouth={mouth} />}
       {at('outro') && <Outro k={k('outro')} end={end} frame={frame} fps={fps} mouth={mouth} follow="Follow for next week's forecast, for every round." legal={p.legal} />}
-      {!at('outro') && <BrandBug />}
-      {!at('outro') && !at('ask') && t > 0.4 && <Captions caps={p.captions} t={t} fps={fps} top={at('forecast') ? 1430 : at('bars') ? 1420 : at('province') ? 1240 : 1340} />}
+      {(() => { const ch = at('gauge') ? '1. What a nomination is' : at('how') ? '2. How you get one' : at('bars') ? '3. Why nominee cutoffs look high' : at('forecast') ? "4. What's next" : null;
+        return ch && <div style={{position: 'absolute', left: 0, width: W, top: 230, display: 'flex', justifyContent: 'center'}}>
+          <div style={{background: 'rgba(10,16,48,0.88)', border: `4px solid ${GOLD}`, borderRadius: 40, padding: '10px 32px', fontFamily: FONT, fontWeight: 700, fontSize: 42, color: PAPER}}>{ch}</div></div>; })()}
+      {!at('outro') && !at('gauge') && !at('how') && !at('bars') && !at('forecast') && <BrandBug />}
+      {!at('outro') && !at('ask') && t > 0.4 && <Captions caps={p.captions} t={t} fps={fps} top={at('forecast') ? 1430 : at('bars') ? 1590 : at('how') ? 1200 : at('recap') ? 1290 : 1340} />}
     </AbsoluteFill>
   );
 };

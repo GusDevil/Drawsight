@@ -195,7 +195,7 @@ export const DoorsSix: React.FC<EpProps> = (p) => {
         return ch && <div style={{position: 'absolute', left: 0, width: W, top: 230, display: 'flex', justifyContent: 'center'}}>
           <div style={{background: 'rgba(10,16,48,0.88)', border: `4px solid ${GOLD}`, borderRadius: 40, padding: '12px 36px', fontFamily: FONT, fontWeight: 700, fontSize: 46, color: PAPER}}>{ch}</div></div>;
       })()}
-      {!at('outro') && <BrandBug />}
+      {!at('outro') && !at('programs') && !at('rounds') && !at('five') && !at('three') && !at('two') && <BrandBug />}
       {!at('outro') && !at('ask') && t > 0.4 && <Captions caps={p.captions} t={t} fps={fps} top={at('rounds') ? 1480 : at('programs') ? 1500 : 1420} />}
     </AbsoluteFill>
   );
