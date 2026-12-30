@@ -1,0 +1,65 @@
+{
+ "standing": {
+  "by": "Wainaina (Ian), owner",
+  "words": "I approve every DrawSight script Claude reviews and passes, to post in its slot from Dec 30 to Jan 4",
+  "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWLLXGEToaA9StGtGNtfJPvW",
+  "at": "2026-12-30T05:54:18Z",
+  "from": "2026-12-30",
+  "to": "2027-01-04"
+ },
+ "passed": [
+  {
+   "date": "2026-12-30",
+   "hour": 9,
+   "episode": "letter",
+   "title": "The 600-point letter (Rosa)",
+   "reviewed_by": "Claude (coordinator session), rulebook section 10, pass after five edits",
+   "at": "2026-12-30T05:54:27Z"
+  },
+  {
+   "date": "2026-12-30",
+   "hour": 12,
+   "episode": "refresh",
+   "title": "Refresh. Refresh. Refresh. (Luc)",
+   "reviewed_by": "Claude (coordinator session), rulebook section 10, pass once four edits were made (made Dec 30)",
+   "at": "2026-12-30T05:54:27Z"
+  },
+  {
+   "date": "2026-12-30",
+   "hour": 13,
+   "episode": "elena",
+   "title": "Meet Elena. CRS 414.",
+   "approved_by": "Wainaina (Ian), owner, after seeing the final script",
+   "words": "Approve Elena for 1 PM",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWDNGbXPCXaJ85vGxrFrk37y",
+   "at": "2026-12-30T06:10:37Z",
+   "reviewed_by": "Claude (coordinator session), rulebook section 10, pass with four edits (made Dec 30)"
+  }
+ ],
+ "templates": {
+  "round": {
+   "by": "Wainaina (Ian), owner",
+   "words": "I approve the round, pool and news templates",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW6HPjjZnekxa1hNWD1nRZu3",
+   "at": "2026-12-30T06:03:52Z",
+   "approved_as": "drawsight-bank/templates-wording.md, with the coordinator review changes to the round template (rank needed, tie-break line, check your account, the last three like it)",
+   "wording": "102ee5522724fa4d"
+  },
+  "pool": {
+   "by": "Wainaina (Ian), owner",
+   "words": "I approve the round, pool and news templates",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW6HPjjZnekxa1hNWD1nRZu3",
+   "at": "2026-12-30T06:03:52Z",
+   "approved_as": "drawsight-bank/templates-wording.md, with the coordinator review changes to the round template (rank needed, tie-break line, check your account, the last three like it)",
+   "wording": "724434bf692af5b7"
+  },
+  "news": {
+   "by": "Wainaina (Ian), owner",
+   "words": "I approve the round, pool and news templates",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW6HPjjZnekxa1hNWD1nRZu3",
+   "at": "2026-12-30T06:03:52Z",
+   "approved_as": "drawsight-bank/templates-wording.md, with the coordinator review changes to the round template (rank needed, tie-break line, check your account, the last three like it)",
+   "wording": "471b1294a5f42be3"
+  }
+ }
+}

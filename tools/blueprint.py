@@ -77,6 +77,8 @@ def check(bp, facts=None):
         sc = bp['scenes']
         if not (4 <= len(sc) <= 12): bad.append(f'{len(sc)} scenes: 4 to 12')
         if sc[0]['kind'] != 'hook': bad.append('the first scene must be the hook')
+        said = [l['say'] for x in sc for l in x['lines']] + [bp['ask']['say'], bp['follow']['say']]
+        bad += [f'say the number in words: {t!r}' for t in said if re.search(r'\d', t)]   # the voice refuses digits
         first = sc[0]['lines'][0]['say'].replace('|', ' ').split()
         if len(first) > 12: bad.append('the hook line runs past 12 words')
         t, cast_at, reset_at = 0.0, None, None
@@ -240,11 +242,14 @@ def video(bp):
         try:
             props = render(bp, out.with_suffix('.part.mp4'))
             out.with_suffix('.srt').write_text(mr.srt(props['captions']))
+            out.with_suffix('.props.json').write_text(json.dumps({'scenes': props['scenes'], 'qa': props.get('qa')}))
             out.with_suffix('.part.mp4').rename(out)
         except Exception as e:
             raise ValueError(f'{tag(bp)}: not made ({type(e).__name__}: {str(e)[:200]})') from None
         finally:
             mr.spent(time.monotonic() - start)
+    import gates   # self-approval: script review (saved when written), render checks, frame review
+    gates.gate(f'bp-{key(bp)}', out, None, tag(bp), saved_review=bp.get('review'))
     mr.LAST_SRT = out.with_suffix('.srt').read_text() if out.with_suffix('.srt').is_file() else None
     mr.LAST_SRT_FR = mr.LAST_FR = None
     return {'video': out.read_bytes(), 'ai_voice': True}
@@ -259,12 +264,15 @@ def posts(site, posted, entries, now, text='message', when='created_time', platf
         from facebook_post import REPEAT_DAYS, HOME
         from policy_watch import held
         known, log = facts(), log or {}
+        import gates; approvals = gates.store()
         cut = (now.date() - timedelta(days=REPEAT_DAYS)).isoformat()
         for bp in bank():
             t = tag(bp)
             if t in posted or log.get(t, '') > cut: continue
             if bad := check(bp, set(known)): print(f"Episode '{bp.get('id')}' waits: {bad[0]}"); continue
             if why := held(sources(bp, known)): print(f"Episode '{bp.get('id')}' paused:", why); continue
+            if not bp.get('review'): print(f"Episode '{bp.get('id')}' waits: no saved script review"); continue
+            if (rec := approvals.get(f'bp-{key(bp)}')) and not rec.get('approved'): continue   # failed a gate: never posts
             return [(t, caption(bp), lambda bp=bp: video(bp), HOME + bp.get('link', ''))]
         return []
     except Exception as e:   # the machine keeps posting everything else

@@ -1,23 +1,275 @@
 {
-  "_about": "Verified IRCC facts the episode blueprints may cite (tools/blueprint.py: facts). Each was read on canada.ca on the date in 'checked'; 'says' keeps IRCC's meaning, quoted where marked. 'sources' are the policy watch's ids: an open hold on any of them pauses every episode that cites the fact. Add a fact only after reading the page itself.",
-  "ita_60_days": {"says": "\"Your invitation to apply is valid for 60 days only.\" Within the 60 days you complete the online form, upload documents, pay fees and submit the application for permanent residence.", "page": "Apply for permanent residence through Express Entry", "modified": "2026-11-18", "checked": "2026-12-30", "sources": ["ircc_apply_pr"]},
-  "ita_expires": {"says": "If you don't submit within 60 days and don't decline, \"the invitation will expire and your profile will be removed from the pool\"; you would need to submit a new profile and be accepted into the pool again.", "page": "Apply for permanent residence through Express Entry", "modified": "2026-11-18", "checked": "2026-12-30", "sources": ["ircc_apply_pr"]},
-  "ita_decline": {"says": "If you decline the invitation, \"you'll be put back into the Express Entry pool of candidates\". \"There is no guarantee that you'll be invited to apply again.\"", "page": "Apply for permanent residence through Express Entry", "modified": "2026-11-18", "checked": "2026-12-30", "sources": ["ircc_apply_pr"]},
-  "ita_start_form": {"says": "IRCC advises starting the application form right away; after you complete the online form the system gives a checklist of documents personalized to your situation.", "page": "Apply for permanent residence through Express Entry", "modified": "2026-11-18", "checked": "2026-12-30", "sources": ["ircc_apply_pr"]},
-  "ita_documents": {"says": "You upload copies of the documents used for your profile. Most applicants also need police certificates and proof of funds; documents not in English or French need a certified translation.", "page": "Apply for permanent residence through Express Entry", "modified": "2026-11-18", "checked": "2026-12-30", "sources": ["ircc_apply_pr", "ircc_ee_documents"]},
-  "ita_medical": {"says": "\"An immigration medical exam (IME) from a panel physician is a requirement for permanent residence.\" If you've never had one, get it after the invitation, \"as close as possible to the date you apply online\". Family members need exams too, even if they aren't coming with you.", "page": "Apply for permanent residence through Express Entry", "modified": "2026-11-18", "checked": "2026-12-30", "sources": ["ircc_apply_pr"]},
-  "ita_fees": {"says": "\"At a minimum, you must pay your processing fees when you submit your application.\" The fees include processing fees, the right of permanent residence fee and the biometrics fee.", "page": "Apply for permanent residence through Express Entry", "modified": "2026-11-18", "checked": "2026-12-30", "sources": ["ircc_apply_pr", "ircc_fee_list"]},
-  "police_who": {"says": "Police certificates are needed for you and family members 18 or older, from every country stayed in for 6 months or more in a row in the last 10 years (time before 18 and time in Canada don't count).", "page": "Express Entry: Police certificates", "modified": "2026-10-16", "checked": "2026-12-30", "sources": ["ircc_ee_documents"]},
-  "police_long": {"says": "\"It can take a long time to get police certificates.\" \"You should consider asking for them as soon as your profile is in the pool.\"", "page": "Express Entry: Police certificates", "modified": "2026-10-16", "checked": "2026-12-30", "sources": ["ircc_ee_documents"]},
-  "police_late": {"says": "If a police certificate is still missing, you can upload a letter of explanation with proof that you made your best effort to get it on time (for example a receipt or tracking number); an officer decides, and \"If they're not satisfied that you made your best effort, your application may be rejected for being incomplete.\"", "page": "Express Entry: Police certificates", "modified": "2026-10-16", "checked": "2026-12-30", "sources": ["ircc_ee_documents"]},
-  "crs_pnp_600": {"says": "A provincial or territorial nomination is worth 600 CRS points.", "page": "Comprehensive Ranking System (CRS) criteria", "modified": "2026-11-03", "checked": "2026-12-30", "sources": ["ircc_crs_criteria"]},
-  "crs_second_language": {"says": "Second official language, per ability: CLB 5 or 6 = 1 point, CLB 7 or 8 = 3 points, CLB 9 or more = 6 points; up to 22 points with a spouse, 24 without.", "page": "Comprehensive Ranking System (CRS) criteria", "modified": "2026-11-03", "checked": "2026-12-30", "sources": ["ircc_crs_criteria"]},
-  "crs_french_bonus": {"says": "NCLC 7 or higher in all four French skills adds 25 points with CLB 4 or lower in English, or 50 points with CLB 5 or higher in all four English skills.", "page": "Comprehensive Ranking System (CRS) criteria", "modified": "2026-11-03", "checked": "2026-12-30", "sources": ["ircc_crs_criteria"]},
-  "ee_programs": {"says": "Express Entry manages three programs: the Federal Skilled Worker Program, the Federal Skilled Trades Program and the Canadian Experience Class. IRCC holds general rounds, program-specific rounds and category-based rounds.", "page": "Express Entry: Category-based selection", "modified": "2026-11-18", "checked": "2026-12-30", "sources": ["ircc_category_selection"]},
-  "ee_categories": {"says": "The 10 categories: French-language proficiency (NCLC 7 in all four abilities, no work rule); healthcare and social services, STEM, trade, education and transport occupations (12 months of full-time work, or equal part-time, in one listed occupation in the past 3 years, not necessarily continuous, in Canada or abroad); physicians, senior managers and researchers with Canadian work experience (that experience in Canada); skilled military recruits (their own criteria).", "page": "Express Entry: Category-based selection", "modified": "2026-11-18", "checked": "2026-12-30", "sources": ["ircc_category_selection"]},
-  "pool_improve": {"says": "While in the pool, IRCC suggests trying to improve your score: a valid job offer, asking provinces and territories to consider you for a Provincial Nominee Program, improving your language score or education, gaining more skilled work experience. You must update your profile if your situation changes.", "page": "Create an Express Entry profile: What to do while you wait in the pool", "modified": "2026-11-18", "checked": "2026-12-30", "sources": ["ircc_submit_profile"]},
-  "rounds_fields": {"says": "Each round on IRCC's rounds of invitations page lists its date and time, the CRS score of the lowest-ranked candidate invited, the number of invitations, the rank needed and the tie-breaking rule (the date and time profiles were submitted).", "page": "Express Entry rounds of invitations", "modified": "2026-12-21", "checked": "2026-12-29", "sources": ["ircc_rounds_page"]},
-  "language_ecas": {"says": "Language test results must be less than 2 years old when you complete your profile and when you apply; an educational credential assessment (only for education outside Canada) must be less than 5 years old at both points.", "page": "Language test and education assessment pages", "modified": "2026-12", "checked": "2026-12-29", "sources": ["ircc_language_tests"]},
-  "proof_of_funds": {"says": "Proof of funds isn't needed for the Canadian Experience Class, or with a valid job offer and authorization to work in Canada; others check the current table on IRCC's proof of funds page.", "page": "Express Entry: Proof of funds", "modified": "2026-12", "checked": "2026-12-29", "sources": ["ircc_proof_of_funds"]},
-  "fraud_never": {"says": "IRCC will never start a conversation through social media, never sends an email asking for your private information, and never asks for any sort of payment by telephone.", "page": "Protect yourself from fraud: internet, email and telephone", "modified": "2026-09-01", "checked": "2026-12-29", "sources": ["ircc_fraud_online"]}
+ "_about": "Verified IRCC facts the episode blueprints may cite (tools/blueprint.py: facts). Each was read on canada.ca on the date in 'checked'; 'says' keeps IRCC's meaning, quoted where marked. 'sources' are the policy watch's ids: an open hold on any of them pauses every episode that cites the fact. Add a fact only after reading the page itself.",
+ "ita_60_days": {
+  "says": "\"Your invitation to apply is valid for 60 days only.\" Within the 60 days you complete the online form, upload documents, pay fees and submit the application for permanent residence.",
+  "page": "Apply for permanent residence through Express Entry",
+  "modified": "2026-11-18",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_apply_pr"
+  ]
+ },
+ "ita_expires": {
+  "says": "If you don't submit within 60 days and don't decline, \"the invitation will expire and your profile will be removed from the pool\"; you would need to submit a new profile and be accepted into the pool again.",
+  "page": "Apply for permanent residence through Express Entry",
+  "modified": "2026-11-18",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_apply_pr"
+  ]
+ },
+ "ita_decline": {
+  "says": "If you decline the invitation, \"you'll be put back into the Express Entry pool of candidates\". \"There is no guarantee that you'll be invited to apply again.\"",
+  "page": "Apply for permanent residence through Express Entry",
+  "modified": "2026-11-18",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_apply_pr"
+  ]
+ },
+ "ita_start_form": {
+  "says": "IRCC advises starting the application form right away; after you complete the online form the system gives a checklist of documents personalized to your situation.",
+  "page": "Apply for permanent residence through Express Entry",
+  "modified": "2026-11-18",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_apply_pr"
+  ]
+ },
+ "ita_documents": {
+  "says": "You upload copies of the documents used for your profile. Most applicants also need police certificates and proof of funds; documents not in English or French need a certified translation.",
+  "page": "Apply for permanent residence through Express Entry",
+  "modified": "2026-11-18",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_apply_pr",
+   "ircc_ee_documents"
+  ]
+ },
+ "ita_medical": {
+  "says": "\"An immigration medical exam (IME) from a panel physician is a requirement for permanent residence.\" If you've never had one, get it after the invitation, \"as close as possible to the date you apply online\". Family members need exams too, even if they aren't coming with you.",
+  "page": "Apply for permanent residence through Express Entry",
+  "modified": "2026-11-18",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_apply_pr"
+  ]
+ },
+ "ita_fees": {
+  "says": "\"At a minimum, you must pay your processing fees when you submit your application.\" The fees include processing fees, the right of permanent residence fee and the biometrics fee.",
+  "page": "Apply for permanent residence through Express Entry",
+  "modified": "2026-11-18",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_apply_pr",
+   "ircc_fee_list"
+  ]
+ },
+ "police_who": {
+  "says": "Police certificates are needed for you and family members 18 or older, from every country stayed in for 6 months or more in a row in the last 10 years (time before 18 and time in Canada don't count).",
+  "page": "Express Entry: Police certificates",
+  "modified": "2026-10-16",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_ee_documents"
+  ]
+ },
+ "police_long": {
+  "says": "\"It can take a long time to get police certificates.\" \"You should consider asking for them as soon as your profile is in the pool.\"",
+  "page": "Express Entry: Police certificates",
+  "modified": "2026-10-16",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_ee_documents"
+  ]
+ },
+ "police_late": {
+  "says": "If a police certificate is still missing, you can upload a letter of explanation with proof that you made your best effort to get it on time (for example a receipt or tracking number); an officer decides, and \"If they're not satisfied that you made your best effort, your application may be rejected for being incomplete.\"",
+  "page": "Express Entry: Police certificates",
+  "modified": "2026-10-16",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_ee_documents"
+  ]
+ },
+ "crs_pnp_600": {
+  "says": "A provincial or territorial nomination is worth 600 CRS points.",
+  "page": "Comprehensive Ranking System (CRS) criteria",
+  "modified": "2026-11-03",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_crs_criteria"
+  ]
+ },
+ "crs_second_language": {
+  "says": "Second official language, per ability: CLB 5 or 6 = 1 point, CLB 7 or 8 = 3 points, CLB 9 or more = 6 points; up to 22 points with a spouse, 24 without.",
+  "page": "Comprehensive Ranking System (CRS) criteria",
+  "modified": "2026-11-03",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_crs_criteria"
+  ]
+ },
+ "crs_french_bonus": {
+  "says": "NCLC 7 or higher in all four French skills adds 25 points with CLB 4 or lower in English, or 50 points with CLB 5 or higher in all four English skills.",
+  "page": "Comprehensive Ranking System (CRS) criteria",
+  "modified": "2026-11-03",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_crs_criteria"
+  ]
+ },
+ "ee_programs": {
+  "says": "Express Entry manages three programs: the Federal Skilled Worker Program, the Federal Skilled Trades Program and the Canadian Experience Class. IRCC holds general rounds, program-specific rounds and category-based rounds.",
+  "page": "Express Entry: Category-based selection",
+  "modified": "2026-11-18",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_category_selection"
+  ]
+ },
+ "ee_categories": {
+  "says": "The 10 categories: French-language proficiency (NCLC 7 in all four abilities, no work rule); healthcare and social services, STEM, trade, education and transport occupations (12 months of full-time work, or equal part-time, in one listed occupation in the past 3 years, not necessarily continuous, in Canada or abroad); physicians, senior managers and researchers with Canadian work experience (that experience in Canada); skilled military recruits (their own criteria).",
+  "page": "Express Entry: Category-based selection",
+  "modified": "2026-11-18",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_category_selection"
+  ]
+ },
+ "pool_improve": {
+  "says": "While in the pool, IRCC suggests trying to improve your score: a valid job offer, asking provinces and territories to consider you for a Provincial Nominee Program, improving your language score or education, gaining more skilled work experience. You must update your profile if your situation changes.",
+  "page": "Create an Express Entry profile: What to do while you wait in the pool",
+  "modified": "2026-11-18",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_submit_profile"
+  ]
+ },
+ "rounds_fields": {
+  "says": "Each round on IRCC's rounds of invitations page lists its date and time, the CRS score of the lowest-ranked candidate invited, the number of invitations, the rank needed and the tie-breaking rule (the date and time profiles were submitted).",
+  "page": "Express Entry rounds of invitations",
+  "modified": "2026-12-21",
+  "checked": "2026-12-29",
+  "sources": [
+   "ircc_rounds_page"
+  ]
+ },
+ "language_ecas": {
+  "says": "Language test results must be less than 2 years old when you complete your profile and when you apply; an educational credential assessment (only for education outside Canada) must be less than 5 years old at both points.",
+  "page": "Language test and education assessment pages",
+  "modified": "2026-12",
+  "checked": "2026-12-29",
+  "sources": [
+   "ircc_language_tests"
+  ]
+ },
+ "proof_of_funds": {
+  "says": "Proof of funds isn't needed for the Canadian Experience Class, or with a valid job offer and authorization to work in Canada; others check the current table on IRCC's proof of funds page.",
+  "page": "Express Entry: Proof of funds",
+  "modified": "2026-12",
+  "checked": "2026-12-29",
+  "sources": [
+   "ircc_proof_of_funds"
+  ]
+ },
+ "fraud_never": {
+  "says": "IRCC will never start a conversation through social media, never sends an email asking for your private information, and never asks for any sort of payment by telephone.",
+  "page": "Protect yourself from fraud: internet, email and telephone",
+  "modified": "2026-09-01",
+  "checked": "2026-12-29",
+  "sources": [
+   "ircc_fraud_online"
+  ]
+ },
+ "pnp_how": {
+  "says": "An Express Entry-linked provincial nomination comes two ways: apply to a province or territory's Express Entry stream if you meet its requirements, or show interest in the PNP in your profile (one province or all); a province that's interested sends a 'notification of interest' to your account, which is not a nomination and doesn't guarantee one. Once a province confirms a nomination you have 30 days to accept or not accept it in your account. IRCC then adds 600 points, the most additional points you can get, given only once.",
+  "page": "Provincial Nominee Program: Express Entry process: get or confirm a nomination",
+  "modified": "2026-03-24",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_pnp_ee"
+  ]
+ },
+ "passport_renew": {
+  "says": "If your passport expires within 6 months from the day you apply, you should renew it, then update your passport information in your application.",
+  "page": "Express Entry: Documents",
+  "modified": "2026-10-16",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_ee_documents"
+  ]
+ },
+ "reference_letters": {
+  "says": "Proof of work experience: reference letters from employers with your job duties, the dates you worked there, and your salary.",
+  "page": "Your IRCC application: Supporting documents",
+  "modified": "2026-04-23",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_supporting_docs"
+  ]
+ },
+ "round_457": {
+  "says": "Round 457 (Provincial Nominee Program): Dec 7, 2026 at 11:14:56 UTC (6:14 AM ET), 717 invitations, lowest CRS score invited 688, tie-breaking rule Oct 9, 2026 at 17:41:43 UTC (1:41 PM ET).",
+  "page": "Express Entry rounds of invitations (IRCC data)",
+  "modified": "2026-12-07",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_rounds_page"
+  ]
+ },
+ "pnp_rounds_recent": {
+  "says": "The last three Provincial Nominee Program rounds' lowest CRS scores invited: 761 in October 2026, 673 in November 2026, 688 on Dec 7, 2026 (IRCC rounds data). Every score in a nominee round includes the 600 nomination points.",
+  "page": "Express Entry rounds of invitations (IRCC data)",
+  "modified": "2026-12-07",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_rounds_page"
+  ]
+ },
+ "drawsight_forecast": {
+  "says": "DrawSight's own estimate (not IRCC's), from site/data/week.json: for Jan 4 to 8, 2027, a 90% chance of a Provincial Nominee Program round, cutoff around 688, range 593 to 783.",
+  "page": "DrawSight forecast",
+  "modified": "2026-12-29",
+  "checked": "2026-12-30",
+  "sources": [
+   "drawsight_week"
+  ]
+ },
+ "crs_elena": {
+  "says": "Example Elena (39, master's degree, CLB 9 in all four English abilities, 5 years of work abroad, single) scores 314 core human capital points plus 100 skill transferability points = 414 under IRCC's CRS criteria; NCLC 7 in all four French abilities adds 3 points per ability as a second language (12) and 50 additional points with English at CLB 5 or higher, for 476.",
+  "page": "Express Entry: CRS criteria",
+  "modified": "2026-11-03",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_crs_criteria"
+  ]
+ },
+ "education_category": {
+  "says": "The education occupations category includes NOC 41220 Secondary school teachers, 41221 Elementary school and kindergarten teachers, 42202 Early childhood educators and assistants, 42203 Instructors of persons with disabilities, 43100 Elementary and secondary school teacher assistants.",
+  "page": "Express Entry: Category-based selection",
+  "modified": "2026-11-18",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_category_selection"
+  ]
+ },
+ "education_round_last": {
+  "says": "IRCC's last education occupations round was round 367 on Sept 17, 2025: 2,500 invited, lowest score 462. There has been none since (rounds data to round 461, Dec 17, 2026).",
+  "page": "IRCC rounds of invitations data (ee_rounds_123_en.json, via site/data/rounds.json)",
+  "modified": "2026-12-17",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_rounds"
+  ]
+ },
+ "french_tests": {
+  "says": "IRCC accepts two French tests for Express Entry: TEF Canada and TCF Canada.",
+  "page": "Express Entry: language test results",
+  "modified": "2026-10-16",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_language_tests"
+  ]
+ }
 }

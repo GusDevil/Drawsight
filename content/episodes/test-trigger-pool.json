@@ -1,0 +1,187 @@
+{
+ "id": "pool-2026-12-13",
+ "title": "The pool on Dec 13",
+ "mood": "calm",
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "rooftop",
+   "words": [
+    "234,258",
+    "people",
+    "in",
+    "the",
+    "pool."
+   ],
+   "gold": [
+    0
+   ],
+   "big": "234k",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "About two hundred thirty-four thousand people | are in the pool.",
+     "show": "About 234,000 people | are in the pool.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "character",
+   "setting": "rooftop",
+   "cast": "noor",
+   "name": "Noor",
+   "face": "calm",
+   "pin_mood": "happy",
+   "pin_pose": "point",
+   "lines": [
+    {
+     "say": "Noor wants to know | how many sit near her score. | Here's where they all are.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "bars",
+   "title": "CRS bands · Dec 13",
+   "items": [
+    {
+     "value": 44212,
+     "label": "501-600",
+     "sub": "44,212"
+    },
+    {
+     "value": 11333,
+     "label": "491-500",
+     "sub": "11,333"
+    },
+    {
+     "value": 12741,
+     "label": "481-490",
+     "sub": "12,741"
+    }
+   ],
+   "lines": [
+    {
+     "say": "I R C C publishes this with each round. | The snapshot from Dec 13, 2026.",
+     "show": "IRCC publishes this with each round. | The snapshot from Dec 13, 2026.",
+     "pause": 0.4
+    },
+    {
+     "say": "about forty-four thousand | between 501 and 600.",
+     "show": "44,212 | between 501 and 600.",
+     "pause": 0.2
+    },
+    {
+     "say": "about eleven thousand | between 491 and 500.",
+     "show": "11,333 | between 491 and 500.",
+     "pause": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "reset",
+   "words": [
+    "Bands",
+    "move",
+    "every",
+    "week."
+   ],
+   "gold": [
+    1
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "But a band isn't a queue. | New profiles join, | and invited ones leave, | every week.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4b",
+   "kind": "bars",
+   "title": "Near the top",
+   "items": [
+    {
+     "value": 44212,
+     "label": "501-600",
+     "sub": "44,212"
+    },
+    {
+     "value": 11333,
+     "label": "491-500",
+     "sub": "11,333"
+    },
+    {
+     "value": 12741,
+     "label": "481-490",
+     "sub": "12,741"
+    }
+   ],
+   "lines": [
+    {
+     "say": "And about thirteen thousand | between 481 and 490.",
+     "show": "And 12,741 | between 481 and 490.",
+     "pause": 0.3
+    },
+    {
+     "say": "Since the last snapshot, | the five oh one to six hundred band | shrank by two thousand two hundred twenty-five.",
+     "show": "Since the last snapshot, | the 501 to 600 band | shrank by 2,225.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "cards",
+   "title": "Reading it for you",
+   "items": [
+    {
+     "label": "Find your band",
+     "line": "Your CRS score sits in one of these bands"
+    },
+    {
+     "label": "Above you",
+     "line": "Everyone in higher bands is ahead in general rounds"
+    }
+   ],
+   "lines": [
+    {
+     "say": "To read it for yourself, | find the band your score is in.",
+     "pause": 0.3
+    },
+    {
+     "say": "In a general round, | everyone in the bands above you | ranks ahead of you.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Which band are you in?",
+  "say": "Which band are you in? | Tell us below."
+ },
+ "follow": {
+  "text": "Follow: every round, explained the day it lands.",
+  "say": "Follow, | and get every round explained, | the day it lands."
+ },
+ "caption": "234,258 people in the Express Entry pool on Dec 13, 2026.\nWhere they sit, what moved, and how to read it for your score.",
+ "facts": [
+  {
+   "claim": "pool distribution",
+   "fact_id": "rounds_fields"
+  }
+ ],
+ "legal": {
+  "example": "Noor",
+  "estimate": false,
+  "check": false,
+  "source": "IRCC, canada.ca (CRS score distribution)"
+ },
+ "family": "pool"
+}

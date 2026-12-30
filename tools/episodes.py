@@ -17,11 +17,11 @@ IRCC = 'I R C C'
 
 def show(lines):
     """Caption text: IRCC as a word, numbers as digits where the voice spells them."""
-    swaps = [(IRCC, 'IRCC'), ('sixty-two', '62'), ('sixty', '60'), ('fifty-nine', '59'), ('eighteen', '18'), ('ten years', '10 years'), ('Day three', 'Day 3'),
-             ('three days', '3 days'), ('six months', '6 months'), ('six hundred', '600'), ('one nineteen', '119'), ('seven nineteen', '719'),
-             ('C R S', 'CRS'), ('twenty twenty-seven', '2027'), ('E C A', 'ECA'), ('twenty-five', '25'), ('One. ', '1. '), ('Two. ', '2. '), ('Three. ', '3. '), ('Four. ', '4. '), ('Five. ', '5. '), ('Six. ', '6. '), ('two years', '2 years'), ('five years', '5 years'), ('N C L C', 'NCLC'), ('Three fourteen', '314'), ('Four seventy-six', '476'), ('NCLC seven', 'NCLC 7'), ('four abilities', '4 abilities'), ('Thirty-nine', '39'), ('A hundred', '100'), ('Seven sixty-one', '761'), ('Six seventy-three', '673'), ('six eighty-eight', '688'), ('Six eighty-eight', '688'),
+    swaps = [(IRCC, 'IRCC'), ('N C L C seven', 'NCLC 7'), ('sixty-two', '62'), ('sixty', '60'), ('fifty-nine', '59'), ('eighteen', '18'), ('ten years', '10 years'), ('Day three', 'Day 3'),
+             ('three days', '3 days'), ('six months', '6 months'), ('six hundred', '600'), ('eighty-eight', '88'), ('five ninety-three', '593'), ('seven eighty-three', '783'), ('thirty days', '30 days'), ('one nineteen', '119'), ('seven nineteen', '719'),
+             ('C R S', 'CRS'), ('twenty twenty-seven', '2027'), ('E C A', 'ECA'), ('twenty-five', '25'), ('One. ', '1. '), ('Two. ', '2. '), ('Three. ', '3. '), ('Four. ', '4. '), ('Five. ', '5. '), ('Six. ', '6. '), ('two years', '2 years'), ('five years', '5 years'), ('N C L C', 'NCLC'), ('Three fourteen', '314'), ('September seventeenth, twenty twenty-five', 'Sept 17, 2025'), ('four sixty-two', '462'), ('forty-eight', '48'), ('T E F Canada', 'TEF Canada'), ('T C F Canada', 'TCF Canada'), ('four fourteen', '414'), ('sixty-two', '62'), ('four seventy-six', '476'), ('N C L C seven', 'NCLC 7'), ('Fifty-five', '55'), ('twenty-nine', '29'), ('A hundred thirty-five', '135'), ('thirty-one', '31'), ('C L B nine', 'CLB 9'), ('A hundred twenty-four', '124'), ('three fourteen', '314'), ('Four fourteen', '414'), ('five years', '5 years'), ('three or more years', '3 or more years'), ('three points', '3 points'), ('Twelve.', '12.'), ('fifty more', '50 more'), ('Fifty for', '50 for'), ('A hundred.', '100.'), ('plus a hundred', 'plus 100'), ('N C L C seven in all four', 'NCLC 7 in all 4'), ('Four seventy-six', '476'), ('NCLC seven', 'NCLC 7'), ('four abilities', '4 abilities'), ('Thirty-nine', '39'), ('A hundred', '100'), ('Seven sixty-one', '761'), ('Six thousand', '6,000'), ('December ninth', 'December 9'), ('six twenty-eight in the morning, Eastern', '6:28 AM ET'), ('Five fifty', '550'), ('November thirtieth', 'Nov 30'), ('two fifty-eight in the morning', '2:58 AM ET'), ('four fifty-seven', '457'), ('six eighty-eight', '688'), ('six hundred', '600'), ('Six seventy-three', '673'), ('six eighty-eight', '688'), ('Six eighty-eight', '688'),
              ('ninety percent', '90%'), ('January fourth to eighth', 'January 4 to 8'), ('four seventy-six', '476'), ('four fourteen', '414'),
-             ('three fourteen', '314'), ('twelve months', '12 months'), ('three years', '3 years'), ('fifty', '50'), ('twelve', '12')]
+             ('three fourteen', '314'), ('twelve months', '12 months'), ('Twelve months', '12 months'), ('three years', '3 years'), ('fifty', '50'), ('twelve', '12')]
     swaps.sort(key=lambda ab: -len(ab[0]))   # longest first: 'Seven sixty-one' before 'sixty'
 
     def shown(text):   # any spoken text (a whole line or one phrase group) as the caption shows it
@@ -85,13 +85,24 @@ def clock_music(sc, lines):
 LETTER = [
     ('hook', 'One letter just added six hundred points | to her score.', 1.0, 0.6),
     ('meet', 'Meet Rosa. | A cook. | Long shift. | And then, this.', 0.97, 0.4),
-    ('gauge', 'A provincial nomination adds six hundred points | to your C R S score.', 1.0, 0.45),
-    ('gauge', "Rosa's one nineteen | becomes seven nineteen.", 0.98, 0.25),
-    ('province', f'Provinces and territories run their own nominee programs. | {IRCC} suggests asking them to consider you | while you wait in the pool.', 1.02, 0.45),
-    ('bars', "That's why nominee cutoffs look so high. | Here are the last three nominee rounds.", 0.98, 0.6),
+    ('gauge', 'That letter is a provincial nomination. | A province or territory picked her | for its nominee program.', 1.0, 0.45),
+    ('gauge', f'When she accepts it in her Express Entry profile, | {IRCC} adds six hundred points | to her C R S score.', 1.0, 0.3),
+    ('gauge', "Rosa's one nineteen | becomes seven nineteen.", 0.98, 0.3),
+    ('gauge', "Six hundred is the most extra points you can get, | and it's only added once.", 1.0, 0.3),
+    ('how', 'So how do you get one? | There are two ways in.', 1.0, 0.5),
+    ('how', "One. | Check a province or territory's program, | and if you qualify, | apply to one of its Express Entry streams.", 1.0, 0.35),
+    ('how', 'Two. | In your profile, | show interest in one province, | or all of them.', 1.0, 0.35),
+    ('how', "If a province is interested, | it sends a notification of interest to your account. | That's not a nomination yet.", 1.0, 0.3),
+    ('how', 'It tells you to contact that province or territory | to discuss your options.', 1.0, 0.25),
+    ('how', 'Once a province nominates you, | you have thirty days | to accept it in your account.', 1.0, 0.3),
+    ('how', "So start on your province or territory's own website. | Each one has its own streams, | rules and deadlines.", 1.0, 0.35),
+    ('bars', "Now, why nominee cutoffs look so high. | Here are the last three nominee rounds.", 0.98, 0.6),
     ('bars', 'Seven sixty-one in October.', 1.0, 0.25), ('bars', 'Six seventy-three in November.', 1.0, 0.2), ('bars', 'Six eighty-eight in December.', 1.0, 0.2),
-    ('forecast', 'For January fourth to eighth, | we estimate a ninety percent chance | of a nominee round, | around six eighty-eight.', 1.0, 0.5),
+    ('bars', "Every score in a nominee round | already includes the six hundred. | Take it off, | and December's lowest score | was eighty-eight before the nomination.", 1.0, 0.45),
+    ('bars', "So with a nomination, | even a modest score can clear the bar. | That's why so many people look to provinces.", 1.0, 0.3),
+    ('forecast', "And what's next? | For January fourth to eighth, | we estimate a ninety percent chance | of a nominee round, | around six eighty-eight. | Anywhere from five ninety-three | to seven eighty-three.", 1.0, 0.5),
     ('forecast', "That's a nominee round. | Not the bar for everyone.", 0.97, 0.25),
+    ('recap', "So, | a nomination adds six hundred points. | Nominee cutoffs already include it. | And your next step: | check your province's streams.", 1.0, 0.45),
     ('ask', 'Did you know a nomination was worth six hundred? | Yes or no, in the comments.', 1.0, 0.45),
     ('outro', "Follow for next week's forecast, | for every round.", 1.0, 0.35),
 ]
@@ -101,9 +112,9 @@ def letter_cues(sc, lines):
     s = lambda k: sc[k]['start']
     c = [(0.0, 'whoosh'), (0.5, 'stamp'), (0.55, 'boom'), (s('meet') + 0.8, 'flip'), (s('gauge') - 0.1, 'whoosh')]
     g = sc['gauge']; c += [(g['start'] + (g['end'] - g['start']) * 0.42, 'riser'), (g['start'] + (g['end'] - g['start']) * 0.55, 'pop')]
-    c += [(s('province') - 0.1, 'whoosh'), (s('province') + 0.6, 'ding'), (s('bars'), 'scratch')]
+    c += [(s('how') - 0.1, 'whoosh'), (s('how') + 0.6, 'ding')] + [(x - 0.15, 'tap') for x in starts(lines, 'how')[1:]] + [(s('bars'), 'scratch')]
     c += [(x - 0.2, 'pop') for x in starts(lines, 'bars')[1:]]
-    c += [(s('forecast') - 0.1, 'whoosh'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
+    c += [(starts(lines, 'bars')[4] + 0.4, 'stamp'), (s('forecast') - 0.1, 'whoosh'), (s('recap') - 0.1, 'whoosh'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
     return sorted(c)
 
 
@@ -127,23 +138,30 @@ def letter_data(sc, lines):
 
 
 # ---------------------------------------------------------------- 12 PM: Refresh (Luc)
-# IRCC's round 457, as its rounds data lists it (ee_rounds_123_en.json, read Dec 29, 2026)
-R457 = {'round': 'Round 457 · Provincial Nominee Program', 'fields': [
-    {'label': 'Date and time', 'value': 'Dec 7, 2026, 6:14 AM ET', 'means': 'When the round happened'},   # 11:14:56 UTC; Toronto is UTC-5 in December
-    {'label': 'Invitations', 'value': '717', 'means': 'How many people were invited'},
-    {'label': 'Lowest score invited', 'value': 'CRS 688', 'means': 'The score of the last person invited'},
-    {'label': 'Tie-breaking rule', 'value': 'Oct 9, 2026, 1:41 PM ET', 'means': 'At 688, profiles submitted before this'},   # 17:41:43 UTC; UTC-4 in October (daylight time)
+# IRCC's round 458, as its rounds data lists it (ee_rounds_123_en.json, read Dec 30, 2026); round 457 is chapter 2's contrast
+R458 = {'round': 'Round 458 · Canadian Experience Class', 'fields': [
+    {'label': 'Date and time', 'value': 'Dec 9, 2026, 6:28 AM ET', 'means': 'When the round happened'},   # 11:28:27 UTC; Toronto is UTC-5
+    {'label': 'Invitations', 'value': '6,000', 'means': 'How many people were invited'},
+    {'label': 'Lowest score invited', 'value': 'CRS 550', 'means': 'The score of the last person invited'},
+    {'label': 'Rank needed', 'value': 'Your place in the pool', 'means': 'Useful when scores are tied or bunched'},
+    {'label': 'Tie-breaking rule', 'value': 'Nov 30, 2026, 2:58 AM ET', 'means': 'At 550, profiles submitted before this'},   # 07:58:29 UTC, UTC-5
 ]}
 REFRESH = [
     ('hook', 'Refresh. | Refresh. | Okay, one more.', 1.0, 0.4),
     ('luc', 'One in the morning. | Same page as last time. | Nothing new.', 0.97, 0.45),
-    ('wall', "Then a round lands, | and it's a wall of numbers.", 1.0, 0.5),
-    ('fields', 'Date and time. | When the round happened.', 1.02, 0.5),
-    ('fields', 'Invitations. | How many people were invited.', 1.02, 0.25),
-    ('fields', 'Lowest score invited. | The C R S score of the last person invited.', 1.02, 0.25),
-    ('fields', 'And the tie-breaking rule. | If scores tie at the cutoff, | the earlier profiles got the invitations.', 1.02, 0.25),
-    ('compare', 'And the line that matters for you? | Your score, against the lowest score invited, | in rounds you can be invited in.', 1.0, 0.55),
-    ('compare', "A category round only counts | if you're in that category.", 1.0, 0.25),
+    ('wall', "Then a round lands, | and it's a wall of numbers. | Let's read one together.", 1.0, 0.5),
+    ('fields', 'Date and time. | When the round happened. | This one, a Canadian Experience Class round, | December ninth, | six twenty-eight in the morning, Eastern.', 1.0, 0.5),
+    ('fields', 'Invitations. | How many people were invited. | Six thousand.', 1.0, 0.3),
+    ('fields', "Lowest score invited. | The C R S score of the last person invited. | Five fifty. | That's the number you'd compare with your score.", 1.0, 0.3),
+    ('fields', 'Rank needed. | Your place in the pool, against everyone else. | It helps when many scores are tied or bunched together.', 1.0, 0.3),
+    ('fields', 'And the tie-breaking rule. | If more than one person has the lowest score, | the cut-off is based on the date and time | they submitted their profile. | Here, before November thirtieth, | two fifty-eight in the morning.', 1.0, 0.3),
+    ('compare', "Now, the line that matters for you. | Your score, against the lowest score invited, | but only in rounds you can be invited in.", 1.0, 0.55),
+    ('compare', 'Two days earlier, | round four fifty-seven was a Provincial Nominee Program round. | Its lowest score was six eighty-eight, | because it includes the six hundred nomination points. | So that one only counts | if you have a nomination.', 1.0, 0.3),
+    ('compare', "A category round works the same way. | It only counts | if you're in that category.", 1.0, 0.3),
+    ('todo', f"So, what do you do with it? | First, find which programs and categories you qualify for. | {IRCC}'s category pages list what each one asks for.", 1.0, 0.5),
+    ('todo', "If your score was at or above the lowest score, | in a round you qualify for, | check your account. | That's where an invitation would be.", 1.0, 0.3),
+    ('todo', "If you're below it, | the gap is how many points you need. | We cover ways to close it in other videos.", 1.0, 0.3),
+    ('recap', "So: read the lowest score. | Check it's a round you qualify for. | Then compare, | instead of refreshing.", 0.98, 0.4),
     ('ask', 'Be honest. | How many times did you refresh last round?', 1.0, 0.45),
     ('outro', 'Follow, | and put the phone down. | We post every round for you.', 1.0, 0.35),
 ]
@@ -154,7 +172,7 @@ def refresh_cues(sc, lines):
     c = [(0.0, 'tap'), (0.55, 'tap'), (1.1, 'tap'), (s('luc') - 0.1, 'whoosh'), (s('luc') + 1.0, 'cricket'), (s('luc') + 2.4, 'cricket'),
          (s('wall') + 0.3, 'boom'), (s('wall') + 0.35, 'notif'), (s('fields') - 0.1, 'whoosh')]
     c += [(x - 0.25, 'check') for x in starts(lines, 'fields')]
-    c += [(s('compare') - 0.05, 'whoosh'), (s('compare') + 0.8, 'pop'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
+    c += [(s('compare') - 0.05, 'whoosh'), (s('compare') + 0.8, 'pop'), (s('todo') - 0.05, 'whoosh'), (s('recap') + 0.1, 'ding'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
     return sorted(c)
 
 
@@ -168,13 +186,21 @@ def refresh_music(sc, lines):
 # language (12) + 50 additional points with English at CLB 5+ (CRS criteria, modified 2026-11-03) = 476
 ELENA = [
     ('hook', 'Meet Elena. | Her score, | four fourteen.', 0.97, 0.5),
-    ('meet', "She's a teacher. | Thirty-nine, | with a master's | and strong English. | Here's where her points come from.", 1.0, 0.4),
-    ('blocks', 'Three fourteen | from her age, education and language.', 1.0, 0.45),
-    ('blocks', 'A hundred more | from how her education, language and work abroad combine.', 1.02, 0.25),
-    ('category', f"Teachers are on {IRCC}'s education list. | Education rounds ask for | twelve months of full-time work | in a listed job, | in the past three years.", 1.02, 0.55),
-    ('whatif', 'Now, the what-if. | If Elena reached N C L C seven in French, | in all four abilities, | she\'d get twelve points for a second language, | plus fifty | for strong French and English together.', 1.0, 0.5),
+    ('meet', "She's a teacher. | Thirty-nine, | single, | with a master's, | strong English, | and five years of work abroad. | Here's exactly where her points come from.", 1.0, 0.4),
+    ('blocks', 'First, her core points. | Fifty-five for her age. | They drop each year after twenty-nine.', 1.0, 0.45),
+    ('blocks', "A hundred thirty-five for her master's degree.", 1.0, 0.25),
+    ('blocks', 'And thirty-one for each of her four English abilities, | at C L B nine. | A hundred twenty-four.', 1.0, 0.25),
+    ('blocks', 'Together, | three fourteen.', 1.0, 0.25),
+    ('blocks', "Then, skill transferability. | Fifty for strong English with a master's. | Fifty for strong English with three or more years of work abroad. | That's the most this part can give. | A hundred.", 1.0, 0.4),
+    ('blocks', 'Three fourteen, plus a hundred. | Four fourteen.', 0.98, 0.25),
+    ('stand', "Is four fourteen enough? | There hasn't been an education round | since September seventeenth, twenty twenty-five. | That one's lowest score was four sixty-two. | So today, Elena sits forty-eight points below it.", 1.0, 0.45),
+    ('category', f"She's also a secondary school teacher. | That job is on {IRCC}'s education list. | Education rounds ask for | twelve months of full-time work, | or the same amount part-time, | in one listed job, | in the past three years. | So her first step is to check her job is on the list.", 1.0, 0.55),
+    ('whatif', "Now, the what-if. | If Elena reached N C L C seven in French, | in all four abilities, | she'd get three points per ability for a second language. | Twelve.", 1.0, 0.5),
+    ('whatif', 'Plus fifty more, | for strong French and English together.', 1.0, 0.3),
     ('payoff', 'Four seventy-six.', 0.92, 0.45),
-    ('payoff', "That's sixty-two more points, | from one language.", 0.98, 0.35),
+    ('payoff', "That's sixty-two more points, | from one language. | And N C L C seven in all four abilities | is also what French category rounds ask for.", 0.98, 0.35),
+    ('payoff', 'Her next step: | book an approved French test, | T E F Canada or T C F Canada.', 1.0, 0.3),
+    ('recap', 'So: four fourteen now. | For education rounds, check your job is on the list. | And French at N C L C seven | adds sixty-two, to four seventy-six.', 0.98, 0.45),
     ('ask', "What's your score? | Comment it. | Are you above or below four seventy-six?", 1.0, 0.5),
     ('outro', "Follow for more score breakdowns | like Elena's.", 1.0, 0.35),
 ]
@@ -185,7 +211,7 @@ def elena_cues(sc, lines):
     c = [(0.05, 'chalk'), (0.4, 'chalk'), (s('meet') - 0.1, 'whoosh'), (s('blocks') + 0.2, 'chalk'), (s('blocks') + 0.5, 'chalk')]
     c += [(starts(lines, 'blocks')[1] - 0.2, 'chalk'), (sc['blocks']['end'] - 0.9, 'pop'), (s('category'), 'bell'), (s('category') + 0.3, 'whoosh')]
     c += [(s('whatif') + 0.1, 'pop')] + [(x, 'chalk') for x in (s('whatif') + 0.4, s('whatif') + 2.5, s('whatif') + 4.5)]
-    c += [(s('payoff') + 0.1, 'riser'), (starts(lines, 'payoff')[0], 'chime'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
+    c += [(s('stand') + 0.1, 'chalk'), (s('payoff') + 0.1, 'riser'), (starts(lines, 'payoff')[0], 'chime'), (s('recap') + 0.1, 'ding'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
     return sorted(c)
 
 
@@ -278,8 +304,8 @@ EPISODES = {
                   legal=legal('IRCC, canada.ca (category-based selection)', example='Daniel', check=True)),
     'elena': dict(comp='ElenaOne', lines=ELENA, cues=elena_cues, mood='calm:4', music_shape=elena_music,
                   legal=legal(example='Elena')),
-    'refresh': dict(comp='RefreshTwelve', lines=REFRESH, cues=refresh_cues, mood='calm:2', music_shape=refresh_music, extra=lambda sc, lines: {'data': R457},
-                    legal=legal('IRCC, canada.ca (round 457)', example='Luc')),
+    'refresh': dict(comp='RefreshTwelve', lines=REFRESH, cues=refresh_cues, mood='calm:2', music_shape=refresh_music, extra=lambda sc, lines: {'data': R458},
+                    legal=legal('IRCC, canada.ca (rounds 457 and 458)', example='Luc')),
     'letter': dict(comp='LetterNine', lines=LETTER, cues=letter_cues, mood='upbeat:4', music_shape=letter_music, extra=letter_data,
                    legal=legal(example='Rosa', estimate=True)),
     'clock': dict(comp='ClockSixty', lines=CLOCK, cues=clock_cues, mood='building:2', music_shape=clock_music,
@@ -307,28 +333,55 @@ FR = {
               "Quel document vous a pris le plus de temps? Dites-le-nous en commentaire.",
               "Enregistrez cette vidéo pour votre jour 60. Et suivez-nous pour être prêt avant qu'il arrive."],
     'letter': ["Une lettre vient d'ajouter 600 points à sa note.", "Voici Rosa. Cuisinière. Longue journée. Et puis, ceci.",
-               "Une nomination provinciale ajoute 600 points à votre note SCG.", "Les 119 points de Rosa deviennent 719.",
-               "Les provinces et les territoires ont leurs propres programmes des candidats. IRCC suggère de leur demander de vous considérer pendant que vous êtes dans le bassin.",
-               "Voilà pourquoi les notes limites des rondes des candidats des provinces semblent si élevées. Voici les trois dernières.",
+               "Cette lettre est une nomination provinciale. Une province ou un territoire l'a choisie pour son programme des candidats.",
+               "Quand elle l'accepte dans son profil Entrée express, IRCC ajoute 600 points à sa note SCG.", "Les 119 points de Rosa deviennent 719.",
+               "600, c'est le maximum de points supplémentaires, et ils ne sont ajoutés qu'une seule fois.",
+               "Alors, comment en obtenir une? Il y a deux façons.",
+               "Un. Consultez le programme d'une province ou d'un territoire, et si vous êtes admissible, présentez une demande à l'un de ses volets Entrée express.",
+               "Deux. Dans votre profil, indiquez votre intérêt pour une province, ou pour toutes.",
+               "Si une province est intéressée, elle envoie une notification d'intérêt à votre compte. Ce n'est pas encore une nomination.",
+               "Elle vous invite à communiquer avec cette province ou ce territoire pour discuter de vos options.",
+               "Une fois qu'une province vous nomme, vous avez 30 jours pour l'accepter dans votre compte.",
+               "Commencez donc par le site Web de votre province ou territoire. Chacun a ses propres volets, règles et délais.",
+               "Maintenant, pourquoi les notes limites des rondes des candidats des provinces semblent si élevées. Voici les trois dernières.",
                "761 en octobre.", "673 en novembre.", "688 en décembre.",
-               "Du 4 au 8 janvier, nous estimons une probabilité de 90 % d'une ronde des candidats des provinces, autour de 688.",
+               "Chaque note dans une ronde des candidats des provinces inclut déjà les 600 points. Enlevez-les, et la note la plus basse de décembre était de 88 avant la nomination.",
+               "Donc, avec une nomination, même une note modeste peut dépasser la barre. Voilà pourquoi tant de gens se tournent vers les provinces.",
+               "Et ensuite? Du 4 au 8 janvier, nous estimons une probabilité de 90 % d'une ronde des candidats des provinces, autour de 688. N'importe où entre 593 et 783.",
                "C'est une ronde des candidats des provinces. Ce n'est pas la barre pour tout le monde.",
+               "Donc, une nomination ajoute 600 points. Les notes limites des rondes des candidats l'incluent déjà. Et votre prochaine étape : consultez les volets de votre province.",
                "Saviez-vous qu'une nomination valait 600 points? Oui ou non, en commentaire.",
                "Suivez-nous pour les prévisions de la semaine prochaine, pour chaque ronde."],
     'refresh': ["Actualiser. Actualiser. Allez, encore une fois.", "Une heure du matin. La même page que la dernière fois. Rien de nouveau.",
-                "Puis une ronde arrive, et c'est un mur de chiffres.", "Date et heure. Quand la ronde a eu lieu.",
-                "Invitations. Combien de personnes ont été invitées.", "Note la plus basse invitée. La note SCG de la dernière personne invitée.",
-                "Et la règle de départage. Si des notes sont à égalité à la note limite, les profils soumis plus tôt ont reçu les invitations.",
-                "Et la ligne qui compte pour vous? Votre note, comparée à la note la plus basse invitée, dans les rondes où vous pouvez être invité.",
-                "Une ronde par catégorie ne compte que si vous faites partie de cette catégorie.",
+                "Puis une ronde arrive, et c'est un mur de chiffres. Lisons-en une ensemble.",
+                "Date et heure. Quand la ronde a eu lieu. Celle-ci, une ronde de la catégorie de l'expérience canadienne : le 9 décembre, à 6 h 28, heure de l'Est.",
+                "Invitations. Combien de personnes ont été invitées. 6 000.",
+                "Note la plus basse invitée. La note SCG de la dernière personne invitée. 550. C'est le chiffre à comparer avec votre note.",
+                "Rang requis. Votre place dans le bassin, par rapport à tous les autres. Utile quand beaucoup de notes sont égales ou très proches.",
+                "Et la règle de départage. Si plus d'une personne a la note la plus basse, la limite dépend de la date et de l'heure de soumission de leur profil. Ici, avant le 30 novembre, 2 h 58.",
+                "Maintenant, la ligne qui compte pour vous. Votre note, comparée à la note la plus basse invitée, mais seulement dans les rondes où vous pouvez être invité.",
+                "Deux jours plus tôt, la ronde 457 visait le Programme des candidats des provinces. Sa note la plus basse était de 688, parce qu'elle inclut les 600 points de la nomination. Elle ne compte donc que si vous avez une nomination.",
+                "Une ronde par catégorie fonctionne de la même façon. Elle ne compte que si vous faites partie de cette catégorie.",
+                "Alors, qu'en faire? D'abord, trouvez les programmes et les catégories auxquels vous êtes admissible. Les pages des catégories d'IRCC indiquent ce que chacune demande.",
+                "Si votre note était égale ou supérieure à la note la plus basse, dans une ronde où vous êtes admissible, vérifiez votre compte. C'est là qu'une invitation apparaîtrait.",
+                "Si vous êtes en dessous, l'écart vous indique combien de points il vous faut. Nous expliquons comment le combler dans d'autres vidéos.",
+                "Donc : lisez la note la plus basse. Vérifiez que c'est une ronde où vous êtes admissible. Puis comparez, au lieu d'actualiser.",
                 "Soyez honnête. Combien de fois avez-vous actualisé à la dernière ronde?",
                 "Suivez-nous, et posez le téléphone. Nous publions chaque ronde pour vous."],
-    'elena': ["Voici Elena. Sa note : 414.", "Elle est enseignante. 39 ans, une maîtrise et un très bon anglais. Voici d'où viennent ses points.",
-              "314 grâce à son âge, ses études et ses compétences linguistiques.",
-              "100 de plus grâce à la combinaison de ses études, de ses langues et de son expérience à l'étranger.",
-              "Les enseignants figurent sur la liste des professions de l'éducation d'IRCC. Les rondes en éducation demandent 12 mois de travail à temps plein dans une profession admissible, au cours des trois dernières années.",
-              "Et si? Si Elena atteignait le NCLC 7 en français dans les quatre compétences, elle obtiendrait 12 points pour une deuxième langue, plus 50 pour un bon français et un bon anglais ensemble.",
-              "476.", "C'est 62 points de plus, grâce à une seule langue.", "Quelle est votre note? Écrivez-la en commentaire. Êtes-vous au-dessus ou au-dessous de 476?",
+    'elena': ["Voici Elena. Sa note : 414.",
+              "Elle est enseignante. 39 ans, célibataire, une maîtrise, un très bon anglais et cinq ans d'expérience à l'étranger. Voici exactement d'où viennent ses points.",
+              "D'abord, ses points de base. 55 pour son âge. Ils diminuent chaque année après 29 ans.",
+              "135 pour sa maîtrise.", "Et 31 pour chacune de ses quatre compétences en anglais, au niveau CLB 9. 124.", "Ensemble, 314.",
+              "Ensuite, la transférabilité des compétences. 50 pour un très bon anglais avec une maîtrise. 50 pour un très bon anglais avec trois ans ou plus d'expérience à l'étranger. C'est le maximum pour cette partie. 100.",
+              "314, plus 100. 414.",
+              "414, est-ce suffisant? Il n'y a pas eu de ronde en éducation depuis le 17 septembre 2025. La note la plus basse était alors de 462. Aujourd'hui, Elena est donc 48 points en dessous.",
+              "Elle est aussi enseignante au secondaire. Ce métier figure sur la liste des professions de l'éducation d'IRCC. Les rondes en éducation demandent 12 mois de travail à temps plein, ou l'équivalent à temps partiel, dans une même profession admissible, au cours des trois dernières années. Sa première étape est donc de vérifier que son métier est sur la liste.",
+              "Maintenant, et si? Si Elena atteignait le NCLC 7 en français dans les quatre compétences, elle obtiendrait 3 points par compétence pour une deuxième langue. 12.",
+              "Plus 50 autres, pour un bon français et un bon anglais ensemble.", "476.",
+              "C'est 62 points de plus, grâce à une seule langue. Et le NCLC 7 dans les quatre compétences, c'est aussi ce que demandent les rondes de la catégorie du français.",
+              "Sa prochaine étape : réserver un test de français approuvé, le TEF Canada ou le TCF Canada.",
+              "Donc : 414 aujourd'hui. Pour les rondes en éducation, vérifiez que votre métier est sur la liste. Et le français au NCLC 7 ajoute 62 points, pour 476.",
+              "Quelle est votre note? Écrivez-la en commentaire. Êtes-vous au-dessus ou au-dessous de 476?",
               "Suivez-nous pour d'autres analyses de notes comme celle d'Elena."],
     'doors': ["Il y a plus d'une façon d'être invité.", "Si Entrée express vous semble un labyrinthe, voici la carte.",
               "D'abord, vous devez être admissible à au moins un de trois programmes : le Programme des travailleurs qualifiés (fédéral), le Programme des travailleurs de métiers spécialisés (fédéral) et la catégorie de l'expérience canadienne.",
@@ -353,7 +406,7 @@ FR = {
 
 # what each episode posts with: the title (its tag), the caption (no links: Instagram; Facebook's link goes in the first comment)
 POST = {
-    'letter': ('The 600-point letter', "One letter, plus 600 points.\nWhy nominee cutoffs look so high, and our estimate for Jan 4 to 8.\nDid you know a nomination was worth 600? Yes or no below.", 'forecasts.html'),
+    'letter': ('The 600-point letter', "One letter, plus 600 points.\nWhat a provincial nomination is, the 2 ways to get one, why nominee cutoffs look so high, and our estimate for Jan 4 to 8.\nDid you know a nomination was worth 600? Yes or no below.", 'forecasts.html'),
     'refresh': ('Refresh. Refresh. Refresh.', "Refreshing the rounds page again?\nWhat each line of a round means, and the one that matters for you.\nBe honest: how many times did you refresh last round?", 'explore.html'),
     'elena': ('Meet Elena. CRS 414.', "Meet Elena, a teacher with a CRS of 414.\nWhere her points come from, and the French what-if that takes her to 476, worked out from IRCC's tables.\nWhat's your score? Above or below 476?", 'calculator.html'),
     'doors': ('Which round could invite you?', "There's more than one way to get invited.\nIRCC's 3 programs, 3 kinds of rounds and 10 categories, door by door.\nWhich door is yours? Comment your category.", 'express-entry-programs.html'),
@@ -394,6 +447,7 @@ def video(name):
         start = time.monotonic()
         try:
             props = main(name, out.with_suffix('.part.mp4'))
+            out.with_suffix('.props.json').write_text(json.dumps({'scenes': props['scenes'], 'qa': props.get('qa')}))
             out.with_suffix('.srt').write_text(mr.srt(props['captions']))
             out.with_suffix('.fr.srt').write_text(srt_fr(name, props['lines']))
             out.with_suffix('.fr.txt').write_text('En français : ' + ' '.join(FR[name]))
@@ -402,8 +456,23 @@ def video(name):
             raise ValueError(f'{name}: not made ({type(e).__name__}: {str(e)[:200]})') from None
         finally:
             mr.spent(time.monotonic() - start)
+    if not approved_row(name):   # self-approval (owner, Dec 30): the gates decide, unless a person approved this version in the schedule
+        import gates; gates.gate(f'ep-{name}-{key(name)}', out, None, POST[name][0], spec=spec(name))
     mr.LAST_SRT, mr.LAST_SRT_FR, mr.LAST_FR = ((out.with_suffix(x).read_text() if out.with_suffix(x).is_file() else None) for x in ('.srt', '.fr.srt', '.fr.txt'))
     return {'video': out.read_bytes(), 'ai_voice': True}
+
+
+def spec(name):
+    """The episode as the script review reads it: its spoken lines in order, by scene, with the caption and legal lines."""
+    e = EPISODES[name]
+    return {'title': POST[name][0], 'scenes': [{'scene': sc, 'say': text.replace(' | ', ' ')} for sc, text, *_ in e['lines']],
+            'caption': POST[name][1], 'legal': e['legal'], 'ask': next((t for sc, t, *_ in e['lines'] if sc == 'ask'), ''),
+            'follow': next((t for sc, t, *_ in e['lines'] if sc == 'outro'), '')}
+
+
+def approved_row(name):
+    try: return any(r.get('episode') == name and r.get('approved') for r in json.loads(SCHEDULE.read_text()))
+    except (OSError, ValueError): return False
 
 
 def scheduled(now):
@@ -411,7 +480,8 @@ def scheduled(now):
     try: rows = json.loads(SCHEDULE.read_text())
     except (OSError, ValueError): return []
     # only rows marked approved post (each version passes review first); an unapproved slot stays empty, and still counts as the day's slot
-    return sorted((r['hour'], r['episode'] if r.get('approved') else None) for r in rows if r.get('date') == now.date().isoformat() and r.get('episode') in EPISODES)
+    # a row posts once a person approved it here, or once the machine's gates approve its render (tools/gates.py); otherwise the slot stays empty
+    return sorted((r['hour'], r['episode']) for r in rows if r.get('date') == now.date().isoformat() and r.get('episode') in EPISODES)
 
 
 def posts(site, posted, entries, now, text='message', when='created_time', platform='facebook'):
@@ -419,13 +489,15 @@ def posts(site, posted, entries, now, text='message', when='created_time', platf
     try:
         if platform not in ('facebook', 'instagram', 'youtube'): return []
         from facebook_post import HOME
-        day = scheduled(now)
+        import gates
+        day, approvals = scheduled(now), gates.store()
         for i, (hour, name) in enumerate(day):
-            if name is None: continue
             title, cap, link = POST[name]
             nxt = day[i + 1][0] if i + 1 < len(day) else 24
             # its own slot only (a late run within the hour after still counts); a slot missed or not ready stays empty
             if not hour <= now.hour < min(nxt, hour + 2) or f'Video: {title}' in posted: continue
+            rec = approvals.get(f'ep-{name}-{key(name)}')
+            if not approved_row(name) and rec and not rec.get('approved'): continue   # failed a gate: the slot stays empty
             return [(f'Video: {title}', cap + '\n\n' + legal_caption(EPISODES[name]['legal']), lambda name=name: video(name), HOME + link)]
         return []
     except Exception as e:

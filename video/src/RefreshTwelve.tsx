@@ -44,12 +44,12 @@ export const RefreshTwelve: React.FC<EpProps> = (p) => {
             <path d="M 0 -34 A 34 34 0 1 1 -29 17" stroke={GOLD} strokeWidth={9} fill="none" strokeLinecap="round" />
           </g>
           {/* Luc's thumb */}
-          <g transform={`translate(${600 + Math.sin(lk * 9) * 6} ${980 + pull * 1.6})`}>
+          <g transform={`translate(${830 + Math.sin(lk * 9) * 6} ${980 + pull * 1.6})`}>   {/* to the right: the counter and caption stay clear */}
             <path d="M -70 0 Q -80 -140 0 -150 Q 80 -140 70 0 L 90 420 L -110 420 Z" fill={CAST.luc.skin} />
             <ellipse cx={0} cy={-100} rx={48} ry={40} fill="#F6DCC8" opacity={0.7} />
           </g>
         </svg>
-        <div style={{position: 'absolute', left: 0, width: W, top: 1080, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 76, color: GOLD, textShadow: '0 4px 20px rgba(0,0,0,0.8)'}}>Refresh #{n}</div>
+        <div style={{position: 'absolute', left: 0, width: W, top: 660, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 76, color: GOLD, textShadow: '0 4px 20px rgba(0,0,0,0.8)'}}>Refresh #{n}</div>
         <Pop words={['Refresh.', 'Refresh.', 'Refresh.']} k={lk} fps={fps} top={150} size={92} gold={[2]} delay={0.05} />
       </AbsoluteFill>
     );
@@ -103,7 +103,7 @@ export const RefreshTwelve: React.FC<EpProps> = (p) => {
   const fieldScene = () => {
     const lk = k('fields'), ls = p.lines.filter((l) => l.scene === 'fields');
     const cur = ls.reduce((n, l, i) => (t >= l.start - 0.2 ? i : n), 0);
-    const y = (i: number) => 560 + i * 200;
+    const y = (i: number) => 590 + i * 176;
     const glassY = lerp(interpolate(t, [ls[cur]?.start - 0.4, ls[cur]?.start - 0.05], [0, 1], {...clamp, easing: ease}), y(Math.max(0, cur - 1)), y(cur));
     return (
       <AbsoluteFill>
@@ -114,10 +114,10 @@ export const RefreshTwelve: React.FC<EpProps> = (p) => {
           {fields.map((f, i) => {
             const on = i === cur, seen = i <= cur;
             return (<g key={i} opacity={seen ? 1 : 0.35}>
-              <rect x={60} y={y(i) - 70} width={880} height={170} rx={20} fill={on ? PAPER : '#E1E6F0'} stroke={on ? GOLD : 'none'} strokeWidth={6} />
+              <rect x={60} y={y(i) - 66} width={880} height={160} rx={20} fill={on ? PAPER : '#E1E6F0'} stroke={on ? GOLD : 'none'} strokeWidth={6} />
               <text x={100} y={y(i) - 10} fontSize={38} fontWeight={700} fill="#45506E" style={{fontFamily: FONT}}>{f.label}</text>
               <text x={100} y={y(i) + 48} fontSize={46} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>{f.value}</text>
-              {on && <text x={100} y={y(i) + 92} fontSize={32} fill={mix(GOLD, '#000000', 0.25)} style={{fontFamily: FONT}}>{f.means}</text>}
+              {on && <text x={100} y={y(i) + 84} fontSize={30} fill={mix(GOLD, '#000000', 0.25)} style={{fontFamily: FONT}}>{f.means}</text>}
             </g>);
           })}
           <g transform={`translate(890 ${glassY - 10})`}>
@@ -136,8 +136,10 @@ export const RefreshTwelve: React.FC<EpProps> = (p) => {
     const lk = k('compare'), ls = p.lines.filter((l) => l.scene === 'compare');
     const whip = interpolate(lk, [0, 0.3], [1, 0], {...clamp, easing: ease});
     const tilt = interpolate(lk, [0.9, 2.2], [0, 1], {...clamp, easing: Easing.out(Easing.back(1.6))}) * Math.sin(lk * 1.3) * 7;
-    const door = ls[1] ? interpolate(t, [ls[1].start - 0.3, ls[1].start + 0.6], [0, 1], {...clamp, easing: ease}) : 0;
-    const open = ls[1] ? interpolate(t, [ls[1].end - 1.4, ls[1].end - 0.6], [0, 1], {...clamp, easing: ease}) : 0;
+    const cat = ls.find((l) => l.text.includes('category')), nom = ls.find((l) => l.text.includes('Nominee'));
+    const door = cat ? interpolate(t, [cat.start - 0.3, cat.start + 0.6], [0, 1], {...clamp, easing: ease}) : 0;
+    const open = cat ? interpolate(t, [cat.end - 1.4, cat.end - 0.6], [0, 1], {...clamp, easing: ease}) : 0;
+    const nomOn = nom ? t >= nom.start - 0.2 && t < nom.end : false;
     return (
       <AbsoluteFill style={{transform: `translateX(${whip * -W}px)`, filter: whip > 0.02 ? `blur(${whip * 40}px)` : undefined}}>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
@@ -157,6 +159,11 @@ export const RefreshTwelve: React.FC<EpProps> = (p) => {
                 <text x={0} y={-22} textAnchor="middle" fontSize={30} fill={INK} style={{fontFamily: FONT}}>be invited in</text></g>
             </g>
             <Person look={CAST.luc} x={300} y={900} scale={0.62} pose="chin" face="calm" frame={frame} />
+            {nomOn && <g><rect x={90} y={400} width={900} height={330} rx={28} fill={PAPER} stroke={GOLD} strokeWidth={6} />
+              <text x={540} y={480} textAnchor="middle" fontSize={40} fontWeight={700} fill="#45506E" style={{fontFamily: FONT}}>Round 457 · Provincial Nominee</text>
+              <text x={540} y={570} textAnchor="middle" fontSize={64} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>Lowest: 688</text>
+              <text x={540} y={650} textAnchor="middle" fontSize={36} fill={INK} style={{fontFamily: FONT}}>includes the 600 nomination points</text>
+              <text x={540} y={700} textAnchor="middle" fontSize={32} fontWeight={700} fill={mix(GOLD, '#000000', 0.25)} style={{fontFamily: FONT}}>Only your bar with a nomination</text></g>}
           </g>
           <g opacity={door} transform={`translate(0 ${(1 - door) * 80})`}>
             <text x={540} y={500} textAnchor="middle" fontSize={60} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>A category round?</text>
@@ -175,6 +182,28 @@ export const RefreshTwelve: React.FC<EpProps> = (p) => {
     );
   };
 
+  // TODO: chapter 3, what to do with a round; one checklist row per line; RECAP: three rows to remember
+  const steps = (scene: string, title: string, rows: string[]) => {
+    const lk = k(scene), ls = p.lines.filter((l) => l.scene === scene);
+    return (
+      <AbsoluteFill>
+        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+          <Bedroom warm={0.9} lamp={0.1} frame={frame} />
+          <rect x={70} y={400} width={940} height={800} rx={40} fill={PAPER} />
+          <text x={540} y={490} textAnchor="middle" fontSize={52} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>{title}</text>
+          {rows.map((r, i) => { const at0 = scene === 'recap' ? (ls[0]?.start ?? 0) + i * 1.3 : (ls[i]?.start ?? 1e9);
+            const o = interpolate(t, [at0 - 0.2, at0 + 0.3], [0, 1], clamp);
+            return <g key={i} opacity={o}><circle cx={150} cy={610 + i * 190} r={40} fill={GOLD} />
+              <path d={`M 130 ${610 + i * 190} L 146 ${626 + i * 190} L 172 ${594 + i * 190}`} stroke={INK} strokeWidth={8} fill="none" strokeLinecap="round" />
+              <foreignObject x={210} y={565 + i * 190} width={760} height={150}><div style={{fontFamily: FONT, fontSize: 40, fontWeight: 700, color: INK, lineHeight: 1.2}}>{r}</div></foreignObject></g>; })}
+          <Person look={CAST.luc} x={860} y={1640} scale={0.5} pose={lk > 1 ? 'up' : 'rest'} face="smile" frame={frame} />
+          <Pin x={160} y={1500} size={100} mood="happy" pose="point" lean={8} mouth={mouth} frame={frame} />
+          <ExampleTag name="Luc" x={90} y={1640} />
+        </svg>
+      </AbsoluteFill>
+    );
+  };
+
   const end = p.duration - t;
   return (
     <AbsoluteFill style={{background: INK, fontFamily: FONT, overflow: 'hidden'}}>
@@ -183,10 +212,15 @@ export const RefreshTwelve: React.FC<EpProps> = (p) => {
       {at('wall') && wall()}
       {at('fields') && fieldScene()}
       {at('compare') && compare()}
+      {at('todo') && steps('todo', 'What to do with it', ['Find the programs and categories you qualify for', 'At or above the lowest score? Check your account', 'Below it? The gap is the points you need'])}
+      {at('recap') && steps('recap', 'Remember this', ['Read the lowest score invited', 'Check it is a round you qualify for', 'Compare, instead of refreshing'])}
       {at('ask') && <AskScene k={k('ask')} frame={frame} fps={fps} text="How many times did you refresh last round?" sub="Be honest, in the comments" mouth={mouth} />}
       {at('outro') && <Outro k={k('outro')} end={end} frame={frame} fps={fps} mouth={mouth} follow="Put the phone down. Follow, and we post every round for you." legal={p.legal} />}
-      {!at('outro') && <BrandBug />}
-      {!at('outro') && !at('ask') && t > 0.4 && <Captions caps={p.captions} t={t} fps={fps} top={at('fields') ? 1420 : at('compare') ? 1560 : at('hook') ? 1400 : 1340} />}
+      {(() => { const ch = at('fields') ? '1. Read a round' : at('compare') ? '2. Is it your bar?' : at('todo') ? '3. What to do with it' : null;
+        return ch && <div style={{position: 'absolute', left: 0, width: W, top: 230, display: 'flex', justifyContent: 'center'}}>
+          <div style={{background: 'rgba(10,16,48,0.88)', border: `4px solid ${GOLD}`, borderRadius: 40, padding: '10px 32px', fontFamily: FONT, fontWeight: 700, fontSize: 42, color: PAPER}}>{ch}</div></div>; })()}
+      {!at('outro') && !at('hook') && !at('fields') && !at('compare') && !at('todo') && <BrandBug />}
+      {!at('outro') && !at('ask') && t > 0.4 && <Captions caps={p.captions} t={t} fps={fps} top={at('fields') ? 1420 : at('compare') ? 1560 : at('todo') || at('recap') ? 1290 : at('hook') ? 1400 : 1340} />}
     </AbsoluteFill>
   );
 };

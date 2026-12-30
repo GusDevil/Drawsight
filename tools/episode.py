@@ -266,7 +266,9 @@ def master(voice_wav, music_wav, sfx_wav, total, out_wav, music_gain=0.09):
     m = json.loads(meas[meas.rindex('{'):meas.rindex('}') + 1])
     ln = (f"loudnorm=I=-14:TP=-2:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
           f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(pre), '-af', ln + ',aresample=48000', '-ar', '48000', '-ac', '2', str(out_wav)], check=True)
+    # then a limiter on the 4x-oversampled signal (a stand-in for true peak), so AAC's overshoot still leaves the file at -1 dBTP or lower
+    lim = 'aresample=192000,alimiter=limit=0.75:attack=1:release=60:level=false,aresample=48000'
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(pre), '-af', ln + ',' + lim, '-ar', '48000', '-ac', '2', str(out_wav)], check=True)
 
 
 def check(mp4):

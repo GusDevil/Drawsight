@@ -190,7 +190,12 @@ export const DoorsSix: React.FC<EpProps> = (p) => {
       {at('two') && doors('two')}
       {at('ask') && <AskScene k={k('ask')} frame={frame} fps={fps} text="Which door is yours?" sub="Comment your category" mouth={mouth} />}
       {at('outro') && <Outro k={k('outro')} end={end} frame={frame} fps={fps} mouth={mouth} follow="Follow. Every Sunday, we forecast all of them." legal={p.legal} />}
-      {!at('outro') && <BrandBug />}
+      {(() => {   // the chapter stays on screen while it runs (rulebook: chapters for any explainer)
+        const ch = at('programs') ? '1. Get into the pool' : at('rounds') ? '2. How rounds invite' : at('five') || at('three') || at('two') ? '3. The ten categories' : null;
+        return ch && <div style={{position: 'absolute', left: 0, width: W, top: 230, display: 'flex', justifyContent: 'center'}}>
+          <div style={{background: 'rgba(10,16,48,0.88)', border: `4px solid ${GOLD}`, borderRadius: 40, padding: '12px 36px', fontFamily: FONT, fontWeight: 700, fontSize: 46, color: PAPER}}>{ch}</div></div>;
+      })()}
+      {!at('outro') && !at('programs') && !at('rounds') && !at('five') && !at('three') && !at('two') && <BrandBug />}
       {!at('outro') && !at('ask') && t > 0.4 && <Captions caps={p.captions} t={t} fps={fps} top={at('rounds') ? 1480 : at('programs') ? 1500 : 1420} />}
     </AbsoluteFill>
   );

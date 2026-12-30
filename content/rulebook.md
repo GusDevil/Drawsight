@@ -3,6 +3,9 @@
 **Rule 1, in the owner's words (Dec 30, 2026): "No half baked low effort content that doesn't meet our high standards and expectations."**
 An empty slot is always better than a weak post. Every check below exists to enforce this. When in doubt, don't post.
 
+**Rule 2, in the owner's words (Dec 30, 2026): "We never just skim through information or topic we provide detailed structure information integrated and packaged with our in our content and stories by the best storyteller to live ever."**
+No topic is ever skimmed. Detailed, structured information is woven into the story: the story carries the facts, it never replaces them.
+
 This is the machine's standard for every video it makes, written so it runs well with nobody watching. The owner set it on Dec 29-30, 2026.
 Claude reads all of it when it writes or checks a script (tools/claude_steps.py: blueprints). The renderer reads the limits below and enforces
 them on every render (tools/episode.py, tools/blueprint.py). A script or render that breaks a hard rule is refused. It is never posted "close enough".
@@ -85,7 +88,12 @@ Before posting, the render must pass:
 - **Script fails** the checks or the review (section 10): Claude rewrites it with the misses named, at most twice. If it still fails, it is dropped and logged.
 - **Render fails:** re-render once. If it still fails, the slot stays empty and the failure is logged in the run. Never post something weak,
   and never fall back to the old card templates (retired Dec 30).
-- **Not reviewed:** scheduled videos post only when marked approved in content/schedule.json.
+- **Self-approval** (owner, Dec 30: "Yes, set it up"): a video posts when it passes three gates with no person in the loop
+  (tools/gates.py): the scored script review, the render checks, and Claude's frame review of a frame grid. The verdict and every gate
+  result are logged in private machine state ("approvals"). A failed video never posts, and its slot stays empty. A person may also
+  approve a version in content/schedule.json. Without Claude, only bank scripts already reviewed when written can pass, on their
+  render checks; a script that was never reviewed is not approved.
+- **Posting picks it up:** every posting run reads the approvals, so a video approved mid-day posts at its slot's next run.
 
 ## 8. Rhythm
 
@@ -107,6 +115,15 @@ and a writer who makes it feel like a friend explaining it over coffee. The chec
   to them ("so start your police certificates while you're still in the pool").
 - Numbers get context: compared to what, and when ("688, the lowest score invited in the Dec 7 nominee round"). Never a bare number.
 - No vague claims ("things are changing", "lots of people"), no filler, no rhetorical padding. If a fact is an estimate, it says so.
+
+**Explainers: chapters and a straight line** (owner, Dec 30: "detailed and well structured, not jumping all around")
+- Any explainer is told in numbered chapters whose titles stay on screen while that chapter runs ("2. Fill the form").
+- Time runs one way. A countdown only counts down; a story never jumps back. Anything the payoff needs is set up early, never
+  through a flashback.
+- No unexplained jumps: each scene follows from the one before, and the viewer always knows where they are (chapter, day, step).
+- Every fact answers three things: what it is, why it matters, and what to do. A list item that only names a thing is not enough.
+- A process is shown step by step, in the order a person does it, with each step getting its own beat. The video ends on a recap
+  of the steps that a viewer can screenshot.
 
 **Structure** (the beats, in this order; a scene that earns no beat is cut)
 1. Hook, 0-2 s: the viewer's problem or stakes, in their words ("This email gives you 60 days").
@@ -141,8 +158,8 @@ and a writer who makes it feel like a friend explaining it over coffee. The chec
 
 ## 10. Script review before render (automatic)
 
-An independent Claude checker scores every script 1 to 5 on each line below and explains any score under 4. A script renders only
-if every score is 4 or more and the total is 40 or more of 50. Below that, the writer rewrites it with the low scores named, at most
+An independent Claude checker scores every script 1 to 5 on each of the 11 lines below and explains any score under 4. A script renders only
+if every score is 4 or more and the total is 44 or more of 55. Below that, the writer rewrites it with the low scores named, at most
 twice; after 2 failed rewrites the script is dropped, never rendered. Every score is logged with the run.
 1. Teaching goal: one clear goal, and every scene serves it.
 2. Facts: every claim verified, sourced and dated; nothing stretched.
@@ -154,11 +171,12 @@ twice; after 2 failed rewrites the script is dropped, never rendered. Every scor
 8. Speech: sounds like a person talking to one person; no document phrasing.
 9. Layers: picture, caption, voice, music and sound effects serve the same beat at the same moment.
 10. Ending: one action, one engagement ask, one follow line tied to value; legal lines only where they apply.
+11. Comprehension: could someone new to Express Entry follow it on one watch, never lost about where they are or why a fact matters?
 
 ## Limits (read by the code)
 
 ```json
 {"wpm_min": 150, "wpm_max": 170, "sync_ms": 150, "dead_air_s": 1.6, "lufs": -14, "true_peak_db": -1.0, "seconds_max": 180,
  "words_min": 80, "fact_phrases_min": 3, "empty_frame_share": 0.9, "hook_s": 2, "cast_by_s": 8, "turn_from_s": 14, "turn_to_s": 34,
- "review_min_each": 4, "review_min_total": 40, "review_rewrites": 2}
+ "review_min_each": 4, "review_min_total": 44, "review_rewrites": 2}
 ```
