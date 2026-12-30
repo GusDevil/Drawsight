@@ -29,6 +29,7 @@ jobs:
     env:
       TZ: America/Toronto
       GH_TOKEN: ${{ github.token }}
+      POSTING: urgent_only   # owner, 2026-12-29: scheduled posts paused until the rebuilt videos pass review; rounds, IRCC news and pool data still post. Delete this line to resume.
       MOTION_CACHE: /home/runner/.cache/drawsight-motion   # Reels made ahead by buffer.yml are found here
     steps:
       - uses: actions/checkout@v7
