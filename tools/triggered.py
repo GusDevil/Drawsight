@@ -15,7 +15,7 @@ Each family has 3 packagings (setting, cast, hook and line pools), picked by the
 These jump the queue (urgent): they post as soon as they're made and approved, at any hour.
 Template wording is reviewed once, as a template (TEMPLATE_REVIEW below, filled only by an independent reviewer's verdict).
 """
-import hashlib, json, sys
+import hashlib, json, re, sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -194,20 +194,33 @@ def pool_bp(pool):
             'source': 'IRCC, canada.ca (CRS score distribution)'}, 'family': 'pool'}
 
 
+def spoken(text):
+    """IRCC's own words, said: years and counts in words, 'IRCC' and 'CRS' letter by letter (the voice refuses digits)."""
+    text = re.sub(r'\b(20)(\d\d)\b', lambda m: f"twenty {words(int(m.group(2)))}", text)
+    text = re.sub(r'\d[\d,]*', lambda m: count(int(m.group(0).replace(',', ''))), text.replace('%', ' percent'))
+    return text.replace('IRCC', 'I R C C').replace('CRS', 'C R S')
+
+
+def chunk(text, n=7):
+    """A sentence broken into caption phrases of at most n words."""
+    w = text.split(); return ' | '.join(' '.join(w[i:i + n]) for i in range(0, len(w), n))
+
+
 def news_bp(item):
     """An IRCC announcement: its official title and date, one plain line of what it says, and who it's for. The link goes in the
     Facebook first comment. `item`: {'id', 'title', 'date', 'line' (one plain sentence from the notice), 'who' (who it affects)}."""
     v = pick(item['id'], [('office', 'amara', 'Amara'), ('kitchen', 'yusuf', 'Yusuf'), ('bedroom', 'ines', 'Ines')])
     scenes = [
         {'id': 's1', 'kind': 'hook', 'setting': v[0], 'words': ['IRCC', 'just', 'posted', 'this.'], 'gold': [0], 'prop': 'phone', 'phone_title': 'IRCC news',
-         'lines': [L('I R C C just posted an update. | Here it is, in plain words.', 'IRCC just posted an update. | Here it is, in plain words.', 0.5)]},
+         'lines': [L('I R C C posted an update. | Here it is, plainly.', 'IRCC posted an update. | Here it is, plainly.', 0.5)]},
         {'id': 's2', 'kind': 'character', 'setting': v[0], 'cast': v[1], 'name': v[2], 'face': 'calm', 'prop': 'phone', 'pin_mood': 'happy', 'pin_pose': 'point',
          'lines': [L(f"{v[2]} saw the headline, | and wants to know what it means.")]},
         {'id': 's3', 'kind': 'quote', 'quote': item['title'][:118], 'source': f"IRCC, {day(item['date'])}",
-         'lines': [L(f"The official title. | Posted on {day_say(item['date'])}.", f"The official title. | Posted on {day(item['date'])}.", 0.4)]},
-        {'id': 's4', 'kind': 'reset', 'words': ['What', 'it', 'says.'], 'gold': [2], 'tone': 'spot', 'lines': [L(item['say_line'], item['line'], 0.5)]},
-        {'id': 's5', 'kind': 'cards', 'title': 'Who it affects', 'items': [{'label': 'Who', 'line': item['who'][:52]}, {'label': 'Read it in full', 'line': 'The notice is in the first comment'}],
-         'lines': [L(item['say_who'], item['who']), L('Read the full notice before you act on it.')]},
+         'lines': [L(f"The official title. | Posted on {day_say(item['date'])}.", f"The official title. | Posted on {day(item['date'])}.", 0.4),
+                   L(chunk(spoken(item['title'])), chunk(item['title']), 0.5)]},
+        {'id': 's4', 'kind': 'reset', 'words': ['What', 'it', 'says.'], 'gold': [2], 'tone': 'spot', 'lines': [L(item.get('say_line') or chunk(spoken(item['line'])), chunk(item['line']), 0.5)]},
+        {'id': 's5', 'kind': 'cards', 'title': 'Who it affects', 'items': [{'label': 'Who', 'line': (item.get('who') or 'See the notice for who it applies to')[:52]}, {'label': 'Read it in full', 'line': 'The notice is in the first comment'}],
+         'lines': [L(item.get('say_who') or spoken(item.get('who') or 'The notice says who it applies to.'), item.get('who') or 'The notice says who it applies to.'), L('Read the full notice | before you act on it.')]},
     ]
     return {'id': f"news-{item['id']}", 'title': item['title'][:58], 'mood': 'calm', 'scenes': scenes,
             'ask': {'text': 'Does this change anything for you?', 'say': 'Does this change anything for you? | Tell us below.'}, 'follow': FOLLOW,
