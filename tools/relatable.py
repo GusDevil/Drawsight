@@ -157,7 +157,7 @@ def sample(sid, out, variant=None, site='site'):
     hook = s['hooks'][date.today().toordinal() % len(s['hooks']) if variant is None else variant]
     ss = check(s, hook, json.loads(QUEUE.read_text()), site)
     t = time.monotonic()
-    ss, tl = mr.make('RelatableMoment', ss, lambda tl, ss: props(s, hook, tl, ss), music.mood_for(SERIES[s['series']]['mood']), Path(out), t + mr.BUDGET)
+    ss, tl = mr.make('RelatableMoment', ss, lambda tl, ss: props(s, hook, tl, ss), music.mood_for(SERIES[s['series']]['mood'], s['id']), Path(out), t + mr.BUDGET)
     Path(out).with_suffix('.txt').write_text(f"{caption(s)}\n{mr.AI_LINE}\n")
     print(f'Rendered {out}: {tl["duration"]:.1f} s in {time.monotonic() - t:.0f} s ({datetime.now():%H:%M}).')
 

@@ -356,7 +356,7 @@ class EveryReelHasSound(unittest.TestCase):
             self.assertIsNone(reels.music_bed('guide'))
         with mock.patch.dict(os.environ, {'MOTION_MUSIC': ''}), mock.patch.object(reels, 'MUSIC_CACHE', Path('/tmp/drawsight-music-test')):
             bed = reels.music_bed('guide')
-            self.assertTrue(bed and bed.is_file() and bed.name == 'calm-90.wav')
+            self.assertTrue(bed and bed.is_file() and bed.name.startswith('calm-') and bed.name.endswith('-90.wav'))
 
     @unittest.skipUnless(__import__('shutil').which('ffmpeg'), 'ffmpeg not installed')
     def test_a_card_reel_is_not_silent(self):
@@ -458,3 +458,12 @@ class ReadAloud(unittest.TestCase):
         ss = delivery.full_name_first([{'show': 'No IRCC here? IRCC twice.'}, {'show': 'IRCC again.'}])
         self.assertTrue(ss[0]['spoken'].startswith('No Immigration, Refugees and Citizenship Canada here? IRCC twice'))
         self.assertNotIn('spoken', ss[1])
+
+
+class MusicVariety(unittest.TestCase):
+    def test_one_mood_has_several_tracks_picked_by_the_post(self):
+        import music
+        picks = {music.mood_for('guide', f'post {i}') for i in range(40)}
+        self.assertGreaterEqual(len(picks), 4)
+        self.assertTrue(all(p.startswith('calm:') for p in picks))
+        self.assertEqual(music.mood_for('guide', 'same'), music.mood_for('guide', 'same'))   # the same post keeps its track (cache)

@@ -655,7 +655,7 @@ def reel(tag, series, options, now, kind, composition, sentences_for, build, key
     if not enabled() or not options: return None
     import variants, music
     i, opening = variants.pick(tag, series, options, now, fixed)
-    mood = music.mood_for(kind)
+    mood = music.mood_for(kind, tag)
     key = hashlib.sha256(json.dumps([VERSION, composition, key_data, i, mood, VOICE], sort_keys=True, default=str).encode()).hexdigest()[:16]
     out = CACHE / f'{key}.mp4'
     if out.is_file(): return out.read_bytes()

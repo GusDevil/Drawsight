@@ -6,6 +6,7 @@ calm (guides), upbeat (round results), building ("likely this week"). MOOD_FOR p
 the MOTION_MUSIC variable (calm, upbeat, building or off) overrides it while Ian chooses.
 Usage: music.py MOOD SECONDS OUT.wav
 """
+import hashlib
 import os, sys, wave
 
 import numpy as np
@@ -16,15 +17,22 @@ MOOD_FOR = {'guide': 'calm', 'round': 'upbeat', 'this_week': 'building', 'next_w
 rng = np.random.default_rng(7)
 
 
-def mood_for(kind):
-    """The mood for a kind of Reel; None means no music."""
+VARIANTS = ((0, 0), (11, 2), (23, -3), (37, 5), (41, -2), (53, 3))   # (melody seed, semitones): one mood, six different tracks
+TRANSPOSE = 0
+
+
+def mood_for(kind, piece=None):
+    """The mood for a kind of Reel; None means no music. With `piece` (a post's tag or id) one of the mood's VARIANTS, picked by
+    it, so videos don't all share one track (owner, 2026-12-29: fresh but recognisably ours): 'calm:3'."""
     pick = os.environ.get('MOTION_MUSIC', '').strip().lower()
     if pick == 'off': return None
-    return pick if pick in MOODS else MOOD_FOR.get(kind, 'calm')
+    mood = pick if pick in MOODS else MOOD_FOR.get(kind, 'calm')
+    if piece is None: return mood
+    return f'{mood}:{int(hashlib.sha256(str(piece).encode()).hexdigest(), 16) % len(VARIANTS)}'
 
 
 def t(n): return np.arange(n) / SR
-def hz(m): return 440.0 * 2 ** ((m - 69) / 12)
+def hz(m): return 440.0 * 2 ** ((m + TRANSPOSE - 69) / 12)
 
 def lp(x, fc, q=0.0):
     """Static zero-phase low-pass in the frequency domain (gentle 12 dB/oct shape, optional resonance bump)."""
@@ -304,11 +312,14 @@ def building(LEN):
 
 def track(mood, seconds):
     """Stereo float array (2, n) at SR, exactly `seconds` long, the same every time for the same mood and length."""
-    global rng
+    global rng, TRANSPOSE
+    mood, _, v = str(mood).partition(':')
     if mood not in MOODS: raise ValueError(f'Unknown mood {mood!r}; one of {MOODS}.')
     if not 3 <= seconds <= 180: raise ValueError(f'Music length {seconds:.1f} s is outside 3-180 s.')
-    rng = np.random.default_rng(7)
-    st = globals()[mood](seconds)
+    seed, TRANSPOSE = VARIANTS[int(v) % len(VARIANTS)] if v else VARIANTS[0]
+    rng = np.random.default_rng(7 + seed)
+    try: st = globals()[mood](seconds)
+    finally: TRANSPOSE = 0
     return st[:, :int(SR * seconds)]
 
 

@@ -44,9 +44,10 @@ def music_bed(kind):
     """A 90 s WAV of the music for this kind of Reel (made once per mood, then cut to each Reel), or None for silence."""
     try:
         import music
-        mood = music.mood_for(kind)
+        from datetime import date
+        mood = music.mood_for(kind, f'{kind}{date.today().toordinal()}')   # a different track from day to day
         if not mood: return None
-        out = MUSIC_CACHE / f'{mood}-90.wav'
+        out = MUSIC_CACHE / f"{mood.replace(':', '-')}-90.wav"
         if not out.is_file():
             MUSIC_CACHE.mkdir(parents=True, exist_ok=True)
             music.save(music.track(mood, 90), out.with_suffix('.part.wav')); out.with_suffix('.part.wav').rename(out)
