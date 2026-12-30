@@ -17,7 +17,8 @@
   "date": "2026-12-30",
   "hour": 13,
   "episode": "elena",
-  "approved": false
+  "approved": true,
+  "approval": "Ian's own approval in content/approvals.json"
  },
  {
   "date": "2026-12-30",
