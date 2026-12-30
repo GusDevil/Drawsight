@@ -32,6 +32,8 @@ QUEUE = ROOT / 'content/queue.json'
 HOUR, WINDOW = 11, 2   # late morning: between the first example story (10) and the midday guide (12), clear of the 1 PM example and the 3 PM forecast Reel
 SERIES = {'relatable': {'prefix': 'Pool moment: ', 'label': 'Pool moments', 'type': 'pool_moment', 'mood': 'relatable'},
           'behind': {'prefix': 'Behind the forecast: ', 'label': 'Behind the forecast', 'type': 'behind_forecast', 'mood': 'guide'}}
+MOODS = ('happy', 'wink', 'wow', 'proud', 'serious', 'worried', 'thinking', 'relieved')   # empathy -> tension -> clarity -> relief
+POSES = ('point', 'shrug')
 MARK = re.compile(r'\*([^*]+)\*')
 END = {'relatable': 'Source: IRCC on canada.ca. DrawSight is not immigration advice.',
        'behind': "Source: IRCC's rounds and DrawSight's saved forecasts. Not immigration advice."}
@@ -95,6 +97,8 @@ def check(s, hook, queue, site='site'):
     ok = mr.numbers(*texts)
     ss = sentences(s, hook)
     screen = [hook['big'], hook['line'], *(b['screen'] for b in s['beats']), s['fact']['screen']]
+    for b in s['beats']:   # Pin's faces and poses in video/src/cast.tsx
+        if b.get('mood', 'happy') not in MOODS or b.get('pose', 'point') not in POSES: raise ValueError(f"{s['id']}: unknown mood or pose {b}")
     mr.guard(ss + [{'show': plain(t)} for t in screen], ok, 'what the script cites')
     mr.guard([{'show': caption(s)}], ok | mr.numbers(s['source']), 'what the script cites')   # the source line's page dates
     import playbook
@@ -107,7 +111,7 @@ def props(s, hook, tl, ss):
     n = len(s['beats'])
     return {'duration': tl['duration'], 'label': SERIES[s['series']]['label'], 'motif': s['motif'],
             'source': 'Source: IRCC · Not immigration advice', 'hook': {'big': hook['big'], 'line': hook['line']},
-            'beats': [{'start': tl['pages'][i], 'screen': b['screen']} for i, b in enumerate(s['beats'])],
+            'beats': [{'start': tl['pages'][i], 'screen': b['screen'], **{k: b[k] for k in ('mood', 'pose') if b.get(k)}} for i, b in enumerate(s['beats'])],
             'fact': {'start': tl['pages'][n], 'screen': s['fact']['screen'], 'source': s['source']},
             'end': tl['end'], 'captions': tl['captions'], 'endLines': [END[s['series']], mr.END_LINES[1], mr.AI_LINE], 'cast': {}, 'gag': {'mood': 'wow'}}   # Pin hosts the opening, wide-eyed
 
