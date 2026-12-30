@@ -253,5 +253,23 @@
   "sources": [
    "ircc_category_selection"
   ]
+ },
+ "education_round_last": {
+  "says": "IRCC's last education occupations round was round 367 on Sept 17, 2025: 2,500 invited, lowest score 462. There has been none since (rounds data to round 461, Dec 17, 2026).",
+  "page": "IRCC rounds of invitations data (ee_rounds_123_en.json, via site/data/rounds.json)",
+  "modified": "2026-12-17",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_rounds"
+  ]
+ },
+ "french_tests": {
+  "says": "IRCC accepts two French tests for Express Entry: TEF Canada and TCF Canada.",
+  "page": "Express Entry: language test results",
+  "modified": "2026-10-16",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_language_tests"
+  ]
  }
 }

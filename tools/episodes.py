@@ -19,7 +19,7 @@ def show(lines):
     """Caption text: IRCC as a word, numbers as digits where the voice spells them."""
     swaps = [(IRCC, 'IRCC'), ('N C L C seven', 'NCLC 7'), ('sixty-two', '62'), ('sixty', '60'), ('fifty-nine', '59'), ('eighteen', '18'), ('ten years', '10 years'), ('Day three', 'Day 3'),
              ('three days', '3 days'), ('six months', '6 months'), ('six hundred', '600'), ('eighty-eight', '88'), ('five ninety-three', '593'), ('seven eighty-three', '783'), ('thirty days', '30 days'), ('one nineteen', '119'), ('seven nineteen', '719'),
-             ('C R S', 'CRS'), ('twenty twenty-seven', '2027'), ('E C A', 'ECA'), ('twenty-five', '25'), ('One. ', '1. '), ('Two. ', '2. '), ('Three. ', '3. '), ('Four. ', '4. '), ('Five. ', '5. '), ('Six. ', '6. '), ('two years', '2 years'), ('five years', '5 years'), ('N C L C', 'NCLC'), ('Three fourteen', '314'), ('Fifty-five', '55'), ('twenty-nine', '29'), ('A hundred thirty-five', '135'), ('thirty-one', '31'), ('C L B nine', 'CLB 9'), ('A hundred twenty-four', '124'), ('three fourteen', '314'), ('Four fourteen', '414'), ('five years', '5 years'), ('three or more years', '3 or more years'), ('three points', '3 points'), ('Twelve.', '12.'), ('fifty more', '50 more'), ('Fifty for', '50 for'), ('A hundred.', '100.'), ('plus a hundred', 'plus 100'), ('N C L C seven in all four', 'NCLC 7 in all 4'), ('Four seventy-six', '476'), ('NCLC seven', 'NCLC 7'), ('four abilities', '4 abilities'), ('Thirty-nine', '39'), ('A hundred', '100'), ('Seven sixty-one', '761'), ('Six thousand', '6,000'), ('December ninth', 'December 9'), ('six twenty-eight in the morning, Eastern', '6:28 AM ET'), ('Five fifty', '550'), ('November thirtieth', 'Nov 30'), ('two fifty-eight in the morning', '2:58 AM ET'), ('four fifty-seven', '457'), ('six eighty-eight', '688'), ('six hundred', '600'), ('Six seventy-three', '673'), ('six eighty-eight', '688'), ('Six eighty-eight', '688'),
+             ('C R S', 'CRS'), ('twenty twenty-seven', '2027'), ('E C A', 'ECA'), ('twenty-five', '25'), ('One. ', '1. '), ('Two. ', '2. '), ('Three. ', '3. '), ('Four. ', '4. '), ('Five. ', '5. '), ('Six. ', '6. '), ('two years', '2 years'), ('five years', '5 years'), ('N C L C', 'NCLC'), ('Three fourteen', '314'), ('September seventeenth, twenty twenty-five', 'Sept 17, 2025'), ('four sixty-two', '462'), ('forty-eight', '48'), ('T E F Canada', 'TEF Canada'), ('T C F Canada', 'TCF Canada'), ('four fourteen', '414'), ('sixty-two', '62'), ('four seventy-six', '476'), ('N C L C seven', 'NCLC 7'), ('Fifty-five', '55'), ('twenty-nine', '29'), ('A hundred thirty-five', '135'), ('thirty-one', '31'), ('C L B nine', 'CLB 9'), ('A hundred twenty-four', '124'), ('three fourteen', '314'), ('Four fourteen', '414'), ('five years', '5 years'), ('three or more years', '3 or more years'), ('three points', '3 points'), ('Twelve.', '12.'), ('fifty more', '50 more'), ('Fifty for', '50 for'), ('A hundred.', '100.'), ('plus a hundred', 'plus 100'), ('N C L C seven in all four', 'NCLC 7 in all 4'), ('Four seventy-six', '476'), ('NCLC seven', 'NCLC 7'), ('four abilities', '4 abilities'), ('Thirty-nine', '39'), ('A hundred', '100'), ('Seven sixty-one', '761'), ('Six thousand', '6,000'), ('December ninth', 'December 9'), ('six twenty-eight in the morning, Eastern', '6:28 AM ET'), ('Five fifty', '550'), ('November thirtieth', 'Nov 30'), ('two fifty-eight in the morning', '2:58 AM ET'), ('four fifty-seven', '457'), ('six eighty-eight', '688'), ('six hundred', '600'), ('Six seventy-three', '673'), ('six eighty-eight', '688'), ('Six eighty-eight', '688'),
              ('ninety percent', '90%'), ('January fourth to eighth', 'January 4 to 8'), ('four seventy-six', '476'), ('four fourteen', '414'),
              ('three fourteen', '314'), ('twelve months', '12 months'), ('Twelve months', '12 months'), ('three years', '3 years'), ('fifty', '50'), ('twelve', '12')]
     swaps.sort(key=lambda ab: -len(ab[0]))   # longest first: 'Seven sixty-one' before 'sixty'
@@ -193,11 +193,14 @@ ELENA = [
     ('blocks', 'Together, | three fourteen.', 1.0, 0.25),
     ('blocks', "Then, skill transferability. | Fifty for strong English with a master's. | Fifty for strong English with three or more years of work abroad. | That's the most this part can give. | A hundred.", 1.0, 0.4),
     ('blocks', 'Three fourteen, plus a hundred. | Four fourteen.', 0.98, 0.25),
+    ('stand', "Is four fourteen enough? | There hasn't been an education round | since September seventeenth, twenty twenty-five. | That one's lowest score was four sixty-two. | So today, Elena sits forty-eight points below it.", 1.0, 0.45),
     ('category', f"She's also a secondary school teacher. | That job is on {IRCC}'s education list. | Education rounds ask for | twelve months of full-time work, | or the same amount part-time, | in one listed job, | in the past three years. | So her first step is to check her job is on the list.", 1.0, 0.55),
     ('whatif', "Now, the what-if. | If Elena reached N C L C seven in French, | in all four abilities, | she'd get three points per ability for a second language. | Twelve.", 1.0, 0.5),
     ('whatif', 'Plus fifty more, | for strong French and English together.', 1.0, 0.3),
     ('payoff', 'Four seventy-six.', 0.92, 0.45),
     ('payoff', "That's sixty-two more points, | from one language. | And N C L C seven in all four abilities | is also what French category rounds ask for.", 0.98, 0.35),
+    ('payoff', 'Her next step: | book an approved French test, | T E F Canada or T C F Canada.', 1.0, 0.3),
+    ('recap', 'So: four fourteen now. | For education rounds, check your job is on the list. | And French at N C L C seven | adds sixty-two, to four seventy-six.', 0.98, 0.45),
     ('ask', "What's your score? | Comment it. | Are you above or below four seventy-six?", 1.0, 0.5),
     ('outro', "Follow for more score breakdowns | like Elena's.", 1.0, 0.35),
 ]
@@ -208,7 +211,7 @@ def elena_cues(sc, lines):
     c = [(0.05, 'chalk'), (0.4, 'chalk'), (s('meet') - 0.1, 'whoosh'), (s('blocks') + 0.2, 'chalk'), (s('blocks') + 0.5, 'chalk')]
     c += [(starts(lines, 'blocks')[1] - 0.2, 'chalk'), (sc['blocks']['end'] - 0.9, 'pop'), (s('category'), 'bell'), (s('category') + 0.3, 'whoosh')]
     c += [(s('whatif') + 0.1, 'pop')] + [(x, 'chalk') for x in (s('whatif') + 0.4, s('whatif') + 2.5, s('whatif') + 4.5)]
-    c += [(s('payoff') + 0.1, 'riser'), (starts(lines, 'payoff')[0], 'chime'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
+    c += [(s('stand') + 0.1, 'chalk'), (s('payoff') + 0.1, 'riser'), (starts(lines, 'payoff')[0], 'chime'), (s('recap') + 0.1, 'ding'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
     return sorted(c)
 
 
@@ -371,10 +374,13 @@ FR = {
               "135 pour sa maîtrise.", "Et 31 pour chacune de ses quatre compétences en anglais, au niveau CLB 9. 124.", "Ensemble, 314.",
               "Ensuite, la transférabilité des compétences. 50 pour un très bon anglais avec une maîtrise. 50 pour un très bon anglais avec trois ans ou plus d'expérience à l'étranger. C'est le maximum pour cette partie. 100.",
               "314, plus 100. 414.",
+              "414, est-ce suffisant? Il n'y a pas eu de ronde en éducation depuis le 17 septembre 2025. La note la plus basse était alors de 462. Aujourd'hui, Elena est donc 48 points en dessous.",
               "Elle est aussi enseignante au secondaire. Ce métier figure sur la liste des professions de l'éducation d'IRCC. Les rondes en éducation demandent 12 mois de travail à temps plein, ou l'équivalent à temps partiel, dans une même profession admissible, au cours des trois dernières années. Sa première étape est donc de vérifier que son métier est sur la liste.",
               "Maintenant, et si? Si Elena atteignait le NCLC 7 en français dans les quatre compétences, elle obtiendrait 3 points par compétence pour une deuxième langue. 12.",
               "Plus 50 autres, pour un bon français et un bon anglais ensemble.", "476.",
               "C'est 62 points de plus, grâce à une seule langue. Et le NCLC 7 dans les quatre compétences, c'est aussi ce que demandent les rondes de la catégorie du français.",
+              "Sa prochaine étape : réserver un test de français approuvé, le TEF Canada ou le TCF Canada.",
+              "Donc : 414 aujourd'hui. Pour les rondes en éducation, vérifiez que votre métier est sur la liste. Et le français au NCLC 7 ajoute 62 points, pour 476.",
               "Quelle est votre note? Écrivez-la en commentaire. Êtes-vous au-dessus ou au-dessous de 476?",
               "Suivez-nous pour d'autres analyses de notes comme celle d'Elena."],
     'doors': ["Il y a plus d'une façon d'être invité.", "Si Entrée express vous semble un labyrinthe, voici la carte.",

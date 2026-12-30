@@ -91,6 +91,14 @@ export const ElenaOne: React.FC<EpProps> = (p) => {
               <Write x={130} y={1080} size={34} text="Secondary school teachers (NOC 41220) are on the list" p={prog(S.category.start + 0.9, 0.9)} bold={false} />
             </g>;
           })()}
+          {(s === 'stand' || s === 'recap') && (() => {
+            const st = S[s].start, rows = s === 'stand' ? ['Last education round: Sept 17, 2025', 'Lowest score invited: 462', 'Elena today: 414, 48 below'] : ['414 now', 'Education rounds: check your job is on the list', 'French NCLC 7: +62, to 476'];
+            return <g>
+              <rect x={64} y={424} width={952} height={712} rx={10} fill="#1E3F33" />
+              <Write x={110} y={540} size={56} text={s === 'stand' ? 'Is 414 enough?' : 'Remember this'} p={prog(st + 0.2, 0.6)} color={GOLD} />
+              {rows.map((r, i) => <Write key={r} x={130} y={680 + i * 130} size={46} text={r} p={prog(st + (s === 'stand' ? 1.2 + i * 1.6 : 0.8 + i * 1.2), 0.7)} />)}
+            </g>;
+          })()}
           {s === 'whatif' && (() => {
             const st = S.whatif.start, parts = (ls('whatif')[0] as any)?.parts ?? [];
             const on = (word: string, d: number) => parts.find((q: any) => q.text.includes(word))?.start ?? st + d;
@@ -136,14 +144,14 @@ export const ElenaOne: React.FC<EpProps> = (p) => {
             return <g transform={`translate(560 1250) scale(${b})`} opacity={interpolate(lk, [1.6, 2.0], [1, 0], clamp)}><rect x={-140} y={-60} width={280} height={100} rx={30} fill={PAPER} /><path d="M 20 40 L 60 80 L 70 40 Z" fill={PAPER} />
               <text x={0} y={8} textAnchor="middle" fontSize={50} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>Bonjour!</text></g>; })()}
           {(s === 'blocks' || s === 'whatif' || s === 'payoff') && <Pin x={180} y={1170} size={100} mood="happy" pose="point" lean={10} mouth={mouth} frame={frame} />}
-          <ExampleTag name="Elena" x={90} y={1220} o={s === 'blocks' || s === 'whatif' || s === 'payoff' ? 0 : 1} />
+          <ExampleTag name="Elena" x={740} y={1560} />
         </svg>
       </AbsoluteFill>
     );
   };
 
   const end = p.duration - t;
-  const body = ['hook', 'meet', 'blocks', 'category', 'whatif', 'payoff'].find(at);
+  const body = ['hook', 'meet', 'blocks', 'stand', 'category', 'whatif', 'payoff', 'recap'].find(at);
   return (
     <AbsoluteFill style={{background: INK, fontFamily: FONT, overflow: 'hidden'}}>
       {body && scene(body)}
