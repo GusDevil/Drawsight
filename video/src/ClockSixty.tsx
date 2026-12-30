@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {FONT, GOLD, INK, PAPER, SOFT} from './parts';
-import {AskScene, BrandBug, CAST, Cap, Captions, Confetti, ExampleTag, GREEN, H, Outro, Person, Pin, Pop, RED, Span, W, clamp, ease, lerp, mix, setShapes, within} from './kit';
+import {AskScene, BLUE, BrandBug, CAST, Cap, Captions, Confetti, ExampleTag, GREEN, H, Outro, Person, Pin, Pop, RED, Span, W, clamp, ease, lerp, mix, setShapes, within} from './kit';
 import {Bed, Bedroom, Clock, Phone, WorldMap} from './HeroSixty';
 
 // "The 60-day clock" v3 (tools/episodes.py: clock): Aminata's 60 days as a countdown story. Joy, the clock, the paperwork, the one
@@ -77,14 +77,17 @@ export const ClockSixty: React.FC<ClockProps> = (p) => {
           <g transform={`translate(${buzz} 0) scale(${push})`} style={{transformOrigin: '540px 960px'}}>
             <Phone x={540} y={1010} w={420} glow={1} rot={-4}>
               <text x={0} y={-300} textAnchor="middle" fontSize={110} fontWeight={300} fill={PAPER}>6:02</text>
-              <g transform="translate(0 -170)">
-                <rect x={-190} y={-60} width={380} height={130} rx={26} fill={PAPER} opacity={0.97} />
-                <text x={-160} y={-12} fontSize={24} fontWeight={700} fill={INK}>Mail · now</text>
-                <text x={-160} y={26} fontSize={30} fontWeight={700} fill={INK}>Invitation to apply</text>
-                <text x={-160} y={56} fontSize={22} fill="#4A5572">Express Entry · example</text>
-              </g>
             </Phone>
           </g>
+          {/* the hook: the notification drops out of the phone, big enough to read at a glance */}
+          {(() => { const d = spring({frame: (lk - 0.25) * fps, fps, config: {damping: 12, stiffness: 140}});
+            return <g transform={`translate(${540 + buzz} ${lerp(d, 900, 790)}) rotate(-2) scale(${lerp(d, 0.5, 1)})`} opacity={Math.min(1, d * 2)}>
+              <rect x={-440} y={-110} width={880} height={220} rx={40} fill={PAPER} />
+              <rect x={-400} y={-70} width={90} height={90} rx={22} fill={BLUE} /><text x={-355} y={-7} textAnchor="middle" fontSize={56} fill={PAPER}>✉</text>
+              <text x={-285} y={-38} fontSize={34} fontWeight={700} fill="#4A5572" style={{fontFamily: FONT}}>Mail · now</text>
+              <text x={-285} y={30} fontSize={70} fontWeight={800} fill={INK} style={{fontFamily: FONT}}>Invitation to apply</text>
+              <text x={-285} y={80} fontSize={30} fill="#4A5572" style={{fontFamily: FONT}}>Express Entry · example</text>
+            </g>; })()}
         </svg>
         <Pop words={['60', 'days.', 'Starting', 'now.']} k={lk} fps={fps} top={330} size={110} gold={[0, 1]} delay={0.6} />
       </AbsoluteFill>
@@ -108,7 +111,7 @@ export const ClockSixty: React.FC<ClockProps> = (p) => {
           <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
             <Bedroom warm={0.35} lamp={1} frame={ft} />
             <Bed warm={0.35} frame={ft} />
-            <Person look={CAST.aminata} x={420} y={1000} pose="up" face="jaw" frame={ft} />
+            <Person look={CAST.aminata} x={420} y={1000} pose="up" face="joy" frame={ft} />
             <Pin x={530} y={790} size={150} pop={pinPop} spin={spin} mood="wow" pose={joy ? 'up' : 'rest'} mouth={joy ? mouth : 0} frame={ft} />
             {joy && lk > 0.4 && <Confetti t={lk - 0.4} cx={420} cy={760} />}
             <ExampleTag name="Aminata" x={560} y={1180} o={interpolate(lk, [0.2, 0.5], [0, 1], clamp)} />
@@ -161,7 +164,7 @@ export const ClockSixty: React.FC<ClockProps> = (p) => {
           </g>
           <ExampleTag name="Aminata" x={90} y={1500} />
         </svg>
-        <div style={{position: 'absolute', left: 90, width: 900, top: 380, fontFamily: FONT, fontWeight: 700, fontSize: 56, color: PAPER, textShadow: '0 4px 20px rgba(0,0,0,0.6)', opacity: interpolate(lk, [0.3, 0.7], [0, 1], clamp)}}>
+        <div style={{position: 'absolute', left: 90, width: 560, top: 380, fontFamily: FONT, fontWeight: 700, fontSize: 56, color: PAPER, textShadow: '0 4px 20px rgba(0,0,0,0.6)', opacity: interpolate(lk, [0.3, 0.7], [0, 1], clamp)}}>
           IRCC: start the form right away
         </div>
       </AbsoluteFill>
@@ -376,7 +379,7 @@ export const ClockSixty: React.FC<ClockProps> = (p) => {
       {at('ask') && <AskScene k={k('ask')} frame={frame} fps={fps} text="Which document took you longest?" mouth={mouth} />}
       {at('outro') && <Outro k={k('outro')} end={end} frame={frame} fps={fps} mouth={mouth} follow="Save this for your day 60. Follow so you're ready before it comes." legal={p.legal} />}
       {!at('outro') && <BrandBug />}
-      {!at('outro') && !at('ask') && !at('crisis') && t > 0.4 && <Captions caps={p.captions} t={t} fps={fps} top={at('papers') ? 1400 : at('fork') ? 1560 : at('late') ? 1420 : 1340} />}
+      {!at('outro') && !at('ask') && !at('crisis') && t > 0.4 && <Captions caps={p.captions} t={t} fps={fps} top={at('papers') ? 1400 : at('fork') ? 1560 : at('late') ? 1420 : at('map') ? 1660 : 1340} />}
     </AbsoluteFill>
   );
 };

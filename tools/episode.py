@@ -12,6 +12,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import motion_reel as mr, music  # noqa: E402
 
 FPS, SR = 30, 48000
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def limits():
+    """The rulebook's limits (content/rulebook.md, its json block): the numbers every render is held to."""
+    text = (ROOT / 'content/rulebook.md').read_text()
+    return json.loads(text[text.index('```json') + 7:text.index('```', text.index('```json') + 7)])
+
+
+LIMITS = limits()
 # Pin's voice sits warm in the mix: rumble cut, less boxiness, a little presence, gentle compression, a small room
 VOICE_CHAIN = ('highpass=f=80,equalizer=f=280:t=q:w=1:g=-2.5,equalizer=f=3200:t=q:w=1.2:g=2,'
                'acompressor=threshold=0.1:ratio=2.5:attack=8:release=120:makeup=1.4,aecho=0.8:0.5:28|41:0.08|0.05')
@@ -24,7 +34,7 @@ LEXICON = [(r'\bI R C C\b', 'Eye R C C'), (r'\bR C I C\b', 'R C Eye C'), (r'\bIR
 BREATH, STOP, REVEAL = 0.17, 0.32, 0.5   # pause at a comma or phrase mark, at a sentence end, before a reveal or twist
 KEY = re.compile(r'\d|I R C C|C R S|invit|categor|program|round|score|cutoff|tie|month|year|hundred|thousand|percent|sixty|seventy|eighty|ninety|nineteen|teen\b|\bonly\b|\bnot\b|\bnever\b|expire|removed|guarantee', re.I)
 TURN = re.compile(r'^(but|then|and then|yet|so|now|until|except|unless)\b', re.I)
-RATE = (150, 170)   # words a minute over the spoken stretch, pauses included
+RATE = (LIMITS['wpm_min'], LIMITS['wpm_max'])   # words a minute over the spoken stretch, pauses included
 
 
 def say(text):
@@ -243,7 +253,7 @@ def sfx_track(cues, total, voice=None, below_db=12):
 
 def master(voice_wav, music_wav, sfx_wav, total, out_wav, music_gain=0.09):
     """Voice on top; music and effects each ducked under it (sidechain); then a two-pass, linear loudness pass to -14 LUFS,
-    true peak -1.5 dB, which keeps the mix's own dynamics instead of squashing them."""
+    true peak -2 dB (AAC adds up to about 1 dB, so the file stays at -1 or lower), which keeps the mix's own dynamics instead of squashing them."""
     pre = Path(out_wav).with_suffix('.pre.wav')
     graph = (f'[0:a]aresample=48000,{VOICE_CHAIN},pan=stereo|c0=c0|c1=c0,asplit=3[v1][v2][v3];'
              f'[1:a]aresample=48000,volume={music_gain}[m];[m][v1]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=450[md];'
@@ -251,10 +261,10 @@ def master(voice_wav, music_wav, sfx_wav, total, out_wav, music_gain=0.09):
              '[v3][md][sd]amix=inputs=3:normalize=0:duration=first[a]')
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(voice_wav), '-i', str(music_wav), '-i', str(sfx_wav), '-filter_complex', graph,
                     '-map', '[a]', '-t', f'{total:.3f}', '-ar', '48000', '-ac', '2', str(pre)], check=True)
-    meas = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(pre), '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
+    meas = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(pre), '-af', 'loudnorm=I=-14:TP=-2:LRA=11:print_format=json', '-f', 'null', '-'],
                           capture_output=True, text=True).stderr
     m = json.loads(meas[meas.rindex('{'):meas.rindex('}') + 1])
-    ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+    ln = (f"loudnorm=I=-14:TP=-2:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
           f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(pre), '-af', ln + ',aresample=48000', '-ar', '48000', '-ac', '2', str(out_wav)], check=True)
 
@@ -283,10 +293,10 @@ def weight(lines, total):
     silences = [round(b['start'] - a['end'], 2) for a, b in zip(lines, lines[1:]) if b['scene'] not in ('ask', 'outro')]
     rep = {'words': words, 'seconds': round(total, 1), 'wpm': rate(lines), 'fact_phrases': facts, 'longest_pause_s': max(silences or [0])}
     miss = []
-    if words < 80: miss.append(f'thin: {words} words')
-    if facts < 3: miss.append(f'thin: {facts} phrases carry a fact')
+    if words < LIMITS['words_min']: miss.append(f'thin: {words} words')
+    if facts < LIMITS['fact_phrases_min']: miss.append(f'thin: {facts} phrases carry a fact')
     if not RATE[0] - 5 <= rep['wpm'] <= RATE[1] + 3: miss.append(f"rate {rep['wpm']} words a minute")
-    if rep['longest_pause_s'] > 1.6: miss.append(f"dead air: {rep['longest_pause_s']} s between lines")
+    if rep['longest_pause_s'] > LIMITS['dead_air_s']: miss.append(f"dead air: {rep['longest_pause_s']} s between lines")
     return rep, miss
 
 
@@ -332,7 +342,8 @@ def run(comp, LINES, SHOW, cue_sheet, out, mood='upbeat:3', extra=None, source='
     caps = captions(lines)
     qa, miss = weight(lines, total)
     qa['sync'] = sync(lines, caps, track)
-    if (qa['sync']['worst_ms'] or 0) > 150: miss.append(f"captions off the voice by {qa['sync']['worst_ms']} ms")
+    if total > LIMITS['seconds_max']: miss.append(f'too long: {total:.0f} s')
+    if (qa['sync']['worst_ms'] or 0) > LIMITS['sync_ms']: miss.append(f"captions off the voice by {qa['sync']['worst_ms']} ms")
     qa['heard'] = hearing(tmp / 'voice.wav', lines)
     # shortcut: the listening check has only run where its model downloads (GitHub), so its key-word misses are logged, not yet
     # blocking; only audio that's plainly wrong (over 25% of words off) stops the render. Make misses blocking once a week of runs is clean.
@@ -347,5 +358,24 @@ def run(comp, LINES, SHOW, cue_sheet, out, mood='upbeat:3', extra=None, source='
     if not frames: return props, tmp
     mr.render(comp, props, tmp / 'frames.mp4', time.monotonic() + 1800)
     mr.encode(tmp / 'frames.mp4', tmp / 'audio.wav', total, Path(out), time.monotonic() + 1200)
-    print('Rendered', out, 'from', tmp, json.dumps(check(out)))
+    snd, empty = check(out), frames_check(out, total)
+    print('Rendered', out, 'from', tmp, json.dumps(snd), 'empty frames:', empty)
+    bad = ([f"loudness {snd['lufs']} LUFS"] if abs(snd['lufs'] - LIMITS['lufs']) > 1 else []) + \
+          ([f"true peak {snd['true_peak_db']} dB"] if snd['true_peak_db'] > LIMITS['true_peak_db'] else []) + \
+          ([f"{snd['clipped_samples']} clipped samples"] if snd['clipped_samples'] else []) + ([f'empty frames at {empty} s'] if empty else [])
+    if bad and not os.environ.get('EPISODE_QA_OFF'):
+        Path(out).unlink(missing_ok=True); raise ValueError('Fails the render checks: ' + '; '.join(bad))
     return props
+
+
+def frames_check(mp4, total):
+    """Seconds where the frame is mostly one flat colour (an empty card frame): a frame sampled every 2 s, 64x114 pixels."""
+    w, h = 64, 114
+    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(mp4), '-vf', f'fps=0.5,scale={w}:{h}', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'],
+                         capture_output=True).stdout
+    out = []
+    for i in range(len(raw) // (w * h)):
+        f = np.frombuffer(raw[i * w * h:(i + 1) * w * h], np.uint8).astype(int)
+        share = np.bincount(f // 12).max() / f.size   # the biggest band of near-equal brightness
+        if share > LIMITS['empty_frame_share'] and i * 2 < total - 2: out.append(i * 2)   # the outro's dark sky is fine
+    return out

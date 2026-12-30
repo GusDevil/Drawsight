@@ -105,7 +105,7 @@ export const LetterNine: React.FC<EpProps> = (p) => {
       <AbsoluteFill style={{transform: `scale(${interpolate(lk, [0, len('meet')], [1, 1.08], clamp)})`, transformOrigin: '400px 1000px'}}>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
           <Kitchen frame={frame} />
-          <Person look={CAST.rosa} x={390} y={1000} pose={reveal ? 'up' : 'hold'} face={reveal ? 'jaw' : 'tired'} frame={frame} />
+          <Person look={CAST.rosa} x={390} y={1000} pose={reveal ? 'up' : 'hold'} face={reveal ? 'joy' : 'tired'} frame={frame} />
           <rect x={290} y={1000} width={200} height={230} rx={20} fill="#F4F1EA" opacity={0.92} />{/* her apron */}
           {!reveal && <Envelope x={540} y={1110} s={0.55} rot={-8} open={interpolate(lk, [0.8, 1.6], [0, 1], clamp)} />}
           <g transform={`translate(825 ${1100 - peek * 120})`}><Pin x={0} y={0} size={110} mood={reveal ? 'wow' : 'happy'} pose={reveal ? 'up' : 'rest'} mouth={mouth} frame={frame} /></g>

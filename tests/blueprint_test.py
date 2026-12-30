@@ -35,7 +35,7 @@ class Standard(unittest.TestCase):
         self.assertIn('blueprints', names)
         self.assertNotIn('episodes', names)
         self.assertNotIn('reel_scripts', names)
-        self.assertIn('keeps getting better', bp.STANDARD)
+        self.assertIn('keep getting better', bp.STANDARD)
 
 
 if __name__ == '__main__':
@@ -61,3 +61,14 @@ class ScheduledDay(unittest.TestCase):
         for name, e in ep.EPISODES.items():
             self.assertEqual(len(ep.FR[name]), len(e['lines']), name)
             self.assertNotRegex(ep.POST[name][1], r'https?:|www\.|@|#', name)
+
+
+class Review(unittest.TestCase):
+    def test_the_rulebooks_bar_every_line_four_and_forty_in_all(self):
+        from tools.claude_steps import review_ok
+        keys = ('goal', 'facts', 'weight', 'hook', 'structure', 'twist', 'story', 'speech', 'layers', 'ending')
+        self.assertTrue(review_ok({'pass': True, 'scores': dict.fromkeys(keys, 4)}))
+        self.assertFalse(review_ok({'pass': True, 'scores': {**dict.fromkeys(keys, 5), 'twist': 3}}))   # one weak line is enough to rewrite
+        self.assertFalse(review_ok({'pass': False, 'scores': dict.fromkeys(keys, 5)}))                   # a fact problem fails outright
+        self.assertFalse(review_ok({'pass': True, 'scores': dict.fromkeys(keys[:9], 5)}))                # every line must be scored
+        self.assertFalse(review_ok(None))

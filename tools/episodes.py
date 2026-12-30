@@ -17,7 +17,7 @@ IRCC = 'I R C C'
 
 def show(lines):
     """Caption text: IRCC as a word, numbers as digits where the voice spells them."""
-    swaps = [(IRCC, 'IRCC'), ('sixty', '60'), ('fifty-nine', '59'), ('eighteen', '18'), ('ten years', '10 years'), ('Day three', 'Day 3'),
+    swaps = [(IRCC, 'IRCC'), ('sixty-two', '62'), ('sixty', '60'), ('fifty-nine', '59'), ('eighteen', '18'), ('ten years', '10 years'), ('Day three', 'Day 3'),
              ('three days', '3 days'), ('six months', '6 months'), ('six hundred', '600'), ('one nineteen', '119'), ('seven nineteen', '719'),
              ('C R S', 'CRS'), ('twenty twenty-seven', '2027'), ('E C A', 'ECA'), ('twenty-five', '25'), ('One. ', '1. '), ('Two. ', '2. '), ('Three. ', '3. '), ('Four. ', '4. '), ('Five. ', '5. '), ('Six. ', '6. '), ('two years', '2 years'), ('five years', '5 years'), ('N C L C', 'NCLC'), ('Three fourteen', '314'), ('Four seventy-six', '476'), ('NCLC seven', 'NCLC 7'), ('four abilities', '4 abilities'), ('Thirty-nine', '39'), ('A hundred', '100'), ('Seven sixty-one', '761'), ('Six seventy-three', '673'), ('six eighty-eight', '688'), ('Six eighty-eight', '688'),
              ('ninety percent', '90%'), ('January fourth to eighth', 'January 4 to 8'), ('four seventy-six', '476'), ('four fourteen', '414'),
@@ -173,7 +173,8 @@ ELENA = [
     ('blocks', 'A hundred more | from how her education, language and work abroad combine.', 1.02, 0.25),
     ('category', f"Teachers are on {IRCC}'s education list. | Education rounds ask for | twelve months of full-time work | in a listed job, | in the past three years.", 1.02, 0.55),
     ('whatif', 'Now, the what-if. | If Elena reached N C L C seven in French, | in all four abilities, | she\'d get twelve points for a second language, | plus fifty | for strong French and English together.', 1.0, 0.5),
-    ('whatif', 'Four seventy-six.', 0.92, 0.3),
+    ('payoff', 'Four seventy-six.', 0.92, 0.45),
+    ('payoff', "That's sixty-two more points, | from one language.", 0.98, 0.35),
     ('ask', "What's your score? | Comment it. | Are you above or below four seventy-six?", 1.0, 0.5),
     ('outro', "Follow for more score breakdowns | like Elena's.", 1.0, 0.35),
 ]
@@ -184,14 +185,14 @@ def elena_cues(sc, lines):
     c = [(0.05, 'chalk'), (0.4, 'chalk'), (s('meet') - 0.1, 'whoosh'), (s('blocks') + 0.2, 'chalk'), (s('blocks') + 0.5, 'chalk')]
     c += [(starts(lines, 'blocks')[1] - 0.2, 'chalk'), (sc['blocks']['end'] - 0.9, 'pop'), (s('category'), 'bell'), (s('category') + 0.3, 'whoosh')]
     c += [(s('whatif') + 0.1, 'pop')] + [(x, 'chalk') for x in (s('whatif') + 0.4, s('whatif') + 2.5, s('whatif') + 4.5)]
-    c += [(starts(lines, 'whatif')[1], 'chime'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
+    c += [(s('payoff') + 0.1, 'riser'), (starts(lines, 'payoff')[0], 'chime'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
     return sorted(c)
 
 
 def elena_music(sc, lines):
     s = lambda k: sc[k]['start']
     return [(0, 0.0), (0.8, 0.0), (1.4, 0.9), (s('category'), 0.9), (s('category') + 0.1, 0.3), (s('category') + 1.2, 0.9),
-            (starts(lines, 'whatif')[1] - 0.1, 0.9), (starts(lines, 'whatif')[1] + 0.3, 1.4), (sc['outro']['end'], 1.2)]
+            (s('payoff') - 0.1, 0.9), (starts(lines, 'payoff')[0] + 0.3, 1.4), (sc['outro']['end'], 1.2)]
 
 
 # ---------------------------------------------------------------- 6 PM: Which round could invite you?
@@ -327,7 +328,7 @@ FR = {
               "100 de plus grâce à la combinaison de ses études, de ses langues et de son expérience à l'étranger.",
               "Les enseignants figurent sur la liste des professions de l'éducation d'IRCC. Les rondes en éducation demandent 12 mois de travail à temps plein dans une profession admissible, au cours des trois dernières années.",
               "Et si? Si Elena atteignait le NCLC 7 en français dans les quatre compétences, elle obtiendrait 12 points pour une deuxième langue, plus 50 pour un bon français et un bon anglais ensemble.",
-              "476.", "Quelle est votre note? Écrivez-la en commentaire. Êtes-vous au-dessus ou au-dessous de 476?",
+              "476.", "C'est 62 points de plus, grâce à une seule langue.", "Quelle est votre note? Écrivez-la en commentaire. Êtes-vous au-dessus ou au-dessous de 476?",
               "Suivez-nous pour d'autres analyses de notes comme celle d'Elena."],
     'doors': ["Il y a plus d'une façon d'être invité.", "Si Entrée express vous semble un labyrinthe, voici la carte.",
               "D'abord, vous devez être admissible à au moins un de trois programmes : le Programme des travailleurs qualifiés (fédéral), le Programme des travailleurs de métiers spécialisés (fédéral) et la catégorie de l'expérience canadienne.",

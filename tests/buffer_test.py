@@ -16,10 +16,10 @@ class Bank(unittest.TestCase):
         posts += [(self.start + timedelta(days=5, hours=9), 'Guide 5', None)]
         self.assertEqual(buffer.bank_days(posts, self.start, 14, 6), 6)   # data posts count toward the floor
 
-    def test_refill_asks_claude_under_a_week_and_alerts_without_the_token(self):
+    def test_refill_asks_claude_under_two_weeks_and_alerts_without_the_token(self):
         with mock.patch.object(buffer.policy_watch, 'gh') as gh, mock.patch.object(buffer.policy_watch, 'alert') as alert, \
              mock.patch.object(buffer.policy_watch, 'repo', lambda: 'o/r'):
-            self.assertEqual(buffer.refill(9), 'enough'); gh.assert_not_called()
+            self.assertEqual(buffer.refill(14), 'enough'); gh.assert_not_called()   # owner, Dec 30: refill under 14 days of scripts
             with mock.patch.dict(os.environ, {'CLAUDE_CODE_OAUTH_TOKEN_SET': 'yes'}):
                 self.assertEqual(buffer.refill(5), 'asked')
             self.assertIn('writer.yml/dispatches', gh.call_args[0][1]); alert.assert_not_called()

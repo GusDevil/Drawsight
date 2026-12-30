@@ -46,7 +46,7 @@ NOTES = ROOT / 'content/surprise_notes.json'
 SITE = ROOT / 'site'
 DEFAULTS = {'calls_per_run': 10, 'story_days': 2, 'stories_per_run': 3, 'story_retry_days': 7, 'reel_scripts_per_run': 4,
             'hook_items_per_run': 3, 'episodes_per_day': 2, 'care_failed_runs': 5, 'care_changes': 6, 'keep_days': 14,
-            'blueprints_per_run': 2, 'blueprint_calls_per_run': 16}
+            'blueprints_per_run': 2, 'blueprint_calls_per_run': 24}
 BLUEPRINT_MODEL = os.environ.get('CLAUDE_BLUEPRINT_MODEL') or 'default'   # episodes need the stronger model; the checker is a different one
 LINKISH = re.compile(r'https?:|www\.|\.com\b|[@#]', re.I)
 
@@ -374,12 +374,22 @@ def episodes(c):
 # ---------- 3b. episode blueprints: the machine's Reels, to the owner's standard (tools/blueprint.py) ----------
 BP_WRITE = None   # built on first use from tools/blueprint.py (STANDARD + SCHEMA), so the standard lives in one place
 BP_CHECK = ("You are an independent checker for DrawSight, an independent Express Entry information site (not IRCC, not immigration "
-            "advice). You get one episode blueprint (its scenes, Pin's lines, the ask, the caption and the claims it lists) and the "
-            "verified facts it may use. It passes only if: every factual claim, spoken or shown, is supported by a verified fact in "
-            "meaning (a number, rule, date or name not in the facts fails it); it gives no advice to a person, promise, urgency or fear; "
-            "it doesn't mock anyone; nothing could mislead someone about Express Entry; it tells a story (a hook, a relatable moment "
-            "with the example person, a turn around the middle, a payoff) and teaches something real with enough explanation to "
-            "understand it. Answer only with JSON: {\"pass\": true or false, \"why\": \"short reason\"}.")
+            "advice). You get one episode blueprint (its scenes, Pin's lines, the ask, the caption and the claims it lists), the verified "
+            "facts it may use, and DrawSight's rulebook. First, it fails outright if any factual claim, spoken or shown, isn't supported by "
+            "a verified fact in meaning, if it advises a person, promises, frightens or mocks anyone, or if anything could mislead. Then "
+            "score it 1 to 5 on each of the 10 lines of the rulebook's section 10 (Script review before render), strictly, as an expert "
+            "producer would; explain every score under 4 in a few words. Answer only with JSON: {\"pass\": true or false (false only for the "
+            "outright failures), \"why\": \"short reason\", \"scores\": {\"goal\": n, \"facts\": n, \"weight\": n, \"hook\": n, \"structure\": n, "
+            "\"twist\": n, \"story\": n, \"speech\": n, \"layers\": n, \"ending\": n}, \"fix\": [\"what to fix for each score under 4\"]}")
+
+
+def review_ok(verdict):
+    """Whether the checker's verdict clears the rulebook's bar (content/rulebook.md, section 10 and its limits)."""
+    import episode
+    L = episode.LIMITS
+    sc = (verdict or {}).get('scores') or {}
+    vals = [v for v in sc.values() if isinstance(v, (int, float))]
+    return bool(verdict and verdict.get('pass') is True and len(vals) == 10 and min(vals) >= L['review_min_each'] and sum(vals) >= L['review_min_total'])
 
 
 def bp_topics(c, saved, known):
@@ -418,16 +428,37 @@ def blueprints(c):
         except Skip: break
         if not isinstance(bp, dict): continue
         bad = blueprint.check(bp, set(known))
-        if bad: print(f"Blueprint on '{topic}' discarded: {bad[0]}"); continue
-        try:
-            ok = parse_json(budget.ask(writer.CHECKER_MODEL if BLUEPRINT_MODEL != writer.CHECKER_MODEL else writer.WRITER_MODEL, BP_CHECK,
-                                       json.dumps({'blueprint': bp, 'verified facts': {f['fact_id']: known[f['fact_id']]['says'] for f in bp['facts']}}, ensure_ascii=False)))
-        except Skip: break
-        if not (isinstance(ok, dict) and ok.get('pass') is True):
-            print(f"Blueprint on '{topic}' not kept by the checker: {str((ok or {}).get('why', ''))[:160]}"); continue
+        if bad:   # the rulebook: one rewrite with the misses named, then it's dropped
+            try:
+                bp = parse_json(budget.ask(BLUEPRINT_MODEL, BP_WRITE, json.dumps({'topic': topic, 'verified facts': dict(list(group.items())[:8]),
+                                                                                  'cast': cast, 'recent episodes': recent, 'your last draft': bp,
+                                                                                  'fix these misses': bad[:8]}, ensure_ascii=False)))
+            except Skip: break
+            bad = blueprint.check(bp, set(known)) if isinstance(bp, dict) else ['not JSON']
+            if bad: print(f"Blueprint on '{topic}' discarded after one rewrite: {bad[0]}"); continue
+        ok, tries = None, 0
+        while True:   # the rulebook's review (section 10): scored by a different model; under the bar, rewritten at most twice, then dropped
+            try:
+                ok = parse_json(budget.ask(writer.CHECKER_MODEL if BLUEPRINT_MODEL != writer.CHECKER_MODEL else writer.WRITER_MODEL, BP_CHECK,
+                                           json.dumps({'blueprint': bp, 'verified facts': {f['fact_id']: known[f['fact_id']]['says'] for f in bp['facts'] if f.get('fact_id') in known},
+                                                       'rulebook': blueprint.STANDARD}, ensure_ascii=False)))
+            except Skip: ok = None; break
+            ok = ok if isinstance(ok, dict) else None
+            print(f"Blueprint on '{topic}' review {tries}: {json.dumps((ok or {}).get('scores'))} {str((ok or {}).get('why', ''))[:120]}")
+            if review_ok(ok) or not ok or ok.get('pass') is not True or tries >= blueprint.episode_limits()['review_rewrites']: break
+            tries += 1
+            try:
+                nbp = parse_json(budget.ask(BLUEPRINT_MODEL, BP_WRITE, json.dumps({'topic': topic, 'verified facts': dict(list(group.items())[:8]), 'cast': cast,
+                                                                                   'recent episodes': recent, 'your last draft': bp, 'review scores': ok.get('scores'),
+                                                                                   'fix these': ok.get('fix')}, ensure_ascii=False)))
+            except Skip: break
+            if not isinstance(nbp, dict) or blueprint.check(nbp, set(known)): break
+            bp = nbp
+        if not review_ok(ok):
+            print(f"Blueprint on '{topic}' dropped by the review: {str((ok or {}).get('why', ''))[:160]}"); continue
         bid = f"{bp.get('id', topic)}-{c.now:%Y%m%d%H%M}"
         if any(v['title'] == bp['title'] for v in saved.values()): continue
-        saved[bid] = {**bp, 'id': bid, 'at': c.now.isoformat(timespec='minutes'), 'topic': topic}
+        saved[bid] = {**bp, 'id': bid, 'at': c.now.isoformat(timespec='minutes'), 'topic': topic, 'review': ok.get('scores')}
         recent.append({'title': bp['title'], 'shape': [x['kind'] for x in bp['scenes']]}); made += 1
         print(f"Blueprint saved: {bid} ({bp['title']}, about {blueprint.seconds(bp):.0f} s).")
     if made and not c.dry: put_state('blueprints', dict(sorted(saved.items(), key=lambda kv: kv[1].get('at', ''))[-120:]))
