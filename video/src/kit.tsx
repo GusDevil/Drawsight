@@ -72,7 +72,7 @@ export const Pin: React.FC<{x: number; y: number; size: number; mouth?: number; 
 
 // ---------- an example person (content/cast.json), full body; always shown with an ExampleTag ----------
 export type Look = {skin: string; hair: string; shirt: string; style: string};
-export const Person: React.FC<{look: Look; x: number; y: number; scale?: number; pose: 'up' | 'rest' | 'type' | 'hold' | 'point' | 'wave' | 'chin'; face: 'jaw' | 'smile' | 'determined' | 'calm' | 'worried' | 'tired'; frame: number; sitting?: boolean; flip?: boolean}> =
+export const Person: React.FC<{look: Look; x: number; y: number; scale?: number; pose: 'up' | 'rest' | 'type' | 'hold' | 'point' | 'wave' | 'chin'; face: 'jaw' | 'joy' | 'smile' | 'determined' | 'calm' | 'worried' | 'tired'; frame: number; sitting?: boolean; flip?: boolean}> =
   ({look, x, y, scale = 1, pose, face, frame, sitting = true, flip = false}) => {
   const {skin: SKIN, hair: HAIR, shirt: SHIRT, style} = look;
   const bob = Math.sin(frame / 18) * 3;
@@ -110,13 +110,16 @@ export const Person: React.FC<{look: Look; x: number; y: number; scale?: number;
       {style === 'short' && <path d="M -96 -160 Q -100 -250 -20 -262 Q 70 -270 98 -190 Q 96 -170 92 -160 Q 70 -205 10 -215 Q -50 -212 -96 -160 Z" fill={HAIR} />}
       <ellipse cx={-92} cy={-148} rx={14} ry={22} fill={SKIN} /><ellipse cx={92} cy={-148} rx={14} ry={22} fill={SKIN} />
       {/* face */}
-      <line x1={-52} y1={-190 + brows[0]} x2={-18} y2={-188 + brows[1] * -0.2} stroke={HAIR} strokeWidth={8} strokeLinecap="round" />
-      <line x1={18} y1={-188 + brows[1] * -0.2} x2={52} y2={-190 + brows[0]} stroke={HAIR} strokeWidth={8} strokeLinecap="round" />
+      {face === 'jaw' || face === 'joy'   // surprise reads as raised, arched brows, both ends up (a slant down to the middle reads as anger)
+        ? <><path d="M -54 -196 Q -35 -214 -16 -198" stroke={HAIR} strokeWidth={8} fill="none" strokeLinecap="round" /><path d="M 16 -198 Q 35 -214 54 -196" stroke={HAIR} strokeWidth={8} fill="none" strokeLinecap="round" /></>
+        : <><line x1={-52} y1={-190 + brows[0]} x2={-18} y2={-188 + brows[1] * -0.2} stroke={HAIR} strokeWidth={8} strokeLinecap="round" />
+          <line x1={18} y1={-188 + brows[1] * -0.2} x2={52} y2={-190 + brows[0]} stroke={HAIR} strokeWidth={8} strokeLinecap="round" /></>}
       {face === 'smile'
         ? <><path d="M -50 -158 Q -35 -170 -20 -158" stroke={INK} strokeWidth={7} fill="none" strokeLinecap="round" /><path d="M 20 -158 Q 35 -170 50 -158" stroke={INK} strokeWidth={7} fill="none" strokeLinecap="round" /></>
-        : <><ellipse cx={-35} cy={-158} rx={9} ry={face === 'jaw' ? 15 : face === 'tired' ? 6 : (frame % 113) < 4 ? 1 : 12} fill={INK} /><ellipse cx={35} cy={-158} rx={9} ry={face === 'jaw' ? 15 : face === 'tired' ? 6 : (frame % 113) < 4 ? 1 : 12} fill={INK} /></>}
+        : <><ellipse cx={-35} cy={-158} rx={9} ry={face === 'jaw' || face === 'joy' ? 15 : face === 'tired' ? 6 : (frame % 113) < 4 ? 1 : 12} fill={INK} /><ellipse cx={35} cy={-158} rx={9} ry={face === 'jaw' || face === 'joy' ? 15 : face === 'tired' ? 6 : (frame % 113) < 4 ? 1 : 12} fill={INK} /></>}
       {face === 'tired' && <><path d="M -50 -150 Q -35 -142 -20 -150" stroke={mix(SKIN, '#000000', 0.35)} strokeWidth={5} fill="none" /><path d="M 20 -150 Q 35 -142 50 -150" stroke={mix(SKIN, '#000000', 0.35)} strokeWidth={5} fill="none" /></>}
-      {face === 'jaw' ? <ellipse cx={0} cy={-100} rx={20} ry={30} fill="#3A1A12" />
+      {face === 'joy' ? <><path d="M -40 -114 Q 0 -54 40 -114 Z" fill="#3A1A12" /><path d="M -30 -112 L 30 -112 L 26 -103 L -26 -103 Z" fill="#FFFFFF" /><ellipse cx={0} cy={-80} rx={14} ry={7} fill="#D9686A" /></>
+        : face === 'jaw' ? <ellipse cx={0} cy={-100} rx={20} ry={30} fill="#3A1A12" />
         : face === 'worried' || face === 'tired' ? <path d="M -24 -98 Q 0 -110 24 -98" stroke="#3A1A12" strokeWidth={7} fill="none" strokeLinecap="round" />
         : face === 'smile' ? <path d="M -38 -112 Q 0 -70 38 -112 Z" fill="#3A1A12" />
           : face === 'determined' ? <path d="M -26 -104 Q 0 -96 26 -104" stroke="#3A1A12" strokeWidth={7} fill="none" strokeLinecap="round" />

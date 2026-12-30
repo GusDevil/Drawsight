@@ -92,31 +92,58 @@ export const ElenaOne: React.FC<EpProps> = (p) => {
             </g>;
           })()}
           {s === 'whatif' && (() => {
-            const l = ls('whatif'), st = S.whatif.start, l2 = l[1]?.start ?? st + 4;
-            const rows: [string, string, number][] = [['414', 'today', st + 0.4], ['+ 12', 'French NCLC 7, all 4 abilities (3 each)', st + (l2 - st) * 0.45],
-              ['+ 50', 'French NCLC 7+ with English CLB 5+', st + (l2 - st) * 0.75]];
+            const st = S.whatif.start, parts = (ls('whatif')[0] as any)?.parts ?? [];
+            const on = (word: string, d: number) => parts.find((q: any) => q.text.includes(word))?.start ?? st + d;
+            const l2 = S.whatif.end - 0.3;
+            const rows: [string, string, number][] = [['414', 'today', st + 0.4], ['+ 12', 'French NCLC 7, all 4 abilities (3 each)', on('12 points', 4)],
+              ['+ 50', 'French NCLC 7+ with English CLB 5+', on('plus 50', 6)]];
             return <g>
               {rows.map(([n, why, a], i) => <g key={i}><Write x={110} y={560 + i * 140} size={90} text={n} p={prog(a, 0.5)} color={i ? CHALK : SOFT} />
                 <Write x={350} y={545 + i * 140} size={34} text={why} p={prog(a + 0.3, 0.8)} bold={false} /></g>)}
-              <line x1={110} y1={930} x2={110 + 850 * prog(l2 - 0.4, 0.4)} y2={930} stroke={CHALK} strokeWidth={8} />
-              <Write x={110} y={1080} size={140} text="= 476" p={prog(l2, 0.6)} color={GOLD} />
-              <Write x={640} y={1080} size={32} text="IRCC CRS criteria" p={prog(l2 + 0.6, 0.6)} bold={false} />
+              <Write x={110} y={1000} size={44} text="French with English: the two bonuses stack" p={prog(rows[2][2] + 1.2, 0.9)} bold={false} color={SOFT} />
+            </g>;
+          })()}
+          {s === 'payoff' && (() => {
+            // the payoff: 414 + 12 + 50 stack into one tower on the board, the total rolls up as the blocks land, then the 62 they add
+            const st = S.payoff.start, hit = ls('payoff')[0]?.start ?? st + 0.4, tip = ls('payoff')[1]?.start ?? st + 2.5;
+            const blocks: [number, string, number, string][] = [[414, '414 today', st, '#3E6B5A'], [12, '+12 second language', hit + 0.12, '#5B8F78'], [50, '+50 French and English', hit + 0.3, '#C9A43A']];
+            const H0 = 560, unit = 560 / 476;
+            let y = 1110;
+            const fall = (a: number) => spring({frame: (t - a) * fps, fps, config: {damping: 13, stiffness: 140}});
+            const total = Math.round(interpolate(t, [hit + 0.1, hit + 0.6], [414, 476], {...clamp, easing: ease}));   // rolls up on the spoken 'four seventy-six'
+            return <g>
+              {blocks.map(([n, label, a, col], i) => {
+                const h = Math.max(70, n * unit * (i ? 3.2 : 0.62)), f = fall(a);
+                y -= h; const top = y;
+                return <g key={i} transform={`translate(0 ${(1 - f) * -260})`} opacity={Math.min(1, f * 3)}>
+                  <rect x={120} y={top} width={430} height={h - 8} rx={12} fill={col} stroke={CHALK} strokeWidth={4} />
+                  <text x={335} y={top + h / 2 + 14} textAnchor="middle" fontSize={i ? 34 : 64} fontWeight={700} style={chalk}>{label}</text>
+                </g>;
+              })}
+              <Write x={800} y={620} size={52} text="Elena" p={prog(st + 0.2, 0.5)} anchor="middle" color={SOFT} />
+              <text x={800} y={800} textAnchor="middle" fontSize={190} fontWeight={800} style={chalk} fill={t >= hit + 0.6 ? GOLD : CHALK}
+                transform={`translate(800 740) scale(${1 + 0.18 * Math.max(0, 1 - Math.abs(t - hit - 0.6) * 3)}) translate(-800 -740)`}>{total}</text>
+              <Write x={800} y={920} size={70} text="+62 points" p={prog(tip, 0.6)} anchor="middle" color={GOLD} />
+              <Write x={800} y={1000} size={40} text="from one language" p={prog(tip + 0.4, 0.6)} anchor="middle" />
+              <Write x={800} y={1090} size={30} text="IRCC CRS criteria, Nov 3, 2026" p={prog(tip + 0.9, 0.6)} anchor="middle" bold={false} color={SOFT} />
+              {t > hit + 0.6 && [...Array(16)].map((_, j) => { const q = Math.min(1, (t - hit - 0.6) * 1.2); const a = (j / 16) * Math.PI * 2;
+                return <circle key={`c${j}`} cx={800 + Math.cos(a) * 260 * q} cy={740 + Math.sin(a) * 200 * q} r={6} fill={j % 2 ? GOLD : CHALK} opacity={1 - q} />; })}
             </g>;
           })()}
           {[...Array(14)].map((_, j) => { const q = (lk * 0.4 + j / 14) % 1; return <circle key={`d${j}`} cx={200 + random(`dx${j}`) * 700 + Math.sin(q * 6 + j) * 30} cy={1130 - q * 600} r={3 + random(`dr${j}`) * 4} fill={CHALK} opacity={0.25 * (1 - q)} />; })}
-          <Person look={CAST.elena} x={s === 'meet' || s === 'category' ? 880 : 900} y={1380} scale={0.62} pose={turn ? 'rest' : s === 'whatif' && lk > len('whatif') - 1 ? 'up' : 'point'} face={s === 'whatif' && lk > len('whatif') - 1.2 ? 'smile' : 'calm'} frame={frame} flip={!turn} />
+          <Person look={CAST.elena} x={s === 'meet' || s === 'category' ? 880 : 900} y={1380} scale={0.62} pose={turn ? 'rest' : s === 'payoff' ? 'up' : 'point'} face={s === 'payoff' ? 'smile' : 'calm'} frame={frame} flip={!turn} />
           {s === 'whatif' && (() => { const b = spring({frame: (lk - 0.1) * fps, fps, config: {damping: 9, stiffness: 160}});
             return <g transform={`translate(760 1230) scale(${b})`} opacity={interpolate(lk, [1.6, 2.0], [1, 0], clamp)}><rect x={-140} y={-60} width={280} height={100} rx={30} fill={PAPER} /><path d="M 20 40 L 60 80 L 70 40 Z" fill={PAPER} />
               <text x={0} y={8} textAnchor="middle" fontSize={50} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>Bonjour!</text></g>; })()}
-          {(s === 'blocks' || s === 'whatif') && <Pin x={180} y={1170} size={100} mood="happy" pose="point" lean={10} mouth={mouth} frame={frame} />}
-          <ExampleTag name="Elena" x={90} y={1220} o={s === 'blocks' || s === 'whatif' ? 0 : 1} />
+          {(s === 'blocks' || s === 'whatif' || s === 'payoff') && <Pin x={180} y={1170} size={100} mood="happy" pose="point" lean={10} mouth={mouth} frame={frame} />}
+          <ExampleTag name="Elena" x={90} y={1220} o={s === 'blocks' || s === 'whatif' || s === 'payoff' ? 0 : 1} />
         </svg>
       </AbsoluteFill>
     );
   };
 
   const end = p.duration - t;
-  const body = ['hook', 'meet', 'blocks', 'category', 'whatif'].find(at);
+  const body = ['hook', 'meet', 'blocks', 'category', 'whatif', 'payoff'].find(at);
   return (
     <AbsoluteFill style={{background: INK, fontFamily: FONT, overflow: 'hidden'}}>
       {body && scene(body)}
@@ -124,11 +151,11 @@ export const ElenaOne: React.FC<EpProps> = (p) => {
       {at('ask') && <AskScene k={k('ask')} frame={frame} fps={fps} text="What's your score? Above or below 476?" sub="Comment it below" mouth={mouth} />}
       {at('outro') && <Outro k={k('outro')} end={end} frame={frame} fps={fps} mouth={mouth} follow="Follow for more score breakdowns like Elena's." legal={p.legal} />}
       {!at('outro') && <BrandBug />}
-      {!at('outro') && !at('ask') && t > 0.4 && <Captions caps={p.captions} t={t} fps={fps} top={1330} />}
+      {!at('outro') && !at('ask') && t > 0.4 && <Captions caps={p.captions} t={t} fps={fps} top={1640} />}
     </AbsoluteFill>
   );
 };
 
 const sp = (a: number, b: number) => ({start: a, end: b});
-export const elenaSample: EpProps = {duration: 7, scenes: {hook: sp(0, 1), meet: sp(1, 2), blocks: sp(2, 3), category: sp(3, 4), whatif: sp(4, 5), ask: sp(5, 6), outro: sp(6, 7)},
+export const elenaSample: EpProps = {duration: 7, scenes: {hook: sp(0, 1), meet: sp(1, 2), blocks: sp(2, 3), category: sp(3, 4), whatif: sp(4, 4.5), payoff: sp(4.5, 5), ask: sp(5, 6), outro: sp(6, 7)},
   mouth: [], captions: [], speaking: [], lines: [], legal: ['Not immigration advice']};

@@ -49,7 +49,7 @@ export const RefreshTwelve: React.FC<EpProps> = (p) => {
             <ellipse cx={0} cy={-100} rx={48} ry={40} fill="#F6DCC8" opacity={0.7} />
           </g>
         </svg>
-        <div style={{position: 'absolute', left: 0, width: W, top: 1240, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 76, color: GOLD, textShadow: '0 4px 20px rgba(0,0,0,0.8)'}}>Refresh #{n}</div>
+        <div style={{position: 'absolute', left: 0, width: W, top: 1080, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 76, color: GOLD, textShadow: '0 4px 20px rgba(0,0,0,0.8)'}}>Refresh #{n}</div>
         <Pop words={['Refresh.', 'Refresh.', 'Refresh.']} k={lk} fps={fps} top={150} size={92} gold={[2]} delay={0.05} />
       </AbsoluteFill>
     );
@@ -89,7 +89,7 @@ export const RefreshTwelve: React.FC<EpProps> = (p) => {
           {[...Array(90)].map((_, i) => {
             const a = random(`wa${i}`) * Math.PI * 2, d = 80 + random(`wd${i}`) * 900;
             const x = 540 + Math.cos(a) * d * burst, y = 960 + Math.sin(a) * d * burst * 1.4;
-            const txt = [String(400 + Math.floor(random(`wn${i}`) * 300)), `${Math.floor(random(`wm${i}`) * 9000).toLocaleString('en-CA')}`, 'UTC', '2026-12-07', 'CRS'][i % 5];
+            const txt = [String(400 + Math.floor(random(`wn${i}`) * 300)), `${Math.floor(random(`wm${i}`) * 9000).toLocaleString('en-CA')}`, '6:14 AM ET', 'Dec 7', 'CRS'][i % 5];
             return <text key={i} x={x} y={y} textAnchor="middle" fontSize={28 + random(`wf${i}`) * 50} fontWeight={700} fill={i % 7 ? PAPER : GOLD} opacity={0.25 + 0.6 * burst * random(`wo${i}`)} style={{fontFamily: FONT}}>{txt}</text>;
           })}
           <rect width={W} height={H} fill="#fff" opacity={interpolate(lk, [0.3, 0.45], [0.7, 0], clamp)} />
@@ -168,7 +168,7 @@ export const RefreshTwelve: React.FC<EpProps> = (p) => {
             <text x={540} y={584} textAnchor="middle" fontSize={34} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>Only if you're in it</text>
             <Person look={CAST.luc} x={860} y={1150} scale={0.55} pose={open > 0.5 ? 'up' : 'rest'} face={open > 0.5 ? 'smile' : 'calm'} frame={frame} flip />
           </g>
-          <Pin x={170} y={1150} size={110} mood="happy" pose="point" lean={8} mouth={mouth} frame={frame} />
+          <Pin x={130} y={1360} size={110} mood="happy" pose="point" lean={8} mouth={mouth} frame={frame} />
           <ExampleTag name="Luc" x={90} y={1500} />
         </svg>
       </AbsoluteFill>
