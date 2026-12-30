@@ -44,12 +44,12 @@ export const RefreshTwelve: React.FC<EpProps> = (p) => {
             <path d="M 0 -34 A 34 34 0 1 1 -29 17" stroke={GOLD} strokeWidth={9} fill="none" strokeLinecap="round" />
           </g>
           {/* Luc's thumb */}
-          <g transform={`translate(${600 + Math.sin(lk * 9) * 6} ${980 + pull * 1.6})`}>
+          <g transform={`translate(${830 + Math.sin(lk * 9) * 6} ${980 + pull * 1.6})`}>   {/* to the right: the counter and caption stay clear */}
             <path d="M -70 0 Q -80 -140 0 -150 Q 80 -140 70 0 L 90 420 L -110 420 Z" fill={CAST.luc.skin} />
             <ellipse cx={0} cy={-100} rx={48} ry={40} fill="#F6DCC8" opacity={0.7} />
           </g>
         </svg>
-        <div style={{position: 'absolute', left: 0, width: W, top: 1080, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 76, color: GOLD, textShadow: '0 4px 20px rgba(0,0,0,0.8)'}}>Refresh #{n}</div>
+        <div style={{position: 'absolute', left: 0, width: W, top: 660, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 76, color: GOLD, textShadow: '0 4px 20px rgba(0,0,0,0.8)'}}>Refresh #{n}</div>
         <Pop words={['Refresh.', 'Refresh.', 'Refresh.']} k={lk} fps={fps} top={150} size={92} gold={[2]} delay={0.05} />
       </AbsoluteFill>
     );
@@ -185,7 +185,7 @@ export const RefreshTwelve: React.FC<EpProps> = (p) => {
       {at('compare') && compare()}
       {at('ask') && <AskScene k={k('ask')} frame={frame} fps={fps} text="How many times did you refresh last round?" sub="Be honest, in the comments" mouth={mouth} />}
       {at('outro') && <Outro k={k('outro')} end={end} frame={frame} fps={fps} mouth={mouth} follow="Put the phone down. Follow, and we post every round for you." legal={p.legal} />}
-      {!at('outro') && <BrandBug />}
+      {!at('outro') && !at('hook') && <BrandBug />}
       {!at('outro') && !at('ask') && t > 0.4 && <Captions caps={p.captions} t={t} fps={fps} top={at('fields') ? 1420 : at('compare') ? 1560 : at('hook') ? 1400 : 1340} />}
     </AbsoluteFill>
   );
