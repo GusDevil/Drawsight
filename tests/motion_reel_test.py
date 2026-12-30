@@ -80,7 +80,7 @@ class SafeArea(unittest.TestCase):
         self.assertLessEqual(L['rows']['top'] + L['rows']['count'] * L['rows']['height'], L['bar']['top'])
         self.assertGreaterEqual(L['rows']['top'], L['heading']['bottom'])
         self.assertLessEqual(L['captions']['right'], 900)   # clear of the like/comment buttons on the right
-        self.assertGreaterEqual(L['left'], 60); self.assertLessEqual(L['right'], 1020)
+        self.assertGreaterEqual(L['left'], 65); self.assertLessEqual(L['right'], 960)   # the owner's brief box: x 65-960, y 270-1470
 
 
 class Switch(unittest.TestCase):
