@@ -7,15 +7,15 @@ import re
 
 # intent: (speed, pause before in s, voice blend {Kokoro voice: weight})
 STYLE = {
-    'hook':     (1.02, 0.00, {'af_heart': 0.85, 'af_bella': 0.15}),    # bright, a little lift
-    'joke':     (1.00, 0.30, {'af_heart': 0.80, 'af_bella': 0.20}),    # playful; the punchline gets its own beat
-    'number':   (0.93, 0.25, {'af_heart': 1.0}),                       # slower, so the figure lands
-    'fact':     (0.95, 0.40, {'af_heart': 1.0}),                       # steady: IRCC's words
-    'warning':  (0.92, 0.40, {'af_heart': 0.80, 'af_sarah': 0.20}),    # calm and serious, never alarmed
-    'reassure': (0.96, 0.30, {'af_heart': 0.80, 'af_nicole': 0.20}),   # soft and warm
-    'cta':      (1.00, 0.45, {'af_heart': 0.85, 'af_bella': 0.15}),    # friendly sign-off
-    'source':   (1.06, 0.35, {'af_heart': 1.0}),                       # light and quick, like small print read aloud
-    'plain':    (0.98, 0.20, {'af_heart': 1.0}),
+    'hook':     (1.02, 0.00, {'af_bella': 0.85, 'af_heart': 0.15}),    # bright, a little lift
+    'joke':     (1.00, 0.30, {'af_bella': 0.80, 'af_heart': 0.20}),    # playful; the punchline gets its own beat
+    'number':   (0.93, 0.25, {'af_bella': 1.0}),                       # slower, so the figure lands
+    'fact':     (0.95, 0.40, {'af_bella': 1.0}),                       # steady: IRCC's words
+    'warning':  (0.92, 0.40, {'af_bella': 0.80, 'af_sarah': 0.20}),    # calm and serious, never alarmed
+    'reassure': (0.96, 0.30, {'af_bella': 0.80, 'af_nicole': 0.20}),   # soft and warm
+    'cta':      (1.00, 0.45, {'af_bella': 0.85, 'af_heart': 0.15}),    # friendly sign-off
+    'source':   (1.06, 0.35, {'af_bella': 1.0}),                       # light and quick, like small print read aloud
+    'plain':    (0.98, 0.20, {'af_bella': 1.0}),
 }
 BREATH, SENTENCE, BEAT = 0.16, 0.30, 0.55   # pause between phrases of a sentence; between sentences; before a punchline
 WARN = re.compile(r'\b(scam|fraud|gift card|never (ask|pay)|bank details|personal (bank )?account|password|fake|penalt)', re.I)

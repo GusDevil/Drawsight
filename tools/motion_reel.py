@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Motion Reels with voice and music (plan, Phase 5), on the stack Ian approved on 2026-12-28:
 animation in Remotion (video/, free licence for a company of up to 3 people), rendered on GitHub's runners; the voice
-made inside the runner with Kokoro (Apache-2.0 weights, voice af_heart; no outside AI); music made in code (music.py).
+made inside the runner with Kokoro (Apache-2.0 weights, voice af_bella; no outside AI); music made in code (music.py).
 
 Templates (one Remotion composition each, video/src/): WeekForecast (the week's chances), RoundResult (a round's
 cutoff with our forecast beside it) and GuideExplainer (a queue guide or quiz, slide by slide). All share the voice,
@@ -28,15 +28,16 @@ VIDEO = ROOT / 'video'
 LAYOUT = json.loads((VIDEO / 'src/layout.json').read_text())
 FONTS = ROOT / 'site/assets/fonts'
 VOICE_DIR = Path(os.environ.get('KOKORO_DIR', Path.home() / '.cache/drawsight-voice'))
-VOICE, VOICE_SPEED = 'af_heart', 1.06  # Kokoro's best-graded voice (A in VOICES.md); Apache-2.0 like the model. delivery.py sets each line's pace around it
+VOICE, VOICE_SPEED = 'af_bella', 1.06  # Pin's voice, the owner's pick (Dec 30, A/B with af_heart); Apache-2.0 like the model. delivery.py sets each line's pace around it
 MODEL_FILES = {'kokoro-v1.0.onnx': '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5',
                'voices-v1.0.bin': 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d'}
 BUDGET = float(os.environ.get('MOTION_BUDGET', 480))   # seconds for voice + music + render; past it, the card Reel goes out
 RUN_BUDGET = float(os.environ.get('MOTION_RUN_BUDGET', 600))   # all renders in one workflow run (every poster step), inside the job's 20 minutes
 CACHE = Path(os.environ.get('MOTION_CACHE', Path(tempfile.gettempdir()) / 'drawsight-motion'))   # one render serves every platform in a run
-VERSION = 9   # bump when the look or script changes, so cached renders are not reused
+VERSION = 10  # bump when the look or script changes, so cached renders are not reused
 LOW = 0.15    # kinds of round under this chance are read out together (all still on screen)
 MAX_SECONDS = 90   # Facebook Page reels: 3-90 s
+LONGEST = 60   # the longest slot's length (owner, 2026-12-29: 35-60 s, a guide): longer Reels lose spoken headings, then speak a little quicker
 BEAT = 3.0   # the longest a caption stays on screen
 GAP, SCENE_GAP, LEAD, TAIL = 0.25, 0.45, 0.15, 1.5   # seconds of silence between sentences / scenes; before the voice; after it
 SOURCE = 'Source: IRCC rounds of invitations · Not immigration advice'
@@ -678,7 +679,11 @@ def make(composition, sentences, build, mood, out, deadline):
         if composition == 'GuideExplainer': delivery.full_name_first(sentences)   # IRCC's full name the first time in guides and safety Reels
         long = lambda d: timeline([dict(s) for s in sentences], d)['duration'] > MAX_SECONDS
         durations = synthesize(sentences, tmp / 'voice.wav')
-        if long(durations): durations = synthesize(sentences, tmp / 'voice.wav', tight=True)   # a little quicker, shorter pauses
+        if timeline([dict(s) for s in sentences], durations)['duration'] > LONGEST and any(s.get('title') for s in sentences):
+            sentences = [s for s in sentences if not s.get('title')]   # past the longest slot's 60 s: slide headings stay on screen, unsaid; every point is still said
+            durations = synthesize(sentences, tmp / 'voice.wav')
+        if long(durations) or timeline([dict(s) for s in sentences], durations)['duration'] > LONGEST:
+            durations = synthesize(sentences, tmp / 'voice.wav', tight=True)   # a little quicker, shorter pauses
         if long(durations):   # still too long: Pin's framing lines and joke step aside; the verified text always stays
             sentences = [s for s in sentences if not (s.get('frame') or s.get('joke'))]
             durations = synthesize(sentences, tmp / 'voice.wav', tight=True)
@@ -691,7 +696,7 @@ def make(composition, sentences, build, mood, out, deadline):
             m.save(m.track(mood, tl['duration']), tmp / 'music.wav'); music = tmp / 'music.wav'
         mix(tmp / 'voice.wav', music, tl['duration'], tmp / 'mix.wav', deadline); step('music and mix')
         Path(out).with_suffix('.srt').write_text(srt(tl['captions']))   # Facebook's caption tracks (the poster uploads them)
-        if any(c.get('fr') for c in tl['captions']): Path(out).with_suffix('.fr.srt').write_text(srt([{**c, 'text': c.get('fr') or ''} for c in tl['captions'] if c.get('fr')]))
+        if all(x.get('fr') for x in sentences): Path(out).with_suffix('.fr.srt').write_text(srt([{**c, 'text': c.get('fr') or ''} for c in tl['captions'] if c.get('fr')]))
         if all(x.get('fr') for x in sentences if x['scene'] != 'end') and (end := [x['fr'] for x in sentences if x['scene'] == 'end' and x.get('fr')]):
             Path(out).with_suffix('.fr.txt').write_text('En français : ' + ' '.join([x['fr'] for x in sentences if x['scene'] != 'end'] + end[:1]))   # Instagram's French first comment
         tl['captions'] = [{k: v for k, v in c.items() if k != 'fr'} for c in tl['captions']]   # owner, 2026-12-29: one English line on screen; French only as Facebook's caption file

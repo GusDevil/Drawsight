@@ -390,7 +390,7 @@ class Launch(unittest.TestCase):
         # no GitHub token: held() otherwise reads the hold issues and, where that read fails (a dev machine), pauses every post
         no_token = mock.patch.dict('os.environ', {'GH_TOKEN': '', 'GITHUB_TOKEN': ''})
         with mock.patch.object(fb, '_news', []), mock.patch.object(fb, 'demand_counts', lambda now: {}), \
-             mock.patch.object(fb, 'forecast_history', lambda now, save=None: None), no_token:
+             mock.patch.object(fb, 'forecast_history', lambda now, save=None: None), no_token, mock.patch.object(fb, 'CARDS_RETIRED', False):   # the guides' own path
             night = datetime(2026, 12, 26, 2, 15)
             normal = [t[0] for t in fb.plan('site', '', [], night)]
             launched = [t[0] for t in fb.plan('site', '', [], night, launch=True)]
@@ -721,7 +721,7 @@ class VideoFirst(unittest.TestCase):
         with mock.patch.object(fp, 'with_end_card', lambda cs, words, checked, **k: b'mp4:%d' % len(cs)):
             tag, cap, make, link = fp.as_video(t, date(2027, 1, 5))
             self.assertEqual((tag, cap, make()['video']), ('Draw watch: Jan 5', 'cap', b'mp4:2'))
-        for keep in ('Round #470', 'Quiz: x', 'Example: x', 'Video: x'):
+        for keep in ('Round #470', 'Quiz: x', 'Video: x'):
             self.assertIs(fp.as_video((keep, '', None, ''), date(2027, 1, 5))[2], None)
         self.assertEqual(fp.VIDEO_FIRST, ('facebook', 'instagram'))
         table = "Next week's forecast, every category, Jan 3"
@@ -772,4 +772,4 @@ class UrgentOnly(unittest.TestCase):
              mock.patch.object(fp, 'news_posts', lambda *a, **k: []), mock.patch.object(fp, 'pool_post', lambda *a, **k: []), \
              mock.patch.object(fp, 'forecast_desk', lambda *a, **k: [('Draw watch: Jan 5', 'c', lambda: b'', 'l')]):
             tags = [t[0] for t in fp.plan('site', '', [], datetime(2026, 12, 30, 9, 23))]
-        self.assertEqual(tags, ['Round #470'])
+        self.assertEqual(tags, ['Round #470', 'Video: The 600-point letter'])   # the reviewed scheduled episode still goes out in its slot

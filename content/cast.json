@@ -2,7 +2,7 @@
  "about": "DrawSight's recurring animated cast (owner, 2026-12-29: characters people relate to, trust and follow; humour and dad jokes where they fit; facts never compromised). Pin hosts every motion Reel and waves on every closing card; the example people (content/stories/characters.json) appear in their own story Reels, always tagged 'Example'. Drawn in video/src/cast.tsx (Reels) and tools/cast_art.py (cards). The character sheet, with the research behind it, is in the strategy Doc.",
  "host": {
   "name": "Pin",
-  "voice": "af_heart",
+  "voice": "af_bella",
   "look": "A gold map pin with a round paper-white face, two ink eyes that blink and stick arms: DrawSight shows where you could land.",
   "personality": "Warm, calm, a bit of a nerd about official sources. Owns the dad jokes, never the facts: when the fact comes, the jokes stop and IRCC speaks. Never tells anyone what to do; says what IRCC says and what to check."
  },

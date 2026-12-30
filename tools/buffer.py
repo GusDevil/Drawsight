@@ -6,7 +6,7 @@ durable post log, without posting anything:
   rather than made in a hurry (data posts, such as forecasts, chances and round results, are left to be made with the live
   numbers when they post, and every post still gets the IRCC re-check just before it goes out);
 - it counts the bank: the days until a platform would fall below its daily floor of planned posts;
-- under 7 days it asks Claude for a batch (dispatches the writer with a refill), and if the writer can't run (no
+- under 14 days of episode scripts (or posts) it asks Claude for a batch (dispatches the writer with a refill), and if the writer can't run (no
   CLAUDE_CODE_OAUTH_TOKEN) or the bank is under 3 days, it opens a machine alert, which GitHub emails to the owner.
 Usage: python3 tools/buffer.py [--days 14] [--ready-days 3] [--no-render]"""
 import argparse
@@ -22,7 +22,7 @@ import facebook_post as fb  # noqa: E402
 import policy_watch  # noqa: E402
 
 PLATFORMS = ('facebook', 'instagram', 'telegram')
-BANK_DAYS, READY_DAYS, REFILL_UNDER, ALARM_UNDER = 14, 3, 7, 3
+BANK_DAYS, READY_DAYS, REFILL_UNDER, ALARM_UNDER = 14, 2, 14, 3   # owner, Dec 30: when 2 days of videos are left ready, make 2 more; under 14 days of scripts, ask Claude
 LIVE = fb.FORECAST_TAGS + ('Round #', 'Video: Round #', 'Latest Express Entry cutoffs', 'Video: Latest', 'Express Entry pool',
                            'Video: Express Entry chances', 'IRCC update', 'Week in review', 'Forecast record', 'Express Entry in ')
 
@@ -75,6 +75,23 @@ def prerender(posts, start, ready_days):
     return made
 
 
+def script_days(platform='instagram'):
+    """Days of new episode scripts in the bank (checked blueprints not yet posted), at one per daily slot."""
+    import blueprint
+    log = fb.post_log(platform) or {}
+    left = [bp for bp in blueprint.bank() if not blueprint.check(bp) and f'Video: {blueprint.tag(bp)}' not in log]
+    return round(len(left) / len(fb.playbook.floor().get('slots') or [0] * 6), 1), len(left)
+
+
+def ready_until():
+    """The last day the videos are made ready to (kept with the motion cache), and a way to move it on."""
+    import motion_reel
+    f = motion_reel.CACHE / 'ready-until.txt'
+    def save(d): f.parent.mkdir(parents=True, exist_ok=True); f.write_text(d.isoformat())
+    try: return datetime.fromisoformat(f.read_text().strip()).date(), save
+    except (OSError, ValueError): return None, save
+
+
 def refill(days_left, dry=False):
     """Ask Claude for a batch when the bank is under REFILL_UNDER days; alert the owner when that can't happen or it is very low."""
     if days_left >= REFILL_UNDER: return 'enough'
@@ -107,9 +124,18 @@ def main():
         log = fb.post_log(p) or {}
         posts = simulate(p, start, a.days, log)
         report[p] = bank_days(posts, start + timedelta(days=1), a.days - 1, floor)   # from tomorrow: today is part done
-        made = 0 if a.no_render or p == 'telegram' else prerender(posts, start, a.ready_days)
+        made = 0
+        if not a.no_render and p != 'telegram':
+            until, save = ready_until()
+            left = (until - start.date()).days if until else 0
+            if left <= a.ready_days:   # 2 days or fewer ready: make the next 2 (a render already cached costs nothing)
+                made = prerender(posts, start, left + 2)
+                if p == 'instagram': save(start.date() + timedelta(days=left + 2))
+            else: print(f'{p}: videos ready to {until}; nothing to make this run')
         print(f'{p}: {len(posts)} posts planned over {a.days} days; bank lasts {report[p]} days; {made} Reels made ahead')
-    low = min(report.values())
+    days, n = script_days()
+    print(f'Script bank: {n} checked episode scripts not yet posted, {days} days at one per slot')
+    low = min(min(report.values()), days)
     print('Bank:', json.dumps(report), '->', refill(low, a.dry_run))
     return 0
 

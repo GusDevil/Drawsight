@@ -80,7 +80,7 @@ jobs:
           set -e
           [ -d video/node_modules/remotion ] || npm ci --prefix video --no-audit --no-fund
           (cd video && npx --no-install remotion browser ensure)
-          pip install kokoro-onnx==0.4.9 onnxruntime==1.32.0 espeakng-loader==0.2.4 phonemizer-fork==3.3.2 numpy==2.5.3
+          pip install kokoro-onnx==0.4.9 onnxruntime==1.32.0 espeakng-loader==0.2.4 phonemizer-fork==3.3.2 numpy==2.5.3 faster-whisper==1.2.1   # faster-whisper: the listening check every episode render passes (tools/episode.py: hearing)
           mkdir -p ~/.cache/drawsight-voice
           for f in kokoro-v1.0.onnx voices-v1.0.bin; do   # Kokoro v1.0 as ONNX (kokoro-onnx's release; checksums checked in motion_reel.py)
             [ -f ~/.cache/drawsight-voice/$f ] || curl -fsSL -o ~/.cache/drawsight-voice/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f

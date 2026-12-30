@@ -45,7 +45,9 @@ from writer import BANNED, Skip, norm, numbers, parse_json  # noqa: E402
 NOTES = ROOT / 'content/surprise_notes.json'
 SITE = ROOT / 'site'
 DEFAULTS = {'calls_per_run': 10, 'story_days': 2, 'stories_per_run': 3, 'story_retry_days': 7, 'reel_scripts_per_run': 4,
-            'hook_items_per_run': 3, 'episodes_per_day': 2, 'care_failed_runs': 5, 'care_changes': 6, 'keep_days': 14}
+            'hook_items_per_run': 3, 'episodes_per_day': 2, 'care_failed_runs': 5, 'care_changes': 6, 'keep_days': 14,
+            'blueprints_per_run': 2, 'blueprint_calls_per_run': 16}
+BLUEPRINT_MODEL = os.environ.get('CLAUDE_BLUEPRINT_MODEL') or 'default'   # episodes need the stronger model; the checker is a different one
 LINKISH = re.compile(r'https?:|www\.|\.com\b|[@#]', re.I)
 
 
@@ -369,6 +371,69 @@ def episodes(c):
     return 'ran'
 
 
+# ---------- 3b. episode blueprints: the machine's Reels, to the owner's standard (tools/blueprint.py) ----------
+BP_WRITE = None   # built on first use from tools/blueprint.py (STANDARD + SCHEMA), so the standard lives in one place
+BP_CHECK = ("You are an independent checker for DrawSight, an independent Express Entry information site (not IRCC, not immigration "
+            "advice). You get one episode blueprint (its scenes, Pin's lines, the ask, the caption and the claims it lists) and the "
+            "verified facts it may use. It passes only if: every factual claim, spoken or shown, is supported by a verified fact in "
+            "meaning (a number, rule, date or name not in the facts fails it); it gives no advice to a person, promise, urgency or fear; "
+            "it doesn't mock anyone; nothing could mislead someone about Express Entry; it tells a story (a hook, a relatable moment "
+            "with the example person, a turn around the middle, a payoff) and teaches something real with enough explanation to "
+            "understand it. Answer only with JSON: {\"pass\": true or false, \"why\": \"short reason\"}.")
+
+
+def bp_topics(c, saved, known):
+    """Topics for new episodes, least covered first: the approved queue items (each a verified guide) and the facts register."""
+    used = {}
+    for v in saved.values():
+        for f in v.get('facts', []): used[f.get('fact_id')] = used.get(f.get('fact_id'), 0) + 1
+    ids = [k for k in known if not k.startswith('q-')] + [k for k in known if k.startswith('q-')]
+    return sorted(ids, key=lambda k: used.get(k, 0))
+
+
+def blueprints(c):
+    """New episode blueprints: `blueprints_per_run` a run, or the content buffer's batch (REFILL_BATCH) when the bank runs low.
+    Claude (the stronger model) writes each to the standard, tools/blueprint.py's check() refuses any that miss it, and a second,
+    different model checks every claim against the verified facts. Kept in machine state `blueprints` (the newest 120)."""
+    import blueprint
+    global BP_WRITE
+    BP_WRITE = BP_WRITE or (blueprint.STANDARD + "\n\n" + blueprint.SCHEMA + "\nYou get the topic's verified facts (id: text), the example "
+               "people you may cast (always tagged as examples; one per episode is best), and the recent episodes' titles and shapes. "
+               "Make yours fresh in its packaging: a different setting, scene order and twist from the recent ones. Use only the facts given; "
+               "list every claim with the fact id it comes from.")
+    saved, known = get_state('blueprints'), blueprint.facts(c.queue)
+    batch = int(os.environ.get('REFILL_BATCH') or 0)
+    want = min(max(c.cfg['blueprints_per_run'], batch), 8)
+    budget = Budget(c.cfg['blueprint_calls_per_run'])
+    recent = [{'title': v['title'], 'shape': [x['kind'] + ':' + x.get('setting', '') for x in v['scenes']]} for v in list(saved.values())[-12:]]
+    cast = sorted(json.load(open(ROOT / 'content/cast.json'))['people'])
+    made = 0
+    for topic in bp_topics(c, saved, known)[:want * 2]:
+        if made >= want: break
+        group = {topic: known[topic]['says']}
+        group.update({k: v['says'] for k, v in known.items() if k != topic and set(v.get('sources', [])) & set(known[topic].get('sources', []))} if not topic.startswith('q-') else {})
+        try:
+            bp = parse_json(budget.ask(BLUEPRINT_MODEL, BP_WRITE, json.dumps({'topic': topic, 'verified facts': dict(list(group.items())[:8]),
+                                                                              'cast': cast, 'recent episodes': recent}, ensure_ascii=False)))
+        except Skip: break
+        if not isinstance(bp, dict): continue
+        bad = blueprint.check(bp, set(known))
+        if bad: print(f"Blueprint on '{topic}' discarded: {bad[0]}"); continue
+        try:
+            ok = parse_json(budget.ask(writer.CHECKER_MODEL if BLUEPRINT_MODEL != writer.CHECKER_MODEL else writer.WRITER_MODEL, BP_CHECK,
+                                       json.dumps({'blueprint': bp, 'verified facts': {f['fact_id']: known[f['fact_id']]['says'] for f in bp['facts']}}, ensure_ascii=False)))
+        except Skip: break
+        if not (isinstance(ok, dict) and ok.get('pass') is True):
+            print(f"Blueprint on '{topic}' not kept by the checker: {str((ok or {}).get('why', ''))[:160]}"); continue
+        bid = f"{bp.get('id', topic)}-{c.now:%Y%m%d%H%M}"
+        if any(v['title'] == bp['title'] for v in saved.values()): continue
+        saved[bid] = {**bp, 'id': bid, 'at': c.now.isoformat(timespec='minutes'), 'topic': topic}
+        recent.append({'title': bp['title'], 'shape': [x['kind'] for x in bp['scenes']]}); made += 1
+        print(f"Blueprint saved: {bid} ({bp['title']}, about {blueprint.seconds(bp):.0f} s).")
+    if made and not c.dry: put_state('blueprints', dict(sorted(saved.items(), key=lambda kv: kv[1].get('at', ''))[-120:]))
+    return 'ran' if made else 'idle'
+
+
 # ---------- 4. cover-line A/B variants ----------
 
 HOOKS = ("You write alternative cover lines for DrawSight carousels (an independent Express Entry information site: not IRCC, not "
@@ -548,7 +613,7 @@ def care_review(c, wk):
 
 # ---------- run ----------
 
-STEPS = (story_fills, surprise_notes, reel_scripts, episodes, hook_variants, care_failures, care_ircc, care_review)
+STEPS = (blueprints, surprise_notes, care_failures, care_ircc, care_review)   # owner, Dec 30: the old Reel and card steps retired
 
 
 def run_all(queue, notes, st, dry=False, now=None, site=SITE, steps=STEPS):
