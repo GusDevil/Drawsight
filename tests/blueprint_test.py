@@ -48,18 +48,21 @@ class ScheduledDay(unittest.TestCase):
         from datetime import datetime
         import json, tempfile
         from pathlib import Path
-        import tools.episodes as ep
+        import episodes as ep
         rows = [{'date': '2026-12-30', 'hour': h, 'episode': e, 'approved': a} for h, e, a in
                 ((9, 'letter', True), (12, 'refresh', True), (13, 'elena', False), (18, 'doors', False), (20, 'clock', True), (21, 'countdown', False))]
         f = Path(tempfile.mkdtemp()) / 'schedule.json'; f.write_text(json.dumps(rows))
-        with mock.patch.object(ep, 'SCHEDULE', f):
+        import gates
+        failed = {f"ep-elena-{ep.key('elena')}": {'approved': False}}   # Elena failed a gate; 6 PM and 9 PM have no verdict yet
+        with mock.patch.object(ep, 'SCHEDULE', f), mock.patch.object(gates, 'store', lambda data=None: failed):
             got = {h: [t[0] for t in ep.posts('site', '', [], datetime(2026, 12, 30, h, 23), platform='instagram')] for h in range(24)}
         self.assertEqual(got[9], ['Video: The 600-point letter'])
         self.assertEqual(got[11], [])   # two hours late: the slot stays empty, nothing old fills it
         self.assertEqual(got[12], ['Video: Refresh. Refresh. Refresh.'])
         self.assertEqual(got[20], ['Video: The 60-day clock'])
-        self.assertEqual(got[13], [])   # not approved yet: the slot stays empty
-        with mock.patch.object(ep, 'SCHEDULE', f):
+        self.assertEqual(got[13], [])   # failed the gates: the slot stays empty
+        self.assertEqual(got[18], ['Video: Which round could invite you?'])   # no verdict yet: the maker renders it and runs the gates
+        with mock.patch.object(ep, 'SCHEDULE', f), mock.patch.object(gates, 'store', lambda data=None: failed):
             self.assertEqual(ep.posts('site', '', [], datetime(2026, 12, 30, 9, 23), platform='telegram'), [])
             self.assertEqual(ep.posts('site', 'Video: The 600-point letter', [], datetime(2026, 12, 30, 9, 40), platform='facebook'), [])
 
@@ -80,3 +83,28 @@ class Review(unittest.TestCase):
         self.assertFalse(review_ok({'pass': False, 'scores': dict.fromkeys(keys, 5)}))                   # a fact problem fails outright
         self.assertFalse(review_ok({'pass': True, 'scores': dict.fromkeys(keys[:10], 5)}))                # every line must be scored
         self.assertFalse(review_ok(None))
+
+
+class Gates(unittest.TestCase):
+    def test_a_video_posts_only_with_every_gate_passed(self):
+        import gates, writer
+        from pathlib import Path
+        import tempfile
+        out = Path(tempfile.mkdtemp()) / 'v.mp4'; out.write_bytes(b'x')
+        props = {'scenes': {'a': {'start': 0, 'end': 1}}, 'qa': {}}
+        good = dict.fromkeys(('goal', 'facts', 'weight', 'hook', 'structure', 'twist', 'story', 'speech', 'layers', 'ending', 'comprehension'), 5)
+        saved = {}
+        def store(data=None):
+            if data is not None: saved.clear(); saved.update(data)
+            return dict(saved)
+        with mock.patch.object(gates, 'store', store), mock.patch.object(gates, 'frames_grid', lambda *a: None):
+            with mock.patch.object(gates, 'ask_script', lambda spec: {'pass': True, 'scores': good}), mock.patch.object(gates, 'ask_frames', lambda g: {'pass': True}):
+                self.assertTrue(gates.review('k1', out, props, spec={}))
+            with mock.patch.object(gates, 'ask_script', lambda spec: {'pass': True, 'scores': good}), mock.patch.object(gates, 'ask_frames', lambda g: {'pass': False, 'problems': ['1: face covered']}):
+                self.assertFalse(gates.review('k2', out, props, spec={}))
+            def skip(*a): raise writer.Skip('no token')
+            with mock.patch.object(gates, 'ask_script', skip), mock.patch.object(gates, 'ask_frames', skip):
+                self.assertFalse(gates.review('k3', out, props, spec={}))                   # never reviewed, no Claude: not approved
+                self.assertTrue(gates.review('k4', out, props, saved_review=good))         # a bank script reviewed earlier: render checks carry it
+            self.assertTrue(gates.approved('k1', saved)); self.assertFalse(gates.approved('k2', saved))
+            with self.assertRaises(ValueError): gates.gate('k2', out, props, 'x')         # a recorded failure never posts

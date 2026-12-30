@@ -88,7 +88,12 @@ Before posting, the render must pass:
 - **Script fails** the checks or the review (section 10): Claude rewrites it with the misses named, at most twice. If it still fails, it is dropped and logged.
 - **Render fails:** re-render once. If it still fails, the slot stays empty and the failure is logged in the run. Never post something weak,
   and never fall back to the old card templates (retired Dec 30).
-- **Not reviewed:** scheduled videos post only when marked approved in content/schedule.json.
+- **Self-approval** (owner, Dec 30: "Yes, set it up"): a video posts when it passes three gates with no person in the loop
+  (tools/gates.py): the scored script review, the render checks, and Claude's frame review of a frame grid. The verdict and every gate
+  result are logged in private machine state ("approvals"). A failed video never posts, and its slot stays empty. A person may also
+  approve a version in content/schedule.json. Without Claude, only bank scripts already reviewed when written can pass, on their
+  render checks; a script that was never reviewed is not approved.
+- **Posting picks it up:** every posting run reads the approvals, so a video approved mid-day posts at its slot's next run.
 
 ## 8. Rhythm
 

@@ -18,7 +18,7 @@ IRCC = 'I R C C'
 def show(lines):
     """Caption text: IRCC as a word, numbers as digits where the voice spells them."""
     swaps = [(IRCC, 'IRCC'), ('N C L C seven', 'NCLC 7'), ('sixty-two', '62'), ('sixty', '60'), ('fifty-nine', '59'), ('eighteen', '18'), ('ten years', '10 years'), ('Day three', 'Day 3'),
-             ('three days', '3 days'), ('six months', '6 months'), ('six hundred', '600'), ('one nineteen', '119'), ('seven nineteen', '719'),
+             ('three days', '3 days'), ('six months', '6 months'), ('six hundred', '600'), ('eighty-eight', '88'), ('thirty days', '30 days'), ('one nineteen', '119'), ('seven nineteen', '719'),
              ('C R S', 'CRS'), ('twenty twenty-seven', '2027'), ('E C A', 'ECA'), ('twenty-five', '25'), ('One. ', '1. '), ('Two. ', '2. '), ('Three. ', '3. '), ('Four. ', '4. '), ('Five. ', '5. '), ('Six. ', '6. '), ('two years', '2 years'), ('five years', '5 years'), ('N C L C', 'NCLC'), ('Three fourteen', '314'), ('Four seventy-six', '476'), ('NCLC seven', 'NCLC 7'), ('four abilities', '4 abilities'), ('Thirty-nine', '39'), ('A hundred', '100'), ('Seven sixty-one', '761'), ('Six seventy-three', '673'), ('six eighty-eight', '688'), ('Six eighty-eight', '688'),
              ('ninety percent', '90%'), ('January fourth to eighth', 'January 4 to 8'), ('four seventy-six', '476'), ('four fourteen', '414'),
              ('three fourteen', '314'), ('twelve months', '12 months'), ('Twelve months', '12 months'), ('three years', '3 years'), ('fifty', '50'), ('twelve', '12')]
@@ -85,13 +85,21 @@ def clock_music(sc, lines):
 LETTER = [
     ('hook', 'One letter just added six hundred points | to her score.', 1.0, 0.6),
     ('meet', 'Meet Rosa. | A cook. | Long shift. | And then, this.', 0.97, 0.4),
-    ('gauge', 'A provincial nomination adds six hundred points | to your C R S score.', 1.0, 0.45),
-    ('gauge', "Rosa's one nineteen | becomes seven nineteen.", 0.98, 0.25),
-    ('province', f'Provinces and territories run their own nominee programs. | {IRCC} suggests asking them to consider you | while you wait in the pool.', 1.02, 0.45),
-    ('bars', "That's why nominee cutoffs look so high. | Here are the last three nominee rounds.", 0.98, 0.6),
+    ('gauge', 'That letter is a provincial nomination. | A province or territory picked her | for its nominee program.', 1.0, 0.45),
+    ('gauge', f'When she accepts it in her Express Entry profile, | {IRCC} adds six hundred points | to her C R S score.', 1.0, 0.3),
+    ('gauge', "Rosa's one nineteen | becomes seven nineteen.", 0.98, 0.3),
+    ('gauge', "Six hundred is the most extra points you can get, | and it's only added once.", 1.0, 0.3),
+    ('how', 'So how do you get one? | There are two ways in.', 1.0, 0.5),
+    ('how', "One. | Check a province or territory's program, | and if you qualify, | apply to one of its Express Entry streams.", 1.0, 0.35),
+    ('how', 'Two. | In your profile, | show interest in one province, | or all of them.', 1.0, 0.35),
+    ('how', "If a province is interested, | it sends a notification of interest to your account. | That's not a nomination yet.", 1.0, 0.3),
+    ('how', 'Once a province nominates you, | you have thirty days | to accept it in your account.', 1.0, 0.3),
+    ('bars', "Now, why nominee cutoffs look so high. | Here are the last three nominee rounds.", 0.98, 0.6),
     ('bars', 'Seven sixty-one in October.', 1.0, 0.25), ('bars', 'Six seventy-three in November.', 1.0, 0.2), ('bars', 'Six eighty-eight in December.', 1.0, 0.2),
-    ('forecast', 'For January fourth to eighth, | we estimate a ninety percent chance | of a nominee round, | around six eighty-eight.', 1.0, 0.5),
+    ('bars', "Every score in a nominee round | already includes the six hundred. | Take it off, | and December's lowest score | was eighty-eight before the nomination.", 1.0, 0.45),
+    ('forecast', "And what's next? | For January fourth to eighth, | we estimate a ninety percent chance | of a nominee round, | around six eighty-eight.", 1.0, 0.5),
     ('forecast', "That's a nominee round. | Not the bar for everyone.", 0.97, 0.25),
+    ('recap', 'So, | a nomination adds six hundred points. | You get one from a province, | two ways. | And nominee cutoffs already include it.', 1.0, 0.45),
     ('ask', 'Did you know a nomination was worth six hundred? | Yes or no, in the comments.', 1.0, 0.45),
     ('outro', "Follow for next week's forecast, | for every round.", 1.0, 0.35),
 ]
@@ -101,9 +109,9 @@ def letter_cues(sc, lines):
     s = lambda k: sc[k]['start']
     c = [(0.0, 'whoosh'), (0.5, 'stamp'), (0.55, 'boom'), (s('meet') + 0.8, 'flip'), (s('gauge') - 0.1, 'whoosh')]
     g = sc['gauge']; c += [(g['start'] + (g['end'] - g['start']) * 0.42, 'riser'), (g['start'] + (g['end'] - g['start']) * 0.55, 'pop')]
-    c += [(s('province') - 0.1, 'whoosh'), (s('province') + 0.6, 'ding'), (s('bars'), 'scratch')]
+    c += [(s('how') - 0.1, 'whoosh'), (s('how') + 0.6, 'ding')] + [(x - 0.15, 'tap') for x in starts(lines, 'how')[1:]] + [(s('bars'), 'scratch')]
     c += [(x - 0.2, 'pop') for x in starts(lines, 'bars')[1:]]
-    c += [(s('forecast') - 0.1, 'whoosh'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
+    c += [(starts(lines, 'bars')[4] + 0.4, 'stamp'), (s('forecast') - 0.1, 'whoosh'), (s('recap') - 0.1, 'whoosh'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
     return sorted(c)
 
 
@@ -307,12 +315,20 @@ FR = {
               "Quel document vous a pris le plus de temps? Dites-le-nous en commentaire.",
               "Enregistrez cette vidéo pour votre jour 60. Et suivez-nous pour être prêt avant qu'il arrive."],
     'letter': ["Une lettre vient d'ajouter 600 points à sa note.", "Voici Rosa. Cuisinière. Longue journée. Et puis, ceci.",
-               "Une nomination provinciale ajoute 600 points à votre note SCG.", "Les 119 points de Rosa deviennent 719.",
-               "Les provinces et les territoires ont leurs propres programmes des candidats. IRCC suggère de leur demander de vous considérer pendant que vous êtes dans le bassin.",
-               "Voilà pourquoi les notes limites des rondes des candidats des provinces semblent si élevées. Voici les trois dernières.",
+               "Cette lettre est une nomination provinciale. Une province ou un territoire l'a choisie pour son programme des candidats.",
+               "Quand elle l'accepte dans son profil Entrée express, IRCC ajoute 600 points à sa note SCG.", "Les 119 points de Rosa deviennent 719.",
+               "600, c'est le maximum de points supplémentaires, et ils ne sont ajoutés qu'une seule fois.",
+               "Alors, comment en obtenir une? Il y a deux façons.",
+               "Un. Consultez le programme d'une province ou d'un territoire, et si vous êtes admissible, présentez une demande à l'un de ses volets Entrée express.",
+               "Deux. Dans votre profil, indiquez votre intérêt pour une province, ou pour toutes.",
+               "Si une province est intéressée, elle envoie une notification d'intérêt à votre compte. Ce n'est pas encore une nomination.",
+               "Une fois qu'une province vous nomme, vous avez 30 jours pour l'accepter dans votre compte.",
+               "Maintenant, pourquoi les notes limites des rondes des candidats des provinces semblent si élevées. Voici les trois dernières.",
                "761 en octobre.", "673 en novembre.", "688 en décembre.",
-               "Du 4 au 8 janvier, nous estimons une probabilité de 90 % d'une ronde des candidats des provinces, autour de 688.",
+               "Chaque note dans une ronde des candidats des provinces inclut déjà les 600 points. Enlevez-les, et la note la plus basse de décembre était de 88 avant la nomination.",
+               "Et ensuite? Du 4 au 8 janvier, nous estimons une probabilité de 90 % d'une ronde des candidats des provinces, autour de 688.",
                "C'est une ronde des candidats des provinces. Ce n'est pas la barre pour tout le monde.",
+               "Donc, une nomination ajoute 600 points. On l'obtient d'une province, de deux façons. Et les notes limites des rondes des candidats l'incluent déjà.",
                "Saviez-vous qu'une nomination valait 600 points? Oui ou non, en commentaire.",
                "Suivez-nous pour les prévisions de la semaine prochaine, pour chaque ronde."],
     'refresh': ["Actualiser. Actualiser. Allez, encore une fois.", "Une heure du matin. La même page que la dernière fois. Rien de nouveau.",
@@ -353,7 +369,7 @@ FR = {
 
 # what each episode posts with: the title (its tag), the caption (no links: Instagram; Facebook's link goes in the first comment)
 POST = {
-    'letter': ('The 600-point letter', "One letter, plus 600 points.\nWhy nominee cutoffs look so high, and our estimate for Jan 4 to 8.\nDid you know a nomination was worth 600? Yes or no below.", 'forecasts.html'),
+    'letter': ('The 600-point letter', "One letter, plus 600 points.\nWhat a provincial nomination is, the 2 ways to get one, why nominee cutoffs look so high, and our estimate for Jan 4 to 8.\nDid you know a nomination was worth 600? Yes or no below.", 'forecasts.html'),
     'refresh': ('Refresh. Refresh. Refresh.', "Refreshing the rounds page again?\nWhat each line of a round means, and the one that matters for you.\nBe honest: how many times did you refresh last round?", 'explore.html'),
     'elena': ('Meet Elena. CRS 414.', "Meet Elena, a teacher with a CRS of 414.\nWhere her points come from, and the French what-if that takes her to 476, worked out from IRCC's tables.\nWhat's your score? Above or below 476?", 'calculator.html'),
     'doors': ('Which round could invite you?', "There's more than one way to get invited.\nIRCC's 3 programs, 3 kinds of rounds and 10 categories, door by door.\nWhich door is yours? Comment your category.", 'express-entry-programs.html'),
@@ -394,6 +410,7 @@ def video(name):
         start = time.monotonic()
         try:
             props = main(name, out.with_suffix('.part.mp4'))
+            out.with_suffix('.props.json').write_text(json.dumps({'scenes': props['scenes'], 'qa': props.get('qa')}))
             out.with_suffix('.srt').write_text(mr.srt(props['captions']))
             out.with_suffix('.fr.srt').write_text(srt_fr(name, props['lines']))
             out.with_suffix('.fr.txt').write_text('En français : ' + ' '.join(FR[name]))
@@ -402,8 +419,23 @@ def video(name):
             raise ValueError(f'{name}: not made ({type(e).__name__}: {str(e)[:200]})') from None
         finally:
             mr.spent(time.monotonic() - start)
+    if not approved_row(name):   # self-approval (owner, Dec 30): the gates decide, unless a person approved this version in the schedule
+        import gates; gates.gate(f'ep-{name}-{key(name)}', out, None, POST[name][0], spec=spec(name))
     mr.LAST_SRT, mr.LAST_SRT_FR, mr.LAST_FR = ((out.with_suffix(x).read_text() if out.with_suffix(x).is_file() else None) for x in ('.srt', '.fr.srt', '.fr.txt'))
     return {'video': out.read_bytes(), 'ai_voice': True}
+
+
+def spec(name):
+    """The episode as the script review reads it: its spoken lines in order, by scene, with the caption and legal lines."""
+    e = EPISODES[name]
+    return {'title': POST[name][0], 'scenes': [{'scene': sc, 'say': text.replace(' | ', ' ')} for sc, text, *_ in e['lines']],
+            'caption': POST[name][1], 'legal': e['legal'], 'ask': next((t for sc, t, *_ in e['lines'] if sc == 'ask'), ''),
+            'follow': next((t for sc, t, *_ in e['lines'] if sc == 'outro'), '')}
+
+
+def approved_row(name):
+    try: return any(r.get('episode') == name and r.get('approved') for r in json.loads(SCHEDULE.read_text()))
+    except (OSError, ValueError): return False
 
 
 def scheduled(now):
@@ -411,7 +443,8 @@ def scheduled(now):
     try: rows = json.loads(SCHEDULE.read_text())
     except (OSError, ValueError): return []
     # only rows marked approved post (each version passes review first); an unapproved slot stays empty, and still counts as the day's slot
-    return sorted((r['hour'], r['episode'] if r.get('approved') else None) for r in rows if r.get('date') == now.date().isoformat() and r.get('episode') in EPISODES)
+    # a row posts once a person approved it here, or once the machine's gates approve its render (tools/gates.py); otherwise the slot stays empty
+    return sorted((r['hour'], r['episode']) for r in rows if r.get('date') == now.date().isoformat() and r.get('episode') in EPISODES)
 
 
 def posts(site, posted, entries, now, text='message', when='created_time', platform='facebook'):
@@ -419,13 +452,15 @@ def posts(site, posted, entries, now, text='message', when='created_time', platf
     try:
         if platform not in ('facebook', 'instagram', 'youtube'): return []
         from facebook_post import HOME
-        day = scheduled(now)
+        import gates
+        day, approvals = scheduled(now), gates.store()
         for i, (hour, name) in enumerate(day):
-            if name is None: continue
             title, cap, link = POST[name]
             nxt = day[i + 1][0] if i + 1 < len(day) else 24
             # its own slot only (a late run within the hour after still counts); a slot missed or not ready stays empty
             if not hour <= now.hour < min(nxt, hour + 2) or f'Video: {title}' in posted: continue
+            rec = approvals.get(f'ep-{name}-{key(name)}')
+            if not approved_row(name) and rec and not rec.get('approved'): continue   # failed a gate: the slot stays empty
             return [(f'Video: {title}', cap + '\n\n' + legal_caption(EPISODES[name]['legal']), lambda name=name: video(name), HOME + link)]
         return []
     except Exception as e:
