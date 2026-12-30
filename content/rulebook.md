@@ -3,6 +3,9 @@
 **Rule 1, in the owner's words (Dec 30, 2026): "No half baked low effort content that doesn't meet our high standards and expectations."**
 An empty slot is always better than a weak post. Every check below exists to enforce this. When in doubt, don't post.
 
+**Rule 2, in the owner's words (Dec 30, 2026): "We never just skim through information or topic we provide detailed structure information integrated and packaged with our in our content and stories by the best storyteller to live ever."**
+No topic is ever skimmed. Detailed, structured information is woven into the story: the story carries the facts, it never replaces them.
+
 This is the machine's standard for every video it makes, written so it runs well with nobody watching. The owner set it on Dec 29-30, 2026.
 Claude reads all of it when it writes or checks a script (tools/claude_steps.py: blueprints). The renderer reads the limits below and enforces
 them on every render (tools/episode.py, tools/blueprint.py). A script or render that breaks a hard rule is refused. It is never posted "close enough".
