@@ -17,7 +17,7 @@ IRCC = 'I R C C'
 
 def show(lines):
     """Caption text: IRCC as a word, numbers as digits where the voice spells them."""
-    swaps = [(IRCC, 'IRCC'), ('sixty-two', '62'), ('sixty', '60'), ('fifty-nine', '59'), ('eighteen', '18'), ('ten years', '10 years'), ('Day three', 'Day 3'),
+    swaps = [(IRCC, 'IRCC'), ('N C L C seven', 'NCLC 7'), ('sixty-two', '62'), ('sixty', '60'), ('fifty-nine', '59'), ('eighteen', '18'), ('ten years', '10 years'), ('Day three', 'Day 3'),
              ('three days', '3 days'), ('six months', '6 months'), ('six hundred', '600'), ('one nineteen', '119'), ('seven nineteen', '719'),
              ('C R S', 'CRS'), ('twenty twenty-seven', '2027'), ('E C A', 'ECA'), ('twenty-five', '25'), ('One. ', '1. '), ('Two. ', '2. '), ('Three. ', '3. '), ('Four. ', '4. '), ('Five. ', '5. '), ('Six. ', '6. '), ('two years', '2 years'), ('five years', '5 years'), ('N C L C', 'NCLC'), ('Three fourteen', '314'), ('Four seventy-six', '476'), ('NCLC seven', 'NCLC 7'), ('four abilities', '4 abilities'), ('Thirty-nine', '39'), ('A hundred', '100'), ('Seven sixty-one', '761'), ('Six seventy-three', '673'), ('six eighty-eight', '688'), ('Six eighty-eight', '688'),
              ('ninety percent', '90%'), ('January fourth to eighth', 'January 4 to 8'), ('four seventy-six', '476'), ('four fourteen', '414'),
