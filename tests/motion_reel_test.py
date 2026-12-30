@@ -490,3 +490,13 @@ class FrenchUnder(unittest.TestCase):
         self.assertEqual(' '.join(c['fr'] for c in caps), fr)
         self.assertTrue(all(c['end'] - c['start'] <= m.BEAT + 1e-6 for c in caps))
         self.assertNotIn('fr', m.chunks('No French here.', 0, 2.0)[0])
+
+
+class French(unittest.TestCase):
+    def test_every_french_line_keeps_the_english_numbers_and_every_pool_moment_line_has_french(self):
+        import re, relatable
+        num = lambda t: sorted(re.findall(r'\d+', re.sub(r'(?<=\d)[ ,\u202f](?=\d{3}\b)', '', t)))
+        for en, fr in m.FRENCH.items(): self.assertEqual(num(en), num(fr), en)
+        for s in relatable.scripts(static=True):
+            for h in s['hooks']:
+                for x in relatable.sentences(s, h): self.assertIn(x['show'], m.FRENCH, x['show'])
