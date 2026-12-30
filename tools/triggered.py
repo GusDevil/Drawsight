@@ -47,10 +47,18 @@ def words(n):
     return f"{head} {ONES[h]} hundred" + (f' {two(rest)}' if rest else '') if h else f'{head} and {two(r)}'
 
 
+def count(n):
+    """A count of people: 717 'seven hundred seventeen' (a score stays 'six eighty-eight')."""
+    n = int(n)
+    if 100 <= n < 1000 and n % 100:
+        h, r = divmod(n, 100); return f'{ONES[h]} hundred {words(r)}'
+    return words(n)
+
+
 def amount(n):
     """A count as said in a sentence: 234,258 'about two hundred thirty-four thousand'; under 10,000 exactly."""
     n = int(n)
-    if n < 10000: return words(n)
+    if n < 10000: return count(n)
     t = round(n / 1000)
     h, r = divmod(t, 100)
     return 'about ' + ((f'{ONES[h]} hundred ' if h else '') + (words(r) if r else '')).strip() + ' thousand'
@@ -71,6 +79,37 @@ def day(iso):
     return date.fromisoformat(iso[:10]).strftime('%b %-d, %Y')
 
 
+ORD = ('first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth '
+       'seventeenth eighteenth nineteenth twentieth').split()
+
+
+def nth(n):
+    """5 'fifth', 23 'twenty-third', 30 'thirtieth'."""
+    if n <= 20: return ORD[n - 1]
+    t, r = divmod(n, 10)
+    return (TENS[t - 2][:-1] + 'ieth') if r == 0 else f'{TENS[t - 2]}-{ORD[r - 1]}'
+
+
+def day_say(iso):
+    """'2026-12-13' as Pin says it: 'December thirteenth'."""
+    d = date.fromisoformat(iso[:10]); return f"{d.strftime('%B')} {nth(d.day)}"
+
+
+def et_say(stamp):
+    """IRCC's UTC stamp as Pin says it, in Toronto time: 'December seventh, six fourteen in the morning, Eastern'."""
+    d = datetime.fromisoformat(stamp.replace('Z', '+00:00').replace(' ', 'T'))
+    d = (d.replace(tzinfo=timezone.utc) if d.tzinfo is None else d).astimezone(ET)
+    h = d.hour % 12 or 12
+    m = '' if d.minute == 0 else f' oh {ONES[d.minute]}' if d.minute < 10 else f' {words(d.minute)}'
+    part = 'in the morning' if d.hour < 12 else 'in the afternoon' if d.hour < 18 else 'in the evening'
+    return f"{d.strftime('%B')} {nth(d.day)}, {ONES[h]}{m} {part}, Eastern"
+
+
+def band_say(b):
+    """'501-600' as said: 'five oh one and six hundred'."""
+    lo, hi = b.split('-'); return f'{words(lo)} and {words(hi)}'
+
+
 def L(say, show=None, pause=0.3):
     return {'say': say, **({'show': show} if show else {}), 'pause': pause}
 
@@ -86,9 +125,10 @@ def round_bp(r, rounds, when=None):
     hook = pick(r['n'] + 1, [
         (['Round', str(r['n']), 'just', 'landed.'], [3], f"Round {words(r['n'])} just landed. | Here's what it says."),
         ([str(r['cutoff']), 'was', 'the', 'line.'], [0], f"{words(r['cutoff']).capitalize()} was the line this time. | Here's what that means."),
-        ([f"{r['size']:,}", 'invited.'], [0], f"{words(r['size']).capitalize()} people were just invited. | Here's who, and how."),
+        ([f"{r['size']:,}", 'invited.'], [0], f"{count(r['size']).capitalize()} people were just invited. | Here's who, and how."),
     ])
     when = when or (et(r['when']) if r.get('when') else day(r['date']))
+    when_say = et_say(r['when']) if r.get('when') else day_say(r['date'])
     scenes = [
         {'id': 's1', 'kind': 'hook', 'setting': v[0], 'words': hook[0], 'gold': hook[1], 'big': str(r['cutoff']), 'prop': 'phone',
          'phone_title': 'Rounds of invitations', 'lines': [L(hook[2], pause=0.5)]},
@@ -98,9 +138,9 @@ def round_bp(r, rounds, when=None):
             {'label': 'Date and time', 'line': when}, {'label': 'Invitations', 'line': f"{r['size']:,}"},
             {'label': 'Lowest score invited', 'line': f"CRS {r['cutoff']}"}] + ([{'label': 'Tie-breaking rule', 'line': et(r['tie'])}] if r.get('tie') else []),
          'lines': [L('Four lines matter.', pause=0.4),
-                   L(f"When it happened. | {when.replace(' ET', ' Eastern').replace('AM', 'A M').replace('PM', 'P M')}.", f'When it happened. | {when}.'),
-                   L(f"How many were invited. | {words(r['size'])}.", f"How many were invited. | {r['size']:,}."),
-                   L(f"And the lowest score invited. | {words(r['cutoff'])}. | The C R S score of the last person in.",
+                   L(f"When it happened. | {when_say}.", f'When it happened. | {when}.'),
+                   L(f"How many were invited. | {count(r['size']).capitalize()}.", f"How many were invited. | {r['size']:,}."),
+                   L(f"And the lowest score invited. | {words(r['cutoff']).capitalize()}. | The C R S score of the last person in.",
                      f"And the lowest score invited. | {r['cutoff']}. | The CRS score of the last person in.")]},
         {'id': 's4', 'kind': 'reset', 'words': ['Only', 'if', "you're", 'in', 'it.'], 'gold': [0], 'tone': 'spot',
          'lines': [L(f"But here's the part people miss. | This was a {name} round. | It only invites people who qualify for it.", pause=0.5)]},
@@ -108,7 +148,7 @@ def round_bp(r, rounds, when=None):
     if same:
         scenes.append({'id': 's5', 'kind': 'bars', 'title': f'{name}: the last three', 'items': [
             {'value': x['cutoff'], 'label': str(x['cutoff']), 'sub': day(x['date'])[:-6]} for x in same + [r]],
-            'lines': [L('Compared with the last two like it:', pause=0.4)] + [L(f"{words(x['cutoff'])} on {day(x['date'])[:-6]}.", f"{x['cutoff']} on {day(x['date'])[:-6]}.", 0.2) for x in same + [r]]})
+            'lines': [L('Compared with the last two like it:', pause=0.4)] + [L(f"{words(x['cutoff'])} on {day_say(x['date'])}.", f"{x['cutoff']} on {day(x['date'])[:-6]}.", 0.2) for x in same + [r]]})
     scenes.append({'id': 's6', 'kind': 'cards', 'title': 'What it means for you', 'items': [
         {'label': 'In this group?', 'line': 'Compare your score with its lowest score'}, {'label': 'Not in it?', 'line': 'This cutoff is not your bar'}],
         'lines': [L(f"So, | if you qualify for {name}, | compare your score with {words(r['cutoff'])}.", f"So, | if you qualify for {name}, | compare your score with {r['cutoff']}."),
@@ -137,12 +177,12 @@ def pool_bp(pool):
         {'id': 's2', 'kind': 'character', 'setting': v[0], 'cast': v[1], 'name': v[2], 'face': 'calm', 'pin_mood': 'happy', 'pin_pose': 'point',
          'lines': [L(f"{v[2]} wants to know | how many sit near her score. | Here's where they all are.")]},
         {'id': 's3', 'kind': 'bars', 'title': f"CRS bands · {day(a['asof'])[:-6]}", 'items': [{'value': n, 'label': b, 'sub': f'{n:,}'} for b, n in top],
-         'lines': [L(f"I R C C publishes this with each round. | The snapshot from {day(a['asof'])}.", f"IRCC publishes this with each round. | The snapshot from {day(a['asof'])}.", 0.4)] +
-                  [L(f"{amount(n)} | between {b.replace('-', ' and ')}.", f"{n:,} | between {b.replace('-', ' and ')}.", 0.2) for b, n in top[:2]]},
+         'lines': [L(f"I R C C publishes this with each round. | The snapshot from {day_say(a['asof'])}.", f"IRCC publishes this with each round. | The snapshot from {day(a['asof'])}.", 0.4)] +
+                  [L(f"{amount(n).capitalize()} | between {band_say(b)}.", f"{n:,} | between {b.replace('-', ' and ')}.", 0.2) for b, n in top[:2]]},
         {'id': 's4', 'kind': 'reset', 'words': ['Bands', 'move', 'every', 'week.'], 'gold': [1], 'tone': 'spot',
          'lines': [L("But a band isn't a queue. | New profiles join, | and invited ones leave, | every week.", pause=0.5)]},
         {'id': 's4b', 'kind': 'bars', 'title': 'Near the top', 'items': [{'value': n, 'label': b, 'sub': f'{n:,}'} for b, n in top],
-         'lines': [L(f"And {amount(top[2][1])} | between {top[2][0].replace('-', ' and ')}.", f"And {top[2][1]:,} | between {top[2][0].replace('-', ' and ')}.", 0.3)] + lines_moved},
+         'lines': [L(f"And {amount(top[2][1])} | between {band_say(top[2][0])}.", f"And {top[2][1]:,} | between {top[2][0].replace('-', ' and ')}.", 0.3)] + lines_moved},
         {'id': 's5', 'kind': 'cards', 'title': 'Reading it for you', 'items': [
             {'label': 'Find your band', 'line': 'Your CRS score sits in one of these bands'}, {'label': 'Above you', 'line': 'Everyone in higher bands is ahead in general rounds'}],
          'lines': [L('To read it for yourself, | find the band your score is in.'), L('In a general round, | everyone in the bands above you | ranks ahead of you.')]},
@@ -164,7 +204,7 @@ def news_bp(item):
         {'id': 's2', 'kind': 'character', 'setting': v[0], 'cast': v[1], 'name': v[2], 'face': 'calm', 'prop': 'phone', 'pin_mood': 'happy', 'pin_pose': 'point',
          'lines': [L(f"{v[2]} saw the headline, | and wants to know what it means.")]},
         {'id': 's3', 'kind': 'quote', 'quote': item['title'][:118], 'source': f"IRCC, {day(item['date'])}",
-         'lines': [L(f"The official title. | Posted on {day(item['date'])}.", pause=0.4)]},
+         'lines': [L(f"The official title. | Posted on {day_say(item['date'])}.", f"The official title. | Posted on {day(item['date'])}.", 0.4)]},
         {'id': 's4', 'kind': 'reset', 'words': ['What', 'it', 'says.'], 'gold': [2], 'tone': 'spot', 'lines': [L(item['say_line'], item['line'], 0.5)]},
         {'id': 's5', 'kind': 'cards', 'title': 'Who it affects', 'items': [{'label': 'Who', 'line': item['who'][:52]}, {'label': 'Read it in full', 'line': 'The notice is in the first comment'}],
          'lines': [L(item['say_who'], item['who']), L('Read the full notice before you act on it.')]},

@@ -19,7 +19,7 @@ def show(lines):
     """Caption text: IRCC as a word, numbers as digits where the voice spells them."""
     swaps = [(IRCC, 'IRCC'), ('N C L C seven', 'NCLC 7'), ('sixty-two', '62'), ('sixty', '60'), ('fifty-nine', '59'), ('eighteen', '18'), ('ten years', '10 years'), ('Day three', 'Day 3'),
              ('three days', '3 days'), ('six months', '6 months'), ('six hundred', '600'), ('eighty-eight', '88'), ('five ninety-three', '593'), ('seven eighty-three', '783'), ('thirty days', '30 days'), ('one nineteen', '119'), ('seven nineteen', '719'),
-             ('C R S', 'CRS'), ('twenty twenty-seven', '2027'), ('E C A', 'ECA'), ('twenty-five', '25'), ('One. ', '1. '), ('Two. ', '2. '), ('Three. ', '3. '), ('Four. ', '4. '), ('Five. ', '5. '), ('Six. ', '6. '), ('two years', '2 years'), ('five years', '5 years'), ('N C L C', 'NCLC'), ('Three fourteen', '314'), ('Four seventy-six', '476'), ('NCLC seven', 'NCLC 7'), ('four abilities', '4 abilities'), ('Thirty-nine', '39'), ('A hundred', '100'), ('Seven sixty-one', '761'), ('Seven hundred seventeen', '717'), ('December seventh', 'December 7'), ('six fourteen in the morning, Eastern', '6:14 AM ET'), ('October ninth', 'Oct 9'), ('one forty-one in the afternoon', '1:41 PM ET'), ('Six seventy-three', '673'), ('six eighty-eight', '688'), ('Six eighty-eight', '688'),
+             ('C R S', 'CRS'), ('twenty twenty-seven', '2027'), ('E C A', 'ECA'), ('twenty-five', '25'), ('One. ', '1. '), ('Two. ', '2. '), ('Three. ', '3. '), ('Four. ', '4. '), ('Five. ', '5. '), ('Six. ', '6. '), ('two years', '2 years'), ('five years', '5 years'), ('N C L C', 'NCLC'), ('Three fourteen', '314'), ('Fifty-five', '55'), ('twenty-nine', '29'), ('A hundred thirty-five', '135'), ('thirty-one', '31'), ('C L B nine', 'CLB 9'), ('A hundred twenty-four', '124'), ('three fourteen', '314'), ('Four fourteen', '414'), ('five years', '5 years'), ('three or more years', '3 or more years'), ('three points', '3 points'), ('Twelve.', '12.'), ('fifty more', '50 more'), ('Fifty for', '50 for'), ('A hundred.', '100.'), ('plus a hundred', 'plus 100'), ('N C L C seven in all four', 'NCLC 7 in all 4'), ('Four seventy-six', '476'), ('NCLC seven', 'NCLC 7'), ('four abilities', '4 abilities'), ('Thirty-nine', '39'), ('A hundred', '100'), ('Seven sixty-one', '761'), ('Six thousand', '6,000'), ('December ninth', 'December 9'), ('six twenty-eight in the morning, Eastern', '6:28 AM ET'), ('Five fifty', '550'), ('November thirtieth', 'Nov 30'), ('two fifty-eight in the morning', '2:58 AM ET'), ('four fifty-seven', '457'), ('six eighty-eight', '688'), ('six hundred', '600'), ('Six seventy-three', '673'), ('six eighty-eight', '688'), ('Six eighty-eight', '688'),
              ('ninety percent', '90%'), ('January fourth to eighth', 'January 4 to 8'), ('four seventy-six', '476'), ('four fourteen', '414'),
              ('three fourteen', '314'), ('twelve months', '12 months'), ('Twelve months', '12 months'), ('three years', '3 years'), ('fifty', '50'), ('twelve', '12')]
     swaps.sort(key=lambda ab: -len(ab[0]))   # longest first: 'Seven sixty-one' before 'sixty'
@@ -138,25 +138,30 @@ def letter_data(sc, lines):
 
 
 # ---------------------------------------------------------------- 12 PM: Refresh (Luc)
-# IRCC's round 457, as its rounds data lists it (ee_rounds_123_en.json, read Dec 29, 2026)
-R457 = {'round': 'Round 457 · Provincial Nominee Program', 'fields': [
-    {'label': 'Date and time', 'value': 'Dec 7, 2026, 6:14 AM ET', 'means': 'When the round happened'},   # 11:14:56 UTC; Toronto is UTC-5 in December
-    {'label': 'Invitations', 'value': '717', 'means': 'How many people were invited'},
-    {'label': 'Lowest score invited', 'value': 'CRS 688', 'means': 'The score of the last person invited'},
-    {'label': 'Tie-breaking rule', 'value': 'Oct 9, 2026, 1:41 PM ET', 'means': 'At 688, profiles submitted before this'},   # 17:41:43 UTC; UTC-4 in October (daylight time)
+# IRCC's round 458, as its rounds data lists it (ee_rounds_123_en.json, read Dec 30, 2026); round 457 is chapter 2's contrast
+R458 = {'round': 'Round 458 · Canadian Experience Class', 'fields': [
+    {'label': 'Date and time', 'value': 'Dec 9, 2026, 6:28 AM ET', 'means': 'When the round happened'},   # 11:28:27 UTC; Toronto is UTC-5
+    {'label': 'Invitations', 'value': '6,000', 'means': 'How many people were invited'},
+    {'label': 'Lowest score invited', 'value': 'CRS 550', 'means': 'The score of the last person invited'},
+    {'label': 'Rank needed', 'value': 'Your place in the pool', 'means': 'Useful when scores are tied or bunched'},
+    {'label': 'Tie-breaking rule', 'value': 'Nov 30, 2026, 2:58 AM ET', 'means': 'At 550, profiles submitted before this'},   # 07:58:29 UTC, UTC-5
 ]}
 REFRESH = [
     ('hook', 'Refresh. | Refresh. | Okay, one more.', 1.0, 0.4),
     ('luc', 'One in the morning. | Same page as last time. | Nothing new.', 0.97, 0.45),
     ('wall', "Then a round lands, | and it's a wall of numbers. | Let's read one together.", 1.0, 0.5),
-    ('fields', 'Date and time. | When the round happened. | This one, December seventh, | six fourteen in the morning, Eastern.', 1.0, 0.5),
-    ('fields', 'Invitations. | How many people were invited. | Seven hundred seventeen.', 1.0, 0.3),
-    ('fields', "Lowest score invited. | The C R S score of the last person invited. | Six eighty-eight. | That's the number you'd compare with your score.", 1.0, 0.3),
-    ('fields', 'And the tie-breaking rule. | If several people had that lowest score, | the ones who submitted their profile earliest | were invited first. | Here, before October ninth, | one forty-one in the afternoon.', 1.0, 0.3),
+    ('fields', 'Date and time. | When the round happened. | This one, a Canadian Experience Class round, | December ninth, | six twenty-eight in the morning, Eastern.', 1.0, 0.5),
+    ('fields', 'Invitations. | How many people were invited. | Six thousand.', 1.0, 0.3),
+    ('fields', "Lowest score invited. | The C R S score of the last person invited. | Five fifty. | That's the number you'd compare with your score.", 1.0, 0.3),
+    ('fields', 'Rank needed. | Your place in the pool, against everyone else. | It helps when many scores are tied or bunched together.', 1.0, 0.3),
+    ('fields', 'And the tie-breaking rule. | If more than one person has the lowest score, | the cut-off is based on the date and time | they submitted their profile. | Here, before November thirtieth, | two fifty-eight in the morning.', 1.0, 0.3),
     ('compare', "Now, the line that matters for you. | Your score, against the lowest score invited, | but only in rounds you can be invited in.", 1.0, 0.55),
-    ('compare', "This was a Provincial Nominee Program round. | Its scores include the six hundred nomination points, | so it's only your bar | if you have a nomination.", 1.0, 0.3),
+    ('compare', 'Two days earlier, | round four fifty-seven was a Provincial Nominee Program round. | Its lowest score was six eighty-eight, | because it includes the six hundred nomination points. | So that one only counts | if you have a nomination.', 1.0, 0.3),
     ('compare', "A category round works the same way. | It only counts | if you're in that category.", 1.0, 0.3),
-    ('compare', 'So instead of refreshing, | note the rounds you can be invited in, | and compare your score with theirs.', 1.0, 0.3),
+    ('todo', f"So, what do you do with it? | First, find which programs and categories you qualify for. | {IRCC}'s category pages list what each one asks for.", 1.0, 0.5),
+    ('todo', "If your score was at or above the lowest score, | in a round you qualify for, | check your account. | That's where an invitation would be.", 1.0, 0.3),
+    ('todo', "If you're below it, | the gap is how many points you need. | We cover ways to close it in other videos.", 1.0, 0.3),
+    ('recap', "So: read the lowest score. | Check it's a round you qualify for. | Then compare, | instead of refreshing.", 0.98, 0.4),
     ('ask', 'Be honest. | How many times did you refresh last round?', 1.0, 0.45),
     ('outro', 'Follow, | and put the phone down. | We post every round for you.', 1.0, 0.35),
 ]
@@ -167,7 +172,7 @@ def refresh_cues(sc, lines):
     c = [(0.0, 'tap'), (0.55, 'tap'), (1.1, 'tap'), (s('luc') - 0.1, 'whoosh'), (s('luc') + 1.0, 'cricket'), (s('luc') + 2.4, 'cricket'),
          (s('wall') + 0.3, 'boom'), (s('wall') + 0.35, 'notif'), (s('fields') - 0.1, 'whoosh')]
     c += [(x - 0.25, 'check') for x in starts(lines, 'fields')]
-    c += [(s('compare') - 0.05, 'whoosh'), (s('compare') + 0.8, 'pop'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
+    c += [(s('compare') - 0.05, 'whoosh'), (s('compare') + 0.8, 'pop'), (s('todo') - 0.05, 'whoosh'), (s('recap') + 0.1, 'ding'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
     return sorted(c)
 
 
@@ -181,13 +186,18 @@ def refresh_music(sc, lines):
 # language (12) + 50 additional points with English at CLB 5+ (CRS criteria, modified 2026-11-03) = 476
 ELENA = [
     ('hook', 'Meet Elena. | Her score, | four fourteen.', 0.97, 0.5),
-    ('meet', "She's a teacher. | Thirty-nine, | with a master's | and strong English. | Here's where her points come from.", 1.0, 0.4),
-    ('blocks', 'Three fourteen | from her age, education and language.', 1.0, 0.45),
-    ('blocks', 'A hundred more | from how her education, language and work abroad combine.', 1.02, 0.25),
-    ('category', f"Teachers are on {IRCC}'s education list. | Education rounds ask for | twelve months of full-time work | in a listed job, | in the past three years.", 1.02, 0.55),
-    ('whatif', 'Now, the what-if. | If Elena reached N C L C seven in French, | in all four abilities, | she\'d get twelve points for a second language, | plus fifty | for strong French and English together.', 1.0, 0.5),
+    ('meet', "She's a teacher. | Thirty-nine, | single, | with a master's, | strong English, | and five years of work abroad. | Here's exactly where her points come from.", 1.0, 0.4),
+    ('blocks', 'First, her core points. | Fifty-five for her age. | They drop each year after twenty-nine.', 1.0, 0.45),
+    ('blocks', "A hundred thirty-five for her master's degree.", 1.0, 0.25),
+    ('blocks', 'And thirty-one for each of her four English abilities, | at C L B nine. | A hundred twenty-four.', 1.0, 0.25),
+    ('blocks', 'Together, | three fourteen.', 1.0, 0.25),
+    ('blocks', "Then, skill transferability. | Fifty for strong English with a master's. | Fifty for strong English with three or more years of work abroad. | That's the most this part can give. | A hundred.", 1.0, 0.4),
+    ('blocks', 'Three fourteen, plus a hundred. | Four fourteen.', 0.98, 0.25),
+    ('category', f"She's also a secondary school teacher. | That job is on {IRCC}'s education list. | Education rounds ask for | twelve months of full-time work | in a listed job, | in the past three years. | So her first step is to check her job is on the list.", 1.0, 0.55),
+    ('whatif', "Now, the what-if. | If Elena reached N C L C seven in French, | in all four abilities, | she'd get three points per ability for a second language. | Twelve.", 1.0, 0.5),
+    ('whatif', 'Plus fifty more, | for strong French and English together.', 1.0, 0.3),
     ('payoff', 'Four seventy-six.', 0.92, 0.45),
-    ('payoff', "That's sixty-two more points, | from one language.", 0.98, 0.35),
+    ('payoff', "That's sixty-two more points, | from one language. | And N C L C seven in all four abilities | is also what French category rounds ask for.", 0.98, 0.35),
     ('ask', "What's your score? | Comment it. | Are you above or below four seventy-six?", 1.0, 0.5),
     ('outro', "Follow for more score breakdowns | like Elena's.", 1.0, 0.35),
 ]
@@ -291,8 +301,8 @@ EPISODES = {
                   legal=legal('IRCC, canada.ca (category-based selection)', example='Daniel', check=True)),
     'elena': dict(comp='ElenaOne', lines=ELENA, cues=elena_cues, mood='calm:4', music_shape=elena_music,
                   legal=legal(example='Elena')),
-    'refresh': dict(comp='RefreshTwelve', lines=REFRESH, cues=refresh_cues, mood='calm:2', music_shape=refresh_music, extra=lambda sc, lines: {'data': R457},
-                    legal=legal('IRCC, canada.ca (round 457)', example='Luc')),
+    'refresh': dict(comp='RefreshTwelve', lines=REFRESH, cues=refresh_cues, mood='calm:2', music_shape=refresh_music, extra=lambda sc, lines: {'data': R458},
+                    legal=legal('IRCC, canada.ca (rounds 457 and 458)', example='Luc')),
     'letter': dict(comp='LetterNine', lines=LETTER, cues=letter_cues, mood='upbeat:4', music_shape=letter_music, extra=letter_data,
                    legal=legal(example='Rosa', estimate=True)),
     'clock': dict(comp='ClockSixty', lines=CLOCK, cues=clock_cues, mood='building:2', music_shape=clock_music,
@@ -341,22 +351,31 @@ FR = {
                "Suivez-nous pour les prévisions de la semaine prochaine, pour chaque ronde."],
     'refresh': ["Actualiser. Actualiser. Allez, encore une fois.", "Une heure du matin. La même page que la dernière fois. Rien de nouveau.",
                 "Puis une ronde arrive, et c'est un mur de chiffres. Lisons-en une ensemble.",
-                "Date et heure. Quand la ronde a eu lieu. Celle-ci : le 7 décembre, à 6 h 14, heure de l'Est.",
-                "Invitations. Combien de personnes ont été invitées. 717.",
-                "Note la plus basse invitée. La note SCG de la dernière personne invitée. 688. C'est le chiffre à comparer avec votre note.",
-                "Et la règle de départage. Si plusieurs personnes avaient cette note la plus basse, celles qui avaient soumis leur profil le plus tôt ont été invitées en premier. Ici, avant le 9 octobre, 13 h 41.",
+                "Date et heure. Quand la ronde a eu lieu. Celle-ci, une ronde de la catégorie de l'expérience canadienne : le 9 décembre, à 6 h 28, heure de l'Est.",
+                "Invitations. Combien de personnes ont été invitées. 6 000.",
+                "Note la plus basse invitée. La note SCG de la dernière personne invitée. 550. C'est le chiffre à comparer avec votre note.",
+                "Rang requis. Votre place dans le bassin, par rapport à tous les autres. Utile quand beaucoup de notes sont égales ou très proches.",
+                "Et la règle de départage. Si plus d'une personne a la note la plus basse, la limite dépend de la date et de l'heure de soumission de leur profil. Ici, avant le 30 novembre, 2 h 58.",
                 "Maintenant, la ligne qui compte pour vous. Votre note, comparée à la note la plus basse invitée, mais seulement dans les rondes où vous pouvez être invité.",
-                "C'était une ronde du Programme des candidats des provinces. Ses notes incluent les 600 points de la nomination, alors ce n'est votre barre que si vous avez une nomination.",
+                "Deux jours plus tôt, la ronde 457 visait le Programme des candidats des provinces. Sa note la plus basse était de 688, parce qu'elle inclut les 600 points de la nomination. Elle ne compte donc que si vous avez une nomination.",
                 "Une ronde par catégorie fonctionne de la même façon. Elle ne compte que si vous faites partie de cette catégorie.",
-                "Alors, au lieu d'actualiser, notez les rondes où vous pouvez être invité, et comparez votre note avec la leur.",
+                "Alors, qu'en faire? D'abord, trouvez les programmes et les catégories auxquels vous êtes admissible. Les pages des catégories d'IRCC indiquent ce que chacune demande.",
+                "Si votre note était égale ou supérieure à la note la plus basse, dans une ronde où vous êtes admissible, vérifiez votre compte. C'est là qu'une invitation apparaîtrait.",
+                "Si vous êtes en dessous, l'écart vous indique combien de points il vous faut. Nous expliquons comment le combler dans d'autres vidéos.",
+                "Donc : lisez la note la plus basse. Vérifiez que c'est une ronde où vous êtes admissible. Puis comparez, au lieu d'actualiser.",
                 "Soyez honnête. Combien de fois avez-vous actualisé à la dernière ronde?",
                 "Suivez-nous, et posez le téléphone. Nous publions chaque ronde pour vous."],
-    'elena': ["Voici Elena. Sa note : 414.", "Elle est enseignante. 39 ans, une maîtrise et un très bon anglais. Voici d'où viennent ses points.",
-              "314 grâce à son âge, ses études et ses compétences linguistiques.",
-              "100 de plus grâce à la combinaison de ses études, de ses langues et de son expérience à l'étranger.",
-              "Les enseignants figurent sur la liste des professions de l'éducation d'IRCC. Les rondes en éducation demandent 12 mois de travail à temps plein dans une profession admissible, au cours des trois dernières années.",
-              "Et si? Si Elena atteignait le NCLC 7 en français dans les quatre compétences, elle obtiendrait 12 points pour une deuxième langue, plus 50 pour un bon français et un bon anglais ensemble.",
-              "476.", "C'est 62 points de plus, grâce à une seule langue.", "Quelle est votre note? Écrivez-la en commentaire. Êtes-vous au-dessus ou au-dessous de 476?",
+    'elena': ["Voici Elena. Sa note : 414.",
+              "Elle est enseignante. 39 ans, célibataire, une maîtrise, un très bon anglais et cinq ans d'expérience à l'étranger. Voici exactement d'où viennent ses points.",
+              "D'abord, ses points de base. 55 pour son âge. Ils diminuent chaque année après 29 ans.",
+              "135 pour sa maîtrise.", "Et 31 pour chacune de ses quatre compétences en anglais, au niveau CLB 9. 124.", "Ensemble, 314.",
+              "Ensuite, la transférabilité des compétences. 50 pour un très bon anglais avec une maîtrise. 50 pour un très bon anglais avec trois ans ou plus d'expérience à l'étranger. C'est le maximum pour cette partie. 100.",
+              "314, plus 100. 414.",
+              "Elle est aussi enseignante au secondaire. Ce métier figure sur la liste des professions de l'éducation d'IRCC. Les rondes en éducation demandent 12 mois de travail à temps plein dans une profession admissible, au cours des trois dernières années. Sa première étape est donc de vérifier que son métier est sur la liste.",
+              "Maintenant, et si? Si Elena atteignait le NCLC 7 en français dans les quatre compétences, elle obtiendrait 3 points par compétence pour une deuxième langue. 12.",
+              "Plus 50 autres, pour un bon français et un bon anglais ensemble.", "476.",
+              "C'est 62 points de plus, grâce à une seule langue. Et le NCLC 7 dans les quatre compétences, c'est aussi ce que demandent les rondes de la catégorie du français.",
+              "Quelle est votre note? Écrivez-la en commentaire. Êtes-vous au-dessus ou au-dessous de 476?",
               "Suivez-nous pour d'autres analyses de notes comme celle d'Elena."],
     'doors': ["Il y a plus d'une façon d'être invité.", "Si Entrée express vous semble un labyrinthe, voici la carte.",
               "D'abord, vous devez être admissible à au moins un de trois programmes : le Programme des travailleurs qualifiés (fédéral), le Programme des travailleurs de métiers spécialisés (fédéral) et la catégorie de l'expérience canadienne.",

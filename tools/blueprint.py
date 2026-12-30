@@ -77,6 +77,8 @@ def check(bp, facts=None):
         sc = bp['scenes']
         if not (4 <= len(sc) <= 12): bad.append(f'{len(sc)} scenes: 4 to 12')
         if sc[0]['kind'] != 'hook': bad.append('the first scene must be the hook')
+        said = [l['say'] for x in sc for l in x['lines']] + [bp['ask']['say'], bp['follow']['say']]
+        bad += [f'say the number in words: {t!r}' for t in said if re.search(r'\d', t)]   # the voice refuses digits
         first = sc[0]['lines'][0]['say'].replace('|', ' ').split()
         if len(first) > 12: bad.append('the hook line runs past 12 words')
         t, cast_at, reset_at = 0.0, None, None

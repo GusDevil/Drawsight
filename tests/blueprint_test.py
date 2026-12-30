@@ -6,6 +6,8 @@ from pathlib import Path
 
 import tools.blueprint as bp
 
+ROOT = Path(__file__).resolve().parent.parent
+
 SAMPLE = json.loads((Path(__file__).resolve().parent.parent / 'content/episodes/test-expiry-dates.json').read_text())
 
 
@@ -37,6 +39,16 @@ class Standard(unittest.TestCase):
         self.assertNotIn('episodes', names)
         self.assertNotIn('reel_scripts', names)
         self.assertIn('keep getting better', bp.STANDARD)
+
+class Approvals(unittest.TestCase):
+    def test_every_approved_slot_has_its_source(self):
+        """An approved slot needs a review pass recorded under Ian's standing approval, dated inside its window."""
+        a = json.loads((ROOT / 'content/approvals.json').read_text()); st = a['standing']
+        passed = {(p['date'], p['hour'], p['episode']) for p in a['passed']}
+        for r in json.loads((ROOT / 'content/schedule.json').read_text()):
+            if r.get('approved'):
+                self.assertIn((r['date'], r['hour'], r['episode']), passed)
+                self.assertTrue(st['from'] <= r['date'] <= st['to'], r)
 
 
 if __name__ == '__main__':
