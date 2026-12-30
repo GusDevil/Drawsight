@@ -748,3 +748,10 @@ class NoLinksInCaptions(unittest.TestCase):
             out = no_links(c, p)
             self.assertIsNone(LINKISH.search(out), out)
             self.assertIn(pointer, out)
+
+
+class EveryVideoSpeaks(unittest.TestCase):
+    def test_card_videos_get_a_script_from_the_caption_facts(self):
+        from tools.facebook_post import spoken_lines
+        c = 'Draw watch: Jan 5\nA CEC round is 60% likely.\nWhy: 3 rounds in 6 weeks.\nEvery category is in the first comment.\nDrawSight is independent: not IRCC.'
+        self.assertEqual(spoken_lines(c), ['Draw watch: Jan 5', 'A CEC round is 60% likely.', 'Why: 3 rounds in 6 weeks.'])

@@ -552,6 +552,16 @@ def reel_first(it, platform):
     return platform in REEL_PLATFORMS and bool(it.get('reel_only'))   # guides keep their carousel too: one guide, two posts, supply for the floor
 
 
+SKIP_SPOKEN = re.compile(r'first comment|link in bio|DrawSight is independent|not immigration advice|^Source|^Sources|#', re.I)
+
+
+def spoken_lines(caption, most=5):
+    """What Pin says over a card video: the caption's own lines in order (its facts), without the link, source and disclaimer lines,
+    which are on the cards and in the caption. The voice reads numbers and links the human way (delivery.py)."""
+    lines = [l.strip() for l in caption.split('\n') if l.strip() and not SKIP_SPOKEN.search(l)]
+    return lines[:most]
+
+
 def as_video(t, today):
     """A picture post as a short video of its own cards (each long enough to read, music, the DrawSight end card); same tag and words."""
     tag, caption, card, link = t
@@ -560,7 +570,9 @@ def as_video(t, today):
         c = card()
         if isinstance(c, dict): return c
         cs = c if isinstance(c, list) else [c]
-        return {'video': with_end_card(cs, [14] * len(cs), day(today.isoformat()))}
+        import reels
+        video = with_end_card(cs, [14] * len(cs), day(today.isoformat()), script=spoken_lines(caption))
+        return {'video': video, 'ai_voice': reels.LAST_VOICED}
     return tag, caption, make, link
 VIDEO_ONLY = ('youtube',)   # platforms that only take videos: every guide's Reel is offered there straight away
 REPEAT_DAYS = 56   # an evergreen guide can run again 8 weeks after it last ran on that platform, if its sources are unchanged
@@ -718,13 +730,13 @@ def quiz_cards(it):
     return [explainer_card(q), explainer_card(a)]
 
 
-def with_end_card(cards, words, checked, lang='en', kind='guide'):
+def with_end_card(cards, words, checked, lang='en', kind='guide', script=None):
     """MP4: the cards, each long enough to read, then a DrawSight card (in the post's language), over music for `kind`."""
     from reels import reel
     title, independent = END_CARD.get(lang, END_CARD['en'])
     end = {'label': 'DrawSight', 'title': title, 'checked': checked, 'pin': True, 'points': ['expressentrydrawsight.com', 'Instagram @drawsight · Telegram t.me/DrawSight · Facebook: DrawSight', independent],
            **({'source_line': ' '} if lang != 'en' else {})}   # the English footer line has no place on a French or Spanish card
-    return reel(cards + [explainer_card(end)], words + [12], kind)
+    return reel(cards + [explainer_card(end)], words + [12], kind, script=script, end_seconds=1.5 if script else None)
 
 
 def reel_video(it):
