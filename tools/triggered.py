@@ -123,21 +123,21 @@ def round_bp(r, rounds, when=None):
     v = pick(r['n'], [('office', 'luc', 'Luc'), ('kitchen', 'rosa', 'Rosa'), ('night', 'kai', 'Kai')])
     name, kind = r['name'].split(',')[0], r['type']
     hook = pick(r['n'] + 1, [
-        (['Round', str(r['n']), 'just', 'landed.'], [3], f"Round {words(r['n'])} just landed. | Here's what it says."),
-        ([str(r['cutoff']), 'was', 'the', 'line.'], [0], f"{words(r['cutoff']).capitalize()} was the line this time. | Here's what that means."),
-        ([f"{r['size']:,}", 'invited.'], [0], f"{count(r['size']).capitalize()} people were just invited. | Here's who, and how."),
+        (['Round', str(r['n']), 'just', 'landed.'], [3], f"Round {words(r['n'])} just landed. | Here's what it says.", f"Round {r['n']} just landed. | Here's what it says."),
+        ([str(r['cutoff']), 'was', 'the', 'line.'], [0], f"{words(r['cutoff']).capitalize()} was the line this time. | Here's what that means.", f"{r['cutoff']} was the line this time. | Here's what that means."),
+        ([f"{r['size']:,}", 'invited.'], [0], f"{count(r['size']).capitalize()} people were just invited. | Here's who, and how.", f"{r['size']:,} people were just invited. | Here's who, and how."),
     ])
     when = when or (et(r['when']) if r.get('when') else day(r['date']))
     when_say = et_say(r['when']) if r.get('when') else day_say(r['date'])
     scenes = [
         {'id': 's1', 'kind': 'hook', 'setting': v[0], 'words': hook[0], 'gold': hook[1], 'big': str(r['cutoff']), 'prop': 'phone',
-         'phone_title': 'Rounds of invitations', 'lines': [L(hook[2], pause=0.5)]},
+         'phone_title': 'Rounds of invitations', 'lines': [L(hook[2], hook[3], 0.5)]},
         {'id': 's2', 'kind': 'character', 'setting': v[0], 'cast': v[1], 'name': v[2], 'face': 'calm', 'prop': 'phone', 'pin_mood': 'happy', 'pin_pose': 'point',
          'lines': [L(f"{v[2]} sees the alert. | A {name} round.", f"{v[2]} sees the alert. | A {name} round.")]},
         {'id': 's3', 'kind': 'cards', 'title': f"Round {r['n']} · {name}"[:40], 'items': [
             {'label': 'Date and time', 'line': when}, {'label': 'Invitations', 'line': f"{r['size']:,}"},
             {'label': 'Lowest score invited', 'line': f"CRS {r['cutoff']}"}] + ([{'label': 'Tie-breaking rule', 'line': et(r['tie'])}] if r.get('tie') else []),
-         'lines': [L('Four lines matter.', pause=0.4),
+         'lines': [L('Three lines matter.', pause=0.4),
                    L(f"When it happened. | {when_say}.", f'When it happened. | {when}.'),
                    L(f"How many were invited. | {count(r['size']).capitalize()}.", f"How many were invited. | {r['size']:,}."),
                    L(f"And the lowest score invited. | {words(r['cutoff']).capitalize()}. | The C R S score of the last person in.",
@@ -151,7 +151,7 @@ def round_bp(r, rounds, when=None):
             'lines': [L('Compared with the last two like it:', pause=0.4)] + [L(f"{words(x['cutoff'])} on {day_say(x['date'])}.", f"{x['cutoff']} on {day(x['date'])[:-6]}.", 0.2) for x in same + [r]]})
     scenes.append({'id': 's6', 'kind': 'cards', 'title': 'What it means for you', 'items': [
         {'label': 'In this group?', 'line': 'Compare your score with its lowest score'}, {'label': 'Not in it?', 'line': 'This cutoff is not your bar'}],
-        'lines': [L(f"So, | if you qualify for {name}, | compare your score with {words(r['cutoff'])}.", f"So, | if you qualify for {name}, | compare your score with {r['cutoff']}."),
+        'lines': [L(f"So, | if you qualify for the {name}, | compare your score with {words(r['cutoff'])}.", f"So, | if you qualify for the {name}, | compare your score with {r['cutoff']}."),
                   L("If you don't, | this number isn't your bar. | Watch for the rounds | you can be invited in.")]})
     return {'id': f"round-{r['n']}", 'title': f"Round {r['n']}: {name}"[:58], 'mood': 'calm', 'scenes': scenes,
             'ask': {'text': 'Were you above this cutoff?', 'say': 'Were you above this cutoff? | Tell us below.'}, 'follow': FOLLOW,
