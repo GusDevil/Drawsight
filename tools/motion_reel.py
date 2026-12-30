@@ -34,9 +34,10 @@ MODEL_FILES = {'kokoro-v1.0.onnx': '7d5df8ecf7d4b1878015a32686053fd0eebe2bc37723
 BUDGET = float(os.environ.get('MOTION_BUDGET', 480))   # seconds for voice + music + render; past it, the card Reel goes out
 RUN_BUDGET = float(os.environ.get('MOTION_RUN_BUDGET', 600))   # all renders in one workflow run (every poster step), inside the job's 20 minutes
 CACHE = Path(os.environ.get('MOTION_CACHE', Path(tempfile.gettempdir()) / 'drawsight-motion'))   # one render serves every platform in a run
-VERSION = 9   # bump when the look or script changes, so cached renders are not reused
+VERSION = 10  # bump when the look or script changes, so cached renders are not reused
 LOW = 0.15    # kinds of round under this chance are read out together (all still on screen)
 MAX_SECONDS = 90   # Facebook Page reels: 3-90 s
+LONGEST = 60   # the longest slot's length (owner, 2026-12-29: 35-60 s, a guide): longer Reels lose spoken headings, then speak a little quicker
 BEAT = 3.0   # the longest a caption stays on screen
 GAP, SCENE_GAP, LEAD, TAIL = 0.25, 0.45, 0.15, 1.5   # seconds of silence between sentences / scenes; before the voice; after it
 SOURCE = 'Source: IRCC rounds of invitations · Not immigration advice'
@@ -678,7 +679,11 @@ def make(composition, sentences, build, mood, out, deadline):
         if composition == 'GuideExplainer': delivery.full_name_first(sentences)   # IRCC's full name the first time in guides and safety Reels
         long = lambda d: timeline([dict(s) for s in sentences], d)['duration'] > MAX_SECONDS
         durations = synthesize(sentences, tmp / 'voice.wav')
-        if long(durations): durations = synthesize(sentences, tmp / 'voice.wav', tight=True)   # a little quicker, shorter pauses
+        if timeline([dict(s) for s in sentences], durations)['duration'] > LONGEST and any(s.get('title') for s in sentences):
+            sentences = [s for s in sentences if not s.get('title')]   # past the longest slot's 60 s: slide headings stay on screen, unsaid; every point is still said
+            durations = synthesize(sentences, tmp / 'voice.wav')
+        if long(durations) or timeline([dict(s) for s in sentences], durations)['duration'] > LONGEST:
+            durations = synthesize(sentences, tmp / 'voice.wav', tight=True)   # a little quicker, shorter pauses
         if long(durations):   # still too long: Pin's framing lines and joke step aside; the verified text always stays
             sentences = [s for s in sentences if not (s.get('frame') or s.get('joke'))]
             durations = synthesize(sentences, tmp / 'voice.wav', tight=True)
