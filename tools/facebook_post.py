@@ -544,7 +544,7 @@ def last_label(queue, entries, text='message'):
 
 REEL_AFTER_DAYS, REEL_PLATFORMS = 1, ('facebook', 'instagram', 'youtube')   # owner: more Reels, sooner (reach and payouts)
 VIDEO_FIRST = ('facebook', 'instagram')   # owner, 2026-12-29: on these, video in every format; pictures only where a video doesn't fit
-DATA_CAROUSELS = ("Next week's forecast, every category", 'Latest Express Entry cutoffs')   # owner, 2026-12-29: a carousel where data needs swiping; each also has its own Reel
+DATA_CAROUSEL = "Next week's forecast, every category"   # owner, 2026-12-29: video for everything, carousels only where needed and minimal: this full table, Sundays only
 VIDEO_FIRST_SKIP = ('Video: ', 'Quiz: ', 'Example: ', 'Round #')   # already video or with their own Reel; a round's result posts as a picture first, for speed
 
 
@@ -566,7 +566,7 @@ def spoken_lines(caption, most=5):
 def as_video(t, today):
     """A picture post as a short video of its own cards (each long enough to read, music, the DrawSight end card); same tag and words."""
     tag, caption, card, link = t
-    if tag.startswith(VIDEO_FIRST_SKIP + DATA_CAROUSELS): return t
+    if tag.startswith(VIDEO_FIRST_SKIP) or (tag.startswith(DATA_CAROUSEL) and today.isoweekday() == 7): return t
     def make():
         c = card()
         if isinstance(c, dict): return c
