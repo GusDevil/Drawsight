@@ -15,7 +15,7 @@ if (typeof document !== 'undefined') {
     .then(() => continueRender(wait), (e) => { throw e; });   // a missing font fails the render (the machine then posts the card Reel)
 }
 
-export type Caption = {start: number; end: number; text: string};
+export type Caption = {start: number; end: number; text: string; fr?: string};   // fr: the French subtitle under the English (owner, 2026-12-29)
 export const sec = (s: number, fps: number) => Math.round(s * fps);
 export const enter = (frame: number, fps: number, delay = 0) => spring({frame: frame - delay, fps, config: {damping: 200}, durationInFrames: 14});
 
@@ -74,8 +74,10 @@ export const Captions: React.FC<{captions: Caption[]}> = ({captions}) => {
   return (
     <div style={{position: 'absolute', left: L.left, top: L.captions.top, width: L.captions.right - L.left, height: L.captions.bottom - L.captions.top,
                  display: 'flex', alignItems: 'center'}}>
-      <div style={{color: PAPER, fontSize: 46, fontWeight: 700, lineHeight: 1.2, background: 'rgba(247,245,240,0.10)', borderRadius: 18,
-                   padding: '12px 22px', transform: `scale(${0.97 + 0.03 * t})`, transformOrigin: 'left center'}}>{c.text}</div>
+      <div style={{background: 'rgba(247,245,240,0.10)', borderRadius: 18, padding: '12px 22px', transform: `scale(${0.97 + 0.03 * t})`, transformOrigin: 'left center'}}>
+        <div style={{color: PAPER, fontSize: c.fr ? 40 : 46, fontWeight: 700, lineHeight: 1.2}}>{c.text}</div>
+        {c.fr && <div lang="fr" style={{color: SOFT, fontSize: 32, fontWeight: 400, fontStyle: 'italic', lineHeight: 1.2, marginTop: 4}}>{c.fr}</div>}
+      </div>
     </div>
   );
 };

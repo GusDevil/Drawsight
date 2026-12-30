@@ -480,3 +480,13 @@ class CaptionTrack(unittest.TestCase):
     def test_srt_matches_the_captions(self):
         out = m.srt([{'start': 0.15, 'end': 2.5, 'text': 'Draw watch'}, {'start': 62.0, 'end': 64.25, 'text': 'Next'}])
         self.assertEqual(out, '1\n00:00:00,150 --> 00:00:02,500\nDraw watch\n\n2\n00:01:02,000 --> 00:01:04,250\nNext\n\n')
+
+
+class FrenchUnder(unittest.TestCase):
+    def test_french_is_cut_into_as_many_parts_as_the_english_and_kept_whole(self):
+        fr = "Les rondes d'invitations d'IRCC indiquent la date, l'heure et le score le plus bas invité."
+        caps = m.chunks('Every IRCC round lists the date, the time and the lowest score invited.', 0, 6.0, 5, fr)
+        self.assertTrue(all(c['fr'] for c in caps))
+        self.assertEqual(' '.join(c['fr'] for c in caps), fr)
+        self.assertTrue(all(c['end'] - c['start'] <= m.BEAT + 1e-6 for c in caps))
+        self.assertNotIn('fr', m.chunks('No French here.', 0, 2.0)[0])
