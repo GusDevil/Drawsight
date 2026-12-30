@@ -736,7 +736,8 @@ def with_end_card(cards, words, checked, lang='en', kind='guide', script=None):
     title, independent = END_CARD.get(lang, END_CARD['en'])
     end = {'label': 'DrawSight', 'title': title, 'checked': checked, 'pin': True, 'points': ['expressentrydrawsight.com', 'Instagram @drawsight · Telegram t.me/DrawSight · Facebook: DrawSight', independent],
            **({'source_line': ' '} if lang != 'en' else {})}   # the English footer line has no place on a French or Spanish card
-    return reel(cards + [explainer_card(end)], words + [12], kind, script=script, end_seconds=1.5 if script else None)
+    if not script: return reel(cards + [explainer_card(end)], words + [12], kind)
+    return reel(cards + [explainer_card(end)], words + [12], kind, script=script, end_seconds=1.5)
 
 
 def reel_video(it):
