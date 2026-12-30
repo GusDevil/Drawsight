@@ -1,6 +1,7 @@
 import copy
 import json
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import tools.blueprint as bp
@@ -45,15 +46,22 @@ if __name__ == '__main__':
 class ScheduledDay(unittest.TestCase):
     def test_each_episode_posts_in_its_own_slot_and_a_missed_one_stays_empty(self):
         from datetime import datetime
+        import json, tempfile
+        from pathlib import Path
         import tools.episodes as ep
-        got = {h: [t[0] for t in ep.posts('site', '', [], datetime(2026, 12, 30, h, 23), platform='instagram')] for h in range(24)}
+        rows = [{'date': '2026-12-30', 'hour': h, 'episode': e, 'approved': a} for h, e, a in
+                ((9, 'letter', True), (12, 'refresh', True), (13, 'elena', False), (18, 'doors', False), (20, 'clock', True), (21, 'countdown', False))]
+        f = Path(tempfile.mkdtemp()) / 'schedule.json'; f.write_text(json.dumps(rows))
+        with mock.patch.object(ep, 'SCHEDULE', f):
+            got = {h: [t[0] for t in ep.posts('site', '', [], datetime(2026, 12, 30, h, 23), platform='instagram')] for h in range(24)}
         self.assertEqual(got[9], ['Video: The 600-point letter'])
         self.assertEqual(got[11], [])   # two hours late: the slot stays empty, nothing old fills it
         self.assertEqual(got[12], ['Video: Refresh. Refresh. Refresh.'])
         self.assertEqual(got[20], ['Video: The 60-day clock'])
         self.assertEqual(got[13], [])   # not approved yet: the slot stays empty
-        self.assertEqual(ep.posts('site', '', [], datetime(2026, 12, 30, 9, 23), platform='telegram'), [])
-        self.assertEqual(ep.posts('site', 'Video: The 600-point letter', [], datetime(2026, 12, 30, 9, 40), platform='facebook'), [])
+        with mock.patch.object(ep, 'SCHEDULE', f):
+            self.assertEqual(ep.posts('site', '', [], datetime(2026, 12, 30, 9, 23), platform='telegram'), [])
+            self.assertEqual(ep.posts('site', 'Video: The 600-point letter', [], datetime(2026, 12, 30, 9, 40), platform='facebook'), [])
 
     def test_every_episode_has_french_for_every_line_and_a_link_free_caption(self):
         import re
@@ -64,11 +72,11 @@ class ScheduledDay(unittest.TestCase):
 
 
 class Review(unittest.TestCase):
-    def test_the_rulebooks_bar_every_line_four_and_forty_in_all(self):
+    def test_the_rulebooks_bar_every_line_four_and_44_in_all(self):
         from tools.claude_steps import review_ok
-        keys = ('goal', 'facts', 'weight', 'hook', 'structure', 'twist', 'story', 'speech', 'layers', 'ending')
+        keys = ('goal', 'facts', 'weight', 'hook', 'structure', 'twist', 'story', 'speech', 'layers', 'ending', 'comprehension')
         self.assertTrue(review_ok({'pass': True, 'scores': dict.fromkeys(keys, 4)}))
         self.assertFalse(review_ok({'pass': True, 'scores': {**dict.fromkeys(keys, 5), 'twist': 3}}))   # one weak line is enough to rewrite
         self.assertFalse(review_ok({'pass': False, 'scores': dict.fromkeys(keys, 5)}))                   # a fact problem fails outright
-        self.assertFalse(review_ok({'pass': True, 'scores': dict.fromkeys(keys[:9], 5)}))                # every line must be scored
+        self.assertFalse(review_ok({'pass': True, 'scores': dict.fromkeys(keys[:10], 5)}))                # every line must be scored
         self.assertFalse(review_ok(None))
