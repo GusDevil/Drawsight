@@ -17,7 +17,7 @@ from PIL import Image
 
 INK = (15, 35, 71)
 W, H, FPS, FADE = 1080, 1920, 30, 0.4
-CARD_SIZE, CARD_TOP = 960, 287   # 287-1247: inside both the Reels safe area and the 4:5 feed crop
+CARD_SIZE, CARD_TOP = 900, 300   # x 90-990 (its text inside x 960, clear of the right-hand buttons), y 300-1200: inside the safe area and the 4:5 feed crop
 
 
 def frame(png):
