@@ -35,7 +35,7 @@ class Standard(unittest.TestCase):
         self.assertIn('blueprints', names)
         self.assertNotIn('episodes', names)
         self.assertNotIn('reel_scripts', names)
-        self.assertIn('keeps getting better', bp.STANDARD)
+        self.assertIn('keep getting better', bp.STANDARD)
 
 
 if __name__ == '__main__':

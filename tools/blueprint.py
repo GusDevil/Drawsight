@@ -25,24 +25,7 @@ MOODS = ('calm', 'upbeat', 'building')
 LINK = re.compile(r'https?:|www\.|\.com\b|\.ca\b|[@#]', re.I)
 WPS = 2.55   # Pin's pace, words a second, with pauses: for the length estimate before the voice exists
 
-STANDARD = """DrawSight's episode standard (owner, Dec 30, 2026). Every episode:
-- tells a story, not a list: a 1-second hook that makes people curious or tense; a relatable moment with an example person in the
-  first 5 seconds (always tagged as an example); a reset at 20 to 25 seconds that turns the story (a twist, a crisis, a surprise);
-  then the payoff: what the viewer now knows that they didn't.
-- teaches something real and useful, with enough explanation to understand it: what it is, why it matters, what happens if,
-  in plain words. Every factual claim comes from the verified facts you are given, in their meaning, never stretched.
-- is full-frame and animated in every scene: settings, characters acting, data that moves. Never a card on a plain background.
-- is packaged in its own fresh way: imaginative, authentic, DrawSight's style. Never a copy of an earlier episode's shape.
-- has exactly one engagement ask that invites comments (a question people want to answer) and one follow line tied to value.
-- is as long as the content needs, usually 35 to 90 seconds; never padded, never cut short of what it must explain.
-- keeps getting better: no worse than "The 60-day clock" in any way (story, depth, animation, sound, captions, legal line), and
-  better in some way, without copying it.
-- speaks as Pin: warm, calm, a bit of a nerd about official sources. Humour punches up at paperwork and waiting, never at people.
-  No advice to a person, no promise, no fear or urgency, no links, handles or hashtags in anything spoken or shown.
-- Weight (owner, Dec 30): every fact is the most useful thing to say at that point, said fully, correctly and as clearly as it can be:
-  the number with what it means for the viewer, the rule with who it applies to, nothing half-said, nothing padded or rushed.
-  A script that is thin for its length, skips the 'so what', or leaves a viewer unsure what to do is refused, not rendered.
-"""
+STANDARD = (Path(__file__).resolve().parent.parent / 'content/rulebook.md').read_text()   # the one rulebook: Claude writes and checks to it
 
 SCHEMA = """Return JSON only, one object: {"id": "kebab-case", "title": "under 60 characters", "mood": "calm|upbeat|building",
 "scenes": [{"id": "s1", "kind": one of hook, character, cards, bars, dial, gauge, chalk, doors, fork, reset, clock, quote, burst,

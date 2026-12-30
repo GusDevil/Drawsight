@@ -418,7 +418,14 @@ def blueprints(c):
         except Skip: break
         if not isinstance(bp, dict): continue
         bad = blueprint.check(bp, set(known))
-        if bad: print(f"Blueprint on '{topic}' discarded: {bad[0]}"); continue
+        if bad:   # the rulebook: one rewrite with the misses named, then it's dropped
+            try:
+                bp = parse_json(budget.ask(BLUEPRINT_MODEL, BP_WRITE, json.dumps({'topic': topic, 'verified facts': dict(list(group.items())[:8]),
+                                                                                  'cast': cast, 'recent episodes': recent, 'your last draft': bp,
+                                                                                  'fix these misses': bad[:8]}, ensure_ascii=False)))
+            except Skip: break
+            bad = blueprint.check(bp, set(known)) if isinstance(bp, dict) else ['not JSON']
+            if bad: print(f"Blueprint on '{topic}' discarded after one rewrite: {bad[0]}"); continue
         try:
             ok = parse_json(budget.ask(writer.CHECKER_MODEL if BLUEPRINT_MODEL != writer.CHECKER_MODEL else writer.WRITER_MODEL, BP_CHECK,
                                        json.dumps({'blueprint': bp, 'verified facts': {f['fact_id']: known[f['fact_id']]['says'] for f in bp['facts']}}, ensure_ascii=False)))
