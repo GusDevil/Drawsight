@@ -51,6 +51,45 @@ class Approvals(unittest.TestCase):
                 self.assertTrue(st['from'] <= r['date'] <= st['to'], r)
 
 
+class Templates(unittest.TestCase):
+    def setUp(self):
+        import tools.triggered as T; self.T = T
+
+    def rec(self, fam, **kw):
+        return {'templates': {fam: {'by': 'Ian', 'words': 'I approve the round template', 'message': 'cmsg_x', 'wording': self.T.wording(fam), **kw}}}
+
+    def test_approval_is_tied_to_the_wording(self):
+        with mock.patch.object(Path, 'read_text', return_value=json.dumps(self.rec('round'))):
+            self.assertEqual(self.T.approval('round')['template'], 'round')
+        with mock.patch.object(Path, 'read_text', return_value=json.dumps(self.rec('round', wording='stale'))):
+            self.assertIsNone(self.T.approval('round'))
+        with mock.patch.object(Path, 'read_text', return_value=json.dumps(self.rec('round', words=''))):
+            self.assertIsNone(self.T.approval('round'))
+
+    def test_unapproved_families_keep_the_existing_post(self):
+        todo = [('Round #457', 'cap', lambda: 'card.png', 'link')]
+        with mock.patch.object(self.T, 'approval', return_value=None):
+            self.assertIs(self.T.upgrade(todo, [], {}, [], 'facebook')[0], todo[0])
+
+    def test_approved_round_becomes_the_template_video_with_a_fallback(self):
+        rounds = json.loads((ROOT / 'site/data/rounds.json').read_text())
+        todo = [('Round #457', 'cap', lambda: 'card.png', 'link')]
+        with mock.patch.object(self.T, 'approval', return_value={'template': 'round'}), mock.patch.object(self.T, 'ircc_times', return_value={}):
+            t = self.T.upgrade(todo, rounds, {}, [], 'facebook')[0]
+        import blueprint as B   # the module triggered.py imports
+        with mock.patch.object(B, 'video', side_effect=ValueError('not approved by the gates')):
+            self.assertEqual(t[2](), 'card.png')
+        with mock.patch.object(B, 'video', return_value='v.mp4'):
+            self.assertEqual(t[2](), 'v.mp4')
+
+    def test_spoken_lines_have_no_digits(self):
+        rounds = json.loads((ROOT / 'site/data/rounds.json').read_text())
+        r = next(x for x in rounds if x['n'] == 457)
+        b = self.T.round_bp({**r, 'when': '2026-12-07T11:14:56Z', 'tie': '2026-10-09T17:41:43Z'}, rounds)
+        self.assertEqual(bp.check(b), [])
+        self.assertEqual(self.T.et_say('2026-12-09T11:28:27Z'), 'December ninth, six twenty-eight in the morning, Eastern')
+
+
 if __name__ == '__main__':
     unittest.main()
 

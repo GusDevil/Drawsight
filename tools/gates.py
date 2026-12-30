@@ -90,8 +90,11 @@ def review(key, mp4, props, spec=None, saved_review=None, title=''):
     log = {'title': title, 'at': datetime.now().astimezone().isoformat(timespec='minutes'), 'render': props.get('qa') or 'passed'}
     claude = True
     try:   # gate 1
-        verdict = {'pass': True, 'scores': saved_review} if saved_review else ask_script(spec)
-        log['script'] = verdict; ok1 = review_ok(verdict)
+        if saved_review and saved_review.get('template'):   # a template family Ian approved (content/approvals.json), quoted
+            log['script'] = {'template': saved_review}; ok1 = True
+        else:
+            verdict = {'pass': True, 'scores': saved_review} if saved_review else ask_script(spec)
+            log['script'] = verdict; ok1 = review_ok(verdict)
     except writer.Skip as e:
         log['script'] = f'not run: {e}'; ok1, claude = False, False
     except Exception as e:

@@ -24,9 +24,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parent.parent
 ET = ZoneInfo('America/Toronto')
 
-# the independent review of each family's wording (rulebook section 10); empty until a reviewer passes it. A family without one never
-# self-approves: its posts wait, and rounds and news keep their existing posts.
-TEMPLATE_REVIEW = {}
+# Ian approves each family's wording once (content/approvals.json 'templates', his words quoted). An approved family's posts pass the
+# script gate with no Claude; the render checks, and Claude's frame review when Claude is there, still apply. Approval is tied to the
+# family's wording (a hash of its code): any change to the wording needs his approval again. Without approval, rounds, news and pool data
+# keep their existing posts.
+FAMILIES = {'round': 'round_bp', 'pool': 'pool_bp', 'news': 'news_bp'}
 
 ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
 TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split()
@@ -136,23 +138,34 @@ def round_bp(r, rounds, when=None):
          'lines': [L(f"{v[2]} sees the alert. | A {name} round.", f"{v[2]} sees the alert. | A {name} round.")]},
         {'id': 's3', 'kind': 'cards', 'title': f"Round {r['n']} · {name}"[:40], 'items': [
             {'label': 'Date and time', 'line': when}, {'label': 'Invitations', 'line': f"{r['size']:,}"},
-            {'label': 'Lowest score invited', 'line': f"CRS {r['cutoff']}"}] + ([{'label': 'Tie-breaking rule', 'line': et(r['tie'])}] if r.get('tie') else []),
-         'lines': [L('Three lines matter.', pause=0.4),
+            {'label': 'Lowest score invited', 'line': f"CRS {r['cutoff']}"}],
+         'lines': [L('First, three lines.', pause=0.4),
                    L(f"When it happened. | {when_say}.", f'When it happened. | {when}.'),
                    L(f"How many were invited. | {count(r['size']).capitalize()}.", f"How many were invited. | {r['size']:,}."),
-                   L(f"And the lowest score invited. | {words(r['cutoff']).capitalize()}. | The C R S score of the last person in.",
-                     f"And the lowest score invited. | {r['cutoff']}. | The CRS score of the last person in.")]},
+                   L(f"The lowest score invited. | {words(r['cutoff']).capitalize()}. | The C R S score of the last person in.",
+                     f"The lowest score invited. | {r['cutoff']}. | The CRS score of the last person in.")]
+},
         {'id': 's4', 'kind': 'reset', 'words': ['Only', 'if', "you're", 'in', 'it.'], 'gold': [0], 'tone': 'spot',
          'lines': [L(f"But here's the part people miss. | This was a {name} round. | It only invites people who qualify for it.", pause=0.5)]},
     ]
+    more = ([L(f"Rank needed. | {count(r['rank']).capitalize()} or above. | That's your place in the pool, against everyone else. | It helps when scores are tied or bunched.",
+                f"Rank needed. | {r['rank']:,} or above. | That's your place in the pool, against everyone else. | It helps when scores are tied or bunched.")] if r.get('rank') else []) \
+        + ([L(f"And the tie-breaking rule. | If more than one person | has the lowest score, | the cut-off is based on | the date and time | they submitted their profile. | Here, before {et_say(r['tie'])}.",
+              f"And the tie-breaking rule. | If more than one person | has the lowest score, | the cut-off is based on | the date and time | they submitted their profile. | Here, before {et(r['tie'])}.")] if r.get('tie') else [])
+    if more:
+        scenes.append({'id': 's4b', 'kind': 'cards', 'title': 'The rest of the round', 'items':
+            ([{'label': 'Rank needed', 'line': f"{r['rank']:,} or above"}] if r.get('rank') else []) + ([{'label': 'Tie-breaking rule', 'line': et(r['tie'])}] if r.get('tie') else []),
+            'lines': more})
     if same:
         scenes.append({'id': 's5', 'kind': 'bars', 'title': f'{name}: the last three', 'items': [
             {'value': x['cutoff'], 'label': str(x['cutoff']), 'sub': day(x['date'])[:-6]} for x in same + [r]],
-            'lines': [L('Compared with the last two like it:', pause=0.4)] + [L(f"{words(x['cutoff'])} on {day_say(x['date'])}.", f"{x['cutoff']} on {day(x['date'])[:-6]}.", 0.2) for x in same + [r]]})
+            'lines': [L('The last three like it, | this one included:', pause=0.4)] + [L(f"{words(x['cutoff'])} on {day_say(x['date'])}.", f"{x['cutoff']} on {day(x['date'])[:-6]}.", 0.2) for x in same + [r]]})
     scenes.append({'id': 's6', 'kind': 'cards', 'title': 'What it means for you', 'items': [
-        {'label': 'In this group?', 'line': 'Compare your score with its lowest score'}, {'label': 'Not in it?', 'line': 'This cutoff is not your bar'}],
+        {'label': 'In this group?', 'line': 'Compare your score with its lowest score'}, {'label': 'At or above it?', 'line': 'Check your account'}, {'label': 'Not in it?', 'line': 'This cutoff is not your bar'}],
         'lines': [L(f"So, | if you qualify for the {name}, | compare your score with {words(r['cutoff'])}.", f"So, | if you qualify for the {name}, | compare your score with {r['cutoff']}."),
-                  L("If you don't, | this number isn't your bar. | Watch for the rounds | you can be invited in.")]})
+                  L(f"If your score was at or above {words(r['cutoff'])}, | in a round you qualify for, | check your account. | That's where an invitation would be.",
+                    f"If your score was at or above {r['cutoff']}, | in a round you qualify for, | check your account. | That's where an invitation would be."),
+                  L("If you don't qualify, | this number isn't your bar. | Watch for the rounds | you can be invited in.")]})
     return {'id': f"round-{r['n']}", 'title': f"Round {r['n']}: {name}"[:58], 'mood': 'calm', 'scenes': scenes,
             'ask': {'text': 'Were you above this cutoff?', 'say': 'Were you above this cutoff? | Tell us below.'}, 'follow': FOLLOW,
             'caption': f"Round {r['n']}: {name}, {day(r['date'])}.\n{r['size']:,} invited, lowest score {r['cutoff']}.\nWhat each line means, and whether it's your bar.",
@@ -241,3 +254,64 @@ if __name__ == '__main__':
     bad, out = validate()
     print(json.dumps(bad, indent=1))
     for k, v in out.items(): (ROOT / f'content/episodes/test-trigger-{k}.json').write_text(json.dumps(v, indent=1, ensure_ascii=False))
+
+
+def wording(family):
+    """The hash Ian's approval of a family is tied to: the code that writes its words."""
+    import inspect
+    return hashlib.sha256(inspect.getsource(globals()[FAMILIES[family]]).encode()).hexdigest()[:16]
+
+
+def approval(family):
+    """Ian's recorded approval of this family's current wording, as the saved review the gates read, or None."""
+    try: rec = json.loads((ROOT / 'content/approvals.json').read_text()).get('templates', {}).get(family)
+    except (OSError, ValueError): return None
+    if not rec or not rec.get('words') or rec.get('wording') != wording(family): return None
+    return {'template': family, 'approved_by': rec.get('by'), 'words': rec['words'], 'message': rec.get('message')}
+
+
+def ircc_times(n):
+    """Round n's time and tie-break time from IRCC's rounds data (UTC stamps), or {} when it can't be read."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen('https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json', timeout=20) as f:
+            d = next((x for x in json.load(f)['rounds'] if str(x.get('drawNumber')) == str(n)), None)
+        if not d: return {}
+        ts = lambda v: datetime.strptime(v.strip(), '%B %d, %Y at %H:%M:%S UTC').strftime('%Y-%m-%dT%H:%M:%SZ')
+        out = {}
+        for k, f in (('when', 'drawDateTime'), ('tie', 'drawCutOff')):
+            try: out[k] = ts(d[f])
+            except (KeyError, ValueError, AttributeError): pass
+        return out
+    except Exception as e:
+        print('IRCC round times unreadable:', repr(e)[:120]); return {}
+
+
+def upgrade(todo, rounds, pool, news, platform):
+    """For Reels: each round, pool or IRCC news post whose family Ian approved becomes its template video. If the video can't be made
+    or fails a gate, the existing post goes out instead. Never raises."""
+    import blueprint
+    out = []
+    for t in todo:
+        try:
+            tag, fam, bp = t[0], None, None
+            if (m := re.match(r'Round #(\d+)$', tag)) and (rv := approval('round')):
+                r = next(x for x in rounds if x['n'] == int(m.group(1))); fam = rv
+                bp = round_bp({**r, **ircc_times(r['n'])}, rounds)
+            elif tag.startswith('Express Entry pool on') and (rv := approval('pool')):
+                fam, bp = rv, pool_bp(pool)
+            elif tag.startswith('IRCC update:') and (rv := approval('news')):
+                i = next(x for x in news or [] if tag == f"IRCC update: {x['title'][:150]}")
+                first = re.split(r'(?<=[.!?])\s', i['summary'].strip())[0]
+                fam, bp = rv, news_bp({'id': hashlib.sha256(i['link'].encode()).hexdigest()[:10], 'title': i['title'], 'date': i['published'][:10], 'line': first})
+            if bp and not blueprint.check(bp):
+                bp['review'] = fam
+                old = t[2]
+                def make(bp=bp, old=old):
+                    try: return blueprint.video(bp)
+                    except Exception as e: print(f"Template video for '{bp['id']}' not used ({e}); the existing post goes out."); return old()
+                t = (t[0], t[1], make, *t[3:])
+        except Exception as e:
+            print('Template step skipped for', t[0][:60], repr(e)[:120])
+        out.append(t)
+    return out

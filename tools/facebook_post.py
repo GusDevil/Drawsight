@@ -949,6 +949,9 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     todo += [t for t in pool_post(load('pool.json'), now) if t[0] not in posted]   # new IRCC pool data, immediately
     if platform in REEL_PLATFORMS:   # the day's scheduled episodes (content/schedule.json), each at its own hour, like the urgent posts
         import episodes; todo += [t for t in episodes.posts(site, posted, entries, now, text, when, platform) if t[0] not in posted]
+    if platform in REEL_PLATFORMS:   # a round, pool or news post whose template Ian approved goes out as its video (tools/triggered.py)
+        try: import triggered; todo = triggered.upgrade(todo, load('rounds.json'), load('pool.json'), _news, platform)
+        except Exception as e: print('Template videos skipped:', repr(e)[:160])
     urgent = {t[0] for t in todo}   # rounds, IRCC news and pool data: right away, at any hour, on top of the day's slots
     if os.environ.get('POSTING') == 'urgent_only':   # owner, 2026-12-29: scheduled posts paused while the new videos are rebuilt; rounds, IRCC news and pool data still post
         print('POSTING=urgent_only: rounds, IRCC news, pool data, the scheduled episodes and checked episode blueprints post; the old cards do not.')
