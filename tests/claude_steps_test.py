@@ -324,3 +324,28 @@ class Report(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Episodes(Base):
+    def ep(self, beat_say='Nothing new. Same page as last time.'):
+        h = {'big': 'Refresh *again?*', 'line': 'The rounds page, one more time', 'say': 'Refresh again? We have all been there.'}
+        b = {'screen': 'Still *nothing.*', 'say': beat_say, 'mood': 'worried'}
+        return {'title': 'One more refresh', 'hooks': [h, dict(h)], 'beats': [b, {**b, 'mood': 'thinking'}, {**b, 'mood': 'relieved', 'pose': 'shrug'}]}
+
+    def test_a_checked_episode_is_saved_with_the_base_fact_copied(self):
+        import relatable
+        base = next(s for s in relatable.scripts(static=True) if s['series'] == 'relatable')
+        self.answers(W=[{base['id']: self.ep()}], C=[{f"ep-{base['id']}-1": {'pass': True, 'why': 'ok'}}])
+        queue = json.loads((ROOT / 'content/queue.json').read_text())
+        self.assertEqual(cs.episodes(self.ctx(queue=queue)), 'ran')
+        saved = self.store['episodes'][f"ep-{base['id']}-1"]
+        self.assertEqual((saved['fact'], saved['source'], saved['base']), (base['fact'], base['source'], base['id']))
+
+    def test_an_episode_with_a_new_number_or_a_failed_check_is_dropped(self):
+        import relatable
+        base = next(s for s in relatable.scripts(static=True) if s['series'] == 'relatable')
+        queue = json.loads((ROOT / 'content/queue.json').read_text())
+        self.answers(W=[{base['id']: self.ep('About 98,000 people refresh it daily.')}])
+        cs.episodes(self.ctx(queue=queue)); self.assertEqual(self.store.get('episodes'), {})
+        self.answers(W=[{base['id']: self.ep()}], C=[{f"ep-{base['id']}-1": {'pass': False, 'why': 'mocks candidates'}}])
+        cs.episodes(self.ctx(queue=queue)); self.assertEqual(self.store.get('episodes'), {})

@@ -227,7 +227,7 @@
   },
   "claude": {
     "about": "Caps on Claude's steps inside the machine (tools/claude_steps.py, run by the writer every 3 hours once the CLAUDE_CODE_OAUTH_TOKEN secret is saved), so they stay inside the owner's Claude Pro usage. calls_per_run counts every Claude call those steps make in one run; the rest are items per step and retry gaps. The writer's own guide drafts and hold checks keep their own caps (tools/writer.py).",
-    "calls_per_run": 10, "story_days": 2, "stories_per_run": 3, "story_retry_days": 7, "reel_scripts_per_run": 4,
+    "calls_per_run": 10, "story_days": 2, "stories_per_run": 3, "story_retry_days": 7, "reel_scripts_per_run": 4, "episodes_per_day": 2,
     "hook_items_per_run": 3, "care_failed_runs": 5, "care_changes": 6, "keep_days": 14
   }
 }

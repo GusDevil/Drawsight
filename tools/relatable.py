@@ -44,8 +44,17 @@ def plain(text):
     return MARK.sub(r'\1', text)
 
 
-def scripts():
-    return json.loads(FILE.read_text())['reels']
+def scripts(static=False):
+    """The checked scripts, with Claude's newest episodes first (machine state `episodes`, tools/claude_steps.py) where the
+    machine's state can be read; every episode passes check() like any script before it posts."""
+    out = json.loads(FILE.read_text())['reels']
+    if static: return out
+    try:
+        import machine_state
+        eps = (machine_state.state('episodes') or {}) if machine_state.available() else {}
+    except Exception as e:
+        print('Episodes unavailable:', e); eps = {}
+    return [{k: v for k, v in e.items() if k not in ('base', 'at')} for e in sorted(eps.values(), key=lambda e: e.get('at', ''), reverse=True)] + out
 
 
 def tag(s):
