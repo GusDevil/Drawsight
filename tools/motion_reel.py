@@ -219,7 +219,7 @@ def chunks(text, start, end, words=6, fr=None):
     return out
 
 
-LAST_SRT = LAST_SRT_FR = None   # the English and French caption tracks of the last Reel reel() handed out (SRT text), or None
+LAST_SRT = LAST_SRT_FR = LAST_FR = None   # the last Reel reel() handed out: its English and French caption tracks (SRT) and its French summary, or None
 FRENCH_FILE = ROOT / 'content/french.json'
 FRENCH = json.loads(FRENCH_FILE.read_text())['lines'] if FRENCH_FILE.is_file() else {}   # English line -> native French, written once
 
@@ -650,6 +650,8 @@ def make(composition, sentences, build, mood, out, deadline):
         mix(tmp / 'voice.wav', music, tl['duration'], tmp / 'mix.wav', deadline); step('music and mix')
         Path(out).with_suffix('.srt').write_text(srt(tl['captions']))   # Facebook's caption tracks (the poster uploads them)
         if any(c.get('fr') for c in tl['captions']): Path(out).with_suffix('.fr.srt').write_text(srt([{**c, 'text': c.get('fr') or ''} for c in tl['captions'] if c.get('fr')]))
+        if all(x.get('fr') for x in sentences if x['scene'] != 'end') and (end := [x['fr'] for x in sentences if x['scene'] == 'end' and x.get('fr')]):
+            Path(out).with_suffix('.fr.txt').write_text('En français : ' + ' '.join([x['fr'] for x in sentences if x['scene'] != 'end'] + end[:1]))   # Instagram's French first comment
         tl['captions'] = [{k: v for k, v in c.items() if k != 'fr'} for c in tl['captions']]   # owner, 2026-12-29: one English line on screen; French only as Facebook's caption file
         render(composition, build(tl, sentences), tmp / 'frames.mp4', deadline); step('frames')
         encode(tmp / 'frames.mp4', tmp / 'mix.wav', tl['duration'], out, deadline); step('encode')
@@ -682,10 +684,11 @@ def reel(tag, series, options, now, kind, composition, sentences_for, build, key
     i, opening = variants.pick(tag, series, options, now, fixed)
     mood = music.mood_for(kind, tag)
     key = hashlib.sha256(json.dumps([VERSION, composition, key_data, i, mood, VOICE], sort_keys=True, default=str).encode()).hexdigest()[:16]
-    global LAST_SRT, LAST_SRT_FR
+    global LAST_SRT, LAST_SRT_FR, LAST_FR
     out = CACHE / f'{key}.mp4'
     LAST_SRT = out.with_suffix('.srt').read_text() if out.with_suffix('.srt').is_file() else None
     LAST_SRT_FR = out.with_suffix('.fr.srt').read_text() if out.with_suffix('.fr.srt').is_file() else None
+    LAST_FR = out.with_suffix('.fr.txt').read_text() if out.with_suffix('.fr.txt').is_file() else None
     if out.is_file(): return out.read_bytes()
     start = time.monotonic()
     try:
@@ -695,9 +698,9 @@ def reel(tag, series, options, now, kind, composition, sentences_for, build, key
         if not shutil.which('npx'): raise RuntimeError('Node (npx) is not installed.')
         make(composition, sentences_for(opening), build(opening), mood, out.with_suffix('.part.mp4'), start + left)
         out.with_suffix('.part.mp4').rename(out)
-        for ext in ('.srt', '.fr.srt'):
+        for ext in ('.srt', '.fr.srt', '.fr.txt'):
             if out.with_suffix('.part' + ext).is_file(): out.with_suffix('.part' + ext).rename(out.with_suffix(ext))
-        LAST_SRT, LAST_SRT_FR = ((out.with_suffix(e).read_text() if out.with_suffix(e).is_file() else None) for e in ('.srt', '.fr.srt'))
+        LAST_SRT, LAST_SRT_FR, LAST_FR = ((out.with_suffix(e).read_text() if out.with_suffix(e).is_file() else None) for e in ('.srt', '.fr.srt', '.fr.txt'))
         print(f'Motion Reel ({composition}) rendered in {time.monotonic() - start:.0f} s (opening {chr(65 + i)}, music {mood or "off"}).')
         return out.read_bytes()
     except Exception as e:   # anything at all: the silent card Reel goes out instead

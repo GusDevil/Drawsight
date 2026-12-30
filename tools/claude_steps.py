@@ -322,8 +322,8 @@ EPISODE = ("You are the showrunner, comedy writer and data journalist of DrawSig
            "clarity (the fact), relief. Humour punches up at paperwork and waiting, never down at candidates, their scores, "
            "countries or chances. No advice to a person, no promise, no urgency or fear, no links, handles or hashtags, no number "
            "the base doesn't already use. Return JSON only: {\"<base id>\": {\"title\": \"...\", \"hooks\": [2 x {\"big\": \"under 40 "
-           "characters, *one* word or phrase in asterisks\", \"line\": \"under 50 characters\", \"say\": \"one spoken sentence\"}], "
-           "\"beats\": [3 x {\"screen\": \"under 40 characters, *one* stressed word\", \"say\": \"one or two spoken sentences\", "
+           "characters, *one* word or phrase in asterisks\", \"line\": \"under 50 characters\", \"say\": \"one spoken sentence\", \"say_fr\": \"the same sentence in natural Canadian French\"}], "
+           "\"beats\": [3 x {\"screen\": \"under 40 characters, *one* stressed word\", \"say\": \"one or two spoken sentences\", \"say_fr\": \"the same in natural Canadian French (IRCC's French terms: Entrée express, ronde, SCG)\", "
            "\"mood\": one of worried, thinking, wow, relieved, proud, wink, \"pose\": point or shrug or omit}]}}. The fact itself is "
            "added after your beats, word for word, so don't restate it.")
 EP_CHECK = ("You are an independent checker for DrawSight, an independent Express Entry information site (not IRCC, not immigration "

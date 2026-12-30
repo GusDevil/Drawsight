@@ -92,8 +92,8 @@ def caption(s):
 
 def sentences(s, hook):
     """Scenes: the hook; one per beat (0..n-1); the useful line (n); the end. `screen` is what the type shows."""
-    out = [{'scene': 'hook', 'show': hook['say']}]
-    out += [{'scene': i, 'show': b['say']} for i, b in enumerate(s['beats'])]
+    out = [{'scene': 'hook', 'show': hook['say'], 'fr': hook.get('say_fr')}]   # say_fr: Claude's native French for its episodes (Facebook caption file, Instagram comment)
+    out += [{'scene': i, 'show': b['say'], 'fr': b.get('say_fr')} for i, b in enumerate(s['beats'])]
     out += [{'scene': len(s['beats']), 'show': s['fact']['say'], 'fact': True},
             {'scene': 'end', 'show': END[s['series']]}, {'scene': 'end', 'show': SITE_LINE}]
     return out
@@ -108,7 +108,7 @@ def check(s, hook, queue, site='site'):
     screen = [hook['big'], hook['line'], *(b['screen'] for b in s['beats']), s['fact']['screen']]
     for b in s['beats']:   # Pin's faces and poses in video/src/cast.tsx
         if b.get('mood', 'happy') not in MOODS or b.get('pose', 'point') not in POSES: raise ValueError(f"{s['id']}: unknown mood or pose {b}")
-    mr.guard(ss + [{'show': plain(t)} for t in screen], ok, 'what the script cites')
+    mr.guard(ss + [{'show': x['fr']} for x in ss if x.get('fr')] + [{'show': plain(t)} for t in screen], ok, 'what the script cites')   # the French too
     mr.guard([{'show': caption(s)}], ok | mr.numbers(s['source']), 'what the script cites')   # the source line's page dates
     import playbook
     if playbook.worried(caption(s)): raise ValueError(f"{s['id']}: the caption has urgency words")
