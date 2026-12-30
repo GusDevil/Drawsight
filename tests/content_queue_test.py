@@ -721,7 +721,7 @@ class VideoFirst(unittest.TestCase):
         with mock.patch.object(fp, 'with_end_card', lambda cs, words, checked, **k: b'mp4:%d' % len(cs)):
             tag, cap, make, link = fp.as_video(t, date(2027, 1, 5))
             self.assertEqual((tag, cap, make()['video']), ('Draw watch: Jan 5', 'cap', b'mp4:2'))
-        for keep in ('Round #470', 'Quiz: x', 'Example: x', 'Video: x'):
+        for keep in ('Round #470', 'Quiz: x', 'Example: x', 'Video: x', "Next week's forecast, every category, Jan 5", 'Latest Express Entry cutoffs, Jan 5'):   # data carousels stay swipeable
             self.assertIs(fp.as_video((keep, '', None, ''), date(2027, 1, 5))[2], None)
         self.assertEqual(fp.VIDEO_FIRST, ('facebook', 'instagram'))
 
