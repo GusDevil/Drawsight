@@ -79,6 +79,19 @@ def link_line(link, tag, now):
     return f'{kind}: {track(link, "fb", tag, now)}'
 
 
+LINKISH = re.compile(r'https?://\S+|\b(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|ca|me|org|net|io)(?:/\S*)?\b', re.I)
+CAPTION_LINKS = ((re.compile(r',? (?:free, )?(?:at|on) expressentrydrawsight\.com\.', re.I), {'facebook': ': the link is in the first comment.', 'instagram': ': link in bio.'}),
+                 (re.compile(r'\bt\.me/DrawSight\b', re.I), {'facebook': 'our Telegram channel, DrawSight', 'instagram': 'our Telegram channel, DrawSight'}),
+                 (re.compile(r'\b(?:on |at )?canada\.ca\b', re.I), {'facebook': "on the Government of Canada's website", 'instagram': "on the Government of Canada's website"}))
+
+
+def no_links(caption, platform):
+    """Facebook and Instagram captions carry no links or domains (owner's Meta brief, 2026-12-29): the site link goes in Facebook's
+    first comment and Instagram's bio, sources are named in words, and anything left that reads as a link is dropped."""
+    for pat, by in CAPTION_LINKS: caption = pat.sub(by[platform], caption)
+    return re.sub(r'[ \t]{2,}', ' ', LINKISH.sub('', caption))
+
+
 def link_comment(targets, msg, token, post=None):
     """The link line as a comment on the first target that takes it; False if none did."""
     post = post or (lambda target: graph('POST', f'{target}/comments', token, message=msg))
@@ -1331,6 +1344,7 @@ def main():
     failed = 0
     if not todo: print('Nothing new to post.')
     for tag, caption, card, link in todo:
+        caption = no_links(caption, 'facebook')   # the link goes in the first comment
         if not (page and token):
             print(f'Facebook not set up; would post {tag}:\n{caption}\n')
             if a.preview:

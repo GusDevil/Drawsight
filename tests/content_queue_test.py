@@ -738,3 +738,13 @@ class WorldSlots(unittest.TestCase):
         self.assertEqual(queue_due(q, 'P0', one, at(2)), [])          # one in the first world slot
         self.assertEqual(len(queue_due(q, 'P0', one, at(4))), 1)     # then Europe and Africa
         self.assertEqual(len(queue_due(q, 'P0', one, at(12))), 1)    # the day's own plan is unchanged by the night's posts
+
+
+class NoLinksInCaptions(unittest.TestCase):
+    def test_facebook_and_instagram_captions_carry_no_links(self):
+        from tools.facebook_post import no_links, LINKISH
+        c = 'Check your own CRS score, free, at expressentrydrawsight.com.\nSource: IRCC on canada.ca. Join t.me/DrawSight. https://x.ca/p'
+        for p, pointer in (('facebook', 'first comment'), ('instagram', 'link in bio')):
+            out = no_links(c, p)
+            self.assertIsNone(LINKISH.search(out), out)
+            self.assertIn(pointer, out)

@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from machine_state import CARDS_BASE, OIDC_VARS, oidc_token, state  # noqa: E402,F401
-from facebook_post import GOLD, GRAPH, INK, localized, MAX_REPLIES, COMMENT_DAYS, after_post, classify, graph, plan, record_demand, round_card, rupload, topics_of, voiced  # noqa: E402
+from facebook_post import GOLD, GRAPH, INK, localized, MAX_REPLIES, COMMENT_DAYS, after_post, classify, graph, plan, no_links, record_demand, round_card, rupload, topics_of, voiced  # noqa: E402
 from reels import story  # noqa: E402
 
 HASHTAGS = '#ExpressEntry #CanadaImmigration #CRS #CanadaPR'   # Instagram allows at most 5 hashtags per post; never #cdnpoli (political)
@@ -31,7 +31,7 @@ def ig_caption(caption):
     caption = caption.replace('the link is in the first comment.', 'search its title on canada.ca.')  # an IRCC release
     caption = re.sub(r'(are|is) in the first comment\.', r'\1 on the site: link in bio.', caption)
     caption = localized(caption, 'bio')   # French and Spanish posts
-    return f'{caption}\n\n{HASHTAGS}'
+    return f"{no_links(caption, 'instagram')}\n\n{HASHTAGS}"
 
 
 def to_jpeg(png):
