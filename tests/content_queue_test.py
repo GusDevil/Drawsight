@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import unittest
 from datetime import date, datetime
@@ -761,3 +762,14 @@ class EveryVideoSpeaks(unittest.TestCase):
         from tools.facebook_post import spoken_lines
         c = 'Draw watch: Jan 5\nA CEC round is 60% likely.\nWhy: 3 rounds in 6 weeks.\nEvery category is in the first comment.\nDrawSight is independent: not IRCC.'
         self.assertEqual(spoken_lines(c), ['Draw watch: Jan 5', 'A CEC round is 60% likely.', 'Why: 3 rounds in 6 weeks.'])
+
+
+class UrgentOnly(unittest.TestCase):
+    def test_paused_playbook_lets_only_rounds_news_and_pool_data_through(self):
+        from tools import facebook_post as fp
+        with mock.patch.dict(os.environ, {'POSTING': 'urgent_only'}), \
+             mock.patch.object(fp, 'due', lambda *a, **k: [('Round #470', 'c', lambda: b'', 'l')]), \
+             mock.patch.object(fp, 'news_posts', lambda *a, **k: []), mock.patch.object(fp, 'pool_post', lambda *a, **k: []), \
+             mock.patch.object(fp, 'forecast_desk', lambda *a, **k: [('Draw watch: Jan 5', 'c', lambda: b'', 'l')]):
+            tags = [t[0] for t in fp.plan('site', '', [], datetime(2026, 12, 30, 9, 23))]
+        self.assertEqual(tags, ['Round #470', 'Video: The 600-point letter'])   # the reviewed scheduled episode still goes out in its slot

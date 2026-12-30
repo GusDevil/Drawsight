@@ -950,6 +950,9 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     if platform in REEL_PLATFORMS:   # the day's scheduled episodes (content/episodes/schedule.json), each at its own hour, like the urgent posts
         import episodes; todo += [t for t in episodes.posts(site, posted, entries, now, text, when, platform) if t[0] not in posted]
     urgent = {t[0] for t in todo}   # rounds, IRCC news and pool data: right away, at any hour, on top of the day's slots
+    if os.environ.get('POSTING') == 'urgent_only':   # owner, 2026-12-29: scheduled posts paused while the new videos are rebuilt; rounds, IRCC news and pool data still post
+        print('Scheduled posts paused (POSTING=urgent_only in social.yml); only rounds, IRCC news and pool data post.')
+        return [with_ask(t, platform, []) for t in todo]
     todo += [t for t in week_review(load('rounds.json'), load('scorecard.json'), now) if t[0] not in posted]   # Friday recap
     todo += [t for t in forecast_desk(load('week.json'), load('rounds.json'), at(9), posted) if t[0] not in posted]   # daily forecast post
     todo += [t for t in after_round(load('week.json'), load('rounds.json'), posted, now) if t[0] not in posted]   # recalculated chances after a round

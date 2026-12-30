@@ -29,6 +29,7 @@ jobs:
     env:
       TZ: America/Toronto
       GH_TOKEN: ${{ github.token }}
+      POSTING: urgent_only   # owner, 2026-12-29: scheduled posts paused until the rebuilt videos pass review; rounds, IRCC news and pool data still post. Delete this line to resume.
       MOTION_CACHE: /home/runner/.cache/drawsight-motion   # Reels made ahead by buffer.yml are found here
     steps:
       - uses: actions/checkout@v7
@@ -162,3 +163,16 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           CLAUDE_ON: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}   # only whether the secret exists, for the report's Claude line
         run: python3 tools/social_report.py
+      - name: Remove Facebook and Instagram posts nobody saw (once; owner's yes, 2026-12-29)
+        continue-on-error: true
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: python3 tools/meta_cleanup.py
+      - name: Keep the record of removed posts
+        if: hashFiles('cleanup/*.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: cleanup-record-${{ github.run_id }}
+          path: cleanup/
+          retention-days: 90
