@@ -185,7 +185,10 @@ export const RefreshTwelve: React.FC<EpProps> = (p) => {
       {at('compare') && compare()}
       {at('ask') && <AskScene k={k('ask')} frame={frame} fps={fps} text="How many times did you refresh last round?" sub="Be honest, in the comments" mouth={mouth} />}
       {at('outro') && <Outro k={k('outro')} end={end} frame={frame} fps={fps} mouth={mouth} follow="Put the phone down. Follow, and we post every round for you." legal={p.legal} />}
-      {!at('outro') && !at('hook') && <BrandBug />}
+      {(() => { const ch = at('fields') ? '1. Read a round' : at('compare') ? '2. Is it your bar?' : null;
+        return ch && <div style={{position: 'absolute', left: 0, width: W, top: 230, display: 'flex', justifyContent: 'center'}}>
+          <div style={{background: 'rgba(10,16,48,0.88)', border: `4px solid ${GOLD}`, borderRadius: 40, padding: '10px 32px', fontFamily: FONT, fontWeight: 700, fontSize: 42, color: PAPER}}>{ch}</div></div>; })()}
+      {!at('outro') && !at('hook') && !at('fields') && !at('compare') && <BrandBug />}
       {!at('outro') && !at('ask') && t > 0.4 && <Captions caps={p.captions} t={t} fps={fps} top={at('fields') ? 1420 : at('compare') ? 1560 : at('hook') ? 1400 : 1340} />}
     </AbsoluteFill>
   );
