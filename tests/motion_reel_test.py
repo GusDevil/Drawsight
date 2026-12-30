@@ -500,3 +500,18 @@ class French(unittest.TestCase):
         for s in relatable.scripts(static=True):
             for h in s['hooks']:
                 for x in relatable.sentences(s, h): self.assertIn(x['show'], m.FRENCH, x['show'])
+
+
+class TemplateFrench(unittest.TestCase):
+    def test_week_and_round_lines_have_french_with_the_same_numbers(self):
+        import re
+        num = lambda t: sorted(re.findall(r'\d+', re.sub(r'(?<=\d)[ ,](?=\d{3}\b)', '', t)))
+        items = [{'name': 'Canadian Experience Class', 'chance': 0.62, 'cutoff': 512}, {'name': 'French-language proficiency', 'chance': 0.41, 'cutoff': 420},
+                 {'name': 'STEM', 'chance': 0.03, 'cutoff': 480}, {'name': 'Education', 'chance': 0.02, 'cutoff': 470}]
+        hook = m.hooks(items[0], 'Week of January 4, 2027')[m.WEEK_OPENING]
+        r = {'n': 470, 'name': 'Canadian Experience Class', 'cutoff': 515, 'size': 3000}
+        fc = {'value': 510, 'low': 498, 'high': 522, 'miss': 5, 'inside': True}
+        for ss in (m.script('Week of January 4, 2027', items, hook), m.round_script(r, fc, m.round_hooks(r, 'January 7, 2027')[0])):
+            for s in ss:
+                self.assertTrue(s.get('fr'), s['show'])
+                self.assertEqual(num(s['show']), num(s['fr']), s['show'])

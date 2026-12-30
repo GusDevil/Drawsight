@@ -75,6 +75,27 @@ def listed(names):
     return ', '.join(names[:-1]) + ' and ' + names[-1] if len(names) > 1 else names[0]
 
 
+# French (Canada) for the template lines, as IRCC's French pages name things: Entrée express, ronde, note SCG, note limite.
+# Only the Facebook caption file and Instagram's French comment carry it (owner, 2026-12-29); a name with no French here gives no French line.
+FR_NAME = {'French': 'Compétence en français', 'Healthcare': 'Santé et services sociaux', 'Military': 'Recrues militaires', 'Physicians': 'Médecins',
+           'Senior managers': 'Cadres supérieurs', 'Researchers': 'Chercheurs', 'STEM': 'STIM', 'Trades': 'Métiers spécialisés',
+           'Education': "Métiers de l'éducation", 'Transport': 'Métiers des transports', 'Canadian Experience Class': "Catégorie de l'expérience canadienne",
+           'Provincial Nominee Program': 'Programme des candidats des provinces'}
+FR_WHEN = {'next week': 'la semaine prochaine', 'this week': 'cette semaine'}
+FR_FOLLOW = 'Suivez DrawSight pour le résultat de chaque ronde.'
+
+
+def fr_pct(c): return f'{round(c * 100)} %'
+
+
+def fr_list(names): return ', '.join(names[:-1]) + ' et ' + names[-1] if len(names) > 1 else names[0]
+
+
+def fr_name(name):
+    """The French for a spoken name, or None (then that line has no French)."""
+    return FR_NAME.get(spoken_name(name)) or FR_NAME.get(name)
+
+
 WEEK_OPENING = 1   # Ian watched A/B/C samples and chose B, the "Next round?" hook (Dec 28, 2026): the week Reel always opens with it
 
 
@@ -82,7 +103,9 @@ def hooks(top, week, when='next week'):
     """The 3 openings tested (A/B/C) for a week's forecast: what shows in the first second and the first thing the voice
     says. Only B (WEEK_OPENING) goes out now; A and C stay for --variant samples and the record of the test."""
     name, ch, cut = top['name'], pct(top['chance']), top['cutoff']
-    return [
+    fn, fch, fw = fr_name(top['name']), fr_pct(top['chance']), FR_WHEN.get(when)
+    fr = lambda t: t if fn and fw else None
+    out = [
         {'big': ch, 'line': f'chance of a {name} round', 'sub': week, 'chance': top['chance'],
          'say': f'A {ch} chance of a {name} round {when}. Expected cutoff: about {cut}.'},
         {'big': 'Next round?', 'line': f'Most likely: {name}, {ch}', 'sub': week, 'chance': top['chance'],
@@ -90,24 +113,33 @@ def hooks(top, week, when='next week'):
         {'big': str(cut), 'line': f'expected cutoff if IRCC holds a {name} round', 'sub': f'{ch} chance · {week}', 'chance': None,
          'say': f'About {cut}: the expected cutoff if IRCC holds a {name} round {when}. The chance: {ch}.'},
     ]
+    frs = [f"Une probabilité de {fch} d'une ronde {fn} {fw}. Note limite prévue : environ {cut}.",
+           f"Quelle ronde Entrée express est la plus probable {fw}? {fn}, à {fch}. Note limite prévue : environ {cut}.",
+           f"Environ {cut} : la note limite prévue si IRCC tient une ronde {fn} {fw}. La probabilité : {fch}."]
+    return [{**h, 'say_fr': fr(f)} for h, f in zip(out, frs)]
 
 
 def script(week, items, hook):
     """Sentences as {scene, show}: scene 'hook', a page number, or 'end'. Template text from the forecast's own numbers:
     the voice reads each chance (the likeliest with its cutoff); the screen shows every chance, cutoff and size.
     CLAUDE SLOT: scripted() swaps in Claude's page lines when saved (same scenes, same numbers); check() still guards them."""
-    out = [{'scene': 'hook', 'show': hook['say']}]
+    out = [{'scene': 'hook', 'show': hook['say'], 'fr': hook.get('say_fr')}]
     for p in range(0, len(items), 4):
         talk = [i for i in items[p:p + 4] if i is not items[0]]
         high = [i for i in talk if i['chance'] >= LOW]
         low = [i for i in talk if i['chance'] < LOW]
         line = ' '.join(f"{spoken_name(i['name'])}, {pct(i['chance'])}." for i in high)
+        fr = ' '.join(f"{fr_name(i['name'])}, {fr_pct(i['chance'])}." for i in high)
         if low:
             under = max(5, -(-round(max(i['chance'] for i in low) * 100) // 5) * 5)   # the next multiple of 5 above the highest
             line += f" {listed([spoken_name(i['name']) for i in low])}: under {under}%{' each' if len(low) > 1 else ''}."
-        out.append({'scene': p // 4, 'show': line.strip() or 'Every kind of round is on screen.'})
-    out += [{'scene': 'end', 'show': 'Source: IRCC rounds. Estimates, not guarantees, and not immigration advice.'},
-            {'scene': 'end', 'show': FOLLOW_LINE}]
+            fr += f" {fr_list([str(fr_name(i['name'])) for i in low])} : moins de {under} %{' chacune' if len(low) > 1 else ''}."
+        ok = all(fr_name(i['name']) for i in talk)
+        out.append({'scene': p // 4, 'show': line.strip() or 'Every kind of round is on screen.',
+                    'fr': (fr.strip() or 'Chaque type de ronde est à l’écran.') if ok else None})
+    out += [{'scene': 'end', 'show': 'Source: IRCC rounds. Estimates, not guarantees, and not immigration advice.',
+             'fr': "Source : rondes d'IRCC. Des estimations, pas des garanties, et pas un conseil en immigration."},
+            {'scene': 'end', 'show': FOLLOW_LINE, 'fr': FR_FOLLOW}]
     return out
 
 
@@ -271,27 +303,37 @@ def round_hooks(r, when):
     """3 openings (A/B/C); each shows the cutoff as the big number from the first frame (the date is on screen)."""
     n, name, cut, size = r['n'], round_name(r['name']), r['cutoff'], f"{r['size']:,}"
     sub = f"{r['name']} · {size} invitations · {when}"
+    fn, fsize = fr_name(name), f"{r['size']:,}".replace(',', ' ')
+    fr = lambda t: t if fn else None
     return [{'big': str(cut), 'line': 'lowest score invited', 'sub': sub,
-             'say': f"{cut}: the lowest score invited in IRCC's {name} round, with {size} invitations."},
+             'say': f"{cut}: the lowest score invited in IRCC's {name} round, with {size} invitations.",
+             'say_fr': fr(f"{cut} : la note la plus basse invitée à la ronde {fn} d'IRCC, avec {fsize} invitations.")},
             {'big': str(cut), 'line': f'What score did round #{n} take?', 'sub': sub,
-             'say': f"What score did IRCC's {name} round take? {cut}, with {size} invitations."},
+             'say': f"What score did IRCC's {name} round take? {cut}, with {size} invitations.",
+             'say_fr': fr(f"Quelle note a été retenue à la ronde {fn} d'IRCC? {cut}, avec {fsize} invitations.")},
             {'big': str(cut), 'line': f'Round #{n} is in', 'sub': sub,
-             'say': f"Round {n} is in: {name}, {size} invitations, lowest score invited {cut}."}]
+             'say': f"Round {n} is in: {name}, {size} invitations, lowest score invited {cut}.",
+             'say_fr': fr(f"La ronde {n} est sortie : {fn}, {fsize} invitations, note la plus basse invitée {cut}.")}]
 
 
 def round_script(r, fc, hook):
     """Sentences: the hook; our forecast and the miss, named plainly (scene 0); what's next (scene 1); the end.
     CLAUDE SLOT: scripted() swaps in Claude's page lines when saved (same scenes, same numbers); round_check() guards them."""
-    out = [{'scene': 'hook', 'show': hook['say']}]
+    out = [{'scene': 'hook', 'show': hook['say'], 'fr': hook.get('say_fr')}]
     if fc:
         off = 'Exactly on the cutoff' if fc['miss'] == 0 else f"{fc['miss']} point{'' if fc['miss'] == 1 else 's'} off"
-        out += [{'scene': 0, 'show': f"Our forecast before the round: {fc['value']}, likely {fc['low']}–{fc['high']}."},
-                {'scene': 0, 'show': f"{off}, {'inside' if fc['inside'] else 'outside'} our range.", 'verdict': True}]
+        foff = 'Pile sur la note limite' if fc['miss'] == 0 else f"{fc['miss']} point{'' if fc['miss'] == 1 else 's'} d'écart"
+        out += [{'scene': 0, 'show': f"Our forecast before the round: {fc['value']}, likely {fc['low']}–{fc['high']}.",
+                 'fr': f"Notre prévision avant la ronde : {fc['value']}, probablement entre {fc['low']} et {fc['high']}."},
+                {'scene': 0, 'show': f"{off}, {'inside' if fc['inside'] else 'outside'} our range.", 'verdict': True,
+                 'fr': f"{foff}, {'dans' if fc['inside'] else 'en dehors de'} notre fourchette."}]
     else:
-        out.append({'scene': 0, 'show': 'DrawSight made no forecast for this round.'})
-    out += [{'scene': 1, 'show': "What's next: updated chances for every kind of round, with this one included."},
-            {'scene': 'end', 'show': 'Source: IRCC rounds of invitations. Estimates, not guarantees, and not immigration advice.'},
-            {'scene': 'end', 'show': FOLLOW_LINE}]
+        out.append({'scene': 0, 'show': 'DrawSight made no forecast for this round.', 'fr': "DrawSight n'avait pas fait de prévision pour cette ronde."})
+    out += [{'scene': 1, 'show': "What's next: updated chances for every kind of round, with this one included.",
+             'fr': 'La suite : des probabilités à jour pour chaque type de ronde, en tenant compte de celle-ci.'},
+            {'scene': 'end', 'show': 'Source: IRCC rounds of invitations. Estimates, not guarantees, and not immigration advice.',
+             'fr': "Source : rondes d'invitations d'IRCC. Des estimations, pas des garanties, et pas un conseil en immigration."},
+            {'scene': 'end', 'show': FOLLOW_LINE, 'fr': FR_FOLLOW}]
     return out
 
 
