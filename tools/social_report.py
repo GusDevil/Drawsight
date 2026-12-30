@@ -194,6 +194,25 @@ def _groups(rows, keys, fn=score):
     return groups
 
 
+def peak_hours(page, token, n=5):
+    """The n Toronto hours (10-21) when our Instagram followers are most online, from Meta's online_followers (accounts with
+    100+ followers, last 30 days), or None. shortcut: Meta has long keyed these hours in Pacific time; check once data arrives."""
+    try:
+        acct = graph('GET', page, token, fields='instagram_business_account').get('instagram_business_account')
+        if not acct: return None
+        data = graph('GET', f"{acct['id']}/insights", token, metric='online_followers', period='lifetime').get('data', [])
+        days = [v.get('value') or {} for d in data for v in d.get('values', [])]
+    except RuntimeError as e:
+        print('Online followers unavailable:', e); return None
+    total = {}
+    for day in days:
+        for h, c in day.items(): total[int(h)] = total.get(int(h), 0) + (c or 0)
+    if not any(total.values()): return None
+    shift = round((datetime.now(TORONTO).utcoffset() - datetime.now(ZoneInfo('America/Los_Angeles')).utcoffset()).total_seconds() / 3600)
+    toronto = {(h + shift) % 24: c for h, c in total.items()}
+    return sorted(h for h, _ in sorted(((h, c) for h, c in toronto.items() if 10 <= h <= 21), key=lambda x: -x[1])[:n]) or None
+
+
 def audience(page, token):
     """Followers per platform today (growth toward platform monetization thresholds, and a plain health check)."""
     out = {}
@@ -367,6 +386,7 @@ def main():
     machine_state.state('insights', {'posts': posts, 'followers': followers})
     previous = machine_state.state('learned') or {}
     learned = learn(list(posts.values()), now.date().isoformat())
+    learned['peak_hours'] = peak_hours(page, token) or previous.get('peak_hours')   # Meta's own active hours, once we have 100 followers
     weekly, before = a.weekly or now.isoweekday() == 7, previous.get('week_before') or {}
     learned['week_before'] = dict(learned) if weekly else before   # last report's adoptions: "what changed"
     machine_state.state('learned', learned)

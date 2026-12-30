@@ -120,7 +120,7 @@ class Planner(unittest.TestCase):
         """Every hourly run of one Tuesday on Facebook: what the queue posts, in order."""
         entries, posted = [], ''
         with mock.patch.dict(pb.MOMENT, {'facebook': 'quiet'}, clear=True):
-            for h in range(24):
+            for h in range(10, 24):   # from 10 AM: 9:23 is an exploring run (about 1 in 5), which would hide the lean
                 now = TUE.replace(hour=h, minute=23)
                 for it in fb.queue_due(self.q, posted, entries, now, learned=learned):
                     entries.insert(0, {'message': f"{it['tag']}\nx", 'created_time': now.astimezone().isoformat()}); posted += '\n' + it['tag']
@@ -137,8 +137,8 @@ class Planner(unittest.TestCase):
 
     def test_learned_morning_moves_the_first_slot(self):
         it = [{'tag': 'G', 'label': 'Guide', 'after': '2026-12-01', 'approved': True}]
-        self.assertEqual(fb.queue_due(it, '', [], TUE.replace(hour=9, minute=23)), [])
-        self.assertEqual(len(fb.queue_due(it, '', [], TUE.replace(hour=9, minute=23), learned={'slot': {'facebook': 'morning'}})), 1)
+        self.assertEqual(fb.queue_due(it, '', [], TUE.replace(hour=8, minute=23)), [])   # 8 AM: before the floor's first slot (9)
+        self.assertEqual(len(fb.queue_due(it, '', [], TUE.replace(hour=8, minute=23), learned={'slot': {'facebook': 'morning'}})), 1)
 
 
 class Report(unittest.TestCase):
