@@ -3,11 +3,14 @@
 Every fact is IRCC's, on canada.ca, checked Dec 29-30, 2026; numbers marked as estimates are DrawSight's own forecast (site/data/week.json).
 Kokoro reads "I R C C" letter by letter; SHOW gives the caption text where it differs. A | in a line forces a caption break.
 Usage: episodes.py NAME OUT.mp4   (NAME: clock, letter, refresh, elena, doors, countdown)"""
+import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import episode  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
 
 IRCC = 'I R C C'
 
@@ -20,6 +23,7 @@ def show(lines):
              ('ninety percent', '90%'), ('January fourth to eighth', 'January 4 to 8'), ('four seventy-six', '476'), ('four fourteen', '414'),
              ('three fourteen', '314'), ('twelve months', '12 months'), ('three years', '3 years'), ('fifty', '50'), ('twelve', '12')]
     out = {}
+    swaps.sort(key=lambda ab: -len(ab[0]))   # longest first: 'Seven sixty-one' before 'sixty'
     for _, text, *_ in lines:
         s = text
         for a, b in swaps: s = s.replace(a, b)
@@ -85,7 +89,7 @@ LETTER = [
     ('gauge', 'A provincial nomination adds six hundred points | to your C R S score.', 1.0, 0.45),
     ('gauge', "Rosa's one nineteen | becomes seven nineteen.", 0.98, 0.25),
     ('province', f'Provinces and territories run their own nominee programs. | {IRCC} suggests asking them to consider you | while you wait in the pool.', 1.02, 0.45),
-    ('bars', "That's why nominee cutoffs look so high.", 0.98, 0.6),
+    ('bars', "That's why nominee cutoffs look so high. | Here are the last three nominee rounds.", 0.98, 0.6),
     ('bars', 'Seven sixty-one in October.', 1.0, 0.25), ('bars', 'Six seventy-three in November.', 1.0, 0.2), ('bars', 'Six eighty-eight in December.', 1.0, 0.2),
     ('forecast', 'For January fourth to eighth, | we estimate a ninety percent chance | of a nominee round, | around six eighty-eight.', 1.0, 0.5),
     ('forecast', "That's a nominee round. | Not the bar for everyone.", 0.97, 0.25),
@@ -115,7 +119,7 @@ def letter_data(sc, lines):
     site = Path(__file__).resolve().parent.parent / 'site/data'
     rs = [r for r in json.load(open(site / 'rounds.json')) if r['type'] == 'PNP'][-3:]
     from datetime import date
-    lab = lambda d: date.fromisoformat(d).strftime('%b %-d')
+    lab = lambda d: date.fromisoformat(d).strftime('%b %-d, %Y')
     w = json.load(open(site / 'week.json'))['next_week']
     sys.path.insert(0, str(Path(__file__).resolve().parent)); from facebook_post import week_items
     pnp = next(i for i in week_items(w, 'p_before_week') if i['type'] == 'PNP')
@@ -126,10 +130,10 @@ def letter_data(sc, lines):
 # ---------------------------------------------------------------- 12 PM: Refresh (Luc)
 # IRCC's round 457, as its rounds data lists it (ee_rounds_123_en.json, read Dec 29, 2026)
 R457 = {'round': 'Round 457 · Provincial Nominee Program', 'fields': [
-    {'label': 'Date and time', 'value': 'Dec 7, 2026 at 11:14:56 UTC', 'means': 'When the round happened'},
+    {'label': 'Date and time', 'value': 'Dec 7, 2026, 6:14 AM ET', 'means': 'When the round happened'},   # 11:14:56 UTC; Toronto is UTC-5 in December
     {'label': 'Invitations', 'value': '717', 'means': 'How many people were invited'},
     {'label': 'Lowest score invited', 'value': 'CRS 688', 'means': 'The score of the last person invited'},
-    {'label': 'Tie-breaking rule', 'value': 'Oct 9, 2026 at 17:41:43 UTC', 'means': 'At 688, profiles submitted before this'},
+    {'label': 'Tie-breaking rule', 'value': 'Oct 9, 2026, 1:41 PM ET', 'means': 'At 688, profiles submitted before this'},   # 17:41:43 UTC; UTC-4 in October (daylight time)
 ]}
 REFRESH = [
     ('hook', 'Refresh. | Refresh. | Okay, one more.', 1.0, 0.4),
@@ -283,11 +287,154 @@ EPISODES = {
 }
 
 
+# ---------- French (owner, Dec 29: Facebook's French caption file and a native French first comment on Instagram) ----------
+FR = {
+    'clock': ["Ce courriel vous donne 60 jours. Voici comment ne pas les perdre.", "Aminata a attendu des mois. Laissez-lui ce moment.",
+              "Une invitation à présenter une demande signifie qu'IRCC veut votre demande complète de résidence permanente.",
+              "Pas un profil cette fois. La vraie demande, avec les preuves.",
+              "Jour 59. IRCC conseille de commencer le formulaire tout de suite. Ensuite, vous obtenez une liste de documents faite pour vous.",
+              "Votre passeport, le même que dans votre profil.", "Une preuve d'expérience de travail, comme des lettres de référence.",
+              "Une preuve de fonds, pour la plupart des candidats.", "Un examen médical, fait par un médecin désigné par IRCC.",
+              "Et des traductions certifiées pour tout document qui n'est ni en anglais ni en français.",
+              "Et puis, il y a celui qui fait trébucher bien des gens.",
+              "Les certificats de police. Un pour chaque pays où vous avez séjourné six mois de suite ou plus, au cours des dix dernières années, à partir de 18 ans.",
+              "IRCC précise qu'ils peuvent être longs à obtenir.",
+              "Mais Aminata a demandé les siens il y a des mois, quand elle était encore dans le bassin.", "C'est le conseil d'IRCC lui-même.",
+              "Si un certificat est encore en retard, IRCC demande une lettre d'explication et une preuve de vos démarches. Un agent décide.",
+              "Frais payés. Demande soumise. Avec trois jours d'avance.",
+              "Si vous dépassez le 60e jour, l'invitation expire et votre profil est retiré du bassin.",
+              "Vous n'y arriverez pas? Vous pouvez la refuser et retourner dans le bassin. Mais IRCC précise qu'une nouvelle invitation n'est pas garantie.",
+              "Quel document vous a pris le plus de temps? Dites-le-nous en commentaire.",
+              "Enregistrez cette vidéo pour votre jour 60. Et suivez-nous pour être prêt avant qu'il arrive."],
+    'letter': ["Une lettre vient d'ajouter 600 points à sa note.", "Voici Rosa. Cuisinière. Longue journée. Et puis, ceci.",
+               "Une nomination provinciale ajoute 600 points à votre note SCG.", "Les 119 points de Rosa deviennent 719.",
+               "Les provinces et les territoires ont leurs propres programmes des candidats. IRCC suggère de leur demander de vous considérer pendant que vous êtes dans le bassin.",
+               "Voilà pourquoi les notes limites des rondes des candidats des provinces semblent si élevées. Voici les trois dernières.",
+               "761 en octobre.", "673 en novembre.", "688 en décembre.",
+               "Du 4 au 8 janvier, nous estimons une probabilité de 90 % d'une ronde des candidats des provinces, autour de 688.",
+               "C'est une ronde des candidats des provinces. Ce n'est pas la barre pour tout le monde.",
+               "Saviez-vous qu'une nomination valait 600 points? Oui ou non, en commentaire.",
+               "Suivez-nous pour les prévisions de la semaine prochaine, pour chaque ronde."],
+    'refresh': ["Actualiser. Actualiser. Allez, encore une fois.", "Une heure du matin. La même page que la dernière fois. Rien de nouveau.",
+                "Puis une ronde arrive, et c'est un mur de chiffres.", "Date et heure. Quand la ronde a eu lieu.",
+                "Invitations. Combien de personnes ont été invitées.", "Note la plus basse invitée. La note SCG de la dernière personne invitée.",
+                "Et la règle de départage. Si des notes sont à égalité à la note limite, les profils soumis plus tôt ont reçu les invitations.",
+                "Et la ligne qui compte pour vous? Votre note, comparée à la note la plus basse invitée, dans les rondes où vous pouvez être invité.",
+                "Une ronde par catégorie ne compte que si vous faites partie de cette catégorie.",
+                "Soyez honnête. Combien de fois avez-vous actualisé à la dernière ronde?",
+                "Suivez-nous, et posez le téléphone. Nous publions chaque ronde pour vous."],
+    'elena': ["Voici Elena. Sa note : 414.", "Elle est enseignante. 39 ans, une maîtrise et un très bon anglais. Voici d'où viennent ses points.",
+              "314 grâce à son âge, ses études et ses compétences linguistiques.",
+              "100 de plus grâce à la combinaison de ses études, de ses langues et de son expérience à l'étranger.",
+              "Les enseignants figurent sur la liste des professions de l'éducation d'IRCC. Les rondes en éducation demandent 12 mois de travail à temps plein dans une profession admissible, au cours des trois dernières années.",
+              "Et si? Si Elena atteignait le NCLC 7 en français dans les quatre compétences, elle obtiendrait 12 points pour une deuxième langue, plus 50 pour un bon français et un bon anglais ensemble.",
+              "476.", "Quelle est votre note? Écrivez-la en commentaire. Êtes-vous au-dessus ou au-dessous de 476?",
+              "Suivez-nous pour d'autres analyses de notes comme celle d'Elena."],
+    'doors': ["Il y a plus d'une façon d'être invité.", "Si Entrée express vous semble un labyrinthe, voici la carte.",
+              "D'abord, vous devez être admissible à au moins un de trois programmes : le Programme des travailleurs qualifiés (fédéral), le Programme des travailleurs de métiers spécialisés (fédéral) et la catégorie de l'expérience canadienne.",
+              "C'est ce qui vous fait entrer dans le bassin.",
+              "Ensuite, IRCC invite les gens par rondes. Les rondes générales, pour tout le bassin. Les rondes par programme, pour un seul programme ou seulement pour les candidats des provinces. Et les rondes par catégorie.",
+              "Maintenant, les dix catégories. Cinq demandent 12 mois de travail à temps plein dans une profession admissible, au cours des trois dernières années, au Canada ou à l'étranger.",
+              "Santé et services sociaux. STIM. Métiers. Éducation. Transport.",
+              "Trois demandent cette expérience au Canada. Médecins. Cadres supérieurs. Chercheurs.",
+              "Et deux ont leurs propres règles. Le français, NCLC 7 dans les quatre compétences. Et les recrues militaires qualifiées.",
+              "Quelle porte est la vôtre? Écrivez votre catégorie en commentaire.",
+              "Suivez-nous. Chaque dimanche, nous faisons les prévisions pour toutes les catégories."],
+    'countdown': ["Avant la première ronde d'IRCC en 2027, vérifiez ces six choses.", "Oui, même à la fête.",
+                  "Un. Votre test de langue. Moins de deux ans, quand vous remplissez votre profil et quand vous présentez votre demande.",
+                  "Deux. Votre évaluation des diplômes d'études (EDE). Moins de cinq ans, seulement pour les études faites à l'étranger.",
+                  "Trois. Votre profil. IRCC précise qu'il faut le mettre à jour quand votre situation change. Un nouvel emploi, un mariage, un enfant.",
+                  "Quatre. Les catégories. 12 mois dans une profession admissible, au cours des trois dernières années.",
+                  "Cinq. Vos points SCG. Le français ajoute 25 ou 50 points. Une nomination en ajoute 600.",
+                  "Six. La preuve de fonds. Pas nécessaire pour la catégorie de l'expérience canadienne. Pour la plupart des autres, consultez le tableau à jour d'IRCC.",
+                  "Trois, deux, un. Bonne année 2027!", "Laquelle allez-vous régler en premier? Écrivez le numéro en commentaire.",
+                  "Suivez-nous, et commencez 2027 avec chaque ronde dès sa publication."],
+}
+
+# what each episode posts with: the title (its tag), the caption (no links: Instagram; Facebook's link goes in the first comment)
+POST = {
+    'letter': ('The 600-point letter', "One letter, plus 600 points.\nWhy nominee cutoffs look so high, and our estimate for Jan 4 to 8.\nDid you know a nomination was worth 600? Yes or no below.", 'forecasts.html'),
+    'refresh': ('Refresh. Refresh. Refresh.', "Refreshing the rounds page again?\nWhat each line of a round means, and the one that matters for you.\nBe honest: how many times did you refresh last round?", 'explore.html'),
+    'elena': ('Meet Elena. CRS 414.', "Meet Elena, a teacher with a CRS of 414.\nWhere her points come from, and the French what-if that takes her to 476, worked out from IRCC's tables.\nWhat's your score? Above or below 476?", 'calculator.html'),
+    'doors': ('Which round could invite you?', "There's more than one way to get invited.\nIRCC's 3 programs, 3 kinds of rounds and 10 categories, door by door.\nWhich door is yours? Comment your category.", 'express-entry-programs.html'),
+    'clock': ('The 60-day clock', "Your invitation to apply is valid for 60 days.\nWhat you submit, the document that catches people out, and what happens if you miss it. Save this.\nWhich document took you longest?", 'express-entry-documents.html'),
+    'countdown': ('Countdown to 2027', "6 things to check before IRCC's first round of 2027.\nWhich one are you fixing first? Comment the number.", 'readiness.html'),
+}
+SCHEDULE = ROOT / 'content/episodes/schedule.json'
+
+
+def srt_fr(name, lines):
+    """Facebook's French caption track: one cue per spoken line, at the English line's time."""
+    import motion_reel as mr
+    return mr.srt([{'start': l['start'], 'end': l['end'], 'text': fr} for l, fr in zip(lines, FR[name])])
+
+
+def key(name):
+    """The render's cache key: the episode's lines and data, and every file the render reads."""
+    import hashlib
+    e = EPISODES[name]
+    data = e['extra']({}, []) if e.get('extra') else {}
+    files = ['tools/episode.py', 'tools/episodes.py', 'tools/music.py', 'video/src/kit.tsx', 'video/src/parts.tsx', 'video/src/HeroSixty.tsx',
+             f"video/src/{e['comp']}.tsx", 'video/src/LetterNine.tsx']
+    h = hashlib.sha256(json.dumps([e['lines'], data, e['legal']], sort_keys=True, default=str).encode())
+    for f in files: h.update((ROOT / f).read_bytes())
+    return h.hexdigest()[:16]
+
+
+def video(name):
+    """The scheduled episode's Reel for the poster ({'video', 'ai_voice'}), from the motion cache (the buffer renders it ahead).
+    Also sets the English and French caption tracks and the Instagram French comment. ValueError when it can't be made."""
+    import time
+    import motion_reel as mr
+    out = mr.CACHE / f'ep-{name}-{key(name)}.mp4'
+    if not out.is_file():
+        left = min(mr.BUDGET * 4, mr.RUN_BUDGET - mr.spent())
+        if left < 300: raise ValueError(f'{name}: not rendered ahead, and not enough render time left in this run')
+        mr.CACHE.mkdir(parents=True, exist_ok=True)
+        start = time.monotonic()
+        try:
+            props = main(name, out.with_suffix('.part.mp4'))
+            out.with_suffix('.srt').write_text(mr.srt(props['captions']))
+            out.with_suffix('.fr.srt').write_text(srt_fr(name, props['lines']))
+            out.with_suffix('.fr.txt').write_text('En français : ' + ' '.join(FR[name]))
+            out.with_suffix('.part.mp4').rename(out)
+        except Exception as e:
+            raise ValueError(f'{name}: not made ({type(e).__name__}: {str(e)[:200]})') from None
+        finally:
+            mr.spent(time.monotonic() - start)
+    mr.LAST_SRT, mr.LAST_SRT_FR, mr.LAST_FR = ((out.with_suffix(x).read_text() if out.with_suffix(x).is_file() else None) for x in ('.srt', '.fr.srt', '.fr.txt'))
+    return {'video': out.read_bytes(), 'ai_voice': True}
+
+
+def scheduled(now):
+    """Today's scheduled episodes, [(hour, name)], from content/episodes/schedule.json."""
+    try: rows = json.loads(SCHEDULE.read_text())
+    except (OSError, ValueError): return []
+    return sorted((r['hour'], r['episode']) for r in rows if r.get('date') == now.date().isoformat() and r.get('episode') in EPISODES)
+
+
+def posts(site, posted, entries, now, text='message', when='created_time', platform='facebook'):
+    """The scheduled episode due now (its hour has come and it hasn't gone out on this platform), as plan()'s tuple. Never raises."""
+    try:
+        if platform not in ('facebook', 'instagram', 'youtube'): return []
+        from facebook_post import HOME
+        day = scheduled(now)
+        for i, (hour, name) in enumerate(day):
+            title, cap, link = POST[name]
+            nxt = day[i + 1][0] if i + 1 < len(day) else 24
+            # its own slot only (a late run within the hour after still counts); a slot missed or not ready stays empty
+            if not hour <= now.hour < min(nxt, hour + 2) or f'Video: {title}' in posted: continue
+            return [(f'Video: {title}', cap + '\n\n' + legal_caption(EPISODES[name]['legal']), lambda name=name: video(name), HOME + link)]
+        return []
+    except Exception as e:
+        print('Scheduled episodes skipped this run:', repr(e)); return []
+
+
 def main(name, out):
     e = EPISODES[name]
     extra = lambda sc, lines: {'legal': e['legal'], **(e['extra'](sc, lines) if e.get('extra') else {})}
     return episode.run(e['comp'], e['lines'], show(e['lines']), e['cues'], out, mood=e['mood'], source=e['legal'][1] if len(e['legal']) > 1 else '',
-                       music_shape=e.get('music_shape'), extra=extra)
+                       music_shape=e.get('music_shape'), extra=extra, who=e.get('voice', 'af_bella'))
 
 
 if __name__ == '__main__':

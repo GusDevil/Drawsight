@@ -16,7 +16,7 @@ const ITEMS = [
 ];
 const COLORS = [GOLD, RED, GREEN, BLUE, '#C77DFF', PAPER];
 
-const Skyline: React.FC<{frame: number; flash?: number}> = ({frame, flash = 0}) => (
+export const Skyline: React.FC<{frame: number; flash?: number}> = ({frame, flash = 0}) => (
   <g>
     <defs><linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#060B24" /><stop offset="1" stopColor="#1E2A60" /></linearGradient></defs>
     <rect width={W} height={H} fill="url(#nsky)" />
@@ -36,7 +36,7 @@ const Skyline: React.FC<{frame: number; flash?: number}> = ({frame, flash = 0}) 
 );
 
 // a firework: the shell rises from (x, 1250) to (x, y), then bursts
-const Firework: React.FC<{x: number; y: number; at: number; t: number; color: string; size?: number}> = ({x, y, at, t, color, size = 1}) => {
+export const Firework: React.FC<{x: number; y: number; at: number; t: number; color: string; size?: number}> = ({x, y, at, t, color, size = 1}) => {
   const q = t - at;
   if (q < 0 || q > 2.4) return null;
   const rise = Math.min(1, q / 0.45);

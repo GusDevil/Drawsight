@@ -18,7 +18,7 @@ const DOCS = [
   {label: 'Translations', line: 'Certified, for anything not in English or French', icon: 'T'},
 ];
 
-const Desk: React.FC<{frame: number; face: 'determined' | 'worried' | 'smile' | 'calm'; glow?: number}> = ({frame, face, glow = 0.12}) => (
+export const Desk: React.FC<{frame: number; face: 'determined' | 'worried' | 'smile' | 'calm'; glow?: number}> = ({frame, face, glow = 0.12}) => (
   <g>
     <Person look={CAST.aminata} x={540} y={1260} pose="type" face={face} frame={frame} sitting />
     <rect x={60} y={1420} width={960} height={40} rx={10} fill="#6B4A33" />
@@ -30,7 +30,7 @@ const Desk: React.FC<{frame: number; face: 'determined' | 'worried' | 'smile' | 
   </g>
 );
 
-const Office: React.FC<{tint?: number}> = ({tint = 0}) => (
+export const Office: React.FC<{tint?: number}> = ({tint = 0}) => (
   <g>
     <defs><linearGradient id="office3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={mix('#2A3A6E', '#E9B98A', tint)} /><stop offset="1" stopColor={mix('#18244A', '#C7835A', tint)} /></linearGradient></defs>
     <rect width={W} height={H} fill="url(#office3)" />
@@ -40,7 +40,7 @@ const Office: React.FC<{tint?: number}> = ({tint = 0}) => (
   </g>
 );
 
-const Card: React.FC<{x: number; y: number; w: number; label: string; line: string; icon: string; o: number; hi: number}> = ({x, y, w, label, line, icon, o, hi}) => (
+export const Card: React.FC<{x: number; y: number; w: number; label: string; line: string; icon: string; o: number; hi: number}> = ({x, y, w, label, line, icon, o, hi}) => (
   <g transform={`translate(${x} ${y})`} opacity={o}>
     <rect x={0} y={0} width={w} height={150} rx={24} fill={PAPER} stroke={GOLD} strokeWidth={hi * 6} />
     <circle cx={78} cy={75} r={48} fill={mix('#DCE3F2', GOLD, hi)} />

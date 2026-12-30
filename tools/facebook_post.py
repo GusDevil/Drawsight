@@ -576,6 +576,10 @@ def as_video(t, today):
         return {'video': video, 'ai_voice': reels.LAST_VOICED}
     return tag, caption, make, link
 VIDEO_ONLY = ('youtube',)   # platforms that only take videos: every guide's Reel is offered there straight away
+# owner, Dec 30, 2026: the old card templates are retired. Planned posts are now episodes (tools/blueprint.py), full-frame animated
+# Reels written to the owner's standard; the queue's verified guides stay as the facts those episodes are built from. Data posts
+# (rounds, forecasts, pool and news) still post as they are. False brings the guides, stories and Pool moments back.
+CARDS_RETIRED = os.environ.get('CARDS_RETIRED', 'yes') != 'no'
 REPEAT_DAYS = 56   # an evergreen guide can run again 8 weeks after it last ran on that platform, if its sources are unchanged
 
 
@@ -943,6 +947,8 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, now)
     todo += [t for t in news_posts(now, platform) if t[0] not in posted]   # IRCC announcements go out immediately
     todo += [t for t in pool_post(load('pool.json'), now) if t[0] not in posted]   # new IRCC pool data, immediately
+    if platform in REEL_PLATFORMS:   # the day's scheduled episodes (content/episodes/schedule.json), each at its own hour, like the urgent posts
+        import episodes; todo += [t for t in episodes.posts(site, posted, entries, now, text, when, platform) if t[0] not in posted]
     urgent = {t[0] for t in todo}   # rounds, IRCC news and pool data: right away, at any hour, on top of the day's slots
     todo += [t for t in week_review(load('rounds.json'), load('scorecard.json'), now) if t[0] not in posted]   # Friday recap
     todo += [t for t in forecast_desk(load('week.json'), load('rounds.json'), at(9), posted) if t[0] not in posted]   # daily forecast post
@@ -952,7 +958,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     todo += [t for t in month_record(load('scorecard.json'), now) if t[0] not in posted]   # monthly accuracy report
     todo += [t for t in cutoff_board(load('rounds.json'), now) if t[0] not in posted]   # Sunday reference card
     todo += [t for t in year_review(load('rounds.json'), now) if t[0] not in posted]   # January 3
-    todo += stories.posts(site, lambda h: now, posted, entries, now, text, when, platform)   # example, round, journey and forecast stories, judged by the real hour (not launch's); never raises
+    if not CARDS_RETIRED: todo += stories.posts(site, lambda h: now, posted, entries, now, text, when, platform)   # example, round, journey and forecast stories, judged by the real hour (not launch's); never raises
     if platform in REEL_PLATFORMS:   # Reels only where video goes
         todo += [t for t in video_events(load('week.json'), load('rounds.json'), load('scorecard.json'), posted, now) if t[0] not in posted]
     prev = forecast_history(now) if at(19).hour in FULL_WEEK else None
@@ -963,6 +969,8 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     log = post_log(platform) if queue else {}
     if log is None:   # without the durable log a guide could repeat: planned posts wait, everything else still goes
         print('Planned posts skipped this run: the post log could not be read.'); queue = []
+    elif platform in REEL_PLATFORMS and CARDS_RETIRED:   # the episodes (tools/blueprint.py): the machine's Reels, to the owner's standard; never raises
+        import blueprint; todo += [t for t in blueprint.posts(site, posted, entries, now, text, when, platform, log) if t[0] not in posted]
     elif platform in REEL_PLATFORMS:   # Pool moments / Behind the forecast: one motion Reel a day at midday, never raises
         import relatable; todo += [t for t in relatable.posts(site, posted, entries, now, text, when, platform, log) if t[0] not in posted]
     if platform == 'facebook' and now.hour == 21 and queue and len(ready_items(queue, posted, now, platform, log)) < LOW_SUPPLY:
@@ -974,7 +982,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     except Exception as e: print('Playbook moment unknown before the queue pick:', e)
     if launch and planned_today(entries, [q['tag'] for q in queue], now, text, when): queue = []   # one launch guide a day, even if run twice
     week = load('week.json')   # an item quoting a forecast that isn't there yet never takes a slot from another post
-    for it in queue_due([q for q in queue if not set(q.get('topics', [])) & fresh and with_forecast(q, week) is not None], posted, entries, at(12), platform, text, when,
+    for it in [] if CARDS_RETIRED else queue_due([q for q in queue if not set(q.get('topics', [])) & fresh and with_forecast(q, week) is not None], posted, entries, at(12), platform, text, when,
                         demand_counts(now) if queue else None, log, learned_rules() if queue else None, playbook.MOMENT.get(platform)):   # same topic as a fresh IRCC announcement: waits up to 2 days
         why = held(it['sources'])
         if why: print(f"Planned post '{it['tag']}' paused:", why)
@@ -986,6 +994,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     except Exception as e: print('Playbook moment skipped:', e)
     if not launch and playbook.MOMENT.get(platform) not in DRAW_WEEK:   # owner, 2026-12-29: exactly 6 slots on a normal day, at Toronto's sweet spots
         rest = sorted((t for t in todo if t[0] not in urgent), key=lambda t: platform in REEL_PLATFORMS and not t[0].startswith('Video: '))   # video first: a Reel takes the slot when one is due
+        if platform in REEL_PLATFORMS and episodes.scheduled(now): rest = []   # a scheduled day: its episodes are the day's slots
         todo = [t for t in todo if t[0] in urgent] + (rest[:1] if rest and behind(entries, now, when) else [])
     if platform in VIDEO_FIRST: todo = [as_video(t, now.date()) for t in todo]
     return [with_ask(t, platform, queue) for t in todo]

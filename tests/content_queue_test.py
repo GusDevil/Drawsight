@@ -389,7 +389,7 @@ class Launch(unittest.TestCase):
         # no GitHub token: held() otherwise reads the hold issues and, where that read fails (a dev machine), pauses every post
         no_token = mock.patch.dict('os.environ', {'GH_TOKEN': '', 'GITHUB_TOKEN': ''})
         with mock.patch.object(fb, '_news', []), mock.patch.object(fb, 'demand_counts', lambda now: {}), \
-             mock.patch.object(fb, 'forecast_history', lambda now, save=None: None), no_token:
+             mock.patch.object(fb, 'forecast_history', lambda now, save=None: None), no_token, mock.patch.object(fb, 'CARDS_RETIRED', False):   # the guides' own path
             night = datetime(2026, 12, 26, 2, 15)
             normal = [t[0] for t in fb.plan('site', '', [], night)]
             launched = [t[0] for t in fb.plan('site', '', [], night, launch=True)]

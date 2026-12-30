@@ -143,8 +143,12 @@ class DailyFloor(unittest.TestCase):
 
 class PlanOnInstagramAndFacebook(unittest.TestCase):
     def plan(self, now, platform, entries=(), posted=''):
+        import blueprint   # a bank of episodes (tools/blueprint.py) fills the planned slots, as it does once Claude has written them
+        bank = [{'title': f'Episode {i}', 'facts': [], 'caption': 'x', 'legal': {}, 'scenes': []} for i in range(60)]
         with mock.patch.object(fb, '_news', []), mock.patch.object(fb, 'demand_counts', lambda now: {}), \
-             mock.patch.object(fb, 'forecast_history', lambda now, save=None: None), mock.patch.dict('os.environ', {'GH_TOKEN': '', 'GITHUB_TOKEN': ''}):
+             mock.patch.object(fb, 'forecast_history', lambda now, save=None: None), mock.patch.dict('os.environ', {'GH_TOKEN': '', 'GITHUB_TOKEN': ''}), \
+             mock.patch.object(blueprint, 'bank', lambda saved=None: bank), mock.patch.object(blueprint, 'check', lambda bp, facts=None: []), \
+             mock.patch.object(blueprint, 'caption', lambda bp: bp['caption']):
             return [t[0] for t in fb.plan('site', posted, list(entries), now, text='caption', when='timestamp', platform=platform)]
 
     def test_every_platform_reaches_six_and_spreads_them(self):

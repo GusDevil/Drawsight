@@ -1,0 +1,20 @@
+{"id": "expiry-dates", "title": "Two dates that can quietly expire", "mood": "building",
+ "scenes": [
+  {"id": "s1", "kind": "hook", "setting": "office", "words": ["Your", "test", "has", "a", "date."], "gold": [3, 4], "big": "2", "prop": "none",
+   "lines": [{"say": "Your language test has an expiry date. | Most people forget it.", "pause": 0.6}]},
+  {"id": "s2", "kind": "character", "setting": "office", "cast": "kai", "name": "Kai", "face": "calm", "pin_mood": "happy", "pin_pose": "wave",
+   "lines": [{"say": "Meet Kai. | Great test results. | Two years ago.", "pause": 0.35}]},
+  {"id": "s3", "kind": "cards", "title": "Two dates to check", "items": [{"label": "Language test", "line": "Under 2 years old, at profile and at application", "icon": "L"}, {"label": "ECA", "line": "Under 5 years old, for education outside Canada", "icon": "E"}],
+   "lines": [{"say": "Two dates matter here.", "pause": 0.4}, {"say": "Your language test results. | Under two years old, | when you complete your profile, | and when you apply.", "show": "Your language test results. | Under 2 years old, | when you complete your profile, | and when you apply.", "pause": 0.25}, {"say": "And your E C A. | Under five years old, | only for education outside Canada.", "show": "And your ECA. | Under 5 years old, | only for education outside Canada.", "pause": 0.25}]},
+  {"id": "s4", "kind": "reset", "words": ["At", "both", "points."], "gold": [1, 2], "tone": "spot",
+   "lines": [{"say": "And here's the catch. | Both points.", "pause": 0.6}]},
+  {"id": "s5", "kind": "clock", "num": "2", "label": "YEARS", "note": "At profile and at application", "tone": "alarm",
+   "lines": [{"say": "Not just when you make your profile. | When you apply, too.", "pause": 0.3}]},
+  {"id": "s6", "kind": "character", "setting": "office", "cast": "kai", "name": "Kai", "face": "determined", "pin_mood": "proud", "pin_pose": "up",
+   "lines": [{"say": "So Kai checks both dates, | before the next round.", "pause": 0.3}]}
+ ],
+ "ask": {"text": "When does your test expire?", "say": "When does your test expire? | Tell us below."},
+ "follow": {"text": "Follow for the details that catch people out.", "say": "Follow for the details | that catch people out."},
+ "caption": "Your language test has an expiry date.\nTwo dates to check before the next round, and the catch most people miss.",
+ "facts": [{"claim": "Language test results must be under 2 years old at profile and application", "fact_id": "language_ecas"}, {"claim": "ECA under 5 years old, for education outside Canada", "fact_id": "language_ecas"}],
+ "legal": {"example": "Kai", "estimate": false, "check": true}}

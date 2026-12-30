@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Motion Reels with voice and music (plan, Phase 5), on the stack Ian approved on 2026-12-28:
 animation in Remotion (video/, free licence for a company of up to 3 people), rendered on GitHub's runners; the voice
-made inside the runner with Kokoro (Apache-2.0 weights, voice af_heart; no outside AI); music made in code (music.py).
+made inside the runner with Kokoro (Apache-2.0 weights, voice af_bella; no outside AI); music made in code (music.py).
 
 Templates (one Remotion composition each, video/src/): WeekForecast (the week's chances), RoundResult (a round's
 cutoff with our forecast beside it) and GuideExplainer (a queue guide or quiz, slide by slide). All share the voice,
@@ -28,7 +28,7 @@ VIDEO = ROOT / 'video'
 LAYOUT = json.loads((VIDEO / 'src/layout.json').read_text())
 FONTS = ROOT / 'site/assets/fonts'
 VOICE_DIR = Path(os.environ.get('KOKORO_DIR', Path.home() / '.cache/drawsight-voice'))
-VOICE, VOICE_SPEED = 'af_heart', 1.06  # Kokoro's best-graded voice (A in VOICES.md); Apache-2.0 like the model. delivery.py sets each line's pace around it
+VOICE, VOICE_SPEED = 'af_bella', 1.06  # Pin's voice, the owner's pick (Dec 30, A/B with af_heart); Apache-2.0 like the model. delivery.py sets each line's pace around it
 MODEL_FILES = {'kokoro-v1.0.onnx': '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5',
                'voices-v1.0.bin': 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d'}
 BUDGET = float(os.environ.get('MOTION_BUDGET', 480))   # seconds for voice + music + render; past it, the card Reel goes out

@@ -9,7 +9,7 @@ export type EpProps = {duration: number; scenes: Record<string, Span>; mouth: nu
   lines: {scene: string; text: string; start: number; end: number}[]; legal: string[]; data?: Record<string, any>};
 
 // a restaurant kitchen at night: tiles, hanging pans, the pass lamp, a stove with a flame, steam
-const Kitchen: React.FC<{frame: number; dim?: number}> = ({frame, dim = 0}) => {
+export const Kitchen: React.FC<{frame: number; dim?: number}> = ({frame, dim = 0}) => {
   const t = frame / 30;
   return (
     <g>
@@ -38,7 +38,7 @@ const Kitchen: React.FC<{frame: number; dim?: number}> = ({frame, dim = 0}) => {
   );
 };
 
-const Envelope: React.FC<{x: number; y: number; s?: number; rot?: number; open?: number}> = ({x, y, s = 1, rot = 0, open = 0}) => (
+export const Envelope: React.FC<{x: number; y: number; s?: number; rot?: number; open?: number}> = ({x, y, s = 1, rot = 0, open = 0}) => (
   <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
     <rect x={-170} y={-110} width={340} height={220} rx={14} fill="#FFFDF7" stroke="#D8CDB6" strokeWidth={4} />
     <path d={`M -170 -110 L 0 ${-110 + 120 * (1 - open) - 120 * open} L 170 -110`} fill="#F1E8D4" stroke="#D8CDB6" strokeWidth={4} />
@@ -46,7 +46,7 @@ const Envelope: React.FC<{x: number; y: number; s?: number; rot?: number; open?:
   </g>
 );
 
-const Gauge: React.FC<{v: number; frame: number; pin?: boolean; mouth: number}> = ({v, frame, pin = true, mouth}) => {
+export const Gauge: React.FC<{v: number; frame: number; pin?: boolean; mouth: number}> = ({v, frame, pin = true, mouth}) => {
   const a = -180 + (v / 1200) * 180, r = 380;   // 0 to 1,200 across the half circle
   const tip = [540 + Math.cos((a * Math.PI) / 180) * r, 1000 + Math.sin((a * Math.PI) / 180) * r];
   return (
@@ -158,8 +158,8 @@ export const LetterNine: React.FC<EpProps> = (p) => {
           <Person look={CAST.rosa} x={760} y={1660} scale={0.6} pose={send > 0.9 ? 'up' : 'rest'} face={send > 0.9 ? 'smile' : 'calm'} frame={frame} />
           <ExampleTag name="Rosa" x={90} y={1540} />
         </svg>
-        <div style={{position: 'absolute', left: 90, width: 900, top: 920, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 40, color: GOLD, opacity: interpolate(lk, [len('province') * 0.5, len('province') * 0.6], [0, 1], clamp)}}>
-          IRCC: ask provinces and territories to consider you
+        <div style={{position: 'absolute', left: 90, width: 900, top: 900, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 42, lineHeight: 1.3, color: GOLD, opacity: interpolate(lk, [len('province') * 0.5, len('province') * 0.6], [0, 1], clamp)}}>
+          IRCC: ask provinces and territories<br />to consider you, while in the pool
         </div>
       </AbsoluteFill>
     );
@@ -176,18 +176,18 @@ export const LetterNine: React.FC<EpProps> = (p) => {
           {rounds.map((r, i) => {
             const st = ls[i + 1] ? ls[i + 1].start - 0.2 : S.bars.start + 0.8 + i * 0.8;
             const g = interpolate(t, [st, st + 0.7], [0, 1], {...clamp, easing: ease});
-            const h = (r.cutoff - 450) * 2.2 * g, x = 150 + i * 300;
+            const h = (r.cutoff - 550) * 2.4 * g, x = 150 + i * 300;   // tallest (761) tops out below the headline
             return (<g key={i}>
               {[...Array(5)].map((_, j) => <circle key={j} cx={x + 90 + Math.sin(t * 2 + j) * 20} cy={1230 - h - 40 - j * 50 * g} r={40 + j * 12} fill="#FFFFFF" opacity={0.06 * g} />)}
               <rect x={x} y={1230 - h} width={180} height={h} rx={16} fill={i === rounds.length - 1 ? GOLD : '#E7E9F0'} opacity={0.92} />
               <text x={x + 90} y={1210 - h} textAnchor="middle" fontSize={68} fontWeight={700} fill={PAPER} opacity={g} style={{fontFamily: FONT}}>{r.cutoff}</text>
-              <text x={x + 90} y={1300} textAnchor="middle" fontSize={36} fontWeight={700} fill={PAPER} opacity={g} style={{fontFamily: FONT}}>{r.label}</text>
+              <text x={x + 90} y={1300} textAnchor="middle" fontSize={32} fontWeight={700} fill={PAPER} opacity={g} style={{fontFamily: FONT}}>{r.label}</text>
               <text x={x + 90} y={1345} textAnchor="middle" fontSize={30} fill={SOFT} opacity={g} style={{fontFamily: FONT}}>{r.size}</text>
             </g>);
           })}
           <rect width={W} height={H} fill="#fff" opacity={interpolate(lk, [0, 0.12], [0.8, 0], clamp)} />
         </svg>
-        <Pop words={['Why', 'nominee', 'cutoffs', 'look', 'so', 'high']} k={lk} fps={fps} top={380} size={84} gold={[1, 2]} />
+        <Pop words={['The', 'last', '3', 'nominee', 'rounds']} k={lk} fps={fps} top={380} size={84} gold={[3, 4]} />
       </AbsoluteFill>
     );
   };

@@ -10,7 +10,7 @@ const CHALK = '#F4F1E8';
 const chalk = {fontFamily: '"Comic Sans MS", "Chalkboard SE", ' + FONT, fill: CHALK} as const;
 
 // text that appears as if written, left to right, with a chalk tip at the edge
-const Write: React.FC<{x: number; y: number; size: number; text: string; p: number; anchor?: 'start' | 'middle'; color?: string; bold?: boolean}> = ({x, y, size, text, p, anchor = 'start', color = CHALK, bold = true}) => {
+export const Write: React.FC<{x: number; y: number; size: number; text: string; p: number; anchor?: 'start' | 'middle'; color?: string; bold?: boolean}> = ({x, y, size, text, p, anchor = 'start', color = CHALK, bold = true}) => {
   const w = text.length * size * 0.56, x0 = anchor === 'middle' ? x - w / 2 : x;
   const id = `w${Math.round(x)}${Math.round(y)}${text.length}`;
   return (<g>
@@ -20,7 +20,7 @@ const Write: React.FC<{x: number; y: number; size: number; text: string; p: numb
   </g>);
 };
 
-const Classroom: React.FC<{frame: number; shake?: number}> = ({frame, shake = 0}) => (
+export const Classroom: React.FC<{frame: number; shake?: number}> = ({frame, shake = 0}) => (
   <g transform={`translate(${shake} 0)`}>
     <defs><linearGradient id="cw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E9D9B8" /><stop offset="1" stopColor="#CDB892" /></linearGradient></defs>
     <rect width={W} height={H} fill="url(#cw)" />
@@ -51,7 +51,7 @@ export const ElenaOne: React.FC<EpProps> = (p) => {
   const scene = (s: string) => {
     const lk = k(s);
     const bell = s === 'category' && lk < 0.5 ? Math.sin(lk * 90) * 12 * (0.5 - lk) : 0;
-    const zoom = s === 'hook' ? interpolate(lk, [0, len('hook')], [1.25, 1.1], {...clamp, easing: ease}) : 1;
+    const zoom = s === 'hook' ? interpolate(lk, [0, len('hook')], [1.25, 1.1], {...clamp, easing: ease}) : interpolate(lk, [0, len(s)], [1.0, 1.06], clamp);
     const turn = s === 'hook' ? lk < 0.7 : false;
     return (
       <AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: '540px 760px'}}>
@@ -65,18 +65,19 @@ export const ElenaOne: React.FC<EpProps> = (p) => {
           })()}
           {s === 'blocks' && (() => {
             const l2 = ls('blocks')[1]?.start ?? S.blocks.start + 3;
-            const join = interpolate(t, [S.blocks.end - 1.6, S.blocks.end - 0.9], [0, 1], {...clamp, easing: ease});
+            const join = 0;   // the blocks stay apart: a + between them, the total under them
             return <g>
               <g transform={`translate(${lerp(join, 0, 150)} 0)`} opacity={prog(S.blocks.start + 0.2, 0.4)}>
-                <rect x={110} y={520} width={380} height={260} rx={14} fill="none" stroke={CHALK} strokeWidth={6} strokeDasharray="14 8" />
-                <Write x={300} y={620} size={52} text="Core" p={prog(S.blocks.start + 0.2)} anchor="middle" />
-                <Write x={300} y={730} size={110} text="314" p={prog(S.blocks.start + 0.5)} anchor="middle" />
+                <rect x={100} y={520} width={360} height={260} rx={14} fill="none" stroke={CHALK} strokeWidth={6} strokeDasharray="14 8" />
+                <Write x={280} y={620} size={52} text="Core" p={prog(S.blocks.start + 0.2)} anchor="middle" />
+                <Write x={280} y={730} size={110} text="314" p={prog(S.blocks.start + 0.5)} anchor="middle" />
               </g>
               <g transform={`translate(${lerp(join, 0, -150)} 0)`} opacity={prog(l2 - 0.2, 0.4)}>
-                <rect x={590} y={520} width={380} height={260} rx={14} fill="none" stroke={CHALK} strokeWidth={6} strokeDasharray="14 8" />
-                <Write x={780} y={600} size={40} text="Skill transferability" p={prog(l2 - 0.2)} anchor="middle" />
-                <Write x={780} y={730} size={110} text="100" p={prog(l2)} anchor="middle" />
+                <rect x={620} y={520} width={360} height={260} rx={14} fill="none" stroke={CHALK} strokeWidth={6} strokeDasharray="14 8" />
+                <Write x={800} y={600} size={34} text="Skill transferability" p={prog(l2 - 0.2)} anchor="middle" />
+                <Write x={800} y={730} size={110} text="100" p={prog(l2)} anchor="middle" />
               </g>
+              <Write x={540} y={680} size={90} text="+" p={prog(l2 - 0.3, 0.3)} anchor="middle" />
               <Write x={540} y={1000} size={170} text="= 414" p={prog(S.blocks.end - 0.9, 0.6)} anchor="middle" color={GOLD} />
             </g>;
           })()}
@@ -102,6 +103,7 @@ export const ElenaOne: React.FC<EpProps> = (p) => {
               <Write x={640} y={1080} size={32} text="IRCC CRS criteria" p={prog(l2 + 0.6, 0.6)} bold={false} />
             </g>;
           })()}
+          {[...Array(14)].map((_, j) => { const q = (lk * 0.4 + j / 14) % 1; return <circle key={`d${j}`} cx={200 + random(`dx${j}`) * 700 + Math.sin(q * 6 + j) * 30} cy={1130 - q * 600} r={3 + random(`dr${j}`) * 4} fill={CHALK} opacity={0.25 * (1 - q)} />; })}
           <Person look={CAST.elena} x={s === 'meet' || s === 'category' ? 880 : 900} y={1380} scale={0.62} pose={turn ? 'rest' : s === 'whatif' && lk > len('whatif') - 1 ? 'up' : 'point'} face={s === 'whatif' && lk > len('whatif') - 1.2 ? 'smile' : 'calm'} frame={frame} flip={!turn} />
           {s === 'whatif' && (() => { const b = spring({frame: (lk - 0.1) * fps, fps, config: {damping: 9, stiffness: 160}});
             return <g transform={`translate(760 1230) scale(${b})`} opacity={interpolate(lk, [1.6, 2.0], [1, 0], clamp)}><rect x={-140} y={-60} width={280} height={100} rx={30} fill={PAPER} /><path d="M 20 40 L 60 80 L 70 40 Z" fill={PAPER} />

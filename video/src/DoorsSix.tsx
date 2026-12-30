@@ -8,7 +8,7 @@ import type {EpProps} from './LetterNine';
 // their rules (category-based selection page, modified 2026-11-18), as a hall of doors.
 
 // a door with a sign; `lit` glows it, `open` swings the leaf to show the light behind
-const Door: React.FC<{x: number; y: number; w: number; h: number; sign: string; sub?: string; lit: number; open?: number; badge?: string}> = ({x, y, w, h, sign, sub, lit, open = 0, badge}) => (
+export const Door: React.FC<{x: number; y: number; w: number; h: number; sign: string; sub?: string; lit: number; open?: number; badge?: string}> = ({x, y, w, h, sign, sub, lit, open = 0, badge}) => (
   <g transform={`translate(${x} ${y})`}>
     {lit > 0 && <rect x={-18} y={-18} width={w + 36} height={h + 36} rx={20} fill={GOLD} opacity={0.22 * lit} />}
     <rect x={-10} y={-10} width={w + 20} height={h + 10} rx={10} fill="#4A3A2C" />
@@ -26,7 +26,7 @@ const Door: React.FC<{x: number; y: number; w: number; h: number; sign: string; 
   </g>
 );
 
-const Hall: React.FC = () => (
+export const Hall: React.FC = () => (
   <g>
     <defs><linearGradient id="hall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1A2654" /><stop offset="1" stopColor="#0B1230" /></linearGradient></defs>
     <rect width={W} height={H} fill="url(#hall)" />
