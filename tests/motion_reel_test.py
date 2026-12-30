@@ -485,7 +485,7 @@ class CaptionTrack(unittest.TestCase):
 class FrenchUnder(unittest.TestCase):
     def test_french_is_cut_into_as_many_parts_as_the_english_and_kept_whole(self):
         fr = "Les rondes d'invitations d'IRCC indiquent la date, l'heure et le score le plus bas invité."
-        caps = m.chunks('Every IRCC round lists the date, the time and the lowest score invited.', 0, 6.0, 5, fr)
+        caps = m.chunks('Every IRCC round lists the date, the time and the lowest score invited.', 0, 6.0, fr=fr)
         self.assertTrue(all(c['fr'] for c in caps))
         self.assertEqual(' '.join(c['fr'] for c in caps), fr)
         self.assertTrue(all(c['end'] - c['start'] <= m.BEAT + 1e-6 for c in caps))

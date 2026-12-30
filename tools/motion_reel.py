@@ -239,7 +239,7 @@ def timeline(sentences, durations):
         s['start'], s['end'] = round(t, 3), round(t + d, 3); t += d; prev = s['scene']
     pages = sorted({s['scene'] for s in sentences if isinstance(s['scene'], int)})
     first = lambda scene: min(s['start'] for s in sentences if s['scene'] == scene)
-    caps = [c for s in sentences for c in chunks(s['show'], s['start'], s['end'], 5 if s.get('fr') else 6, s.get('fr'))]   # 5 words when French sits under: both stay on one line
+    caps = [c for s in sentences for c in chunks(s['show'], s['start'], s['end'], fr=s.get('fr'))]
     return {'pages': {p: max(0.0, first(p) - 0.1) for p in pages}, 'end': max(0.0, first('end') - 0.1),
             'captions': caps, 'duration': round(t + TAIL, 3)}
 
@@ -632,7 +632,7 @@ def make(composition, sentences, build, mood, out, deadline):
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         import delivery
-        sentences = [{**s, 'fr': s.get('fr') or FRENCH.get(s['show']), 'show': delivery.for_the_ear(s['show'])} for s in sentences]   # said as people say it; French under it where we have it
+        sentences = [{**s, 'fr': s.get('fr') or FRENCH.get(s['show']), 'show': delivery.for_the_ear(s['show'])} for s in sentences]   # said as people say it; the French caption file where we have it
         if composition == 'GuideExplainer': delivery.full_name_first(sentences)   # IRCC's full name the first time in guides and safety Reels
         long = lambda d: timeline([dict(s) for s in sentences], d)['duration'] > MAX_SECONDS
         durations = synthesize(sentences, tmp / 'voice.wav')
@@ -650,6 +650,7 @@ def make(composition, sentences, build, mood, out, deadline):
         mix(tmp / 'voice.wav', music, tl['duration'], tmp / 'mix.wav', deadline); step('music and mix')
         Path(out).with_suffix('.srt').write_text(srt(tl['captions']))   # Facebook's caption tracks (the poster uploads them)
         if any(c.get('fr') for c in tl['captions']): Path(out).with_suffix('.fr.srt').write_text(srt([{**c, 'text': c.get('fr') or ''} for c in tl['captions'] if c.get('fr')]))
+        tl['captions'] = [{k: v for k, v in c.items() if k != 'fr'} for c in tl['captions']]   # owner, 2026-12-29: one English line on screen; French only as Facebook's caption file
         render(composition, build(tl, sentences), tmp / 'frames.mp4', deadline); step('frames')
         encode(tmp / 'frames.mp4', tmp / 'mix.wav', tl['duration'], out, deadline); step('encode')
     print(f"{composition}: {tl['duration']:.1f} s long; {', '.join(took)}.")
