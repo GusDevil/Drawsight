@@ -215,6 +215,15 @@ def chunks(text, start, end, words=6):
     return out
 
 
+LAST_SRT = None   # the caption track of the last Reel reel() handed out (SRT text), or None
+
+
+def srt(captions):
+    """SubRip text of a Reel's captions, for Facebook's caption track (Graph API /{video_id}/captions)."""
+    ts = lambda t: f"{int(t // 3600):02}:{int(t % 3600 // 60):02}:{int(t % 60):02},{int(round(t % 1 * 1000)) % 1000:03}"
+    return ''.join(f"{i}\n{ts(c['start'])} --> {ts(c['end'])}\n{c['text']}\n\n" for i, c in enumerate(captions, 1))
+
+
 def timeline(sentences, durations):
     """Start and end of each sentence (seconds), the scene starts, the captions and the length, from voice durations."""
     t, prev = LEAD, None
@@ -633,6 +642,7 @@ def make(composition, sentences, build, mood, out, deadline):
             import music as m
             m.save(m.track(mood, tl['duration']), tmp / 'music.wav'); music = tmp / 'music.wav'
         mix(tmp / 'voice.wav', music, tl['duration'], tmp / 'mix.wav', deadline); step('music and mix')
+        Path(out).with_suffix('.srt').write_text(srt(tl['captions']))   # Facebook's caption track (the poster uploads it)
         render(composition, build(tl, sentences), tmp / 'frames.mp4', deadline); step('frames')
         encode(tmp / 'frames.mp4', tmp / 'mix.wav', tl['duration'], out, deadline); step('encode')
     print(f"{composition}: {tl['duration']:.1f} s long; {', '.join(took)}.")
@@ -664,7 +674,9 @@ def reel(tag, series, options, now, kind, composition, sentences_for, build, key
     i, opening = variants.pick(tag, series, options, now, fixed)
     mood = music.mood_for(kind, tag)
     key = hashlib.sha256(json.dumps([VERSION, composition, key_data, i, mood, VOICE], sort_keys=True, default=str).encode()).hexdigest()[:16]
+    global LAST_SRT
     out = CACHE / f'{key}.mp4'
+    LAST_SRT = out.with_suffix('.srt').read_text() if out.with_suffix('.srt').is_file() else None
     if out.is_file(): return out.read_bytes()
     start = time.monotonic()
     try:
@@ -674,6 +686,7 @@ def reel(tag, series, options, now, kind, composition, sentences_for, build, key
         if not shutil.which('npx'): raise RuntimeError('Node (npx) is not installed.')
         make(composition, sentences_for(opening), build(opening), mood, out.with_suffix('.part.mp4'), start + left)
         out.with_suffix('.part.mp4').rename(out)
+        if out.with_suffix('.part.srt').is_file(): out.with_suffix('.part.srt').rename(out.with_suffix('.srt')); LAST_SRT = out.with_suffix('.srt').read_text()
         print(f'Motion Reel ({composition}) rendered in {time.monotonic() - start:.0f} s (opening {chr(65 + i)}, music {mood or "off"}).')
         return out.read_bytes()
     except Exception as e:   # anything at all: the silent card Reel goes out instead

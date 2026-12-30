@@ -1273,7 +1273,7 @@ def graph(verb, path, token, files=None, **params):
         for k, v in params.items():
             body += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
         for k, (name, data) in files.items():
-            kind = 'image/jpeg' if name.endswith('.jpg') else 'image/png'
+            kind = 'image/jpeg' if name.endswith('.jpg') else 'application/x-subrip' if name.endswith('.srt') else 'image/png'
             body += f'--{b}\r\nContent-Disposition: form-data; name="{k}"; filename="{name}"\r\nContent-Type: {kind}\r\n\r\n'.encode() + data + b'\r\n'
         req = urllib.request.Request(f'{GRAPH}/{path}', data=body + f'--{b}--\r\n'.encode(), method='POST',
                                      headers={'Content-Type': f'multipart/form-data; boundary={b}'})
@@ -1366,6 +1366,7 @@ def main():
             continue
         msg = link_line(link, tag, datetime.now())
         try:
+            import motion_reel; motion_reel.LAST_SRT = None
             cards = card()
             if isinstance(cards, dict):  # a Reel: start an upload session, send the video, publish
                 session = graph('POST', f'{page}/video_reels', token, upload_phase='start')
@@ -1375,6 +1376,9 @@ def main():
                 # a Reel's post_id comes back bare; comments need the full page_post id (bare one: error #12)
                 pid = str(done.get('post_id') or '')
                 post = {'id': (pid if '_' in pid else f"{page}_{pid}") if pid else session['video_id'], 'video': session['video_id']}
+                if motion_reel.LAST_SRT:   # English caption track, so Facebook's own caption tools get clean text (owner, 2026-12-29: Meta's translation)
+                    try: graph('POST', f"{session['video_id']}/captions", token, files={'captions_file': ('drawsight.en_US.srt', motion_reel.LAST_SRT.encode())}, default_locale='en_US')
+                    except (RuntimeError, ValueError, KeyError) as e: print('Caption track not added:', e)
                 from reels import save_pack; save_pack(tag, caption, cards['video'])   # the same Reel, ready for TikTok by hand
                 try:   # the Reel as a Page video Story too (owner, 2026-12-29: video first, Stories included)
                     vs = graph('POST', f'{page}/video_stories', token, upload_phase='start')

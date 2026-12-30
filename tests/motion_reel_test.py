@@ -474,3 +474,9 @@ class Beat(unittest.TestCase):
         caps = m.chunks('Express Entry candidates in the Canadian Experience Class waited eleven weeks for a round.', 0, 9.0)
         self.assertTrue(all(c['end'] - c['start'] <= m.BEAT + 1e-6 for c in caps), caps)
         self.assertEqual(' '.join(c['text'] for c in caps), 'Express Entry candidates in the Canadian Experience Class waited eleven weeks for a round.')
+
+
+class CaptionTrack(unittest.TestCase):
+    def test_srt_matches_the_captions(self):
+        out = m.srt([{'start': 0.15, 'end': 2.5, 'text': 'Draw watch'}, {'start': 62.0, 'end': 64.25, 'text': 'Next'}])
+        self.assertEqual(out, '1\n00:00:00,150 --> 00:00:02,500\nDraw watch\n\n2\n00:01:02,000 --> 00:01:04,250\nNext\n\n')
