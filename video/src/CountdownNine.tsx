@@ -48,6 +48,55 @@ export const Firework: React.FC<{x: number; y: number; at: number; t: number; co
   })}<circle cx={x} cy={y} r={80 * size * Math.max(0, 1 - b * 4)} fill="#FFFFFF" opacity={0.7} /></g>);
 };
 
+
+// each check acted out: a cast member living it in the sky above the party, one key fact in big type
+const Vignette: React.FC<{i: number; k: number; frame: number; fps: number}> = ({i, k, frame, fps}) => {
+  const pop = spring({frame: k * fps, fps, config: {damping: 13, stiffness: 160}});
+  const st = (d: number) => interpolate(k, [d, d + 0.5], [0, 1], {...clamp, easing: ease});
+  const T = (x: number, y: number, size: number, text: string, o = 1, color = PAPER, anchor: 'middle' | 'start' = 'middle') =>
+    <text x={x} y={y} textAnchor={anchor} fontSize={size} fontWeight={700} fill={color} opacity={o} style={{fontFamily: FONT}}>{text}</text>;
+  const panel = <g><rect x={50} y={590} width={980} height={650} rx={40} fill="#0E1640" opacity={0.92} stroke={COLORS[i]} strokeWidth={8} />
+    <circle cx={130} cy={660} r={44} fill={COLORS[i]} />{T(130, 680, 54, ITEMS[i].n, 1, INK)}{T(200, 682, 54, ITEMS[i].title, 1, PAPER, 'start')}</g>;
+  const body = [
+    // 1. language test: Kai at a test desk, headphones on, the result's date and a 2-year span that runs out
+    () => <g><Person look={CAST.kai} x={800} y={990} scale={0.42} pose="type" face="determined" frame={frame} />
+      <path d="M 755 925 Q 800 860 845 925" stroke={INK} strokeWidth={10} fill="none" /><circle cx={755} cy={930} r={14} fill={INK} /><circle cx={845} cy={930} r={14} fill={INK} />
+      <rect x={600} y={1120} width={400} height={24} rx={8} fill="#6B4A33" /><rect x={700} y={1050} width={200} height={70} rx={8} fill="#2E3B66" />
+      <g transform="translate(110 800)"><rect width={400} height={34} rx={17} fill="#26305C" /><rect width={400 * st(0.6)} height={34} rx={17} fill={GOLD} />
+        {T(0, -20, 36, 'Test result', 1, SOFT, 'start')}{T(400, 80, 40, '2 years', st(0.6), GOLD, 'middle')}</g>
+      {T(310, 1000, 52, 'Under 2 years old', st(1.2), PAPER)}{T(310, 1060, 38, 'at profile and at application', st(1.6), SOFT)}</g>,
+    // 2. ECA: a diploma, then the assessment stamp thumps down
+    () => { const thump = spring({frame: (k - 1.0) * fps, fps, config: {damping: 9, stiffness: 220}});
+      return <g><g transform="translate(300 900) rotate(-4)"><rect x={-200} y={-130} width={400} height={260} rx={14} fill="#F7EFD9" stroke="#C9B48A" strokeWidth={6} />
+        {T(0, -60, 40, 'Diploma', 1, INK)}<rect x={-140} y={-20} width={280} height={14} rx={7} fill="#D8CBA8" /><rect x={-120} y={20} width={240} height={14} rx={7} fill="#D8CBA8" />
+        <g transform={`translate(80 70) scale(${lerp(thump, 2.2, 1)}) rotate(-12)`} opacity={Math.min(1, thump * 2)}><rect x={-120} y={-44} width={240} height={88} rx={10} fill="none" stroke={RED} strokeWidth={8} />{T(0, 16, 42, 'ASSESSED', 1, RED)}</g></g>
+        {T(760, 860, 60, 'Under 5 years', st(1.4), PAPER)}{T(760, 930, 40, 'old, at both points', st(1.7), SOFT)}{T(760, 1040, 40, 'Only for education', st(2.1), GOLD)}{T(760, 1090, 40, 'outside Canada', st(2.1), GOLD)}</g>; },
+    // 3. profile: Luc's life changes pop up around him, and his profile gets a tick
+    () => <g><Person look={CAST.luc} x={540} y={1000} scale={0.45} pose="hold" face="smile" frame={frame} />
+      {[['New job', 200, 820, 0.8], ['Married', 540, 760, 1.4], ['A child', 880, 820, 2.0]].map(([w, x, y, d]) =>
+        <g key={w as string} transform={`translate(${x} ${y}) scale(${st(d as number)})`}><rect x={-120} y={-44} width={240} height={88} rx={44} fill={PAPER} />{T(0, 14, 40, w as string, 1, INK)}</g>)}
+      <g transform={`translate(780 1040) scale(${st(2.8)})`}><circle r={46} fill={GREEN} /><path d="M -20 0 L -4 16 L 22 -16" stroke={PAPER} strokeWidth={10} fill="none" strokeLinecap="round" /></g>
+      {T(780, 1130, 36, 'Update your profile', st(2.8), PAPER)}</g>,
+    // 4. categories: Daniel at the doors, and a 3-year timeline with 12 months lit
+    () => <g><Person look={CAST.daniel} x={220} y={990} scale={0.45} pose="point" face="calm" frame={frame} />
+      {[...Array(36)].map((_, m) => <rect key={m} x={380 + (m % 12) * 50} y={800 + Math.floor(m / 12) * 70} width={40} height={50} rx={8}
+        fill={m < 12 && st(0.6 + m * 0.08) > 0.5 ? COLORS[3] : '#26305C'} />)}
+      {T(680, 780, 36, 'The past 3 years', 1, SOFT)}{T(680, 1090, 56, '12 months, one listed job', st(1.8), PAPER)}{T(680, 1150, 38, "It needn't be continuous", st(2.3), SOFT)}</g>,
+    // 5. CRS points: the bars grow: French adds 25 or 50, a nomination adds 600
+    () => <g><Person look={CAST.elena} x={200} y={1000} scale={0.42} pose="up" face="joy" frame={frame} />
+      {[['French', 50, '+25 or +50', 0.5, '#C77DFF'], ['Nomination', 600, '+600', 1.6, GOLD]].map(([l, v, lab, d, c], j) => {
+        const h = Math.max(30, (v as number) * 0.62) * st(d as number);
+        return <g key={j}><rect x={420 + j * 300} y={1180 - h} width={200} height={h} rx={14} fill={c as string} />{T(520 + j * 300, 1170 - h - 20, 46, lab as string, st(d as number), PAPER)}{T(520 + j * 300, 1225, 36, l as string, 1, SOFT)}</g>; })}</g>,
+    // 6. proof of funds: a savings jar; the CEC stamp says not needed
+    () => { const thump = spring({frame: (k - 1.2) * fps, fps, config: {damping: 9, stiffness: 220}});
+      return <g><g transform="translate(300 950)"><path d="M -120 -160 L 120 -160 L 140 160 Q 0 200 -140 160 Z" fill="#9FD3C7" opacity={0.85} stroke={PAPER} strokeWidth={6} />
+        {[...Array(9)].map((_, c) => <ellipse key={c} cx={-80 + (c % 3) * 80} cy={120 - Math.floor(c / 3) * 50} rx={36} ry={14} fill={GOLD} />)}
+        <g transform={`scale(${lerp(thump, 2, 1)}) rotate(-10)`} opacity={Math.min(1, thump * 2)}><rect x={-170} y={-60} width={340} height={110} rx={12} fill="#0E1640" opacity={0.9} stroke={GREEN} strokeWidth={9} />{T(0, -8, 40, 'CEC:', 1, GREEN)}{T(0, 36, 40, 'not needed', 1, GREEN)}</g></g>
+        {T(770, 880, 48, 'Most others:', st(2.4), PAPER)}{T(770, 940, 40, "check IRCC's current", st(2.6), GOLD)}{T(770, 990, 40, 'proof of funds table', st(2.6), GOLD)}</g>; },
+  ][i];
+  return <g transform={`translate(540 900) scale(${0.85 + 0.15 * pop}) translate(-540 -900)`} opacity={pop}>{panel}{body()}</g>;
+};
+
 export const CountdownNine: React.FC<EpProps> = (p) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -73,7 +122,7 @@ export const CountdownNine: React.FC<EpProps> = (p) => {
     const lastBurst = Math.max(...items.map((_, i) => burstAt(i)).filter((x) => x <= t), -9);
     const flash = interpolate(t - lastBurst - 0.45, [0, 0.1, 0.5], [0, 1, 0], clamp);
     const cheer = sc === 'midnight' ? 1 : flash;
-    const secs = sc === 'hook' ? 54 + Math.floor(lk * 1.2) : sc === 'party' ? 56 : 57;
+    const secs = sc === 'hook' ? 40 + Math.min(8, Math.floor(lk * 1.5)) : sc === 'party' ? 49 : 51 + Math.max(0, cur) + (cur === 5 ? Math.min(3, Math.floor(Math.max(0, t - items[5].start) / 2)) : 0);
     const clockOn = sc !== 'midnight';
     return (
       <AbsoluteFill style={{transform: `scale(${sc === 'hook' ? interpolate(lk, [0, len('hook')], [1.15, 1.05], clamp) : 1})`, transformOrigin: '540px 900px'}}>
@@ -82,7 +131,7 @@ export const CountdownNine: React.FC<EpProps> = (p) => {
           {items.map((_, i) => <Firework key={i} x={[300, 780, 220, 860, 400, 680][i]} y={[620, 560, 700, 640, 560, 600][i]} at={burstAt(i)} t={t} color={COLORS[i]} size={1.2} />)}
           {sc === 'midnight' && [...Array(8)].map((_, i) => <Firework key={`m${i}`} x={120 + i * 120} y={480 + (i % 3) * 110} at={S.midnight.start + i * 0.18} t={t} color={COLORS[i % 6]} size={0.9} />)}
           {clockOn && (
-            <g transform="translate(540 470)">
+            <g transform={`translate(540 ${sc === 'list' ? 440 : 470}) scale(${sc === 'list' ? 0.8 : 1})`}>
               <rect x={-250} y={-80} width={500} height={160} rx={24} fill="#0A1030" stroke={GOLD} strokeWidth={6} />
               <text x={0} y={40} textAnchor="middle" fontSize={110} fontWeight={700} fill={sc === 'hook' && secs % 2 ? GOLD : PAPER} style={{fontFamily: FONT, fontVariantNumeric: 'tabular-nums'}}>11:59:{secs}</text>
             </g>
@@ -93,24 +142,9 @@ export const CountdownNine: React.FC<EpProps> = (p) => {
           {party(cheer, sc === 'party' ? 0 : undefined)}
           {sc === 'party' && <g><Pin x={250} y={1300} size={110} mood="wow" pose="point" mouth={mouth} frame={frame} />
             <g transform={`translate(160 ${1430 + Math.sin(lk * 10) * 6})`}><rect x={-30} y={-50} width={60} height={100} rx={12} fill="#9DB8FF" /></g></g>}
-          {sc === 'list' && <Pin x={960} y={1300} size={100} mood={flash > 0.3 ? 'wow' : 'happy'} pose="up" mouth={mouth} frame={frame} />}
+          {sc === 'list' && <Pin x={980} y={1320} size={90} mood={flash > 0.3 ? 'wow' : 'happy'} pose="up" mouth={mouth} frame={frame} />}
         </svg>
-        {sc === 'list' && cur >= 0 && (() => {
-          const it = ITEMS[cur], pop = spring({frame: (t - items[cur].start + 0.35) * fps, fps, config: {damping: 12, stiffness: 170}});
-          return (
-            <div style={{position: 'absolute', left: 80, width: 920, top: 640, transform: `scale(${0.85 + 0.15 * pop})`, opacity: pop, fontFamily: FONT,
-              background: 'rgba(255,253,247,0.96)', borderRadius: 30, padding: '28px 34px', boxShadow: '0 20px 60px rgba(0,0,0,0.45)', borderTop: `12px solid ${COLORS[cur]}`}}>
-              <div style={{display: 'flex', alignItems: 'center', gap: 24}}>
-                <div style={{width: 96, height: 96, borderRadius: 48, background: INK, color: GOLD, fontSize: 60, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>{it.n}</div>
-                <div style={{fontSize: 64, fontWeight: 700, color: INK}}>{it.title}</div>
-              </div>
-              <div style={{fontSize: 44, color: '#2B3550', marginTop: 18, lineHeight: 1.25}}>{it.line}</div>
-            </div>
-          );
-        })()}
-        {sc === 'list' && <div style={{position: 'absolute', left: 80, width: 920, top: 1000, display: 'flex', justifyContent: 'center', gap: 14}}>
-          {ITEMS.map((_, i) => <div key={i} style={{width: 46, height: 46, borderRadius: 23, background: i <= cur ? COLORS[i] : 'rgba(255,255,255,0.18)', border: '3px solid rgba(255,255,255,0.5)'}} />)}
-        </div>}
+        {sc === 'list' && cur >= 0 && <AbsoluteFill><svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}><Vignette i={cur} k={t - items[cur].start + 0.35} frame={frame} fps={fps} /></svg></AbsoluteFill>}
         {sc === 'midnight' && <Pop words={['2027']} k={lk} fps={fps} top={560} size={260} gold={[0]} delay={0.1} />}
         {sc === 'hook' && <Pop words={['6', 'checks', 'before', '2027']} k={lk} fps={fps} top={680} size={110} gold={[0, 3]} delay={0.4} />}
       </AbsoluteFill>
@@ -125,7 +159,7 @@ export const CountdownNine: React.FC<EpProps> = (p) => {
       {at('ask') && <AskScene k={k('ask')} frame={frame} fps={fps} text="Which one are you fixing first?" sub="Comment the number" mouth={mouth} />}
       {at('outro') && <Outro k={k('outro')} end={end} frame={frame} fps={fps} mouth={mouth} follow="Follow, and start 2027 with every round as soon as it's posted." legal={p.legal} />}
       {!at('outro') && <BrandBug />}
-      {!at('outro') && !at('ask') && t > 0.4 && <Captions caps={p.captions} t={t} fps={fps} top={at('list') ? 1100 : 1340} />}
+      {!at('outro') && !at('ask') && t > 0.4 && <Captions caps={p.captions} t={t} fps={fps} top={at('list') ? 1290 : 1340} />}
     </AbsoluteFill>
   );
 };

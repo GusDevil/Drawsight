@@ -377,10 +377,10 @@ BP_CHECK = ("You are an independent checker for DrawSight, an independent Expres
             "advice). You get one episode blueprint (its scenes, Pin's lines, the ask, the caption and the claims it lists), the verified "
             "facts it may use, and DrawSight's rulebook. First, it fails outright if any factual claim, spoken or shown, isn't supported by "
             "a verified fact in meaning, if it advises a person, promises, frightens or mocks anyone, or if anything could mislead. Then "
-            "score it 1 to 5 on each of the 10 lines of the rulebook's section 10 (Script review before render), strictly, as an expert "
+            "score it 1 to 5 on each of the 11 lines of the rulebook's section 10 (Script review before render), strictly, as an expert "
             "producer would; explain every score under 4 in a few words. Answer only with JSON: {\"pass\": true or false (false only for the "
             "outright failures), \"why\": \"short reason\", \"scores\": {\"goal\": n, \"facts\": n, \"weight\": n, \"hook\": n, \"structure\": n, "
-            "\"twist\": n, \"story\": n, \"speech\": n, \"layers\": n, \"ending\": n}, \"fix\": [\"what to fix for each score under 4\"]}")
+            "\"twist\": n, \"story\": n, \"speech\": n, \"layers\": n, \"ending\": n, \"comprehension\": n}, \"fix\": [\"what to fix for each score under 4\"]}")
 
 
 def review_ok(verdict):
@@ -389,7 +389,7 @@ def review_ok(verdict):
     L = episode.LIMITS
     sc = (verdict or {}).get('scores') or {}
     vals = [v for v in sc.values() if isinstance(v, (int, float))]
-    return bool(verdict and verdict.get('pass') is True and len(vals) == 10 and min(vals) >= L['review_min_each'] and sum(vals) >= L['review_min_total'])
+    return bool(verdict and verdict.get('pass') is True and len(vals) == 11 and min(vals) >= L['review_min_each'] and sum(vals) >= L['review_min_total'])
 
 
 def bp_topics(c, saved, known):
