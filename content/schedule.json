@@ -1,8 +1,8 @@
 [
-  {"date": "2026-12-30", "hour": 9, "episode": "letter"},
-  {"date": "2026-12-30", "hour": 12, "episode": "refresh"},
-  {"date": "2026-12-30", "hour": 13, "episode": "elena"},
-  {"date": "2026-12-30", "hour": 18, "episode": "doors"},
-  {"date": "2026-12-30", "hour": 20, "episode": "clock"},
-  {"date": "2026-12-30", "hour": 21, "episode": "countdown"}
+  {"date": "2026-12-30", "hour": 9, "episode": "letter", "approved": true},
+  {"date": "2026-12-30", "hour": 12, "episode": "refresh", "approved": true},
+  {"date": "2026-12-30", "hour": 13, "episode": "elena", "approved": false},
+  {"date": "2026-12-30", "hour": 18, "episode": "doors", "approved": false},
+  {"date": "2026-12-30", "hour": 20, "episode": "clock", "approved": true},
+  {"date": "2026-12-30", "hour": 21, "episode": "countdown", "approved": false}
 ]

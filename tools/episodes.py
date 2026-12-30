@@ -409,7 +409,8 @@ def scheduled(now):
     """Today's scheduled episodes, [(hour, name)], from content/schedule.json."""
     try: rows = json.loads(SCHEDULE.read_text())
     except (OSError, ValueError): return []
-    return sorted((r['hour'], r['episode']) for r in rows if r.get('date') == now.date().isoformat() and r.get('episode') in EPISODES)
+    # only rows marked approved post (each version passes review first); an unapproved slot stays empty, and still counts as the day's slot
+    return sorted((r['hour'], r['episode'] if r.get('approved') else None) for r in rows if r.get('date') == now.date().isoformat() and r.get('episode') in EPISODES)
 
 
 def posts(site, posted, entries, now, text='message', when='created_time', platform='facebook'):
@@ -419,6 +420,7 @@ def posts(site, posted, entries, now, text='message', when='created_time', platf
         from facebook_post import HOME
         day = scheduled(now)
         for i, (hour, name) in enumerate(day):
+            if name is None: continue
             title, cap, link = POST[name]
             nxt = day[i + 1][0] if i + 1 < len(day) else 24
             # its own slot only (a late run within the hour after still counts); a slot missed or not ready stays empty

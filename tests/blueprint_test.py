@@ -51,6 +51,7 @@ class ScheduledDay(unittest.TestCase):
         self.assertEqual(got[11], [])   # two hours late: the slot stays empty, nothing old fills it
         self.assertEqual(got[12], ['Video: Refresh. Refresh. Refresh.'])
         self.assertEqual(got[20], ['Video: The 60-day clock'])
+        self.assertEqual(got[13], [])   # not approved yet: the slot stays empty
         self.assertEqual(ep.posts('site', '', [], datetime(2026, 12, 30, 9, 23), platform='telegram'), [])
         self.assertEqual(ep.posts('site', 'Video: The 600-point letter', [], datetime(2026, 12, 30, 9, 40), platform='facebook'), [])
 
