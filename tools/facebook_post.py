@@ -35,8 +35,8 @@ PAGES = {'CEC': 'cec-draws.html', 'French': 'french-draws.html', 'Healthcare': '
 RECENT_DAYS = 7    # only rounds this recent are posted, so a first run never floods the Page with history
 MAX_POSTS = 3
 QUEUE_FILE = Path(__file__).resolve().parent.parent / 'content/queue.json'
-MORNING, MIDDAY, AFTERNOON, EVENING, NIGHT = range(8, 12), range(12, 15), range(15, 17), range(17, 21), range(21, 24)   # Toronto time; 21:00-23:59 is morning in South and East Asia
-WORLD = (range(0, 3), range(3, 7))   # owner, 2026-12-29 ("our platforms are seen worldwide"): midday in India, the Philippines, China and the Gulf; then morning in Nigeria and Europe
+MORNING, MIDDAY, AFTERNOON, EVENING, NIGHT = range(8, 12), range(12, 15), range(15, 17), range(17, 21), range(21, 22)   # Toronto time (owner, 2026-12-29: timing based on our location; 9 PM is the last sweet spot)
+WORLD = ()   # no slots before Toronto's morning (owner, 2026-12-29: based on our location); rounds and IRCC news still post at any hour
 FULL_WEEK, LATE = range(19, 20), range(20, 21)   # next week's full forecast, then Friday/monthly recaps
 # Mornings carry the forecast post (Monday: the outlook); planned explainers go midday and evening, and in the
 # afternoon too once this many verified posts wait. No fixed daily cap (owner, 2026-12-26): only the fatigue guard lowers
@@ -544,7 +544,7 @@ def last_label(queue, entries, text='message'):
 
 REEL_AFTER_DAYS, REEL_PLATFORMS = 1, ('facebook', 'instagram', 'youtube')   # owner: more Reels, sooner (reach and payouts)
 VIDEO_FIRST = ('facebook', 'instagram')   # owner, 2026-12-29: on these, video in every format; pictures only where a video doesn't fit
-DATA_CAROUSELS = ("Next week's forecast, every category", 'Latest Express Entry cutoffs')   # owner, 2026-12-29: a carousel where data needs swiping; each also has its own Reel
+DATA_CAROUSEL = "Next week's forecast, every category"   # owner, 2026-12-29: video for everything, carousels only where needed and minimal: this full table, Sundays only
 VIDEO_FIRST_SKIP = ('Video: ', 'Quiz: ', 'Example: ', 'Round #')   # already video or with their own Reel; a round's result posts as a picture first, for speed
 
 
@@ -566,7 +566,7 @@ def spoken_lines(caption, most=5):
 def as_video(t, today):
     """A picture post as a short video of its own cards (each long enough to read, music, the DrawSight end card); same tag and words."""
     tag, caption, card, link = t
-    if tag.startswith(VIDEO_FIRST_SKIP + DATA_CAROUSELS): return t
+    if tag.startswith(VIDEO_FIRST_SKIP) or (tag.startswith(DATA_CAROUSEL) and today.isoweekday() == 7): return t
     def make():
         c = card()
         if isinstance(c, dict): return c
@@ -692,7 +692,9 @@ def behind(entries, now, when='created_time', moment=None):
         f = {**f, 'daily_floor': f.get('draw_week_floor', f['daily_floor']), 'min_gap_minutes': f.get('draw_week_gap_minutes', f['min_gap_minutes'])}
     if not f['fill_from'] <= now.hour <= f['fill_until']: return False
     today = sorted(ts for e in entries if (ts := local_time(e, when)) and ts.date() == now.date())
-    share = math.ceil(f['daily_floor'] * (now.hour - f['fill_from'] + 1) / (f['fill_until'] - f['fill_from'] + 1))
+    slots = PEAK or f.get('slots')   # the day's sweet spots (playbook), or our followers' own busiest hours once Meta reports them
+    if slots: share = math.ceil(f['daily_floor'] * sum(h <= now.hour for h in slots) / len(slots))
+    else: share = math.ceil(f['daily_floor'] * (now.hour - f['fill_from'] + 1) / (f['fill_until'] - f['fill_from'] + 1))
     return len(today) < min(share, f['daily_floor']) and (not today or now.astimezone() - today[-1] >= timedelta(minutes=f['min_gap_minutes']))
 
 
@@ -857,11 +859,17 @@ def post_log(platform):
         return None
 
 
+PEAK = None   # Toronto hours when our Instagram followers are most online (learned['peak_hours'], from Meta's online_followers)
+
+
 def learned_rules():
     """What the results report adopted (state/learned.json); empty until 3 weeks of results exist or outside the workflow."""
+    global PEAK
     try:
         import machine_state
-        return machine_state.state('learned') or {} if machine_state.available() else {}
+        learned = machine_state.state('learned') or {} if machine_state.available() else {}
+        PEAK = learned.get('peak_hours') or None
+        return learned
     except Exception as e:
         print(f'Learned rules unavailable: {e}')
         return {}
@@ -935,6 +943,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     todo = due(load('rounds.json'), load('scorecard.json'), load('week.json').get('this_week'), posted, now)
     todo += [t for t in news_posts(now, platform) if t[0] not in posted]   # IRCC announcements go out immediately
     todo += [t for t in pool_post(load('pool.json'), now) if t[0] not in posted]   # new IRCC pool data, immediately
+    urgent = {t[0] for t in todo}   # rounds, IRCC news and pool data: right away, at any hour, on top of the day's slots
     todo += [t for t in week_review(load('rounds.json'), load('scorecard.json'), now) if t[0] not in posted]   # Friday recap
     todo += [t for t in forecast_desk(load('week.json'), load('rounds.json'), at(9), posted) if t[0] not in posted]   # daily forecast post
     todo += [t for t in after_round(load('week.json'), load('rounds.json'), posted, now) if t[0] not in posted]   # recalculated chances after a round
@@ -975,6 +984,9 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
         todo = [t for t in todo if not t[0].startswith(FORECAST_TAGS)]
     try: playbook.MOMENT[platform] = playbook.moment(site, now, _news or [])   # recorded with each post, for learning per type
     except Exception as e: print('Playbook moment skipped:', e)
+    if not launch and playbook.MOMENT.get(platform) not in DRAW_WEEK:   # owner, 2026-12-29: exactly 6 slots on a normal day, at Toronto's sweet spots
+        rest = [t for t in todo if t[0] not in urgent]
+        todo = [t for t in todo if t[0] in urgent] + (rest[:1] if rest and behind(entries, now, when) else [])
     if platform in VIDEO_FIRST: todo = [as_video(t, now.date()) for t in todo]
     return [with_ask(t, platform, queue) for t in todo]
 

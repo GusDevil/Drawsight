@@ -97,12 +97,12 @@ class DailyFloor(unittest.TestCase):
     """Owner, 2026-12-28: at least 6 posts a day on each platform, spread through the day."""
     def test_behind_follows_the_floors_share_of_the_day_and_the_gap(self):
         at = lambda h, m=23: TUE.replace(hour=h, minute=m)
-        self.assertFalse(fb.behind([], at(9), 'timestamp'))                                                 # before the fill hours
-        self.assertTrue(fb.behind([], at(10), 'timestamp'))
-        self.assertFalse(fb.behind([post('A', at(10, 0))], at(11), 'timestamp'))                            # 1 of 6 by 11:00 is on pace
-        self.assertTrue(fb.behind([post('A', at(10, 0))], at(12), 'timestamp'))                             # by 12:00 the share is 2
+        self.assertFalse(fb.behind([], at(8), 'timestamp'))                                                 # before the fill hours
+        self.assertTrue(fb.behind([], at(9), 'timestamp'))                                                  # slots 9, 12, 13, 18, 20, 21 (Toronto)
+        self.assertFalse(fb.behind([post('A', at(9, 30))], at(11), 'timestamp'))                            # 1 of 6 by 11:00 is on pace
+        self.assertTrue(fb.behind([post('A', at(9, 30))], at(12), 'timestamp'))                             # by 12:00 the share is 2
         self.assertFalse(fb.behind([post('A', at(11, 50))], at(12), 'timestamp'))                           # but not 33 minutes after the last post
-        six = [post(f'P{i}', at(10 + i, 0)) for i in range(6)]
+        six = [post(f'P{i}', at(9 + 2 * i, 0)) for i in range(6)]
         self.assertFalse(fb.behind(six, at(21), 'timestamp'))                                               # the floor is met
         self.assertTrue(fb.behind(six[:4], at(21), 'timestamp'))
         self.assertFalse(fb.behind(six[:4], at(22), 'timestamp'))                                           # nothing after the fill hours
