@@ -108,7 +108,7 @@ export const ClockSixty: React.FC<ClockProps> = (p) => {
           <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
             <Bedroom warm={0.35} lamp={1} frame={ft} />
             <Bed warm={0.35} frame={ft} />
-            <Person look={CAST.aminata} x={420} y={1000} pose="up" face="jaw" frame={ft} />
+            <Person look={CAST.aminata} x={420} y={1000} pose="up" face="joy" frame={ft} />
             <Pin x={530} y={790} size={150} pop={pinPop} spin={spin} mood="wow" pose={joy ? 'up' : 'rest'} mouth={joy ? mouth : 0} frame={ft} />
             {joy && lk > 0.4 && <Confetti t={lk - 0.4} cx={420} cy={760} />}
             <ExampleTag name="Aminata" x={560} y={1180} o={interpolate(lk, [0.2, 0.5], [0, 1], clamp)} />
@@ -161,7 +161,7 @@ export const ClockSixty: React.FC<ClockProps> = (p) => {
           </g>
           <ExampleTag name="Aminata" x={90} y={1500} />
         </svg>
-        <div style={{position: 'absolute', left: 90, width: 900, top: 380, fontFamily: FONT, fontWeight: 700, fontSize: 56, color: PAPER, textShadow: '0 4px 20px rgba(0,0,0,0.6)', opacity: interpolate(lk, [0.3, 0.7], [0, 1], clamp)}}>
+        <div style={{position: 'absolute', left: 90, width: 560, top: 380, fontFamily: FONT, fontWeight: 700, fontSize: 56, color: PAPER, textShadow: '0 4px 20px rgba(0,0,0,0.6)', opacity: interpolate(lk, [0.3, 0.7], [0, 1], clamp)}}>
           IRCC: start the form right away
         </div>
       </AbsoluteFill>
