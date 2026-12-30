@@ -467,3 +467,10 @@ class MusicVariety(unittest.TestCase):
         self.assertGreaterEqual(len(picks), 4)
         self.assertTrue(all(p.startswith('calm:') for p in picks))
         self.assertEqual(music.mood_for('guide', 'same'), music.mood_for('guide', 'same'))   # the same post keeps its track (cache)
+
+
+class Beat(unittest.TestCase):
+    def test_no_caption_stays_longer_than_3_seconds(self):
+        caps = m.chunks('Express Entry candidates in the Canadian Experience Class waited eleven weeks for a round.', 0, 9.0)
+        self.assertTrue(all(c['end'] - c['start'] <= m.BEAT + 1e-6 for c in caps), caps)
+        self.assertEqual(' '.join(c['text'] for c in caps), 'Express Entry candidates in the Canadian Experience Class waited eleven weeks for a round.')

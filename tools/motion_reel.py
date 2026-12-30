@@ -37,6 +37,7 @@ CACHE = Path(os.environ.get('MOTION_CACHE', Path(tempfile.gettempdir()) / 'draws
 VERSION = 9   # bump when the look or script changes, so cached renders are not reused
 LOW = 0.15    # kinds of round under this chance are read out together (all still on screen)
 MAX_SECONDS = 90   # Facebook Page reels: 3-90 s
+BEAT = 3.0   # the longest a caption stays on screen
 GAP, SCENE_GAP, LEAD, TAIL = 0.25, 0.45, 0.15, 1.5   # seconds of silence between sentences / scenes; before the voice; after it
 SOURCE = 'Source: IRCC rounds of invitations · Not immigration advice'
 AI_LINE = 'Narration in this video is AI-generated.'   # the one AI-voice line: end card and caption, only on a voiced Reel (Meta: label realistic-sounding AI audio)
@@ -201,7 +202,13 @@ def chunks(text, start, end, words=6):
         cut = [' '.join(ws[i:i + words]) for i in range(0, len(ws), words)]
         if len(cut) > 1 and len(cut[-1].split()) <= 2: cut[-2:] = [cut[-2] + ' ' + cut[-1]]
         parts += cut
-    total, t, out = sum(len(p) for p in parts), start, []
+    total = sum(len(p) for p in parts)
+    while True:   # a new caption every 3 s at most: the owner's beat (2026-12-29: something changes every 2.5-3 s)
+        slow = next((i for i, p in enumerate(parts) if (end - start) * len(p) / total > BEAT and len(p.split()) > 1), None)
+        if slow is None: break
+        ws = parts[slow].split(); parts[slow:slow + 1] = [' '.join(ws[:len(ws) // 2]), ' '.join(ws[len(ws) // 2:])]
+        total = sum(len(p) for p in parts)
+    t, out = start, []
     for p in parts:
         d = (end - start) * len(p) / total
         out.append({'start': round(t, 3), 'end': round(t + d, 3), 'text': p}); t += d
