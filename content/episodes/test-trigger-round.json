@@ -1,0 +1,208 @@
+{
+ "id": "round-457",
+ "title": "Round 457: Provincial Nominee Program",
+ "mood": "calm",
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "night",
+   "words": [
+    "Round",
+    "457",
+    "just",
+    "landed."
+   ],
+   "gold": [
+    3
+   ],
+   "big": "688",
+   "prop": "phone",
+   "phone_title": "Rounds of invitations",
+   "lines": [
+    {
+     "say": "Round four fifty-seven just landed. | Here's what it says.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "character",
+   "setting": "night",
+   "cast": "kai",
+   "name": "Kai",
+   "face": "calm",
+   "prop": "phone",
+   "pin_mood": "happy",
+   "pin_pose": "point",
+   "lines": [
+    {
+     "say": "Kai sees the alert. | A Provincial Nominee Program round.",
+     "show": "Kai sees the alert. | A Provincial Nominee Program round.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "cards",
+   "title": "Round 457 · Provincial Nominee Program",
+   "items": [
+    {
+     "label": "Date and time",
+     "line": "Dec 7, 6:14 AM ET"
+    },
+    {
+     "label": "Invitations",
+     "line": "717"
+    },
+    {
+     "label": "Lowest score invited",
+     "line": "CRS 688"
+    },
+    {
+     "label": "Tie-breaking rule",
+     "line": "Oct 9, 1:41 PM ET"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Four lines matter.",
+     "pause": 0.4
+    },
+    {
+     "say": "When it happened. | Dec 7, 6:14 A M Eastern.",
+     "show": "When it happened. | Dec 7, 6:14 AM ET.",
+     "pause": 0.3
+    },
+    {
+     "say": "How many were invited. | seven seventeen.",
+     "show": "How many were invited. | 717.",
+     "pause": 0.3
+    },
+    {
+     "say": "And the lowest score invited. | six eighty-eight. | The C R S score of the last person in.",
+     "show": "And the lowest score invited. | 688. | The CRS score of the last person in.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "reset",
+   "words": [
+    "Only",
+    "if",
+    "you're",
+    "in",
+    "it."
+   ],
+   "gold": [
+    0
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "But here's the part people miss. | This was a Provincial Nominee Program round. | It only invites people who qualify for it.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "bars",
+   "title": "Provincial Nominee Program: the last three",
+   "items": [
+    {
+     "value": 761,
+     "label": "761",
+     "sub": "Oct 26"
+    },
+    {
+     "value": 673,
+     "label": "673",
+     "sub": "Nov 23"
+    },
+    {
+     "value": 688,
+     "label": "688",
+     "sub": "Dec 7"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Compared with the last two like it:",
+     "pause": 0.4
+    },
+    {
+     "say": "seven sixty-one on Oct 26.",
+     "show": "761 on Oct 26.",
+     "pause": 0.2
+    },
+    {
+     "say": "six seventy-three on Nov 23.",
+     "show": "673 on Nov 23.",
+     "pause": 0.2
+    },
+    {
+     "say": "six eighty-eight on Dec 7.",
+     "show": "688 on Dec 7.",
+     "pause": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "kind": "cards",
+   "title": "What it means for you",
+   "items": [
+    {
+     "label": "In this group?",
+     "line": "Compare your score with its lowest score"
+    },
+    {
+     "label": "Not in it?",
+     "line": "This cutoff is not your bar"
+    }
+   ],
+   "lines": [
+    {
+     "say": "So, | if you qualify for Provincial Nominee Program, | compare your score with six eighty-eight.",
+     "show": "So, | if you qualify for Provincial Nominee Program, | compare your score with 688.",
+     "pause": 0.3
+    },
+    {
+     "say": "If you don't, | this number isn't your bar. | Watch for the rounds | you can be invited in.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Were you above this cutoff?",
+  "say": "Were you above this cutoff? | Tell us below."
+ },
+ "follow": {
+  "text": "Follow: every round, explained the day it lands.",
+  "say": "Follow, | and get every round explained, | the day it lands."
+ },
+ "caption": "Round 457: Provincial Nominee Program, Dec 7, 2026.\n717 invited, lowest score 688.\nWhat each line means, and whether it's your bar.",
+ "facts": [
+  {
+   "claim": "round fields and numbers",
+   "fact_id": "rounds_fields"
+  },
+  {
+   "claim": "category and program rounds",
+   "fact_id": "ee_categories"
+  }
+ ],
+ "legal": {
+  "example": "Kai",
+  "estimate": false,
+  "check": false,
+  "source": "IRCC, canada.ca (rounds of invitations)"
+ },
+ "family": "round"
+}

@@ -191,7 +191,7 @@ export const LetterNine: React.FC<EpProps> = (p) => {
             return <g opacity={o}>
               <rect x={70} y={1410} width={940} height={150} rx={28} fill={PAPER} />
               <text x={540} y={1478} textAnchor="middle" fontSize={50} fontWeight={700} fill={INK} style={{fontFamily: FONT}}>{rounds[rounds.length - 1]?.cutoff} − 600 = {cut > 0.98 ? (rounds[rounds.length - 1]?.cutoff ?? 600) - 600 : '?'}</text>
-              <text x={540} y={1530} textAnchor="middle" fontSize={34} fill="#4A5572" style={{fontFamily: FONT}}>the lowest score in December, before the nomination</text>
+              <text x={540} y={1530} textAnchor="middle" fontSize={30} fill="#4A5572" style={{fontFamily: FONT}}>December's lowest score before the nomination · our arithmetic</text>
             </g>; })()}
         </svg>
         <Pop words={['The', 'last', '3', 'nominee', 'rounds']} k={lk} fps={fps} top={380} size={84} gold={[3, 4]} />
@@ -234,7 +234,7 @@ export const LetterNine: React.FC<EpProps> = (p) => {
   const how = () => {
     const lk = k('how'), ls = p.lines.filter((l) => l.scene === 'how');
     const on = (i: number, d = 0.5) => interpolate(t, [(ls[i]?.start ?? S.how.start + i * 3) - 0.2, (ls[i]?.start ?? S.how.start + i * 3) + d], [0, 1], {...clamp, easing: ease});
-    const accept = on(4), notif = on(3);
+    const accept = on(5), notif = on(3);
     return (
       <AbsoluteFill style={{transform: `scale(${interpolate(lk, [0, len('how')], [1, 1.05], clamp)})`}}>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
@@ -282,7 +282,7 @@ export const LetterNine: React.FC<EpProps> = (p) => {
   // RECAP: the three things to remember, as a card to screenshot
   const recap = () => {
     const lk = k('recap');
-    const rows = ['A nomination adds 600 CRS points (once)', 'From a province: apply to a stream, or show interest', 'Nominee cutoffs already include the 600'];
+    const rows = ['A nomination adds 600 CRS points (once)', 'Nominee cutoffs already include the 600', "Next: check your province's streams"];
     return (
       <AbsoluteFill>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>

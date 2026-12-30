@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Triggered posts as episodes (owner, Dec 30, 2026): the post that goes out the moment official data changes, written by code from
+IRCC's data, to the same rulebook and through the same gates (tools/gates.py) as every other video. No Claude is needed to fill them.
+
+Families, what triggers each, and what it fills:
+- round:    a new round on IRCC's rounds page (site/data/rounds.json gains a row). Its type and name, date and time in Toronto time,
+            invitations, lowest score invited, tie-breaking rule, the same type's two rounds before it (with dates), and what it means.
+- pool:     a new CRS score distribution (site/data/pool.json 'latest' changes). Total in the pool, the top bands, the change since the
+            last snapshot, and what a band means.
+- news:     an IRCC announcement (tools/facebook_post.py news items). The official title, its date, one plain line of what it says;
+            the link goes in the Facebook first comment.
+- category: a change to the category list or a category's rules (site/data/categories_2026.json). What changed, who it affects.
+- forecast: a new weekly forecast (site/data/week.json). The likeliest rounds next week as DrawSight's estimate, never a promise.
+Each family has 3 packagings (setting, cast, hook and line pools), picked by the item's id so a week of rounds doesn't look the same.
+These jump the queue (urgent): they post as soon as they're made and approved, at any hour.
+Template wording is reviewed once, as a template (TEMPLATE_REVIEW below, filled only by an independent reviewer's verdict).
+"""
+import hashlib, json, sys
+from datetime import date, datetime, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+ROOT = Path(__file__).resolve().parent.parent
+ET = ZoneInfo('America/Toronto')
+
+# the independent review of each family's wording (rulebook section 10); empty until a reviewer passes it. A family without one never
+# self-approves: its posts wait, and rounds and news keep their existing posts.
+TEMPLATE_REVIEW = {}
+
+ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
+TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split()
+
+
+def words(n):
+    """A number as Pin says it: 688 'six eighty-eight', 717 'seven seventeen', 2,500 'two thousand five hundred', 6,000 'six thousand'."""
+    n = int(n)
+    def two(x): return ONES[x] if x < 20 else TENS[x // 10 - 2] + ('' if x % 10 == 0 else '-' + ONES[x % 10])
+    if n < 100: return two(n)
+    if n < 1000:
+        h, r = divmod(n, 100)
+        return f'{ONES[h]} hundred' if r == 0 else f'{ONES[h]} {two(r)}' if r >= 10 else f'{ONES[h]} oh {ONES[r]}'
+    t, r = divmod(n, 1000)
+    head = f'{words(t)} thousand'
+    if r == 0: return head
+    h, rest = divmod(r, 100)
+    return f"{head} {ONES[h]} hundred" + (f' {two(rest)}' if rest else '') if h else f'{head} and {two(r)}'
+
+
+def amount(n):
+    """A count as said in a sentence: 234,258 'about two hundred thirty-four thousand'; under 10,000 exactly."""
+    n = int(n)
+    if n < 10000: return words(n)
+    t = round(n / 1000)
+    h, r = divmod(t, 100)
+    return 'about ' + ((f'{ONES[h]} hundred ' if h else '') + (words(r) if r else '')).strip() + ' thousand'
+
+
+def pick(seed, options):
+    return options[int(hashlib.sha256(str(seed).encode()).hexdigest(), 16) % len(options)]
+
+
+def et(stamp):
+    """IRCC's UTC stamp ('2026-12-07T11:14:56Z' or '2026-12-07 11:14:56') as Toronto time: 'Dec 7, 6:14 AM ET'."""
+    d = datetime.fromisoformat(stamp.replace('Z', '+00:00').replace(' ', 'T'))
+    d = d.replace(tzinfo=timezone.utc) if d.tzinfo is None else d
+    return d.astimezone(ET).strftime('%b %-d, %-I:%M %p ET')
+
+
+def day(iso):
+    return date.fromisoformat(iso[:10]).strftime('%b %-d, %Y')
+
+
+def L(say, show=None, pause=0.3):
+    return {'say': say, **({'show': show} if show else {}), 'pause': pause}
+
+
+FOLLOW = {'text': 'Follow: every round, explained the day it lands.', 'say': 'Follow, | and get every round explained, | the day it lands.'}
+
+
+def round_bp(r, rounds, when=None):
+    """A round, explained: what it was, the four lines that matter, how it compares, and what it means for the viewer."""
+    same = [x for x in rounds if x['type'] == r['type'] and x['n'] < r['n']][-2:]
+    v = pick(r['n'], [('office', 'luc', 'Luc'), ('kitchen', 'rosa', 'Rosa'), ('night', 'kai', 'Kai')])
+    name, kind = r['name'].split(',')[0], r['type']
+    hook = pick(r['n'] + 1, [
+        (['Round', str(r['n']), 'just', 'landed.'], [3], f"Round {words(r['n'])} just landed. | Here's what it says."),
+        ([str(r['cutoff']), 'was', 'the', 'line.'], [0], f"{words(r['cutoff']).capitalize()} was the line this time. | Here's what that means."),
+        ([f"{r['size']:,}", 'invited.'], [0], f"{words(r['size']).capitalize()} people were just invited. | Here's who, and how."),
+    ])
+    when = when or (et(r['when']) if r.get('when') else day(r['date']))
+    scenes = [
+        {'id': 's1', 'kind': 'hook', 'setting': v[0], 'words': hook[0], 'gold': hook[1], 'big': str(r['cutoff']), 'prop': 'phone',
+         'phone_title': 'Rounds of invitations', 'lines': [L(hook[2], pause=0.5)]},
+        {'id': 's2', 'kind': 'character', 'setting': v[0], 'cast': v[1], 'name': v[2], 'face': 'calm', 'prop': 'phone', 'pin_mood': 'happy', 'pin_pose': 'point',
+         'lines': [L(f"{v[2]} sees the alert. | A {name} round.", f"{v[2]} sees the alert. | A {name} round.")]},
+        {'id': 's3', 'kind': 'cards', 'title': f"Round {r['n']} · {name}"[:40], 'items': [
+            {'label': 'Date and time', 'line': when}, {'label': 'Invitations', 'line': f"{r['size']:,}"},
+            {'label': 'Lowest score invited', 'line': f"CRS {r['cutoff']}"}] + ([{'label': 'Tie-breaking rule', 'line': et(r['tie'])}] if r.get('tie') else []),
+         'lines': [L('Four lines matter.', pause=0.4),
+                   L(f"When it happened. | {when.replace(' ET', ' Eastern').replace('AM', 'A M').replace('PM', 'P M')}.", f'When it happened. | {when}.'),
+                   L(f"How many were invited. | {words(r['size'])}.", f"How many were invited. | {r['size']:,}."),
+                   L(f"And the lowest score invited. | {words(r['cutoff'])}. | The C R S score of the last person in.",
+                     f"And the lowest score invited. | {r['cutoff']}. | The CRS score of the last person in.")]},
+        {'id': 's4', 'kind': 'reset', 'words': ['Only', 'if', "you're", 'in', 'it.'], 'gold': [0], 'tone': 'spot',
+         'lines': [L(f"But here's the part people miss. | This was a {name} round. | It only invites people who qualify for it.", pause=0.5)]},
+    ]
+    if same:
+        scenes.append({'id': 's5', 'kind': 'bars', 'title': f'{name}: the last three', 'items': [
+            {'value': x['cutoff'], 'label': str(x['cutoff']), 'sub': day(x['date'])[:-6]} for x in same + [r]],
+            'lines': [L('Compared with the last two like it:', pause=0.4)] + [L(f"{words(x['cutoff'])} on {day(x['date'])[:-6]}.", f"{x['cutoff']} on {day(x['date'])[:-6]}.", 0.2) for x in same + [r]]})
+    scenes.append({'id': 's6', 'kind': 'cards', 'title': 'What it means for you', 'items': [
+        {'label': 'In this group?', 'line': 'Compare your score with its lowest score'}, {'label': 'Not in it?', 'line': 'This cutoff is not your bar'}],
+        'lines': [L(f"So, | if you qualify for {name}, | compare your score with {words(r['cutoff'])}.", f"So, | if you qualify for {name}, | compare your score with {r['cutoff']}."),
+                  L("If you don't, | this number isn't your bar. | Watch for the rounds | you can be invited in.")]})
+    return {'id': f"round-{r['n']}", 'title': f"Round {r['n']}: {name}"[:58], 'mood': 'calm', 'scenes': scenes,
+            'ask': {'text': 'Were you above this cutoff?', 'say': 'Were you above this cutoff? | Tell us below.'}, 'follow': FOLLOW,
+            'caption': f"Round {r['n']}: {name}, {day(r['date'])}.\n{r['size']:,} invited, lowest score {r['cutoff']}.\nWhat each line means, and whether it's your bar.",
+            'facts': [{'claim': 'round fields and numbers', 'fact_id': 'rounds_fields'}, {'claim': 'category and program rounds', 'fact_id': 'ee_categories'}],
+            'legal': {'example': v[2], 'estimate': False, 'check': False, 'source': 'IRCC, canada.ca (rounds of invitations)'}, 'family': 'round'}
+
+
+def pool_bp(pool):
+    """A new CRS score distribution, explained: how many are in the pool, where they sit, what moved, and what a band means."""
+    a = pool['latest']; s = pool.get('series') or []
+    prev = s[-2] if len(s) >= 2 else None
+    v = pick(a['asof'], [('spot', 'mei', 'Mei'), ('hall', 'ravi', 'Ravi'), ('rooftop', 'noor', 'Noor')])
+    top = [('501-600', a['bands']['501-600']), ('491-500', a['bands']['491-500']), ('481-490', a['bands']['481-490'])]
+    lines_moved = []
+    if prev and '501-600' in prev:
+        d = a['bands']['501-600'] - prev['501-600']
+        lines_moved = [L(f"Since the last snapshot, | the five oh one to six hundred band | {'grew' if d > 0 else 'shrank'} by {amount(abs(d))}.",
+                         f"Since the last snapshot, | the 501 to 600 band | {'grew' if d > 0 else 'shrank'} by {abs(d):,}.")]
+    scenes = [
+        {'id': 's1', 'kind': 'hook', 'setting': v[0], 'words': [f"{a['total']:,}", 'people', 'in', 'the', 'pool.'], 'gold': [0], 'big': f"{a['total'] // 1000}k", 'prop': 'none',
+         'lines': [L(f"{amount(a['total']).capitalize()} people | are in the pool.", f"About {round(a['total'] / 1000)},000 people | are in the pool.", 0.5)]},
+        {'id': 's2', 'kind': 'character', 'setting': v[0], 'cast': v[1], 'name': v[2], 'face': 'calm', 'pin_mood': 'happy', 'pin_pose': 'point',
+         'lines': [L(f"{v[2]} wants to know | how many sit near her score. | Here's where they all are.")]},
+        {'id': 's3', 'kind': 'bars', 'title': f"CRS bands · {day(a['asof'])[:-6]}", 'items': [{'value': n, 'label': b, 'sub': f'{n:,}'} for b, n in top],
+         'lines': [L(f"I R C C publishes this with each round. | The snapshot from {day(a['asof'])}.", f"IRCC publishes this with each round. | The snapshot from {day(a['asof'])}.", 0.4)] +
+                  [L(f"{amount(n)} | between {b.replace('-', ' and ')}.", f"{n:,} | between {b.replace('-', ' and ')}.", 0.2) for b, n in top[:2]]},
+        {'id': 's4', 'kind': 'reset', 'words': ['Bands', 'move', 'every', 'week.'], 'gold': [1], 'tone': 'spot',
+         'lines': [L("But a band isn't a queue. | New profiles join, | and invited ones leave, | every week.", pause=0.5)]},
+        {'id': 's4b', 'kind': 'bars', 'title': 'Near the top', 'items': [{'value': n, 'label': b, 'sub': f'{n:,}'} for b, n in top],
+         'lines': [L(f"And {amount(top[2][1])} | between {top[2][0].replace('-', ' and ')}.", f"And {top[2][1]:,} | between {top[2][0].replace('-', ' and ')}.", 0.3)] + lines_moved},
+        {'id': 's5', 'kind': 'cards', 'title': 'Reading it for you', 'items': [
+            {'label': 'Find your band', 'line': 'Your CRS score sits in one of these bands'}, {'label': 'Above you', 'line': 'Everyone in higher bands is ahead in general rounds'}],
+         'lines': [L('To read it for yourself, | find the band your score is in.'), L('In a general round, | everyone in the bands above you | ranks ahead of you.')]},
+    ]
+    return {'id': f"pool-{a['asof']}", 'title': f"The pool on {day(a['asof'])[:-6]}"[:58], 'mood': 'calm', 'scenes': scenes,
+            'ask': {'text': 'Which band are you in?', 'say': 'Which band are you in? | Tell us below.'}, 'follow': FOLLOW,
+            'caption': f"{a['total']:,} people in the Express Entry pool on {day(a['asof'])}.\nWhere they sit, what moved, and how to read it for your score.",
+            'facts': [{'claim': 'pool distribution', 'fact_id': 'rounds_fields'}], 'legal': {'example': v[2], 'estimate': False, 'check': False,
+            'source': 'IRCC, canada.ca (CRS score distribution)'}, 'family': 'pool'}
+
+
+def news_bp(item):
+    """An IRCC announcement: its official title and date, one plain line of what it says, and who it's for. The link goes in the
+    Facebook first comment. `item`: {'id', 'title', 'date', 'line' (one plain sentence from the notice), 'who' (who it affects)}."""
+    v = pick(item['id'], [('office', 'amara', 'Amara'), ('kitchen', 'yusuf', 'Yusuf'), ('bedroom', 'ines', 'Ines')])
+    scenes = [
+        {'id': 's1', 'kind': 'hook', 'setting': v[0], 'words': ['IRCC', 'just', 'posted', 'this.'], 'gold': [0], 'prop': 'phone', 'phone_title': 'IRCC news',
+         'lines': [L('I R C C just posted an update. | Here it is, in plain words.', 'IRCC just posted an update. | Here it is, in plain words.', 0.5)]},
+        {'id': 's2', 'kind': 'character', 'setting': v[0], 'cast': v[1], 'name': v[2], 'face': 'calm', 'prop': 'phone', 'pin_mood': 'happy', 'pin_pose': 'point',
+         'lines': [L(f"{v[2]} saw the headline, | and wants to know what it means.")]},
+        {'id': 's3', 'kind': 'quote', 'quote': item['title'][:118], 'source': f"IRCC, {day(item['date'])}",
+         'lines': [L(f"The official title. | Posted on {day(item['date'])}.", pause=0.4)]},
+        {'id': 's4', 'kind': 'reset', 'words': ['What', 'it', 'says.'], 'gold': [2], 'tone': 'spot', 'lines': [L(item['say_line'], item['line'], 0.5)]},
+        {'id': 's5', 'kind': 'cards', 'title': 'Who it affects', 'items': [{'label': 'Who', 'line': item['who'][:52]}, {'label': 'Read it in full', 'line': 'The notice is in the first comment'}],
+         'lines': [L(item['say_who'], item['who']), L('Read the full notice before you act on it.')]},
+    ]
+    return {'id': f"news-{item['id']}", 'title': item['title'][:58], 'mood': 'calm', 'scenes': scenes,
+            'ask': {'text': 'Does this change anything for you?', 'say': 'Does this change anything for you? | Tell us below.'}, 'follow': FOLLOW,
+            'caption': f"IRCC update, {day(item['date'])}: {item['title']}\n{item['line']}", 'facts': [{'claim': 'the notice', 'fact_id': 'rounds_fields'}],
+            'legal': {'example': v[2], 'estimate': False, 'check': True, 'source': 'IRCC, canada.ca'}, 'family': 'news'}
+
+
+def validate():
+    """Fill every family from the repo's real data and check each against the standard (the samples' self-test)."""
+    import blueprint
+    rounds = json.load(open(ROOT / 'site/data/rounds.json')); pool = json.load(open(ROOT / 'site/data/pool.json'))
+    r457 = next(r for r in rounds if r['n'] == 457)
+    out = {'round': round_bp({**r457, 'when': '2026-12-07T11:14:56Z', 'tie': '2026-10-09T17:41:43Z'}, rounds), 'pool': pool_bp(pool)}
+    return {k: blueprint.check(v) for k, v in out.items()}, out
+
+
+if __name__ == '__main__':
+    bad, out = validate()
+    print(json.dumps(bad, indent=1))
+    for k, v in out.items(): (ROOT / f'content/episodes/test-trigger-{k}.json').write_text(json.dumps(v, indent=1, ensure_ascii=False))
