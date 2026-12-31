@@ -235,14 +235,15 @@ def forecast_bp(wk, items, locked=None):
          'lines': [L("I R C C doesn't announce dates, | so these are our estimates, | never guarantees.", "IRCC doesn't announce dates, | so these are our estimates, | never guarantees.")]
                   + ([L(f"Saved {day_say(locked['locked_at'][:10])}, | to be checked round by round.",
                         f"Saved {day(locked['locked_at'][:10])[:-6]}, | to be checked round by round.")] if locked else [])},
-        {'id': 's3', 'kind': 'bars', 'title': f'Chance of a round, {span}', 'items': [{'value': p5(i['chance']), 'label': SHORT.get(i['type'], i['name'])[:16], 'sub': f"about {p5(i['chance'])}%"} for i in top],
+        {'id': 's3', 'kind': 'bars', 'title': f'Chance of a round, {span}', 'items': [{'value': p5(i['chance']), 'label': SHORT.get(i['type'], i['name'])[:7], 'sub': ''} for i in top[:3]]
+                  + ([{'value': p5(top[3]['chance']), 'label': f"{len(top[3:])} more", 'sub': ''}] if top[3:] else []),
          'lines': [L(f"{cap1(nm(i))}: | about {words(p5(i['chance']))} percent.", f"{cap1(nm(i))}: | about {p5(i['chance'])}%.", 0.2) for i in top[:3]]
                   + ([L(f"{cap1(', '.join(nm(i) for i in top[3:]))}: | about {words(p5(top[3]['chance']))} percent each.", f"{cap1(', '.join(nm(i) for i in top[3:]))}: | about {p5(top[3]['chance'])}% each.", 0.2)]
                      if top[3:] and len({p5(i['chance']) for i in top[3:]}) == 1 else [L(f"{cap1(nm(i))}: | about {words(p5(i['chance']))} percent.", f"{cap1(nm(i))}: | about {p5(i['chance'])}%.", 0.2) for i in top[3:]])
                   + ([L(f"Every other category: | under ten percent.", "Every other category: | under 10%.", 0.3)] if low else [])},
         {'id': 's4', 'kind': 'reset', 'words': ['Ranges', 'we', 'stand', 'behind.'], 'gold': [0], 'tone': 'spot',
          'lines': [L("Cutoff ranges? | Only where our record holds up.", pause=0.5)]},
-        {'id': 's5', 'kind': 'cards', 'title': 'Likely cutoff, if a round comes', 'items': [{'label': i['name'][:26], 'line': f"Likely {i['low']} to {i['high']}"} for i in proven],
+        {'id': 's5', 'kind': 'cards', 'title': 'Likely cutoff, if a round comes', 'items': [{'label': cap1(nm(i))[:26], 'line': f"Likely {i['low']} to {i['high']}"} for i in proven],
          'lines': [L(f"{cap1(nm(i))}: | likely {words(i['low'])} to {words(i['high'])}.", f"{cap1(nm(i))}: | likely {i['low']} to {i['high']}.", 0.2) for i in proven]
 },
         {'id': 's6', 'kind': 'cards', 'title': 'How to read it', 'items': [{'label': 'Step 1', 'line': 'Find a round you qualify for'}, {'label': 'Step 2', 'line': 'Compare your score with its range'}],

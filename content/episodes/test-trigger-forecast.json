@@ -49,32 +49,22 @@
     {
      "value": 90,
      "label": "PNP",
-     "sub": "about 90%"
+     "sub": ""
     },
     {
      "value": 60,
      "label": "CEC",
-     "sub": "about 60%"
+     "sub": ""
     },
     {
      "value": 40,
      "label": "French",
-     "sub": "about 40%"
+     "sub": ""
     },
     {
      "value": 20,
-     "label": "Healthcare",
-     "sub": "about 20%"
-    },
-    {
-     "value": 20,
-     "label": "Sr managers",
-     "sub": "about 20%"
-    },
-    {
-     "value": 20,
-     "label": "Physicians",
-     "sub": "about 20%"
+     "label": "3 more",
+     "sub": ""
     }
    ],
    "lines": [
@@ -135,7 +125,7 @@
      "line": "Likely 542 to 552"
     },
     {
-     "label": "French-language proficienc",
+     "label": "French",
      "line": "Likely 397 to 443"
     }
    ],
