@@ -37,3 +37,22 @@ This is for whoever picks the work up next: Claude, GitHub Copilot or a person. 
 - **Tests:** `python3 -m pytest -q tests/blueprint_test.py tests/content_queue_test.py tests/writer_test.py tests/claude_steps_test.py tests/playbook_test.py tests/facebook_post_test.py`
 - **Blueprints:** `python3 tools/blueprint.py check content/scheduled/<file>.json` must print "passes".
 - **Renders:** `python3 tools/blueprint.py render <file> out.mp4` must finish with loudness within 1 LU of -14, a peak at or below -1 dBTP, no clipping and no empty frames.
+
+## Still open on Dec 31, 03:25 UTC (for Copilot)
+
+1. **Forecast posts between draw weeks (Ian: "as agreed earlier").** `.github/workflows/social.yml` has `POSTING: urgent_only`, so
+   `next_week_forecast`, `locked_in`, `week_so_far`, `after_round` and `forecast_desk` in `tools/facebook_post.py` `plan()` never
+   run. Also, on scheduled days `rest = []`, so they'd be dropped anyway. Fix: in the `urgent_only` branch, let `next_week_forecast`
+   (7 PM, outside draw weeks and Fri to Sun), `locked_in` (once per lock) and `week_so_far`/`after_round` (draw weeks) through as
+   extra posts, and keep the old cards off. Ian rejected card-like videos, so make them a forecast template video in
+   `tools/triggered.py` (like `round_bp`, built from `site/data/week.json`, labelled as DrawSight's estimate with ranges). It posts
+   only after Ian approves the template once in his own words, recorded under `approvals.json` `templates.forecast`.
+2. **Sight Anchor end card.** It's built, with frames in `drawsight-preview-dec31/sight-anchor-v2-*.png`. Wire it into videos only after
+   Ian has seen the frames and said yes.
+3. **Jan 4+ bank.** Same rule as before: each day's six scripts go to Ian, and a slot turns on only after his own yes after he sees
+   them. Facts not yet used: `ita_start_form`, `ee_categories` (used Jan 3), `fsw_points_funds` (used Jan 3).
+4. **Dec 31 still checks.** The machine renders at post time from main, so the Dec 31 posts get every fix. The preview files in
+   `drawsight-preview-dec31/` were made before the progress bar and need a re-render to match. Not done: save one still
+   from each.
+5. **Ian's steps:** merge #167 (website plan) and #168 (before 1 PM Jan 1), and add the repo variable `CLAUDE_API_CAP_USD=10`.
+   The content side of the draw cycle is in `content/DRAW-CYCLE-CONTENT.md` (not built).
