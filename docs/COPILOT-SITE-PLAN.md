@@ -385,6 +385,79 @@ Rules for this matrix:
   segment's line one sentence long.
 - Tests: add each row as a fixture in `tests/draw_phase_test.py` (segment and moment in, expected panel id and post type out).
 
+### 5.6 Using it to plan the schedule (ticket C2, behind the same flag)
+
+The matrix only helps if it shapes what gets written and when. C2 adds a planning step that turns the signals into a week's brief
+and a same-day override. **It plans; it never approves or posts.** Scripts still go to Ian a day at a time, and only approved
+scripts and approved templates post.
+
+**C2.1 Weekly plan (Sunday 6 PM Toronto)**
+- New `tools/week_plan.py`, run by a new scheduled job in a PR Ian approves. Reads `phase.json`, `week.json`, `rounds.json`,
+  `pool.json`, `scorecard.json`, the last 4 weeks of `tools/social_report.py` results, and `content/facts.json`.
+- Writes `content/plans/<monday>.json` and a readable `content/plans/<monday>.md`:
+  - **Expected phase per day** (Mon–Sun) from `week.json`'s daily chances and closed days: quiet, pre-window, likely-round days.
+  - **Per day, six slots** (9, 12, 1, 6, 8, 9 PM): format (how-to, data, forecast, story), topic, the segment it serves first
+    (from 5.5), hook style, info depth (see below), the facts it will use (fact ids), and the zone length.
+  - **Streams to watch** this week (`gap_state` long or dormant, or chance ≥ 50%) and the explainer each one gets.
+  - **Gaps in facts**: topics the plan wants but `facts.json` can't support yet (these become research tasks, never guesses).
+- The plan is the brief the script writer (Claude, or Copilot drafting for Ian) works from for the daily batch.
+
+**Info depth by segment** (what each slot goes into, within its zone):
+- *New / exploring:* one idea, defined terms, no jargon, ends with where to check.
+- *Close to cutoff:* numbers first (range, tie-break, last cutoffs with dates), what moves a few points.
+- *Far below:* the biggest levers in order of points for typical profiles, honest about time needed.
+- *Invited:* steps and documents in order, IRCC's own words for deadlines.
+- *Long-gap stream:* the history with dates, what IRCC has and hasn't said, alternatives.
+
+**Hook rules:** the hook names the segment's real question ("Missed by a few points?", "No teacher round in 15 months: why?"),
+uses a sourced number when one exists, and passes `worry_words`. No hook promises an outcome.
+
+**C2.2 Daily check (8 AM Toronto, and before each slot)**
+- Re-reads `phase.json`. If the day's phase matches the plan, nothing changes.
+- If not, it picks from the **bank of approved scripts** the best fit for the new phase (by format and segment tags in each
+  blueprint), and moves the planned script to the bank for a later day. It never edits an approved script's words.
+- Blueprints get two new optional fields for this: `"segments": ["close", "invited", ...]` and `"phases": ["quiet", ...]`.
+  `tools/blueprint.py check()` accepts them; nothing else about the blueprint changes.
+
+**C2.3 Same-day override (a round or IRCC news lands)**
+- Trigger: the existing round watch (worker cron → `round-quick.yml`) or `policy_watch.py`.
+- Order: (1) the approved triggered template (round, pool, news) posts at once, as today; (2) the next slot that day becomes the
+  "read this round" explainer if an approved one fits that stream, otherwise it stays as planned; (3) light or playful scripts
+  later that day are swapped for bank how-tos (the existing aftermath rule); (4) the next day's plan is rebuilt for the aftermath
+  phase (invited / missed pair, receipt-based explainer, and a surprise post if the cutoff fell outside the saved range).
+- Site: the banner and receipt update from the same round job; the calendar feed gets the round event.
+- If no approved script fits the new phase, the slot stays as planned or empty (rulebook: an empty slot beats a weak post), and
+  the plan logs which script type is missing so it's written for the next batch.
+
+**C2.4 Learning loop (monthly)**
+- Compare saves, shares, completion and follows per phase × format × segment. Adjust the next month's mix within ±1 slot a day
+  per format, only on a difference that holds for at least 3 weeks. Report the change in the plan's `.md` so Ian sees why.
+
+**Sample week A: a draw week** (week.json: Tue 30%, Wed 60%, Thu 40%; CEC long gap; round lands Wed 11 AM, CEC, cutoff 4 above
+the saved range)
+
+| Day | 9 AM | 12 PM | 1 PM | 6 PM | 8 PM | 9 PM |
+|---|---|---|---|---|---|---|
+| Sun (plan built) | how-to: dates that expire | forecast: next week's chances (estimate) | data: CEC's gap with dates | how-to: 60-day preview | story: preparing early | data: last 4 cutoffs |
+| Mon pre-window | how-to: read a round | forecast: "am I in range?" (CEC, French) | data: pool bands | how-to: documents to start now | story: Ravi's police certificates | how-to: scam check |
+| Tue pre-window | how-to: tie-break rule | forecast update (if numbers changed) | data: round sizes | how-to: proof of funds | story: 60 days | data: French points |
+| Wed round day | how-to (as planned) | **round template at 11 AM**, then "read this round" at noon | data: what the cutoff means vs last | **invited / missed pair** | story swapped for "missed by a few points?" | surprise post: forecast vs actual |
+| Thu aftermath | how-to: invited, your documents | data: receipt and next range | how-to: raise your score | story: Mei's 60 days | data: other streams' gaps | how-to: medical and fees |
+| Fri | how-to | forecast: next week (estimate) | data | how-to | story | data |
+
+**Sample week B: a quiet week** (week.json: all days < 30%; Education dormant; new pool snapshot Tuesday)
+
+| Day | 9 AM | 12 PM | 1 PM | 6 PM | 8 PM | 9 PM |
+|---|---|---|---|---|---|---|
+| Mon quiet | how-to: three dates | story: preparing while you wait | data: track record | how-to: scam check | how-to: five ways to raise a score | story: police certificates |
+| Tue pool snapshot | **pool template** | data: what changed in the pool (dated) | how-to: where you sit in the bands | how-to: proof of funds | story: Luc and trades | data: CEC history |
+| Wed quiet | data: Education's 15 months, alternatives | how-to: which program fits | how-to: French points | story: Yusuf and the province | data: nominee scores explained | how-to: decline vs expire |
+| Thu quiet | how-to: reference letters | forecast: next week (if ≥ 50% on Thursday, the plan switches Fri to pre-window) | data | how-to | story | data |
+| Fri quiet | how-to | data | how-to | story | how-to | data |
+
+Tests for C2: `tests/week_plan_test.py` (both sample weeks as fixtures produce the tables above; a Wednesday round triggers the
+override order; no plan ever schedules an unapproved script; every planned topic lists fact ids that exist in `facts.json`).
+
 ### 5.4 Honesty tests (add with C1 and the site states)
 
 - `tests/draw_phase_test.py`: phase detection on fixture data for each row of 5.2; per-stream gap states; holidays from `week.json`
@@ -399,6 +472,6 @@ Rules for this matrix:
 
 1. S1.3 contact page · 2. S1.5 AdSense groundwork + editorial depth · 3. S1.1 tokens · 4. S1.2 logo assets (needs Ian's file) ·
 5. S1.7 model drawer · 6. S1.4 hero strip · 7. S1.6 flags · 8. S2.1 odds gate · 9. S2.2 boosters · 10. S2.4 calendar feed ·
-11. S2.6 receipts · 12. S2.3 share cards · 13. S2.5 score pages · 14. `draw_phase.py` + site states (5.1, 5.2) · 15. C1 (flagged).
+11. S2.6 receipts · 12. S2.3 share cards · 13. S2.5 score pages · 14. `draw_phase.py` + site states (5.1, 5.2) · 15. C1 (flagged) · 16. C2 weekly plan and same-day override (flagged).
 
 Ian reviews each PR on the Cloudflare preview build before merging. Ask him before starting Phase 3 items.
