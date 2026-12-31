@@ -1,0 +1,159 @@
+{
+ "id": "jan04-elena-french",
+ "title": "Elena's 62 French points",
+ "mood": "upbeat",
+ "format": "story",
+ "zone_s": 45,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "classroom",
+   "words": [
+    "Sixty-two",
+    "more",
+    "points."
+   ],
+   "gold": [
+    0
+   ],
+   "big": "+62",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Sixty-two points. | From one language test.",
+     "show": "62 points. | From one language test.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "character",
+   "setting": "classroom",
+   "cast": "elena",
+   "name": "Elena",
+   "face": "calm",
+   "pin_mood": "happy",
+   "pin_pose": "wave",
+   "lines": [
+    {
+     "say": "Meet Elena. | Thirty-nine, a master's degree, | strong English, | five years of work abroad.",
+     "show": "Meet Elena. | 39, a master's degree, | strong English, | 5 years of work abroad.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "chalk",
+   "title": "Elena's score",
+   "rows": [
+    {
+     "n": "314",
+     "why": "Core points"
+    },
+    {
+     "n": "+ 100",
+     "why": "Skill transferability"
+    }
+   ],
+   "total": "414",
+   "note": "Before French",
+   "lines": [
+    {
+     "say": "Her score: | three fourteen in core points, | plus one hundred for skill transferability. | Four fourteen.",
+     "show": "Her score: | 314 in core points, | plus 100 for skill transferability. | 414.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "reset",
+   "words": [
+    "Then",
+    "French."
+   ],
+   "gold": [
+    1
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "Then she takes a French test.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "chalk",
+   "title": "With French",
+   "rows": [
+    {
+     "n": "+ 12",
+     "why": "Second language, NCLC 7 x 4"
+    },
+    {
+     "n": "+ 50",
+     "why": "French bonus, English CLB 5+"
+    }
+   ],
+   "total": "476",
+   "note": "Under IRCC's CRS criteria",
+   "lines": [
+    {
+     "say": "N C L C seven in all four skills. | Twelve points as a second language,",
+     "show": "NCLC 7 in all four skills. | 12 points as a second language,",
+     "pause": 0.25
+    },
+    {
+     "say": "and fifty more, | because her English is C L B five or higher. | Four seventy-six.",
+     "show": "and 50 more, | because her English is CLB 5 or higher. | 476.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "kind": "character",
+   "setting": "classroom",
+   "cast": "elena",
+   "name": "Elena",
+   "face": "determined",
+   "pin_mood": "proud",
+   "pin_pose": "up",
+   "lines": [
+    {
+     "say": "So Elena books her French test.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Do you speak any French?",
+  "say": "Do you speak any French? | Tell us below."
+ },
+ "follow": {
+  "text": "Follow for the points most people overlook.",
+  "say": "Follow for the points | most people overlook."
+ },
+ "caption": "62 points from one language test.\nHow Elena goes from 414 to 476 with French, under IRCC's CRS criteria. Elena is an example.",
+ "facts": [
+  {
+   "claim": "Elena 414; +12 second language; +50 French bonus = 476",
+   "fact_id": "crs_elena"
+  },
+  {
+   "claim": "French bonus",
+   "fact_id": "crs_french_bonus"
+  }
+ ],
+ "legal": {
+  "example": "Elena",
+  "estimate": false,
+  "check": true
+ }
+}

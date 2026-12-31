@@ -1,0 +1,147 @@
+{
+ "id": "jan04-second-language",
+ "title": "Up to 24 points from a second language",
+ "mood": "upbeat",
+ "format": "data",
+ "zone_s": 45,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "classroom",
+   "words": [
+    "Up",
+    "to",
+    "24."
+   ],
+   "gold": [
+    2
+   ],
+   "big": "24",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "A second official language | can add up to twenty-four points.",
+     "show": "A second official language | can add up to 24 points.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "bars",
+   "title": "Points per ability",
+   "items": [
+    {
+     "value": 1,
+     "label": "CLB 5-6",
+     "sub": "1 point"
+    },
+    {
+     "value": 3,
+     "label": "CLB 7-8",
+     "sub": "3 points"
+    },
+    {
+     "value": 6,
+     "label": "CLB 9+",
+     "sub": "6 points"
+    }
+   ],
+   "lines": [
+    {
+     "say": "For each ability: | C L B five or six, one point.",
+     "show": "For each ability: | CLB 5 or 6, 1 point.",
+     "pause": 0.25
+    },
+    {
+     "say": "Seven or eight, three points. | Nine or more, six points.",
+     "show": "7 or 8, 3 points. | 9 or more, 6 points.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "Four",
+    "abilities."
+   ],
+   "gold": [
+    0
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "And there are four abilities: | reading, writing, listening, speaking.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "cards",
+   "title": "The limits",
+   "items": [
+    {
+     "label": "Single",
+     "line": "Up to 24 points"
+    },
+    {
+     "label": "With a spouse",
+     "line": "Up to 22 points"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Without a spouse, up to twenty-four. | With a spouse, up to twenty-two.",
+     "show": "Without a spouse, up to 24. | With a spouse, up to 22.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "cards",
+   "title": "And for French",
+   "items": [
+    {
+     "label": "NCLC 7 in all four",
+     "line": "Up to 50 more points"
+    }
+   ],
+   "lines": [
+    {
+     "say": "And if that second language is French, | at N C L C seven in all four skills, | a bonus of up to fifty more.",
+     "show": "And if that second language is French, | at NCLC 7 in all four skills, | a bonus of up to 50 more.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Is your second language English or French?",
+  "say": "Is your second language English or French?"
+ },
+ "follow": {
+  "text": "Follow for the points most people overlook.",
+  "say": "Follow for the points | most people overlook."
+ },
+ "caption": "A second official language can add up to 24 CRS points.\nPoints per ability, the limits, and the French bonus on top.",
+ "facts": [
+  {
+   "claim": "Second language points per ability; 22/24",
+   "fact_id": "crs_second_language"
+  },
+  {
+   "claim": "French bonus up to 50",
+   "fact_id": "crs_french_bonus"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}
