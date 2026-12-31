@@ -146,7 +146,13 @@ PER_ITEM = {'cards': 'flip', 'bars': 'pop', 'doors': 'pop', 'burst': 'firework',
 def _plan(bp):
     lines = [(s['id'], l['say'], float(l.get('speed', 1.0)), float(l.get('pause', 0.35))) for s in bp['scenes'] for l in s['lines']]
     lines += [('ask', bp['ask']['say'], 1.0, 0.45), ('outro', bp['follow']['say'], 1.0, 0.35)]
-    show = {l['say']: l['show'] for s in bp['scenes'] for l in s['lines'] if l.get('show')}
+    show = {}
+    for l in [l for s in bp['scenes'] for l in s['lines'] if l.get('show')]:
+        show[l['say']] = l['show']
+        import episode   # the captions come phrase by phrase (episode.phrases), so each phrase needs its shown form
+        said, shown = episode.phrases(l['say']), episode.phrases(l['show'])
+        if len(said) == len(shown): show.update(zip(said, shown))
+        else: print(f"Captions for {l['say'][:50]!r} keep the spoken words: its shown form splits differently")
     kinds = {s['id']: s for s in bp['scenes']}
 
     def cues(sc, ls):
@@ -167,7 +173,14 @@ def _plan(bp):
             if s['kind'] == 'reset':
                 a, b = sc[sid]['start'], sc[sid]['end']; pts += [(a - 0.05, 1.0), (a, 0.0), (b - 0.3, 0.0), (b + 0.8, 1.2)]
         return pts + [(sc['outro']['end'], 1.2)]
-    return lines, show, cues, music
+    letters = [('I R C C', 'IRCC'), ('C R S', 'CRS'), ('N C L C', 'NCLC'), ('C L B', 'CLB'), ('E C A', 'ECA'), ('T E F', 'TEF'), ('T C F', 'TCF')]
+    def shown(ph):   # a phrase's caption: its written form if the script gave one, else the spoken words with spelled letters joined
+        out = show.get(ph)
+        if out is None:
+            out = ph
+            for a_, b_ in letters: out = out.replace(a_, b_)
+        return out
+    return lines, shown, cues, music
 
 
 def key(bp):
