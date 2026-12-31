@@ -1,0 +1,188 @@
+{
+ "id": "jan01-sixty-days",
+ "title": "Mei got an invitation. Now what?",
+ "mood": "building",
+ "format": "story",
+ "zone_s": 60,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "bedroom",
+   "words": [
+    "Invited.",
+    "Now",
+    "what?"
+   ],
+   "gold": [
+    0
+   ],
+   "big": "60",
+   "prop": "phone",
+   "phone_title": "Invitation to apply",
+   "lines": [
+    {
+     "say": "You're invited. | Sixty days start now.",
+     "show": "You're invited. | 60 days start now.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "character",
+   "setting": "bedroom",
+   "cast": "mei",
+   "name": "Mei",
+   "face": "smile",
+   "prop": "phone",
+   "pin_mood": "wow",
+   "pin_pose": "point",
+   "lines": [
+    {
+     "say": "Meet Mei. | Her invitation just arrived.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "quote",
+   "quote": "Your invitation to apply is valid for 60 days only.",
+   "source": "IRCC, Apply for permanent residence",
+   "lines": [
+    {
+     "say": "I R C C says the invitation is valid | for sixty days only.",
+     "show": "IRCC says the invitation is valid | for 60 days only.",
+     "pause": 0.3
+    },
+    {
+     "say": "In that time, she fills in the form, | uploads documents, pays fees, | and submits.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "reset",
+   "words": [
+    "Start",
+    "today."
+   ],
+   "gold": [
+    1
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "So what goes in? | Three big pieces.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "cards",
+   "title": "The 60 days",
+   "items": [
+    {
+     "label": "Documents",
+     "line": "Profile documents, police certificates"
+    },
+    {
+     "label": "Medical exam",
+     "line": "Panel physician, close to applying"
+    },
+    {
+     "label": "Fees",
+     "line": "Paid when you submit, at minimum"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Documents. | The ones from her profile, | most people also need police certificates | and proof of funds.",
+     "pause": 0.3
+    },
+    {
+     "say": "A medical exam from a panel physician, | if she's never had one, | close to the day she applies.",
+     "pause": 0.25
+    },
+    {
+     "say": "And fees: | processing, right of permanent residence, | and biometrics, | paid when she submits.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "kind": "cards",
+   "title": "Work proof",
+   "items": [
+    {
+     "label": "Reference letters",
+     "line": "Duties, dates and salary"
+    }
+   ],
+   "lines": [
+    {
+     "say": "For work experience, | reference letters with her duties, | dates and salary.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "kind": "character",
+   "setting": "bedroom",
+   "cast": "mei",
+   "name": "Mei",
+   "face": "determined",
+   "prop": "none",
+   "pin_mood": "proud",
+   "pin_pose": "up",
+   "lines": [
+    {
+     "say": "Mei makes a list tonight. | Sixty days goes fast.",
+     "show": "Mei makes a list tonight. | 60 days goes fast.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "What would you gather first?",
+  "say": "What would you gather first?"
+ },
+ "follow": {
+  "text": "Follow for the steps after the invitation.",
+  "say": "Follow for the steps | after the invitation."
+ },
+ "caption": "You're invited. 60 days start now.\nWhat goes into those 60 days, from IRCC's own pages.",
+ "facts": [
+  {
+   "claim": "The invitation is valid for 60 days; complete the form, upload documents, pay fees, submit",
+   "fact_id": "ita_60_days"
+  },
+  {
+   "claim": "Profile documents; most need police certificates and proof of funds",
+   "fact_id": "ita_documents"
+  },
+  {
+   "claim": "Medical exam from a panel physician, close to applying if never had one",
+   "fact_id": "ita_medical"
+  },
+  {
+   "claim": "Processing, RPRF and biometrics fees, at minimum paid at submission",
+   "fact_id": "ita_fees"
+  },
+  {
+   "claim": "Reference letters with duties, dates and salary",
+   "fact_id": "reference_letters"
+  }
+ ],
+ "legal": {
+  "example": "Mei",
+  "estimate": false,
+  "check": true
+ }
+}

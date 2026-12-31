@@ -1,0 +1,125 @@
+{
+ "id": "jan02-which-program",
+ "title": "Which Express Entry program fits you?",
+ "mood": "upbeat",
+ "format": "howto",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "office",
+   "words": [
+    "Which",
+    "program",
+    "is",
+    "yours?"
+   ],
+   "gold": [
+    3
+   ],
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Which program fits you? | I R C C has a free check.",
+     "show": "Which program fits you? | IRCC has a free check.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "doors",
+   "title": "Express Entry runs three",
+   "sub": "Programs",
+   "items": [
+    {
+     "sign": "Skilled Worker",
+     "badge": "FS"
+    },
+    {
+     "sign": "Skilled Trades",
+     "badge": "FT"
+    },
+    {
+     "sign": "Canadian Exp.",
+     "badge": "CE"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Express Entry runs three programs. | Federal Skilled Worker, | Federal Skilled Trades, | and the Canadian Experience Class.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "Ten",
+    "minutes."
+   ],
+   "gold": [
+    0
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "The quick way to see yours?",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "cards",
+   "title": "Come to Canada tool",
+   "items": [
+    {
+     "label": "About 10 to 15 minutes",
+     "line": "Answer questions about you"
+    },
+    {
+     "label": "Reference only",
+     "line": "No decision is made on your answers"
+    }
+   ],
+   "lines": [
+    {
+     "say": "I R C C's Come to Canada tool. | About ten to fifteen minutes, | and it shows which programs | you might apply for.",
+     "show": "IRCC's Come to Canada tool. | About 10 to 15 minutes, | and it shows which programs | you might apply for.",
+     "pause": 0.3
+    },
+    {
+     "say": "It's for reference only. | No decision is made on your answers.",
+     "pause": 0.25
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Which program did you land on?",
+  "say": "Which program did you land on?"
+ },
+ "follow": {
+  "text": "Follow for plain answers from official sources.",
+  "say": "Follow for plain answers | from official sources."
+ },
+ "caption": "Not sure which Express Entry program fits you?\nIRCC's own free check takes about 10 to 15 minutes.",
+ "facts": [
+  {
+   "claim": "Express Entry manages FSW, FST and CEC",
+   "fact_id": "ee_programs"
+  },
+  {
+   "claim": "Come to Canada tool: 10 to 15 minutes, shows programs you might apply for, reference only",
+   "fact_id": "come_to_canada_tool"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}

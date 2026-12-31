@@ -25,6 +25,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
+      - uses: actions/setup-python@v7   # pinned: ubuntu-latest moved to a Python the voice (kokoro-onnx 0.4.9, <3.14) can't install on (Dec 30)
+        with:
+          python-version: '3.13'
       - run: pip install pillow==13.0.0 numpy==2.5.3
       - name: Cache the Reel music (made in code, once per mood)
         continue-on-error: true
@@ -92,6 +95,8 @@ jobs:
           MOTION_RUN_BUDGET: '7200'
           CLAUDE_CODE_OAUTH_TOKEN_SET: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' && 'yes' || '' }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}   # the gates (tools/gates.py): script and frame reviews
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # used only when the Pro sign-in can't answer, and only under the cap below (tools/writer.py)
+          CLAUDE_API_CAP_USD: ${{ vars.CLAUDE_API_CAP_USD || '0' }}   # the owner's monthly cap for paid calls, in US dollars; 0 = paid calls off
         run: python3 tools/buffer.py
       - name: Keep the Reels made ahead
         if: always()

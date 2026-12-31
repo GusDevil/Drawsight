@@ -22,6 +22,7 @@ KINDS = {'hook', 'character', 'cards', 'bars', 'dial', 'gauge', 'chalk', 'doors'
 SETTINGS = {'bedroom', 'kitchen', 'office', 'classroom', 'hall', 'rooftop', 'night', 'paper', 'spot'}
 CAST = set(json.load(open(ROOT / 'content/cast.json'))['people'])
 MOODS = ('calm', 'upbeat', 'building')
+FORMATS = ('story', 'data', 'forecast', 'howto')
 LINK = re.compile(r'https?:|www\.|\.com\b|\.ca\b|[@#]', re.I)
 WPS = 2.55   # Pin's pace, words a second, with pauses: for the length estimate before the voice exists
 
@@ -98,10 +99,13 @@ def check(bp, facts=None):
                     lim = LIMITS.get((s['kind'], k))
                     if lim and len(str(v)) > lim: bad.append(f"scene {s['id']}: {k} over {lim} characters: {v!r}")
             if s['kind'] == 'dial' and not bp['legal'].get('estimate'): bad.append('a forecast dial needs legal.estimate')
-        if cast_at is None or cast_at > 8: bad.append('no example person in the first 8 seconds (the relatable moment)')
-        if reset_at is None or not 14 <= reset_at <= 34: bad.append(f'the reset scene must turn the story at 20 to 25 s (estimated {reset_at})')
+        story = bp.get('format', 'story') == 'story'   # owner, Dec 30: not every post is a story; data, forecast and how-to posts don't force one
+        if story and (cast_at is None or cast_at > 8): bad.append('no example person in the first 8 seconds (the relatable moment)')
+        if story and (reset_at is None or not 14 <= reset_at <= 34): bad.append(f'the reset scene must turn the story at 20 to 25 s (estimated {reset_at})')
+        if bp.get('format', 'story') not in FORMATS: bad.append(f"format {bp.get('format')}: one of {', '.join(FORMATS)}")
         total = seconds(bp)
-        if not 30 <= total <= 120: bad.append(f'estimated {total:.0f} s: 30 to 120')
+        if not 25 <= total <= 120: bad.append(f'estimated {total:.0f} s: 25 to 120')
+        if (zone := bp.get('zone_s')) and total > zone * 1.15: bad.append(f'estimated {total:.0f} s: over its slot zone of {zone} s')
         texts = [json.dumps(s, ensure_ascii=False) for s in sc] + [bp['ask']['text'], bp['ask']['say'], bp['follow']['text'], bp['follow']['say'], bp['caption']]
         if any(LINK.search(x) for x in texts): bad.append('a link, handle or hashtag in the episode or caption')
         if len(bp['ask']['text']) > 50 or '?' not in bp['ask']['text']: bad.append('the ask must be one question under 50 characters')
@@ -142,7 +146,13 @@ PER_ITEM = {'cards': 'flip', 'bars': 'pop', 'doors': 'pop', 'burst': 'firework',
 def _plan(bp):
     lines = [(s['id'], l['say'], float(l.get('speed', 1.0)), float(l.get('pause', 0.35))) for s in bp['scenes'] for l in s['lines']]
     lines += [('ask', bp['ask']['say'], 1.0, 0.45), ('outro', bp['follow']['say'], 1.0, 0.35)]
-    show = {l['say']: l['show'] for s in bp['scenes'] for l in s['lines'] if l.get('show')}
+    show = {}
+    for l in [l for s in bp['scenes'] for l in s['lines'] if l.get('show')]:
+        show[l['say']] = l['show']
+        import episode   # the captions come phrase by phrase (episode.phrases), so each phrase needs its shown form
+        said, shown = episode.phrases(l['say']), episode.phrases(l['show'])
+        if len(said) == len(shown): show.update(zip(said, shown))
+        else: print(f"Captions for {l['say'][:50]!r} keep the spoken words: its shown form splits differently")
     kinds = {s['id']: s for s in bp['scenes']}
 
     def cues(sc, ls):
@@ -163,7 +173,14 @@ def _plan(bp):
             if s['kind'] == 'reset':
                 a, b = sc[sid]['start'], sc[sid]['end']; pts += [(a - 0.05, 1.0), (a, 0.0), (b - 0.3, 0.0), (b + 0.8, 1.2)]
         return pts + [(sc['outro']['end'], 1.2)]
-    return lines, show, cues, music
+    letters = [('I R C C', 'IRCC'), ('C R S', 'CRS'), ('N C L C', 'NCLC'), ('C L B', 'CLB'), ('E C A', 'ECA'), ('T E F', 'TEF'), ('T C F', 'TCF')]
+    def shown(ph):   # a phrase's caption: its written form if the script gave one, else the spoken words with spelled letters joined
+        out = show.get(ph)
+        if out is None:
+            out = ph
+            for a_, b_ in letters: out = out.replace(a_, b_)
+        return out
+    return lines, shown, cues, music
 
 
 def key(bp):
@@ -229,7 +246,7 @@ def tag(bp):
     return f"Video: {bp['title']}"
 
 
-def video(bp):
+def video(bp, approved=False):
     """The Reel for the poster ({'video', 'ai_voice'}); one render per blueprint, kept in the motion cache. ValueError when it can't be made."""
     import time
     import motion_reel as mr
@@ -248,8 +265,9 @@ def video(bp):
             raise ValueError(f'{tag(bp)}: not made ({type(e).__name__}: {str(e)[:200]})') from None
         finally:
             mr.spent(time.monotonic() - start)
-    import gates   # self-approval: script review (saved when written), render checks, frame review
-    gates.gate(f'bp-{key(bp)}', out, None, tag(bp), saved_review=bp.get('review'))
+    if not approved:   # approved: Ian approved this script for its slot (content/approvals.json); the render checks above still applied
+        import gates   # self-approval: script review (saved when written), render checks, frame review
+        gates.gate(f'bp-{key(bp)}', out, None, tag(bp), saved_review=bp.get('review'))
     mr.LAST_SRT = out.with_suffix('.srt').read_text() if out.with_suffix('.srt').is_file() else None
     mr.LAST_SRT_FR = mr.LAST_FR = None
     return {'video': out.read_bytes(), 'ai_voice': True}

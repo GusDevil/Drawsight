@@ -44,10 +44,10 @@ class Approvals(unittest.TestCase):
     def test_every_approved_slot_has_its_source(self):
         """An approved slot needs a review pass recorded under Ian's standing approval, dated inside its window."""
         a = json.loads((ROOT / 'content/approvals.json').read_text()); st = a['standing']
-        passed = {(p['date'], p['hour'], p['episode']) for p in a['passed']}
+        passed = {(p['date'], p['hour'], p.get('episode') or p.get('blueprint')) for p in a['passed']}
         for r in json.loads((ROOT / 'content/schedule.json').read_text()):
             if r.get('approved'):
-                self.assertIn((r['date'], r['hour'], r['episode']), passed)
+                self.assertIn((r['date'], r['hour'], r.get('episode') or r.get('blueprint')), passed)
                 self.assertTrue(st['from'] <= r['date'] <= st['to'], r)
 
 
@@ -94,6 +94,23 @@ class Templates(unittest.TestCase):
         b = self.T.round_bp({**r, 'when': '2026-12-07T11:14:56Z', 'tie': '2026-10-09T17:41:43Z'}, rounds)
         self.assertEqual(bp.check(b), [])
         self.assertEqual(self.T.et_say('2026-12-09T11:28:27Z'), 'December ninth, six twenty-eight in the morning, Eastern')
+
+
+class ScheduledBlueprints(unittest.TestCase):
+    def test_an_approved_blueprint_row_posts_in_its_slot_and_an_unapproved_one_never(self):
+        import episodes
+        from datetime import datetime
+        rows = [{'date': '2026-12-31', 'hour': 9, 'blueprint': 'content/scheduled/dec31-0900.json', 'approved': True},
+                {'date': '2026-12-31', 'hour': 12, 'blueprint': 'content/scheduled/dec31-1200.json', 'approved': False}]
+        with mock.patch.object(Path, 'read_text', side_effect=lambda *a, **k: json.dumps(rows)):
+            day = episodes.scheduled(datetime(2026, 12, 31, 9, 30))
+        self.assertEqual(day, [(9, 'bp:content/scheduled/dec31-0900.json')])
+
+    def test_dec31_blueprints_pass_the_checks_inside_their_zones(self):
+        known = set(json.loads((ROOT / 'content/facts.json').read_text()))
+        for f in sorted((ROOT / 'content/scheduled').glob('dec31-*.json')):
+            b = json.loads(f.read_text())
+            self.assertEqual(bp.check(b, known), [], f.name)
 
 
 if __name__ == '__main__':

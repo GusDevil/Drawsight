@@ -19,7 +19,7 @@ def show(lines):
     """Caption text: IRCC as a word, numbers as digits where the voice spells them."""
     swaps = [(IRCC, 'IRCC'), ('N C L C seven', 'NCLC 7'), ('sixty-two', '62'), ('sixty', '60'), ('fifty-nine', '59'), ('eighteen', '18'), ('ten years', '10 years'), ('Day three', 'Day 3'),
              ('three days', '3 days'), ('six months', '6 months'), ('six hundred', '600'), ('eighty-eight', '88'), ('five ninety-three', '593'), ('seven eighty-three', '783'), ('thirty days', '30 days'), ('one nineteen', '119'), ('seven nineteen', '719'),
-             ('C R S', 'CRS'), ('twenty twenty-seven', '2027'), ('E C A', 'ECA'), ('twenty-five', '25'), ('One. ', '1. '), ('Two. ', '2. '), ('Three. ', '3. '), ('Four. ', '4. '), ('Five. ', '5. '), ('Six. ', '6. '), ('two years', '2 years'), ('five years', '5 years'), ('N C L C', 'NCLC'), ('Three fourteen', '314'), ('September seventeenth, twenty twenty-five', 'Sept 17, 2025'), ('four sixty-two', '462'), ('forty-eight', '48'), ('T E F Canada', 'TEF Canada'), ('T C F Canada', 'TCF Canada'), ('four fourteen', '414'), ('sixty-two', '62'), ('four seventy-six', '476'), ('N C L C seven', 'NCLC 7'), ('Fifty-five', '55'), ('twenty-nine', '29'), ('A hundred thirty-five', '135'), ('thirty-one', '31'), ('C L B nine', 'CLB 9'), ('A hundred twenty-four', '124'), ('three fourteen', '314'), ('Four fourteen', '414'), ('five years', '5 years'), ('three or more years', '3 or more years'), ('three points', '3 points'), ('Twelve.', '12.'), ('fifty more', '50 more'), ('Fifty for', '50 for'), ('A hundred.', '100.'), ('plus a hundred', 'plus 100'), ('N C L C seven in all four', 'NCLC 7 in all 4'), ('Four seventy-six', '476'), ('NCLC seven', 'NCLC 7'), ('four abilities', '4 abilities'), ('Thirty-nine', '39'), ('A hundred', '100'), ('Seven sixty-one', '761'), ('Six thousand', '6,000'), ('December ninth', 'December 9'), ('six twenty-eight in the morning, Eastern', '6:28 AM ET'), ('Five fifty', '550'), ('November thirtieth', 'Nov 30'), ('two fifty-eight in the morning', '2:58 AM ET'), ('four fifty-seven', '457'), ('six eighty-eight', '688'), ('six hundred', '600'), ('Six seventy-three', '673'), ('six eighty-eight', '688'), ('Six eighty-eight', '688'),
+             ('C R S', 'CRS'), ('twenty twenty-seven', '2027'), ('E C A', 'ECA'), ('twenty-five', '25'), ('One. ', '1. '), ('Two. ', '2. '), ('Three. ', '3. '), ('Four. ', '4. '), ('Five. ', '5. '), ('Six. ', '6. '), ('two years', '2 years'), ('five years', '5 years'), ('N C L C', 'NCLC'), ('Three fourteen', '314'), ('C L B seven', 'CLB 7'), ('C L B five', 'CLB 5'), ('TEER zero or one', 'TEER 0 or 1'), ('TEER two or three', 'TEER 2 or 3'), ('sixty-seven', '67'), ('ten to fifteen', '10 to 15'), ('September seventeenth, twenty twenty-five', 'Sept 17, 2025'), ('four sixty-two', '462'), ('forty-eight', '48'), ('T E F Canada', 'TEF Canada'), ('T C F Canada', 'TCF Canada'), ('four fourteen', '414'), ('sixty-two', '62'), ('four seventy-six', '476'), ('N C L C seven', 'NCLC 7'), ('Fifty-five', '55'), ('twenty-nine', '29'), ('A hundred thirty-five', '135'), ('thirty-one', '31'), ('C L B nine', 'CLB 9'), ('A hundred twenty-four', '124'), ('three fourteen', '314'), ('Four fourteen', '414'), ('five years', '5 years'), ('three or more years', '3 or more years'), ('three points', '3 points'), ('Twelve.', '12.'), ('fifty more', '50 more'), ('Fifty for', '50 for'), ('A hundred.', '100.'), ('plus a hundred', 'plus 100'), ('N C L C seven in all four', 'NCLC 7 in all 4'), ('Four seventy-six', '476'), ('NCLC seven', 'NCLC 7'), ('four abilities', '4 abilities'), ('Thirty-nine', '39'), ('A hundred', '100'), ('Seven sixty-one', '761'), ('Six thousand', '6,000'), ('December ninth', 'December 9'), ('six twenty-eight in the morning, Eastern', '6:28 AM ET'), ('Five fifty', '550'), ('November thirtieth', 'Nov 30'), ('two fifty-eight in the morning', '2:58 AM ET'), ('four fifty-seven', '457'), ('six eighty-eight', '688'), ('six hundred', '600'), ('Six seventy-three', '673'), ('six eighty-eight', '688'), ('Six eighty-eight', '688'),
              ('ninety percent', '90%'), ('January fourth to eighth', 'January 4 to 8'), ('four seventy-six', '476'), ('four fourteen', '414'),
              ('three fourteen', '314'), ('twelve months', '12 months'), ('Twelve months', '12 months'), ('three years', '3 years'), ('fifty', '50'), ('twelve', '12')]
     swaps.sort(key=lambda ab: -len(ab[0]))   # longest first: 'Seven sixty-one' before 'sixty'
@@ -223,18 +223,29 @@ def elena_music(sc, lines):
 
 # ---------------------------------------------------------------- 6 PM: Which round could invite you?
 # IRCC's category-based selection page (modified 2026-11-18): 3 programs; general, program-specific and category rounds; 10 categories
-DOORS = [
-    ('hook', "There's more than one way | to get invited.", 1.0, 0.55),
-    ('maze', 'If Express Entry feels like a maze, | here\'s the map.', 1.0, 0.35),
-    ('programs', 'First, you qualify for at least one of three programs. | Federal Skilled Worker. | Federal Skilled Trades. | Canadian Experience Class.', 1.02, 0.45),
-    ('programs', 'That gets you into the pool.', 1.0, 0.2),
-    ('rounds', f'Then {IRCC} invites people in rounds. | General rounds, | for anyone in the pool. | Program rounds, | for one program, | or only provincial nominees. | And category rounds.', 1.02, 0.45),
-    ('five', 'Now, the ten categories. | Five need twelve months of full-time work | in one listed job, | in the past three years, | in Canada or abroad.', 1.02, 0.5),
-    ('five', 'Healthcare and social services. | STEM. | Trades. | Education. | Transport.', 1.0, 0.2),
-    ('three', 'Three need that experience in Canada. | Physicians. | Senior managers. | Researchers.', 1.0, 0.45),
-    ('two', 'And two have their own rules. | French, | N C L C seven in all four abilities. | And skilled military recruits.', 1.0, 0.45),
+DOORS = [   # content/scripts/6pm-which-round-deeper-script.md, approved by Ian Dec 30 (content/approvals.json)
+    ('hook', "There's more than one way | to get invited. | Daniel's asking which one is his.", 1.0, 0.55),
+    ('maze', "If Express Entry feels like a maze, | here's the map, | in order.", 1.0, 0.35),
+    ('programs', 'First, you need to qualify | for at least one of three programs.', 1.0, 0.4),
+    ('programs', 'Canadian Experience Class: | one year of skilled work in Canada, | in the last three years. | Language: | C L B seven for TEER zero or one jobs, | C L B five for TEER two or three.', 1.0, 0.3),
+    ('programs', "Federal Skilled Worker: | one year of continuous skilled work, | in the last ten years, | in Canada or abroad. | Language: C L B seven. | You also need at least secondary education, | proof of funds, | and at least sixty-seven points | on I R C C's selection grid.", 1.0, 0.3),
+    ('programs', 'Federal Skilled Trades: | two years in a skilled trade, | in the last five years. | You also need a job offer for at least a year, | or a Canadian certificate of qualification. | Language: | C L B five for speaking and listening, | four for reading and writing.', 1.0, 0.3),
+    ('programs', 'Qualify for one, | and you can enter the pool.', 1.0, 0.3),
+    ('rounds', f'Then {IRCC} invites people in rounds. | There are three kinds.', 1.0, 0.45),
+    ('rounds', 'General rounds | take the highest scores in the whole pool.', 1.0, 0.25),
+    ('rounds', 'Program rounds invite from one program, | like the Canadian Experience Class, | or only provincial nominees.', 1.0, 0.25),
+    ('rounds', 'And category rounds | invite only people in one category.', 1.0, 0.25),
+    ('five', 'Now, the ten categories, | in three groups.', 1.0, 0.5),
+    ('five', 'Five need twelve months of full-time work, | or the same amount part-time, | in one listed job, | in the past three years. | It can be in Canada or abroad.', 1.0, 0.3),
+    ('five', 'Healthcare and social services. | STEM. | Trades. | Education. | Transport. | Each category has its own list of jobs.', 1.0, 0.2),
+    ('three', 'Three need that experience in Canada: | physicians, | senior managers, | and researchers.', 1.0, 0.45),
+    ('two', 'And two have their own rules. | French: | N C L C seven in all four abilities, | with no work rule. | And skilled military recruits, | with their own criteria.', 1.0, 0.45),
+    ('find', "So, here's how Daniel finds his door. | First, the program he qualifies for.", 1.0, 0.5),
+    ('find', 'Second, any category | his job or his French puts him in. | Those are the rounds that can invite him.', 1.0, 0.3),
+    ('find', f"Not sure where you fit? | {IRCC}'s Come to Canada tool on canada.ca | shows which programs you might fit, | in about ten to fifteen minutes.", 1.0, 0.3),
+    ('recap', 'So: qualify for a program to enter the pool. | Know which rounds include you. | And check the category pages for your job.', 0.98, 0.45),
     ('ask', 'Which door is yours? | Comment your category.', 1.0, 0.45),
-    ('outro', 'Follow. | Every Sunday, | we forecast all of them.', 1.0, 0.35),
+    ('outro', "Follow, | and we'll explain every round | the day it lands.", 1.0, 0.35),
 ]
 
 
@@ -242,7 +253,7 @@ def doors_cues(sc, lines):
     s = lambda k: sc[k]['start']
     c = [(0.15, 'door'), (0.2, 'whoosh'), (s('maze') - 0.1, 'whoosh'), (s('maze') + 1.6, 'flip'), (s('programs') - 0.1, 'whoosh'),
          (sc['programs']['end'] - 2.0, 'pop'), (s('rounds') - 0.1, 'whoosh'), (s('five') - 0.1, 'riser'), (s('three') - 0.1, 'whoosh'),
-         (s('two') - 0.1, 'whoosh'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
+         (s('two') - 0.1, 'whoosh'), (s('find') - 0.1, 'whoosh'), (s('recap') + 0.1, 'ding'), (s('ask') + 0.1, 'ding'), (s('outro') - 0.1, 'whoosh')]
     return sorted(c)
 
 
@@ -260,9 +271,9 @@ COUNTDOWN = [
     ('list', 'One. | Your language test. | Under two years old, | when you complete your profile, | and when you apply.', 1.02, 1.0),
     ('list', 'Two. | Your E C A. | Under five years old, | only for education outside Canada.', 1.02, 1.0),
     ('list', f'Three. | Your profile. | {IRCC} says update it when your situation changes. | A new job, | a marriage, | a child.', 1.02, 1.0),
-    ('list', 'Four. | Categories. | Twelve months in one listed job, | in the past three years.', 1.02, 1.0),
+    ('list', 'Four. | Categories. | Twelve months of full-time work, | or the same part-time, | in one listed job, | in the past three years.', 1.02, 1.0),
     ('list', 'Five. | Your C R S points. | French adds twenty-five or fifty. | A nomination adds six hundred.', 1.02, 1.0),
-    ('list', f"Six. | Proof of funds. | Not needed for the Canadian Experience Class. | Most others, | check {IRCC}'s current table.", 1.02, 1.0),
+    ('list', f"Six. | Proof of funds. | Not needed for the Canadian Experience Class, | or with a valid job offer | and permission to work in Canada. | Everyone else, | check {IRCC}'s current table.", 1.02, 1.0),
     ('midnight', 'Three, two, one. | Happy twenty twenty-seven.', 1.0, 0.6),
     ('ask', 'Which one are you fixing first? | Comment the number.', 1.0, 0.45),
     ('outro', "Follow, | and start twenty twenty-seven | with every round, | as soon as it's posted.", 1.0, 0.35),
@@ -383,23 +394,35 @@ FR = {
               "Donc : 414 aujourd'hui. Pour les rondes en éducation, vérifiez que votre métier est sur la liste. Et le français au NCLC 7 ajoute 62 points, pour 476.",
               "Quelle est votre note? Écrivez-la en commentaire. Êtes-vous au-dessus ou au-dessous de 476?",
               "Suivez-nous pour d'autres analyses de notes comme celle d'Elena."],
-    'doors': ["Il y a plus d'une façon d'être invité.", "Si Entrée express vous semble un labyrinthe, voici la carte.",
-              "D'abord, vous devez être admissible à au moins un de trois programmes : le Programme des travailleurs qualifiés (fédéral), le Programme des travailleurs de métiers spécialisés (fédéral) et la catégorie de l'expérience canadienne.",
-              "C'est ce qui vous fait entrer dans le bassin.",
-              "Ensuite, IRCC invite les gens par rondes. Les rondes générales, pour tout le bassin. Les rondes par programme, pour un seul programme ou seulement pour les candidats des provinces. Et les rondes par catégorie.",
-              "Maintenant, les dix catégories. Cinq demandent 12 mois de travail à temps plein dans une profession admissible, au cours des trois dernières années, au Canada ou à l'étranger.",
-              "Santé et services sociaux. STIM. Métiers. Éducation. Transport.",
-              "Trois demandent cette expérience au Canada. Médecins. Cadres supérieurs. Chercheurs.",
-              "Et deux ont leurs propres règles. Le français, NCLC 7 dans les quatre compétences. Et les recrues militaires qualifiées.",
-              "Quelle porte est la vôtre? Écrivez votre catégorie en commentaire.",
-              "Suivez-nous. Chaque dimanche, nous faisons les prévisions pour toutes les catégories."],
+    'doors': ["Il y a plus d'une façon d'être invité. Daniel se demande laquelle est la sienne.",
+              "Si Entrée express ressemble à un labyrinthe, voici la carte, dans l'ordre.",
+              "D'abord, vous devez être admissible à au moins un des trois programmes.",
+              "Catégorie de l'expérience canadienne : un an d'expérience de travail qualifié au Canada, au cours des trois dernières années. Langue : NCLC 7 pour les emplois FEER 0 ou 1, NCLC 5 pour les emplois FEER 2 ou 3.",
+              "Programme des travailleurs qualifiés (fédéral) : un an d'expérience de travail qualifié continu, au cours des dix dernières années, au Canada ou à l'étranger. Langue : NCLC 7. Il faut aussi au moins des études secondaires, une preuve de fonds et au moins 67 points sur la grille de sélection d'IRCC.",
+              "Programme des travailleurs de métiers spécialisés (fédéral) : deux ans dans un métier spécialisé, au cours des cinq dernières années. Il faut aussi une offre d'emploi d'au moins un an, ou un certificat de compétence canadien. Langue : NCLC 5 pour l'expression orale et la compréhension de l'oral, 4 pour la lecture et l'écriture.",
+              "Si vous êtes admissible à l'un d'eux, vous pouvez entrer dans le bassin.",
+              "Ensuite, IRCC invite des gens lors de rondes. Il y en a trois types.",
+              "Les rondes générales retiennent les meilleures notes de tout le bassin.",
+              "Les rondes par programme invitent dans un seul programme, comme la catégorie de l'expérience canadienne, ou seulement les candidats des provinces.",
+              "Et les rondes par catégorie n'invitent que les personnes d'une catégorie.",
+              "Maintenant, les dix catégories, en trois groupes.",
+              "Cinq demandent 12 mois de travail à temps plein, ou l'équivalent à temps partiel, dans une même profession admissible, au cours des trois dernières années, au Canada ou à l'étranger.",
+              "Santé et services sociaux. STIM. Métiers. Éducation. Transport. Chaque catégorie a sa propre liste de professions.",
+              "Trois demandent cette expérience au Canada : les médecins, les cadres supérieurs et les chercheurs.",
+              "Et deux ont leurs propres règles. Le français : NCLC 7 dans les quatre compétences, sans exigence de travail. Et les recrues militaires qualifiées, selon leurs propres critères.",
+              "Voici comment Daniel trouve sa porte. D'abord, le programme auquel il est admissible.",
+              "Ensuite, toute catégorie où son métier ou son français le place. Ce sont les rondes qui peuvent l'inviter.",
+              "Vous ne savez pas où vous situer? L'outil Venir au Canada d'IRCC, sur canada.ca, indique les programmes qui pourraient vous convenir, en 10 à 15 minutes environ.",
+              "Donc : soyez admissible à un programme pour entrer dans le bassin. Sachez quelles rondes vous incluent. Et vérifiez votre métier sur les pages des catégories.",
+              "Quelle porte est la vôtre? Indiquez votre catégorie en commentaire.",
+              "Suivez-nous, et nous expliquerons chaque ronde le jour même."],
     'countdown': ["Avant la première ronde d'IRCC en 2027, vérifiez ces six choses.", "Oui, même à la fête.",
                   "Un. Votre test de langue. Moins de deux ans, quand vous remplissez votre profil et quand vous présentez votre demande.",
                   "Deux. Votre évaluation des diplômes d'études (EDE). Moins de cinq ans, seulement pour les études faites à l'étranger.",
                   "Trois. Votre profil. IRCC précise qu'il faut le mettre à jour quand votre situation change. Un nouvel emploi, un mariage, un enfant.",
-                  "Quatre. Les catégories. 12 mois dans une profession admissible, au cours des trois dernières années.",
+                  "Quatre. Les catégories. 12 mois de travail à temps plein, ou l'équivalent à temps partiel, dans une même profession admissible, au cours des trois dernières années.",
                   "Cinq. Vos points SCG. Le français ajoute 25 ou 50 points. Une nomination en ajoute 600.",
-                  "Six. La preuve de fonds. Pas nécessaire pour la catégorie de l'expérience canadienne. Pour la plupart des autres, consultez le tableau à jour d'IRCC.",
+                  "Six. La preuve de fonds. Pas nécessaire pour la catégorie de l'expérience canadienne, ni avec une offre d'emploi valide et l'autorisation de travailler au Canada. Pour tous les autres, consultez le tableau à jour d'IRCC.",
                   "Trois, deux, un. Bonne année 2027!", "Laquelle allez-vous régler en premier? Écrivez le numéro en commentaire.",
                   "Suivez-nous, et commencez 2027 avec chaque ronde dès sa publication."],
 }
@@ -481,7 +504,9 @@ def scheduled(now):
     except (OSError, ValueError): return []
     # only rows marked approved post (each version passes review first); an unapproved slot stays empty, and still counts as the day's slot
     # a row posts once a person approved it here, or once the machine's gates approve its render (tools/gates.py); otherwise the slot stays empty
-    return sorted((r['hour'], r['episode']) for r in rows if r.get('date') == now.date().isoformat() and r.get('episode') in EPISODES)
+    # a row may name a blueprint instead (content/episodes/*.json, rendered by tools/blueprint.py); it posts only once approved
+    return sorted((r['hour'], r['episode'] if r.get('episode') in EPISODES else 'bp:' + r['blueprint']) for r in rows if r.get('date') == now.date().isoformat()
+                  and (r.get('episode') in EPISODES or (r.get('blueprint') and r.get('approved'))) and not r.get('done'))
 
 
 def posts(site, posted, entries, now, text='message', when='created_time', platform='facebook'):
@@ -492,6 +517,12 @@ def posts(site, posted, entries, now, text='message', when='created_time', platf
         import gates
         day, approvals = scheduled(now), gates.store()
         for i, (hour, name) in enumerate(day):
+            if name.startswith('bp:'):   # an approved blueprint row: its own caption, rendered and checked, no gates (Ian's approval)
+                import blueprint
+                bp = json.loads((ROOT / name[3:]).read_text())
+                nxt = day[i + 1][0] if i + 1 < len(day) else 24
+                if not hour <= now.hour < min(nxt, hour + 2) or blueprint.tag(bp) in posted: continue
+                return [(blueprint.tag(bp), blueprint.caption(bp), lambda bp=bp: blueprint.video(bp, approved=True), HOME + bp.get('link', ''))]
             title, cap, link = POST[name]
             nxt = day[i + 1][0] if i + 1 < len(day) else 24
             # its own slot only (a late run within the hour after still counts); a slot missed or not ready stays empty

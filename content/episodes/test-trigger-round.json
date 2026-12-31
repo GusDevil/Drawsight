@@ -22,6 +22,7 @@
    "lines": [
     {
      "say": "Round four fifty-seven just landed. | Here's what it says.",
+     "show": "Round 457 just landed. | Here's what it says.",
      "pause": 0.5
     }
    ]
@@ -60,30 +61,26 @@
     {
      "label": "Lowest score invited",
      "line": "CRS 688"
-    },
-    {
-     "label": "Tie-breaking rule",
-     "line": "Oct 9, 1:41 PM ET"
     }
    ],
    "lines": [
     {
-     "say": "Four lines matter.",
+     "say": "First, three lines.",
      "pause": 0.4
     },
     {
-     "say": "When it happened. | Dec 7, 6:14 A M Eastern.",
+     "say": "When it happened. | December seventh, six fourteen in the morning, Eastern.",
      "show": "When it happened. | Dec 7, 6:14 AM ET.",
      "pause": 0.3
     },
     {
-     "say": "How many were invited. | seven seventeen.",
+     "say": "How many were invited. | Seven hundred seventeen.",
      "show": "How many were invited. | 717.",
      "pause": 0.3
     },
     {
-     "say": "And the lowest score invited. | six eighty-eight. | The C R S score of the last person in.",
-     "show": "And the lowest score invited. | 688. | The CRS score of the last person in.",
+     "say": "The lowest score invited. | Six eighty-eight. | The C R S score of the last person in.",
+     "show": "The lowest score invited. | 688. | The CRS score of the last person in.",
      "pause": 0.3
     }
    ]
@@ -110,6 +107,24 @@
    ]
   },
   {
+   "id": "s4b",
+   "kind": "cards",
+   "title": "The rest of the round",
+   "items": [
+    {
+     "label": "Tie-breaking rule",
+     "line": "Oct 9, 1:41 PM ET"
+    }
+   ],
+   "lines": [
+    {
+     "say": "And the tie-breaking rule. | If more than one person | has the lowest score, | the cut-off is based on | the date and time | they submitted their profile. | Here, before October ninth, one forty-one in the afternoon, Eastern.",
+     "show": "And the tie-breaking rule. | If more than one person | has the lowest score, | the cut-off is based on | the date and time | they submitted their profile. | Here, before Oct 9, 1:41 PM ET.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
    "id": "s5",
    "kind": "bars",
    "title": "Provincial Nominee Program: the last three",
@@ -132,21 +147,21 @@
    ],
    "lines": [
     {
-     "say": "Compared with the last two like it:",
+     "say": "The last three like it, | this one included:",
      "pause": 0.4
     },
     {
-     "say": "seven sixty-one on Oct 26.",
+     "say": "seven sixty-one on October twenty-sixth.",
      "show": "761 on Oct 26.",
      "pause": 0.2
     },
     {
-     "say": "six seventy-three on Nov 23.",
+     "say": "six seventy-three on November twenty-third.",
      "show": "673 on Nov 23.",
      "pause": 0.2
     },
     {
-     "say": "six eighty-eight on Dec 7.",
+     "say": "six eighty-eight on December seventh.",
      "show": "688 on Dec 7.",
      "pause": 0.2
     }
@@ -162,18 +177,27 @@
      "line": "Compare your score with its lowest score"
     },
     {
+     "label": "At or above it?",
+     "line": "Check your account"
+    },
+    {
      "label": "Not in it?",
      "line": "This cutoff is not your bar"
     }
    ],
    "lines": [
     {
-     "say": "So, | if you qualify for Provincial Nominee Program, | compare your score with six eighty-eight.",
-     "show": "So, | if you qualify for Provincial Nominee Program, | compare your score with 688.",
+     "say": "So, | if you qualify for the Provincial Nominee Program, | compare your score with six eighty-eight.",
+     "show": "So, | if you qualify for the Provincial Nominee Program, | compare your score with 688.",
      "pause": 0.3
     },
     {
-     "say": "If you don't, | this number isn't your bar. | Watch for the rounds | you can be invited in.",
+     "say": "If your score was at or above six eighty-eight, | in a round you qualify for, | check your account. | That's where an invitation would be.",
+     "show": "If your score was at or above 688, | in a round you qualify for, | check your account. | That's where an invitation would be.",
+     "pause": 0.3
+    },
+    {
+     "say": "If you don't qualify, | this number isn't your bar. | Watch for the rounds | you can be invited in.",
      "pause": 0.3
     }
    ]

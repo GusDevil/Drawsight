@@ -1,0 +1,131 @@
+{
+ "id": "jan02-teachers-wait",
+ "title": "Teachers: no category round in 15 months",
+ "mood": "calm",
+ "format": "data",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "classroom",
+   "words": [
+    "15",
+    "months.",
+    "No",
+    "round."
+   ],
+   "gold": [
+    0
+   ],
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Teachers and early childhood educators: | fifteen months without a round.",
+     "show": "Teachers and early childhood educators: | 15 months without a round.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "cards",
+   "title": "Last education round",
+   "items": [
+    {
+     "label": "Round 367",
+     "line": "Sept 17, 2025"
+    },
+    {
+     "label": "Invited",
+     "line": "2,500"
+    },
+    {
+     "label": "Lowest score",
+     "line": "CRS 462"
+    }
+   ],
+   "lines": [
+    {
+     "say": "The last education round was round three sixty-seven, | September seventeenth, twenty twenty-five.",
+     "show": "The last education round was round 367, | September 17, 2025.",
+     "pause": 0.3
+    },
+    {
+     "say": "Two thousand five hundred invited. | Lowest score, four sixty-two.",
+     "show": "2,500 invited. | Lowest score, 462.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "None",
+    "since."
+   ],
+   "gold": [
+    0
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "And since then? | None, to December seventeenth.",
+     "show": "And since then? | None, to December 17.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "doors",
+   "title": "Who it covers",
+   "sub": "NOC codes",
+   "items": [
+    {
+     "sign": "Teachers",
+     "sub": "41220, 41221"
+    },
+    {
+     "sign": "Early childhood",
+     "sub": "42202"
+    },
+    {
+     "sign": "Assistants",
+     "sub": "43100, 42203"
+    }
+   ],
+   "lines": [
+    {
+     "say": "It covers school teachers, | early childhood educators, | and teacher assistants.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Are you waiting on an education round?",
+  "say": "Are you waiting on an education round?"
+ },
+ "follow": {
+  "text": "Follow and you'll know the day one lands.",
+  "say": "Follow, and you'll know | the day one lands."
+ },
+ "caption": "Teachers and early childhood educators: 15 months without a category round.\nThe last one, what it took, and who it covers.",
+ "facts": [
+  {
+   "claim": "Last education round 367, Sept 17, 2025, 2,500 invited, lowest 462, none since to round 461",
+   "fact_id": "education_round_last"
+  },
+  {
+   "claim": "Education category NOC codes",
+   "fact_id": "education_category"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}
