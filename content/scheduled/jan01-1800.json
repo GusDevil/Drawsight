@@ -1,0 +1,129 @@
+{
+ "id": "jan01-scam-check",
+ "title": "Three things IRCC never does",
+ "mood": "calm",
+ "format": "howto",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "night",
+   "words": [
+    "IRCC",
+    "never",
+    "does",
+    "this."
+   ],
+   "gold": [
+    1
+   ],
+   "prop": "phone",
+   "phone_title": "New message",
+   "lines": [
+    {
+     "say": "A message says it's from I R C C. | Check three things.",
+     "show": "A message says it's from IRCC. | Check three things.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "doors",
+   "title": "IRCC never",
+   "sub": "Official fraud page",
+   "items": [
+    {
+     "sign": "DMs you first",
+     "badge": "1"
+    },
+    {
+     "sign": "Emails for info",
+     "badge": "2"
+    },
+    {
+     "sign": "Phone payments",
+     "badge": "3"
+    }
+   ],
+   "lines": [
+    {
+     "say": "I R C C never starts a conversation | on social media.",
+     "show": "IRCC never starts a conversation | on social media.",
+     "pause": 0.3
+    },
+    {
+     "say": "Never emails you | asking for private information.",
+     "pause": 0.25
+    },
+    {
+     "say": "And never asks for payment | by telephone.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "Any",
+    "one",
+    "is",
+    "enough."
+   ],
+   "gold": [
+    1
+   ],
+   "tone": "crisis",
+   "lines": [
+    {
+     "say": "Any one of these? | It isn't I R C C.",
+     "show": "Any one of these? | It isn't IRCC.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "cards",
+   "title": "What to do",
+   "items": [
+    {
+     "label": "Don't reply or pay",
+     "line": "Even if it looks official"
+    },
+    {
+     "label": "Check your account",
+     "line": "Sign in yourself, not via the message"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Don't reply, don't pay. | Sign in to your own account to check.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Ever got a message like this?",
+  "say": "Ever got a message like this?"
+ },
+ "follow": {
+  "text": "Follow so your news comes from official sources.",
+  "say": "Follow so your news | comes from official sources."
+ },
+ "caption": "A message says it's from IRCC.\nThree things IRCC never does, from its own fraud page.",
+ "facts": [
+  {
+   "claim": "IRCC never starts a conversation on social media, never emails asking for private info, never asks for payment by phone",
+   "fact_id": "fraud_never"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}

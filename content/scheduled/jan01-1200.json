@@ -1,0 +1,150 @@
+{
+ "id": "jan01-police-early",
+ "title": "Ravi asked for his police certificate early",
+ "mood": "calm",
+ "format": "story",
+ "zone_s": 45,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "kitchen",
+   "words": [
+    "Ask",
+    "for",
+    "it",
+    "now."
+   ],
+   "gold": [
+    3
+   ],
+   "prop": "letter",
+   "lines": [
+    {
+     "say": "One document can take months. | Ask for it now.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "character",
+   "setting": "kitchen",
+   "cast": "ravi",
+   "name": "Ravi",
+   "face": "calm",
+   "prop": "letter",
+   "pin_mood": "happy",
+   "pin_pose": "wave",
+   "lines": [
+    {
+     "say": "Meet Ravi. | He just entered the pool.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "cards",
+   "title": "Who needs police certificates",
+   "items": [
+    {
+     "label": "Who",
+     "line": "You, and family members 18 or older"
+    },
+    {
+     "label": "Where",
+     "line": "Each country of 6 months in a row"
+    },
+    {
+     "label": "When",
+     "line": "In the last 10 years"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Police certificates. | For you, and family members eighteen or older.",
+     "show": "Police certificates. | For you, and family members 18 or older.",
+     "pause": 0.3
+    },
+    {
+     "say": "From every country you stayed in | six months or more in a row, | in the last ten years.",
+     "show": "From every country you stayed in | 6 months or more in a row, | in the last 10 years.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "reset",
+   "words": [
+    "Don't",
+    "wait."
+   ],
+   "gold": [
+    1
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "Here's the part people miss.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "quote",
+   "quote": "You should consider asking for them as soon as your profile is in the pool.",
+   "source": "IRCC, Express Entry: Police certificates",
+   "lines": [
+    {
+     "say": "I R C C says it can take a long time. | Ask as soon as | your profile is in the pool.",
+     "show": "IRCC says it can take a long time. | Ask as soon as | your profile is in the pool.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "kind": "character",
+   "setting": "kitchen",
+   "cast": "ravi",
+   "name": "Ravi",
+   "face": "determined",
+   "prop": "letter",
+   "pin_mood": "proud",
+   "pin_pose": "up",
+   "lines": [
+    {
+     "say": "So Ravi asked this week. | If an invitation comes, | he's not starting from zero.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "How many countries would you need?",
+  "say": "How many countries would you need?"
+ },
+ "follow": {
+  "text": "Follow for the steps worth doing early.",
+  "say": "Follow for the steps | worth doing early."
+ },
+ "caption": "One document can take months.\nWho needs police certificates, from where, and why IRCC says to ask early.",
+ "facts": [
+  {
+   "claim": "Police certificates for you and family members 18 or older, every country of 6+ months in a row in 10 years",
+   "fact_id": "police_who"
+  },
+  {
+   "claim": "It can take a long time; ask as soon as your profile is in the pool",
+   "fact_id": "police_long"
+  }
+ ],
+ "legal": {
+  "example": "Ravi",
+  "estimate": false,
+  "check": true
+ }
+}

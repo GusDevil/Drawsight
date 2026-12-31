@@ -1,0 +1,145 @@
+{
+ "id": "jan01-five-ways",
+ "title": "Five ways to raise your score in 2027",
+ "mood": "upbeat",
+ "format": "howto",
+ "zone_s": 45,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "rooftop",
+   "words": [
+    "Raise",
+    "your",
+    "score",
+    "in",
+    "2027."
+   ],
+   "gold": [
+    2
+   ],
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Twenty twenty-seven is here. | Five ways to raise your score.",
+     "show": "2027 is here. | Five ways to raise your score.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "burst",
+   "items": [
+    {
+     "title": "A job offer",
+     "line": "A valid offer, as IRCC defines it"
+    },
+    {
+     "title": "A nomination",
+     "line": "Ask provinces to consider you"
+    },
+    {
+     "title": "Language",
+     "line": "Improve your test results"
+    },
+    {
+     "title": "Education",
+     "line": "Add or improve a credential"
+    },
+    {
+     "title": "Work",
+     "line": "Gain more skilled experience"
+    }
+   ],
+   "lines": [
+    {
+     "say": "While you wait, I R C C suggests these.",
+     "show": "While you wait, IRCC suggests these.",
+     "pause": 0.3
+    },
+    {
+     "say": "One. A valid job offer.",
+     "pause": 0.25
+    },
+    {
+     "say": "Two. Ask provinces and territories | to consider you for a nomination.",
+     "pause": 0.25
+    },
+    {
+     "say": "Three. Better language results.",
+     "pause": 0.25
+    },
+    {
+     "say": "Four. More education.",
+     "pause": 0.25
+    },
+    {
+     "say": "Five. More skilled work experience.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "600",
+    "points."
+   ],
+   "gold": [
+    0
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "The biggest one? | A nomination is worth six hundred points.",
+     "show": "The biggest one? | A nomination is worth 600 points.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "cards",
+   "title": "Then",
+   "items": [
+    {
+     "label": "Update your profile",
+     "line": "Required when your situation changes"
+    }
+   ],
+   "lines": [
+    {
+     "say": "And when anything changes, | you must update your profile.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Which one will you work on first?",
+  "say": "Which one will you work on first?"
+ },
+ "follow": {
+  "text": "Follow for every round in 2027, the day it lands.",
+  "say": "Follow for every round in twenty twenty-seven, | the day it lands."
+ },
+ "caption": "2027 is here.\nFive ways IRCC says you can raise your score while you wait, and the one worth 600 points.",
+ "facts": [
+  {
+   "claim": "IRCC suggests: job offer, PNP, language, education, more skilled work; update your profile when your situation changes",
+   "fact_id": "pool_improve"
+  },
+  {
+   "claim": "A nomination is worth 600 CRS points",
+   "fact_id": "crs_pnp_600"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}

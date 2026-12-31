@@ -175,5 +175,12 @@
    "approved_as": "drawsight-bank/templates-wording.md, with the coordinator review changes to the round template (rank needed, tie-break line, check your account, the last three like it)",
    "wording": "471b1294a5f42be3"
   }
+ },
+ "api_cap": {
+  "usd_per_month": 10,
+  "words": "US$10 a month is fine",
+  "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW1Z5NxEQ3ZKESdqL7sfC4Do",
+  "at": "2026-12-31T02:50:34Z",
+  "note": "Ian's reply to the coordinator's US$10/month question. The repo variable CLAUDE_API_CAP_USD must be set to 10 in GitHub by Ian; this session can't reach Actions settings."
  }
 }
