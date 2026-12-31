@@ -32,7 +32,7 @@ LEXICON = [(r'\bI R C C\b', 'Eye R C C'), (r'\bR C I C\b', 'R C Eye C'), (r'\bIR
            (r'\bPNP\b', 'P N P'), (r'\bRCIC\b', 'R C Eye C'), (r'\bNCLC\b', 'N C L C'), (r'\bCLB\b', 'C L B'), (r'\bECA\b', 'E C A'),
            (r'\bFSW\b', 'F S W'), (r'\bCEC\b', 'C E C'), (r'\bFST\b', 'F S T'), (r'\bSTEM\b', 'stem'), (r'canada\.ca', 'canada dot c a')]
 BREATH, STOP, REVEAL = 0.17, 0.32, 0.5   # pause at a comma or phrase mark, at a sentence end, before a reveal or twist
-KEY = re.compile(r'\d|I R C C|C R S|invit|categor|program|round|score|cutoff|tie|month|year|hundred|thousand|percent|sixty|seventy|eighty|ninety|nineteen|teen\b|\bonly\b|\bnot\b|\bnever\b|expire|removed|guarantee', re.I)
+KEY = re.compile(r'\d|R C C|N C L C|C L B|C R S|twenty|thirty|forty|fifty|points|C R S|invit|categor|program|round|score|cutoff|tie|month|year|hundred|thousand|percent|sixty|seventy|eighty|ninety|nineteen|teen\b|\bonly\b|\bnot\b|\bnever\b|expire|removed|guarantee', re.I)
 TURN = re.compile(r'^(but|then|and then|yet|so|now|until|except|unless)\b', re.I)
 RATE = (LIMITS['wpm_min'], LIMITS['wpm_max'])   # words a minute over the spoken stretch, pauses included
 

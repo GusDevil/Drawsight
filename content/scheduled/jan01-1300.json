@@ -24,7 +24,7 @@
     {
      "say": "Speak some French? | It can add up to fifty points.",
      "show": "Speak some French? | It can add up to 50 points.",
-     "pause": 0.4
+     "pause": 0.45
     }
    ]
   },
@@ -52,17 +52,17 @@
     {
      "say": "French at N C L C seven in all four skills, | with English at C L B five or higher: | fifty points.",
      "show": "French at NCLC 7 in all four skills, | with English at CLB 5 or higher: | 50 points.",
-     "pause": 0.3
+     "pause": 0.45
     },
     {
      "say": "With English at C L B four or lower: | twenty-five.",
      "show": "With English at CLB 4 or lower: | 25.",
-     "pause": 0.25
+     "pause": 0.45
     },
     {
      "say": "And a second official language | can add up to twenty-four more.",
      "show": "And a second official language | can add up to 24 more.",
-     "pause": 0.25
+     "pause": 0.45
     }
    ]
   },
@@ -104,7 +104,7 @@
     {
      "say": "One skill below seven, | and the bonus doesn't apply.",
      "show": "One skill below 7, | and the bonus doesn't apply.",
-     "pause": 0.3
+     "pause": 0.45
     }
    ]
   }

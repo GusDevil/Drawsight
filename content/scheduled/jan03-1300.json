@@ -91,8 +91,8 @@
      "pause": 0.3
     },
     {
-     "say": "And like any test, | results must be under two years old.",
-     "show": "And like any test, | results must be under 2 years old.",
+     "say": "And like any test, | results must be under two years old | when you create your profile, | and when you apply.",
+     "show": "And like any test, | results must be under 2 years old | when you create your profile, | and when you apply.",
      "pause": 0.25
     }
    ]

@@ -107,8 +107,8 @@
   "date": "2027-01-01",
   "hour": 18,
   "blueprint": "content/scheduled/jan01-1800.json",
-  "approved": true,
-  "approval": "Ian's own approval in content/approvals.json"
+  "approved": false,
+  "approval": "Ian approved the earlier 67-word version; it failed the 80-word voice check, so 17 words were added and it waits for his yes again"
  },
  {
   "date": "2027-01-01",

@@ -68,6 +68,10 @@
     {
      "say": "Everyone else?",
      "pause": 0.5
+    },
+    {
+     "say": "That means the Federal Skilled Worker Program, | and Federal Skilled Trades | when you don't have a valid job offer.",
+     "pause": 0.3
     }
    ]
   },
