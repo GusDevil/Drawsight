@@ -96,24 +96,27 @@
   },
   {
    "id": "s4",
-   "kind": "cards",
-   "title": "How to read it",
-   "items": [
-    {
-     "label": "Step 1",
-     "line": "Find a round you qualify for"
-    },
-    {
-     "label": "Step 2",
-     "line": "Compare your score with its range"
-    }
-   ],
+   "kind": "fork",
    "lines": [
     {
      "say": "Find a round you qualify for, | and compare your score with its range.",
      "pause": 0.3
     }
-   ]
+   ],
+   "left": {
+    "title": "Step 1",
+    "lines": [
+     "Find a round",
+     "you qualify for"
+    ]
+   },
+   "right": {
+    "title": "Step 2",
+    "lines": [
+     "Compare your score",
+     "with its range"
+    ]
+   }
   }
  ],
  "ask": {

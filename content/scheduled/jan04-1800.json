@@ -73,25 +73,28 @@
   },
   {
    "id": "s4",
-   "kind": "cards",
-   "title": "And while you're at it",
-   "items": [
-    {
-     "label": "Language test",
-     "line": "Under 2 years old when you apply"
-    },
-    {
-     "label": "ECA",
-     "line": "Under 5 years old when you apply"
-    }
-   ],
+   "kind": "fork",
    "lines": [
     {
      "say": "Check two more dates: | your language test, under two years old, | and your E C A, under five.",
      "show": "Check two more dates: | your language test, under 2 years old, | and your ECA, under 5.",
      "pause": 0.3
     }
-   ]
+   ],
+   "left": {
+    "title": "Language test",
+    "lines": [
+     "Under 2 years old",
+     "when you apply"
+    ]
+   },
+   "right": {
+    "title": "ECA",
+    "lines": [
+     "Under 5 years old",
+     "when you apply"
+    ]
+   }
   }
  ],
  "ask": {

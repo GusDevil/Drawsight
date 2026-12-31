@@ -28,18 +28,7 @@
   },
   {
    "id": "s2",
-   "kind": "cards",
-   "title": "Why today",
-   "items": [
-    {
-     "label": "60 days",
-     "line": "Your invitation is valid for 60 days only"
-    },
-    {
-     "label": "Your checklist",
-     "line": "The form builds your document list"
-    }
-   ],
+   "kind": "quote",
    "lines": [
     {
      "say": "Your invitation is valid | for sixty days only.",
@@ -51,7 +40,9 @@
      "show": "And IRCC advises starting the form right away. | Once it's done, | it gives you a document checklist | made for your situation.",
      "pause": 0.25
     }
-   ]
+   ],
+   "quote": "Your invitation to apply is valid for 60 days only.",
+   "source": "IRCC, after you get an invitation"
   },
   {
    "id": "s3",
