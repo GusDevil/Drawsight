@@ -58,8 +58,8 @@ export const SightAnchor: React.FC = () => {
   const t = frame / fps, T = durationInFrames / fps;
   const arrive = interpolate(t, [0, 1.1], [0, 1], {...clamp, easing: ease});
   const dolly = interpolate(t, [0, T], [-520, 40], {...clamp, easing: Easing.out(Easing.cubic)});
-  const yaw = Math.sin(t * 1.1) * 9 * (1 - 0.4 * arrive) + (1 - arrive) * -28;
-  const pitch = 8 + Math.cos(t * 0.9) * 3;
+  const yaw = Math.sin(t * 1.1) * 20 * (1 - 0.3 * arrive) + (1 - arrive) * -35;
+  const pitch = 10 + Math.cos(t * 0.9) * 6;
   // the gold ring: a new pulse every 1.2 s, travelling outward through the symbols
   const pulses = [0, 1, 2, 3].map((i) => (t - 0.6 - i * 1.2) / 1.6).filter((p) => p > 0 && p < 1);
   const ringR = (p: number) => 300 + p * 560;
@@ -79,15 +79,15 @@ export const SightAnchor: React.FC = () => {
       </svg>
       <div style={{position: 'absolute', inset: 0, perspective: 1400, perspectiveOrigin: '50% 42%'}}>
         <div style={{position: 'absolute', left: W / 2, top: H * 0.42, transformStyle: 'preserve-3d',
-          transform: `translateZ(${dolly}px) rotateX(${pitch}deg) rotateY(${yaw}deg) scale(${0.7 + 0.3 * arrive})`}}>
+          transform: `translateZ(${dolly}px) rotateX(${pitch}deg) rotateY(${yaw}deg) scale(${(0.7 + 0.3 * arrive) * 1.25})`}}>
           {/* the pulse rings, in the emblem's plane */}
           {pulses.map((p, i) => (
             <div key={i} style={{position: 'absolute', left: -ringR(p), top: -ringR(p), width: ringR(p) * 2, height: ringR(p) * 2, borderRadius: '50%',
               border: `${6 * (1 - p) + 2}px solid ${GOLD_HI}`, opacity: 0.85 * (1 - p), boxShadow: `0 0 ${40 * (1 - p)}px ${GOLD}`, transform: 'translateZ(-10px)'}} />
           ))}
           {/* the emblem, extruded: darker layers behind, the lit face in front */}
-          {Array.from({length: 14}, (_, i) => (
-            <div key={i} style={{position: 'absolute', left: -360, top: -360, width: 720, height: 720, transform: `translateZ(${-i * 3}px)`, opacity: i === 0 ? 1 : 0.9}}>
+          {Array.from({length: 20}, (_, i) => (
+            <div key={i} style={{position: 'absolute', left: -360, top: -360, width: 720, height: 720, transform: `translateZ(${-i * 4}px)`, opacity: i === 0 ? 1 : 0.95 - i * 0.02}}>
               <Emblem shade={i === 0 ? 1 : 0.5} glow={glow} />
             </div>
           ))}
@@ -109,9 +109,9 @@ export const SightAnchor: React.FC = () => {
         </div>
       </div>
       {/* FOLLOW FOR DRAWS, then the golden button rising in 3D */}
-      <div style={{position: 'absolute', left: 0, width: W, top: 1210, textAlign: 'center', opacity: words, transform: `translateY(${(1 - words) * 30}px)`,
+      <div style={{position: 'absolute', left: 0, width: W, top: 1370, textAlign: 'center', opacity: words, transform: `translateY(${(1 - words) * 30}px)`,
         color: GOLD_HI, fontSize: 74, fontWeight: 700, letterSpacing: 6, textShadow: `0 0 24px rgba(226,183,88,0.55)`}}>FOLLOW FOR DRAWS</div>
-      <div style={{position: 'absolute', left: 0, width: W, top: 1340, display: 'flex', justifyContent: 'center', perspective: 900}}>
+      <div style={{position: 'absolute', left: 0, width: W, top: 1490, display: 'flex', justifyContent: 'center', perspective: 900}}>
         <div style={{transform: `rotateX(${(1 - btn) * 70 + 14}deg) scale(${0.6 + 0.4 * btn})`, opacity: btn, transformStyle: 'preserve-3d'}}>
           <div style={{position: 'absolute', inset: 0, borderRadius: 60, background: GOLD_LO, transform: 'translateZ(-16px) translateY(10px)'}} />
           <div style={{position: 'relative', padding: '26px 84px', borderRadius: 60, background: `linear-gradient(180deg, ${GOLD_HI}, ${GOLD} 55%, ${GOLD_LO})`,

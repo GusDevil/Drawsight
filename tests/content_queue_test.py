@@ -770,6 +770,7 @@ class UrgentOnly(unittest.TestCase):
         with mock.patch.dict(os.environ, {'POSTING': 'urgent_only'}), \
              mock.patch.object(fp, 'due', lambda *a, **k: [('Round #470', 'c', lambda: b'', 'l')]), \
              mock.patch.object(fp, 'news_posts', lambda *a, **k: []), mock.patch.object(fp, 'pool_post', lambda *a, **k: []), \
-             mock.patch.object(fp, 'forecast_desk', lambda *a, **k: [('Draw watch: Jan 5', 'c', lambda: b'', 'l')]):
+             mock.patch.object(fp, 'forecast_desk', lambda *a, **k: [('Draw watch: Jan 5', 'c', lambda: b'', 'l')]), \
+             mock.patch('episodes.scheduled', lambda now: [(9, 'letter')]), mock.patch('episodes.approved_row', lambda name: True):
             tags = [t[0] for t in fp.plan('site', '', [], datetime(2026, 12, 30, 9, 23))]
         self.assertEqual(tags, ['Round #470', 'Video: The 600-point letter'])   # the reviewed scheduled episode still goes out in its slot

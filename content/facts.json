@@ -271,5 +271,32 @@
   "sources": [
    "ircc_language_tests"
   ]
+ },
+ "fsw_points_funds": {
+  "says": "Federal Skilled Worker: \"If you score 67 points or higher, you may qualify.\" You must show you have enough money for you and your family to settle in Canada.",
+  "page": "Federal Skilled Worker Program: eligibility",
+  "modified": "2026-11-18",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_fsw"
+  ]
+ },
+ "programs_minimums": {
+  "says": "CEC: 1 year of skilled work in Canada in the last 3 years; CLB 7 (TEER 0 or 1) or CLB 5 (TEER 2 or 3). FSW: 1 year continuous skilled work in the last 10 years, Canadian or foreign; CLB 7; secondary education. FST: 2 years in a skilled trade in the last 5 years; a job offer of at least 1 year or a Canadian certificate of qualification; CLB 5 speaking and listening, CLB 4 reading and writing.",
+  "page": "Express Entry: Who can apply",
+  "modified": "2026-10-16",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_who_can_apply"
+  ]
+ },
+ "come_to_canada_tool": {
+  "says": "IRCC's Come to Canada tool (\"Do you want to come to Canada as a skilled immigrant?\") asks about you and tells you which Express Entry programs you might apply for; about 10 to 15 minutes; for reference only, no decision is made on your answers.",
+  "page": "Come to Canada tool: Express Entry",
+  "modified": "2025-02-10",
+  "checked": "2026-12-30",
+  "sources": [
+   "ircc_come_to_canada"
+  ]
  }
 }
