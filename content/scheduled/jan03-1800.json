@@ -43,6 +43,10 @@
     {
      "say": "You can upload a letter of explanation, | with proof you made your best effort, | like a receipt or tracking number.",
      "pause": 0.3
+    },
+    {
+     "say": "It has to show you tried | to get it on time.",
+     "pause": 0.3
     }
    ]
   },
@@ -74,13 +78,17 @@
     {
      "say": "If they're not satisfied, | the application may be rejected | as incomplete.",
      "pause": 0.3
+    },
+    {
+     "say": "So request certificates early, | and keep every receipt | and tracking number.",
+     "pause": 0.3
     }
    ]
   }
  ],
  "ask": {
   "text": "How long did your certificate take?",
-  "say": "How long did your certificate take?"
+  "say": "How long did your certificate take? | Tell us which country, | so others can plan."
  },
  "follow": {
   "text": "Follow for the steps worth doing early.",

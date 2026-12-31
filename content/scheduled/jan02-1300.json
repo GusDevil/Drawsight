@@ -94,6 +94,11 @@
     {
      "say": "It's for reference only. | No decision is made on your answers.",
      "pause": 0.25
+    },
+    {
+     "say": "Then check its minimums | on I R C C's pages.",
+     "show": "Then check its minimums | on IRCC's pages.",
+     "pause": 0.3
     }
    ]
   }

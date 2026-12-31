@@ -102,13 +102,17 @@
     {
      "say": "So don't reply, | and don't pay.",
      "pause": 0.3
+    },
+    {
+     "say": "And warn the friends you know | who are applying.",
+     "pause": 0.3
     }
    ]
   }
  ],
  "ask": {
   "text": "Ever got a message like this?",
-  "say": "Ever got a message like this?"
+  "say": "Ever got a message like this? | Tell us what it said, | so others can spot it too."
  },
  "follow": {
   "text": "Follow so your news comes from official sources.",
