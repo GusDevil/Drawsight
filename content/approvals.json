@@ -148,6 +148,78 @@
    "confirmed_words": "Approved the thing you wanted approved its approved",
    "confirmed_message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW1wfDoX7SaeKfhXj8Kb5UNu",
    "confirmed_at": "2026-12-31T02:17:35Z"
+  },
+  {
+   "date": "2027-01-01",
+   "hour": 9,
+   "title": "New year: three dates to check",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed all six Jan 1 scripts with jan01-scripts.md attached",
+   "words": "Approve Jan 1",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW1rZPH3j758EdKWHCAE4RYJ",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzW7M3fEs19bn1nJ2gFaxNZtR",
+   "at": "2026-12-31T02:53:25Z",
+   "reviewed_by": "Claude (content thread), every fact checked against content/facts.json",
+   "blueprint": "content/scheduled/jan01-0900.json"
+  },
+  {
+   "date": "2027-01-01",
+   "hour": 12,
+   "title": "Ravi asked for his police certificate early",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed all six Jan 1 scripts with jan01-scripts.md attached",
+   "words": "Approve Jan 1",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW1rZPH3j758EdKWHCAE4RYJ",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzW7M3fEs19bn1nJ2gFaxNZtR",
+   "at": "2026-12-31T02:53:25Z",
+   "reviewed_by": "Claude (content thread), every fact checked against content/facts.json",
+   "blueprint": "content/scheduled/jan01-1200.json"
+  },
+  {
+   "date": "2027-01-01",
+   "hour": 13,
+   "title": "What French adds to a CRS score",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed all six Jan 1 scripts with jan01-scripts.md attached",
+   "words": "Approve Jan 1",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW1rZPH3j758EdKWHCAE4RYJ",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzW7M3fEs19bn1nJ2gFaxNZtR",
+   "at": "2026-12-31T02:53:25Z",
+   "reviewed_by": "Claude (content thread), every fact checked against content/facts.json",
+   "blueprint": "content/scheduled/jan01-1300.json"
+  },
+  {
+   "date": "2027-01-01",
+   "hour": 18,
+   "title": "Three things IRCC never does",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed all six Jan 1 scripts with jan01-scripts.md attached",
+   "words": "Approve Jan 1",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW1rZPH3j758EdKWHCAE4RYJ",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzW7M3fEs19bn1nJ2gFaxNZtR",
+   "at": "2026-12-31T02:53:25Z",
+   "reviewed_by": "Claude (content thread), every fact checked against content/facts.json",
+   "blueprint": "content/scheduled/jan01-1800.json"
+  },
+  {
+   "date": "2027-01-01",
+   "hour": 20,
+   "title": "Five ways to raise your score in 2027",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed all six Jan 1 scripts with jan01-scripts.md attached",
+   "words": "Approve Jan 1",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW1rZPH3j758EdKWHCAE4RYJ",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzW7M3fEs19bn1nJ2gFaxNZtR",
+   "at": "2026-12-31T02:53:25Z",
+   "reviewed_by": "Claude (content thread), every fact checked against content/facts.json",
+   "blueprint": "content/scheduled/jan01-2000.json"
+  },
+  {
+   "date": "2027-01-01",
+   "hour": 21,
+   "title": "Mei got an invitation. Now what?",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed all six Jan 1 scripts with jan01-scripts.md attached",
+   "words": "Approve Jan 1",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW1rZPH3j758EdKWHCAE4RYJ",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzW7M3fEs19bn1nJ2gFaxNZtR",
+   "at": "2026-12-31T02:53:25Z",
+   "reviewed_by": "Claude (content thread), every fact checked against content/facts.json",
+   "blueprint": "content/scheduled/jan01-2100.json"
   }
  ],
  "templates": {
