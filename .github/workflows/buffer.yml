@@ -95,6 +95,8 @@ jobs:
           MOTION_RUN_BUDGET: '7200'
           CLAUDE_CODE_OAUTH_TOKEN_SET: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' && 'yes' || '' }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}   # the gates (tools/gates.py): script and frame reviews
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # used only when the Pro sign-in can't answer, and only under the cap below (tools/writer.py)
+          CLAUDE_API_CAP_USD: ${{ vars.CLAUDE_API_CAP_USD || '0' }}   # the owner's monthly cap for paid calls, in US dollars; 0 = paid calls off
         run: python3 tools/buffer.py
       - name: Keep the Reels made ahead
         if: always()

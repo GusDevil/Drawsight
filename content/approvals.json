@@ -69,7 +69,10 @@
    "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWAsVTq3wmpHVsXgknfhs7c8",
    "at": "2026-12-31T02:15:59Z",
    "reviewed_by": "Claude (coordinator session), counts checked against sources",
-   "blueprint": "content/scheduled/dec31-0900.json"
+   "blueprint": "content/scheduled/dec31-0900.json",
+   "confirmed_words": "Approved the thing you wanted approved its approved",
+   "confirmed_message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW1wfDoX7SaeKfhXj8Kb5UNu",
+   "confirmed_at": "2026-12-31T02:17:35Z"
   },
   {
    "date": "2026-12-31",
@@ -81,7 +84,10 @@
    "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWAsVTq3wmpHVsXgknfhs7c8",
    "at": "2026-12-31T02:15:59Z",
    "reviewed_by": "Claude (coordinator session), counts checked against sources",
-   "blueprint": "content/scheduled/dec31-1200.json"
+   "blueprint": "content/scheduled/dec31-1200.json",
+   "confirmed_words": "Approved the thing you wanted approved its approved",
+   "confirmed_message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW1wfDoX7SaeKfhXj8Kb5UNu",
+   "confirmed_at": "2026-12-31T02:17:35Z"
   },
   {
    "date": "2026-12-31",
@@ -93,7 +99,10 @@
    "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWAsVTq3wmpHVsXgknfhs7c8",
    "at": "2026-12-31T02:15:59Z",
    "reviewed_by": "Claude (coordinator session), counts checked against sources",
-   "blueprint": "content/scheduled/dec31-1300.json"
+   "blueprint": "content/scheduled/dec31-1300.json",
+   "confirmed_words": "Approved the thing you wanted approved its approved",
+   "confirmed_message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW1wfDoX7SaeKfhXj8Kb5UNu",
+   "confirmed_at": "2026-12-31T02:17:35Z"
   },
   {
    "date": "2026-12-31",
@@ -105,7 +114,10 @@
    "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWAsVTq3wmpHVsXgknfhs7c8",
    "at": "2026-12-31T02:15:59Z",
    "reviewed_by": "Claude (coordinator session), counts checked against sources",
-   "blueprint": "content/scheduled/dec31-1800.json"
+   "blueprint": "content/scheduled/dec31-1800.json",
+   "confirmed_words": "Approved the thing you wanted approved its approved",
+   "confirmed_message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW1wfDoX7SaeKfhXj8Kb5UNu",
+   "confirmed_at": "2026-12-31T02:17:35Z"
   },
   {
    "date": "2026-12-31",
@@ -117,7 +129,10 @@
    "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWAsVTq3wmpHVsXgknfhs7c8",
    "at": "2026-12-31T02:15:59Z",
    "reviewed_by": "Claude (coordinator session), counts checked against sources",
-   "blueprint": "content/scheduled/dec31-2000.json"
+   "blueprint": "content/scheduled/dec31-2000.json",
+   "confirmed_words": "Approved the thing you wanted approved its approved",
+   "confirmed_message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW1wfDoX7SaeKfhXj8Kb5UNu",
+   "confirmed_at": "2026-12-31T02:17:35Z"
   },
   {
    "date": "2026-12-31",
@@ -129,7 +144,10 @@
    "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWAsVTq3wmpHVsXgknfhs7c8",
    "at": "2026-12-31T02:15:59Z",
    "reviewed_by": "Claude (coordinator session), counts checked against sources",
-   "episode": "countdown"
+   "episode": "countdown",
+   "confirmed_words": "Approved the thing you wanted approved its approved",
+   "confirmed_message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW1wfDoX7SaeKfhXj8Kb5UNu",
+   "confirmed_at": "2026-12-31T02:17:35Z"
   }
  ],
  "templates": {

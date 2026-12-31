@@ -109,6 +109,8 @@ jobs:
         env:
           MOTION_REELS: ${{ steps.motiontools.outputs.ready }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}   # the gates, when a slot's video wasn't made ahead
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # used only when the Pro sign-in can't answer, and only under the cap below (tools/writer.py)
+          CLAUDE_API_CAP_USD: ${{ vars.CLAUDE_API_CAP_USD || '0' }}   # the owner's monthly cap for paid calls, in US dollars; 0 = paid calls off
           MOTION_MUSIC: ${{ vars.MOTION_MUSIC }}
           MOTION_BUDGET: '360'
           MOTION_RUN_BUDGET: '600'
@@ -120,6 +122,8 @@ jobs:
         env:
           MOTION_REELS: ${{ steps.motiontools.outputs.ready }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}   # the gates, when a slot's video wasn't made ahead
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # used only when the Pro sign-in can't answer, and only under the cap below (tools/writer.py)
+          CLAUDE_API_CAP_USD: ${{ vars.CLAUDE_API_CAP_USD || '0' }}   # the owner's monthly cap for paid calls, in US dollars; 0 = paid calls off
           MOTION_MUSIC: ${{ vars.MOTION_MUSIC }}
           MOTION_BUDGET: '360'
           MOTION_RUN_BUDGET: '600'
@@ -141,6 +145,8 @@ jobs:
           YOUTUBE_PRIVACY: private
           MOTION_REELS: ${{ steps.motiontools.outputs.ready }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}   # the gates, when a slot's video wasn't made ahead
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # used only when the Pro sign-in can't answer, and only under the cap below (tools/writer.py)
+          CLAUDE_API_CAP_USD: ${{ vars.CLAUDE_API_CAP_USD || '0' }}   # the owner's monthly cap for paid calls, in US dollars; 0 = paid calls off
           MOTION_MUSIC: ${{ vars.MOTION_MUSIC }}
           MOTION_BUDGET: '360'
           MOTION_RUN_BUDGET: '600'
