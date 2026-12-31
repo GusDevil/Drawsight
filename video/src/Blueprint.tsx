@@ -267,6 +267,7 @@ export const Blueprint: React.FC<BlueprintProps> = (p) => {
       {ask && <AskScene k={t - S.ask.start} frame={frame} fps={fps} text={p.bp.ask.text} sub={p.bp.ask.sub ?? 'Tell us in the comments'} mouth={mouth} />}
       {outro && <Outro k={t - S.outro.start} end={end} frame={frame} fps={fps} mouth={mouth} follow={p.bp.follow} legal={p.legal} />}
       {!outro && <BrandBug />}
+      {!outro && <div style={{position: 'absolute', left: 0, top: 0, height: 8, width: `${Math.min(1, t / Math.max(1, S.outro.start)) * 100}%`, background: GOLD, opacity: 0.85}} />}   {/* retention: a progress bar shows how much is left, so viewers stay to the end */}
       {!outro && !ask && t > 0.4 && !(idx >= 0 && list[idx].kind === 'reset') && <Captions caps={p.captions} t={t} fps={fps} top={capTop} />}
     </AbsoluteFill>
   );
