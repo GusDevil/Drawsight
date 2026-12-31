@@ -89,8 +89,8 @@
      "pause": 0.2
     },
     {
-     "say": "Every other category: | under ten percent.",
-     "show": "Every other category: | under 10%.",
+     "say": "Every other category: | under five percent.",
+     "show": "Every other category: | under 5%.",
      "pause": 0.3
     }
    ]
