@@ -34,6 +34,102 @@
    "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWDNGbXPCXaJ85vGxrFrk37y",
    "at": "2026-12-30T06:10:37Z",
    "reviewed_by": "Claude (coordinator session), rulebook section 10, pass with four edits (made Dec 30)"
+  },
+  {
+   "date": "2026-12-30",
+   "hour": 20,
+   "episode": "clock",
+   "title": "The 60-day clock, v6 (content/scripts/8pm-clock-v6-script.md)",
+   "approved_by": "Wainaina (Ian), owner, after seeing the v6 script",
+   "words": "Approve the 8 PM clock",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW2CFW68q2hfWkLsHEcqLCLE",
+   "at": "2026-12-30T06:12:44Z",
+   "reviewed_by": "Claude (coordinator session), rulebook section 10, pass as written",
+   "note": "The schedule row turns on only once tools/episodes.py CLOCK and ClockSixty.tsx carry the v6 script, so the older version can never post under this approval."
+  },
+  {
+   "date": "2026-12-30",
+   "hour": 18,
+   "episode": "doors",
+   "title": "Which round could invite you? deeper (content/scripts/6pm-which-round-deeper-script.md)",
+   "approved_by": "Wainaina (Ian), owner, after seeing the script",
+   "words": "Approve the 6 PM",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW3mzgCfgpbmZpAZkeQchGjJ",
+   "at": "2026-12-30T06:13:31Z",
+   "reviewed_by": "Claude (coordinator session), rulebook section 10, pass with three edits",
+   "note": "The schedule row turns on only once tools/episodes.py DOORS carries this script, so the older version can never post under this approval."
+  },
+  {
+   "date": "2026-12-31",
+   "hour": 9,
+   "title": "6,000 invited, and the cutoff went up",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that showed all six Dec 31 scripts with the file attached",
+   "words": "Implement everything even the meta thingy and all and hooks and attention grabbing and attention retention and make it like the you can we want engagement and views  and fix voice thingy and make sure we are all set and good to go for everything and I also added an anthropic ai key at git hub",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW8rPPM8K1yZtpboDZcZ2y8R",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWAsVTq3wmpHVsXgknfhs7c8",
+   "at": "2026-12-31T02:15:59Z",
+   "reviewed_by": "Claude (coordinator session), counts checked against sources",
+   "blueprint": "content/scheduled/dec31-0900.json"
+  },
+  {
+   "date": "2026-12-31",
+   "hour": 12,
+   "title": "Next week's forecast: Jan 4 to 8",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that showed all six Dec 31 scripts with the file attached",
+   "words": "Implement everything even the meta thingy and all and hooks and attention grabbing and attention retention and make it like the you can we want engagement and views  and fix voice thingy and make sure we are all set and good to go for everything and I also added an anthropic ai key at git hub",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW8rPPM8K1yZtpboDZcZ2y8R",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWAsVTq3wmpHVsXgknfhs7c8",
+   "at": "2026-12-31T02:15:59Z",
+   "reviewed_by": "Claude (coordinator session), counts checked against sources",
+   "blueprint": "content/scheduled/dec31-1200.json"
+  },
+  {
+   "date": "2026-12-31",
+   "hour": 13,
+   "title": "Read a round in 30 seconds",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that showed all six Dec 31 scripts with the file attached",
+   "words": "Implement everything even the meta thingy and all and hooks and attention grabbing and attention retention and make it like the you can we want engagement and views  and fix voice thingy and make sure we are all set and good to go for everything and I also added an anthropic ai key at git hub",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW8rPPM8K1yZtpboDZcZ2y8R",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWAsVTq3wmpHVsXgknfhs7c8",
+   "at": "2026-12-31T02:15:59Z",
+   "reviewed_by": "Claude (coordinator session), counts checked against sources",
+   "blueprint": "content/scheduled/dec31-1300.json"
+  },
+  {
+   "date": "2026-12-31",
+   "hour": 18,
+   "title": "Where 234,000 profiles sit",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that showed all six Dec 31 scripts with the file attached",
+   "words": "Implement everything even the meta thingy and all and hooks and attention grabbing and attention retention and make it like the you can we want engagement and views  and fix voice thingy and make sure we are all set and good to go for everything and I also added an anthropic ai key at git hub",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW8rPPM8K1yZtpboDZcZ2y8R",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWAsVTq3wmpHVsXgknfhs7c8",
+   "at": "2026-12-31T02:15:59Z",
+   "reviewed_by": "Claude (coordinator session), counts checked against sources",
+   "blueprint": "content/scheduled/dec31-1800.json"
+  },
+  {
+   "date": "2026-12-31",
+   "hour": 20,
+   "title": "2026 in Express Entry, by the numbers",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that showed all six Dec 31 scripts with the file attached",
+   "words": "Implement everything even the meta thingy and all and hooks and attention grabbing and attention retention and make it like the you can we want engagement and views  and fix voice thingy and make sure we are all set and good to go for everything and I also added an anthropic ai key at git hub",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW8rPPM8K1yZtpboDZcZ2y8R",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWAsVTq3wmpHVsXgknfhs7c8",
+   "at": "2026-12-31T02:15:59Z",
+   "reviewed_by": "Claude (coordinator session), counts checked against sources",
+   "blueprint": "content/scheduled/dec31-2000.json"
+  },
+  {
+   "date": "2026-12-31",
+   "hour": 21,
+   "title": "Countdown to 2027",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that showed all six Dec 31 scripts with the file attached",
+   "words": "Implement everything even the meta thingy and all and hooks and attention grabbing and attention retention and make it like the you can we want engagement and views  and fix voice thingy and make sure we are all set and good to go for everything and I also added an anthropic ai key at git hub",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW8rPPM8K1yZtpboDZcZ2y8R",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWAsVTq3wmpHVsXgknfhs7c8",
+   "at": "2026-12-31T02:15:59Z",
+   "reviewed_by": "Claude (coordinator session), counts checked against sources",
+   "episode": "countdown"
   }
  ],
  "templates": {

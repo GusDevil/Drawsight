@@ -44,36 +44,42 @@
   "date": "2026-12-31",
   "hour": 9,
   "blueprint": "content/scheduled/dec31-0900.json",
-  "approved": false
+  "approved": true,
+  "approval": "Ian's own approval in content/approvals.json"
  },
  {
   "date": "2026-12-31",
   "hour": 12,
   "blueprint": "content/scheduled/dec31-1200.json",
-  "approved": false
+  "approved": true,
+  "approval": "Ian's own approval in content/approvals.json"
  },
  {
   "date": "2026-12-31",
   "hour": 13,
   "blueprint": "content/scheduled/dec31-1300.json",
-  "approved": false
+  "approved": true,
+  "approval": "Ian's own approval in content/approvals.json"
  },
  {
   "date": "2026-12-31",
   "hour": 18,
   "blueprint": "content/scheduled/dec31-1800.json",
-  "approved": false
+  "approved": true,
+  "approval": "Ian's own approval in content/approvals.json"
  },
  {
   "date": "2026-12-31",
   "hour": 20,
   "blueprint": "content/scheduled/dec31-2000.json",
-  "approved": false
+  "approved": true,
+  "approval": "Ian's own approval in content/approvals.json"
  },
  {
   "date": "2026-12-31",
   "hour": 21,
   "episode": "countdown",
-  "approved": false
+  "approved": true,
+  "approval": "Ian's own approval in content/approvals.json"
  }
 ]
