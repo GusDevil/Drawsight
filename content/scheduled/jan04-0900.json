@@ -1,0 +1,123 @@
+{
+ "id": "jan04-start-the-form",
+ "title": "Invited? Start the form the same day",
+ "mood": "calm",
+ "format": "howto",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "kitchen",
+   "words": [
+    "Invited?",
+    "Start",
+    "today."
+   ],
+   "gold": [
+    2
+   ],
+   "prop": "phone",
+   "phone_title": "Your invitation",
+   "lines": [
+    {
+     "say": "Invited this week? | Start the form the same day.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "cards",
+   "title": "Why today",
+   "items": [
+    {
+     "label": "60 days",
+     "line": "Your invitation is valid for 60 days only"
+    },
+    {
+     "label": "Your checklist",
+     "line": "The form builds your document list"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Your invitation is valid | for sixty days only.",
+     "show": "Your invitation is valid | for 60 days only.",
+     "pause": 0.3
+    },
+    {
+     "say": "And I R C C advises starting the form right away. | Once it's done, | it gives you a document checklist | made for your situation.",
+     "show": "And IRCC advises starting the form right away. | Once it's done, | it gives you a document checklist | made for your situation.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "The",
+    "list",
+    "comes",
+    "first."
+   ],
+   "gold": [
+    1
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "So the list comes first, | not the guessing.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "cards",
+   "title": "Inside the 60 days",
+   "items": [
+    {
+     "label": "Form",
+     "line": "Complete it online"
+    },
+    {
+     "label": "Then",
+     "line": "Upload documents, pay fees, submit"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Inside those sixty days: | finish the form, upload your documents, | pay the fees, and submit.",
+     "show": "Inside those 60 days: | finish the form, upload your documents, | pay the fees, and submit.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Have you started your form yet?",
+  "say": "Have you started your form yet? | Tell us below."
+ },
+ "follow": {
+  "text": "Follow for every step after the invitation.",
+  "say": "Follow for every step | after the invitation."
+ },
+ "caption": "Invited this week? Start the form the same day.\nWhy IRCC says to start right away, and what fits inside the 60 days.",
+ "facts": [
+  {
+   "claim": "Start the form right away; personalized checklist",
+   "fact_id": "ita_start_form"
+  },
+  {
+   "claim": "60 days; form, documents, fees, submit",
+   "fact_id": "ita_60_days"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}

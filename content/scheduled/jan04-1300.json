@@ -1,0 +1,134 @@
+{
+ "id": "jan04-nomination-600",
+ "title": "What a nomination is worth",
+ "mood": "building",
+ "format": "data",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "hall",
+   "words": [
+    "Six",
+    "hundred",
+    "points."
+   ],
+   "gold": [
+    0
+   ],
+   "big": "600",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "A provincial nomination | is worth six hundred points.",
+     "show": "A provincial nomination | is worth 600 points.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "fork",
+   "left": {
+    "title": "Way 1",
+    "lines": [
+     "Apply to a province's",
+     "Express Entry stream"
+    ]
+   },
+   "right": {
+    "title": "Way 2",
+    "lines": [
+     "Show interest,",
+     "get an invitation"
+    ]
+   },
+   "lines": [
+    {
+     "say": "There are two ways in. | Apply to a province's Express Entry stream, | if you meet its requirements.",
+     "pause": 0.3
+    },
+    {
+     "say": "Or show interest in a province, | and it may invite you to apply.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "Province",
+    "first."
+   ],
+   "gold": [
+    0
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "Each province sets its own rules.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "bars",
+   "title": "Nominee rounds, lowest score",
+   "items": [
+    {
+     "value": 761,
+     "label": "761",
+     "sub": "Oct"
+    },
+    {
+     "value": 673,
+     "label": "673",
+     "sub": "Nov"
+    },
+    {
+     "value": 688,
+     "label": "688",
+     "sub": "Dec 7"
+    }
+   ],
+   "lines": [
+    {
+     "say": "That's why nominee rounds look so high: | seven sixty-one, six seventy-three, six eighty-eight. | Each one includes the six hundred.",
+     "show": "That's why nominee rounds look so high: | 761, 673, 688. | Each one includes the 600.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Which province are you looking at?",
+  "say": "Which province are you looking at?"
+ },
+ "follow": {
+  "text": "Follow for every nominee round, the day it lands.",
+  "say": "Follow for every nominee round, | the day it lands."
+ },
+ "caption": "A provincial nomination is worth 600 CRS points.\nThe two ways to get one, and why nominee cutoffs look so high.",
+ "facts": [
+  {
+   "claim": "Nomination 600 points",
+   "fact_id": "crs_pnp_600"
+  },
+  {
+   "claim": "Two ways",
+   "fact_id": "pnp_how"
+  },
+  {
+   "claim": "761/673/688",
+   "fact_id": "pnp_rounds_recent"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}
