@@ -43,7 +43,7 @@
 - Ask: Did these scores ever scare you?
 - Follow: Follow for every round, explained the day it lands.
 
-## 8 PM: Can't apply in time? Decline, don't let it expire (howto, about 39 s, zone 45 s)
+## 8 PM: Can't apply in time? Declining vs. expiring (howto, about 39 s, zone 45 s)
 
 - Invited, but you can't apply in time? What you do next matters.
 - If you decline, IRCC puts you back in the pool.
