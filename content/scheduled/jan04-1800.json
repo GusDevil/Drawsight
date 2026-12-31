@@ -1,0 +1,124 @@
+{
+ "id": "jan04-passport",
+ "title": "Passport expiring soon? Check before you apply",
+ "mood": "calm",
+ "format": "howto",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "bedroom",
+   "words": [
+    "Check",
+    "your",
+    "passport."
+   ],
+   "gold": [
+    2
+   ],
+   "prop": "letter",
+   "lines": [
+    {
+     "say": "Before you apply, | check your passport's date.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "cards",
+   "title": "The six-month rule",
+   "items": [
+    {
+     "label": "Expires within 6 months?",
+     "line": "Of the day you apply: renew it"
+    },
+    {
+     "label": "Then",
+     "line": "Update it in your application"
+    }
+   ],
+   "lines": [
+    {
+     "say": "If it expires within six months | from the day you apply, | I R C C says you should renew it.",
+     "show": "If it expires within 6 months | from the day you apply, | IRCC says you should renew it.",
+     "pause": 0.3
+    },
+    {
+     "say": "Then update your passport information | in your application.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "Check",
+    "it",
+    "now."
+   ],
+   "gold": [
+    2
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "Renewing can take time, | so check it now, | not on day fifty-nine.",
+     "show": "Renewing can take time, | so check it now, | not on day 59.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "fork",
+   "lines": [
+    {
+     "say": "Check two more dates: | your language test, under two years old, | and your E C A, under five.",
+     "show": "Check two more dates: | your language test, under 2 years old, | and your ECA, under 5.",
+     "pause": 0.3
+    }
+   ],
+   "left": {
+    "title": "Language test",
+    "lines": [
+     "Under 2 years old",
+     "when you apply"
+    ]
+   },
+   "right": {
+    "title": "ECA",
+    "lines": [
+     "Under 5 years old",
+     "when you apply"
+    ]
+   }
+  }
+ ],
+ "ask": {
+  "text": "When does your passport expire?",
+  "say": "When does your passport expire? | Tell us below."
+ },
+ "follow": {
+  "text": "Follow for the details that catch people out.",
+  "say": "Follow for the details | that catch people out."
+ },
+ "caption": "Before you apply, check your passport's date.\nIRCC's six-month rule, and two more dates to check now.",
+ "facts": [
+  {
+   "claim": "Passport within 6 months: renew, update",
+   "fact_id": "passport_renew"
+  },
+  {
+   "claim": "Language 2 years, ECA 5 years",
+   "fact_id": "language_ecas"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}

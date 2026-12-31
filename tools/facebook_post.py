@@ -957,6 +957,12 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
         print('POSTING=urgent_only: rounds, IRCC news, pool data, the scheduled episodes and checked episode blueprints post; the old cards do not.')
         if platform in REEL_PLATFORMS and not episodes.scheduled(now) and behind(entries, now, when):   # an open slot on a normal day: the next checked episode
             import blueprint; todo += [t for t in blueprint.posts(site, posted, entries, now, text, when, platform, post_log(platform))[:1] if t[0] not in posted]
+        if platform in REEL_PLATFORMS:   # owner, Dec 30: next week's forecast between draw weeks and the locked draw-week forecast, as the template video Ian approves (never as cards)
+            try:
+                import triggered; wk = load('week.json')
+                fc = [t for t in next_week_forecast(wk, at(19), None, load('rounds.json')) + locked_in(wk, now) if t[0] not in posted]
+                todo += triggered.forecast_videos(fc, wk, week_items)
+            except Exception as e: print('Forecast videos skipped:', repr(e)[:160])
         return [with_ask(t, platform, []) for t in todo]
     todo += [t for t in week_review(load('rounds.json'), load('scorecard.json'), now) if t[0] not in posted]   # Friday recap
     todo += [t for t in forecast_desk(load('week.json'), load('rounds.json'), at(9), posted) if t[0] not in posted]   # daily forecast post

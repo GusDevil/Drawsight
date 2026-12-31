@@ -1,0 +1,164 @@
+{
+ "id": "jan04-amara-letters",
+ "title": "Amara's reference letters",
+ "mood": "building",
+ "format": "story",
+ "zone_s": 60,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "office",
+   "words": [
+    "One",
+    "letter",
+    "short."
+   ],
+   "gold": [
+    1
+   ],
+   "prop": "letter",
+   "lines": [
+    {
+     "say": "Invited, | and one letter short.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "character",
+   "setting": "office",
+   "cast": "amara",
+   "name": "Amara",
+   "face": "calm",
+   "pin_mood": "happy",
+   "pin_pose": "wave",
+   "lines": [
+    {
+     "say": "Meet Amara. | She just got her invitation, | and now she needs proof of her work.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "cards",
+   "title": "A reference letter shows",
+   "items": [
+    {
+     "label": "Duties",
+     "line": "What she did in the job"
+    },
+    {
+     "label": "Dates",
+     "line": "When she worked there"
+    },
+    {
+     "label": "Salary",
+     "line": "What she was paid"
+    }
+   ],
+   "lines": [
+    {
+     "say": "I R C C asks for reference letters from employers. | Each one shows her job duties,",
+     "show": "IRCC asks for reference letters from employers. | Each one shows her job duties,",
+     "pause": 0.25
+    },
+    {
+     "say": "the dates she worked there, | and her salary.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "reset",
+   "words": [
+    "Every",
+    "job",
+    "she",
+    "claimed."
+   ],
+   "gold": [
+    1
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "One letter for each job | she counted in her profile.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "cards",
+   "title": "The rest of her pile",
+   "items": [
+    {
+     "label": "Same documents",
+     "line": "Copies of those used for her profile"
+    },
+    {
+     "label": "Most applicants",
+     "line": "Police certificates, proof of funds"
+    },
+    {
+     "label": "Translations",
+     "line": "Certified, if not English or French"
+    }
+   ],
+   "lines": [
+    {
+     "say": "She also uploads copies | of the documents from her profile.",
+     "pause": 0.25
+    },
+    {
+     "say": "Most people also need | police certificates and proof of funds. | And anything not in English or French | needs a certified translation.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "kind": "character",
+   "setting": "office",
+   "cast": "amara",
+   "name": "Amara",
+   "face": "determined",
+   "pin_mood": "proud",
+   "pin_pose": "up",
+   "lines": [
+    {
+     "say": "So Amara emails her old manager | that same night.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Who would write your reference letter?",
+  "say": "Who would write your reference letter?"
+ },
+ "follow": {
+  "text": "Follow for every step after the invitation.",
+  "say": "Follow for every step | after the invitation."
+ },
+ "caption": "Invited, and one letter short.\nWhat a reference letter needs to show, and the rest of the documents most people upload. Amara is an example.",
+ "facts": [
+  {
+   "claim": "Reference letters: duties, dates, salary",
+   "fact_id": "reference_letters"
+  },
+  {
+   "claim": "Documents, police, funds, translations",
+   "fact_id": "ita_documents"
+  }
+ ],
+ "legal": {
+  "example": "Amara",
+  "estimate": false,
+  "check": true
+ }
+}

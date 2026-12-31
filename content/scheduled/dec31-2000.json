@@ -8,7 +8,7 @@
   {
    "id": "s1",
    "kind": "hook",
-   "setting": "night",
+   "setting": "rooftop",
    "words": [
     "2026",
     "in",
@@ -29,22 +29,8 @@
   },
   {
    "id": "s2",
-   "kind": "cards",
+   "kind": "chalk",
    "title": "2026 so far",
-   "items": [
-    {
-     "label": "Rounds",
-     "line": "73, from Jan 5 to Dec 17"
-    },
-    {
-     "label": "Invitations",
-     "line": "About 168,000"
-    },
-    {
-     "label": "In 2025",
-     "line": "58 rounds, about 114,000"
-    }
-   ],
    "lines": [
     {
      "say": "Seventy-three rounds, | from January fifth to December seventeenth. | About a hundred sixty-eight thousand invitations.",
@@ -56,7 +42,19 @@
      "show": "Up from 58 rounds, | and about 114,000, | in 2025.",
      "pause": 0.3
     }
-   ]
+   ],
+   "rows": [
+    {
+     "n": "73",
+     "why": "Rounds, Jan 5 to Dec 17"
+    },
+    {
+     "n": "168,000",
+     "why": "Invitations, about"
+    }
+   ],
+   "total": "",
+   "note": "2025: 58 rounds, about 114,000"
   },
   {
    "id": "s3",
@@ -81,8 +79,8 @@
    ],
    "lines": [
     {
-     "say": "French led, | with about sixty-nine thousand invitations | in fourteen rounds.",
-     "show": "French led, | with about 69,000 invitations | in 14 rounds.",
+     "say": "French led, | with about sixty-nine thousand five hundred invitations | in fourteen rounds.",
+     "show": "French led, | with about 69,500 invitations | in 14 rounds.",
      "pause": 0.2
     },
     {
@@ -127,7 +125,7 @@
   "text": "Follow: every round of 2027, explained.",
   "say": "Follow, | and we'll track every round | of twenty twenty-seven."
  },
- "caption": "2026 in Express Entry: 73 rounds and about 168,000 invitations, up from 58 rounds and about 114,000 in 2025.\nFrench led with about 69,500, then the Canadian Experience Class with about 63,750.\nThe Provincial Nominee Program held the most rounds (23), but smaller ones.",
+ "caption": "2026 in Express Entry: 73 rounds and about 168,000 invitations, up from 58 rounds and about 114,000 in 2025.\nFrench led with about 69,500, then the Canadian Experience Class with about 64,000.\nThe Provincial Nominee Program held the most rounds (23), but smaller ones.",
  "facts": [
   {
    "claim": "2026 and 2025 rounds",

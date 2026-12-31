@@ -1,0 +1,189 @@
+{
+ "id": "forecast-2027-01-04",
+ "title": "Next week's forecast: Jan 4 to 8",
+ "mood": "building",
+ "format": "forecast",
+ "zone_s": 45,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "night",
+   "words": [
+    "A",
+    "round",
+    "next",
+    "week?"
+   ],
+   "gold": [
+    1
+   ],
+   "prop": "phone",
+   "phone_title": "Rounds of invitations",
+   "lines": [
+    {
+     "say": "A round next week? | Here's our forecast, | January fourth to eighth.",
+     "show": "A round next week? | Here's our forecast, | Jan 4 to 8.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "quote",
+   "quote": "IRCC doesn't announce round dates in advance.",
+   "source": "DrawSight estimates, not guarantees",
+   "lines": [
+    {
+     "say": "I R C C doesn't announce dates, | so these are our estimates, | never guarantees.",
+     "show": "IRCC doesn't announce dates, | so these are our estimates, | never guarantees.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "bars",
+   "title": "Chance of a round, Jan 4 to 8",
+   "items": [
+    {
+     "value": 90,
+     "label": "PNP",
+     "sub": ""
+    },
+    {
+     "value": 60,
+     "label": "CEC",
+     "sub": ""
+    },
+    {
+     "value": 40,
+     "label": "French",
+     "sub": ""
+    },
+    {
+     "value": 20,
+     "label": "3 more",
+     "sub": ""
+    }
+   ],
+   "lines": [
+    {
+     "say": "Provincial Nominee Program: | about ninety percent.",
+     "show": "Provincial Nominee Program: | about 90%.",
+     "pause": 0.2
+    },
+    {
+     "say": "Canadian Experience Class: | about sixty percent.",
+     "show": "Canadian Experience Class: | about 60%.",
+     "pause": 0.2
+    },
+    {
+     "say": "French: | about forty percent.",
+     "show": "French: | about 40%.",
+     "pause": 0.2
+    },
+    {
+     "say": "Healthcare, senior managers, physicians: | about twenty percent each.",
+     "show": "Healthcare, senior managers, physicians: | about 20% each.",
+     "pause": 0.2
+    },
+    {
+     "say": "Every other category: | under five percent.",
+     "show": "Every other category: | under 5%.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "reset",
+   "words": [
+    "Ranges",
+    "we",
+    "stand",
+    "behind."
+   ],
+   "gold": [
+    0
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "Cutoff ranges? | Only where our record holds up.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "cards",
+   "title": "Likely cutoff, if a round comes",
+   "items": [
+    {
+     "label": "Canadian Experience Class",
+     "line": "Likely 542 to 552"
+    },
+    {
+     "label": "French",
+     "line": "Likely 397 to 443"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Canadian Experience Class: | likely five forty-two to five fifty-two.",
+     "show": "Canadian Experience Class: | likely 542 to 552.",
+     "pause": 0.2
+    },
+    {
+     "say": "French: | likely three ninety-seven to four forty-three.",
+     "show": "French: | likely 397 to 443.",
+     "pause": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "kind": "cards",
+   "title": "How to read it",
+   "items": [
+    {
+     "label": "Step 1",
+     "line": "Find a round you qualify for"
+    },
+    {
+     "label": "Step 2",
+     "line": "Compare your score with its range"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Find a round you qualify for, | then compare your score.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Which round are you hoping for?",
+  "say": "Which round are you hoping for? | Tell us below."
+ },
+ "follow": {
+  "text": "Follow: each result posted the day it lands.",
+  "say": "Follow, | and we'll post each result | the day it lands."
+ },
+ "caption": "Next week's forecast: Jan 4 to 8.\nProvincial Nominee Program about 90%. Canadian Experience Class about 60%. French-language proficiency about 40%.\nCanadian Experience Class: likely 542 to 552. French-language proficiency: likely 397 to 443.\nDrawSight estimates, never guarantees: IRCC doesn't announce round dates.",
+ "facts": [
+  {
+   "claim": "the week forecast",
+   "fact_id": "drawsight_forecast"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": true,
+  "check": false,
+  "source": "IRCC rounds data; DrawSight forecast, 2026-12-30"
+ },
+ "family": "forecast"
+}

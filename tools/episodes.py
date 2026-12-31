@@ -268,12 +268,12 @@ def doors_music(sc, lines):
 COUNTDOWN = [
     ('hook', f"Before {IRCC}'s first round of twenty twenty-seven, | check these six things.", 1.0, 0.5),
     ('party', 'Yes, | even at the party.', 0.98, 0.35),
-    ('list', 'One. | Your language test. | Under two years old, | when you complete your profile, | and when you apply.', 1.02, 1.0),
-    ('list', 'Two. | Your E C A. | Under five years old, | only for education outside Canada.', 1.02, 1.0),
-    ('list', f'Three. | Your profile. | {IRCC} says update it when your situation changes. | A new job, | a marriage, | a child.', 1.02, 1.0),
-    ('list', 'Four. | Categories. | Twelve months of full-time work, | or the same part-time, | in one listed job, | in the past three years.', 1.02, 1.0),
-    ('list', 'Five. | Your C R S points. | French adds twenty-five or fifty. | A nomination adds six hundred.', 1.02, 1.0),
-    ('list', f"Six. | Proof of funds. | Not needed for the Canadian Experience Class, | or with a valid job offer | and permission to work in Canada. | Everyone else, | check {IRCC}'s current table.", 1.02, 1.0),
+    ('list', 'One. | Your language test. | Under two years old, | when you complete your profile, | and when you apply.', 1.07, 0.35),
+    ('list', 'Two. | Your E C A. | Under five years old, | only for education outside Canada.', 1.07, 0.35),
+    ('list', f'Three. | Your profile. | {IRCC} says update it when your situation changes. | A new job, | a marriage, | a child.', 1.07, 0.35),
+    ('list', 'Four. | Categories. | Twelve months of full-time work, | or the same part-time, | in one listed job, | in the past three years.', 1.07, 0.35),
+    ('list', 'Five. | Your C R S points. | French adds twenty-five or fifty. | A nomination adds six hundred.', 1.07, 0.35),
+    ('list', f"Six. | Proof of funds. | Not needed for the Canadian Experience Class, | or with a valid job offer | and permission to work in Canada. | Everyone else, | check {IRCC}'s current table.", 1.07, 0.35),
     ('midnight', 'Three, two, one. | Happy twenty twenty-seven.', 1.0, 0.6),
     ('ask', 'Which one are you fixing first? | Comment the number.', 1.0, 0.45),
     ('outro', "Follow, | and start twenty twenty-seven | with every round, | as soon as it's posted.", 1.0, 0.35),
@@ -295,13 +295,13 @@ def countdown_music(sc, lines):
 
 # the legal end lines (owner, Dec 30: protect us at the end of every video, only the lines that apply to it). On screen: at most three
 # short lines, readable in the last seconds; legal_caption() gives the full set for the caption footer.
-NOT_ADVICE = 'Not immigration advice. Not affiliated with IRCC or the Government of Canada.'
+NOT_ADVICE = 'Forecasts are estimates. Not immigration advice. Not affiliated with IRCC.'   # owner, Dec 30: the line on every post
 CHECK = 'Check your situation on canada.ca or with a licensed consultant (RCIC) or lawyer.'
 
 
 def legal(source='IRCC, canada.ca', example=None, estimate=False, check=False):
     """The end lines that apply: who we are, then the facts' source with any example and forecast notes, then the check line."""
-    mid = [f'Source: {source}'] + ([example if ' ' in example and example.endswith('people') else f'{example} is an example, not a real person'] if example else []) + (['Forecasts are estimates, not guarantees'] if estimate else [])
+    mid = [f'Source: {source}'] + ([example if ' ' in example and example.endswith('people') else f'{example} is an example, not a real person'] if example else [])
     return [NOT_ADVICE, ' · '.join(mid) + ' · AI narration'] + ([CHECK] if check else [])
 
 

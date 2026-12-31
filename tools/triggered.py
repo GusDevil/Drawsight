@@ -28,7 +28,7 @@ ET = ZoneInfo('America/Toronto')
 # script gate with no Claude; the render checks, and Claude's frame review when Claude is there, still apply. Approval is tied to the
 # family's wording (a hash of its code): any change to the wording needs his approval again. Without approval, rounds, news and pool data
 # keep their existing posts.
-FAMILIES = {'round': 'round_bp', 'pool': 'pool_bp', 'news': 'news_bp'}
+FAMILIES = {'round': 'round_bp', 'pool': 'pool_bp', 'news': 'news_bp', 'forecast': 'forecast_bp'}
 
 ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
 TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split()
@@ -205,6 +205,80 @@ def pool_bp(pool):
             'caption': f"{a['total']:,} people in the Express Entry pool on {day(a['asof'])}.\nWhere they sit, what moved, and how to read it for your score.",
             'facts': [{'claim': 'pool distribution', 'fact_id': 'rounds_fields'}], 'legal': {'example': v[2], 'estimate': False, 'check': False,
             'source': 'IRCC, canada.ca (CRS score distribution)'}, 'family': 'pool'}
+
+
+PROVEN = ('CEC', 'French')   # owner, Dec 29: forecast posts show cutoff ranges only for the models whose live record holds up; the rest get a chance only
+SHORT = {'PNP': 'PNP', 'CEC': 'CEC', 'French': 'French', 'Healthcare': 'Healthcare', 'SeniorManagers': 'Sr managers',
+         'Physicians': 'Physicians', 'Military': 'Military', 'STEM': 'STEM', 'Transport': 'Transport', 'Researchers': 'Researchers',
+         'Education': 'Education', 'Trades': 'Trades'}
+SAY = {'PNP': 'Provincial Nominee Program', 'CEC': 'Canadian Experience Class', 'French': 'French', 'SeniorManagers': 'senior managers',
+       'Physicians': 'physicians', 'Healthcare': 'healthcare', 'Researchers': 'researchers'}
+
+
+def forecast_bp(wk, items, locked=None):
+    """The week's forecast, explained: every kind of round by chance, a cutoff range only where the model's record holds up, and how to
+    read it. `items`: facebook_post.week_items(wk) (most likely first). `locked`: the lock record when this is the locked draw-week post."""
+    p5 = lambda c: int(round(c * 20) * 5)
+    nm = lambda i: SAY.get(i['type'], i['name'])
+    cap1 = lambda t: t[:1].upper() + t[1:]
+    mon, fri = wk['monday'], wk['friday']
+    span, span_say = f"{day(mon)[:-6]} to {date.fromisoformat(fri).day}", f"{day_say(mon)} to {nth(date.fromisoformat(fri).day)}"
+    top = [i for i in items if p5(i['chance']) >= 10][:6]
+    low = [i for i in items if p5(i['chance']) < 10]
+    proven = [i for i in items if i['type'] in PROVEN]
+    hook = (['Locked', 'in.'], [0], f"This week's forecast is locked. | {span_say}.", f"This week's forecast is locked. | {span}.") if locked else \
+           (['A', 'round', 'next', 'week?'], [1], f"A round next week? | Here's our forecast, | {span_say}.", f"A round next week? | Here's our forecast, | {span}.")
+    scenes = [
+        {'id': 's1', 'kind': 'hook', 'setting': 'night', 'words': hook[0], 'gold': hook[1], 'prop': 'phone', 'phone_title': 'Rounds of invitations',
+         'lines': [L(hook[2], hook[3], 0.4)]},
+        {'id': 's2', 'kind': 'quote', 'quote': "IRCC doesn't announce round dates in advance.", 'source': 'DrawSight estimates, not guarantees',
+         'lines': [L("I R C C doesn't announce dates, | so these are our estimates, | never guarantees.", "IRCC doesn't announce dates, | so these are our estimates, | never guarantees.")]
+                  + ([L(f"Saved {day_say(locked['locked_at'][:10])}, | to be checked round by round.",
+                        f"Saved {day(locked['locked_at'][:10])[:-6]}, | to be checked round by round.")] if locked else [])},
+        {'id': 's3', 'kind': 'bars', 'title': f'Chance of a round, {span}', 'items': [{'value': p5(i['chance']), 'label': SHORT.get(i['type'], i['name'])[:7], 'sub': ''} for i in top[:3]]
+                  + ([{'value': p5(top[3]['chance']), 'label': f"{len(top[3:])} more", 'sub': ''}] if top[3:] else []),
+         'lines': [L(f"{cap1(nm(i))}: | about {words(p5(i['chance']))} percent.", f"{cap1(nm(i))}: | about {p5(i['chance'])}%.", 0.2) for i in top[:3]]
+                  + ([L(f"{cap1(', '.join(nm(i) for i in top[3:]))}: | about {words(p5(top[3]['chance']))} percent each.", f"{cap1(', '.join(nm(i) for i in top[3:]))}: | about {p5(top[3]['chance'])}% each.", 0.2)]
+                     if top[3:] and len({p5(i['chance']) for i in top[3:]}) == 1 else [L(f"{cap1(nm(i))}: | about {words(p5(i['chance']))} percent.", f"{cap1(nm(i))}: | about {p5(i['chance'])}%.", 0.2) for i in top[3:]])
+                  + ([L(f"Every other category: | under {'five' if max(i['chance'] for i in low) < 0.05 else 'ten'} percent.", f"Every other category: | under {5 if max(i['chance'] for i in low) < 0.05 else 10}%.", 0.3)] if low else [])},
+        {'id': 's4', 'kind': 'reset', 'words': ['Ranges', 'we', 'stand', 'behind.'], 'gold': [0], 'tone': 'spot',
+         'lines': [L("Cutoff ranges? | Only where our record holds up.", pause=0.5)]},
+        {'id': 's5', 'kind': 'cards', 'title': 'Likely cutoff, if a round comes', 'items': [{'label': cap1(nm(i))[:26], 'line': f"Likely {i['low']} to {i['high']}"} for i in proven],
+         'lines': [L(f"{cap1(nm(i))}: | likely {words(i['low'])} to {words(i['high'])}.", f"{cap1(nm(i))}: | likely {i['low']} to {i['high']}.", 0.2) for i in proven]
+},
+        {'id': 's6', 'kind': 'cards', 'title': 'How to read it', 'items': [{'label': 'Step 1', 'line': 'Find a round you qualify for'}, {'label': 'Step 2', 'line': 'Compare your score with its range'}],
+         'lines': [L('Find a round you qualify for, | then compare your score.', pause=0.3)]},
+    ]
+    head = 'Locked forecast' if locked else "Next week's forecast"
+    cap = [f"{head}: {span}.", ' '.join(f"{i['name']} about {p5(i['chance'])}%." for i in top[:3]),
+           ' '.join(f"{i['name']}: likely {i['low']} to {i['high']}." for i in proven),
+           "DrawSight estimates, never guarantees: IRCC doesn't announce round dates."]
+    return {'id': f"forecast-{'locked-' if locked else ''}{mon}", 'title': f"{head}: {span}"[:58], 'mood': 'building', 'format': 'forecast', 'zone_s': 45,
+            'scenes': scenes, 'ask': {'text': 'Which round are you hoping for?', 'say': 'Which round are you hoping for? | Tell us below.'},
+            'follow': {'text': 'Follow: each result posted the day it lands.', 'say': "Follow, | and we'll post each result | the day it lands."},
+            'caption': '\n'.join(cap), 'facts': [{'claim': 'the week forecast', 'fact_id': 'drawsight_forecast'}],
+            'legal': {'example': None, 'estimate': True, 'check': False, 'source': f"IRCC rounds data; DrawSight forecast, {wk.get('call_made_at', mon)}"}, 'family': 'forecast'}
+
+
+def forecast_videos(todo, week, items_of):
+    """The week's forecast posts (next week's, the locked draw week) as the approved template video, and only that: with no approval
+    or a failed gate the post doesn't go (no cards). `items_of(wk, key)`: facebook_post.week_items."""
+    import blueprint
+    rv = approval('forecast')
+    if not rv: return []
+    out = []
+    for t in todo:
+        try:
+            if t[0].startswith("Next week's forecast"): wk = week.get('next_week') or {}; bp = forecast_bp(wk, items_of(wk))
+            elif t[0].startswith('Locked in: '):
+                wk = next(w for w in (week.get('this_week') or {}, week.get('next_week') or {}) if t[0].endswith(day(w.get('monday') or '1970-01-01')))
+                bp = forecast_bp(wk, items_of(wk, 'p_now' if wk is week.get('this_week') else 'p_before_week'), wk.get('lock'))
+            else: continue
+            if blueprint.check(bp): print('Forecast video fails its gate:', blueprint.check(bp)); continue
+            bp['review'] = rv
+            out.append((t[0], bp['caption'], lambda bp=bp: blueprint.video(bp), *t[3:]))
+        except Exception as e: print('Forecast video skipped:', t[0][:60], repr(e)[:120])
+    return out
 
 
 def spoken(text):

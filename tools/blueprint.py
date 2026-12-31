@@ -133,7 +133,7 @@ def legal_lines(bp):
 def caption(bp):
     """The post caption: the episode's own lines, then the legal footer; no links (the Facebook link goes in the first comment)."""
     import episodes
-    return bp['caption'].strip() + '\n\n' + episodes.legal_caption(legal_lines(bp))
+    return bp['caption'].strip() + '\n' + bp['ask']['text'] + '\n\n' + episodes.legal_caption(legal_lines(bp))   # Meta: a real question invites comments
 
 
 CUES = {'hook': [(0.0, 'whoosh'), (0.4, 'boom')], 'character': [(-0.1, 'whoosh'), (0.6, 'pop')], 'cards': [(-0.1, 'whoosh')], 'bars': [(-0.1, 'whoosh')],
