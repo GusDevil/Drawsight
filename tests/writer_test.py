@@ -1,4 +1,5 @@
 import json
+import os
 import stat
 import subprocess
 import tempfile
@@ -231,3 +232,26 @@ class ClaudeCode(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ApiKeyFallback(unittest.TestCase):
+    def test_the_key_is_used_only_under_the_owners_cap(self):
+        with mock.patch.dict(os.environ, {'ANTHROPIC_API_KEY': 'k', 'CLAUDE_API_CAP_USD': '0'}):
+            self.assertFalse(writer.with_key())   # no cap set: paid calls stay off
+        with mock.patch.dict(os.environ, {'ANTHROPIC_API_KEY': 'k', 'CLAUDE_API_CAP_USD': '10'}), mock.patch.object(writer, 'api_spend', return_value=9.5):
+            self.assertTrue(writer.with_key())
+        with mock.patch.dict(os.environ, {'ANTHROPIC_API_KEY': 'k', 'CLAUDE_API_CAP_USD': '10'}), mock.patch.object(writer, 'api_spend', return_value=10.0):
+            self.assertFalse(writer.with_key())   # cap reached
+        with mock.patch.dict(os.environ, {'ANTHROPIC_API_KEY': 'k', 'CLAUDE_API_CAP_USD': '10'}), mock.patch.object(writer, 'api_spend', return_value=None):
+            self.assertFalse(writer.with_key())   # spend unreadable: never risk going over
+
+    def test_pro_sign_in_first_then_the_key(self):
+        calls = []
+        def fake(model, system, user, key):
+            calls.append(key)
+            if not key: raise writer.Skip('usage limit')
+            return 'ok'
+        with mock.patch.object(writer, '_ask', side_effect=fake), mock.patch.object(writer, 'with_key', return_value=True), \
+                mock.patch.dict(os.environ, {'CLAUDE_CODE_OAUTH_TOKEN': 't'}):
+            self.assertEqual(writer.ask('m', 's', 'u'), 'ok')
+        self.assertEqual(calls, [False, True])

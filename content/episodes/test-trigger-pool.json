@@ -66,17 +66,17 @@
    ],
    "lines": [
     {
-     "say": "I R C C publishes this with each round. | The snapshot from Dec 13, 2026.",
+     "say": "I R C C publishes this with each round. | The snapshot from December thirteenth.",
      "show": "IRCC publishes this with each round. | The snapshot from Dec 13, 2026.",
      "pause": 0.4
     },
     {
-     "say": "about forty-four thousand | between 501 and 600.",
+     "say": "About forty-four thousand | between five oh one and six hundred.",
      "show": "44,212 | between 501 and 600.",
      "pause": 0.2
     },
     {
-     "say": "about eleven thousand | between 491 and 500.",
+     "say": "About eleven thousand | between four ninety-one and five hundred.",
      "show": "11,333 | between 491 and 500.",
      "pause": 0.2
     }
@@ -125,7 +125,7 @@
    ],
    "lines": [
     {
-     "say": "And about thirteen thousand | between 481 and 490.",
+     "say": "And about thirteen thousand | between four eighty-one and four ninety.",
      "show": "And 12,741 | between 481 and 490.",
      "pause": 0.3
     },

@@ -1,0 +1,132 @@
+{
+ "id": "dec31-pool-234k",
+ "title": "Where 234,000 profiles sit",
+ "mood": "calm",
+ "format": "data",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "spot",
+   "words": [
+    "234,000",
+    "profiles."
+   ],
+   "gold": [
+    0
+   ],
+   "prop": "none",
+   "lines": [
+    {
+     "say": "About two hundred thirty-four thousand profiles. | Here's where they sit.",
+     "show": "About 234,000 profiles. | Here's where they sit.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "bars",
+   "title": "IRCC's snapshot, Dec 13",
+   "items": [
+    {
+     "value": 589,
+     "label": "601+",
+     "sub": "about 600"
+    },
+    {
+     "value": 44212,
+     "label": "501-600",
+     "sub": "about 44,000"
+    },
+    {
+     "value": 66908,
+     "label": "451-500",
+     "sub": "about 67,000"
+    }
+   ],
+   "lines": [
+    {
+     "say": "This is I R C C's snapshot | from December thirteenth.",
+     "show": "This is IRCC's snapshot | from December 13.",
+     "pause": 0.2
+    },
+    {
+     "say": "Only about six hundred | have more than six hundred points.",
+     "show": "Only about 600 | have more than 600 points.",
+     "pause": 0.2
+    },
+    {
+     "say": "About forty-four thousand | are between five oh one and six hundred.",
+     "show": "About 44,000 | are between 501 and 600.",
+     "pause": 0.2
+    },
+    {
+     "say": "And about sixty-seven thousand | are packed between four fifty-one and five hundred.",
+     "show": "And about 67,000 | are packed between 451 and 500.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "cards",
+   "title": "What it means",
+   "items": [
+    {
+     "label": "Each 10-point band",
+     "line": "11,000 to 15,000 people"
+    }
+   ],
+   "lines": [
+    {
+     "say": "That's eleven to fifteen thousand | in each ten-point band.",
+     "show": "That's 11,000 to 15,000 | in each 10-point band.",
+     "pause": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "reset",
+   "words": [
+    "A",
+    "few",
+    "points",
+    "matter."
+   ],
+   "gold": [
+    2
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "So a few points | can move you past thousands of people.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Which band are you in?",
+  "say": "Which band are you in? | Tell us below."
+ },
+ "follow": {
+  "text": "Follow for every new pool snapshot.",
+  "say": "Follow, | for every new snapshot."
+ },
+ "caption": "Where 234,258 profiles sit, from IRCC's Dec 13 snapshot.\n589 above 600 points, 44,212 at 501 to 600, and 66,908 between 451 and 500.\nA few points can move you past thousands of people.",
+ "facts": [
+  {
+   "claim": "the Dec 13 distribution",
+   "fact_id": "rounds_fields"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": false,
+  "source": "IRCC, canada.ca (CRS score distribution)"
+ }
+}

@@ -1,0 +1,144 @@
+{
+ "id": "dec31-6000-invited",
+ "title": "6,000 invited, and the cutoff went up",
+ "mood": "upbeat",
+ "format": "data",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "spot",
+   "words": [
+    "6,000",
+    "invited.",
+    "Cutoff",
+    "up."
+   ],
+   "gold": [
+    0,
+    3
+   ],
+   "big": "550",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Six thousand invitations, | and the cutoff still went up.",
+     "show": "6,000 invitations, | and the cutoff still went up.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "bars",
+   "title": "Canadian Experience Class: last four",
+   "items": [
+    {
+     "value": 519,
+     "label": "519",
+     "sub": "2,000 · Sep 15"
+    },
+    {
+     "value": 518,
+     "label": "518",
+     "sub": "2,000 · Sep 29"
+    },
+    {
+     "value": 519,
+     "label": "519",
+     "sub": "2,500 · Oct 15"
+    },
+    {
+     "value": 550,
+     "label": "550",
+     "sub": "6,000 · Dec 9"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Round four fifty-eight, December ninth. | A Canadian Experience Class round.",
+     "show": "Round 458, December 9. | A Canadian Experience Class round.",
+     "pause": 0.2
+    },
+    {
+     "say": "The three before it invited | two thousand to twenty-five hundred people, | at five eighteen to five nineteen.",
+     "show": "The three before it invited | 2,000 to 2,500 people, | at 518 to 519.",
+     "pause": 0.2
+    },
+    {
+     "say": "This one invited six thousand. | The lowest score: five fifty.",
+     "show": "This one invited 6,000. | The lowest score: 550.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "Bigger",
+    "round,",
+    "higher",
+    "line."
+   ],
+   "gold": [
+    3
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "So a bigger round | doesn't always mean a lower cutoff.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "cards",
+   "title": "Is it your round?",
+   "items": [
+    {
+     "label": "A year of skilled work",
+     "line": "in Canada"
+    },
+    {
+     "label": "550 or more?",
+     "line": "Check your account"
+    }
+   ],
+   "lines": [
+    {
+     "say": "A year of skilled work in Canada, | and five fifty or more? | Check your account.",
+     "show": "A year of skilled work in Canada, | and 550 or more? | Check your account.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Were you above 550?",
+  "say": "Were you above five fifty? | Tell us below."
+ },
+ "follow": {
+  "text": "Follow: every round, explained the day it lands.",
+  "say": "Follow, | and we'll explain every round | the day it lands."
+ },
+ "caption": "6,000 invited in round 458, and the cutoff still went up to 550.\nThe three Canadian Experience Class rounds before it invited 2,000 to 2,500 at 518 to 519.\nA bigger round doesn't always mean a lower cutoff.",
+ "facts": [
+  {
+   "claim": "rounds 443, 446, 449 and 458",
+   "fact_id": "rounds_fields"
+  },
+  {
+   "claim": "CEC minimum work",
+   "fact_id": "programs_minimums"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": false,
+  "source": "IRCC, canada.ca (rounds of invitations)"
+ }
+}

@@ -24,7 +24,7 @@ Then tools/claude_steps.py: story fills, surprise-round notes, motion Reel scrip
 machine care, each step on its own (a skip or error in one never stops the others or posting).
 Usage: writer.py [--dry-run]
 """
-import argparse, json, os, re, subprocess, sys, tempfile
+import time, argparse, json, os, re, subprocess, sys, tempfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -61,15 +61,53 @@ class Skip(Exception):
     """Claude can't be used this run (usage limit, sign-in, refusal, crash): stop Claude work, change nothing more."""
 
 
+def api_cap():
+    """The owner's monthly cap for paid API calls, in US dollars (repository variable CLAUDE_API_CAP_USD); 0 or unset means off."""
+    try: return max(0.0, float(os.environ.get('CLAUDE_API_CAP_USD') or 0))
+    except ValueError: return 0.0
+
+
+def api_spend(add=0.0):
+    """This month's paid API spend so far (private machine state 'api_spend', by month); adds `add` first. None when unreadable."""
+    import machine_state
+    if not machine_state.available(): return None
+    month = time.strftime('%Y-%m')
+    try:
+        d = machine_state.state('api_spend') or {}
+        if add: d[month] = round(d.get(month, 0.0) + add, 4); machine_state.state('api_spend', d)
+        return d.get(month, 0.0)
+    except Exception as e:
+        print('API spend unreadable:', redact(str(e))); return None
+
+
+def with_key():
+    """Whether a paid API call is allowed now: the key exists, the owner set a cap, and this month's spend is under it."""
+    cap = api_cap()
+    if not (cap and os.environ.get('ANTHROPIC_API_KEY')): return False
+    spent = api_spend()
+    return spent is not None and spent < cap
+
+
 def ask(model, system, user):
-    """One text-only answer from Claude Code headless, signed in by CLAUDE_CODE_OAUTH_TOKEN. Raises Skip on any failure."""
-    if not os.environ.get('CLAUDE_CODE_OAUTH_TOKEN'): raise Skip('no CLAUDE_CODE_OAUTH_TOKEN secret (Claude is off)')
+    """One text-only answer from Claude Code headless: the owner's Pro sign-in first (CLAUDE_CODE_OAUTH_TOKEN, no charge); when that
+    can't answer (usage limit, no token), the Anthropic API key, only under the owner's monthly cap. Raises Skip on any failure."""
+    try:
+        if not os.environ.get('CLAUDE_CODE_OAUTH_TOKEN'): raise Skip('no CLAUDE_CODE_OAUTH_TOKEN secret')
+        return _ask(model, system, user, key=False)
+    except Skip as e:
+        if not with_key(): raise
+        print(f'Pro sign-in unavailable ({str(e)[:120]}); using the API key under the monthly cap of ${api_cap():g}.')
+        return _ask(model, system, user, key=True)
+
+
+def _ask(model, system, user, key):
     cmd = [CLAUDE, '-p', '--model', model, '--output-format', 'json', '--system-prompt', system,
            '--tools', '', '--disallowedTools', '*',               # no tools at all, MCP included: it can't edit or run anything
            '--strict-mcp-config', '--disable-slash-commands', '--permission-mode', 'dontAsk',
            '--max-turns', '1', '--no-session-persistence',        # no --bare: bare mode ignores CLAUDE_CODE_OAUTH_TOKEN
            '--settings', '{"disableAllHooks": true}']             # user-settings hooks would run too; --settings outranks user files
-    env = {k: v for k, v in os.environ.items() if k not in ('ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN')}   # these outrank the Pro token
+    drop = ('CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_AUTH_TOKEN') if key else ('ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN')   # a key outranks the Pro token
+    env = {k: v for k, v in os.environ.items() if k not in drop}
     env['CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK'] = '1'   # fail rather than quietly swap to the checker's model
     try:
         with tempfile.TemporaryDirectory() as cwd:   # empty folder: no repo hooks, CLAUDE.md or .mcp.json get loaded
@@ -87,6 +125,7 @@ def ask(model, system, user):
     # usage limits and failed sign-ins come back as is_error with subtype "success"; the text is the error
     if out.get('is_error') or out.get('subtype') != 'success' or out.get('stop_reason') == 'refusal' or r.returncode:
         raise Skip(f"Claude Code ({model}, exit {r.returncode}): {out.get('subtype')} {out.get('stop_reason')} {redact(str(out.get('result', '')), 300)!r}")
+    if key: api_spend(float(out.get('total_cost_usd') or 0))   # paid calls count toward the owner's monthly cap
     mu = out.get('modelUsage')
     ran = [k for k, v in mu.items() if isinstance(k, str) and k] if isinstance(mu, dict) else []
     if not ran:   # without the model that really ran, the checker's independence can't be shown

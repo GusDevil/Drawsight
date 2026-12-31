@@ -1,0 +1,158 @@
+{
+ "id": "jan02-luc-trades",
+ "title": "Luc works in a trade. Does Skilled Trades fit?",
+ "mood": "upbeat",
+ "format": "story",
+ "zone_s": 60,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "spot",
+   "words": [
+    "Skilled",
+    "in",
+    "a",
+    "trade?"
+   ],
+   "gold": [
+    3
+   ],
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Work in a skilled trade? | There's a program built for you.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "character",
+   "setting": "spot",
+   "cast": "luc",
+   "name": "Luc",
+   "face": "calm",
+   "pin_mood": "happy",
+   "pin_pose": "wave",
+   "lines": [
+    {
+     "say": "Meet Luc. | He works in a skilled trade.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "chalk",
+   "title": "Federal Skilled Trades",
+   "rows": [
+    {
+     "n": "2 yrs",
+     "why": "Skilled trade work, in the last 5 years"
+    },
+    {
+     "n": "CLB 5",
+     "why": "Speaking and listening"
+    },
+    {
+     "n": "CLB 4",
+     "why": "Reading and writing"
+    }
+   ],
+   "total": "",
+   "note": "Minimums, per IRCC",
+   "lines": [
+    {
+     "say": "The Federal Skilled Trades minimums. | Two years in a skilled trade, | in the last five years.",
+     "show": "The Federal Skilled Trades minimums. | 2 years in a skilled trade, | in the last 5 years.",
+     "pause": 0.3
+    },
+    {
+     "say": "Language: C L B five for speaking and listening, | C L B four for reading and writing.",
+     "show": "Language: CLB 5 for speaking and listening, | CLB 4 for reading and writing.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "reset",
+   "words": [
+    "One",
+    "more",
+    "thing."
+   ],
+   "gold": [
+    1
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "But there's one more piece.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "fork",
+   "left": {
+    "title": "A job offer",
+    "lines": [
+     "At least 1 year"
+    ]
+   },
+   "right": {
+    "title": "Or a certificate",
+    "lines": [
+     "Canadian",
+     "qualification"
+    ]
+   },
+   "lines": [
+    {
+     "say": "He needs a job offer | of at least one year, | or a Canadian certificate of qualification.",
+     "show": "He needs a job offer | of at least 1 year, | or a Canadian certificate of qualification.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "kind": "character",
+   "setting": "spot",
+   "cast": "luc",
+   "name": "Luc",
+   "face": "determined",
+   "pin_mood": "proud",
+   "pin_pose": "up",
+   "lines": [
+    {
+     "say": "So Luc checks which one he can get, | before he builds his profile.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Which trade are you in?",
+  "say": "Which trade are you in?"
+ },
+ "follow": {
+  "text": "Follow for every program, explained plainly.",
+  "say": "Follow for every program, | explained plainly."
+ },
+ "caption": "Work in a skilled trade? There's a program built for you.\nThe Federal Skilled Trades minimums, and the one piece people miss.",
+ "facts": [
+  {
+   "claim": "FST: 2 years in a skilled trade in last 5 years; job offer of at least 1 year or Canadian certificate of qualification; CLB 5 speaking/listening, CLB 4 reading/writing",
+   "fact_id": "programs_minimums"
+  }
+ ],
+ "legal": {
+  "example": "Luc",
+  "estimate": false,
+  "check": true
+ }
+}

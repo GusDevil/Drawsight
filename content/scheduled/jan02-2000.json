@@ -1,0 +1,138 @@
+{
+ "id": "jan02-decline-or-expire",
+ "title": "Can't apply in time? Declining vs. expiring",
+ "mood": "building",
+ "format": "howto",
+ "zone_s": 45,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "bedroom",
+   "words": [
+    "Decline",
+    "or",
+    "expire?"
+   ],
+   "gold": [
+    0
+   ],
+   "prop": "phone",
+   "phone_title": "Invitation to apply",
+   "lines": [
+    {
+     "say": "Invited, but you can't apply in time? | What you do next matters.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "fork",
+   "left": {
+    "title": "Decline",
+    "lines": [
+     "Back in the pool",
+     "No new profile"
+    ]
+   },
+   "right": {
+    "title": "Let it expire",
+    "lines": [
+     "Profile removed",
+     "Start again"
+    ]
+   },
+   "lines": [
+    {
+     "say": "If you decline, | I R C C puts you back in the pool.",
+     "show": "If you decline, | IRCC puts you back in the pool.",
+     "pause": 0.3
+    },
+    {
+     "say": "If sixty days pass | and you neither submit nor decline, | the invitation expires.",
+     "show": "If 60 days pass | and you neither submit nor decline, | the invitation expires.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "Removed",
+    "from",
+    "the",
+    "pool."
+   ],
+   "gold": [
+    0
+   ],
+   "tone": "crisis",
+   "lines": [
+    {
+     "say": "And your profile is removed from the pool.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "cards",
+   "title": "After an expiry",
+   "items": [
+    {
+     "label": "New profile",
+     "line": "Submit one again"
+    },
+    {
+     "label": "Accepted again",
+     "line": "Into the pool, before any new round"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Then you'd need a new profile, | and to be accepted into the pool again.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "quote",
+   "quote": "There is no guarantee that you'll be invited to apply again.",
+   "source": "IRCC, Apply for permanent residence",
+   "lines": [
+    {
+     "say": "Either way, I R C C is clear: | there's no guarantee of another invitation.",
+     "show": "Either way, IRCC is clear: | there's no guarantee of another invitation.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Did you know an invitation can expire?",
+  "say": "Did you know an invitation can expire?"
+ },
+ "follow": {
+  "text": "Follow for the steps after the invitation.",
+  "say": "Follow for the steps | after the invitation."
+ },
+ "caption": "Invited, but you can't apply in time?\nDecline and you go back in the pool. Let it expire and your profile is removed.",
+ "facts": [
+  {
+   "claim": "Declining puts you back in the pool; no guarantee of another invitation",
+   "fact_id": "ita_decline"
+  },
+  {
+   "claim": "Not submitting or declining in 60 days: invitation expires, profile removed, new profile needed",
+   "fact_id": "ita_expires"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}

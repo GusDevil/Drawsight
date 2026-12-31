@@ -20,6 +20,13 @@ legal line. Quality is never traded for volume. A slot with nothing good enough 
   number with stakes. Never a greeting or a title card.
 - **Story:** a relatable moment with an example person in the first 8 seconds, tagged "Example" on screen. A turn between 14 and 34 seconds
   (a twist, a crisis or a surprise). Then the payoff: what the viewer now knows that they didn't. A list read out is not a story.
+- **Not every post is a story** (owner, Dec 30: "not all of them have to have story driven content but that doesn't mean we stop making
+  them, let's not force thing where they aren't welcome"). A data explainer, forecast or how-to (blueprint "format": data, forecast or
+  howto) needs no example person and no turn, but keeps the hook, the plain meaning of every number, what to do with it, and every
+  other rule here. Use a story where it fits naturally, never forced.
+- **Duration zones** (owner, Dec 30: "let's strive to stay in our duration zones"): each slot has a zone (content/playbook.json
+  slot_seconds: 9 AM 35 s, 12 PM 45, 1 PM 35, 6 PM 35, 8 PM 45, 9 PM 60). A script fits its zone (at most 15% over) by keeping one idea
+  per video. A topic too big for one zone becomes numbered parts, never a skim.
 - **Facts:** only from official sources (IRCC and canada.ca, provincial governments). Each fact cites a verified fact id (content/facts.json,
   or an approved queue item), in its meaning, never stretched. A number from the past carries its date. A forecast is called DrawSight's
   estimate every time it appears.

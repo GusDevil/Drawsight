@@ -251,7 +251,7 @@ def sfx_track(cues, total, voice=None, below_db=12):
     return out
 
 
-def master(voice_wav, music_wav, sfx_wav, total, out_wav, music_gain=0.09):
+def master(voice_wav, music_wav, sfx_wav, total, out_wav, music_gain=0.09, ceiling=0.75):
     """Voice on top; music and effects each ducked under it (sidechain); then a two-pass, linear loudness pass to -14 LUFS,
     true peak -2 dB (AAC adds up to about 1 dB, so the file stays at -1 or lower), which keeps the mix's own dynamics instead of squashing them."""
     pre = Path(out_wav).with_suffix('.pre.wav')
@@ -267,7 +267,7 @@ def master(voice_wav, music_wav, sfx_wav, total, out_wav, music_gain=0.09):
     ln = (f"loudnorm=I=-14:TP=-2:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
           f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
     # then a limiter on the 4x-oversampled signal (a stand-in for true peak), so AAC's overshoot still leaves the file at -1 dBTP or lower
-    lim = 'aresample=192000,alimiter=limit=0.75:attack=1:release=60:level=false,aresample=48000'
+    lim = f'aresample=192000,alimiter=limit={ceiling:.3f}:attack=1:release=60:level=false,aresample=48000'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(pre), '-af', ln + ',' + lim, '-ar', '48000', '-ac', '2', str(out_wav)], check=True)
 
 
@@ -361,6 +361,12 @@ def run(comp, LINES, SHOW, cue_sheet, out, mood='upbeat:3', extra=None, source='
     mr.render(comp, props, tmp / 'frames.mp4', time.monotonic() + 1800)
     mr.encode(tmp / 'frames.mp4', tmp / 'audio.wav', total, Path(out), time.monotonic() + 1200)
     snd, empty = check(out), frames_check(out, total)
+    if snd['true_peak_db'] > LIMITS['true_peak_db']:   # AAC overshot the limiter (Dec 31: +1.6 dB on a bass-heavy mix): lower the ceiling by the overshoot, re-encode once
+        ceil = 0.75 * 10 ** ((LIMITS['true_peak_db'] - 0.5 - snd['true_peak_db']) / 20)
+        master(tmp / 'voice.wav', tmp / 'music.wav', tmp / 'sfx.wav', total, tmp / 'audio.wav', music_gain, ceiling=ceil)
+        mr.encode(tmp / 'frames.mp4', tmp / 'audio.wav', total, Path(out), time.monotonic() + 1200)
+        print('True peak', snd['true_peak_db'], 'dB after encoding: limiter ceiling lowered to', round(ceil, 3))
+        snd = check(out)
     print('Rendered', out, 'from', tmp, json.dumps(snd), 'empty frames:', empty)
     bad = ([f"loudness {snd['lufs']} LUFS"] if abs(snd['lufs'] - LIMITS['lufs']) > 1 else []) + \
           ([f"true peak {snd['true_peak_db']} dB"] if snd['true_peak_db'] > LIMITS['true_peak_db'] else []) + \

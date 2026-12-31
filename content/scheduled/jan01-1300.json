@@ -1,0 +1,136 @@
+{
+ "id": "jan01-french-points",
+ "title": "What French adds to a CRS score",
+ "mood": "upbeat",
+ "format": "data",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "classroom",
+   "words": [
+    "French",
+    "is",
+    "worth",
+    "points."
+   ],
+   "gold": [
+    0
+   ],
+   "big": "50",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Speak some French? | It can add up to fifty points.",
+     "show": "Speak some French? | It can add up to 50 points.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "chalk",
+   "title": "French in the CRS",
+   "rows": [
+    {
+     "n": "+ 50",
+     "why": "NCLC 7 French, CLB 5+ English"
+    },
+    {
+     "n": "+ 25",
+     "why": "NCLC 7 French, CLB 4 or lower English"
+    },
+    {
+     "n": "+ 24",
+     "why": "Second language, at most, no spouse"
+    }
+   ],
+   "total": "",
+   "note": "All four skills count",
+   "lines": [
+    {
+     "say": "French at N C L C seven in all four skills, | with English at C L B five or higher: | fifty points.",
+     "show": "French at NCLC 7 in all four skills, | with English at CLB 5 or higher: | 50 points.",
+     "pause": 0.3
+    },
+    {
+     "say": "With English at C L B four or lower: | twenty-five.",
+     "show": "With English at CLB 4 or lower: | 25.",
+     "pause": 0.25
+    },
+    {
+     "say": "And a second official language | can add up to twenty-four more.",
+     "show": "And a second official language | can add up to 24 more.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "All",
+    "four",
+    "skills."
+   ],
+   "gold": [
+    1,
+    2
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "The catch: | all four skills.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "cards",
+   "title": "What to do with it",
+   "items": [
+    {
+     "label": "All four count",
+     "line": "Each French skill must reach NCLC 7"
+    },
+    {
+     "label": "One below 7",
+     "line": "No French bonus points"
+    }
+   ],
+   "lines": [
+    {
+     "say": "One skill below seven, | and the bonus doesn't apply.",
+     "show": "One skill below 7, | and the bonus doesn't apply.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Which French skill is your weakest?",
+  "say": "Which French skill is your weakest?"
+ },
+ "follow": {
+  "text": "Follow for the points most people overlook.",
+  "say": "Follow for the points | most people overlook."
+ },
+ "caption": "French can add up to 50 CRS points.\nHow the bonus works, and the one rule that cancels it.",
+ "facts": [
+  {
+   "claim": "NCLC 7 in all four French skills adds 50 with CLB 5+ English, 25 with CLB 4 or lower",
+   "fact_id": "crs_french_bonus"
+  },
+  {
+   "claim": "Second official language up to 24 points without a spouse",
+   "fact_id": "crs_second_language"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}

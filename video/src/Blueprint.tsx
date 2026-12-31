@@ -55,7 +55,7 @@ export const Blueprint: React.FC<BlueprintProps> = (p) => {
     const ls = p.lines.filter((l) => l.scene === s.id), sp = S[s.id];
     if (ls.length === n) return ls.map((l) => l.start - 0.2);
     if (ls.length === n + 1) return ls.slice(1).map((l) => l.start - 0.2);
-    return [...Array(n)].map((_, i) => sp.start + (sp.end - sp.start) * (0.15 + 0.75 * (i / Math.max(1, n))));
+    return [...Array(n)].map((_, i) => sp.start + 0.25 + (sp.end - sp.start) * 0.8 * (i / Math.max(1, n)));   // first item at once, so the scene never opens empty
   };
 
   const body = (s: BpScene, i: number) => {
@@ -122,7 +122,7 @@ export const Blueprint: React.FC<BlueprintProps> = (p) => {
           {items.map((it, j) => { const g = interpolate(t, [at[j], at[j] + 0.7], [0, 1], {...clamp, easing: ease}), w = 900 / items.length;
             const h = (((Number(it.value) || 0) - lo) / Math.max(1, hi - lo)) * 520 * g + 60 * g, x = 90 + j * w + w * 0.15;
             return (<g key={j}><rect x={x} y={1230 - h} width={w * 0.7} height={h} rx={16} fill={j === items.length - 1 ? GOLD : '#E7E9F0'} opacity={0.92} />
-              <text x={x + w * 0.35} y={1205 - h} textAnchor="middle" fontSize={64} fontWeight={700} fill={PAPER} opacity={g} style={{fontFamily: FONT}}>{String(it.value)}</text>
+              <text x={x + w * 0.35} y={1205 - h} textAnchor="middle" fontSize={64} fontWeight={700} fill={PAPER} opacity={g} style={{fontFamily: FONT}}>{Number(it.value) >= 10000 ? Number(it.value).toLocaleString('en-US') : String(it.value)}</text>
               <text x={x + w * 0.35} y={1300} textAnchor="middle" fontSize={36} fontWeight={700} fill={PAPER} opacity={g} style={{fontFamily: FONT}}>{it.label}</text>
               <text x={x + w * 0.35} y={1345} textAnchor="middle" fontSize={30} fill={SOFT} opacity={g} style={{fontFamily: FONT}}>{it.sub}</text></g>); })}
         </>);
@@ -267,6 +267,7 @@ export const Blueprint: React.FC<BlueprintProps> = (p) => {
       {ask && <AskScene k={t - S.ask.start} frame={frame} fps={fps} text={p.bp.ask.text} sub={p.bp.ask.sub ?? 'Tell us in the comments'} mouth={mouth} />}
       {outro && <Outro k={t - S.outro.start} end={end} frame={frame} fps={fps} mouth={mouth} follow={p.bp.follow} legal={p.legal} />}
       {!outro && <BrandBug />}
+      {!outro && <div style={{position: 'absolute', left: 0, top: 0, height: 8, width: `${Math.min(1, t / Math.max(1, S.outro.start)) * 100}%`, background: GOLD, opacity: 0.85}} />}   {/* retention: a progress bar shows how much is left, so viewers stay to the end */}
       {!outro && !ask && t > 0.4 && !(idx >= 0 && list[idx].kind === 'reset') && <Captions caps={p.captions} t={t} fps={fps} top={capTop} />}
     </AbsoluteFill>
   );

@@ -1,0 +1,132 @@
+{
+ "id": "jan02-pnp-scores",
+ "title": "Why nominee round scores look so high",
+ "mood": "calm",
+ "format": "data",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "night",
+   "words": [
+    "A",
+    "score",
+    "of",
+    "761?"
+   ],
+   "gold": [
+    3
+   ],
+   "big": "761",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "A cutoff of seven sixty-one? | Here's what it really means.",
+     "show": "A cutoff of 761? | Here's what it really means.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "bars",
+   "title": "Nominee rounds, lowest score",
+   "items": [
+    {
+     "value": 761,
+     "label": "October",
+     "sub": "2026"
+    },
+    {
+     "value": 673,
+     "label": "November",
+     "sub": "2026"
+    },
+    {
+     "value": 688,
+     "label": "Dec 7",
+     "sub": "Round 457"
+    }
+   ],
+   "lines": [
+    {
+     "say": "The last three nominee rounds: | seven sixty-one in October,",
+     "show": "The last three nominee rounds: | 761 in October,",
+     "pause": 0.3
+    },
+    {
+     "say": "six seventy-three in November,",
+     "show": "673 in November,",
+     "pause": 0.2
+    },
+    {
+     "say": "six eighty-eight on December seventh.",
+     "show": "688 on December 7.",
+     "pause": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "600",
+    "included."
+   ],
+   "gold": [
+    0
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "The catch? | Every one includes six hundred nomination points.",
+     "show": "The catch? | Every one includes 600 nomination points.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "cards",
+   "title": "So, without the nomination",
+   "items": [
+    {
+     "label": "688 minus 600",
+     "line": "88 points before the nomination"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Take away the six hundred, | and the last one invited | had eighty-eight points before it.",
+     "show": "Take away the 600, | and the last one invited | had 88 points before it.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Did these scores ever scare you?",
+  "say": "Did these scores ever scare you?"
+ },
+ "follow": {
+  "text": "Follow for every round, explained the day it lands.",
+  "say": "Follow for every round, | explained the day it lands."
+ },
+ "caption": "A cutoff of 761? Here's what nominee round scores really mean.\nEvery one includes the 600 nomination points.",
+ "facts": [
+  {
+   "claim": "Last three PNP rounds' lowest scores 761 Oct, 673 Nov, 688 Dec 7; every one includes 600 nomination points",
+   "fact_id": "pnp_rounds_recent"
+  },
+  {
+   "claim": "Round 457, Dec 7, 2026, lowest 688",
+   "fact_id": "round_457"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}

@@ -1,0 +1,129 @@
+{
+ "id": "dec31-read-a-round",
+ "title": "Read a round in 30 seconds",
+ "mood": "calm",
+ "format": "howto",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "office",
+   "words": [
+    "Read",
+    "a",
+    "round",
+    "fast."
+   ],
+   "gold": [
+    2
+   ],
+   "prop": "phone",
+   "phone_title": "Rounds of invitations",
+   "lines": [
+    {
+     "say": "A round just posted. | Here's how to read it | in thirty seconds.",
+     "show": "A round just posted. | Here's how to read it | in 30 seconds.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "cards",
+   "title": "Round 460 · French",
+   "items": [
+    {
+     "label": "Date",
+     "line": "Dec 16, 2026"
+    },
+    {
+     "label": "Invitations",
+     "line": "3,000"
+    },
+    {
+     "label": "Lowest score invited",
+     "line": "CRS 424"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Round four sixty, December sixteenth. | A French-language proficiency round.",
+     "show": "Round 460, December 16. | A French-language proficiency round.",
+     "pause": 0.2
+    },
+    {
+     "say": "Invitations: three thousand. | That's how many people were invited.",
+     "show": "Invitations: 3,000. | That's how many people were invited.",
+     "pause": 0.2
+    },
+    {
+     "say": "Lowest score invited: four twenty-four. | That's the score of the last person in.",
+     "show": "Lowest score invited: 424. | That's the score of the last person in.",
+     "pause": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s2b",
+   "kind": "cards",
+   "title": "Tie-breaking rule",
+   "items": [
+    {
+     "label": "Same lowest score?",
+     "line": "Earlier profiles are invited first"
+    }
+   ],
+   "lines": [
+    {
+     "say": "If several people had four twenty-four, | the tie-breaking rule decides: | earlier profiles first.",
+     "show": "If several people had 424, | the tie-breaking rule decides: | earlier profiles first.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "cards",
+   "title": "Is it your bar?",
+   "items": [
+    {
+     "label": "Only if",
+     "line": "NCLC 7 in all four French abilities"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Is it your bar? | Only if you're in that category: | N C L C seven in all four French abilities.",
+     "show": "Is it your bar? | Only if you're in that category: | NCLC 7 in all four French abilities.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Which line confused you most?",
+  "say": "Which line confused you most? | Tell us below."
+ },
+ "follow": {
+  "text": "Follow for every round, explained.",
+  "say": "Follow, | for every round, explained."
+ },
+ "caption": "How to read a round in 30 seconds, with round 460.\n3,000 invited, lowest score 424, ties go to earlier profiles.\nIt's only your bar if you're in that round's category.",
+ "facts": [
+  {
+   "claim": "round 460",
+   "fact_id": "rounds_fields"
+  },
+  {
+   "claim": "French category rule",
+   "fact_id": "ee_categories"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": false,
+  "source": "IRCC, canada.ca (rounds of invitations)"
+ }
+}
