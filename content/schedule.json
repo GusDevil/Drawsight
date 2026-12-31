@@ -165,5 +165,47 @@
   "blueprint": "content/scheduled/jan02-2100.json",
   "approved": false,
   "approval": "waiting for Ian's own yes after he sees the script"
+ },
+ {
+  "date": "2027-01-03",
+  "hour": 9,
+  "blueprint": "content/scheduled/jan03-0900.json",
+  "approved": false,
+  "approval": "waiting for Ian's own yes after he sees the script"
+ },
+ {
+  "date": "2027-01-03",
+  "hour": 12,
+  "blueprint": "content/scheduled/jan03-1200.json",
+  "approved": false,
+  "approval": "waiting for Ian's own yes after he sees the script"
+ },
+ {
+  "date": "2027-01-03",
+  "hour": 13,
+  "blueprint": "content/scheduled/jan03-1300.json",
+  "approved": false,
+  "approval": "waiting for Ian's own yes after he sees the script"
+ },
+ {
+  "date": "2027-01-03",
+  "hour": 18,
+  "blueprint": "content/scheduled/jan03-1800.json",
+  "approved": false,
+  "approval": "waiting for Ian's own yes after he sees the script"
+ },
+ {
+  "date": "2027-01-03",
+  "hour": 20,
+  "blueprint": "content/scheduled/jan03-2000.json",
+  "approved": false,
+  "approval": "waiting for Ian's own yes after he sees the script"
+ },
+ {
+  "date": "2027-01-03",
+  "hour": 21,
+  "blueprint": "content/scheduled/jan03-2100.json",
+  "approved": false,
+  "approval": "waiting for Ian's own yes after he sees the script"
  }
 ]

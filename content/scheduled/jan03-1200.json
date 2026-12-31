@@ -1,0 +1,153 @@
+{
+ "id": "jan03-aminata-cec",
+ "title": "Aminata's year of work in Canada",
+ "mood": "upbeat",
+ "format": "story",
+ "zone_s": 45,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "office",
+   "words": [
+    "One",
+    "year",
+    "in",
+    "Canada."
+   ],
+   "gold": [
+    1
+   ],
+   "big": "1",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "One year of skilled work in Canada. | It opens a door.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "character",
+   "setting": "office",
+   "cast": "aminata",
+   "name": "Aminata",
+   "face": "smile",
+   "pin_mood": "happy",
+   "pin_pose": "wave",
+   "lines": [
+    {
+     "say": "Meet Aminata. | She just hit one year at her job.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "cards",
+   "title": "Canadian Experience Class",
+   "items": [
+    {
+     "label": "Work",
+     "line": "1 year skilled, in Canada, last 3 years"
+    },
+    {
+     "label": "Language",
+     "line": "CLB 7 for TEER 0 or 1"
+    },
+    {
+     "label": "Or",
+     "line": "CLB 5 for TEER 2 or 3"
+    }
+   ],
+   "lines": [
+    {
+     "say": "The Canadian Experience Class. | One year of skilled work in Canada, | in the last three years.",
+     "show": "The Canadian Experience Class. | 1 year of skilled work in Canada, | in the last 3 years.",
+     "pause": 0.3
+    },
+    {
+     "say": "Language depends on the job's TEER level. | C L B seven for TEER zero or one, | C L B five for TEER two or three.",
+     "show": "Language depends on the job's TEER level. | CLB 7 for TEER 0 or 1, | CLB 5 for TEER 2 or 3.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "reset",
+   "words": [
+    "TEER",
+    "matters."
+   ],
+   "gold": [
+    0
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "So the first thing to check? | Her job's TEER level.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "cards",
+   "title": "And a bonus",
+   "items": [
+    {
+     "label": "No proof of funds",
+     "line": "Not needed for this program"
+    }
+   ],
+   "lines": [
+    {
+     "say": "And for this program, | she doesn't need proof of funds.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "kind": "character",
+   "setting": "office",
+   "cast": "aminata",
+   "name": "Aminata",
+   "face": "determined",
+   "pin_mood": "proud",
+   "pin_pose": "up",
+   "lines": [
+    {
+     "say": "So Aminata looks up her TEER level, | then books her test.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "What's your job's TEER level?",
+  "say": "What's your job's TEER level?"
+ },
+ "follow": {
+  "text": "Follow for every program, explained plainly.",
+  "say": "Follow for every program, | explained plainly."
+ },
+ "caption": "One year of skilled work in Canada opens a door.\nThe Canadian Experience Class minimums, and the one thing to check first.",
+ "facts": [
+  {
+   "claim": "CEC: 1 year skilled work in Canada in last 3 years; CLB 7 (TEER 0/1) or CLB 5 (TEER 2/3)",
+   "fact_id": "programs_minimums"
+  },
+  {
+   "claim": "No proof of funds for CEC",
+   "fact_id": "proof_of_funds"
+  }
+ ],
+ "legal": {
+  "example": "Aminata",
+  "estimate": false,
+  "check": true
+ }
+}

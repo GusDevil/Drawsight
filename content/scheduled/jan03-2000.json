@@ -1,0 +1,152 @@
+{
+ "id": "jan03-ten-categories",
+ "title": "IRCC's 10 categories in 45 seconds",
+ "mood": "upbeat",
+ "format": "data",
+ "zone_s": 45,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "hall",
+   "words": [
+    "Ten",
+    "categories."
+   ],
+   "gold": [
+    0
+   ],
+   "big": "10",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Ten Express Entry categories. | Here's who each one is for.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "doors",
+   "title": "Work in one job",
+   "sub": "12 months in 3 years",
+   "items": [
+    {
+     "sign": "Healthcare"
+    },
+    {
+     "sign": "STEM"
+    },
+    {
+     "sign": "Trades"
+    },
+    {
+     "sign": "Education"
+    },
+    {
+     "sign": "Transport"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Five need twelve months of full-time work, | or the same part-time, | in one listed job, in the past three years.",
+     "show": "Five need 12 months of full-time work, | or the same part-time, | in one listed job, in the past 3 years.",
+     "pause": 0.3
+    },
+    {
+     "say": "Healthcare, STEM, trades, | education, and transport.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "In",
+    "Canada",
+    "or",
+    "abroad."
+   ],
+   "gold": [
+    1
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "That work can be in Canada | or abroad.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "doors",
+   "title": "Canadian experience",
+   "sub": "That work in Canada",
+   "items": [
+    {
+     "sign": "Physicians"
+    },
+    {
+     "sign": "Senior managers"
+    },
+    {
+     "sign": "Researchers"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Three need that experience in Canada: | physicians, senior managers, and researchers.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "cards",
+   "title": "And two more",
+   "items": [
+    {
+     "label": "French",
+     "line": "NCLC 7 in all four, no work rule"
+    },
+    {
+     "label": "Skilled military recruits",
+     "line": "Their own criteria"
+    }
+   ],
+   "lines": [
+    {
+     "say": "French: N C L C seven in all four skills, | with no work rule.",
+     "show": "French: NCLC 7 in all four skills, | with no work rule.",
+     "pause": 0.3
+    },
+    {
+     "say": "And skilled military recruits, | with their own criteria.",
+     "pause": 0.25
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Which category could fit you?",
+  "say": "Which category could fit you?"
+ },
+ "follow": {
+  "text": "Follow for every category round, the day it lands.",
+  "say": "Follow for every category round, | the day it lands."
+ },
+ "caption": "Ten Express Entry categories, and who each one is for.\nThe work rules, the Canadian-experience three, and French.",
+ "facts": [
+  {
+   "claim": "The 10 categories and their work rules",
+   "fact_id": "ee_categories"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}

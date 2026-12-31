@@ -1,0 +1,164 @@
+{
+ "id": "jan03-daniel-fsw",
+ "title": "Daniel has never worked in Canada",
+ "mood": "building",
+ "format": "story",
+ "zone_s": 60,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "bedroom",
+   "words": [
+    "Never",
+    "worked",
+    "here?"
+   ],
+   "gold": [
+    0
+   ],
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Never worked in Canada? | There's still a program.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "character",
+   "setting": "bedroom",
+   "cast": "daniel",
+   "name": "Daniel",
+   "face": "calm",
+   "pin_mood": "happy",
+   "pin_pose": "wave",
+   "lines": [
+    {
+     "say": "Meet Daniel. | All his work experience is abroad.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "cards",
+   "title": "Federal Skilled Worker",
+   "items": [
+    {
+     "label": "Work",
+     "line": "1 year continuous skilled, last 10 years"
+    },
+    {
+     "label": "Language",
+     "line": "CLB 7"
+    },
+    {
+     "label": "Education",
+     "line": "Secondary"
+    }
+   ],
+   "lines": [
+    {
+     "say": "The Federal Skilled Worker Program. | One year of continuous skilled work, | in the last ten years, | Canadian or foreign.",
+     "show": "The Federal Skilled Worker Program. | 1 year of continuous skilled work, | in the last 10 years, | Canadian or foreign.",
+     "pause": 0.3
+    },
+    {
+     "say": "C L B seven, | and secondary education.",
+     "show": "CLB 7, | and secondary education.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "reset",
+   "words": [
+    "Sixty-seven",
+    "points."
+   ],
+   "gold": [
+    0
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "Then there's a points test.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "quote",
+   "quote": "If you score 67 points or higher, you may qualify.",
+   "source": "IRCC, Federal Skilled Worker Program",
+   "lines": [
+    {
+     "say": "I R C C says: | sixty-seven points or higher, | and you may qualify.",
+     "show": "IRCC says: | 67 points or higher, | and you may qualify.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "kind": "cards",
+   "title": "And money",
+   "items": [
+    {
+     "label": "Proof of funds",
+     "line": "Enough to settle, for you and family"
+    }
+   ],
+   "lines": [
+    {
+     "say": "He must also show enough money | to settle, for him and his family.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "kind": "character",
+   "setting": "bedroom",
+   "cast": "daniel",
+   "name": "Daniel",
+   "face": "determined",
+   "pin_mood": "proud",
+   "pin_pose": "up",
+   "lines": [
+    {
+     "say": "So Daniel checks his points, | and the funds table, | before he builds his profile.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Is all your experience abroad too?",
+  "say": "Is all your experience abroad too?"
+ },
+ "follow": {
+  "text": "Follow for every program, explained plainly.",
+  "say": "Follow for every program, | explained plainly."
+ },
+ "caption": "Never worked in Canada? There's still a program.\nThe Federal Skilled Worker minimums, the 67-point test, and the money rule.",
+ "facts": [
+  {
+   "claim": "FSW: 1 year continuous skilled work in last 10 years, CLB 7, secondary education",
+   "fact_id": "programs_minimums"
+  },
+  {
+   "claim": "67 points or higher, may qualify; show enough money to settle",
+   "fact_id": "fsw_points_funds"
+  }
+ ],
+ "legal": {
+  "example": "Daniel",
+  "estimate": false,
+  "check": true
+ }
+}

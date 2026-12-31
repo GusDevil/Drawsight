@@ -1,0 +1,117 @@
+{
+ "id": "jan03-proof-of-funds",
+ "title": "Do you need proof of funds?",
+ "mood": "calm",
+ "format": "howto",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "kitchen",
+   "words": [
+    "Proof",
+    "of",
+    "funds?"
+   ],
+   "gold": [
+    2
+   ],
+   "prop": "letter",
+   "lines": [
+    {
+     "say": "Proof of funds. | Not everyone needs it.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "fork",
+   "left": {
+    "title": "Not needed",
+    "lines": [
+     "Canadian Experience",
+     "Class"
+    ]
+   },
+   "right": {
+    "title": "Also not needed",
+    "lines": [
+     "Valid job offer",
+     "+ allowed to work"
+    ]
+   },
+   "lines": [
+    {
+     "say": "You don't need it | for the Canadian Experience Class.",
+     "pause": 0.3
+    },
+    {
+     "say": "Or if you have a valid job offer | and you're authorized to work in Canada.",
+     "pause": 0.25
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "Everyone",
+    "else?"
+   ],
+   "gold": [
+    0
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "Everyone else?",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "cards",
+   "title": "If you need it",
+   "items": [
+    {
+     "label": "Everyone else",
+     "line": "Checks IRCC's current table"
+    },
+    {
+     "label": "Where",
+     "line": "IRCC's proof of funds page"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Check the current table | on I R C C's proof of funds page.",
+     "show": "Check the current table | on IRCC's proof of funds page.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Do you need proof of funds?",
+  "say": "Do you need proof of funds? | Tell us below."
+ },
+ "follow": {
+  "text": "Follow for the details that catch people out.",
+  "say": "Follow for the details | that catch people out."
+ },
+ "caption": "Proof of funds: not everyone needs it.\nWho doesn't, and where everyone else checks the amount.",
+ "facts": [
+  {
+   "claim": "Not needed for CEC, or with a valid job offer and authorization to work; others check IRCC's current table",
+   "fact_id": "proof_of_funds"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}
