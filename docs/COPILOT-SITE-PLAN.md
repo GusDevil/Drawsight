@@ -16,14 +16,13 @@ Read sections 0 and 4 before any ticket. Every ticket is sized for one pull requ
   `.github/workflows/tests.yml` (`node tests/crs_test.js`, `node tests/home_week_ui_test.js`, `node tests/public_content_test.js`,
   `node tests/public_data_boundary_test.js`, `node tests/public_data_artifact_test.js`, and the others there). All must pass.
 - **Never skip, disable or loosen a test** to get green. If a test encodes a rule you think is wrong, stop and ask Ian.
-- **Facts:** every immigration fact shown on the site or in content comes from `content/facts.json` (IRCC / canada.ca, with page
+- **Facts:** every immigration fact shown on the site comes from `content/facts.json` (IRCC / canada.ca, with page
   and date checked). If a fact you need isn't there, add it only after reading the canada.ca page yourself, with `page`,
   `modified`, `checked` and `sources` filled; otherwise leave the feature out.
 - **Forecast models are off limits** (`work/`, `tools/*forecast*`, `site/data/forecasts.json` producers, `scorecard.json`).
   Display changes only. A model change needs a backtest in `work/model_lab/` and Ian's yes.
 - **Posting machine and approvals are off limits:** `tools/facebook_post.py`, `tools/episodes.py`, `tools/blueprint.py`,
-  `content/schedule.json`, `content/approvals.json`, `.github/workflows/social.yml`, `buffer.yml`, `machine.yml`. The only
-  exception is ticket C1 (section 5), which adds a *read-only* phase input to the content picker behind a flag.
+  `content/schedule.json`, `content/approvals.json`, `.github/workflows/social.yml`, `buffer.yml`, `machine.yml`.
 - **Paid API:** the Anthropic key only runs through `tools/writer.py`, capped by repo variable `CLAUDE_API_CAP_USD` (Ian set
   US$10/month). Add no other paid API, SaaS, or service that bills.
 - **Trade secrets:** the repo is public. Model internals, weights, private pool reconstructions and anything under
@@ -269,7 +268,7 @@ Each item below has a **gate**. Don't start the item until the gate is met and I
 - Never change forecast models, scorecards or margins without a backtest and Ian's yes.
 - No paid API calls beyond the US$10/month Anthropic cap; no new billed services.
 - No trade secrets in `site/` or other public files; extend `tests/public_data_boundary_test.js` for each new public JSON.
-- Don't touch the posting machine, schedule or approvals (exception: C1 below, read-only, flagged).
+- Don't touch the posting machine, schedule or approvals.
 - Accessibility: WCAG 2.1 AA, keyboard paths, `prefers-reduced-motion` respected, 44 px targets.
 - Performance budget: no new third-party scripts except AdSense; home LCP < 2.5 s mobile, CLS < 0.05.
 - Translations: after any page change, run `tools/build_languages.py`; new strings go through `site/assets/i18n/`.
@@ -278,12 +277,12 @@ Each item below has a **gate**. Don't start the item until the gate is met and I
 
 ---
 
-## 5. Draw-cycle layer: feelings, needs and signals (site and content)
+## 5. Draw-cycle layer: what the site shows as weeks unfold
 
-Ian's ask: capture the anticipation, anxiety, attention and shifting needs people have as draw weeks and quiet weeks unfold, and
-let that drive both the site and how the machine picks, makes and schedules content. **Rule over everything here: serve the feeling
-honestly.** No fake urgency, no fear bait, no false hope, every number sourced. The aim is that people leave calmer and better
-prepared. That keeps trust, and Meta's ranking rewards it (watch time, saves, shares) more than bait does.
+Ian's ask: meet the anticipation, anxiety, attention and shifting needs people have as draw weeks and quiet weeks unfold. In this
+plan that means **what the website shows**. How the posting machine uses the same signals for content lives in the content
+repo docs (`content/DRAW-CYCLE-CONTENT.md`), not here: Copilot doesn't touch the machine. **Rule over everything here: serve the
+feeling honestly.** No fake urgency, no fear bait, no false hope, every number sourced.
 
 ### 5.1 One shared phase engine
 
@@ -312,153 +311,56 @@ prepared. That keeps trust, and Meta's ranking rewards it (watch time, saves, sh
 
 ### 5.2 Phases: what people feel, what they need, what we give
 
-| Phase | Detected when | What people feel | What they need | Site state | Content (topics, format, tone) |
-|---|---|---|---|---|---|
-| **Quiet** | No round in 48 h, chance this week < 50%, no news | Waiting, doubt, "is anything happening?" | Something useful to do; reasons to trust the process | "While you wait" checklist on home (documents, test dates, scam safety), score boosters, track record | How-tos and evergreen explainers (dates that expire, police certificates, scam checks, raising a score); stories that model preparation. Calm, practical. |
-| **Long gap (per stream)** | `gap_state` = `long` or `dormant` for a stream | Worry, "did they forget us?", rumour-chasing | Facts about the gap, alternatives, reassurance without promises | Stream banner: "No [stream] round since [date] ([n] days). Here's what IRCC has said and what else you might qualify for." Links to Parallel lanes (3.1) | Data explainer on that stream's history ("Teachers: 15 months without a round"), alternatives (French, PNP, other categories they may fit), "what you can control". Never "a round is coming". |
-| **Pre-window** | Chance this week ≥ 50% (`week.json`), or Thursday onward with next week ≥ 50% | Anticipation, nervous checking | "Am I in range?", what to prepare if invited | Score strip highlighted; "Ready if invited" list (60-day steps); the calendar feed offer | Forecast (labelled estimate, with range and track record), "am I in range" how-to, the 60-day preview. Hooks are questions ("A round next week?"), not alarms. |
-| **Round today** | IRCC round dated today (`round_live`) | Spike of attention; anxiety then relief or disappointment | The result fast, what the cutoff means | Banner with IRCC's numbers the moment the round job runs; receipt page (S2.6) | Triggered round template (already approved), then a "read this round" explainer. Result first, speed over polish. |
-| **After: invited** | 0–2 days after a round | Relief, then overwhelm | Next steps, documents, the 60 days | "Invited? Your 60 days" panel | Story of someone's 60 days, documents, medical, fees, reference letters. |
-| **After: missed** | 0–2 days after a round | Disappointment, comparison | Where they stand now, what could change, the next estimate | "Missed this one?" panel: their band for the next round, boosters, other streams | "Missed this one?" (exists in `draw_cycle.py`), improvement paths, other streams. No playful posts (existing aftermath rule). |
-| **Surprise** | Cutoff outside the saved range (`surprise`) | Confusion, distrust | Honest explanation of the miss | Receipt page shows the miss plainly | The existing surprise post: forecast vs actual, the miss in points, what changed if known. |
-| **Policy news** | IRCC news in 48 h or new pool snapshot | Uncertainty | What changed and where to check | News card linking canada.ca | "What changed" explainer; facts.json updated first. |
+| Phase | Detected when | What people feel | What they need | Site state |
+|---|---|---|---|---|
+| **Quiet** | No round in 48 h, chance this week < 50%, no news | Waiting, doubt, "is anything happening?" | Something useful to do; reasons to trust the process | "While you wait" checklist on home (documents, test dates, scam safety), score boosters, track record |
+| **Long gap (per stream)** | `gap_state` = `long` or `dormant` for a stream | Worry, "did they forget us?", rumour-chasing | Facts about the gap, alternatives, reassurance without promises | Stream banner: "No [stream] round since [date] ([n] days). Here's what IRCC has said and what else you might qualify for." Links to Parallel lanes (3.1) |
+| **Pre-window** | Chance this week ≥ 50% (`week.json`), or Thursday onward with next week ≥ 50% | Anticipation, nervous checking | "Am I in range?", what to prepare if invited | Score strip highlighted; "Ready if invited" list (60-day steps); the calendar feed offer |
+| **Round today** | IRCC round dated today (`round_live`) | Spike of attention; anxiety then relief or disappointment | The result fast, what the cutoff means | Banner with IRCC's numbers the moment the round job runs; receipt page (S2.6) |
+| **After: invited** | 0–2 days after a round | Relief, then overwhelm | Next steps, documents, the 60 days | "Invited? Your 60 days" panel |
+| **After: missed** | 0–2 days after a round | Disappointment, comparison | Where they stand now, what could change, the next estimate | "Missed this one?" panel: their band for the next round, boosters, other streams |
+| **Surprise** | Cutoff outside the saved range (`surprise`) | Confusion, distrust | Honest explanation of the miss | Receipt page shows the miss plainly |
+| **Policy news** | IRCC news in 48 h or new pool snapshot | Uncertainty | What changed and where to check | News card linking canada.ca |
 
 People are in different phases at once (a CEC candidate after a CEC round, an education worker in a long gap). The site shows the
 global phase plus per-stream states for the streams a visitor picked (stored in `localStorage`).
 
-### 5.3 How the content picker uses it (ticket C1, behind a flag)
-
-- **C1: phase input for the planner.** Files: `tools/draw_phase.py` (new), a read-only call from `tools/playbook.py`'s moment
-  detection, a new section `phase_mix` in `content/playbook.json`. Behind `DRAW_PHASE=on` (repo variable, default off). Ian merges.
-- **Topic mix by phase** (share of the day's six slots; a guide, filled only with approved scripts):
-  - Quiet: 3 how-to, 1 data explainer, 1 story, 1 forecast/track-record.
-  - Long gap (stream X): swap one how-to for a stream-X data explainer and one for an "other paths" explainer.
-  - Pre-window: 2 forecast/"am I in range", 2 how-to (readiness, 60 days), 1 story, 1 data.
-  - Round day: the triggered round post first; the rest of the day keeps its approved scripts, minus anything playful.
-  - Aftermath (48 h): invited/missed pair, one "read this round" explainer; no light or promotional posts.
-- **Hooks and tone:** picked from the phase's row in 5.2. The existing `worry_words` regex stays as a hard block on every caption
-  and script line (hurry, act now, last chance, guaranteed...). Add to it: "deadline is coming", "don't wait", "before it's gone".
-- **Slot timing:** the six Toronto slots stay (`volume.slots`). On round day the triggered post goes when the round job runs, and
-  the 45-minute draw-week gap (`draw_week_gap_minutes`) applies. In pre-window weeks, the forecast goes in the 12 PM slot (highest
-  noon attention); "while you wait" how-tos lead the 9 AM slot in quiet weeks.
-- **Learning:** after 4 weeks, compare saves/shares/watch time per phase × format from `tools/social_report.py`; shift the mix
-  within the guide above only if a format beats the others by a clear margin across at least 3 weeks. Never optimise for comments
-  driven by fear (exclude posts flagged by `worry_words` from the learning set).
-- **Approvals unchanged:** the picker only chooses among scripts Ian has approved (or approved templates). It never writes or
-  posts a new script on its own.
-
-### 5.5 What people want to see, by outcome and expectation
+### 5.3 What people want to see, by outcome and expectation
 
 Two kinds of signal decide what to show:
 
-- **Round-level signals (the machine and the site both have them):** which stream was drawn, whether a round happened when
+- **Round-level signals:** which stream was drawn, whether a round happened when
   DrawSight's weekly chance said it was likely (`week.json` chance ≥ 50%) or not, whether the cutoff rose or fell against that
   stream's previous round (`rounds.json`), whether it landed inside DrawSight's saved range (`scorecard.json`), round size vs the
   stream's recent median.
 - **Person-level signals (the site only, from `localStorage`, never sent anywhere):** the visitor's stream(s) and score, and so
   their distance to the latest cutoff and to DrawSight's next range: **close** (within 10 points either side), **far below**
-  (more than 10 under), **above** (at or over the cutoff). Social posts can't know a person, so posts branch on round-level
-  signals and speak to every group in one post ("If you were above 550...", "If you were within 10 points...").
+  (more than 10 under), **above** (at or over the cutoff). 
 
 Expectation is read from DrawSight's own saved estimate, never guessed: **expected** = the round came in a week DrawSight called
 ≥ 50% likely, or the visitor's score was inside or above the saved range; **surprised** = no round in a ≥ 50% week, a round in a
 < 50% week, or a cutoff outside the saved range.
 
-| Segment | Moment | What they want to see | Site shows | Machine posts | Picked by |
-|---|---|---|---|---|---|
-| Invited (score ≥ cutoff, their stream) | 0–48 h after their round | Confirmation, then the 60-day path | "You were above this round's cutoff" (never "you were invited": we can't know), 60-day checklist, documents, receipts | "Invited? Your 60 days" story; documents, medical, fees how-tos | Their stream drawn, score ≥ cutoff |
-| Expected an invite, missed narrowly (within 10 under) | 0–48 h after their round | Why, how close, what's next, no blame | Their gap in points, next range (with odds only if the gate passes), boosters that cover the gap | "Missed by a few points?" explainer: tie-break rule, how cutoffs move, the next estimate | Stream drawn, score 1–10 under, they were inside the saved range |
-| Far below (more than 10 under) | After any round in their stream | A realistic path, not false hope | Boosters ranked by points for their profile, other streams they may fit (Parallel lanes), track record | "Five ways to raise your score", French points, nomination explainers | Score > 10 under |
-| Surprised: cutoff jumped up | After a round with cutoff above the previous one and above the saved range | What happened, honestly | Receipt with the miss stated, round size, what changed if known | The existing surprise post; size and pool explainer | Cutoff > previous and > range high |
-| Surprised: cutoff fell | After a cutoff below the range | Excitement checked against reality | Receipt; "Lower cutoffs can follow larger rounds; the next one may not match" | Data explainer on the drop and round size, without promising repeats | Cutoff < range low |
-| Their stream not drawn, another stream was | Day of / after another stream's round | "What does this mean for me?" | Banner: "Today's round was [stream]. Your stream's last round was [date]." Their stream's gap state | "Read this round" explainer that names who it was for and who it wasn't | Round stream ≠ visitor stream |
-| No round in a week DrawSight called likely | Friday of a ≥ 50% week with no round | Frustration, rumours | "No round this week. Our estimate said it was likely; here's our record when that happens." Next week's chance | Honest "no round this week" post with the track record of such weeks; scam-safety reminder (rumour weeks bring scams) | `week.json` chance ≥ 50%, no round by Friday |
-| Long gap in their stream | Any day, stream `long`/`dormant` | Reassurance, alternatives | Stream banner with days since last round, alternatives | Stream history data explainer, "other paths" how-to | `gap_state` |
-| Close to the next range (pre-window) | Pre-window | "Am I in range?" | Strip highlights their needle vs the range; readiness list | Forecast post, "am I in range" how-to | Score within 10 of the next range, pre-window phase |
-| New to the pool / just exploring | Any | Orientation | Score check first, program finder, "how rounds work" | Which-program, read-a-round, what-a-cutoff-means how-tos | No stored profile |
+| Segment | Moment | What they want to see | Site shows | Picked by |
+|---|---|---|---|---|
+| Invited (score ≥ cutoff, their stream) | 0–48 h after their round | Confirmation, then the 60-day path | "You were above this round's cutoff" (never "you were invited": we can't know), 60-day checklist, documents, receipts | Their stream drawn, score ≥ cutoff |
+| Expected an invite, missed narrowly (within 10 under) | 0–48 h after their round | Why, how close, what's next, no blame | Their gap in points, next range (with odds only if the gate passes), boosters that cover the gap | Stream drawn, score 1–10 under, they were inside the saved range |
+| Far below (more than 10 under) | After any round in their stream | A realistic path, not false hope | Boosters ranked by points for their profile, other streams they may fit (Parallel lanes), track record | Score > 10 under |
+| Surprised: cutoff jumped up | After a round with cutoff above the previous one and above the saved range | What happened, honestly | Receipt with the miss stated, round size, what changed if known | Cutoff > previous and > range high |
+| Surprised: cutoff fell | After a cutoff below the range | Excitement checked against reality | Receipt; "Lower cutoffs can follow larger rounds; the next one may not match" | Cutoff < range low |
+| Their stream not drawn, another stream was | Day of / after another stream's round | "What does this mean for me?" | Banner: "Today's round was [stream]. Your stream's last round was [date]." Their stream's gap state | Round stream ≠ visitor stream |
+| No round in a week DrawSight called likely | Friday of a ≥ 50% week with no round | Frustration, rumours | "No round this week. Our estimate said it was likely; here's our record when that happens." Next week's chance | `week.json` chance ≥ 50%, no round by Friday |
+| Long gap in their stream | Any day, stream `long`/`dormant` | Reassurance, alternatives | Stream banner with days since last round, alternatives | `gap_state` |
+| Close to the next range (pre-window) | Pre-window | "Am I in range?" | Strip highlights their needle vs the range; readiness list | Score within 10 of the next range, pre-window phase |
+| New to the pool / just exploring | Any | Orientation | Score check first, program finder, "how rounds work" | No stored profile |
 
 Rules for this matrix:
 
 - Wording never claims to know whether someone was invited, never predicts a date, and never promises the next cutoff.
 - "Close" and "far" use IRCC's actual cutoff and DrawSight's labelled range only.
-- One post can serve several segments; it leads with the largest group (by IRCC's pool bands in `pool.json`) and keeps each
-  segment's line one sentence long.
 - Tests: add each row as a fixture in `tests/draw_phase_test.py` (segment and moment in, expected panel id and post type out).
 
-### 5.6 Using it to plan the schedule (ticket C2, behind the same flag)
-
-The matrix only helps if it shapes what gets written and when. C2 adds a planning step that turns the signals into a week's brief
-and a same-day override. **It plans; it never approves or posts.** Scripts still go to Ian a day at a time, and only approved
-scripts and approved templates post.
-
-**C2.1 Weekly plan (Sunday 6 PM Toronto)**
-- New `tools/week_plan.py`, run by a new scheduled job in a PR Ian approves. Reads `phase.json`, `week.json`, `rounds.json`,
-  `pool.json`, `scorecard.json`, the last 4 weeks of `tools/social_report.py` results, and `content/facts.json`.
-- Writes `content/plans/<monday>.json` and a readable `content/plans/<monday>.md`:
-  - **Expected phase per day** (Mon–Sun) from `week.json`'s daily chances and closed days: quiet, pre-window, likely-round days.
-  - **Per day, six slots** (9, 12, 1, 6, 8, 9 PM): format (how-to, data, forecast, story), topic, the segment it serves first
-    (from 5.5), hook style, info depth (see below), the facts it will use (fact ids), and the zone length.
-  - **Streams to watch** this week (`gap_state` long or dormant, or chance ≥ 50%) and the explainer each one gets.
-  - **Gaps in facts**: topics the plan wants but `facts.json` can't support yet (these become research tasks, never guesses).
-- The plan is the brief the script writer (Claude, or Copilot drafting for Ian) works from for the daily batch.
-
-**Info depth by segment** (what each slot goes into, within its zone):
-- *New / exploring:* one idea, defined terms, no jargon, ends with where to check.
-- *Close to cutoff:* numbers first (range, tie-break, last cutoffs with dates), what moves a few points.
-- *Far below:* the biggest levers in order of points for typical profiles, honest about time needed.
-- *Invited:* steps and documents in order, IRCC's own words for deadlines.
-- *Long-gap stream:* the history with dates, what IRCC has and hasn't said, alternatives.
-
-**Hook rules:** the hook names the segment's real question ("Missed by a few points?", "No teacher round in 15 months: why?"),
-uses a sourced number when one exists, and passes `worry_words`. No hook promises an outcome.
-
-**C2.2 Daily check (8 AM Toronto, and before each slot)**
-- Re-reads `phase.json`. If the day's phase matches the plan, nothing changes.
-- If not, it picks from the **bank of approved scripts** the best fit for the new phase (by format and segment tags in each
-  blueprint), and moves the planned script to the bank for a later day. It never edits an approved script's words.
-- Blueprints get two new optional fields for this: `"segments": ["close", "invited", ...]` and `"phases": ["quiet", ...]`.
-  `tools/blueprint.py check()` accepts them; nothing else about the blueprint changes.
-
-**C2.3 Same-day override (a round or IRCC news lands)**
-- Trigger: the existing round watch (worker cron → `round-quick.yml`) or `policy_watch.py`.
-- Order: (1) the approved triggered template (round, pool, news) posts at once, as today; (2) the next slot that day becomes the
-  "read this round" explainer if an approved one fits that stream, otherwise it stays as planned; (3) light or playful scripts
-  later that day are swapped for bank how-tos (the existing aftermath rule); (4) the next day's plan is rebuilt for the aftermath
-  phase (invited / missed pair, receipt-based explainer, and a surprise post if the cutoff fell outside the saved range).
-- Site: the banner and receipt update from the same round job; the calendar feed gets the round event.
-- If no approved script fits the new phase, the slot stays as planned or empty (rulebook: an empty slot beats a weak post), and
-  the plan logs which script type is missing so it's written for the next batch.
-
-**C2.4 Learning loop (monthly)**
-- Compare saves, shares, completion and follows per phase × format × segment. Adjust the next month's mix within ±1 slot a day
-  per format, only on a difference that holds for at least 3 weeks. Report the change in the plan's `.md` so Ian sees why.
-
-**Sample week A: a draw week** (week.json: Tue 30%, Wed 60%, Thu 40%; CEC long gap; round lands Wed 11 AM, CEC, cutoff 4 above
-the saved range)
-
-| Day | 9 AM | 12 PM | 1 PM | 6 PM | 8 PM | 9 PM |
-|---|---|---|---|---|---|---|
-| Sun (plan built) | how-to: dates that expire | forecast: next week's chances (estimate) | data: CEC's gap with dates | how-to: 60-day preview | story: preparing early | data: last 4 cutoffs |
-| Mon pre-window | how-to: read a round | forecast: "am I in range?" (CEC, French) | data: pool bands | how-to: documents to start now | story: Ravi's police certificates | how-to: scam check |
-| Tue pre-window | how-to: tie-break rule | forecast update (if numbers changed) | data: round sizes | how-to: proof of funds | story: 60 days | data: French points |
-| Wed round day | how-to (as planned) | **round template at 11 AM**, then "read this round" at noon | data: what the cutoff means vs last | **invited / missed pair** | story swapped for "missed by a few points?" | surprise post: forecast vs actual |
-| Thu aftermath | how-to: invited, your documents | data: receipt and next range | how-to: raise your score | story: Mei's 60 days | data: other streams' gaps | how-to: medical and fees |
-| Fri | how-to | forecast: next week (estimate) | data | how-to | story | data |
-
-**Sample week B: a quiet week** (week.json: all days < 30%; Education dormant; new pool snapshot Tuesday)
-
-| Day | 9 AM | 12 PM | 1 PM | 6 PM | 8 PM | 9 PM |
-|---|---|---|---|---|---|---|
-| Mon quiet | how-to: three dates | story: preparing while you wait | data: track record | how-to: scam check | how-to: five ways to raise a score | story: police certificates |
-| Tue pool snapshot | **pool template** | data: what changed in the pool (dated) | how-to: where you sit in the bands | how-to: proof of funds | story: Luc and trades | data: CEC history |
-| Wed quiet | data: Education's 15 months, alternatives | how-to: which program fits | how-to: French points | story: Yusuf and the province | data: nominee scores explained | how-to: decline vs expire |
-| Thu quiet | how-to: reference letters | forecast: next week (if ≥ 50% on Thursday, the plan switches Fri to pre-window) | data | how-to | story | data |
-| Fri quiet | how-to | data | how-to | story | how-to | data |
-
-Tests for C2: `tests/week_plan_test.py` (both sample weeks as fixtures produce the tables above; a Wednesday round triggers the
-override order; no plan ever schedules an unapproved script; every planned topic lists fact ids that exist in `facts.json`).
-
-### 5.4 Honesty tests (add with C1 and the site states)
+### 5.4 Honesty tests (add with the site states)
 
 - `tests/draw_phase_test.py`: phase detection on fixture data for each row of 5.2; per-stream gap states; holidays from `week.json`
   closed days are not counted as "gap".
@@ -472,6 +374,6 @@ override order; no plan ever schedules an unapproved script; every planned topic
 
 1. S1.3 contact page · 2. S1.5 AdSense groundwork + editorial depth · 3. S1.1 tokens · 4. S1.2 logo assets (needs Ian's file) ·
 5. S1.7 model drawer · 6. S1.4 hero strip · 7. S1.6 flags · 8. S2.1 odds gate · 9. S2.2 boosters · 10. S2.4 calendar feed ·
-11. S2.6 receipts · 12. S2.3 share cards · 13. S2.5 score pages · 14. `draw_phase.py` + site states (5.1, 5.2) · 15. C1 (flagged) · 16. C2 weekly plan and same-day override (flagged).
+11. S2.6 receipts · 12. S2.3 share cards · 13. S2.5 score pages · 14. `draw_phase.py` + site states (5.1 to 5.3).
 
 Ian reviews each PR on the Cloudflare preview build before merging. Ask him before starting Phase 3 items.
