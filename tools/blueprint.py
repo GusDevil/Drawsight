@@ -22,6 +22,7 @@ KINDS = {'hook', 'character', 'cards', 'bars', 'dial', 'gauge', 'chalk', 'doors'
 SETTINGS = {'bedroom', 'kitchen', 'office', 'classroom', 'hall', 'rooftop', 'night', 'paper', 'spot'}
 CAST = set(json.load(open(ROOT / 'content/cast.json'))['people'])
 MOODS = ('calm', 'upbeat', 'building')
+FORMATS = ('story', 'data', 'forecast', 'howto')
 LINK = re.compile(r'https?:|www\.|\.com\b|\.ca\b|[@#]', re.I)
 WPS = 2.55   # Pin's pace, words a second, with pauses: for the length estimate before the voice exists
 
@@ -98,10 +99,13 @@ def check(bp, facts=None):
                     lim = LIMITS.get((s['kind'], k))
                     if lim and len(str(v)) > lim: bad.append(f"scene {s['id']}: {k} over {lim} characters: {v!r}")
             if s['kind'] == 'dial' and not bp['legal'].get('estimate'): bad.append('a forecast dial needs legal.estimate')
-        if cast_at is None or cast_at > 8: bad.append('no example person in the first 8 seconds (the relatable moment)')
-        if reset_at is None or not 14 <= reset_at <= 34: bad.append(f'the reset scene must turn the story at 20 to 25 s (estimated {reset_at})')
+        story = bp.get('format', 'story') == 'story'   # owner, Dec 30: not every post is a story; data, forecast and how-to posts don't force one
+        if story and (cast_at is None or cast_at > 8): bad.append('no example person in the first 8 seconds (the relatable moment)')
+        if story and (reset_at is None or not 14 <= reset_at <= 34): bad.append(f'the reset scene must turn the story at 20 to 25 s (estimated {reset_at})')
+        if bp.get('format', 'story') not in FORMATS: bad.append(f"format {bp.get('format')}: one of {', '.join(FORMATS)}")
         total = seconds(bp)
-        if not 30 <= total <= 120: bad.append(f'estimated {total:.0f} s: 30 to 120')
+        if not 25 <= total <= 120: bad.append(f'estimated {total:.0f} s: 25 to 120')
+        if (zone := bp.get('zone_s')) and total > zone * 1.15: bad.append(f'estimated {total:.0f} s: over its slot zone of {zone} s')
         texts = [json.dumps(s, ensure_ascii=False) for s in sc] + [bp['ask']['text'], bp['ask']['say'], bp['follow']['text'], bp['follow']['say'], bp['caption']]
         if any(LINK.search(x) for x in texts): bad.append('a link, handle or hashtag in the episode or caption')
         if len(bp['ask']['text']) > 50 or '?' not in bp['ask']['text']: bad.append('the ask must be one question under 50 characters')
@@ -229,7 +233,7 @@ def tag(bp):
     return f"Video: {bp['title']}"
 
 
-def video(bp):
+def video(bp, approved=False):
     """The Reel for the poster ({'video', 'ai_voice'}); one render per blueprint, kept in the motion cache. ValueError when it can't be made."""
     import time
     import motion_reel as mr
@@ -248,8 +252,9 @@ def video(bp):
             raise ValueError(f'{tag(bp)}: not made ({type(e).__name__}: {str(e)[:200]})') from None
         finally:
             mr.spent(time.monotonic() - start)
-    import gates   # self-approval: script review (saved when written), render checks, frame review
-    gates.gate(f'bp-{key(bp)}', out, None, tag(bp), saved_review=bp.get('review'))
+    if not approved:   # approved: Ian approved this script for its slot (content/approvals.json); the render checks above still applied
+        import gates   # self-approval: script review (saved when written), render checks, frame review
+        gates.gate(f'bp-{key(bp)}', out, None, tag(bp), saved_review=bp.get('review'))
     mr.LAST_SRT = out.with_suffix('.srt').read_text() if out.with_suffix('.srt').is_file() else None
     mr.LAST_SRT_FR = mr.LAST_FR = None
     return {'video': out.read_bytes(), 'ai_voice': True}

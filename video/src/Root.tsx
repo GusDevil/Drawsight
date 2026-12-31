@@ -1,5 +1,6 @@
 import React from 'react';
 import {Composition} from 'remotion';
+import {SightAnchor} from './SightAnchor';
 import {WeekForecast, sample as week} from './WeekForecast';
 import {RoundResult, sample as round} from './RoundResult';
 import {GuideExplainer, sample as guide} from './GuideExplainer';
@@ -30,6 +31,7 @@ export const Root = () => (
     <Composition id="RefreshTwelve" component={RefreshTwelve} durationInFrames={Math.round(refreshSample.duration * 30)} defaultProps={refreshSample} {...common} />
     <Composition id="LetterNine" component={LetterNine} durationInFrames={Math.round(letterSample.duration * 30)} defaultProps={letterSample} {...common} />
     <Composition id="ClockSixty" component={ClockSixty} durationInFrames={Math.round(clockSample.duration * 30)} defaultProps={clockSample} {...common} />
+    <Composition id="SightAnchor" component={SightAnchor} durationInFrames={120} width={1080} height={1920} fps={30} />
     <Composition id="HeroSixty" component={HeroSixty} durationInFrames={Math.round(hero.duration * 30)} defaultProps={hero} {...common} />
   </>
 );

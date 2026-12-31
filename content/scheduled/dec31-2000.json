@@ -1,0 +1,143 @@
+{
+ "id": "dec31-2026-numbers",
+ "title": "2026 in Express Entry, by the numbers",
+ "mood": "upbeat",
+ "format": "data",
+ "zone_s": 45,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "night",
+   "words": [
+    "2026",
+    "in",
+    "45",
+    "seconds."
+   ],
+   "gold": [
+    0
+   ],
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Twenty twenty-six in Express Entry, | in forty-five seconds.",
+     "show": "2026 in Express Entry, | in 45 seconds.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "cards",
+   "title": "2026 so far",
+   "items": [
+    {
+     "label": "Rounds",
+     "line": "73, from Jan 5 to Dec 17"
+    },
+    {
+     "label": "Invitations",
+     "line": "About 168,000"
+    },
+    {
+     "label": "In 2025",
+     "line": "58 rounds, about 114,000"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Seventy-three rounds, | from January fifth to December seventeenth. | About a hundred sixty-eight thousand invitations.",
+     "show": "73 rounds, | from January 5 to December 17. | About 168,000 invitations.",
+     "pause": 0.2
+    },
+    {
+     "say": "Up from fifty-eight rounds, | and about a hundred fourteen thousand, | in twenty twenty-five.",
+     "show": "Up from 58 rounds, | and about 114,000, | in 2025.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "bars",
+   "title": "Invitations in 2026",
+   "items": [
+    {
+     "value": 69500,
+     "label": "French",
+     "sub": "14 rounds"
+    },
+    {
+     "value": 63750,
+     "label": "CEC",
+     "sub": "19 rounds"
+    },
+    {
+     "value": 13530,
+     "label": "PNP",
+     "sub": "23 rounds"
+    }
+   ],
+   "lines": [
+    {
+     "say": "French led, | with about sixty-nine thousand invitations | in fourteen rounds.",
+     "show": "French led, | with about 69,000 invitations | in 14 rounds.",
+     "pause": 0.2
+    },
+    {
+     "say": "Then the Canadian Experience Class, | about sixty-four thousand, | in nineteen rounds.",
+     "show": "Then the Canadian Experience Class, | about 64,000, | in 19 rounds.",
+     "pause": 0.2
+    },
+    {
+     "say": "The Provincial Nominee Program held the most rounds, | twenty-three, | but smaller ones: | about thirteen thousand five hundred.",
+     "show": "The Provincial Nominee Program held the most rounds, | 23, | but smaller ones: | about 13,500.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "cards",
+   "title": "What it means",
+   "items": [
+    {
+     "label": "Biggest doors",
+     "line": "French and Canadian experience"
+    },
+    {
+     "label": "2027",
+     "line": "Past rounds don't promise future ones"
+    }
+   ],
+   "lines": [
+    {
+     "say": "So French and Canadian experience | were the year's biggest doors. | Past rounds don't promise future ones.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Was 2026 your year?",
+  "say": "Was twenty twenty-six your year? | Tell us below."
+ },
+ "follow": {
+  "text": "Follow: every round of 2027, explained.",
+  "say": "Follow, | and we'll track every round | of twenty twenty-seven."
+ },
+ "caption": "2026 in Express Entry: 73 rounds and about 168,000 invitations, up from 58 rounds and about 114,000 in 2025.\nFrench led with about 69,500, then the Canadian Experience Class with about 63,750.\nThe Provincial Nominee Program held the most rounds (23), but smaller ones.",
+ "facts": [
+  {
+   "claim": "2026 and 2025 rounds",
+   "fact_id": "rounds_fields"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": false,
+  "source": "IRCC, canada.ca (rounds of invitations)"
+ }
+}
