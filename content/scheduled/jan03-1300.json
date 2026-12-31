@@ -1,0 +1,130 @@
+{
+ "id": "jan03-french-tests",
+ "title": "The two French tests IRCC accepts",
+ "mood": "upbeat",
+ "format": "howto",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "classroom",
+   "words": [
+    "Two",
+    "French",
+    "tests."
+   ],
+   "gold": [
+    1
+   ],
+   "big": "2",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Planning a French test? | Only two count.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "doors",
+   "title": "IRCC accepts",
+   "sub": "For Express Entry",
+   "items": [
+    {
+     "sign": "TEF Canada",
+     "badge": "1"
+    },
+    {
+     "sign": "TCF Canada",
+     "badge": "2"
+    }
+   ],
+   "lines": [
+    {
+     "say": "For Express Entry, I R C C accepts two: | T E F Canada, and T C F Canada.",
+     "show": "For Express Entry, IRCC accepts two: | TEF Canada, and TCF Canada.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "The",
+    "Canada",
+    "version."
+   ],
+   "gold": [
+    1
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "Note the word Canada | in both names.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "chalk",
+   "title": "Why it matters",
+   "rows": [
+    {
+     "n": "+ 50",
+     "why": "NCLC 7 all four, English CLB 5+"
+    },
+    {
+     "n": "+ 25",
+     "why": "NCLC 7 all four, English CLB 4 or less"
+    }
+   ],
+   "total": "",
+   "note": "Results under 2 years old",
+   "lines": [
+    {
+     "say": "Reach N C L C seven in all four skills, | and it can add fifty points.",
+     "show": "Reach NCLC 7 in all four skills, | and it can add 50 points.",
+     "pause": 0.3
+    },
+    {
+     "say": "And like any test, | results must be under two years old | when you create your profile, | and when you apply.",
+     "show": "And like any test, | results must be under 2 years old | when you create your profile, | and when you apply.",
+     "pause": 0.25
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "TEF or TCF: which are you taking?",
+  "say": "T E F or T C F? | Which are you taking?",
+  "show": "TEF or TCF? | Which are you taking?"
+ },
+ "follow": {
+  "text": "Follow for the points most people overlook.",
+  "say": "Follow for the points | most people overlook."
+ },
+ "caption": "Planning a French test? Only two count for Express Entry.\nWhich ones, and what reaching NCLC 7 can add.",
+ "facts": [
+  {
+   "claim": "IRCC accepts TEF Canada and TCF Canada",
+   "fact_id": "french_tests"
+  },
+  {
+   "claim": "NCLC 7 all four: +50 with English CLB 5+, +25 otherwise",
+   "fact_id": "crs_french_bonus"
+  },
+  {
+   "claim": "Language results under 2 years old",
+   "fact_id": "language_ecas"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}

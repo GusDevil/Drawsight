@@ -1,4 +1,4 @@
-# DrawSight scripts for Jan 1, 2027 (waiting for Ian's yes)
+# DrawSight scripts for Jan 1, 2027 (all six approved by Ian; 6 PM approved again in its new version)
 
 ## 9 AM: New year: three dates to check (howto, about 39 s, zone 35 s)
 
@@ -23,7 +23,7 @@
 - Ask: How many countries would you need?
 - Follow: Follow for the steps worth doing early.
 
-## 1 PM: What French adds to a CRS score (data, about 36 s, zone 35 s)
+## 1 PM: What French adds to a CRS score (data, about 37 s, zone 35 s)
 
 - Speak some French? It can add up to 50 points.
 - French at NCLC 7 in all four skills, with English at CLB 5 or higher: 50 points.
@@ -34,7 +34,7 @@
 - Ask: Which French skill is your weakest?
 - Follow: Follow for the points most people overlook.
 
-## 6 PM: Three things IRCC never does (howto, about 33 s, zone 35 s)
+## 6 PM: Three things IRCC never does (howto, about 39 s, zone 35 s)
 
 - A message says it's from IRCC. Check three things.
 - IRCC never starts a conversation on social media.
@@ -42,6 +42,7 @@
 - And never asks for payment by telephone.
 - Any one of these? It isn't IRCC.
 - So don't reply, and don't pay.
+- And warn the friends you know who are applying.
 - Ask: Ever got a message like this?
 - Follow: Follow so your news comes from official sources.
 
@@ -73,4 +74,3 @@
 - Mei makes a list tonight. 60 days goes fast.
 - Ask: What would you gather first?
 - Follow: Follow for the steps after the invitation.
-

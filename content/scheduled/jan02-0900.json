@@ -100,6 +100,11 @@
     {
      "say": "It covers school teachers, | early childhood educators, | and teacher assistants.",
      "pause": 0.3
+    },
+    {
+     "say": "Work in one of these jobs? | Twelve months of full-time work | in the past three years can count, | in Canada or abroad.",
+     "show": "Work in one of these jobs? | 12 months of full-time work | in the past 3 years can count, | in Canada or abroad.",
+     "pause": 0.3
     }
    ]
   }
@@ -121,6 +126,10 @@
   {
    "claim": "Education category NOC codes",
    "fact_id": "education_category"
+  },
+  {
+   "claim": "Education category: 12 months full-time (or equal part-time) in one listed job in past 3 years, Canada or abroad",
+   "fact_id": "ee_categories"
   }
  ],
  "legal": {

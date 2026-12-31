@@ -101,6 +101,10 @@
      "say": "Take away the six hundred, | and the last one invited | had eighty-eight points before it.",
      "show": "Take away the 600, | and the last one invited | had 88 points before it.",
      "pause": 0.3
+    },
+    {
+     "say": "So a nominee cutoff | tells you little about where you stand | without a nomination.",
+     "pause": 0.3
     }
    ]
   }

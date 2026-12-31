@@ -187,18 +187,6 @@
   },
   {
    "date": "2027-01-01",
-   "hour": 18,
-   "title": "Three things IRCC never does",
-   "approved_by": "Wainaina (Ian), owner, replying to the post that listed all six Jan 1 scripts with jan01-scripts.md attached",
-   "words": "Approve Jan 1",
-   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzW1rZPH3j758EdKWHCAE4RYJ",
-   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzW7M3fEs19bn1nJ2gFaxNZtR",
-   "at": "2026-12-31T02:53:25Z",
-   "reviewed_by": "Claude (content thread), every fact checked against content/facts.json",
-   "blueprint": "content/scheduled/jan01-1800.json"
-  },
-  {
-   "date": "2027-01-01",
    "hour": 20,
    "title": "Five ways to raise your score in 2027",
    "approved_by": "Wainaina (Ian), owner, replying to the post that listed all six Jan 1 scripts with jan01-scripts.md attached",
@@ -220,6 +208,149 @@
    "at": "2026-12-31T02:53:25Z",
    "reviewed_by": "Claude (content thread), every fact checked against content/facts.json",
    "blueprint": "content/scheduled/jan01-2100.json"
+  },
+  {
+   "date": "2027-01-01",
+   "hour": 18,
+   "title": "Three things IRCC never does",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed the Jan 1 6 PM change and the Jan 2 and Jan 3 scripts with jan02-scripts.md and jan03-scripts.md attached",
+   "words": "Approve all 13",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWVS6AkiYnVSR9jinYomeVuv",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWXsJAn1kR5ftvBxCGysHwx3",
+   "at": "2026-12-31T03:12:17Z",
+   "blueprint": "content/scheduled/jan01-1800.json"
+  },
+  {
+   "date": "2027-01-02",
+   "hour": 9,
+   "title": "Teachers: no category round in 15 months",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed the Jan 1 6 PM change and the Jan 2 and Jan 3 scripts with jan02-scripts.md and jan03-scripts.md attached",
+   "words": "Approve all 13",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWVS6AkiYnVSR9jinYomeVuv",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWXsJAn1kR5ftvBxCGysHwx3",
+   "at": "2026-12-31T03:12:17Z",
+   "blueprint": "content/scheduled/jan02-0900.json"
+  },
+  {
+   "date": "2027-01-02",
+   "hour": 12,
+   "title": "Yusuf's province got in touch",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed the Jan 1 6 PM change and the Jan 2 and Jan 3 scripts with jan02-scripts.md and jan03-scripts.md attached",
+   "words": "Approve all 13",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWVS6AkiYnVSR9jinYomeVuv",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWXsJAn1kR5ftvBxCGysHwx3",
+   "at": "2026-12-31T03:12:17Z",
+   "blueprint": "content/scheduled/jan02-1200.json"
+  },
+  {
+   "date": "2027-01-02",
+   "hour": 13,
+   "title": "Which Express Entry program fits you?",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed the Jan 1 6 PM change and the Jan 2 and Jan 3 scripts with jan02-scripts.md and jan03-scripts.md attached",
+   "words": "Approve all 13",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWVS6AkiYnVSR9jinYomeVuv",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWXsJAn1kR5ftvBxCGysHwx3",
+   "at": "2026-12-31T03:12:17Z",
+   "blueprint": "content/scheduled/jan02-1300.json"
+  },
+  {
+   "date": "2027-01-02",
+   "hour": 18,
+   "title": "Why nominee round scores look so high",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed the Jan 1 6 PM change and the Jan 2 and Jan 3 scripts with jan02-scripts.md and jan03-scripts.md attached",
+   "words": "Approve all 13",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWVS6AkiYnVSR9jinYomeVuv",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWXsJAn1kR5ftvBxCGysHwx3",
+   "at": "2026-12-31T03:12:17Z",
+   "blueprint": "content/scheduled/jan02-1800.json"
+  },
+  {
+   "date": "2027-01-02",
+   "hour": 20,
+   "title": "Can't apply in time? Declining vs. expiring",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed the Jan 1 6 PM change and the Jan 2 and Jan 3 scripts with jan02-scripts.md and jan03-scripts.md attached",
+   "words": "Approve all 13",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWVS6AkiYnVSR9jinYomeVuv",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWXsJAn1kR5ftvBxCGysHwx3",
+   "at": "2026-12-31T03:12:17Z",
+   "blueprint": "content/scheduled/jan02-2000.json"
+  },
+  {
+   "date": "2027-01-02",
+   "hour": 21,
+   "title": "Luc works in a trade. Does Skilled Trades fit?",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed the Jan 1 6 PM change and the Jan 2 and Jan 3 scripts with jan02-scripts.md and jan03-scripts.md attached",
+   "words": "Approve all 13",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWVS6AkiYnVSR9jinYomeVuv",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWXsJAn1kR5ftvBxCGysHwx3",
+   "at": "2026-12-31T03:12:17Z",
+   "blueprint": "content/scheduled/jan02-2100.json"
+  },
+  {
+   "date": "2027-01-03",
+   "hour": 9,
+   "title": "Do you need proof of funds?",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed the Jan 1 6 PM change and the Jan 2 and Jan 3 scripts with jan02-scripts.md and jan03-scripts.md attached",
+   "words": "Approve all 13",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWVS6AkiYnVSR9jinYomeVuv",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWXsJAn1kR5ftvBxCGysHwx3",
+   "at": "2026-12-31T03:12:17Z",
+   "blueprint": "content/scheduled/jan03-0900.json"
+  },
+  {
+   "date": "2027-01-03",
+   "hour": 12,
+   "title": "Aminata's year of work in Canada",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed the Jan 1 6 PM change and the Jan 2 and Jan 3 scripts with jan02-scripts.md and jan03-scripts.md attached",
+   "words": "Approve all 13",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWVS6AkiYnVSR9jinYomeVuv",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWXsJAn1kR5ftvBxCGysHwx3",
+   "at": "2026-12-31T03:12:17Z",
+   "blueprint": "content/scheduled/jan03-1200.json"
+  },
+  {
+   "date": "2027-01-03",
+   "hour": 13,
+   "title": "The two French tests IRCC accepts",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed the Jan 1 6 PM change and the Jan 2 and Jan 3 scripts with jan02-scripts.md and jan03-scripts.md attached",
+   "words": "Approve all 13",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWVS6AkiYnVSR9jinYomeVuv",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWXsJAn1kR5ftvBxCGysHwx3",
+   "at": "2026-12-31T03:12:17Z",
+   "blueprint": "content/scheduled/jan03-1300.json"
+  },
+  {
+   "date": "2027-01-03",
+   "hour": 18,
+   "title": "A police certificate is late. Now what?",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed the Jan 1 6 PM change and the Jan 2 and Jan 3 scripts with jan02-scripts.md and jan03-scripts.md attached",
+   "words": "Approve all 13",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWVS6AkiYnVSR9jinYomeVuv",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWXsJAn1kR5ftvBxCGysHwx3",
+   "at": "2026-12-31T03:12:17Z",
+   "blueprint": "content/scheduled/jan03-1800.json"
+  },
+  {
+   "date": "2027-01-03",
+   "hour": 20,
+   "title": "IRCC's 10 categories in 45 seconds",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed the Jan 1 6 PM change and the Jan 2 and Jan 3 scripts with jan02-scripts.md and jan03-scripts.md attached",
+   "words": "Approve all 13",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWVS6AkiYnVSR9jinYomeVuv",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWXsJAn1kR5ftvBxCGysHwx3",
+   "at": "2026-12-31T03:12:17Z",
+   "blueprint": "content/scheduled/jan03-2000.json"
+  },
+  {
+   "date": "2027-01-03",
+   "hour": 21,
+   "title": "Daniel has never worked in Canada",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that listed the Jan 1 6 PM change and the Jan 2 and Jan 3 scripts with jan02-scripts.md and jan03-scripts.md attached",
+   "words": "Approve all 13",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWVS6AkiYnVSR9jinYomeVuv",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWXsJAn1kR5ftvBxCGysHwx3",
+   "at": "2026-12-31T03:12:17Z",
+   "blueprint": "content/scheduled/jan03-2100.json"
   }
  ],
  "templates": {

@@ -1,0 +1,109 @@
+{
+ "id": "jan03-police-late",
+ "title": "A police certificate is late. Now what?",
+ "mood": "calm",
+ "format": "howto",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "night",
+   "words": [
+    "Still",
+    "waiting?"
+   ],
+   "gold": [
+    1
+   ],
+   "prop": "letter",
+   "lines": [
+    {
+     "say": "Your police certificate hasn't come. | Here's what I R C C allows.",
+     "show": "Your police certificate hasn't come. | Here's what IRCC allows.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "cards",
+   "title": "Upload instead",
+   "items": [
+    {
+     "label": "Letter of explanation",
+     "line": "Why it's missing"
+    },
+    {
+     "label": "Proof of effort",
+     "line": "A receipt or tracking number"
+    }
+   ],
+   "lines": [
+    {
+     "say": "You can upload a letter of explanation, | with proof you made your best effort, | like a receipt or tracking number.",
+     "pause": 0.3
+    },
+    {
+     "say": "It has to show you tried | to get it on time.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "An",
+    "officer",
+    "decides."
+   ],
+   "gold": [
+    1
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "But an officer decides.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "quote",
+   "quote": "If they're not satisfied that you made your best effort, your application may be rejected for being incomplete.",
+   "source": "IRCC, Express Entry: Police certificates",
+   "lines": [
+    {
+     "say": "If they're not satisfied, | the application may be rejected | as incomplete.",
+     "pause": 0.3
+    },
+    {
+     "say": "So request certificates early, | and keep every receipt | and tracking number.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "How long did your certificate take?",
+  "say": "How long did your certificate take? | Tell us which country, | so others can plan."
+ },
+ "follow": {
+  "text": "Follow for the steps worth doing early.",
+  "say": "Follow for the steps | worth doing early."
+ },
+ "caption": "Your police certificate hasn't come?\nWhat IRCC lets you upload instead, and the risk to know.",
+ "facts": [
+  {
+   "claim": "Letter of explanation with proof of best effort; officer decides; may be rejected as incomplete",
+   "fact_id": "police_late"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}
