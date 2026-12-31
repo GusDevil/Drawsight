@@ -8,7 +8,7 @@
   {
    "id": "s1",
    "kind": "hook",
-   "setting": "office",
+   "setting": "paper",
    "words": [
     "Read",
     "a",
@@ -66,21 +66,16 @@
   },
   {
    "id": "s2b",
-   "kind": "cards",
-   "title": "Tie-breaking rule",
-   "items": [
-    {
-     "label": "Same lowest score?",
-     "line": "Earlier profiles are invited first"
-    }
-   ],
+   "kind": "quote",
    "lines": [
     {
      "say": "If several people had four twenty-four, | the tie-breaking rule decides: | earlier profiles first.",
      "show": "If several people had 424, | the tie-breaking rule decides: | earlier profiles first.",
      "pause": 0.3
     }
-   ]
+   ],
+   "quote": "If more than one person has the lowest score, the cut-off is based on the date and time they submitted their profile.",
+   "source": "IRCC, rounds of invitations"
   },
   {
    "id": "s3",

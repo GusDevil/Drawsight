@@ -8,7 +8,7 @@
   {
    "id": "s1",
    "kind": "hook",
-   "setting": "night",
+   "setting": "rooftop",
    "words": [
     "2026",
     "in",
@@ -29,22 +29,8 @@
   },
   {
    "id": "s2",
-   "kind": "cards",
+   "kind": "chalk",
    "title": "2026 so far",
-   "items": [
-    {
-     "label": "Rounds",
-     "line": "73, from Jan 5 to Dec 17"
-    },
-    {
-     "label": "Invitations",
-     "line": "About 168,000"
-    },
-    {
-     "label": "In 2025",
-     "line": "58 rounds, about 114,000"
-    }
-   ],
    "lines": [
     {
      "say": "Seventy-three rounds, | from January fifth to December seventeenth. | About a hundred sixty-eight thousand invitations.",
@@ -56,7 +42,19 @@
      "show": "Up from 58 rounds, | and about 114,000, | in 2025.",
      "pause": 0.3
     }
-   ]
+   ],
+   "rows": [
+    {
+     "n": "73",
+     "why": "Rounds, Jan 5 to Dec 17"
+    },
+    {
+     "n": "168,000",
+     "why": "Invitations, about"
+    }
+   ],
+   "total": "",
+   "note": "2025: 58 rounds, about 114,000"
   },
   {
    "id": "s3",
