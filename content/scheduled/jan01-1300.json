@@ -92,12 +92,12 @@
    "title": "What to do with it",
    "items": [
     {
-     "label": "Check your scores",
-     "line": "Lowest of the four skills decides"
+     "label": "All four count",
+     "line": "Each French skill must reach NCLC 7"
     },
     {
-     "label": "Retest if close",
-     "line": "One skill below 7 means no bonus"
+     "label": "One below 7",
+     "line": "No French bonus points"
     }
    ],
    "lines": [

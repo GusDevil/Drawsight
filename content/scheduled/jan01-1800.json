@@ -90,17 +90,17 @@
    "title": "What to do",
    "items": [
     {
-     "label": "Don't reply or pay",
+     "label": "Don't reply",
      "line": "Even if it looks official"
     },
     {
-     "label": "Check your account",
-     "line": "Sign in yourself, not via the message"
+     "label": "Don't pay",
+     "line": "IRCC never asks by phone"
     }
    ],
    "lines": [
     {
-     "say": "Don't reply, don't pay. | Sign in to your own account to check.",
+     "say": "So don't reply, | and don't pay.",
      "pause": 0.3
     }
    ]
