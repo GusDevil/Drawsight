@@ -1,0 +1,145 @@
+{
+ "id": "jan02-yusuf-interest",
+ "title": "Yusuf's province got in touch",
+ "mood": "building",
+ "format": "story",
+ "zone_s": 45,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "office",
+   "words": [
+    "Not",
+    "a",
+    "nomination."
+   ],
+   "gold": [
+    0
+   ],
+   "prop": "phone",
+   "phone_title": "Notification of interest",
+   "lines": [
+    {
+     "say": "A province is interested in you. | That's not a nomination yet.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "character",
+   "setting": "office",
+   "cast": "yusuf",
+   "name": "Yusuf",
+   "face": "smile",
+   "prop": "phone",
+   "pin_mood": "wow",
+   "pin_pose": "point",
+   "lines": [
+    {
+     "say": "Meet Yusuf. | A province just sent him | a notification of interest.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "cards",
+   "title": "Two ways to a nomination",
+   "items": [
+    {
+     "label": "Apply to a stream",
+     "line": "If you meet its requirements"
+    },
+    {
+     "label": "Show interest",
+     "line": "In your profile; a province may reach out"
+    }
+   ],
+   "lines": [
+    {
+     "say": "There are two ways in. | Apply to a province's Express Entry stream, | or show interest in your profile.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "reset",
+   "words": [
+    "Interest",
+    "isn't",
+    "a",
+    "yes."
+   ],
+   "gold": [
+    0
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "But here's the thing. | Interest isn't a guarantee.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "clock",
+   "num": "30",
+   "label": "DAYS",
+   "note": "To accept a confirmed nomination",
+   "tone": "calm",
+   "lines": [
+    {
+     "say": "If the province confirms a nomination, | he has thirty days | to accept it in his account.",
+     "show": "If the province confirms a nomination, | he has 30 days | to accept it in his account.",
+     "pause": 0.3
+    },
+    {
+     "say": "Then I R C C adds six hundred points. | Once.",
+     "show": "Then IRCC adds 600 points. | Once.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "kind": "character",
+   "setting": "office",
+   "cast": "yusuf",
+   "name": "Yusuf",
+   "face": "determined",
+   "prop": "none",
+   "pin_mood": "proud",
+   "pin_pose": "up",
+   "lines": [
+    {
+     "say": "So Yusuf follows the province's steps, | and waits for the real thing.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Have you shown interest in a province?",
+  "say": "Have you shown interest in a province?"
+ },
+ "follow": {
+  "text": "Follow for every nominee round, the day it lands.",
+  "say": "Follow for every nominee round, | the day it lands."
+ },
+ "caption": "A province is interested in you. That's not a nomination yet.\nThe two ways in, the 30 days, and the 600 points.",
+ "facts": [
+  {
+   "claim": "Two ways: apply to a stream or show interest; a notification of interest is not a nomination; 30 days to accept; 600 points once",
+   "fact_id": "pnp_how"
+  }
+ ],
+ "legal": {
+  "example": "Yusuf",
+  "estimate": false,
+  "check": true
+ }
+}
