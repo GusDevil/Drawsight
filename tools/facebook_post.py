@@ -1282,6 +1282,7 @@ def answer_comments(page, token, posts, now):
     done, asked, texts = 0, [], {}
     for post in posts:
         if done >= MAX_REPLIES: break
+        if not post.get('id') or not post.get('created_time'): continue   # an entry the feed returned without an id (Dec 30 run): nothing to answer on
         if datetime.fromisoformat(post['created_time'][:19]) < now - timedelta(days=COMMENT_DAYS): continue
         comments = graph('GET', f"{post['id']}/comments", token, filter='toplevel', limit=50,
                          fields='id,message,is_hidden,from{id},comments.limit(25){from{id}}').get('data', [])

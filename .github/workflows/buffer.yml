@@ -25,6 +25,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
+      - uses: actions/setup-python@v7   # pinned: ubuntu-latest moved to a Python the voice (kokoro-onnx 0.4.9, <3.14) can't install on (Dec 30)
+        with:
+          python-version: '3.13'
       - run: pip install pillow==13.0.0 numpy==2.5.3
       - name: Cache the Reel music (made in code, once per mood)
         continue-on-error: true

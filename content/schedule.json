@@ -4,7 +4,8 @@
   "hour": 9,
   "episode": "letter",
   "approved": true,
-  "approval": "standing approval and review pass in content/approvals.json"
+  "approval": "standing approval and review pass in content/approvals.json",
+  "done": "posted by Ian himself on Dec 30; never post again"
  },
  {
   "date": "2026-12-30",
@@ -24,7 +25,8 @@
   "date": "2026-12-30",
   "hour": 18,
   "episode": "doors",
-  "approved": false
+  "approved": false,
+  "done": "posted by Ian himself on Dec 30; never post again"
  },
  {
   "date": "2026-12-30",
