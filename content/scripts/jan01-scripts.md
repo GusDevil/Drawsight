@@ -1,4 +1,4 @@
-# DrawSight scripts for Jan 1, 2027 (approved by Ian, except 6 PM: lines added, waiting for his yes again)
+# DrawSight scripts for Jan 1, 2027 (all six approved by Ian; 6 PM approved again in its new version)
 
 ## 9 AM: New year: three dates to check (howto, about 39 s, zone 35 s)
 

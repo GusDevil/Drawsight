@@ -1,4 +1,4 @@
-# DrawSight scripts for Jan 3, 2027 (waiting for Ian's yes)
+# DrawSight scripts for Jan 3, 2027 (approved by Ian: 'Approve all 13')
 
 ## 9 AM: Do you need proof of funds? (howto, about 37 s, zone 35 s)
 

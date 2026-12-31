@@ -1,4 +1,4 @@
-# DrawSight scripts for Jan 2, 2027 (waiting for Ian's yes)
+# DrawSight scripts for Jan 2, 2027 (approved by Ian: 'Approve all 13')
 
 ## 9 AM: Teachers: no category round in 15 months (data, about 38 s, zone 35 s)
 
