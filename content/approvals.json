@@ -351,6 +351,72 @@
    "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWXsJAn1kR5ftvBxCGysHwx3",
    "at": "2026-12-31T03:12:17Z",
    "blueprint": "content/scheduled/jan03-2100.json"
+  },
+  {
+   "date": "2027-01-04",
+   "hour": 9,
+   "title": "Invited? Start the form the same day",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that asked him to approve the forecast template and the six Jan 4 scripts",
+   "words": "Approved",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWTkcavZEzjLR3khi6fTYcFz",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzW5U7GXZaUewGYWft6ddq42F",
+   "at": "2026-12-31T15:36:03Z",
+   "blueprint": "content/scheduled/jan04-0900.json"
+  },
+  {
+   "date": "2027-01-04",
+   "hour": 12,
+   "title": "Elena's 62 French points",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that asked him to approve the forecast template and the six Jan 4 scripts",
+   "words": "Approved",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWTkcavZEzjLR3khi6fTYcFz",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzW5U7GXZaUewGYWft6ddq42F",
+   "at": "2026-12-31T15:36:03Z",
+   "blueprint": "content/scheduled/jan04-1200.json"
+  },
+  {
+   "date": "2027-01-04",
+   "hour": 13,
+   "title": "What a nomination is worth",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that asked him to approve the forecast template and the six Jan 4 scripts",
+   "words": "Approved",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWTkcavZEzjLR3khi6fTYcFz",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzW5U7GXZaUewGYWft6ddq42F",
+   "at": "2026-12-31T15:36:03Z",
+   "blueprint": "content/scheduled/jan04-1300.json"
+  },
+  {
+   "date": "2027-01-04",
+   "hour": 18,
+   "title": "Passport expiring soon? Check before you apply",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that asked him to approve the forecast template and the six Jan 4 scripts",
+   "words": "Approved",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWTkcavZEzjLR3khi6fTYcFz",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzW5U7GXZaUewGYWft6ddq42F",
+   "at": "2026-12-31T15:36:03Z",
+   "blueprint": "content/scheduled/jan04-1800.json"
+  },
+  {
+   "date": "2027-01-04",
+   "hour": 20,
+   "title": "Up to 24 points from a second language",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that asked him to approve the forecast template and the six Jan 4 scripts",
+   "words": "Approved",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWTkcavZEzjLR3khi6fTYcFz",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzW5U7GXZaUewGYWft6ddq42F",
+   "at": "2026-12-31T15:36:03Z",
+   "blueprint": "content/scheduled/jan04-2000.json"
+  },
+  {
+   "date": "2027-01-04",
+   "hour": 21,
+   "title": "Amara's reference letters",
+   "approved_by": "Wainaina (Ian), owner, replying to the post that asked him to approve the forecast template and the six Jan 4 scripts",
+   "words": "Approved",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWTkcavZEzjLR3khi6fTYcFz",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzW5U7GXZaUewGYWft6ddq42F",
+   "at": "2026-12-31T15:36:03Z",
+   "blueprint": "content/scheduled/jan04-2100.json"
   }
  ],
  "templates": {
@@ -377,6 +443,15 @@
    "at": "2026-12-30T06:03:52Z",
    "approved_as": "drawsight-bank/templates-wording.md, with the coordinator review changes to the round template (rank needed, tie-break line, check your account, the last three like it)",
    "wording": "471b1294a5f42be3"
+  },
+  "forecast": {
+   "by": "Wainaina (Ian), owner",
+   "words": "Approved",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWTkcavZEzjLR3khi6fTYcFz",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzW5U7GXZaUewGYWft6ddq42F",
+   "at": "2026-12-31T15:36:03Z",
+   "approved_as": "forecast template sample drawsight-preview-dec31/final/forecast-template-jan04-08.mp4 (next week's forecast between draw weeks and the locked draw-week forecast; cutoff ranges only for CEC and French)",
+   "wording": "6698093d51a41d4f"
   }
  },
  "api_cap": {

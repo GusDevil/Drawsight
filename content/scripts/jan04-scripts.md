@@ -1,4 +1,4 @@
-# DrawSight scripts for Jan 4, 2027 (waiting for Ian's yes)
+# DrawSight scripts for Jan 4, 2027 (approved by Ian: 'Approved', Dec 31)
 
 ## 9 AM: Invited? Start the form the same day (howto, about 36 s, zone 35 s)
 
