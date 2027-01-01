@@ -232,6 +232,7 @@
  "Construction estimators": "Estimateurs/estimatrices en construction",
  "Construction managers": "Directeurs/directrices de la construction",
  "Construction millwrights and industrial mechanics": "Mécaniciens/mécaniciennes de chantier et mécaniciens industriels/mécaniciennes industrielles",
+ "Contact": "Nous joindre",
  "Contractors and supervisors, oil and gas drilling and services": "Entrepreneurs/entrepreneuses et surveillants/surveillantes du forage et des services reliés à l'extraction de pétrole et de gaz",
  "Copy this link: {url}": "Copiez ce lien : {url}",
  "Core: you": "Facteurs de base : vous",
@@ -400,6 +401,7 @@
  "How likely a draw is to run and to invite your score, based on past draws. It is a guide, not a promise.": "La probabilité qu'une ronde ait lieu et qu'elle invite votre note, d'après les rondes passées. C'est un repère, pas une promesse.",
  "How likely: round sizes from IRCC's past healthcare rounds; weeks from IRCC's draw calendar. Not yet measured from published data: a CEC round earlier the same week, a surge of new high-scoring profiles, and French rounds taking candidates who also qualify for healthcare.": "Probabilité : tailles de ronde tirées des rondes passées d'IRCC en santé; semaines tirées du calendrier des rondes d'IRCC. Pas encore mesuré à partir des données publiées : une ronde de la CEC plus tôt la même semaine, un afflux de nouveaux profils à note élevée et des rondes en français qui invitent des candidats également admissibles à la catégorie santé.",
  "How our forecasts work": "Comment fonctionnent nos prévisions",
+ "How the models work": "Comment fonctionnent les modèles",
  "How the top of the pool has changed": "Comment le haut du bassin a évolué",
  "How to judge an estimate": "Comment juger une estimation",
  "How to read this week's forecasts": "Comment lire les prévisions de cette semaine",
@@ -443,6 +445,7 @@
  "Inside our range": "Dans notre fourchette",
  "Inside range?": "Dans la fourchette?",
  "Inside saved range": "Dans la fourchette enregistrée",
+ "Inspect the math": "Inspecter le calcul",
  "Instructors of persons with disabilities": "Instructeurs/instructrices pour personnes ayant une déficience",
  "Insurance agents and brokers": "Agents/agentes et courtiers/courtières d'assurance",
  "Invitations": "Invitations",
@@ -1106,6 +1109,5 @@
  "{years} years of Canadian work": "{years} ans de travail au Canada",
  "{year}: average miss": "{year} : écart moyen",
  "{year}: rounds": "{year} : rondes",
- "{year}: within 5": "{year} : à 5 points ou moins",
- "Contact": "Nous joindre"
+ "{year}: within 5": "{year} : à 5 points ou moins"
 }
