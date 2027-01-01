@@ -76,6 +76,23 @@ def ig_account(page, token):
 
 
 
+def ig_safe(video):
+    """The Reel re-encoded to Instagram's published spec (H.264 high 4.1, yuv420p, 30 fps, AAC 48 kHz, faststart, no extra boxes).
+    Instagram refused some renders with ProcessingFailedError that Facebook took (Dec 29-31); the original goes when ffmpeg can't run."""
+    import subprocess, tempfile
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            src, out = Path(d) / 'in.mp4', Path(d) / 'out.mp4'
+            src.write_bytes(video)
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-map', '0:v:0', '-map', '0:a:0', '-map_metadata', '-1',
+                            '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.1', '-pix_fmt', 'yuv420p', '-r', '30', '-g', '60',
+                            '-b:v', '5M', '-maxrate', '8M', '-bufsize', '10M', '-c:a', 'aac', '-ar', '48000', '-ac', '2', '-b:a', '128k',
+                            '-movflags', '+faststart', str(out)], check=True, capture_output=True, timeout=300)
+            return out.read_bytes()
+    except Exception as e:
+        print('Instagram re-encode skipped, sending the original:', repr(e)[:160]); return video
+
+
 def publish_reel(ig, token, video, caption):
     """A Reel, sent straight to Meta (resumable upload), shown in Feed and Reels."""
     c = graph('POST', f'{ig}/media', token, media_type='REELS', upload_type='resumable', caption=caption, share_to_feed='true')
@@ -183,12 +200,13 @@ def main():
             import motion_reel; motion_reel.LAST_FR = None
             cards = card()
             if isinstance(cards, dict):
-                media = publish_reel(ig, token, cards['video'], ig_caption(voiced(caption, cards)))
+                safe = ig_safe(cards['video'])   # encoded once, for the Reel and the Story
+                media = publish_reel(ig, token, safe, ig_caption(voiced(caption, cards)))
                 if motion_reel.LAST_FR:   # owner, 2026-12-29: French for Instagram without crowding the video; the Reel and caption stay English
                     try: graph('POST', f'{media}/comments', token, message=motion_reel.LAST_FR[:2200])
                     except (RuntimeError, ValueError) as e: print('French comment not posted:', e)
                 from reels import save_pack; save_pack(tag, caption, cards['video'])
-                try: publish_video_story(ig, token, cards['video']); print('Video Story posted:', tag)
+                try: publish_video_story(ig, token, safe); print('Video Story posted:', tag)
                 except (RuntimeError, ValueError) as e: print('Video Story not posted:', e)   # the Reel is out either way
             else:
                 jpegs = [to_jpeg(to_portrait(c)) for c in (cards if isinstance(cards, list) else [cards])]

@@ -105,6 +105,7 @@ jobs:
         continue-on-error: true
         run: python3 tools/policy_watch.py --news
       - name: Facebook
+        id: fb
         continue-on-error: true
         env:
           MOTION_REELS: ${{ steps.motiontools.outputs.ready }}
@@ -118,6 +119,7 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
         run: python3 tools/facebook_post.py --site site ${{ inputs.launch && '--launch' || '' }}
       - name: Instagram
+        id: ig
         continue-on-error: true
         env:
           MOTION_REELS: ${{ steps.motiontools.outputs.ready }}
@@ -190,3 +192,12 @@ jobs:
           name: cleanup-record-${{ github.run_id }}
           path: cleanup/
           retention-days: 90
+      - name: Posting check   # a failed Facebook or Instagram post turns this run red and opens a machine-alert issue (GitHub emails the owner)
+        if: always() && (steps.fb.outcome == 'failure' || steps.ig.outcome == 'failure')
+        env:
+          FB_OUTCOME: ${{ steps.fb.outcome }}
+          IG_OUTCOME: ${{ steps.ig.outcome }}
+        run: |
+          python3 -c "import os,sys; sys.path.insert(0,'tools'); from policy_watch import alert; bad=[p for p,k in (('Facebook','FB_OUTCOME'),('Instagram','IG_OUTCOME')) if os.environ[k]=='failure']; alert('posting-failed', 'Posting failed on ' + ' and '.join(bad), 'A DrawSight post did not go out on ' + ' and '.join(bad) + '. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} . Close this issue once posts go out again.')"
+          echo "::error::Posting failed: Facebook ${FB_OUTCOME}, Instagram ${IG_OUTCOME}"
+          exit 1
