@@ -222,6 +222,29 @@ function assertClosedDrawers(node, lang = 'en') {
     assert.equal(response.status, 200);
     assert.match(response.headers.get('content-type'), /^text\/calendar/);
   }
+  for (const lang of ['en', 'fr', 'hi', 'zh']) {
+    const page = lang === 'en' ? 'site/record.html' : `site/${lang}/record.html`;
+    const html = parse(fs.readFileSync(page, 'utf8'));
+    const links = elements(html, node => node.tag === 'a' && /(?:^|\/)rounds\/index\.html$/.test(node.attrs.href || ''));
+    assert.equal(links.length, 1, `${lang} track record must link to the receipts`);
+    if (lang !== 'en') {
+      assert.match(text(links[0]), /English/);
+      const translations = JSON.parse(fs.readFileSync(`i18n/${lang}/strings.json`, 'utf8'));
+      const notice = translations['This page was updated in English after it was translated. The English page has the latest information.'];
+      assert.ok(notice && !text(html).includes(notice), `${lang} track record translation must be current`);
+    }
+    const url = new URL(links[0].attrs.href, `https://test.invalid/${lang === 'en' ? '' : lang + '/'}record.html`);
+    assert.equal(url.pathname, '/rounds/index.html');
+    const response = await worker.fetch(new Request(url), {ASSETS: assets});
+    assert.equal(response.status, 200);
+    const index = parse(await response.text());
+    assert.match(text(index), /Round receipts/);
+    const receipt = elements(index, node => node.tag === 'a' && /^\/rounds\/\d+\.html$/.test(node.attrs.href || ''))[0];
+    assert.ok(receipt, 'receipt index must contain a round');
+    const detail = await worker.fetch(new Request(new URL(receipt.attrs.href, url)), {ASSETS: assets});
+    assert.equal(detail.status, 200);
+    assert.match(await detail.text(), /IRCC result/);
+  }
   const publicData = {};
   for (const name of ['week', 'forecasts', 'challenger', 'challenger_record', 'scorecard', 'rounds', 'pool']) {
     const response = await worker.fetch(new Request(`https://test.invalid/data/${name}.json`), {ASSETS: assets});
