@@ -1,0 +1,133 @@
+{
+ "id": "jan06-education-points",
+ "title": "Your education: up to 150 points",
+ "mood": "building",
+ "format": "howto",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "classroom",
+   "words": [
+    "Your",
+    "degree",
+    "counts."
+   ],
+   "gold": [
+    1
+   ],
+   "big": "150",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Your education alone | can be worth up to one hundred fifty points.",
+     "pause": 0.4,
+     "show": "Your education alone | can be worth up to 150 points."
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "chalk",
+   "title": "Education, single",
+   "rows": [
+    {
+     "n": "30",
+     "why": "High school"
+    },
+    {
+     "n": "120",
+     "why": "Bachelor's or 3-year program"
+    },
+    {
+     "n": "135",
+     "why": "Master's degree"
+    },
+    {
+     "n": "150",
+     "why": "Doctorate"
+    }
+   ],
+   "total": "",
+   "note": "IRCC's CRS criteria",
+   "lines": [
+    {
+     "say": "For a single applicant, | high school is worth thirty. | A bachelor's or three-year program, one hundred twenty.",
+     "pause": 0.3,
+     "show": "For a single applicant, | high school is worth 30. | A bachelor's or 3-year program, 120."
+    },
+    {
+     "say": "A master's, one hundred thirty-five. | A doctorate, one hundred fifty.",
+     "pause": 0.3,
+     "show": "A master's, 135. | A doctorate, 150."
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "Two",
+    "credentials?"
+   ],
+   "gold": [
+    1
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "Two or more credentials, | one of them three years or longer, | earn one hundred twenty-eight.",
+     "pause": 0.4,
+     "show": "Two or more credentials, | one of them 3 years or longer, | earn 128."
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "cards",
+   "title": "Before you count it",
+   "items": [
+    {
+     "label": "Studied abroad",
+     "line": "You need an educational credential assessment"
+    },
+    {
+     "label": "With a spouse",
+     "line": "The top is 140, not 150"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Studied outside Canada? | You'll need an educational credential assessment. | With a spouse, the top is one hundred forty.",
+     "pause": 0.3,
+     "show": "Studied outside Canada? | You'll need an educational credential assessment. | With a spouse, the top is 140."
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "What is your highest credential?",
+  "say": "What is your highest credential?"
+ },
+ "follow": {
+  "text": "Follow to see where your points come from.",
+  "say": "Follow to see | where your points come from."
+ },
+ "caption": "Your education can be worth up to 150 CRS points.\nFrom 30 for high school to 150 for a doctorate, for a single applicant under IRCC's CRS criteria.",
+ "facts": [
+  {
+   "claim": "Education points single and with spouse",
+   "fact_id": "crs_education"
+  },
+  {
+   "claim": "ECA needed for education outside Canada",
+   "fact_id": "language_ecas"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}
