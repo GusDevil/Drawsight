@@ -311,8 +311,17 @@ def hearing(audio, lines):
         model = WhisperModel('base.en', device='cpu', compute_type='int8')
     except Exception as e:
         return {'skipped': f'{type(e).__name__}: {str(e)[:120]}'}
-    segs, _ = model.transcribe(str(audio), language='en', word_timestamps=True, beam_size=5)
-    heard = [w for s in segs for w in s.words]
+    try:   # decoded here, not by faster-whisper: its own decoder calls av.open(metadata_errors=...), which newer PyAV refuses (Dec 31: every render failed)
+        import wave
+        with wave.open(str(audio)) as w:
+            sr, ch, width, raw = w.getframerate(), w.getnchannels(), w.getsampwidth(), w.readframes(w.getnframes())
+        x = np.frombuffer(raw, dtype={2: np.int16, 4: np.int32}[width]).astype(np.float32) / (2 ** (8 * width - 1))
+        x = x.reshape(-1, ch).mean(axis=1)
+        x = np.interp(np.arange(0, len(x), sr / 16000), np.arange(len(x)), x).astype(np.float32)
+        segs, _ = model.transcribe(x, language='en', word_timestamps=True, beam_size=5)
+        heard = [w for s in segs for w in s.words]
+    except Exception as e:   # the listener can't run: say so, never block the post on the checker itself
+        return {'skipped': f'{type(e).__name__}: {str(e)[:120]}'}
     norm = lambda x: re.sub(r'(?<=\b\w) (?=\w\b)', '', re.sub(r"[^\w' ]+", ' ', x.lower().replace('%', ' percent'))).split()
     want = [w for l in lines for p in l['parts'] for w in norm(p['text'])]
     got = [w for h in heard for w in norm(h.word)]
