@@ -25,7 +25,7 @@
 <link rel="icon" href="favicon.png?v=20270101" type="image/png">
 <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=202701012005">
+<link rel="stylesheet" href="assets/style.css?v=202701012019">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://expressentrydrawsight.com/#website","url":"https://expressentrydrawsight.com/","name":"DrawSight","inLanguage":"en-CA","publisher":{"@id":"https://expressentrydrawsight.com/#organization"}},{"@type":"Organization","@id":"https://expressentrydrawsight.com/#organization","name":"DrawSight","url":"https://expressentrydrawsight.com/","logo":"https://expressentrydrawsight.com/assets/app-icon-512.png","email":"contact@expressentrydrawsight.com","description":"Independent Express Entry insights: confirmed IRCC round results, forecasts and CRS tools. Not IRCC or the Government of Canada, and not immigration advice.","sameAs":["https://www.instagram.com/drawsight","https://t.me/DrawSight"]}]}
 </script>
@@ -81,9 +81,20 @@
 
       <div class="hero-side"><div class="hero-next"><span class="hero-label">Next likely draw · forecast</span>
         <strong>Provincial Nominee Program</strong><span class="hero-when">Mon Jan 4 · in 3 days</span>
-        <div class="home-stats"><div><b class="num">688</b><small>likely cutoff (593–783)</small></div><div><b class="num">90%</b><small>chance it runs</small></div></div>
-        <span class="small">Most likely size 717. <a href="forecasts.html?type=PNP">Explore every size</a></span>
-        </div><div class="hero-next hero-last"><span class="hero-label">Last draw</span>
+        <div class="home-stats"><div><b class="num">593–783</b><small>Range</small></div><div><b class="num">90%</b><small>chance it runs</small></div></div>
+        <span class="small">This is an estimate, not a guarantee.</span>
+        <span class="small">Most likely size 717.  <a href="forecasts.html?type=PNP">Explore every size</a></span>
+        <details class="inspect-math"><summary>Inspect the math</summary><div class="mtable"><div class="mhead"><span>Model, at 717 invited</span><span>Cutoff</span><span>Margin</span></div><div class="mline head">
+      <span class="mname">Size-moved last cutoff <span class="muted" style="font-weight:400">(headline)</span></span><span class="mval num">688</span><span class="mmarg num">±94.7</span>
+      <span class="hint">margin from typical miss in tests, x1.6 for the first 3 rounds after the Nov 3, 2026 rule change</span></div><div class="mline">
+      <span class="mname">Statistical model</span><span class="mval num">724.5</span><span class="mmarg num">±88</span>
+      <span class="hint">margin from saved or reconstructed forecast errors since Nov 3 (1), x1.6 for the first 3 rounds after the Nov 3, 2026 rule change</span></div><div class="mline">
+      <span class="mname">Lowest-nominee model</span><span class="mval num">734.9</span><span class="mmarg num">±77.4</span>
+      <span class="hint">margin from typical miss in tests, x1.6 for the first 3 rounds after the Nov 3, 2026 rule change; PNP rounds invite every nominee, so the cutoff is the lowest nominee&#39;s score: extreme-value model by round size. Shown beside the headline until it beats it beyond luck.</span></div><div class="mline">
+      <span class="mname">Mean of last 3</span><span class="mval num">707.3</span><span class="mmarg num">±102.9</span>
+      <span class="hint">margin from typical miss in tests, x1.6 for the first 3 rounds after the Nov 3, 2026 rule change</span></div><div class="mline">
+      <span class="mname">Experimental challenger</span><span class="mval num">707.3</span><span class="mmarg num">647.3–767.3 range</span>
+      <span class="hint">Experimental; future accuracy and range coverage are unverified.</span></div><div class="hint" style="margin-top:2px">Ranked by average absolute miss on the same live rounds and actual invitation sizes; challenger results can include estimates between saved sizes. At least three comparable rounds are needed. Unranked models follow. Results may include earlier model versions. Margins use historical errors or assumptions, not guaranteed coverage.</div><p class="hint"><a href="how.html">How the models work</a></p></div></details></div><div class="hero-next hero-last"><span class="hero-label">Last draw</span>
         <strong>Researchers (Canadian experience)</strong><span class="hero-when">Thu Dec 17 · 500 invited</span>
         <div class="home-stats"><div><b class="num">518</b><small>IRCC cutoff</small></div></div>
         <span class="small">No forecast was saved for this round.</span>
@@ -129,10 +140,10 @@
 </div>
 </section>
 </div></main>
-<script src="assets/app.js?v=202701011957" defer></script>
+<script src="assets/app.js?v=202701012019" defer></script>
 <script src="assets/odds.js?v=202701012000" defer></script>
 <script src="assets/sightline.js?v=202701012000" defer></script>
-<script src="assets/pages.js?v=202701012000" defer></script>
+<script src="assets/pages.js?v=202701012019" defer></script>
 <script src="assets/share.js?v=202612150413" defer></script>
 </body>
 </html>

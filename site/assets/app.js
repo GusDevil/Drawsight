@@ -469,6 +469,7 @@
         h += `<p>${T('The estimate has changed as the week has progressed.')}</p>`;
       }
     }
+    h += `<details class="inspect-math"><summary>${T('Inspect the math')}</summary>`;
     if (rows.length) {
       h += `<h4>${T('Forecast cutoff by round size')}</h4><p>${T('IRCC picks the size, so we forecast every likely size.')}${rows[0].p_size != null ? ' ' + T("The chance of each size comes from IRCC's own past rounds of this type.") : ''}</p>
         <div class="tbl" role="region" aria-label="${T('Data table, scroll horizontally for more columns')}" tabindex="0"><table><thead><tr><th>${T('Round size')}</th>${rows[0].p_size != null ? `<th class="r">${T('Chance of this size')}</th>` : ''}<th class="r">${T('Cutoff')}</th><th class="r">${T('Estimated range')}</th>${rows.some(r => r.main != null) ? `<th class="r">${T('Equation model')}</th>` : ''}${rows.some(r => r.sandbox != null) ? `<th class="r">${T('Pool simulation')}</th>` : ''}${rows.some(r => r.statistical != null && r.sandbox != null) ? `<th class="r">${T('Statistical model')}</th>` : ''}</tr></thead><tbody>` +
@@ -477,6 +478,7 @@
     const hm = f.models && f.models[0];
     if (hm && hm.margin != null) h += `<h4>${T('Estimated margin')}</h4><p>${T("Projected margin of the headline: <b>±{margin} points</b>, from {basis}. The tests behind it knew IRCC's actual round size, so live calls can miss by more; the track record shows live calls. Future coverage is not guaranteed.", {margin: n1(hm.margin), basis: esc(T(hm.basis))})} <a href="forecasts.html?type=${esc(e.type)}">${T('See forecast comparisons')}</a></p>`;
     else if (m && m.p80 != null) h += `<h4>${T('Estimated margin')}</h4><p>${T('Historical margin <b>±{margin} points</b> ({basis}, {n} calls).', {margin: n1(m.p80), basis: esc(m.basis ? T(m.basis) : T('tests')), n: m.n})} ${m.within5 == null ? T('Average miss {mae} points.', {mae: n1(m.mae)}) : m.n < 10 ? T('Average miss {mae} points; {k} of {n} calls within 5 points.', {mae: n1(m.mae), k: Math.round(m.within5 * m.n), n: m.n}) : T('Average miss {mae} points; {share} of calls within 5 points.', {mae: n1(m.mae), share: pct(m.within5)})} ${T("These are retrospective tests that knew IRCC's actual round size, so live calls can miss by more; the track record shows live calls. These results do not guarantee future coverage.")} <a href="forecasts.html?type=${esc(e.type)}">${T('See forecast comparisons')}</a></p>`;
+    h += `<p><a href="${link('how.html')}">${T('How the models work')}</a></p></details>`;
     h += `<p class="small muted">${T('Where a comparable forecast was saved before a round, explore it alongside the confirmed result. See the <a href="record.html">track record</a> and <a href="lookback.html">look back</a> at past weeks; retrospective backtests are labelled separately.')}</p>`;
     return h;
   }

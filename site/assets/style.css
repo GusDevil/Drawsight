@@ -660,7 +660,7 @@ html:lang(zh-Hans) body { word-break: normal; overflow-wrap: anywhere; }
 [dir="rtl"] .alert, [dir="rtl"] .scam-line { border-left: 0; border-right: 4px solid var(--alert); }
 [dir="rtl"] ul, [dir="rtl"] ol { padding-left: 0; padding-right: 22px; }
 
-.inspect-math > summary { cursor: pointer; font-weight: 600; color: var(--ink-2); padding: 6px 0; }
+.inspect-math > summary { cursor: pointer; font-weight: 600; color: var(--ink-2); padding: 6px 0; min-height: 44px; }
 .inspect-math[open] > summary { margin-bottom: 6px; }
 
 /* Home score strip (site/assets/sightline.js) */
@@ -691,3 +691,6 @@ html:lang(zh-Hans) body { word-break: normal; overflow-wrap: anywhere; }
 .sl-legend { margin: 6px 0 0; }
 .sl-note { margin: 4px 0 0; }
 @media (max-width: 600px) { .sl-tick.odd { visibility: hidden; } .sightline { padding: 12px; min-height: 390px; } }
+.hero-next .inspect-math { background: var(--surface); color: var(--ink); padding: 0 10px 6px; border-radius: var(--r); }
+.hero-next .inspect-math a { color: var(--ink); }
+.ticket.confirmed .inspect-math > summary, .ticket.confirmed .inspect-math a { color: #fff; }

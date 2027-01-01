@@ -861,6 +861,7 @@ window.DS_I18N = {"lang": "hi", "locale": "hi-IN", "dir": "ltr", "name": "हि
 "These update as you change your answers.": "जैसे-जैसे आप अपने जवाब बदलते हैं, ये अपडेट होते हैं।",
 "They cover every likely round size (IRCC picks the size), not only the 3,500 beside them. IRCC invites tied candidates whose profile was submitted before the round's tie-break time.": "ये हर संभावित राउंड आकार को शामिल करती हैं (आकार IRCC चुनता है), केवल बगल में दिए 3,500 को नहीं। IRCC बराबर स्कोर वाले उन उम्मीदवारों को निमंत्रण देता है जिनकी प्रोफ़ाइल राउंड के टाई-ब्रेक समय से पहले जमा हुई थी।",
 "This draw week": "यह ड्रॉ हफ़्ता",
+"This is an estimate, not a guarantee.": "यह एक अनुमान है, गारंटी नहीं।",
 "This is an experimental estimate, not a fact or an IRCC announcement. It uses previous cutoffs to explore a possible outcome; actual results may differ. It is not immigration advice.": "यह एक प्रयोगात्मक अनुमान है, कोई तथ्य या IRCC की घोषणा नहीं। यह किसी संभावित नतीजे को समझने के लिए पिछले कटऑफ़ का इस्तेमाल करता है; असली नतीजे अलग हो सकते हैं। यह इमिग्रेशन सलाह नहीं है।",
 "This is not one of the expected draw weeks, so no chances were saved for it. Since {date}, {n} of {weeks} such in-between weeks had at least one round.": "यह अपेक्षित ड्रॉ हफ़्तों में से एक नहीं है, इसलिए इसके लिए कोई संभावना सेव नहीं की गई। {date} से, ऐसे {weeks} बीच के हफ़्तों में से {n} में कम से कम एक राउंड हुआ।",
 "This is our estimate, not an IRCC decision. We update it after every draw.": "यह हमारा अनुमान है, IRCC का फ़ैसला नहीं। हम इसे हर ड्रॉ के बाद अपडेट करते हैं।",
