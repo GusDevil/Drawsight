@@ -1338,7 +1338,7 @@ def reel_live(video_id, token, tries=36, wait=5, get=None, sleep=time.sleep):
         except RuntimeError as e:   # a failed status check never stops the other posts; the description keeps the link
             print('Reel status check failed:', e); return False
         if (st.get('publishing_phase') or {}).get('status') == 'complete' or st.get('video_status') == 'published': return True
-        if st.get('video_status') == 'error' or 'error' in (st.get('processing_phase') or {}): return False
+        if st.get('video_status') == 'error' or 'error' in (st.get('processing_phase') or {}): return None   # None: Facebook refused it (not just slow)
         sleep(wait)
     return False
 
@@ -1446,7 +1446,9 @@ def main():
         targets = [post.get('post_id') or post['id']]
         reel = isinstance(cards, dict)
         if reel:   # a Reel takes comments only once Facebook has published it: its post, then the video itself
-            targets = list(dict.fromkeys(targets + [post['video']])) if reel_live(post['video'], token) else []
+            live = reel_live(post['video'], token)
+            if live is None: print(f'Facebook could not process the Reel: {tag}'); failed += 1   # counted, so the run's posting check raises an alert
+            targets = list(dict.fromkeys(targets + [post['video']])) if live else []
         if not link_comment(targets, msg, token) and reel:   # no comment: the link goes in the Reel's text instead
             try:
                 graph('POST', post['video'], token, description=reel_description(voiced(caption, cards), msg)); print("Link added to the Reel's text instead.")
