@@ -126,7 +126,8 @@ async function cards(request, env, path, keys = githubJwks) {
   const body = await readCapped(request, key.endsWith('.mp4') ? MAX_REEL_BYTES : MAX_CARD_BYTES);
   if (!body) return new Response('Too large', {status: 413});
   if (key.endsWith('.mp4')) {   // an MP4 Reel: 'ftyp' box at byte 4
-    if (body.length < 12 || String.fromCharCode(...body.slice(4, 8)) !== 'ftyp') {
+    const box = body.length >= 4 ? new DataView(body.buffer, body.byteOffset, 4).getUint32(0) : 0;   // the ftyp box's own size
+    if (body.length < 16 || String.fromCharCode(...body.slice(4, 8)) !== 'ftyp' || box < 16 || box > body.length) {
       return new Response('An MP4 video is required', {status: 400});
     }
     await env.CARDS.put(key, body, {httpMetadata: {contentType: 'video/mp4'}});
