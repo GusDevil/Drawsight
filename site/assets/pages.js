@@ -359,12 +359,12 @@
     if (m.low != null && m.high != null) return T('{low}–{high} range', {low: n1(m.low), high: n1(m.high)});
     return T('not available');
   }
-  function modelTable(f, typeId, context) {
+  function modelTable(f, typeId, context, extra = '') {
     const ms = rankedForecastModels(f, typeId, context);
-    if (!ms.length) return '';
+    if (!ms.length) return extra ? `<details class="inspect-math"><summary>${T('Inspect the math')}</summary>${extra}<p><a href="${link('how.html')}">${T('How the models work')}</a></p></details>` : '';
     return `<details class="inspect-math"><summary>${T('Inspect the math')}</summary><div class="mtable"><div class="mhead"><span>${T('Model, at {size} invited', {size: n0(f.models_size || (mostLikelyRow(f.rows || [], f.typical_size) || {}).size)})}</span><span>${T('Cutoff')}</span><span>${T('Margin')}</span></div>` + ms.map(m => `<div class="mline${m.headline ? ' head' : ''}">
       <span class="mname">${esc(T(m.family))}${m.headline ? ' <span class="muted" style="font-weight:400">' + T('(headline)') + '</span>' : ''}</span><span class="mval num">${m.value == null ? '—' : n1(m.value)}</span><span class="mmarg num">${esc(modelMargin(m))}</span>
-      <span class="hint">${esc([modelConfidence(m), m.basis ? T('margin from {basis}', {basis: T(m.basis)}) : '', m.note ? T(m.note) : ''].filter(Boolean).join('; '))}</span></div>`).join('') + `<div class="hint" style="margin-top:2px">${T('Ranked by average absolute miss on the same live rounds and actual invitation sizes; challenger results can include estimates between saved sizes. At least three comparable rounds are needed. Unranked models follow. Results may include earlier model versions. Margins use historical errors or assumptions, not guaranteed coverage.')}</div><p class="hint"><a href="how.html">${T('How the models work')}</a></p></div></details>`;
+      <span class="hint">${esc([modelConfidence(m), m.basis ? T('margin from {basis}', {basis: T(m.basis)}) : '', m.note ? T(m.note) : ''].filter(Boolean).join('; '))}</span></div>`).join('') + `<div class="hint" style="margin-top:2px">${T('Ranked by average absolute miss on the same live rounds and actual invitation sizes; challenger results can include estimates between saved sizes. At least three comparable rounds are needed. Unranked models follow. Results may include earlier model versions. Margins use historical errors or assumptions, not guaranteed coverage.')}</div>${extra}<p class="hint"><a href="${link('how.html')}">${T('How the models work')}</a></p></div></details>`;
   }
   P.modelTable = modelTable;
   function modelsBeside(e, context) { return modelTable(e.forecast, e.type, context); }
@@ -440,11 +440,12 @@
         : (x.ours && x.ours.conditional_scenario === false ? `<div class="mline"><span class="mname">${T('Main model')}</span><span class="mval num">${n1(x.ours.forecast)}</span><span class="mmarg num">${x.ours.low != null ? '±' + n1((x.ours.high - x.ours.low) / 2) : ''}</span><span class="mmiss num">${sameForecastSize(x.ours.size_used, x.size) ? `${x.ours.error > 0 ? '+' : ''}${n1(x.ours.error)}` : T('Not comparable')}</span><span class="hint">${T('saved {date}', {date: esc(fmtDate(String(x.ours.made_at).slice(0, 10)))})}${x.ours.size_used && !sameForecastSize(x.ours.size_used, x.size) ? T('; forecast for {size} invited', {size: n0(+x.ours.size_used)}) : ''}</span></div>` : '');
       return `<div class="vsrow"><div><b>#${x.n} ${esc(typeName(x.type))}</b><div class="hint">${T('{date}, {size} invited', {date: esc(fmtDate(x.date, 'day')) + (opts.year ? ', ' + D(x.date).getUTCFullYear() : ''), size: n0(x.size)})}</div></div>
         <div class="vsact"><span class="muted small">${T('IRCC actual')}</span><div class="act-num num">${x.cutoff}</div></div>
-        <div>${lines ? `<div class="mhead"><span>${T('Models from pre-round forecasts')}</span><span>${T('Cutoff')}</span><span>${T('Margin')}</span><span>${T('Miss')}</span></div>${lines}` : '<span class="muted small">' + T('No comparable forecast available for this round.') + '</span>'}
+        ${opts.inspect ? `<details class="inspect-math"><summary>${T('Inspect the math')}</summary>` : '<div>'}${lines ? `<div class="mhead"><span>${T('Models from pre-round forecasts')}</span><span>${T('Cutoff')}</span><span>${T('Margin')}</span><span>${T('Miss')}</span></div>${lines}` : '<span class="muted small">' + T('No comparable forecast available for this round.') + '</span>'}
           ${experimentalLine}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${all.length ? `<button class="btn quiet small-btn" data-toggle="${id}" aria-expanded="false" aria-controls="${id}">${T('All {n} saved forecasts', {n: all.length})}</button>` : ''}<a class="btn quiet small-btn" href="forecasts.html?type=${esc(x.type)}">${T('All {type} projections', {type: esc(typeName(x.type))})}</a></div>
-          ${all.length ? `<div id="${id}" hidden class="small" style="margin-top:6px"><div class="tbl" role="region" aria-label="${T('Data table, scroll horizontally for more columns')}" tabindex="0"><table><thead><tr><th>${T('Model')}</th><th>${T('Saved')}</th><th class="r">${T('For size')}</th><th class="r">${T('Cutoff')}</th><th class="r">${T('Saved margin')}</th><th class="r">${T('Miss')}</th></tr></thead><tbody>${all.map(m => `<tr><td>${esc(T(m.family === 'Other saved model' ? m.label : m.family))}${m.conditional_scenario === true ? T(' (scenario selected using later events)') : m.conditional_scenario == null ? T(' (scenario status unknown)') : ''}</td><td>${esc(String(m.made_at).replace('T', ' '))}</td><td class="r num">${m.size_used === 'any' ? T('any') : n0(+m.size_used)}</td><td class="r num">${n1(m.forecast)}</td><td class="r num">${m.margin != null ? '±' + n1(m.margin) : T('not saved')}</td><td class="r num">${m.conditional_scenario === false && sameForecastSize(m.size_used, x.size) ? `${m.error > 0 ? '+' : ''}${n1(m.error)}` : T('Not comparable')}</td></tr>`).join('')}</tbody></table></div><p class="hint">${T("Each source's latest forecast saved before the round is shown at its saved size. A different size or scenario selected using later events is not a comparable miss.")}</p></div>` : ''}</div></div>`;
+          ${all.length ? `<div id="${id}" hidden class="small" style="margin-top:6px"><div class="tbl" role="region" aria-label="${T('Data table, scroll horizontally for more columns')}" tabindex="0"><table><thead><tr><th>${T('Model')}</th><th>${T('Saved')}</th><th class="r">${T('For size')}</th><th class="r">${T('Cutoff')}</th><th class="r">${T('Saved margin')}</th><th class="r">${T('Miss')}</th></tr></thead><tbody>${all.map(m => `<tr><td>${esc(T(m.family === 'Other saved model' ? m.label : m.family))}${m.conditional_scenario === true ? T(' (scenario selected using later events)') : m.conditional_scenario == null ? T(' (scenario status unknown)') : ''}</td><td>${esc(String(m.made_at).replace('T', ' '))}</td><td class="r num">${m.size_used === 'any' ? T('any') : n0(+m.size_used)}</td><td class="r num">${n1(m.forecast)}</td><td class="r num">${m.margin != null ? '±' + n1(m.margin) : T('not saved')}</td><td class="r num">${m.conditional_scenario === false && sameForecastSize(m.size_used, x.size) ? `${m.error > 0 ? '+' : ''}${n1(m.error)}` : T('Not comparable')}</td></tr>`).join('')}</tbody></table></div><p class="hint">${T("Each source's latest forecast saved before the round is shown at its saved size. A different size or scenario selected using later events is not a comparable miss.")}</p></div>` : ''}${opts.inspect ? `<p><a href="${link('how.html')}">${T('How the models work')}</a></p></details>` : '</div>'}</div>`;
     }).join('');
-    return `<div class="vs-list">${rows}</div><p class="small muted">${T("Cutoffs use IRCC's actual round size. Values may be estimated between or extended beyond saved sizes; averages may be reconstructed after the round. These estimates are not proof of prospective accuracy. Margins can use these reconstructed errors, historical tests, or assumptions; future coverage is not guaranteed. Miss = estimate minus IRCC's cutoff.")}</p>${hasSim ? simNote(true) : ''}`;
+    const note = `<p class="small muted">${T("Cutoffs use IRCC's actual round size. Values may be estimated between or extended beyond saved sizes; averages may be reconstructed after the round. These estimates are not proof of prospective accuracy. Margins can use these reconstructed errors, historical tests, or assumptions; future coverage is not guaranteed. Miss = estimate minus IRCC's cutoff.")}</p>${hasSim ? simNote(true) : ''}`;
+    return `<div class="vs-list">${rows}</div>${opts.inspect ? `<details class="inspect-math"><summary>${T('Inspect the math')}</summary>${note}<p><a href="${link('how.html')}">${T('How the models work')}</a></p></details>` : note}`;
   }
   P.sideBySide = sideBySide;
 
@@ -455,15 +456,14 @@
   function forecastTicket(e, context) {
     const f = e.forecast || {}; const rows = f.rows || [];
     const top = mostLikelyRow(rows, f.typical_size);
-    const ms = rankedForecastModels(f, e.type, context);
     return `<div class="ticket forecast"><div class="t-type">${T('{type}?', {type: esc(typeName(e.type))})}</div>
-      <div class="t-cut num">${top ? n0(top.cutoff) : '—'}</div>
-      <div class="t-sub num">${top ? T('{p} chance, likely {low}–{high}', {p: pct(e.p_now), low: top.low, high: top.high}) : T('{p} chance', {p: pct(e.p_now)})}${f.models_size ? '<br>' + T('at {size} invited', {size: n0(f.models_size)}) : ''}${top && f.values_for ? '<br>' + T('cutoff computed for {date}', {date: esc(fmtDate(f.values_for))}) : ''}</div>
-      ${ms.map(m => `<div class="t-vs num">${T('{model} {value}; margin {margin}', {model: esc(SHORT[m.family] || T(m.family)), value: m.value == null ? T('unavailable') : n1(m.value), margin: esc(modelMargin(m))})}${modelConfidence(m) ? `<br>${esc(modelConfidence(m))}` : ''}${m.note ? `<br>${esc(T(m.note))}` : ''}</div>`).join('')}</div>`;
+      <div class="t-cut num">${top ? `${n0(top.low)}–${n0(top.high)}` : '—'}</div>
+      <div class="t-sub">${T('{p} chance', {p: pct(e.p_now)})}${f.models_size ? '<br>' + T('at {size} invited', {size: n0(f.models_size)}) : ''}${top && f.values_for ? '<br>' + T('cutoff computed for {date}', {date: esc(fmtDate(f.values_for))}) : ''}<br>${T('This is an estimate, not a guarantee.')}</div>
+      ${modelTable(f, e.type, context)}</div>`;
   }
   function confirmedTicket(x) {
     return `<div class="ticket confirmed"><div class="t-type">${esc(typeName(x.type))}</div><div class="t-cut num">${x.cutoff}</div><div class="t-sub num">${T('#{n}, {size} invited', {n: x.n, size: n0(x.size)})}</div>
-      ${(x.matched || []).filter(m => m.conditional_scenario === false).map(m => `<div class="t-vs num">${esc(SHORT[m.family] || T(m.family))}${m.baseline ? T(' (no-change baseline)') : ''} ${n1(m.value)}${m.margin != null ? ` ±${n1(m.margin)}` : ''}${T(', miss {miss}', {miss: (m.error > 0 ? '+' : '') + n1(m.error)})}${m.in_margin === true ? ' ✓' : m.in_margin === false ? ' ✗' : ''}</div>`).join('')}</div>`;
+      ${(x.matched || []).some(m => m.conditional_scenario === false) ? `<details class="inspect-math"><summary>${T('Inspect the math')}</summary>${(x.matched || []).filter(m => m.conditional_scenario === false).map(m => `<div class="t-vs num">${esc(SHORT[m.family] || T(m.family))}${m.baseline ? T(' (no-change baseline)') : ''} ${n1(m.value)}${m.margin != null ? ` ±${n1(m.margin)}` : ''}${T(', miss {miss}', {miss: (m.error > 0 ? '+' : '') + n1(m.error)})}${m.in_margin === true ? ' ✓' : m.in_margin === false ? ' ✗' : ''}</div>`).join('')}<p><a href="${link('how.html')}">${T('How the models work')}</a></p></details>` : ''}</div>`;
   }
   // one Monday-to-Friday strip; forecasts go on their likely day when the calendar gives one, the rest are listed under it
   function weekStrip(wk, today, opts) {
@@ -537,13 +537,14 @@
     <dt>${T('Round or draw')}</dt><dd>${T('One batch of invitations. IRCC runs several types, such as all programs, CEC, French, or healthcare.')}</dd>
     <dt>${T('"Chance"')}</dt><dd>${T('How likely a draw is to run and to invite your score, based on past draws. It is a guide, not a promise.')}</dd></dl></details>`;
 
-  function heroHtml(w, today, recent, rounds) {
+  function heroHtml(w, today, recent, rounds, context) {
     const y = you(); const cands = nextDrawCandidates(w, today); const nx = cands[0];
     const nextCard = nx ? `<div class="hero-next"><span class="hero-label">${T('Next likely draw · forecast')}</span>
         <strong>${esc(typeName(nx.e.type))}</strong><span class="hero-when">${esc(fmtDate(nx.date, 'day'))} · ${esc(countdown(nx.date, today))}</span>
-        <div class="home-stats"><div><b class="num">${n0(nx.top.cutoff)}</b><small>${nx.f.values_for ? T('likely cutoff ({low}–{high}), computed for {date}', {low: nx.top.low, high: nx.top.high, date: esc(fmtDate(nx.f.values_for))}) : T('likely cutoff ({low}–{high})', {low: nx.top.low, high: nx.top.high})}</small></div><div><b class="num">${pct(nx.e.p_now)}</b><small>${T('chance it runs')}</small></div></div>
-        <span class="small">${T('Most likely size {size}.', {size: n0(nx.top.size)})} <a href="forecasts.html?type=${esc(nx.e.type)}">${T('Explore every size')}</a></span>
-        ${y != null ? `<span class="hero-you">${T('Your {score}: <b>{p}</b> chance if it runs', {score: y, p: pct(chanceIfRuns(nx.e, y))})}</span>` : ''}</div>`
+        <div class="home-stats"><div><b class="num">${n0(nx.top.low)}–${n0(nx.top.high)}</b><small>${T('Range')}</small></div><div><b class="num">${pct(nx.e.p_now)}</b><small>${T('chance it runs')}</small></div></div>
+        <span class="small">${T('This is an estimate, not a guarantee.')}</span>
+        <span class="small">${T('Most likely size {size}.', {size: n0(nx.top.size)})} ${nx.f.values_for ? T('cutoff computed for {date}', {date: esc(fmtDate(nx.f.values_for))}) : ''} <a href="forecasts.html?type=${esc(nx.e.type)}">${T('Explore every size')}</a></span>
+        ${y != null ? `<span class="hero-you">${T('Your {score}: <b>{p}</b> chance if it runs', {score: y, p: pct(chanceIfRuns(nx.e, y))})}</span>` : ''}${modelTable(nx.f, nx.e.type, context)}</div>`
       : `<div class="hero-next"><span class="hero-label">${T('Next likely draw · forecast')}</span><strong>${T('No draw forecast yet')}</strong><span class="small">${T("Check back after IRCC's next announcement.")}</span></div>`;
     const chances = y != null ? cands.slice(0, 5).map(c => { const p = chanceIfRuns(c.e, y); const el = eligibleFor(c.e.type);
       return `<li><span>${esc(typeName(c.e.type))} <small class="muted">${c.f.values_for ? T('{date}, cutoff computed for {cdate}', {date: esc(fmtDate(c.date, 'day')), cdate: esc(fmtDate(c.f.values_for))}) : esc(fmtDate(c.date, 'day'))}</small></span><span class="num">${el === false ? `<span class="muted">${T('not eligible')}</span>` : pct(p)}</span></li>`; }).join('') : '';
@@ -614,11 +615,9 @@
     const catOrder = ['PNP', 'CEC', 'French', 'Healthcare', 'Physicians', 'SeniorManagers', 'STEM', 'Trades', 'Education', 'Transport', 'Military'];
     const catTypes = [...new Set(cands.map(c => c.e.type).concat(catOrder))].filter(t => fcTypes[t] && fcTypes[t].next && (fcTypes[t].next.rows || []).length);
     const fc = cands.slice(0, 4).map(c => {
-      const ms = rankedForecastModels(c.e.forecast, c.e.type, context).slice(0, 3);
-      const lines = ms.length ? `<div class="g-models"><div class="gm-head gm4"><span>${T('Model')}</span><span>${T('Cutoff')}</span><span>${T('Margin')}</span><span>${T('Range')}</span></div>${ms.map(m => `<div class="gm-line gm4"><span>${esc(T(m.family))}</span><span class="num">${m.value == null ? '—' : n1(m.value)}</span><span class="num">${m.margin != null ? '±' + n1(m.margin) : '—'}</span><span class="num">${m.margin != null && m.value != null ? n0(m.value - m.margin) + '–' + n0(m.value + m.margin) : (m.low != null ? n0(m.low) + '–' + n0(m.high) : '—')}</span></div>`).join('')}</div>` : '';
       return `<li class="g-item"><a class="g-res" href="forecasts.html?type=${esc(c.e.type)}" aria-label="${T('{type} forecasts', {type: esc(typeName(c.e.type))})}"><span class="g-top"><span class="g-name"><i class="dot"></i>${esc(typeName(c.e.type))}</span><span class="badge near">${T('{p} chance', {p: pct(c.e.p_now)})}</span></span>
         <span class="g-meta muted">${esc(fmtDate(c.date, 'day'))} · ${T('most likely size {size}', {size: n0(c.top.size)})}</span>
-        <span class="g-nums"><span><small>${T('Likely cutoff')}</small><b class="num">${n0(c.top.cutoff)}</b></span><span><small>${T('Range')}</small><b class="num">${c.top.low}–${c.top.high}</b></span>${y != null ? `<span><small>${T('Your {score}', {score: y})}</small><b class="num">${eligibleFor(c.e.type) === false ? T('n/a') : pct(chanceIfRuns(c.e, y))}</b></span>` : ''}</span>${lines}<span class="g-go">${T('Open {type} →', {type: esc(typeName(c.e.type))})}</span></a></li>`;
+        <span class="g-nums"><span><small>${T('Range')}</small><b class="num">${c.top.low}–${c.top.high}</b></span>${y != null ? `<span><small>${T('Your {score}', {score: y})}</small><b class="num">${eligibleFor(c.e.type) === false ? T('n/a') : pct(chanceIfRuns(c.e, y))}</b></span>` : ''}</span><span class="small muted">${T('This is an estimate, not a guarantee.')}</span><span class="g-go">${T('Open {type} →', {type: esc(typeName(c.e.type))})}</span></a>${modelTable(c.e.forecast, c.e.type, context)}</li>`;
     }).join('');
     const calcPart = `<section class="g-part g-part-calc" aria-labelledby="g-calc-h"><h2 id="g-calc-h">${T('CRS calculator')}</h2><p class="small muted">${y != null ? T('Your saved score is <b>{score}</b>.', {score: y}) : T('Find your score in a few minutes.')}</p><ul class="g-list"><li><span>${T("Score your profile with IRCC's current points grid")}</span></li><li><span>${T('See what would raise it most')}</span></li><li><span>${T('Check which draws you can be invited in')}</span></li></ul><a class="btn primary" href="calculator.html">${y != null ? T('Update my score') : T('Calculate my score')}</a></section>`;
     const chancesPart = `<section class="g-part g-part-calc hero-chances" aria-labelledby="g-ch-h"><h2 id="g-ch-h">${T('Your chance if each round runs')}</h2><ul>${cands.slice(0, 5).map(c => `<li><span>${esc(typeName(c.e.type))} <small class="muted">${esc(fmtDate(c.date, 'day'))}</small></span><span class="num">${eligibleFor(c.e.type) === false ? `<span class="muted">${T('not eligible')}</span>` : pct(chanceIfRuns(c.e, y))}</span></li>`).join('')}</ul><a class="small" href="#draw-week">${T('See every category →')}</a></section>`;
@@ -638,10 +637,37 @@
   }
 
   // ---------- HOME ----------
+  function sightlineStrip(fc, pool, w, today, y) {
+    if (!window.Sightline || !fc || !pool || !pool.latest) return null;
+    const model = window.Sightline.build({forecasts: fc, pool, typeName});
+    if (!model.streams.length || !model.bands.length) return null;
+    const top = nextDrawCandidates(w, today)[0];
+    const type = (model.streams.find(s => top && s.type === top.e.type) || model.streams[0]).type;
+    const labels = {
+      heading: T('Where does your score sit?'), streams: T('Stream'), more: T('More streams'), score: T('Your CRS score'), placeholder: T('e.g. 470'),
+      slider: T('Your CRS score: use the arrow keys to move 1 point, Page Up and Page Down to move 10'),
+      range: T("DrawSight's estimate for the next {stream} round: cutoff {low}–{high}, most likely {cutoff}."),
+      rangeDated: T("DrawSight's estimate for the next {stream} round, expected {date}: cutoff {low}–{high}, most likely {cutoff}."),
+      date: d => fmtDate(d, 'y'),
+      bandTitle: T('{band}: {n} candidates'),
+      bars: T("Bars show IRCC's published number of candidates in each score band as of {date}, {total} in total, all streams together."),
+      none: T('No score entered'),
+      inside: T("Your score {score}, inside DrawSight's estimated range"),
+      aboveOne: T("Your score {score}, 1 point above the top of DrawSight's estimated range"),
+      aboveMany: T("Your score {score}, {n} points above the top of DrawSight's estimated range"),
+      belowOne: T("Your score {score}, 1 point below the bottom of DrawSight's estimated range"),
+      belowMany: T("Your score {score}, {n} points below the bottom of DrawSight's estimated range"),
+      bandNote: T("Green bars: IRCC's pool bands, with IRCC's own edges. The shaded block is DrawSight's range; the line is its most likely cutoff."),
+      note: T('Estimates, not IRCC results or immigration advice. DrawSight is independent of IRCC.'),
+      noteLink: T('Read the full explanation')
+    };
+    const state = {type, score: y};
+    return {model, state, labels, html: window.Sightline.html(model, state, labels, {esc, n0})};
+  }
   P.home = async function () {
-    const [w, fc, challengerRecord, challenger, sc, rounds] = await Promise.all([
+    const [w, fc, challengerRecord, challenger, sc, rounds, pool] = await Promise.all([
       data('week'), data('forecasts'), data('challenger_record').catch(() => null),
-      data('challenger').catch(() => null), data('scorecard').catch(() => null), data('rounds')
+      data('challenger').catch(() => null), data('scorecard').catch(() => null), data('rounds'), data('pool').catch(() => null)
     ]);
     const challengerRounds = challengerRecord && Array.isArray(challengerRecord.rounds) ? challengerRecord.rounds : [];
     const modelContext = {forecasts: fc, challenger, challengerRecord, scorecard: sc};
@@ -671,19 +697,21 @@
     const nextBlock = next ? `<span id="next-week"></span><h2>${today >= next.monday ? T('Expected draw week: {range}', {range: esc(fmtRange(next.monday, next.friday))}) : T('Next expected draw week: {range}', {range: esc(fmtRange(next.monday, next.friday))})}</h2>${lockNote(next)}${closedNote(next)}
       <p class="muted">${next.call_made_at ? T('Early call, saved {date}.', {date: esc(fmtDate(String(next.call_made_at).slice(0, 10), 'y'))}) : T('Early call.')} ${T('These are estimates, not an IRCC schedule; draws can happen in other weeks.')}${w.today !== today ? ' ' + T('The view has not yet been updated today.') : ''}</p>
       <section class="week" aria-label="${T('Next expected draw week, day by day')}">${weekStrip(Object.assign({happened: [], in_progress: false}, next), today, {minP: 0.10, anyMin: 0.10, context: modelContext})}
-        <div class="legend"><span><span class="key f"></span>${T("Forecast, with each model's projection and margin")}</span></div></section>
+        <div class="legend"><span><span class="key f"></span>${T('Forecast')}</span></div></section>
       <h3>${T('Details for the expected week')}</h3>
       <div class="rows" id="next">${nextMain.map((e, i) => forecastRow(e, null, fc.healthcare, 'n' + i, T('in this expected week'), modelContext)).join('')}</div>
       ${nextLow.length ? `<p class="small muted" style="margin-top:10px">${T('Less likely that week (under 10% each): {list}.', {list: nextLow.map(e => `${esc(typeName(e.type))} ${pct(e.p_now)}`).join(', ')})}</p>` : ''}`
       : `<h2>${T('Next expected draw week')}</h2><p class="muted">${T('An upcoming week forecast is not currently available.')}</p>`;
     const main = $('#main');
+    const strip = sightlineStrip(fc, pool, w, today, y);
     const intro = `
         <div class="home-heading">
           <p class="eyebrow">${T('Independent Express Entry insights')}</p>
           <h1>${T('Express Entry draws, forecasts and your CRS score')}</h1>
           <p class="lede">${T('Follow confirmed IRCC results, explore estimated cutoffs and see where your score stands.')}</p>
         </div>
-        ${heroHtml(w, today, recent, rounds)}`;
+        ${strip ? strip.html : ''}
+        ${heroHtml(w, today, recent, rounds, modelContext)}`;
     const live = `
         <nav class="jump" aria-label="${T('Jump to')}"><a href="#forecast-overview">${T('Forecasts')}</a><a href="#hero-score">${T('Check your score')}</a><a href="#draw-week">${T('Draw week')}</a>${wk.happened.length ? `<a href="#last-results">${T('Last draw results')}</a>` : ''}${next ? `<a href="#next-week">${T('Next week')}</a>` : ''}<a href="#data-h">${T('Explore the data')}</a></nav>
         ${glanceHtml(w, today, rounds, recent, modelContext)}
@@ -712,9 +740,9 @@
         ${unlikely.length ? `<p class="small muted" style="margin-top:10px">${T('Less likely this week (under 5% each): {list}.', {list: unlikely.map(e => `${esc(typeName(e.type))} ${pct(e.p_now)}`).join(', ')})} <a href="forecasts.html">${T('Their forecasts')}</a></p>` : ''}` : ''}
 
 
-        ${wk.happened.length ? `<h2 id="last-results">${ended ? T("Previous forecast week: our forecasts against IRCC's results") : T("This week: our forecasts against IRCC's results")}</h2>${sideBySide(wk.happened, {id: 'wk', challenger: challengerRounds})}` : ''}
+        ${wk.happened.length ? `<h2 id="last-results">${ended ? T("Previous forecast week: our forecasts against IRCC's results") : T("This week: our forecasts against IRCC's results")}</h2>${sideBySide(wk.happened, {id: 'wk', challenger: challengerRounds, inspect: true})}` : ''}
 
-        ${recent.length ? `<h2>${T('Recent rounds: forecast against actual')}</h2><p class="muted">${T('Every round since our live record started (Oct 28, 2026), newest first.')} <a href="record.html">${T('Full track record')}</a></p>${sideBySide(recent, {year: true, id: 'rc', challenger: challengerRounds})}` : ''}
+        ${recent.length ? `<h2>${T('Recent rounds: forecast against actual')}</h2><p class="muted">${T('Every round since our live record started (Oct 28, 2026), newest first.')} <a href="record.html">${T('Full track record')}</a></p>${sideBySide(recent, {year: true, id: 'rc', challenger: challengerRounds, inspect: true})}` : ''}
 
         ${adSlot('home', 'mid')}
 
@@ -765,6 +793,9 @@
     $$('.g-cats .pill', main).forEach(b => b.addEventListener('click', () => {
       $$('.g-cats .pill', main).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     }));
+    if (strip) window.Sightline.mount(main, strip.model, strip.state, strip.labels, {esc, n0}, v => {
+      if (!(store.get('score', null) || {}).total) store.set('quick_score', v); else store.set('score', Object.assign({}, store.get('score', {}), {total: v}));
+    });
     const hs = $('#hero-score', main);
     if (hs && hs.addEventListener) hs.addEventListener('submit', ev => {
       ev.preventDefault(); const v = Math.round(+$('#hero-crs', main).value);
@@ -818,23 +849,22 @@
         <p><span class="conf ${esc(x.confidence)}">${esc(confLabel(x.confidence))}</span></p>
         ${x.last ? `<p>${T('Last round: <b>#{n}</b> on {date}, {size} invited, cutoff <b>{cutoff}</b>. Rounds in 2026: {count}.', {n: x.last.n, date: esc(fmtDate(x.last.date, 'y')), size: n0(x.last.size), cutoff: x.last.cutoff, count: x.rounds_2026})}</p>` : `<p>${T('No round of this type yet.')}</p>`}
         ${x.p_next_draw_week != null ? `<p>${T('Chance of a round in the next draw week: <b>{p}</b>.', {p: pct(x.p_next_draw_week)})}</p>` : ''}
-        ${x.next && x.next.models && x.next.models[0] && x.next.models[0].margin != null ? `<p>${T('Projected margin of the headline: <b>±{margin}</b> points ({basis}). Margins may also use errors reconstructed at the actual size or from averages calculated after a round; those are not prospective accuracy measurements.', {margin: n1(x.next.models[0].margin), basis: esc(T(x.next.models[0].basis))})}</p>` : ''}
-        </div><div class="panel">${top ? `<div class="muted small">${x.next.date ? T('Next round, around {date}, at {size}', {date: esc(fmtDate(x.next.date, 'y')), size: n0(top.size)}) : T('Next round, at {size}', {size: n0(top.size)})}</div><div class="score-big num" style="font-size:52px">${n0(top.cutoff)}</div><div class="small muted num">${T('likely {low}–{high}', {low: top.low, high: top.high})}</div>${top.low95 != null ? `<div class="small muted num">${T('planning range (95%) {low}–{high}', {low: top.low95, high: top.high95})}</div>` : ''}<div class="ruler" data-ruler="fcadj" ${y != null ? `data-you="${y}"` : ''}>${ruler(top, y)}</div>${modelTable(x.next, t, modelContext)}${adjuster('fcadj', rows, top)}` : `<p class="muted">${T('No cutoff forecast for this type.')}</p>`}</div></div>`;
+        </div><div class="panel">${top ? `<div class="muted small">${x.next.date ? T('Next round, around {date}, at {size}', {date: esc(fmtDate(x.next.date, 'y')), size: n0(top.size)}) : T('Next round, at {size}', {size: n0(top.size)})}</div><div class="score-big num" style="font-size:52px">${n0(top.low)}–${n0(top.high)}</div><p>${T('This is an estimate, not a guarantee.')}</p><div class="ruler" data-ruler="fcadj" ${y != null ? `data-you="${y}"` : ''}>${ruler(top, y)}</div>${modelTable(x.next, t, modelContext, `${top.low95 != null ? `<p>${T('planning range (95%) {low}–{high}', {low: top.low95, high: top.high95})}</p>` : ''}${x.next.models && x.next.models[0] && x.next.models[0].margin != null ? `<p>${T('Projected margin of the headline: <b>±{margin}</b> points ({basis}). Margins may also use errors reconstructed at the actual size or from averages calculated after a round; those are not prospective accuracy measurements.', {margin: n1(x.next.models[0].margin), basis: esc(T(x.next.models[0].basis))})}</p>` : ''}`)}${adjuster('fcadj', rows, top)}` : `<p class="muted">${T('No cutoff forecast for this type.')}</p>`}</div></div>`;
       const currentShadow = shadow && shadow.schema_version === 1 && shadow.site_generated_at === fc.generated_at_utc;
       const alternatives = currentShadow && shadow.categories && shadow.categories[t];
       const comparison = top && Array.isArray(alternatives) ? alternatives.find(r => r.size === top.size) : null;
-      html += `<details class="panel shadow-comparison inspect-math"><summary>${T('Inspect the math')}: ${T('Experimental challenger')}</summary>
+      html += `<details class="panel shadow-comparison inspect-math"><summary>${T('Inspect the math')}</summary><h3>${T('Experimental challenger')}</h3>
         ${comparison ? `<p>${comparison.low != null && comparison.high != null ? T('At <b>{size}</b> invitations, the current forecast is <b>{cutoff}</b> and this experimental alternative is <b>{alt}</b> (estimated range {low}–{high}).', {size: n0(top.size), cutoff: n0(top.cutoff), alt: n0(comparison.cutoff), low: n1(comparison.low), high: n1(comparison.high)}) : T('At <b>{size}</b> invitations, the current forecast is <b>{cutoff}</b> and this experimental alternative is <b>{alt}</b> (no estimated range available).', {size: n0(top.size), cutoff: n0(top.cutoff), alt: n0(comparison.cutoff)})}</p>
         <p class="small muted">${T('Generated {date} at {time} UTC and paired with the archived current forecast. It uses prior cutoffs and does not adjust its estimate for draw size. Its future accuracy and range coverage are unverified.', {date: esc(fmtDate(String(shadow.generated_at).slice(0, 10), 'y')), time: esc(String(shadow.generated_at).slice(11, 16))})}</p>`
         : `<p class="small muted">${T('No matching current challenger is available for this category. Older or unmatched comparisons are not shown.')}</p>`}
-        <p class="small muted">${T('This is an experimental estimate, not a fact or an IRCC announcement. It uses previous cutoffs to explore a possible outcome; actual results may differ. It is not immigration advice.')}</p></details>`;
+        <p class="small muted">${T('This is an experimental estimate, not a fact or an IRCC announcement. It uses previous cutoffs to explore a possible outcome; actual results may differ. It is not immigration advice.')}</p><p><a href="${link('how.html')}">${T('How the models work')}</a></p></details>`;
       if (rows.length) {
         html += `<h3>${T('By round size')}</h3><div class="tbl" role="region" aria-label="${T('Data table, scroll horizontally for more columns')}" tabindex="0"><table><thead><tr><th>${T('Size')}</th>${rows[0].p_size != null ? `<th class="r">${T('Chance of this size')}</th>` : ''}<th class="r">${T('Cutoff')}</th><th class="r">${T('Estimated range (80%)')}</th>${rows[0].low95 != null ? `<th class="r">${T('Planning range (95%)')}</th>` : ''}${y ? `<th class="r">${T('Your chance')}</th>` : ''}</tr></thead><tbody>${rows.map(r => `<tr><td class="num">${n0(r.size)}</td>${r.p_size != null ? `<td class="r num">${pct(r.p_size)}</td>` : ''}<td class="r num"><b>${n0(r.cutoff)}</b></td><td class="r num">${r.low}–${r.high}</td>${r.low95 != null ? `<td class="r num">${r.low95}–${r.high95}</td>` : ''}${y ? `<td class="r num">${pct(pInvited(y, r))}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
         const sc = x.next.score_chance;
         if (sc && sc.scores && sc.scores.length) {
           const pick = sc.scores.map((v, i) => [v, sc.p[i]]).filter((_, i, a) => a.length <= 16 || i % 2 === 0);
           html += `<h3>${T('Chance a score is invited if this round happens')}</h3><div class="tbl" role="region" aria-label="${T('Chance a score is invited, scroll horizontally for more columns')}" tabindex="0"><table><thead><tr><th>${T('CRS score')}</th>${pick.map(([v]) => `<th class="r num">${n0(v)}</th>`).join('')}</tr></thead><tbody><tr><td>${T('Chance at {size} invited', {size: n0(sc.size)})}</td>${pick.map(([, p]) => `<td class="r num">${pct(p)}</td>`).join('')}</tr></tbody></table></div>
-          <p class="small muted">${T('From past forecast misses: {basis}.', {basis: esc(T(sc.basis))})} ${x.next.range95 ? T('Planning range (95%): {basis}.', {basis: esc(T(x.next.range95.basis))}) : ''}</p>`;
+          <details class="inspect-math"><summary>${T('Inspect the math')}</summary><p class="small muted">${T('From past forecast misses: {basis}.', {basis: esc(T(sc.basis))})} ${x.next.range95 ? T('Planning range (95%): {basis}.', {basis: esc(T(x.next.range95.basis))}) : ''}</p><p><a href="${link('how.html')}">${T('How the models work')}</a></p></details>`;
         }
         html += sizeExplorer('fc-' + t, rows, T(x.name), t);
         if (rows.some(r => r.sandbox != null)) html += simNote(true);
@@ -844,10 +874,10 @@
         const NM = {repeat_last: T('Repeat the last cutoff'), mean_last3: T('Mean of the last 3 cutoffs'), median_last4: T('Median of the last 4'), last_size_adj: T('Last cutoff, moved for round size'), ensemble: T('Statistical ensemble'), simulation: T('Pool simulation'), avg_sim_ens: T('Average: simulation + statistical ensemble'), avg_sim_size: T('Average: simulation + size-moved last cutoff'), ev_min: T('Lowest-nominee model'), size_gap_eq: T('Size and gap equation (challenger)'), combo_pnp: T('PNP combination'), combo_pnp_guard: T('PNP combination, rule-change guard'), combo_hc: T('Healthcare combination')};
         const yrs = Object.keys(tests.by_year || {});
         const ms = Object.keys(tests.common_mae).sort((a, b) => tests.common_mae[a] - tests.common_mae[b]);
-        html += `<h3>${T('Past forecast comparisons')}</h3><p>${tests.common_n === 1 ? T('Average miss in points on {n} past {name} round where every method made a call. Lower is better. These are retrospective tests, not live forecasts; some settings used later data.', {n: tests.common_n, name: esc(T(x.name))}) : T('Average miss in points on {n} past {name} rounds where every method made a call. Lower is better. These are retrospective tests, not live forecasts; some settings used later data.', {n: tests.common_n, name: esc(T(x.name))})}</p>
+        html += `<details class="inspect-math"><summary>${T('Inspect the math')}</summary><h3>${T('Past forecast comparisons')}</h3><p>${tests.common_n === 1 ? T('Average miss in points on {n} past {name} round where every method made a call. Lower is better. These are retrospective tests, not live forecasts; some settings used later data.', {n: tests.common_n, name: esc(T(x.name))}) : T('Average miss in points on {n} past {name} rounds where every method made a call. Lower is better. These are retrospective tests, not live forecasts; some settings used later data.', {n: tests.common_n, name: esc(T(x.name))})}</p>
           <div class="tbl" role="region" aria-label="${T('Data table, scroll horizontally for more columns')}" tabindex="0"><table><thead><tr><th>${T('Method')}</th><th class="r">${T('All')}</th>${yrs.map(y => `<th class="r">${y}</th>`).join('')}</tr></thead><tbody>${ms.map(m => `<tr${m === x.method_id ? ' class="you"' : ''}><td>${esc(NM[m] || m)}${m === x.method_id ? ` <b>${T('(used)')}</b>` : ''}</td><td class="r num">${n1(tests.common_mae[m])}</td>${yrs.map(y => `<td class="r num">${tests.by_year[y][m] != null ? n1(tests.by_year[y][m]) : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
           ${tests.common_n < 3 ? `<p class="small" style="color:var(--forecast)">${T('Fewer than 3 rounds: too few to reliably compare methods for this category.')}</p>` : ''}
-          <p class="small muted">${T('Simulation tests use the actual round size and settings tuned using later data. Excluding rounds where the simulated eligible pool is too small can bias comparisons.')}${x.tests_note ? ' ' + esc(T(x.tests_note)) : ''}</p>`;
+          <p class="small muted">${T('Simulation tests use the actual round size and settings tuned using later data. Excluding rounds where the simulated eligible pool is too small can bias comparisons.')}${x.tests_note ? ' ' + esc(T(x.tests_note)) : ''}</p><p><a href="${link('how.html')}">${T('How the models work')}</a></p></details>`;
       }
       if (isHC && fc.healthcare && fc.healthcare.by_week && fc.healthcare.by_week.length) {
         const bw = fc.healthcare.by_week;

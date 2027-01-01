@@ -28,7 +28,53 @@ async function render(now, nextWeek, happened = [{n: 1, date: '2026-12-09', type
   return main.innerHTML;
 }
 
+function sightlineTest() {
+  const window = {};
+  vm.runInNewContext(fs.readFileSync('site/assets/sightline.js', 'utf8'), {window});
+  const S = window.Sightline;
+  const forecasts = {types: {
+    PNP: {confidence: 'medium', next: {date: '2027-01-04', rows: [{size: 500, cutoff: 690, low: 600, high: 780, p_size: 0.1}, {size: 700, cutoff: 688, low: 593, high: 783, p_size: 0.2}]}},
+    CEC: {confidence: 'medium', next: {date: '2027-01-05', rows: [{size: 2000, cutoff: 557, low: 550, high: 568, p_size: 0.1}]}},
+    Trades: {confidence: 'low', next: {date: null, rows: [{size: 300, cutoff: 470, low: 440, high: 500, p_size: 0.3}]}},
+    FSW: {confidence: 'none', next: {rows: [{size: 1, cutoff: 500, low: 490, high: 510}]}},
+    General: {confidence: 'none', next: null}
+  }};
+  const bands = ['601-1200', '501-600', '401-500', '0-400'];
+  const pool = {latest: {asof: '2026-12-13', total: 100, bands: {'601-1200': 10, '501-600': 40, '401-500': 30, '0-400': 20}}, bands};
+  const model = S.build({forecasts, pool, typeName: t => t});
+  assert.deepEqual(Array.from(model.streams, s => s.type), ['CEC', 'PNP', 'Trades']);
+  assert.deepEqual(Array.from(model.streams, s => s.main), [true, true, false]);
+  assert.equal(model.streams[1].cutoff, 688, 'the most likely size drives the range');
+  assert.deepEqual(Array.from(model.bands, b => b.label), ['0-400', '401-500', '501-600', '601-1200']);
+  const cec = S.view(model, 'CEC', 509);
+  assert.equal(cec.relation.kind, 'below');
+  assert.equal(cec.relation.n, 41);
+  // 509 lies 9/100 into 501-600 (third of four bars); 550–568 lies 50–68% into the same bar
+  assert.ok(Math.abs(cec.needle - (2 + 8 / 100) / 4) < 1e-9);
+  assert.ok(cec.left > cec.needle && cec.left + cec.width < 0.75);
+  assert.equal(S.scoreAt(model, cec.needle), 509);
+  const top = S.view(model, 'PNP', 1200);
+  assert.ok(Math.abs(top.needle - (1 - 1 / 600 / 4)) < 1e-9);
+  assert.equal(S.view(model, 'PNP', 0).needle, null);
+  const L = {none: 'none', inside: 'in {score}', aboveOne: 'a1 {score}', aboveMany: 'a {score} {n}', belowOne: 'b1', belowMany: 'b {score} {n}'};
+  assert.equal(S.sentence(L, S.view(model, 'CEC', 573).relation, 573), 'a 573 5');
+  assert.equal(S.sentence(L, S.view(model, 'CEC', 569).relation, 569), 'a1 569');
+  assert.equal(S.sentence(L, S.view(model, 'CEC', 509).relation, 509), 'b 509 41');
+  // keyboard: arrows move 1, Page keys 10
+  const listeners = {}, attrs = {};
+  const el = {style: {}, dataset: {}, setAttribute: (k, v) => { attrs[k] = v; }, removeAttribute() {}, addEventListener: (k, f) => { listeners[k] = f; },
+    hidden: false, value: '', textContent: '', getBoundingClientRect: () => ({left: 0, width: 400})};
+  const seen = [];
+  const section = {querySelector: () => el, querySelectorAll: () => []};
+  S.mount({querySelector: () => section}, model, {type: 'CEC', score: 500}, Object.assign({}, L, {range: '', rangeDated: '', date: d => d}), {n0: String}, v => seen.push(v));
+  const press = key => listeners.keydown({key, preventDefault() {}});
+  press('ArrowRight'); press('PageUp'); press('ArrowLeft'); press('PageDown');
+  assert.deepEqual(Array.from(seen), [501, 511, 510, 500]);
+  assert.match(fs.readFileSync('site/index.html', 'utf8'), /<section class="sightline" id="sightline"[\s\S]*?<section class="hero/);
+}
+
 (async () => {
+  sightlineTest();
   const next = {monday: '2026-12-21', friday: '2026-12-25', call_made_at: '2026-12-10',
     expected: [{type: 'CEC', p_now: 0.3, confidence: 'low'}]};
   const friday = await render('2026-12-12T04:59:00Z', next);
