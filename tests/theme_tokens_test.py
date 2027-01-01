@@ -50,6 +50,7 @@ class ThemeTokens(unittest.TestCase):
             self.assertEqual(t[name].upper(), value, name)
         self.assertIn('--ds-radius: 16px', self.css)
         self.assertIn('--ds-radius-pill: 999px', self.css)
+        self.assertIn("--ds-font-display: 'Plus Jakarta Sans', var(--font);", self.css)
 
     def test_dark_stylesheet_is_loaded_but_light_theme_stays_default(self):
         light = resolved(self.css, '')

@@ -115,6 +115,8 @@ jobs:
         run: node tests/ics_test.js
       - name: Run sharing tests
         run: node tests/share_test.js
+      - name: Run share-card tests
+        run: node tests/sharecard_test.js
       - name: Run installable web app tests
         run: node tests/installable_test.js
       - name: Run first-paint and ad-loading tests
