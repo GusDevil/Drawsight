@@ -76,6 +76,8 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run Python tests
         run: python -m unittest discover -s tests -p '*_test.py'
+      - name: Run monetization flags tests
+        run: node tests/flags_test.js
       - name: Run CRS calculator tests
         run: node tests/crs_test.js
       - name: Run UI tab keyboard tests
@@ -107,9 +109,13 @@ jobs:
         run: node tests/production_assets_test.js
       - name: Run publisher configuration tests
         run: node tests/publisher_config_test.js
+      - name: ICS calendar feed
+        run: node tests/ics_test.js
       - name: Run sharing tests
         run: node tests/share_test.js
       - name: Run installable web app tests
         run: node tests/installable_test.js
       - name: Run first-paint and ad-loading tests
         run: node tests/performance_test.js
+      - name: Run odds gate tests
+        run: node tests/odds_test.js

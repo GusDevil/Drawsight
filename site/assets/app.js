@@ -506,8 +506,21 @@
     const html = adSlot('article', 'article');
     if (html) heads[2].insertAdjacentHTML('beforebegin', html);
   }
+  // Dormant monetization flags (data/flags.json). Anything unreadable counts as off. Nothing is built for a flag
+  // yet, so a [data-flag] slot is removed unless its flag is on, and an empty slot renders nothing either way.
+  async function flags() {
+    try { const f = await data('flags'); return f && typeof f === 'object' ? f : {}; } catch (e) { return {}; }
+  }
+  async function applyFlags(root) {
+    const slots = $$('[data-flag]', root);
+    if (!slots.length) return;
+    const f = await flags();
+    slots.forEach(el => { if (f[el.getAttribute('data-flag')] !== true) el.remove(); else el.hidden = !el.children.length && !el.textContent.trim(); });
+  }
+  Object.assign(window.DS, {flags, applyFlags});
   document.addEventListener('DOMContentLoaded', () => {
     shell();
+    applyFlags();
     articleAd();
     count('view');
     const fn = window.PAGES && window.PAGES[document.body.dataset.page];
