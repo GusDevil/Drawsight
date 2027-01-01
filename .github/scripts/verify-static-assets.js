@@ -25,6 +25,7 @@ const assets = [
   "assets/app.js",
   "assets/calc.js",
   "assets/crs.js",
+  "assets/odds.js",
   "assets/sightline.js",
   "assets/pages.js",
   "assets/explore.js",

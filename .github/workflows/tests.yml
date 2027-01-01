@@ -109,6 +109,8 @@ jobs:
         run: node tests/production_assets_test.js
       - name: Run publisher configuration tests
         run: node tests/publisher_config_test.js
+      - name: ICS calendar feed
+        run: node tests/ics_test.js
       - name: Run sharing tests
         run: node tests/share_test.js
       - name: Run installable web app tests

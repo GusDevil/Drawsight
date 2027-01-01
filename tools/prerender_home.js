@@ -27,7 +27,7 @@ async function renderHomepage(site, now = new Date()) {
   }
   const window = {};
   const context = vm.createContext({window, document, fetch: publicFetch, Date: Clock, Intl});
-  for (const file of ['app.js', 'sightline.js', 'pages.js']) {
+  for (const file of ['app.js', 'odds.js', 'sightline.js', 'pages.js']) {
     vm.runInContext(await fs.readFile(path.join(root, 'site/assets', file), 'utf8'), context, {filename: file});
   }
   await window.PAGES.home();

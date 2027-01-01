@@ -4,8 +4,9 @@
    Pure functions, no page code. Tested in tests/odds_test.js. */
 (function (root) {
   'use strict';
+  // Translated pages set window.DS_T (assets/i18n/<code>.js); in English and in Node it only fills in {placeholders}.
+  const T = (s, v) => (typeof window !== 'undefined' && window.DS_T ? window.DS_T : (x, w) => w ? x.replace(/\{(\w+)\}/g, (m, k) => k in w ? w[k] : m) : x)(s, v);
   const MIN_ROUNDS = 8, MIN_HIT = 0.7;
-  const LABEL = "DrawSight's estimate, not a guarantee";
 
   // { type: {n, hit, rate, pass} } over live rounds that carry a saved range (in_range is true/false, not null).
   function gate(scorecard) {
@@ -34,7 +35,8 @@
 
   const band = (score, low, high) => !Number.isFinite(score) || !Number.isFinite(low) || !Number.isFinite(high) ? null
     : score > high ? 'above' : score < low ? 'below' : 'inside';
-  const BAND_TEXT = {above: "Above DrawSight's range", inside: "Inside DrawSight's range", below: "Below DrawSight's range"};
+  const bandText = (b, low, high) => b === 'above' ? T("Above DrawSight's range, {low}–{high}", {low, high})
+    : b === 'below' ? T("Below DrawSight's range, {low}–{high}", {low, high}) : T("Inside DrawSight's range, {low}–{high}", {low, high});
 
   // f: {low, high, mid?, p80}; mid defaults to the range midpoint. Returns {mode: 'percent'|'band'|null, ...}.
   function odds(scorecard, type, score, f) {
@@ -43,10 +45,10 @@
     if (!b) return {mode: null};
     const mid = Number.isFinite(f.mid) ? f.mid : (f.low + f.high) / 2;
     const pct = passes(scorecard, type) ? percent(score, mid, f.p80) : null;
-    if (pct === null) return {mode: 'band', band: b, text: BAND_TEXT[b], low: f.low, high: f.high};
-    return {mode: 'percent', percent: pct, band: b, text: 'about ' + pct + '% chance', label: LABEL, low: f.low, high: f.high};
+    if (pct === null) return {mode: 'band', band: b, text: bandText(b, f.low, f.high), low: f.low, high: f.high};
+    return {mode: 'percent', percent: pct, band: b, text: T('About {pct}% chance', {pct}), label: T("DrawSight's estimate, not a guarantee"), low: f.low, high: f.high};
   }
 
-  const api = {MIN_ROUNDS, MIN_HIT, LABEL, BAND_TEXT, gate, passes, percent, band, odds};
+  const api = {MIN_ROUNDS, MIN_HIT, gate, passes, percent, band, odds};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DSOdds = api;
 })(typeof window !== 'undefined' ? window : globalThis);

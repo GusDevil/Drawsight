@@ -34,12 +34,12 @@
     return rows.reduce((best, r) => !best || (r.p_size || 0) > (best.p_size || 0) ? r : best, null);
   }
 
-  function build({forecasts, pool, typeName}) {
+  function build({forecasts, pool, typeName, scorecard}) {
     const types = (forecasts && forecasts.types) || {};
     const streams = Object.keys(types).map(type => {
       const t = types[type], row = t && t.confidence !== 'none' ? pickRow(t.next) : null;
       return row ? {type, name: typeName(type), main: MAIN.includes(type), low: row.low, high: row.high, cutoff: row.cutoff,
-        size: row.size, date: t.next.date || null} : null;
+        size: row.size, date: t.next.date || null, p80: t.margin ? t.margin.p80 : null} : null;
     }).filter(Boolean);
     streams.sort((a, b) => {
       const ia = MAIN.indexOf(a.type), ib = MAIN.indexOf(b.type);
@@ -50,7 +50,7 @@
       const [a, c] = bandEdges(label);
       return {label, a, c, count: latest.bands[label]};
     }).filter(b => Number.isFinite(b.a) && Number.isFinite(b.c) && Number.isFinite(b.count)) : [];
-    return {streams, bands, asof: latest ? latest.asof : null, total: latest ? latest.total : null};
+    return {streams, bands, scorecard: scorecard || null, asof: latest ? latest.asof : null, total: latest ? latest.total : null};
   }
 
   function relation(stream, score) {
@@ -60,6 +60,14 @@
     return {kind: 'inside', n: 0};
   }
 
+  // A percentage only for streams passing the odds gate (computed from the scorecard); otherwise a band with the range.
+  function oddsFor(model, stream, score) {
+    const O = window.DSOdds;
+    if (!O || !(score > 0 && score <= MAX_SCORE)) return null;
+    const o = O.odds(model.scorecard, stream.type, score, {low: stream.low, high: stream.high, mid: stream.cutoff, p80: stream.p80});
+    return o.mode ? o : null;
+  }
+
   // Everything the strip draws for a stream and score, as plain numbers (0–1 across the bar).
   function view(model, type, score) {
     const stream = model.streams.find(s => s.type === type) || null;
@@ -67,7 +75,7 @@
     const valid = score > 0 && score <= MAX_SCORE;
     const left = position(model, stream.low), right = position(model, stream.high);
     return {stream, left, width: Math.max(right - left, 0.004), cutoff: position(model, stream.cutoff),
-      needle: valid ? position(model, score) : null, relation: valid ? relation(stream, score) : null};
+      needle: valid ? position(model, score) : null, relation: valid ? relation(stream, score) : null, odds: valid ? oddsFor(model, stream, score) : null};
   }
 
   function sentence(L, rel, score) {
@@ -79,6 +87,8 @@
   function rangeText(L, s, n0) {
     return fill(s.date ? L.rangeDated : L.range, {stream: s.name, low: n0(s.low), high: n0(s.high), cutoff: n0(s.cutoff), date: s.date ? L.date(s.date) : ''});
   }
+
+  const oddsText = o => o ? (o.mode === 'percent' ? o.text + '. ' + o.label : o.text) : '';
 
   const pct = x => (x * 100).toFixed(2) + '%';
 
@@ -106,6 +116,7 @@
       <div class="sl-score"><label for="sl-score">${esc(L.score)}</label>
         <input id="sl-score" type="number" inputmode="numeric" min="0" max="${MAX_SCORE}" value="${score || ''}" placeholder="${esc(L.placeholder)}" data-sl-input></div>
       <p class="sl-verdict" data-sl-verdict role="status">${esc(score ? sentence(L, v && v.relation, score) : '')}</p>
+      <p class="sl-odds" data-sl-odds>${esc(oddsText(v && v.odds))}</p>
       <p class="small muted sl-legend">${esc(L.bandNote)}</p>
       <p class="small muted sl-note">${esc(L.note)} <a href="#home-guide">${esc(L.noteLink)}</a></p>
     </section>`;
@@ -127,6 +138,7 @@
       needle.setAttribute('aria-valuenow', state.score > 0 ? state.score : 0);
       needle.setAttribute('aria-valuetext', text);
       $('[data-sl-verdict]').textContent = state.score > 0 ? text : '';
+      $('[data-sl-odds]').textContent = oddsText(v.odds);
       el.querySelectorAll('[data-sl-type]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slType === state.type)));
     };
     const commit = score => {
@@ -158,5 +170,5 @@
     return {paint, state};
   }
 
-  window.Sightline = {MAIN, build, view, position, scoreAt, html, mount, sentence};
+  window.Sightline = {MAIN, build, view, position, scoreAt, html, mount, sentence, oddsText};
 })();
