@@ -1,4 +1,4 @@
-"""S1.1: brand tokens exist, the dark theme stays opt-in, and its text pairs meet WCAG AA."""
+"""S1.1: brand tokens exist, dark CSS is loaded opt-in, and text pairs meet WCAG AA."""
 import re
 import unittest
 from pathlib import Path
@@ -22,12 +22,20 @@ def tokens(text):
 
 
 def resolved(css, dark):
-    t = tokens(css)
-    for name, ref in re.findall(r'(--[\w-]+):\s*var\((--[\w-]+)\)', dark):
-        if ref in t:
-            t[name] = t[ref]
-    t.update(tokens(dark))
-    return t
+    root = re.search(r':root\s*\{([^}]+)\}', css).group(1)
+    values = dict(re.findall(r'(--[\w-]+):\s*([^;]+);', root))
+    if dark:
+        dark_root = re.search(r'html\[data-theme="dark"\]\s*\{([^}]+)\}', dark).group(1)
+        values.update(dict(re.findall(r'(--[\w-]+):\s*([^;]+);', dark_root)))
+
+    def value(name, seen=()):
+        if name in seen:
+            raise AssertionError(f'cyclic token reference: {name}')
+        result = values[name].strip()
+        match = re.fullmatch(r'var\((--[\w-]+)\)', result)
+        return value(match.group(1), (*seen, name)) if match else result
+
+    return {name: value(name) for name in values}
 
 
 class ThemeTokens(unittest.TestCase):
@@ -42,17 +50,31 @@ class ThemeTokens(unittest.TestCase):
             self.assertEqual(t[name].upper(), value, name)
         self.assertIn('--ds-radius: 16px', self.css)
         self.assertIn('--ds-radius-pill: 999px', self.css)
+        self.assertIn("--ds-font-display: 'Plus Jakarta Sans', var(--font);", self.css)
 
-    def test_light_theme_stays_default_and_dark_is_not_linked(self):
-        self.assertIn('--paper: #F7F5F0', self.css)
+    def test_dark_stylesheet_is_loaded_but_light_theme_stays_default(self):
+        light = resolved(self.css, '')
+        for token, value in {
+            '--ink': '#0F2347', '--ink-2': '#273A58', '--muted': '#505E70',
+            '--paper': '#F7F5F0', '--surface': '#FFFEFB', '--forecast': '#8A5700',
+        }.items():
+            self.assertEqual(light[token], value, token)
+        self.assertNotRegex(self.css, r'@import')
         for page in SITE.rglob('*.html'):
-            self.assertNotIn('theme-dark', page.read_text(), str(page))
+            text = page.read_text()
+            self.assertRegex(text, r'<link rel="stylesheet" href="[^"]*assets/style\.css\?v=\d+"', str(page))
+            self.assertRegex(text, r'<link rel="stylesheet" href="[^"]*assets/theme-dark\.css\?v=\d+"', str(page))
+            self.assertNotRegex(text, r'<html\b[^>]*\bdata-theme="dark"', str(page))
 
     def test_dark_theme_is_scoped_to_the_opt_in_attribute(self):
         selectors = re.findall(r'^(html[^{]*|[^\s@/}][^{]*)\{', self.dark, re.M)
         self.assertTrue(selectors)
         for s in selectors:
             self.assertTrue(s.strip().startswith('html[data-theme="dark"]'), s)
+        t = resolved(self.css, self.dark)
+        self.assertEqual(t['--paper'], '#060D1A')
+        self.assertEqual(t['--forecast'], '#E5A93C')
+        self.assertEqual(t['--confirmed'], '#10B981')
 
     def test_dark_text_pairs_meet_wcag_aa(self):
         t = resolved(self.css, self.dark)
