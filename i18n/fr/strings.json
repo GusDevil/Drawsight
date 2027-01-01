@@ -1,4 +1,9 @@
 {
+ "About {pct}% chance": "Environ {pct} % de chances",
+ "Above DrawSight's range, {low}–{high}": "Au-dessus de la fourchette de DrawSight, {low}–{high}",
+ "Below DrawSight's range, {low}–{high}": "Sous la fourchette de DrawSight, {low}–{high}",
+ "DrawSight's estimate, not a guarantee": "Estimation de DrawSight, pas une garantie",
+ "Inside DrawSight's range, {low}–{high}": "Dans la fourchette de DrawSight, {low}–{high}",
  "Bars show IRCC's published number of candidates in each score band as of {date}, {total} in total, all streams together.": "Les barres montrent le nombre de candidats publié par IRCC dans chaque tranche de note au {date}, soit {total} au total, tous volets confondus.",
  "DrawSight's estimate for the next {stream} round, expected {date}: cutoff {low}–{high}, most likely {cutoff}.": "Estimation de DrawSight pour la prochaine ronde {stream}, attendue le {date} : seuil de {low} à {high}, le plus probable étant {cutoff}.",
  "DrawSight's estimate for the next {stream} round: cutoff {low}–{high}, most likely {cutoff}.": "Estimation de DrawSight pour la prochaine ronde {stream} : seuil de {low} à {high}, le plus probable étant {cutoff}.",

@@ -40,6 +40,8 @@ The shared brand mark is `site/assets/brand-mark.svg`; its inline header version
 
 The confirmed-rounds RSS feed is `site/draws.xml`. The machine regenerates it from `site/data/rounds.json` when publishing; run `python3 tools/generate_draw_feed.py` after manually changing the published rounds. Visitors need an RSS reader, and update timing depends on that reader. This feed is not an email or push notification service.
 
+The calendar feeds `/cal/all.ics` and `/cal/<stream>.ics` (for example `/cal/cec.ics`) are built by the Worker from `site/data/rounds.json` and `week.json` (no generator step): the latest confirmed IRCC rounds as all-day events, plus a weekly "DrawSight forecast updated" note in `all.ics`. There are no predicted draw days. They are served with `Cache-Control: max-age=900`.
+
 The homepage links to `site/manifest.webmanifest` for installation on supported browsers. Installation controls vary by browser; there is no offline cache or push service. The PNG app icons are rendered from `site/assets/brand-mark.svg`.
 
 ## 3. Turn on the machine (10 minutes)

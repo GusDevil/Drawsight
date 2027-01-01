@@ -688,6 +688,7 @@ html:lang(zh-Hans) body { word-break: normal; overflow-wrap: anywhere; }
 .sl-score label { font-weight: 700; }
 .sl-score input { min-height: 48px; width: 150px; font: inherit; font-size: 22px; font-weight: 700; padding: 4px 12px; border: 2px solid var(--ink); border-radius: var(--r); background: var(--surface); color: var(--ink); }
 .sl-verdict { margin: 10px 0 4px; font-weight: 700; color: var(--you); min-height: 1.5em; }
+.sl-odds { margin: 0 0 4px; }
 .sl-note { margin: 6px 0 0; }
 @media (max-width: 600px) { .sl-tick.odd { visibility: hidden; } .sightline { padding: 12px; min-height: 390px; } }
 .hero-next .inspect-math { background: var(--surface); color: var(--ink); padding: 0 10px 6px; border-radius: var(--r); }

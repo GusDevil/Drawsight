@@ -637,9 +637,9 @@
   }
 
   // ---------- HOME ----------
-  function sightlineStrip(fc, pool, w, today, y) {
+  function sightlineStrip(fc, pool, w, today, y, scorecard) {
     if (!window.Sightline || !fc || !pool || !pool.latest) return null;
-    const model = window.Sightline.build({forecasts: fc, pool, typeName});
+    const model = window.Sightline.build({forecasts: fc, pool, typeName, scorecard});
     if (!model.streams.length || !model.bands.length) return null;
     const top = nextDrawCandidates(w, today)[0];
     const type = (model.streams.find(s => top && s.type === top.e.type) || model.streams[0]).type;
@@ -703,7 +703,7 @@
       ${nextLow.length ? `<p class="small muted" style="margin-top:10px">${T('Less likely that week (under 10% each): {list}.', {list: nextLow.map(e => `${esc(typeName(e.type))} ${pct(e.p_now)}`).join(', ')})}</p>` : ''}`
       : `<h2>${T('Next expected draw week')}</h2><p class="muted">${T('An upcoming week forecast is not currently available.')}</p>`;
     const main = $('#main');
-    const strip = sightlineStrip(fc, pool, w, today, y);
+    const strip = sightlineStrip(fc, pool, w, today, y, sc);
     const intro = `
         <div class="home-heading">
           <p class="eyebrow">${T('Independent Express Entry insights')}</p>

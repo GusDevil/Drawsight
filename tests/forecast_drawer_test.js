@@ -68,7 +68,7 @@ const week = {today: '2026-12-11', made_at: '2026-12-11T12:00', note: 'Forecast'
   this_week: {monday: '2026-12-07', friday: '2026-12-11', in_progress: true, expected: [], happened: [happened]},
   next_week: {monday: '2026-12-14', friday: '2026-12-18', expected: [entry]}};
 
-async function render(page, lang = 'en', data = {}, now = '2026-12-11', type = 'CEC') {
+async function render(page, lang = 'en', data = {}, now = '2026-12-11', type = 'CEC', score = null) {
   const nodes = {'#main': {innerHTML: '', querySelector: () => null}, '#fc-body': {innerHTML: ''}, '#forecast-tabs': {}};
   const document = {addEventListener() {}, querySelector: s => nodes[s] || null, querySelectorAll: () => []};
   const window = {};
@@ -79,9 +79,10 @@ async function render(page, lang = 'en', data = {}, now = '2026-12-11', type = '
   vm.runInContext(fs.readFileSync('site/assets/app.js', 'utf8'), context);
   Object.assign(window.DS, {
     data: async name => ({week, forecasts, challenger, challenger_record: null, scorecard: null, rounds: [], ...data})[name],
-    store: {get: () => null}, $: s => nodes[s] || null, $$: () => [],
+    store: {get: key => key === 'score' && score != null ? {total: score} : null}, $: s => nodes[s] || null, $$: () => [],
     wireTabs: (tabs, attr, initial, draw) => draw(initial)
   });
+  vm.runInContext(fs.readFileSync('site/assets/odds.js', 'utf8'), context);
   vm.runInContext(fs.readFileSync('site/assets/sightline.js', 'utf8'), context);
   vm.runInContext(fs.readFileSync('site/assets/pages.js', 'utf8'), context);
   await window.PAGES[page]();
@@ -135,6 +136,24 @@ function assertClosedDrawers(node, lang = 'en') {
   integratedDrawer.attrs.open = '';
   assert.match(text(integratedDrawer), /Experimental challenger/);
 
+  const scoredForecasts = structuredClone(forecasts);
+  scoredForecasts.types.CEC.margin = {p80: 10};
+  const scorecard = n => ({live: Array.from({length: n}, (_, i) =>
+    ({round: i + 1, date: '2026-10-01', type: 'CEC', actual: 510, in_range: i < 6}))});
+  for (const [n, expected] of [[8, /About 50% chance.*DrawSight's estimate, not a guarantee/],
+    [7, /Inside DrawSight's range, 500–520/]]) {
+    const gated = (await render('home', 'en', {pool, forecasts: scoredForecasts, scorecard: scorecard(n)},
+      '2026-12-11', 'CEC', 510)).tree;
+    const strip = findClass(gated, 'sightline')[0];
+    const odds = elements(strip, node => 'data-sl-odds' in node.attrs)[0];
+    assert.ok(odds, 'score strip must show the odds result');
+    assert.match(text(odds), expected);
+    if (n === 7) assert.doesNotMatch(text(odds), /%/);
+    const hero = findClass(gated, 'hero-next')[0];
+    assertClosedDrawers(hero);
+    assert.doesNotMatch(text(hero), jargon);
+  }
+
   for (const lang of ['en', 'fr', 'hi', 'zh']) {
     const localizedHome = (await render('home', lang)).tree;
     const localizedHero = findClass(localizedHome, 'hero-next')[0];
@@ -187,6 +206,22 @@ function assertClosedDrawers(node, lang = 'en') {
     try { return new Response(fs.readFileSync(path.join(site, new URL(request.url).pathname))); }
     catch (error) { if (error.code === 'ENOENT') return new Response('Not found', {status: 404}); throw error; }
   }};
+  for (const lang of ['en', 'fr', 'hi', 'zh']) {
+    const page = lang === 'en' ? 'site/index.html' : `site/${lang}/index.html`;
+    const html = parse(fs.readFileSync(page, 'utf8'));
+    if (lang !== 'en') {
+      const translations = JSON.parse(fs.readFileSync(`i18n/${lang}/strings.json`, 'utf8'));
+      const notice = translations['This page was updated in English after it was translated. The English page has the latest information.'];
+      assert.ok(notice && !text(html).includes(notice), `${lang} homepage translation must be current`);
+    }
+    const links = elements(html, node => node.tag === 'a' && /(?:^|\/)cal\/all\.ics$/.test(node.attrs.href || ''));
+    assert.equal(links.length, 1, `${lang} homepage must link to the calendar`);
+    const url = new URL(links[0].attrs.href, `https://test.invalid/${lang === 'en' ? '' : lang + '/'}index.html`);
+    assert.equal(url.pathname, '/cal/all.ics');
+    const response = await worker.fetch(new Request(url), {ASSETS: assets});
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('content-type'), /^text\/calendar/);
+  }
   const publicData = {};
   for (const name of ['week', 'forecasts', 'challenger', 'challenger_record', 'scorecard', 'rounds', 'pool']) {
     const response = await worker.fetch(new Request(`https://test.invalid/data/${name}.json`), {ASSETS: assets});
