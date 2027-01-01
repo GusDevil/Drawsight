@@ -21,9 +21,9 @@
    "prop": "none",
    "lines": [
     {
-     "say": "One more year of work. | Thirteen more points.",
-     "pause": 0.4,
-     "show": "One more year of work. | 13 more points."
+     "say": "One more year of work. | Thirteen more work points.",
+     "show": "One more year of work. | 13 more work points.",
+     "pause": 0.4
     }
    ]
   },
@@ -109,9 +109,9 @@
    "pin_pose": "up",
    "lines": [
     {
-     "say": "So when Kai's second year is done, | he updates his profile: | thirteen points more.",
-     "pause": 0.3,
-     "show": "So when Kai's second year is done, | he updates his profile: | 13 points more."
+     "say": "So when Kai's second year is done, | he updates his profile: | thirteen more points for work length.",
+     "show": "So when Kai's second year is done, | he updates his profile: | 13 more points for work length.",
+     "pause": 0.3
     }
    ]
   }
@@ -124,7 +124,7 @@
   "text": "Follow for every rule change, explained.",
   "say": "Follow for every rule change, | explained."
  },
- "caption": "One more year of work in Canada: 13 more points.\nHow Canadian work experience counts since Nov 3, 2026, under IRCC's CRS criteria. Kai is an example.",
+ "caption": "One more year of work in Canada: 13 more work-length points.\nHow Canadian work experience counts since Nov 3, 2026, under IRCC's CRS criteria. Kai is an example.",
  "facts": [
   {
    "claim": "Canadian work single: 40/53/64/80; not both with a high-wage job offer",

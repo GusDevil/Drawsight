@@ -303,30 +303,49 @@
   "says": "Age points, single (with spouse in brackets): 17 or less 0; 18: 99 (90); 19: 105 (95); 20 to 29: 110 (100); 30: 105 (95); 31: 99 (90); 32: 94 (85); 33: 88 (80); 34: 83 (75); 35: 77 (70); 36: 72 (65); 37: 66 (60); 38: 61 (55); 39: 55 (50); 40: 50 (45); 41: 39 (35); 42: 28 (25); 43: 17 (15); 44: 6 (5); 45 or more: 0.",
   "page": "Comprehensive Ranking System (CRS) criteria",
   "modified": "2026-11-03",
-  "checked": "2027-01-01"
+  "checked": "2027-01-01",
+  "sources": [
+   "ircc_crs_criteria"
+  ]
  },
  "crs_sibling": {
-  "says": "\"Brother or sister living in Canada who is a citizen or permanent resident of Canada\": 15 additional points.",
+  "says": "\"Brother or sister living in Canada (18 years or older, citizen or permanent resident)\": 15 additional points.",
   "page": "Comprehensive Ranking System (CRS) criteria",
   "modified": "2026-11-03",
-  "checked": "2027-01-01"
+  "checked": "2027-01-01",
+  "sources": [
+   "ircc_crs_criteria"
+  ]
  },
  "crs_canadian_study": {
   "says": "Post-secondary education in Canada: \"credential of one or two years\" 15 points; \"credential three years or longer\" 30 points.",
   "page": "Comprehensive Ranking System (CRS) criteria",
   "modified": "2026-11-03",
-  "checked": "2027-01-01"
+  "checked": "2027-01-01",
+  "sources": [
+   "ircc_crs_criteria"
+  ]
  },
  "crs_lmi": {
   "says": "Labour Market Integration factor (as of Nov 3, 2026): points for either Canadian work experience or a high-wage job offer, \"but not both\". Work-length points for Canadian work experience, single (with spouse): 1 year 40 (35), 2 years 53 (46), 3 years 64 (56), 4 years 72 (63), 5 or more 80 (70); up to 70 more for at least 12 months in high-wage occupations (70 at 2x, 40 at 1.5x, 20 at 1.3x). Maximum 150 single, 140 with spouse.",
   "page": "Comprehensive Ranking System (CRS) criteria",
   "modified": "2026-11-03",
-  "checked": "2027-01-01"
+  "checked": "2027-01-01",
+  "sources": [
+   "ircc_crs_criteria",
+   "ircc_high_wage",
+   "ircc_express_entry_changes"
+  ]
  },
  "job_offer_high_wage": {
   "says": "Since Nov 3, 2026 a job offer earns CRS points only in a high-wage occupation: 100 points at twice the average median wage, 70 at 1.5 to under 2 times, 50 at 1.3 to under 1.5 times; 0 outside high-wage occupations. An occupation is high-wage if the median wage of everyone in Canada doing that job (same NOC) is at least 1.3 times the average median wage of the Canadian workforce. An LMIA is no longer needed for a job offer to count, and having one gives no extra points. FSW and FST can still use a job offer in any eligible TEER 0 to 3 job for program eligibility.",
   "page": "Express Entry: changes (effective Nov 3, 2026)",
   "modified": "2026-11-18",
-  "checked": "2027-01-01"
+  "checked": "2027-01-01",
+  "sources": [
+   "ircc_express_entry_changes",
+   "ircc_high_wage",
+   "ircc_crs_criteria"
+  ]
  }
 }

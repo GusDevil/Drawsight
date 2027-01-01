@@ -37,7 +37,7 @@
 ## 6 PM: A brother or sister in Canada: 15 points (howto, zone 35 s)
 
 - A brother or sister in Canada can add 15 points.
-- IRCC's points grid gives 15 points for a brother or sister living in Canada who is a citizen or permanent resident.
+- IRCC's points grid gives 15 points for a brother or sister living in Canada, 18 or older, who is a citizen or permanent resident.
 - It's in the additional points, next to studying in Canada and a nomination.
 - If this applies to you, make sure your profile says so, before the next round.
 - That's IRCC's own wording, in the additional points.
@@ -58,12 +58,12 @@
 
 ## 9 PM: Kai's second year of work in Canada (story, zone 60 s)
 
-- One more year of work. 13 more points.
+- One more year of work. 13 more work points.
 - Meet Kai. Single, skilled work in Canada for one year, and a profile in the pool.
 - Since November 3, Canadian work counts in a new part of the score. 1 year: 40 points. 2 years: 53.
 - 3 years: 64. 5 or more: 80.
 - It's Canadian work or a high-wage job offer. Not both.
-- So when Kai's second year is done, he updates his profile: 13 points more.
+- So when Kai's second year is done, he updates his profile: 13 more points for work length.
 - Ask: How many years have you worked in Canada?
 - Follow: Follow for every rule change, explained.
 - Sources: crs_lmi (canada.ca, checked Jan 1, 2027)

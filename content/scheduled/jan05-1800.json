@@ -37,19 +37,19 @@
      "line": "Lives in Canada"
     },
     {
-     "label": "Status",
-     "line": "Citizen or permanent resident"
+     "label": "Age",
+     "line": "18 or older"
     },
     {
-     "label": "Your profile",
-     "line": "Add them so it counts"
+     "label": "Status",
+     "line": "Citizen or permanent resident"
     }
    ],
    "lines": [
     {
-     "say": "IRCC's points grid gives fifteen points | for a brother or sister living in Canada | who is a citizen or permanent resident.",
-     "pause": 0.3,
-     "show": "IRCC's points grid gives 15 points | for a brother or sister living in Canada | who is a citizen or permanent resident."
+     "say": "IRCC's points grid gives fifteen points | for a brother or sister living in Canada, | eighteen or older, | who is a citizen or permanent resident.",
+     "show": "IRCC's points grid gives 15 points | for a brother or sister living in Canada, | 18 or older, | who is a citizen or permanent resident.",
+     "pause": 0.3
     },
     {
      "say": "It's in the additional points, | next to studying in Canada and a nomination.",
@@ -79,7 +79,7 @@
   {
    "id": "s4",
    "kind": "quote",
-   "quote": "Brother or sister living in Canada who is a citizen or permanent resident of Canada",
+   "quote": "Brother or sister living in Canada (18 years or older, citizen or permanent resident)",
    "source": "IRCC, CRS criteria: additional points",
    "lines": [
     {
@@ -97,7 +97,7 @@
   "text": "Follow for the points most people overlook.",
   "say": "Follow for the points | most people overlook."
  },
- "caption": "A brother or sister in Canada can add 15 CRS points.\nThey must live in Canada and be a citizen or permanent resident, under IRCC's CRS criteria.",
+ "caption": "A brother or sister in Canada can add 15 CRS points.\nThey must live in Canada, be 18 or older, and be a citizen or permanent resident, under IRCC's CRS criteria.",
  "facts": [
   {
    "claim": "Sibling in Canada, citizen or PR: 15 points",
