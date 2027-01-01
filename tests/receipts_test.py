@@ -27,6 +27,11 @@ class ReceiptTests(unittest.TestCase):
             path = Path(directory)
             self.assertEqual(generate(self.rounds, self.live, self.forecasts, path), 5)
             old = (path / "1.html").read_text()
+            for name in ("1.html", "index.html"):
+                page = (path / name).read_text()
+                self.assertIn('<link rel="icon" href="/favicon.png?v=20270101" type="image/png">', page)
+                self.assertIn('<link rel="stylesheet" href="/assets/style.css?v=202701012019">', page)
+                self.assertIn('<a href="/index.html"><img src="/assets/brand/wordmark.png?v=20270101" width="170" height="40" alt="DrawSight"></a>', page)
             self.assertIn("predates live forecast tracking", old)
             self.assertIn("&lt;CEC&gt;", old)
             self.assertIn("Time: not available", old)
@@ -39,6 +44,17 @@ class ReceiptTests(unittest.TestCase):
             self.assertIn("No forecast saved", (path / "4.html").read_text())
             self.assertIn("No current next-round range available", (path / "4.html").read_text())
             self.assertIn('/rounds/4.html', (path / "index.html").read_text())
+
+    def test_track_record_links_to_receipts_in_every_language(self):
+        site = Path(__file__).resolve().parents[1] / "site"
+        for directory, href in (("", "rounds/index.html"), ("fr", "../rounds/index.html"),
+                                ("hi", "../rounds/index.html"), ("zh", "../rounds/index.html")):
+            with self.subTest(directory=directory):
+                record = site / directory / "record.html"
+                self.assertIn(f'href="{href}"', record.read_text())
+                self.assertTrue((record.parent / href).is_file())
+        self.assertIn('src="assets/brand/wordmark.png?v=20270101"',
+                      (site / "record.html").read_text())
 
     def test_unverified_timestamps_are_not_scored_as_prospective(self):
         for timestamp in (None, "2026-03-01", "2026-03-01T00:01", "2026-03-02",

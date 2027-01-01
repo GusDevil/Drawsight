@@ -54,11 +54,11 @@ def page(title, body, path):
 <title>{escape(title)} | DrawSight</title>
 <meta name="description" content="Confirmed Express Entry round results and DrawSight's saved forecast record.">
 <link rel="canonical" href="{DOMAIN}/{path}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=202612150630">
+<link rel="icon" href="/favicon.png?v=20270101" type="image/png">
+<link rel="stylesheet" href="/assets/style.css?v=202701012019">
 <style>header a, main li a {{display:inline-block; padding: 12px 0}}</style>
 </head><body><a class="skip" href="#main">Skip to content</a>
-<header class="wrap"><p><a href="/index.html">DrawSight</a> · <a href="/record.html">Track record</a> · <a href="/rounds/index.html">Round receipts</a></p></header>
+<header class="wrap"><p><a href="/index.html"><img src="/assets/brand/wordmark.png?v=20270101" width="170" height="40" alt="DrawSight"></a> · <a href="/record.html">Track record</a> · <a href="/rounds/index.html">Round receipts</a></p></header>
 <main id="main"><div class="wrap">{body}</div></main>
 <footer class="wrap"><p>DrawSight is an independent project. It is not affiliated with Immigration, Refugees and Citizenship Canada (IRCC) or the Government of Canada. Forecasts are estimates and can be wrong, not immigration or legal advice.</p></footer>
 </body></html>

@@ -276,7 +276,7 @@ def page(lang, slug, strings, pages, live, bundle_v):
 <meta property="og:site_name" content="DrawSight">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0F2347">
-<link rel="icon" href="../favicon.svg?v=202612150440" type="image/svg+xml">
+<link rel="icon" href="../favicon.png?v=20270101" type="image/png">
 <link rel="stylesheet" href="../assets/style.css?v={en['style']}">
 {ld}</head>
 <body{en['body'] or ' data-page="static"'} data-lang="{code}">
