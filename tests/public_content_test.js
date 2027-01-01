@@ -252,7 +252,13 @@ const vm = require('node:vm');
   const appSource = fs.readFileSync('site/assets/app.js', 'utf8');
   assert.match(appSource, /<div class="footer-follow">\$\{followHtml\(\)/, 'footer must carry the follow links');
   assert.match(appSource, /signupHtml\('ft'\)/, 'footer must carry the signup form');
-  assert.match(appSource, /<a href="alerts\.html">Email alerts<\/a><\/nav>/);
+  assert.match(appSource, /<a href="alerts\.html">Email alerts<\/a><a href="contact\.html">Contact<\/a><\/nav>/);
+  assert.match(appSource, /\['contact\.html', 'Contact'\]/, 'translated pages link the English contact page too');
+  assert.ok(fs.existsSync('site/contact.html'), 'contact page exists');
+  assert.ok(sitemap.includes('<loc>https://expressentrydrawsight.com/contact</loc>'));
+  const contactPage = fs.readFileSync('site/contact.html', 'utf8');
+  assert.match(contactPage, /contact@expressentrydrawsight\.com/);
+  assert.match(contactPage, /not IRCC, not the Government of Canada/);
   assert.ok(sitemap.includes('<loc>https://expressentrydrawsight.com/alerts</loc>'));
   const followWindow = {};
   vm.runInNewContext(appSource, {window: followWindow, location: {pathname: '/forecasts.html', search: ''},
