@@ -232,6 +232,7 @@
  "Construction estimators": "निर्माण लागत अनुमानक (कंस्ट्रक्शन एस्टिमेटर)",
  "Construction managers": "निर्माण प्रबंधक (कंस्ट्रक्शन मैनेजर)",
  "Construction millwrights and industrial mechanics": "कंस्ट्रक्शन मिलराइट और औद्योगिक मैकेनिक",
+ "Contact": "संपर्क",
  "Contractors and supervisors, oil and gas drilling and services": "ठेकेदार और सुपरवाइज़र, तेल और गैस ड्रिलिंग और सेवाएँ",
  "Copy this link: {url}": "यह लिंक कॉपी करें: {url}",
  "Core: you": "मुख्य कारक: आप",
@@ -400,6 +401,7 @@
  "How likely a draw is to run and to invite your score, based on past draws. It is a guide, not a promise.": "पिछले ड्रॉ के आधार पर, कोई ड्रॉ होने और उसमें आपके स्कोर को निमंत्रण मिलने की कितनी संभावना है। यह एक मार्गदर्शन है, वादा नहीं।",
  "How likely: round sizes from IRCC's past healthcare rounds; weeks from IRCC's draw calendar. Not yet measured from published data: a CEC round earlier the same week, a surge of new high-scoring profiles, and French rounds taking candidates who also qualify for healthcare.": "कितनी संभावना: राउंड आकार IRCC के पिछले हेल्थकेयर राउंड से; हफ़्ते IRCC के ड्रॉ कैलेंडर से। जो अभी प्रकाशित डेटा से मापा नहीं गया: उसी हफ़्ते पहले हुआ CEC राउंड, ऊँचे स्कोर वाली नई प्रोफ़ाइलों की अचानक बढ़त, और फ़्रेंच राउंड में उन उम्मीदवारों का चुना जाना जो हेल्थकेयर के लिए भी योग्य हैं।",
  "How our forecasts work": "हमारे पूर्वानुमान कैसे काम करते हैं",
+ "How the models work": "मॉडल कैसे काम करते हैं",
  "How the top of the pool has changed": "पूल के ऊपरी हिस्से में कैसे बदलाव आया",
  "How to judge an estimate": "किसी अनुमान को कैसे परखें",
  "How to read this week's forecasts": "इस हफ़्ते के पूर्वानुमान कैसे पढ़ें",
@@ -443,6 +445,7 @@
  "Inside our range": "हमारी सीमा के भीतर",
  "Inside range?": "सीमा के भीतर?",
  "Inside saved range": "सेव की गई सीमा के भीतर",
+ "Inspect the math": "गणित देखें",
  "Instructors of persons with disabilities": "दिव्यांग व्यक्तियों के प्रशिक्षक",
  "Insurance agents and brokers": "बीमा एजेंट और ब्रोकर",
  "Invitations": "निमंत्रण",
@@ -1106,6 +1109,5 @@
  "{years} years of Canadian work": "{years} साल का कनाडाई काम",
  "{year}: average miss": "{year}: औसत चूक",
  "{year}: rounds": "{year}: राउंड",
- "{year}: within 5": "{year}: 5 के भीतर",
- "Contact": "संपर्क"
+ "{year}: within 5": "{year}: 5 के भीतर"
 }
