@@ -252,6 +252,9 @@ input[type=checkbox], input[type=radio] { width: auto; margin-right: 8px; accent
 .ad .ad-box { min-height: 280px; border: 1px dashed #C9CED8; border-radius: var(--r); }
 .ad ins.adsbygoogle { display: block; min-height: 280px; contain: layout paint; }
 @media (max-width: 640px) { .ad .ad-box, .ad ins.adsbygoogle { min-height: 320px; } }
+.ad.ad-mid .ad-box, .ad.ad-mid ins.adsbygoogle { min-height: 90px; }
+@media (max-width: 640px) { .ad.ad-mid .ad-box, .ad.ad-mid ins.adsbygoogle { min-height: 100px; } }
+.ad.ad-article .ad-box, .ad.ad-article ins.adsbygoogle { min-height: 250px; }
 .ad.live .ad-box { border: 0; }
 
 /* consent */
