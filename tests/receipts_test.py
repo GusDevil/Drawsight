@@ -30,7 +30,8 @@ class ReceiptTests(unittest.TestCase):
             for name in ("1.html", "index.html"):
                 page = (path / name).read_text()
                 self.assertIn('<link rel="icon" href="/favicon.png?v=20270101" type="image/png">', page)
-                self.assertIn('<link rel="stylesheet" href="/assets/style.css?v=202701012019">', page)
+                self.assertIn('<link rel="stylesheet" href="/assets/style.css?v=202701012132">', page)
+                self.assertIn('<link rel="stylesheet" href="/assets/theme-dark.css?v=202701012132">', page)
                 self.assertIn('<a href="/index.html"><img src="/assets/brand/wordmark.png?v=20270101" width="170" height="40" alt="DrawSight"></a>', page)
             self.assertIn("predates live forecast tracking", old)
             self.assertIn("&lt;CEC&gt;", old)
