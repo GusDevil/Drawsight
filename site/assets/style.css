@@ -65,10 +65,10 @@ a:hover { color: var(--you); }
 .skip:focus { left: 8px; }
 
 /* header */
-.top { background: linear-gradient(135deg, #0F2347 0%, #1B3555 100%); color: #fff; }
+.top { background: #060D1A; color: #fff; }
 .top .wrap { display: flex; align-items: center; gap: 20px; min-height: 60px; flex-wrap: wrap; }
-.brand { color: #fff; text-decoration: none; font-weight: 700; font-size: 19px; display: flex; align-items: center; gap: 10px; }
-.brand svg, .brand img { width: 36px; height: 36px; flex: none; }
+.brand { color: #fff; text-decoration: none; font-weight: 700; font-size: 19px; display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.brand img { width: auto; height: 40px; max-width: 100%; flex: none; }
 .brand:hover { color: #fff; }
 nav.main { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
 nav.main a { color: #C9D3E6; text-decoration: none; padding: 8px 10px; min-height: 44px; display: inline-flex; align-items: center; border-radius: var(--r); font-size: 15px; }
@@ -356,7 +356,6 @@ details summary { cursor: pointer; }
 @media (max-width: 520px) {
   .top .wrap { gap: 12px; }
   .brand { gap: 7px; }
-  .brand svg, .brand img { width: 32px; height: 32px; }
   .brand-tag { font-size: 11px; }
 }
 

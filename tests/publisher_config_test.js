@@ -25,7 +25,7 @@ test('error page does not load advertising or shared ad initialization', () => {
   assert.doesNotMatch(html, /adsbygoogle|pagead2|\/assets\/app\.js/i);
   assert.match(html, /href="\/"/);
   assert.match(html, /href="\/privacy\.html"/);
-  assert.match(html, /src="\/assets\/brand-mark\.svg\?/);
+  assert.match(html, /<a class="brand" href="\/"><img src="\/assets\/brand\/wordmark\.png\?v=20270101" width="892" height="210" alt="DrawSight">/);
 });
 
 test('content pages share a valid branded social preview', () => {
