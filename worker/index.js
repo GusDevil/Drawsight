@@ -444,7 +444,6 @@ async function roundWatch(env, now = new Date(), fetchFn = fetch) {
 }
 
 const IRCC_ROUNDS = 'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations.html';
-const ICS_ROUNDS = 52;
 
 function icsEscape(value) {
   return String(value).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
@@ -483,7 +482,7 @@ function buildIcs(rounds, week, stream = null) {
   if (!Array.isArray(rounds)) throw new Error('rounds must be an array');
   const valid = rounds.filter(r => r && Number.isInteger(r.n) && r.n > 0 && /^\d{4}-\d{2}-\d{2}$/.test(r.date)
     && typeof r.type === 'string' && typeof r.name === 'string' && (!stream || r.type.toLowerCase() === stream));
-  const recent = valid.sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n).slice(0, ICS_ROUNDS);
+  const recent = valid.sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n);
   const title = stream ? `DrawSight: confirmed ${recent[0]?.type || stream} rounds` : 'DrawSight: confirmed Express Entry rounds';
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DrawSight//Express Entry rounds//EN', 'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH', `X-WR-CALNAME:${icsEscape(title)}`,
