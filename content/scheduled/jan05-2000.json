@@ -1,0 +1,141 @@
+{
+ "id": "jan05-canadian-study",
+ "title": "Studied in Canada? Up to 30 points",
+ "mood": "upbeat",
+ "format": "data",
+ "zone_s": 45,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "classroom",
+   "words": [
+    "Studied",
+    "in",
+    "Canada?"
+   ],
+   "gold": [
+    0
+   ],
+   "big": "+30",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Studied in Canada? | That can add up to thirty points.",
+     "pause": 0.4,
+     "show": "Studied in Canada? | That can add up to 30 points."
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "chalk",
+   "title": "Study in Canada",
+   "rows": [
+    {
+     "n": "+ 15",
+     "why": "Credential of 1 or 2 years"
+    },
+    {
+     "n": "+ 30",
+     "why": "Credential of 3 years or more"
+    }
+   ],
+   "total": "",
+   "note": "Post-secondary, in Canada",
+   "lines": [
+    {
+     "say": "A post-secondary credential from Canada | of one or two years | adds fifteen points.",
+     "pause": 0.3,
+     "show": "A post-secondary credential from Canada | of 1 or 2 years | adds 15 points."
+    },
+    {
+     "say": "Three years or longer adds thirty.",
+     "pause": 0.3,
+     "show": "3 years or longer adds 30."
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "On",
+    "top",
+    "of",
+    "education."
+   ],
+   "gold": [
+    2
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "These are additional points, | on top of what your education | already earns in the core of your score.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "burst",
+   "items": [
+    {
+     "title": "Study in Canada",
+     "line": "15 or 30"
+    },
+    {
+     "title": "Brother or sister",
+     "line": "15"
+    },
+    {
+     "title": "French",
+     "line": "25 or 50"
+    },
+    {
+     "title": "Nomination",
+     "line": "600"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Other additional points: | a brother or sister in Canada, fifteen. | French, twenty-five or fifty. | A nomination, six hundred.",
+     "pause": 0.3,
+     "show": "Other additional points: | a brother or sister in Canada, 15. | French, 25 or 50. | A nomination, 600."
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Did you study in Canada?",
+  "say": "Did you study in Canada? | Tell us below."
+ },
+ "follow": {
+  "text": "Follow to see where your points come from.",
+  "say": "Follow to see | where your points come from."
+ },
+ "caption": "Studied in Canada? Up to 30 CRS points.\n15 for a credential of 1 or 2 years, 30 for 3 years or longer, plus the other additional points, under IRCC's CRS criteria.",
+ "facts": [
+  {
+   "claim": "Canadian study 15/30",
+   "fact_id": "crs_canadian_study"
+  },
+  {
+   "claim": "Sibling 15",
+   "fact_id": "crs_sibling"
+  },
+  {
+   "claim": "French 25/50",
+   "fact_id": "crs_french_bonus"
+  },
+  {
+   "claim": "Nomination 600",
+   "fact_id": "crs_pnp_600"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}

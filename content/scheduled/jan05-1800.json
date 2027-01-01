@@ -1,0 +1,116 @@
+{
+ "id": "jan05-sibling-points",
+ "title": "A brother or sister in Canada: 15 points",
+ "mood": "calm",
+ "format": "howto",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "hall",
+   "words": [
+    "Family",
+    "in",
+    "Canada?"
+   ],
+   "gold": [
+    0
+   ],
+   "big": "+15",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "A brother or sister in Canada | can add fifteen points.",
+     "pause": 0.4,
+     "show": "A brother or sister in Canada | can add 15 points."
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "cards",
+   "title": "For the 15 points",
+   "items": [
+    {
+     "label": "Brother or sister",
+     "line": "Lives in Canada"
+    },
+    {
+     "label": "Status",
+     "line": "Citizen or permanent resident"
+    },
+    {
+     "label": "Your profile",
+     "line": "Add them so it counts"
+    }
+   ],
+   "lines": [
+    {
+     "say": "IRCC's points grid gives fifteen points | for a brother or sister living in Canada | who is a citizen or permanent resident.",
+     "pause": 0.3,
+     "show": "IRCC's points grid gives 15 points | for a brother or sister living in Canada | who is a citizen or permanent resident."
+    },
+    {
+     "say": "It's in the additional points, | next to studying in Canada and a nomination.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "Check",
+    "your",
+    "profile."
+   ],
+   "gold": [
+    2
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "If this applies to you, | make sure your profile says so, | before the next round.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "quote",
+   "quote": "Brother or sister living in Canada who is a citizen or permanent resident of Canada",
+   "source": "IRCC, CRS criteria: additional points",
+   "lines": [
+    {
+     "say": "That's IRCC's own wording, | in the additional points.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Do you have a brother or sister in Canada?",
+  "say": "Do you have a brother or sister in Canada?"
+ },
+ "follow": {
+  "text": "Follow for the points most people overlook.",
+  "say": "Follow for the points | most people overlook."
+ },
+ "caption": "A brother or sister in Canada can add 15 CRS points.\nThey must live in Canada and be a citizen or permanent resident, under IRCC's CRS criteria.",
+ "facts": [
+  {
+   "claim": "Sibling in Canada, citizen or PR: 15 points",
+   "fact_id": "crs_sibling"
+  },
+  {
+   "claim": "Canadian study and nomination in additional points",
+   "fact_id": "crs_canadian_study"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}

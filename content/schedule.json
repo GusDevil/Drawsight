@@ -249,5 +249,41 @@
   "blueprint": "content/scheduled/jan04-2100.json",
   "approved": true,
   "approval": "Ian: 'Approved' (Dec 31, 10:36 AM), to 'approve both'"
+ },
+ {
+  "date": "2027-01-05",
+  "hour": 9,
+  "blueprint": "content/scheduled/jan05-0900.json",
+  "approved": false
+ },
+ {
+  "date": "2027-01-05",
+  "hour": 12,
+  "blueprint": "content/scheduled/jan05-1200.json",
+  "approved": false
+ },
+ {
+  "date": "2027-01-05",
+  "hour": 13,
+  "blueprint": "content/scheduled/jan05-1300.json",
+  "approved": false
+ },
+ {
+  "date": "2027-01-05",
+  "hour": 18,
+  "blueprint": "content/scheduled/jan05-1800.json",
+  "approved": false
+ },
+ {
+  "date": "2027-01-05",
+  "hour": 20,
+  "blueprint": "content/scheduled/jan05-2000.json",
+  "approved": false
+ },
+ {
+  "date": "2027-01-05",
+  "hour": 21,
+  "blueprint": "content/scheduled/jan05-2100.json",
+  "approved": false
  }
 ]
