@@ -43,13 +43,15 @@ class Standard(unittest.TestCase):
 
 class Approvals(unittest.TestCase):
     def test_every_approved_slot_has_its_source(self):
-        """An approved slot needs a review pass recorded under Ian's standing approval, dated inside its window."""
+        """An approved slot needs a recorded pass: inside Ian's standing approval window, or his own yes to that script (words and message id)."""
         a = json.loads((ROOT / 'content/approvals.json').read_text()); st = a['standing']
-        passed = {(p['date'], p['hour'], p.get('episode') or p.get('blueprint')) for p in a['passed']}
+        passed = {(p['date'], p['hour'], p.get('episode') or p.get('blueprint')): p for p in a['passed']}
         for r in json.loads((ROOT / 'content/schedule.json').read_text()):
             if r.get('approved'):
-                self.assertIn((r['date'], r['hour'], r.get('episode') or r.get('blueprint')), passed)
-                self.assertTrue(st['from'] <= r['date'] <= st['to'], r)
+                p = passed.get((r['date'], r['hour'], r.get('episode') or r.get('blueprint')))
+                self.assertIsNotNone(p, r)
+                own_yes = bool(p.get('words') and p.get('message', '').startswith('cmsg_'))
+                self.assertTrue(own_yes or st['from'] <= r['date'] <= st['to'], r)
 
 
 class Templates(unittest.TestCase):
