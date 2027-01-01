@@ -113,3 +113,5 @@ jobs:
         run: node tests/installable_test.js
       - name: Run first-paint and ad-loading tests
         run: node tests/performance_test.js
+      - name: Run odds gate tests
+        run: node tests/odds_test.js
