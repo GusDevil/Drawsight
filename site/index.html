@@ -25,7 +25,7 @@
 <link rel="icon" href="favicon.svg?v=202612150440" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=202612150630">
+<link rel="stylesheet" href="assets/style.css?v=202701011930">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://expressentrydrawsight.com/#website","url":"https://expressentrydrawsight.com/","name":"DrawSight","inLanguage":"en-CA","publisher":{"@id":"https://expressentrydrawsight.com/#organization"}},{"@type":"Organization","@id":"https://expressentrydrawsight.com/#organization","name":"DrawSight","url":"https://expressentrydrawsight.com/","logo":"https://expressentrydrawsight.com/assets/app-icon-512.png","email":"contact@expressentrydrawsight.com","description":"Independent Express Entry insights: confirmed IRCC round results, forecasts and CRS tools. Not IRCC or the Government of Canada, and not immigration advice.","sameAs":["https://www.instagram.com/drawsight","https://t.me/DrawSight"]}]}
 </script>
@@ -58,6 +58,23 @@
           <h1>Express Entry draws, forecasts and your CRS score</h1>
           <p class="lede">Follow confirmed IRCC results, explore estimated cutoffs and see where your score stands.</p>
         </div>
+        <section class="sightline" id="sightline" aria-labelledby="sl-h" data-sl>
+      <h2 id="sl-h">Where does your score sit?</h2>
+      <div class="sl-pills" role="group" aria-label="Stream"><button type="button" class="pill" data-sl-type="CEC" aria-pressed="false">Canadian Experience Class</button><button type="button" class="pill" data-sl-type="French" aria-pressed="false">French-language proficiency</button><button type="button" class="pill" data-sl-type="Healthcare" aria-pressed="false">Healthcare and social services</button><button type="button" class="pill" data-sl-type="STEM" aria-pressed="false">STEM</button><button type="button" class="pill" data-sl-type="PNP" aria-pressed="true">Provincial Nominee Program</button><details class="sl-more"><summary>More streams</summary><div class="sl-pills"><button type="button" class="pill" data-sl-type="Trades" aria-pressed="false">Trades</button><button type="button" class="pill" data-sl-type="Physicians" aria-pressed="false">Physicians</button><button type="button" class="pill" data-sl-type="SeniorManagers" aria-pressed="false">Senior managers</button><button type="button" class="pill" data-sl-type="Researchers" aria-pressed="false">Researchers</button><button type="button" class="pill" data-sl-type="Education" aria-pressed="false">Education</button><button type="button" class="pill" data-sl-type="Transport" aria-pressed="false">Transport</button><button type="button" class="pill" data-sl-type="Military" aria-pressed="false">Skilled military recruits</button></div></details></div>
+      <p class="sl-range" data-sl-range-text>DrawSight&#39;s estimate for the next Provincial Nominee Program round, expected Jan 4, 2027: cutoff 593–783, most likely 688.</p>
+      <div class="sl-track" data-sl-track>
+        <div class="sl-bars" aria-hidden="true"><span class="sl-bar" style="height:15%" title="0–300: 7,042 candidates"></span><span class="sl-bar" style="height:36%" title="301–350: 16,253 candidates"></span><span class="sl-bar" style="height:100%" title="351–400: 45,479 candidates"></span><span class="sl-bar" style="height:22%" title="401–410: 9,977 candidates"></span><span class="sl-bar" style="height:22%" title="411–420: 10,100 candidates"></span><span class="sl-bar" style="height:23%" title="421–430: 10,415 candidates"></span><span class="sl-bar" style="height:25%" title="431–440: 11,422 candidates"></span><span class="sl-bar" style="height:26%" title="441–450: 11,861 candidates"></span><span class="sl-bar" style="height:29%" title="451–460: 13,022 candidates"></span><span class="sl-bar" style="height:32%" title="461–470: 14,353 candidates"></span><span class="sl-bar" style="height:34%" title="471–480: 15,459 candidates"></span><span class="sl-bar" style="height:28%" title="481–490: 12,741 candidates"></span><span class="sl-bar" style="height:25%" title="491–500: 11,333 candidates"></span><span class="sl-bar" style="height:97%" title="501–600: 44,212 candidates"></span><span class="sl-bar" style="height:2%" title="601–1200: 589 candidates"></span></div>
+        <div class="sl-range-band" data-sl-range aria-hidden="true" style="left:92.80%;width:2.56%"></div>
+        <div class="sl-cutoff" data-sl-cutoff aria-hidden="true" style="left:94.30%"></div>
+        <div class="sl-needle" data-sl-needle role="slider" tabindex="0" aria-label="Your CRS score: use the arrow keys to move 1 point, Page Up and Page Down to move 10" aria-valuemin="0" aria-valuemax="1200" aria-valuenow="0" aria-valuetext="No score entered" data-idle style="left:0"></div>
+      </div>
+      <div class="sl-ticks" aria-hidden="true"><span class="sl-tick">0</span><span class="sl-tick odd">301</span><span class="sl-tick">351</span><span class="sl-tick odd">401</span><span class="sl-tick">411</span><span class="sl-tick odd">421</span><span class="sl-tick">431</span><span class="sl-tick odd">441</span><span class="sl-tick">451</span><span class="sl-tick odd">461</span><span class="sl-tick">471</span><span class="sl-tick odd">481</span><span class="sl-tick">491</span><span class="sl-tick odd">501</span><span class="sl-tick">601</span></div>
+      <p class="sr-only">Bars show IRCC&#39;s published number of candidates in each score band as of Dec 13, 2026, 234,258 in total, all streams together.</p>
+      <div class="sl-score"><label for="sl-score">Your CRS score</label>
+        <input id="sl-score" type="number" inputmode="numeric" min="0" max="1200" value="" placeholder="e.g. 470" data-sl-input></div>
+      <p class="sl-verdict" data-sl-verdict role="status"></p>
+      <p class="small muted sl-note">Green bars: IRCC&#39;s pool bands, with IRCC&#39;s own edges. The shaded block is DrawSight&#39;s range; the line is its most likely cutoff. Estimates, not IRCC results or immigration advice. DrawSight is independent of IRCC. <a href="#home-guide">Read the full explanation</a></p>
+    </section>
         <section class="hero solo" aria-label="Latest draws">
 
       <div class="hero-side"><div class="hero-next"><span class="hero-label">Next likely draw · forecast</span>
@@ -111,7 +128,8 @@
 </section>
 </div></main>
 <script src="assets/app.js?v=202612191403" defer></script>
-<script src="assets/pages.js?v=202612160600" defer></script>
+<script src="assets/sightline.js?v=202701011930" defer></script>
+<script src="assets/pages.js?v=202701011930" defer></script>
 <script src="assets/share.js?v=202612150413" defer></script>
 </body>
 </html>
