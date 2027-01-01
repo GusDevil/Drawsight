@@ -1,4 +1,9 @@
 {
+ "About {pct}% chance": "लगभग {pct}% संभावना",
+ "Above DrawSight's range, {low}–{high}": "DrawSight की सीमा से ऊपर, {low}–{high}",
+ "Below DrawSight's range, {low}–{high}": "DrawSight की सीमा से नीचे, {low}–{high}",
+ "DrawSight's estimate, not a guarantee": "DrawSight का अनुमान, कोई गारंटी नहीं",
+ "Inside DrawSight's range, {low}–{high}": "DrawSight की सीमा के भीतर, {low}–{high}",
  "Bars show IRCC's published number of candidates in each score band as of {date}, {total} in total, all streams together.": "बार {date} तक हर स्कोर बैंड में IRCC द्वारा प्रकाशित उम्मीदवारों की संख्या दिखाते हैं, सभी स्ट्रीम मिलाकर कुल {total}।",
  "DrawSight's estimate for the next {stream} round, expected {date}: cutoff {low}–{high}, most likely {cutoff}.": "अगले {stream} राउंड के लिए DrawSight का अनुमान, अपेक्षित {date}: कटऑफ {low}–{high}, सबसे संभावित {cutoff}।",
  "DrawSight's estimate for the next {stream} round: cutoff {low}–{high}, most likely {cutoff}.": "अगले {stream} राउंड के लिए DrawSight का अनुमान: कटऑफ {low}–{high}, सबसे संभावित {cutoff}।",

@@ -1,4 +1,9 @@
 {
+ "About {pct}% chance": "约有{pct}%的可能",
+ "Above DrawSight's range, {low}–{high}": "高于DrawSight的范围，{low}–{high}",
+ "Below DrawSight's range, {low}–{high}": "低于DrawSight的范围，{low}–{high}",
+ "DrawSight's estimate, not a guarantee": "DrawSight的估算，并非保证",
+ "Inside DrawSight's range, {low}–{high}": "在DrawSight的范围内，{low}–{high}",
  "Bars show IRCC's published number of candidates in each score band as of {date}, {total} in total, all streams together.": "柱形显示截至{date}IRCC公布的各分数段候选人数量，所有类别合计{total}人。",
  "DrawSight's estimate for the next {stream} round, expected {date}: cutoff {low}–{high}, most likely {cutoff}.": "DrawSight对下一轮{stream}邀请的估算，预计{date}：分数线{low}–{high}，最可能为{cutoff}。",
  "DrawSight's estimate for the next {stream} round: cutoff {low}–{high}, most likely {cutoff}.": "DrawSight对下一轮{stream}邀请的估算：分数线{low}–{high}，最可能为{cutoff}。",
