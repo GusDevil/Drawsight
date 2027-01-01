@@ -638,10 +638,37 @@
   }
 
   // ---------- HOME ----------
+  function sightlineStrip(fc, pool, w, today, y) {
+    if (!window.Sightline || !fc || !pool || !pool.latest) return null;
+    const model = window.Sightline.build({forecasts: fc, pool, typeName});
+    if (!model.streams.length || !model.bands.length) return null;
+    const top = nextDrawCandidates(w, today)[0];
+    const type = (model.streams.find(s => top && s.type === top.e.type) || model.streams[0]).type;
+    const labels = {
+      heading: T('Where does your score sit?'), streams: T('Stream'), more: T('More streams'), score: T('Your CRS score'), placeholder: T('e.g. 470'),
+      slider: T('Your CRS score: use the arrow keys to move 1 point, Page Up and Page Down to move 10'),
+      range: T("DrawSight's estimate for the next {stream} round: cutoff {low}–{high}, most likely {cutoff}."),
+      rangeDated: T("DrawSight's estimate for the next {stream} round, expected {date}: cutoff {low}–{high}, most likely {cutoff}."),
+      date: d => fmtDate(d, 'y'),
+      bandTitle: T('{band}: {n} candidates'),
+      bars: T("Bars show IRCC's published number of candidates in each score band as of {date}, {total} in total, all streams together."),
+      none: T('No score entered'),
+      inside: T("Your score {score}, inside DrawSight's estimated range"),
+      aboveOne: T("Your score {score}, 1 point above the top of DrawSight's estimated range"),
+      aboveMany: T("Your score {score}, {n} points above the top of DrawSight's estimated range"),
+      belowOne: T("Your score {score}, 1 point below the bottom of DrawSight's estimated range"),
+      belowMany: T("Your score {score}, {n} points below the bottom of DrawSight's estimated range"),
+      bandNote: T("Green bars: IRCC's pool bands, with IRCC's own edges. The shaded block is DrawSight's range; the line is its most likely cutoff."),
+      note: T('Estimates, not IRCC results or immigration advice. DrawSight is independent of IRCC.'),
+      noteLink: T('Read the full explanation')
+    };
+    const state = {type, score: y};
+    return {model, state, labels, html: window.Sightline.html(model, state, labels, {esc, n0})};
+  }
   P.home = async function () {
-    const [w, fc, challengerRecord, challenger, sc, rounds] = await Promise.all([
+    const [w, fc, challengerRecord, challenger, sc, rounds, pool] = await Promise.all([
       data('week'), data('forecasts'), data('challenger_record').catch(() => null),
-      data('challenger').catch(() => null), data('scorecard').catch(() => null), data('rounds')
+      data('challenger').catch(() => null), data('scorecard').catch(() => null), data('rounds'), data('pool').catch(() => null)
     ]);
     const challengerRounds = challengerRecord && Array.isArray(challengerRecord.rounds) ? challengerRecord.rounds : [];
     const modelContext = {forecasts: fc, challenger, challengerRecord, scorecard: sc};
@@ -677,12 +704,14 @@
       ${nextLow.length ? `<p class="small muted" style="margin-top:10px">${T('Less likely that week (under 10% each): {list}.', {list: nextLow.map(e => `${esc(typeName(e.type))} ${pct(e.p_now)}`).join(', ')})}</p>` : ''}`
       : `<h2>${T('Next expected draw week')}</h2><p class="muted">${T('An upcoming week forecast is not currently available.')}</p>`;
     const main = $('#main');
+    const strip = sightlineStrip(fc, pool, w, today, y);
     const intro = `
         <div class="home-heading">
           <p class="eyebrow">${T('Independent Express Entry insights')}</p>
           <h1>${T('Express Entry draws, forecasts and your CRS score')}</h1>
           <p class="lede">${T('Follow confirmed IRCC results, explore estimated cutoffs and see where your score stands.')}</p>
         </div>
+        ${strip ? strip.html : ''}
         ${heroHtml(w, today, recent, rounds)}`;
     const live = `
         <nav class="jump" aria-label="${T('Jump to')}"><a href="#forecast-overview">${T('Forecasts')}</a><a href="#hero-score">${T('Check your score')}</a><a href="#draw-week">${T('Draw week')}</a>${wk.happened.length ? `<a href="#last-results">${T('Last draw results')}</a>` : ''}${next ? `<a href="#next-week">${T('Next week')}</a>` : ''}<a href="#data-h">${T('Explore the data')}</a></nav>
@@ -765,6 +794,9 @@
     $$('.g-cats .pill', main).forEach(b => b.addEventListener('click', () => {
       $$('.g-cats .pill', main).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     }));
+    if (strip) window.Sightline.mount(main, strip.model, strip.state, strip.labels, {esc, n0}, v => {
+      if (!(store.get('score', null) || {}).total) store.set('quick_score', v); else store.set('score', Object.assign({}, store.get('score', {}), {total: v}));
+    });
     const hs = $('#hero-score', main);
     if (hs && hs.addEventListener) hs.addEventListener('submit', ev => {
       ev.preventDefault(); const v = Math.round(+$('#hero-crs', main).value);
