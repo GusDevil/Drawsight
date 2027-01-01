@@ -961,7 +961,8 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
             try:
                 import triggered; wk = load('week.json')
                 fc = [t for t in next_week_forecast(wk, at(19), None, load('rounds.json')) + locked_in(wk, now) if t[0] not in posted]
-                todo += triggered.forecast_videos(fc, wk, week_items)
+                if (why := is_held('facebook_week_ahead')): print('Forecast videos paused:', why)   # the template's yes never skips a source hold
+                else: todo += triggered.forecast_videos(fc, wk, week_items)
             except Exception as e: print('Forecast videos skipped:', repr(e)[:160])
         return [with_ask(t, platform, []) for t in todo]
     todo += [t for t in week_review(load('rounds.json'), load('scorecard.json'), now) if t[0] not in posted]   # Friday recap

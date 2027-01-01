@@ -311,8 +311,14 @@ def hearing(audio, lines):
         model = WhisperModel('base.en', device='cpu', compute_type='int8')
     except Exception as e:
         return {'skipped': f'{type(e).__name__}: {str(e)[:120]}'}
-    segs, _ = model.transcribe(str(audio), language='en', word_timestamps=True, beam_size=5)
-    heard = [w for s in segs for w in s.words]
+    try:   # decoded here, not by faster-whisper: its own decoder calls av.open(metadata_errors=...), which newer PyAV refuses (Dec 31: every render failed)
+        import subprocess   # band-limited resample to Whisper's 16 kHz mono with ffmpeg (already used for every render)
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(audio), '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, dtype=np.float32)
+        segs, _ = model.transcribe(x, language='en', word_timestamps=True, beam_size=5)
+        heard = [w for s in segs for w in s.words]
+    except Exception as e:   # the listener can't run: say so, never block the post on the checker itself
+        return {'skipped': f'{type(e).__name__}: {str(e)[:120]}'}
     norm = lambda x: re.sub(r'(?<=\b\w) (?=\w\b)', '', re.sub(r"[^\w' ]+", ' ', x.lower().replace('%', ' percent'))).split()
     want = [w for l in lines for p in l['parts'] for w in norm(p['text'])]
     got = [w for h in heard for w in norm(h.word)]

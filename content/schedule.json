@@ -212,42 +212,42 @@
   "date": "2027-01-04",
   "hour": 9,
   "blueprint": "content/scheduled/jan04-0900.json",
-  "approved": false,
-  "approval": "waiting for Ian's own yes after he sees the script"
+  "approved": true,
+  "approval": "Ian: 'Approved' (Dec 31, 10:36 AM), to 'approve both'"
  },
  {
   "date": "2027-01-04",
   "hour": 12,
   "blueprint": "content/scheduled/jan04-1200.json",
-  "approved": false,
-  "approval": "waiting for Ian's own yes after he sees the script"
+  "approved": true,
+  "approval": "Ian: 'Approved' (Dec 31, 10:36 AM), to 'approve both'"
  },
  {
   "date": "2027-01-04",
   "hour": 13,
   "blueprint": "content/scheduled/jan04-1300.json",
-  "approved": false,
-  "approval": "waiting for Ian's own yes after he sees the script"
+  "approved": true,
+  "approval": "Ian: 'Approved' (Dec 31, 10:36 AM), to 'approve both'"
  },
  {
   "date": "2027-01-04",
   "hour": 18,
   "blueprint": "content/scheduled/jan04-1800.json",
-  "approved": false,
-  "approval": "waiting for Ian's own yes after he sees the script"
+  "approved": true,
+  "approval": "Ian: 'Approved' (Dec 31, 10:36 AM), to 'approve both'"
  },
  {
   "date": "2027-01-04",
   "hour": 20,
   "blueprint": "content/scheduled/jan04-2000.json",
-  "approved": false,
-  "approval": "waiting for Ian's own yes after he sees the script"
+  "approved": true,
+  "approval": "Ian: 'Approved' (Dec 31, 10:36 AM), to 'approve both'"
  },
  {
   "date": "2027-01-04",
   "hour": 21,
   "blueprint": "content/scheduled/jan04-2100.json",
-  "approved": false,
-  "approval": "waiting for Ian's own yes after he sees the script"
+  "approved": true,
+  "approval": "Ian: 'Approved' (Dec 31, 10:36 AM), to 'approve both'"
  }
 ]

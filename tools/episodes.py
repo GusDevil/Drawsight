@@ -513,20 +513,21 @@ def posts(site, posted, entries, now, text='message', when='created_time', platf
     """The scheduled episode due now (its hour has come and it hasn't gone out on this platform), as plan()'s tuple. Never raises."""
     try:
         if platform not in ('facebook', 'instagram', 'youtube'): return []
-        from facebook_post import HOME
+        from facebook_post import HOME, post_log
         import gates
+        log = post_log(platform) or {}   # what this platform already got (captions don't carry the tag, so `posted` alone can't tell)
         day, approvals = scheduled(now), gates.store()
         for i, (hour, name) in enumerate(day):
             if name.startswith('bp:'):   # an approved blueprint row: its own caption, rendered and checked, no gates (Ian's approval)
                 import blueprint
                 bp = json.loads((ROOT / name[3:]).read_text())
                 nxt = day[i + 1][0] if i + 1 < len(day) else 24
-                if not hour <= now.hour < min(nxt, hour + 2) or blueprint.tag(bp) in posted: continue
+                if not hour <= now.hour < min(nxt, hour + 2) or blueprint.tag(bp) in posted or log.get(blueprint.tag(bp)) == now.date().isoformat(): continue
                 return [(blueprint.tag(bp), blueprint.caption(bp), lambda bp=bp: blueprint.video(bp, approved=True), HOME + bp.get('link', ''))]
             title, cap, link = POST[name]
             nxt = day[i + 1][0] if i + 1 < len(day) else 24
             # its own slot only (a late run within the hour after still counts); a slot missed or not ready stays empty
-            if not hour <= now.hour < min(nxt, hour + 2) or f'Video: {title}' in posted: continue
+            if not hour <= now.hour < min(nxt, hour + 2) or f'Video: {title}' in posted or log.get(f'Video: {title}') == now.date().isoformat(): continue
             rec = approvals.get(f'ep-{name}-{key(name)}')
             if not approved_row(name) and rec and not rec.get('approved'): continue   # failed a gate: the slot stays empty
             return [(f'Video: {title}', cap + '\n\n' + legal_caption(EPISODES[name]['legal']), lambda name=name: video(name), HOME + link)]

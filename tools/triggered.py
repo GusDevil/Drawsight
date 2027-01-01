@@ -92,6 +92,10 @@ def nth(n):
     return (TENS[t - 2][:-1] + 'ieth') if r == 0 else f'{TENS[t - 2]}-{ORD[r - 1]}'
 
 
+def long_day(iso):
+    d = date.fromisoformat(iso[:10]); return f'{d:%B} {d.day}, {d.year}'
+
+
 def day_say(iso):
     """'2026-12-13' as Pin says it: 'December thirteenth'."""
     d = date.fromisoformat(iso[:10]); return f"{d.strftime('%B')} {nth(d.day)}"
@@ -271,12 +275,14 @@ def forecast_videos(todo, week, items_of):
         try:
             if t[0].startswith("Next week's forecast"): wk = week.get('next_week') or {}; bp = forecast_bp(wk, items_of(wk))
             elif t[0].startswith('Locked in: '):
-                wk = next(w for w in (week.get('this_week') or {}, week.get('next_week') or {}) if t[0].endswith(day(w.get('monday') or '1970-01-01')))
+                wk = next(w for w in (week.get('this_week') or {}, week.get('next_week') or {}) if t[0].endswith(long_day(w.get('monday') or '1970-01-01')))   # the tag's own form (facebook_post.day)
                 bp = forecast_bp(wk, items_of(wk, 'p_now' if wk is week.get('this_week') else 'p_before_week'), wk.get('lock'))
             else: continue
             if blueprint.check(bp): print('Forecast video fails its gate:', blueprint.check(bp)); continue
             bp['review'] = rv
-            out.append((t[0], bp['caption'], lambda bp=bp: blueprint.video(bp), *t[3:]))
+            cap = blueprint.caption(bp); first, _, rest = cap.partition('\n')
+            cap = t[0] + '\n' + (('For ' + first.split(':', 1)[1].strip() + '\n' if ':' in first else '') + rest if first[:12] == t[0][:12] else cap)   # the tag stays in the caption: it is how a posted forecast is recognised next run
+            out.append((t[0], cap, lambda bp=bp: blueprint.video(bp), *t[3:]))
         except Exception as e: print('Forecast video skipped:', t[0][:60], repr(e)[:120])
     return out
 
