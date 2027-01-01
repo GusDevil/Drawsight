@@ -84,20 +84,20 @@
    "rows": [
     {
      "n": "25",
-     "why": "3+ years abroad, CLB 7 or 8"
+     "why": "3+ years abroad, CLB 7+ in all four"
     },
     {
      "n": "50",
-     "why": "3+ years abroad, CLB 9 in all four"
+     "why": "3+ years abroad, CLB 9+ in all four"
     }
    ],
    "total": "",
    "note": "IRCC's CRS criteria",
    "lines": [
     {
-     "say": "Three or more years of work abroad: | twenty-five points with C L B seven. | Fifty with C L B nine in all four.",
-     "pause": 0.3,
-     "show": "3 or more years of work abroad: | 25 points with CLB 7. | 50 with CLB 9 in all four."
+     "say": "Three or more years of work abroad: | twenty-five points with C L B seven or more | in all four abilities. | Fifty with C L B nine in all four.",
+     "show": "3 or more years of work abroad: | 25 points with CLB 7 or more | in all four abilities. | 50 with CLB 9 in all four.",
+     "pause": 0.3
     }
    ]
   }

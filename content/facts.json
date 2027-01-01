@@ -383,6 +383,6 @@
   "sources": [
    "ircc_crs_criteria"
   ],
-  "says": "Skill transferability: maximum 100 points; each combination up to 50. Foreign work experience with language: 1 or 2 years of foreign work gives 13 (CLB 7 or more, one or more abilities under 9) or 25 (CLB 9 or more in all four); 3 years or more gives 25 or 50. Education with language: a post-secondary credential of two or more with one of 3 years, a master's or a doctorate gives 25 (CLB 7 or more) or 50 (CLB 9 or more in all four)."
+  "says": "Skill transferability: maximum 100 points; each combination up to 50. Foreign work experience with first official language: 1 or 2 years of foreign work gives 13 (CLB 7 or more in all four abilities, one or more under CLB 9) or 25 (CLB 9 or more in all four); 3 years or more gives 25 or 50. Education with language: two or more credentials with one of 3 years, a master's or a doctorate gives 25 (CLB 7 or more in all four, one or more under 9) or 50 (CLB 9 or more in all four)."
  }
 }

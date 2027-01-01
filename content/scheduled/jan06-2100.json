@@ -38,9 +38,9 @@
    "pin_pose": "wave",
    "lines": [
     {
-     "say": "Meet Jo. | Single, three years of skilled work outside Canada, | and C L B eight in English.",
-     "pause": 0.3,
-     "show": "Meet Jo. | Single, 3 years of skilled work outside Canada, | and CLB 8 in English."
+     "say": "Meet Jo. | Single, three years of skilled work outside Canada, | and C L B eight in all four abilities | in English, Jo's first official language.",
+     "show": "Meet Jo. | Single, 3 years of skilled work outside Canada, | and CLB 8 in all four abilities | in English, Jo's first official language.",
+     "pause": 0.3
     }
    ]
   },
@@ -51,11 +51,11 @@
    "rows": [
     {
      "n": "25",
-     "why": "CLB 7 or 8"
+     "why": "CLB 7+ in all four"
     },
     {
      "n": "50",
-     "why": "CLB 9 in all four"
+     "why": "CLB 9+ in all four"
     }
    ],
    "total": "",

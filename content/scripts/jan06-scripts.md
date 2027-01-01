@@ -49,7 +49,7 @@
 - IRCC calls them skill transferability points. They reward strong language combined with your education or your work abroad.
 - Each pair is worth up to 50. The total stops at 100.
 - The key number is CLB 9 in all four abilities.
-- 3 or more years of work abroad: 25 points with CLB 7. 50 with CLB 9 in all four.
+- 3 or more years of work abroad: 25 points with CLB 7 or more in all four abilities. 50 with CLB 9 in all four.
 - Ask: Did you count your transferability points?
 - Follow: Follow for the points most people overlook.
 - Sources: crs_transferability (canada.ca, checked Jan 1, 2027)
@@ -57,7 +57,7 @@
 ## 9 PM: Jo's three years abroad (story, zone 60 s)
 
 - 3 years of work abroad can be worth 50 points.
-- Meet Jo. Single, 3 years of skilled work outside Canada, and CLB 8 in English.
+- Meet Jo. Single, 3 years of skilled work outside Canada, and CLB 8 in all four abilities in English, Jo's first official language.
 - Under skill transferability, Jo's work abroad with CLB 8 earns 25 points.
 - With CLB 9 in all four, that same work earns 50.
 - And each ability itself rises too, from 23 to 31 points. So Jo starts practising for a new test.
