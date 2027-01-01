@@ -1,6 +1,6 @@
 # DrawSight logo: source files
 
-These are the approved DrawSight logo files, supplied by the owner on Jan 1, 2027, for ticket **S1.2** of `docs/COPILOT-SITE-PLAN.md`. They are the originals, unchanged. S1.2 builds the site's logo assets (SVG or optimised PNG, sizes, favicon set) from these files; nothing on the site uses them yet.
+These are the approved DrawSight logo files, supplied by the owner on Jan 1, 2027, for ticket **S1.2** of `docs/COPILOT-SITE-PLAN.md`. They are the originals, unchanged. The navbar uses the full wordmark; browser and app icons use downscaled versions of the primary emblem rather than enlarging the low-resolution badge.
 
 | File | What it is | Size |
 |---|---|---|
