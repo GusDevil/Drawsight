@@ -66,6 +66,10 @@ const fs = require('node:fs');
   for (const data of [forecasts, scorecard, week, await (await get('/data/wayback.json')).json()]) {
     assert.doesNotMatch(JSON.stringify(data), /(?:bt3\/iter3_timing|hc_dist\/hc_bands3|nov22\/calib)\.py/);
   }
+  for (const file of fs.readdirSync('site/rounds')) {
+    const receipt = fs.readFileSync('site/rounds/' + file, 'utf8');
+    assert.doesNotMatch(receipt, /(?:bt3\/iter3_timing|hc_dist\/hc_bands3|nov22\/calib)\.py|private_[a-z_]+|Saved model [0-9a-f]{16}/);
+  }
   const head = await worker.fetch(new Request('https://example.test/data/forecasts.json', {method: 'HEAD'}), {ASSETS: assets});
   assert.equal(head.status, 200);
   assert.equal(await head.text(), '');

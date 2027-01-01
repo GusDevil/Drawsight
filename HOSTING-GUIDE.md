@@ -42,6 +42,8 @@ The confirmed-rounds RSS feed is `site/draws.xml`. The machine regenerates it fr
 
 The calendar feeds `/cal/all.ics` and `/cal/<stream>.ics` (for example `/cal/cec.ics`) are built by the Worker from `site/data/rounds.json` and `week.json` (no generator step): the latest confirmed IRCC rounds as all-day events, plus a weekly "DrawSight forecast updated" note in `all.ics`. There are no predicted draw days. They are served with `Cache-Control: max-age=900`.
 
+Round receipts in `site/rounds/` are generated with `python3 tools/generate_receipts.py` from the published rounds, live scorecard and current forecasts. Regenerate them when those inputs change. Only ranges with a valid saved date before the round date are scored as prospective; missing, invalid, same-day or later timestamps do not establish that timing. The round-quick workflow is not yet hooked up; adding that hook requires a separate approved PR. Historical pages show the current next-round estimates, not a reconstruction of forecasts after those rounds. Round times and tie-breaks are not present in the published rounds data and are shown as unavailable.
+
 The homepage links to `site/manifest.webmanifest` for installation on supported browsers. Installation controls vary by browser; there is no offline cache or push service. The PNG app icons are rendered from `site/assets/brand-mark.svg`.
 
 ## 3. Turn on the machine (10 minutes)

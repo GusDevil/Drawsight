@@ -670,7 +670,7 @@ html:lang(zh-Hans) body { word-break: normal; overflow-wrap: anywhere; }
 .sl-pills .pill[aria-pressed="true"] { background: var(--you); border-color: var(--you); color: #fff; }
 .sl-more > summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; color: var(--ink-2); font-weight: 600; }
 .sl-more[open] { flex-basis: 100%; }
-.sl-range { margin: 12px 0 8px; font-weight: 700; color: var(--forecast); min-height: 3em; }
+.sl-range { margin: 12px 0 8px; font-size: 20px; line-height: 1.35; font-weight: 700; color: var(--forecast); min-height: 4.05em; }
 .sl-track { position: relative; height: 120px; border-bottom: 2px solid var(--ink-2); touch-action: none; cursor: pointer; }
 .sl-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
 .sl-bar { flex: 1 1 0; background: var(--confirmed); opacity: .35; border-radius: 3px 3px 0 0; }
@@ -688,5 +688,6 @@ html:lang(zh-Hans) body { word-break: normal; overflow-wrap: anywhere; }
 .sl-score input { min-height: 48px; width: 150px; font: inherit; font-size: 22px; font-weight: 700; padding: 4px 12px; border: 2px solid var(--ink); border-radius: var(--r); background: var(--surface); color: var(--ink); }
 .sl-verdict { margin: 10px 0 4px; font-weight: 700; color: var(--you); min-height: 1.5em; }
 .sl-odds { margin: 0 0 4px; }
-.sl-note { margin: 6px 0 0; }
+.sl-legend { margin: 6px 0 0; }
+.sl-note { margin: 4px 0 0; }
 @media (max-width: 600px) { .sl-tick.odd { visibility: hidden; } .sightline { padding: 12px; min-height: 390px; } }
