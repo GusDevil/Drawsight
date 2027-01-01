@@ -1,0 +1,23 @@
+/* Opt-in dark theme. Not linked from any page: the light "paper" theme stays the default.
+   Activate with <html data-theme="dark"> and a <link> to this file. Needs the --ds-* tokens in style.css. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: var(--ds-text);
+  --ink-2: #CBD5E1;
+  --muted: var(--ds-text-muted);
+  --paper: var(--ds-bg-obsidian);
+  --surface: var(--ds-bg-surface);
+  --line: #23314D;
+  --confirmed: var(--ds-emerald);
+  --confirmed-bg: #0B2A25;
+  --forecast: var(--ds-gold);
+  --forecast-fill: var(--ds-gold);
+  --forecast-bg: #2A2110;
+  --you: var(--ds-cyan);
+  --alert: #F87171;
+  --alert-bg: #3A1618;
+  --r: var(--ds-radius);
+}
+html[data-theme="dark"] body {
+  background: linear-gradient(180deg, var(--ds-bg-navy) 0, var(--ds-bg-obsidian) 420px);
+}
