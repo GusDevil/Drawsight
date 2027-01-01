@@ -107,6 +107,15 @@ class ScheduledBlueprints(unittest.TestCase):
             day = episodes.scheduled(datetime(2026, 12, 31, 9, 30))
         self.assertEqual(day, [(9, 'bp:content/scheduled/dec31-0900.json')])
 
+    def test_a_day_of_only_unapproved_rows_is_still_reserved(self):
+        import episodes
+        from datetime import datetime
+        rows = [{'date': '2027-01-05', 'hour': 9, 'blueprint': 'content/scheduled/jan05-0900.json', 'approved': False}]
+        with mock.patch.object(Path, 'read_text', side_effect=lambda *a, **k: json.dumps(rows)):
+            self.assertEqual(episodes.scheduled(datetime(2027, 1, 5, 9, 30)), [])
+            self.assertTrue(episodes.reserved(datetime(2027, 1, 5, 9, 30)), 'other content must not fill an unapproved day')
+            self.assertFalse(episodes.reserved(datetime(2027, 1, 6, 9, 30)))
+
     def test_dec31_blueprints_pass_the_checks_inside_their_zones(self):
         known = set(json.loads((ROOT / 'content/facts.json').read_text()))
         for f in sorted((ROOT / 'content/scheduled').glob('dec31-*.json')):
