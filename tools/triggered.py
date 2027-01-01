@@ -280,7 +280,9 @@ def forecast_videos(todo, week, items_of):
             else: continue
             if blueprint.check(bp): print('Forecast video fails its gate:', blueprint.check(bp)); continue
             bp['review'] = rv
-            out.append((t[0], blueprint.caption(bp), lambda bp=bp: blueprint.video(bp), *t[3:]))
+            cap = blueprint.caption(bp); first, _, rest = cap.partition('\n')
+            cap = t[0] + '\n' + (('For ' + first.split(':', 1)[1].strip() + '\n' if ':' in first else '') + rest if first[:12] == t[0][:12] else cap)   # the tag stays in the caption: it is how a posted forecast is recognised next run
+            out.append((t[0], cap, lambda bp=bp: blueprint.video(bp), *t[3:]))
         except Exception as e: print('Forecast video skipped:', t[0][:60], repr(e)[:120])
     return out
 
