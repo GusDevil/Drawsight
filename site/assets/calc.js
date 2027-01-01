@@ -200,7 +200,7 @@
       body = (empty ? `<div class="note">${!p.dob && !p.lang1 ? T("Add your date of birth and your language test scores to get a real score. The total below counts only what you've entered so far.") : !p.dob ? T("Add your date of birth to get a real score. The total below counts only what you've entered so far.") : T("Add your language test scores to get a real score. The total below counts only what you've entered so far.")}</div>` : '') + `<div class="muted small">${T('Your CRS score on {date}', {date: esc(fmtDate(s.on, 'y'))})}</div><div class="score-big num">${s.total}</div>
         ${s.notes.map(n => `<div class="note">${esc(T(n))}</div>`).join('')}
         <div class="tbl" role="region" aria-label="${T('Data table, scroll horizontally for more columns')}" tabindex="0" style="margin-top:12px"><table><tbody>${s.sections.map(sec => `<tr><th colspan="2">${esc(sec.label)}</th><th class="r num">${sec.pts} / ${sec.max}</th></tr>` + sec.lines.map(l => `<tr><td colspan="2" class="small">${esc(l.label)}</td><td class="r num small">${l.pts} / ${l.max}</td></tr>`).join('')).join('')}</tbody></table></div>
-        <p class="small muted">${T("Checked against IRCC's points grid in force since Nov 3, 2026. Confirm with IRCC's own tool before you act on it.")}</p>`;
+        <p class="small muted">${T("Checked against IRCC's points grid in force since Nov 3, 2026. Confirm with IRCC's own tool before you act on it.")}</p>${window.BOOSTERS.render(p, {esc, fmtDate})}`;
     } else if (tab === 'future') {
       const tl = C.timeline(p, p.asOf, 4);
       body = `<p>${T('Your score changes on these dates if nothing else changes:')}</p><div class="tbl" role="region" aria-label="${T('Data table, scroll horizontally for more columns')}" tabindex="0"><table><thead><tr><th>${T('Date')}</th><th class="r">${T('Score')}</th><th class="r">${T('Change')}</th><th>${T('Why')}</th></tr></thead><tbody>${tl.map(r => `<tr><td>${esc(fmtDate(r.date, 'y'))}</td><td class="r num"><b>${r.total}</b></td><td class="r num">${r.change ? (r.change > 0 ? '+' : '') + r.change : ''}</td><td class="small">${esc(r.why)}</td></tr>`).join('')}</tbody></table></div>
@@ -290,7 +290,7 @@
     });
     $('#calc').addEventListener('input', go); $('#calc').addEventListener('change', go);
     $('#calc').addEventListener('input', () => window.DS && DS.count('calc'), {once: true});   // counted once per visit to the calculator
-    $('#clear').addEventListener('click', () => { try { ['profile', 'score', 'cats', 'profile_date'].forEach(k => localStorage.removeItem('ds_' + k)); } catch (e) {} location.reload(); });
+    $('#clear').addEventListener('click', () => { try { localStorage.removeItem('drawsight_profile_v1'); ['profile', 'score', 'cats', 'profile_date'].forEach(k => localStorage.removeItem('ds_' + k)); } catch (e) {} location.reload(); });
     wireTabs($('#calc-tabs'), 'data-tab', initialTab, key => { ctx.tab = key; go(); });
   };
 })();

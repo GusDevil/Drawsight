@@ -59,8 +59,28 @@
     return cache[name];
   }
   const store = {
-    get(k, d) { try { const v = localStorage.getItem('ds_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem('ds_' + k, JSON.stringify(v)); } catch (e) { /* storage off: keep going */ } }
+    get(k, d) {
+      try {
+        let v = localStorage.getItem(k === 'profile' ? 'drawsight_profile_v1' : 'ds_' + k);
+        if (k === 'profile' && v == null) {
+          v = localStorage.getItem('ds_profile');
+          if (v != null) {
+            JSON.parse(v);
+            try {
+              localStorage.setItem('drawsight_profile_v1', v);
+              localStorage.removeItem('ds_profile');
+            } catch (e) { /* A full store must not prevent reading an existing profile. */ }
+          }
+        }
+        return v == null ? d : JSON.parse(v);
+      } catch (e) { return d; }
+    },
+    set(k, v) {
+      try {
+        localStorage.setItem(k === 'profile' ? 'drawsight_profile_v1' : 'ds_' + k, JSON.stringify(v));
+        if (k === 'profile') localStorage.removeItem('ds_profile');
+      } catch (e) { /* storage off: keep going */ }
+    }
   };
   function wireTabs(list, keyAttribute, selected, onSelect) {
     if (!list) return;
