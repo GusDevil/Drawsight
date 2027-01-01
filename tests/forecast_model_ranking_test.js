@@ -75,3 +75,5 @@ console.log('Live model ranking and challenger matching passed');
   const outside = html.replace(/<details[\s\S]*<\/details>/, '');
   assert.doesNotMatch(outside, /challenger|equation model|×1\.6|margin/i);
 }
+
+require('./forecast_drawer_test.js');
