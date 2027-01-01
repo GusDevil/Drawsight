@@ -318,12 +318,13 @@
   ]
  },
  "crs_canadian_study": {
-  "says": "Post-secondary education in Canada: \"credential of one or two years\" 15 points; \"credential three years or longer\" 30 points.",
-  "page": "Comprehensive Ranking System (CRS) criteria",
-  "modified": "2026-11-03",
+  "says": "Additional points for a Canadian post-secondary credential (Ministerial Instructions s. 30): 15 for a credential of one or two years; 30 for a credential of three years or more, a master's-level credential, an entry-to-practice professional degree (TEER 1 licensed occupation) or a doctoral credential. The credential must be from a Canadian institution, with at least eight months of full-time study and eight months physically in Canada.",
+  "page": "Ministerial Instructions respecting the Express Entry system (current), s. 30; CRS criteria",
+  "modified": "2026-11-18",
   "checked": "2027-01-01",
   "sources": [
-   "ircc_crs_criteria"
+   "ircc_crs_criteria",
+   "ircc_ee_ministerial_instructions"
   ]
  },
  "crs_lmi": {

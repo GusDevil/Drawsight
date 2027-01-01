@@ -38,21 +38,21 @@
     },
     {
      "n": "+ 30",
-     "why": "Credential of 3 years or more"
+     "why": "3 years or more, master's or PhD"
     }
    ],
    "total": "",
-   "note": "Post-secondary, in Canada",
+   "note": "At least 8 months of full-time study in Canada",
    "lines": [
     {
      "say": "A post-secondary credential from Canada | of one or two years | adds fifteen points.",
-     "pause": 0.3,
-     "show": "A post-secondary credential from Canada | of 1 or 2 years | adds 15 points."
+     "show": "A post-secondary credential from Canada | of 1 or 2 years | adds 15 points.",
+     "pause": 0.3
     },
     {
-     "say": "Three years or longer adds thirty.",
-     "pause": 0.3,
-     "show": "3 years or longer adds 30."
+     "say": "Three years or longer, | a master's, or a doctorate | adds thirty.",
+     "show": "3 years or longer, | a master's, or a doctorate | adds 30.",
+     "pause": 0.3
     }
    ]
   },
@@ -114,7 +114,7 @@
   "text": "Follow to see where your points come from.",
   "say": "Follow to see | where your points come from."
  },
- "caption": "Studied in Canada? Up to 30 CRS points.\n15 for a credential of 1 or 2 years, 30 for 3 years or longer, plus the other additional points, under IRCC's CRS criteria.",
+ "caption": "Studied in Canada? Up to 30 CRS points.\n15 for a credential of 1 or 2 years, 30 for 3 years or longer, a master's or a doctorate, plus the other additional points, under IRCC's CRS rules.",
  "facts": [
   {
    "claim": "Canadian study 15/30",

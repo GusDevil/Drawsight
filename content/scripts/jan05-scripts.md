@@ -49,7 +49,7 @@
 
 - Studied in Canada? That can add up to 30 points.
 - A post-secondary credential from Canada of 1 or 2 years adds 15 points.
-- 3 years or longer adds 30.
+- 3 years or longer, a master's, or a doctorate adds 30.
 - These are additional points, on top of what your education already earns in the core of your score.
 - Other additional points: a brother or sister in Canada, 15. French, 25 or 50. A nomination, 600.
 - Ask: Did you study in Canada?
