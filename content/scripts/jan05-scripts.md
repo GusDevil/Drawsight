@@ -1,4 +1,4 @@
-# DrawSight scripts for Jan 5, 2027 (waiting for Ian's yes)
+# DrawSight scripts for Jan 5, 2027 (approved by Ian, Jan 1, 1:35 PM: "Approve all")
 
 ## 9 AM: Job offer points changed in November (howto, zone 35 s)
 
