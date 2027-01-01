@@ -101,11 +101,10 @@ def publish_reel(ig, token, video, caption, smaller=None):
         c = graph('POST', f'{ig}/media', token, media_type='REELS', upload_type='resumable', caption=caption, share_to_feed='true')
         try:
             rupload(f"https://rupload.facebook.com/ig-api-upload/{GRAPH.rsplit('/', 1)[1]}/{c['id']}", token, video)
-            break
-        except RuntimeError as e:
-            if attempt or not smaller: raise
+            return finish(ig, token, c['id'], wait=5, tries=60)
+        except RuntimeError as e:   # refused at upload, or in processing (both before media_publish, so nothing went out)
+            if attempt or not smaller or not str(e).startswith(('Video upload', 'Instagram could not process')): raise
             print(f'Instagram refused {len(video) / 1e6:.1f} MB; trying a lighter encode:', str(e)[:120]); video = smaller()
-    return finish(ig, token, c['id'], wait=5, tries=60)
 
 
 def publish_video_story(ig, token, video):
