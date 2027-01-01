@@ -659,7 +659,9 @@
       belowMany: T("Your score {score}, {n} points below the bottom of DrawSight's estimated range"),
       bandNote: T("Green bars: IRCC's pool bands, with IRCC's own edges. The shaded block is DrawSight's range; the line is its most likely cutoff."),
       note: T('Estimates, not IRCC results or immigration advice. DrawSight is independent of IRCC.'),
-      noteLink: T('Read the full explanation')
+      noteLink: T('Read the full explanation'),
+      boosters: T('See what could raise your score'),
+      boostersUrl: link('calculator.html')
     };
     const state = {type, score: y};
     return {model, state, labels, html: window.Sightline.html(model, state, labels, {esc, n0})};

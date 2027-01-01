@@ -80,6 +80,8 @@ jobs:
         run: node tests/flags_test.js
       - name: Run CRS calculator tests
         run: node tests/crs_test.js
+      - name: Run score booster tests
+        run: node tests/boosters_test.js
       - name: Run UI tab keyboard tests
         run: node tests/ui_tabs_test.js
       - name: Run challenger display tests
