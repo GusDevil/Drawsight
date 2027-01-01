@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE, I18N = ROOT / 'site', ROOT / 'i18n'
 REG = json.loads((I18N / 'languages.json').read_text())
 DOMAIN = re.search(r'<link rel="canonical" href="(https://[^/"]+)/', (SITE / 'index.html').read_text()).group(1)
-JS_FILES = ['app.js', 'calc.js', 'crs.js', 'odds.js', 'pages.js', 'explore.js', 'category.js', 'share.js']
+JS_FILES = ['app.js', 'calc.js', 'crs.js', 'boosters.js', 'odds.js', 'pages.js', 'explore.js', 'category.js', 'share.js']
 MARK = ('<!-- LANG_START (tools/build_languages.py) -->', '<!-- LANG_END -->')
 SITEMAP_MARK = ('<!-- LANG_START -->', '<!-- LANG_END -->')
 APP_LIVE = re.compile(r"^  const LIVE = .*;(.*)$", re.M)
