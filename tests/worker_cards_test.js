@@ -38,7 +38,13 @@ const fs = require('node:fs');
   assert.equal((await call(req('PUT', '/cards/round-999-abc.jpg', await token(good), jpeg), '/cards/round-999-abc.jpg')).status, 201);
   const got = await call(req('GET', '/cards/round-999-abc.jpg'), '/cards/round-999-abc.jpg');
   assert.equal(got.status, 200); assert.equal(got.headers.get('content-type'), 'image/jpeg');
-  for (const path of ['/cards/../data/machine.json', '/cards/x.png', '/cards/UP.jpg', '/cards/a/b.jpg']) {
+  const mp4 = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6F, 0x6D, 0, 0, 2, 0]);
+  assert.equal((await call(req('PUT', '/cards/reel-abc.mp4', await token(good), jpeg), '/cards/reel-abc.mp4')).status, 400, 'an mp4 path takes only an MP4');
+  assert.equal((await call(req('PUT', '/cards/reel-abc.mp4', null, mp4), '/cards/reel-abc.mp4')).status, 403);
+  assert.equal((await call(req('PUT', '/cards/reel-abc.mp4', await token(good), mp4), '/cards/reel-abc.mp4')).status, 201);
+  assert.equal((await call(req('GET', '/cards/reel-abc.mp4'), '/cards/reel-abc.mp4')).headers.get('content-type'), 'video/mp4');
+  assert.equal((await call(req('PUT', '/cards/round-999-abc.jpg', await token(good), mp4), '/cards/round-999-abc.jpg')).status, 400, 'a jpg path takes only a JPEG');
+  for (const path of ['/cards/../data/machine.json', '/cards/x.png', '/cards/UP.jpg', '/cards/a/b.jpg', '/cards/x.mov']) {
     assert.equal((await call(req('GET', path), path)).status, 404, path);
   }
   assert.equal((await call(req('DELETE', '/cards/round-999-abc.jpg', await token(good)), '/cards/round-999-abc.jpg')).status, 204);

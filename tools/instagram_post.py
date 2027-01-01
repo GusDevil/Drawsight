@@ -60,7 +60,7 @@ def host(jpeg, key, method='PUT'):
     """Upload (or delete) a card on the image host and return its public address."""
     url = f'{CARDS_BASE}/{key}'
     req = urllib.request.Request(url, data=jpeg if method == 'PUT' else None, method=method, headers={
-        'Authorization': f'Bearer {oidc_token()}', 'Content-Type': 'image/jpeg', 'User-Agent': 'DrawSight-cards'})
+        'Authorization': f'Bearer {oidc_token()}', 'Content-Type': 'video/mp4' if key.endswith('.mp4') else 'image/jpeg', 'User-Agent': 'DrawSight-cards'})
     try:
         urllib.request.urlopen(req, timeout=60).close()
     except urllib.error.HTTPError as e:
@@ -94,24 +94,34 @@ def ig_safe(video, crf=23, maxrate='4M'):
         print('Instagram re-encode skipped, sending the original:', repr(e)[:160]); return video
 
 
+def video_container(ig, token, video, **fields):
+    """An Instagram video container. Instagram fetches the Reel from our own host (video_url): its resumable upload
+    (rupload) refused every Reel with ProcessingFailedError from Dec 29 on, whatever the size or encoding. rupload
+    stays as the fallback for when the host can't take the file."""
+    try:
+        url = host(video, f"cards/reel-{hashlib.sha256(video).hexdigest()[:16]}.mp4")
+        return graph('POST', f'{ig}/media', token, video_url=url, **fields)['id']
+    except RuntimeError as e:
+        print('Video host unavailable, using the resumable upload:', str(e)[:160])
+    c = graph('POST', f'{ig}/media', token, upload_type='resumable', **fields)
+    rupload(f"https://rupload.facebook.com/ig-api-upload/{GRAPH.rsplit('/', 1)[1]}/{c['id']}", token, video)
+    return c['id']
+
+
 def publish_reel(ig, token, video, caption, smaller=None):
-    """A Reel, sent straight to Meta (resumable upload), shown in Feed and Reels. If Instagram refuses the upload,
-    `smaller()` gives a lighter encode for one more try on a new container (nothing is public until publish)."""
+    """A Reel, shown in Feed and Reels. If Instagram refuses it (upload or processing, both before media_publish, so
+    nothing went out), `smaller()` gives a lighter encode for one more try on a new container."""
     for attempt in (0, 1):
-        c = graph('POST', f'{ig}/media', token, media_type='REELS', upload_type='resumable', caption=caption, share_to_feed='true')
         try:
-            rupload(f"https://rupload.facebook.com/ig-api-upload/{GRAPH.rsplit('/', 1)[1]}/{c['id']}", token, video)
-            return finish(ig, token, c['id'], wait=5, tries=60)
-        except RuntimeError as e:   # refused at upload, or in processing (both before media_publish, so nothing went out)
+            return finish(ig, token, video_container(ig, token, video, media_type='REELS', caption=caption, share_to_feed='true'), wait=5, tries=60)
+        except RuntimeError as e:
             if attempt or not smaller or not str(e).startswith(('Video upload', 'Instagram could not process')): raise
             print(f'Instagram refused {len(video) / 1e6:.1f} MB; trying a lighter encode:', str(e)[:120]); video = smaller()
 
 
 def publish_video_story(ig, token, video):
     """A Reel also as a video Story (owner, 2026-12-29: video first in every format, Stories included)."""
-    c = graph('POST', f'{ig}/media', token, media_type='STORIES', upload_type='resumable')
-    rupload(f"https://rupload.facebook.com/ig-api-upload/{GRAPH.rsplit('/', 1)[1]}/{c['id']}", token, video)
-    return finish(ig, token, c['id'], wait=5, tries=60)
+    return finish(ig, token, video_container(ig, token, video, media_type='STORIES'), wait=5, tries=60)
 
 
 def publish(ig, token, image_url, caption, wait=2, tries=15, story=False):

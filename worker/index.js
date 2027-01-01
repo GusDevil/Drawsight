@@ -66,8 +66,9 @@ async function publicData(name, data) {
 const GH_ISSUER = 'https://token.actions.githubusercontent.com';
 const CARD_AUDIENCE = 'drawsight-cards';
 const REPO_ID = '1490621621';   // GusDevil/Drawsight (stable across renames)
-const CARD_PATH = /^\/cards\/[a-z0-9][a-z0-9-]{0,120}\.jpg$/;
+const CARD_PATH = /^\/cards\/[a-z0-9][a-z0-9-]{0,120}\.(jpg|mp4)$/;   // .mp4: Reels Instagram fetches (video_url)
 const MAX_CARD_BYTES = 8 * 1024 * 1024;
+const MAX_REEL_BYTES = 90 * 1024 * 1024;
 let githubKeys = null, githubKeysAt = 0;
 
 function b64url(text) {
@@ -113,7 +114,7 @@ async function cards(request, env, path, keys = githubJwks) {
     const object = await env.CARDS.get(key);
     if (!object) return new Response('Not found', {status: 404});
     return new Response(request.method === 'HEAD' ? null : object.body, {headers: {
-      'content-type': 'image/jpeg', 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff'}});
+      'content-type': key.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg', 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff'}});
   }
   if (request.method !== 'PUT' && request.method !== 'DELETE') return new Response('Method not allowed', {status: 405});
   const auth = request.headers.get('authorization');
@@ -123,6 +124,13 @@ async function cards(request, env, path, keys = githubJwks) {
   if (!ok) return new Response('Forbidden', {status: 403});
   if (request.method === 'DELETE') { await env.CARDS.delete(key); return new Response(null, {status: 204}); }
   const body = new Uint8Array(await request.arrayBuffer());
+  if (key.endsWith('.mp4')) {   // an MP4 Reel: 'ftyp' box at byte 4
+    if (body.length < 12 || body.length > MAX_REEL_BYTES || String.fromCharCode(...body.slice(4, 8)) !== 'ftyp') {
+      return new Response('An MP4 video is required', {status: 400});
+    }
+    await env.CARDS.put(key, body, {httpMetadata: {contentType: 'video/mp4'}});
+    return new Response(null, {status: 201});
+  }
   if (!body.length || body.length > MAX_CARD_BYTES || body[0] !== 0xFF || body[1] !== 0xD8 || body[2] !== 0xFF) {
     return new Response('A JPEG card is required', {status: 400});
   }

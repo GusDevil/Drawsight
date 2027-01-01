@@ -102,7 +102,8 @@ class ReelRetry(unittest.TestCase):
             uploads.append(data)
             if len(uploads) in upload_fails: raise RuntimeError('Video upload refused: HTTP 400')
         smaller = mock.Mock(return_value=b'small')
-        with mock.patch.object(ig, 'graph', graph), mock.patch.object(ig, 'rupload', rupload), mock.patch.object(ig.time, 'sleep'):
+        host = mock.Mock(side_effect=RuntimeError('Image host refused PUT'))   # host down: the resumable upload carries it
+        with mock.patch.object(ig, 'graph', graph), mock.patch.object(ig, 'rupload', rupload), mock.patch.object(ig, 'host', host), mock.patch.object(ig.time, 'sleep'):
             try: out = ig.publish_reel('ig', 't', b'big', 'cap', smaller=smaller)
             except RuntimeError as e: out = e
         return out, calls, uploads, smaller
@@ -123,6 +124,19 @@ class ReelRetry(unittest.TestCase):
     def test_publish_error_is_not_retried(self):
         out, calls, uploads, smaller = self.run_reel(publish_error='Publish refused')
         self.assertIsInstance(out, RuntimeError); self.assertEqual(len(uploads), 1); smaller.assert_not_called()
+
+    def test_reel_goes_by_video_url_from_our_host(self):
+        sent = []
+        def graph(m, path, tok, **k):
+            sent.append((m, path, k))
+            if path.endswith('/media'): return {'id': 'c1'}
+            if m == 'GET': return {'status_code': 'FINISHED'}
+            return {'id': 'pub'}
+        with mock.patch.object(ig, 'graph', graph), mock.patch.object(ig, 'rupload') as rup, \
+                mock.patch.object(ig, 'host', return_value='https://x.test/cards/reel-1.mp4') as host, mock.patch.object(ig.time, 'sleep'):
+            self.assertEqual(ig.publish_reel('ig', 't', b'vid', 'cap'), 'pub')
+        rup.assert_not_called(); self.assertTrue(host.call_args[0][1].endswith('.mp4'))
+        self.assertEqual(sent[0][2]['video_url'], 'https://x.test/cards/reel-1.mp4'); self.assertNotIn('upload_type', sent[0][2])
 
 if __name__ == '__main__':
     unittest.main()
