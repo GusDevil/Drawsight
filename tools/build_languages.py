@@ -278,6 +278,7 @@ def page(lang, slug, strings, pages, live, bundle_v):
 <meta name="theme-color" content="#0F2347">
 <link rel="icon" href="../favicon.png?v=20270101" type="image/png">
 <link rel="stylesheet" href="../assets/style.css?v={en['style']}">
+<link rel="stylesheet" href="../assets/theme-dark.css?v={en['style']}">
 {ld}</head>
 <body{en['body'] or ' data-page="static"'} data-lang="{code}">
 <main id="main"><div class="wrap">

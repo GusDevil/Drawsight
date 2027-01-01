@@ -1,5 +1,4 @@
-/* Opt-in dark theme. Not linked from any page: the light "paper" theme stays the default.
-   Activate with <html data-theme="dark"> and a <link> to this file. Needs the --ds-* tokens in style.css. */
+/* Opt-in dark palette. Linked beside style.css; set data-theme="dark" on <html> to activate it. */
 html[data-theme="dark"] {
   color-scheme: dark;
   --ink: var(--ds-text);
@@ -7,17 +6,88 @@ html[data-theme="dark"] {
   --muted: var(--ds-text-muted);
   --paper: var(--ds-bg-obsidian);
   --surface: var(--ds-bg-surface);
-  --line: #23314D;
+  --line: #334155;
   --confirmed: var(--ds-emerald);
   --confirmed-bg: #0B2A25;
+  --confirmed-text: var(--ds-bg-obsidian);
+  --confirmed-subtext: var(--ds-bg-obsidian);
   --forecast: var(--ds-gold);
   --forecast-fill: var(--ds-gold);
   --forecast-bg: #2A2110;
-  --you: var(--ds-cyan);
-  --alert: #F87171;
-  --alert-bg: #3A1618;
+  --you: var(--ds-gold);
+  --you-text: var(--ds-bg-obsidian);
+  --alert: var(--ds-gold-bright);
+  --alert-bg: #2A2110;
+  --attention: var(--ds-gold-bright);
+  --button-bg: var(--ds-gold);
+  --button-fg: var(--ds-bg-obsidian);
+  --button-hover: var(--ds-gold-bright);
+  --status-bg: var(--ds-bg-navy);
+  --status-fg: var(--ds-text);
+  --status-attention: var(--ds-gold-bright);
+  --page-glow: var(--ds-bg-navy);
+  --table-head-bg: var(--ds-bg-navy);
+  --input-bg: var(--ds-bg-surface);
+  --selected-bg: #172640;
+  --footer-bg: var(--ds-bg-navy);
+  --soft-surface: var(--ds-bg-navy);
+  --bright-surface: var(--ds-bg-surface);
+  --wait-bg: #172640;
+  --model-line: var(--line);
+  --mix-base: var(--surface);
+  --hover-surface: #172640;
+  --holiday-bg: #2A2110;
+  --holiday-line: #8A6423;
   --r: var(--ds-radius);
 }
+
 html[data-theme="dark"] body {
   background: linear-gradient(180deg, var(--ds-bg-navy) 0, var(--ds-bg-obsidian) 420px);
+}
+
+html[data-theme="dark"] .status-bar,
+html[data-theme="dark"] .lang-bar {
+  background: var(--ds-bg-navy);
+}
+
+html[data-theme="dark"] .steps button[aria-selected="true"] {
+  background: var(--button-bg);
+  color: var(--button-fg);
+  border-color: var(--button-bg);
+}
+
+html[data-theme="dark"] .pill[aria-selected="true"] small,
+html[data-theme="dark"] .sl-pills .pill[aria-pressed="true"] {
+  color: var(--you-text);
+}
+
+html[data-theme="dark"] .g-cats .pill[aria-pressed="true"] {
+  color: var(--you-text);
+}
+
+html[data-theme="dark"] .btn.primary:hover {
+  background: var(--button-hover);
+  border-color: var(--button-hover);
+}
+
+html[data-theme="dark"] .hero-chances li:hover {
+  background: var(--selected-bg);
+}
+
+html[data-theme="dark"] .goal-grid i,
+html[data-theme="dark"] .badge.none {
+  background: var(--ds-bg-navy);
+}
+
+html[data-theme="dark"] .gbar {
+  background: #23314D;
+}
+
+html[data-theme="dark"] .hero::before {
+  background: radial-gradient(60% 80% at 15% 0%, #14233B 0%, transparent 70%),
+              radial-gradient(50% 70% at 95% 10%, #1B2638 0%, transparent 70%);
+}
+
+html[data-theme="dark"] .g-calc {
+  background: linear-gradient(160deg, var(--ds-bg-navy), var(--surface));
 }

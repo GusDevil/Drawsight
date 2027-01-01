@@ -123,10 +123,21 @@ const vm = require('node:vm');
   const org = homeGraph.find(item => item['@type'] === 'Organization');
   assert.match(org.description, /Not IRCC or the Government of Canada/);  // the independence line travels with the schema
   const css = fs.readFileSync('site/assets/style.css', 'utf8');
-  const colour = name => {
-    const match = css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'));
-    assert.ok(match, `missing ${name} colour`);
-    return match[1];
+  const rootTokens = Object.fromEntries(
+    [...css.match(/:root\s*\{([^}]+)\}/)[1].matchAll(/(--[\w-]+):\s*([^;]+);/g)]
+      .map(([, name, value]) => [name, value.trim()])
+  );
+  const colour = (name, seen = new Set()) => {
+    const token = `--${name}`;
+    assert.ok(rootTokens[token], `missing ${name} colour`);
+    assert.ok(!seen.has(token), `cyclic ${name} colour token`);
+    const reference = rootTokens[token].match(/^var\((--[\w-]+)\)$/);
+    if (reference) {
+      seen.add(token);
+      return colour(reference[1].slice(2), seen);
+    }
+    assert.match(rootTokens[token], /^#[0-9a-f]{6}$/i, `${name} must resolve to a six-digit colour`);
+    return rootTokens[token];
   };
   const luminance = hex => {
     const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
