@@ -750,8 +750,6 @@
 
         ${recent.length ? `<h2>${T('Recent rounds: forecast against actual')}</h2><p class="muted">${T('Every round since our live record started (Oct 28, 2026), newest first.')} <a href="record.html">${T('Full track record')}</a></p>${sideBySide(recent, {year: true, id: 'rc', challenger: challengerRounds, inspect: true})}` : ''}
 
-        ${adSlot('home', 'mid')}
-
         ${!ended && next ? nextBlock : ''}
 
         ${dataSection(rounds, you(), today, (nextDrawCandidates(w, today)[0] || {e: {}}).e.type)}
