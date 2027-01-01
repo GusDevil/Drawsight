@@ -104,6 +104,26 @@ function assertClosedDrawers(node, lang = 'en') {
   }
 }
 
+function assertSightlineDisclaimer(node, lang = 'en') {
+  const strip = findClass(node, 'sightline')[0];
+  assert.ok(strip, `${lang} score strip must be visible`);
+  const translate = key => lang === 'en' ? key : JSON.parse(fs.readFileSync(`i18n/${lang}/strings.json`, 'utf8'))[key];
+  const legend = "Green bars: IRCC's pool bands, with IRCC's own edges. The shaded block is DrawSight's range; the line is its most likely cutoff.";
+  const note = 'Estimates, not IRCC results or immigration advice. DrawSight is independent of IRCC.';
+  const link = 'Read the full explanation';
+  const legends = findClass(strip, 'sl-legend'), notes = findClass(strip, 'sl-note');
+  assert.equal(legends.length, 1);
+  assert.equal(notes.length, 1);
+  assert.ok(translate(legend) && translate(note) && translate(link));
+  assert.equal(text(legends[0]), translate(legend));
+  assert.equal(text(notes[0]), `${translate(note)} ${translate(link)}`);
+  assert.equal(elements(notes[0], n => n.tag === 'a' && n.attrs.href === '#home-guide').length, 1);
+  const ranges = findClass(strip, 'sl-range');
+  assert.equal(ranges.length, 1);
+  assert.equal(ranges[0].tag, 'p');
+  assert.ok('data-sl-range-text' in ranges[0].attrs && text(ranges[0]));
+}
+
 (async () => {
   const home = (await render('home')).tree;
   assert.doesNotMatch(text(home), jargon, 'closed home contains visible model jargon');
@@ -128,6 +148,7 @@ function assertClosedDrawers(node, lang = 'en') {
     bands: ['501-600', '0-500']};
   const integratedHome = (await render('home', 'en', {pool})).tree;
   assert.equal(findClass(integratedHome, 'sightline').length, 1, 'score strip must remain visible');
+  assertSightlineDisclaimer(integratedHome);
   const integratedHero = findClass(integratedHome, 'hero-next')[0];
   assert.match(text(integratedHero), /500–520/);
   assertClosedDrawers(integratedHero);
@@ -156,6 +177,7 @@ function assertClosedDrawers(node, lang = 'en') {
 
   for (const lang of ['en', 'fr', 'hi', 'zh']) {
     const localizedHome = (await render('home', lang)).tree;
+    assertSightlineDisclaimer((await render('home', lang, {pool})).tree, lang);
     const localizedHero = findClass(localizedHome, 'hero-next')[0];
     assertClosedDrawers(localizedHero, lang);
     const localizedDrawer = findClass(localizedHero, 'inspect-math')[0];
@@ -196,6 +218,7 @@ function assertClosedDrawers(node, lang = 'en') {
   assert.ok(file.includes(intro), 'published homepage must contain the current prerender');
   const prerendered = parse(intro);
   assert.equal(findClass(prerendered, 'sightline').length, 1, 'published first paint must retain the score strip');
+  assertSightlineDisclaimer(prerendered);
   const prerenderedHero = findClass(prerendered, 'hero-next')[0];
   assert.match(text(prerenderedHero), /This is an estimate, not a guarantee\./);
   assert.doesNotMatch(text(prerenderedHero), jargon);
