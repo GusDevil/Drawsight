@@ -33,6 +33,24 @@
   --r: 10px;
   --font: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --w: 1200px;
+  /* Brand tokens (DrawSight identity). Additive: nothing above reads them; theme-dark.css maps them onto the page. */
+  --ds-bg-obsidian: #060D1A;
+  --ds-bg-navy: #0B1629;
+  --ds-bg-surface: #111D33;
+  --ds-bg-glass: rgba(17, 29, 51, 0.72);
+  --ds-gold: #E5A93C;
+  --ds-gold-bright: #F2C14E;
+  --ds-gold-glow: rgba(229, 169, 60, 0.35);
+  --ds-emerald: #10B981;
+  --ds-slate: #64748B;
+  --ds-text: #F8FAFC;
+  --ds-text-muted: #94A3B8;
+  --ds-blue: #1E60B8;
+  --ds-cyan: #38BDF8;
+  --ds-radius: 16px;
+  --ds-radius-pill: 999px;
+  --ds-font-display: 'Plus Jakarta Sans', var(--font);
+  --ds-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
