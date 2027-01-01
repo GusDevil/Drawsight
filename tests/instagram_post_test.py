@@ -102,7 +102,8 @@ class ReelRetry(unittest.TestCase):
             uploads.append(data)
             if len(uploads) in upload_fails: raise RuntimeError('Video upload refused: HTTP 400')
         smaller = mock.Mock(return_value=b'small')
-        with mock.patch.object(ig, 'graph', graph), mock.patch.object(ig, 'rupload', rupload), mock.patch.object(ig.time, 'sleep'):
+        host = mock.Mock(side_effect=RuntimeError('Image host refused PUT'))   # host down: the resumable upload carries it
+        with mock.patch.object(ig, 'graph', graph), mock.patch.object(ig, 'rupload', rupload), mock.patch.object(ig, 'host', host), mock.patch.object(ig.time, 'sleep'):
             try: out = ig.publish_reel('ig', 't', b'big', 'cap', smaller=smaller)
             except RuntimeError as e: out = e
         return out, calls, uploads, smaller
@@ -111,6 +112,43 @@ class ReelRetry(unittest.TestCase):
         out, calls, uploads, smaller = self.run_reel(upload_fails=(1,))
         self.assertEqual(out, 'pub'); self.assertEqual(uploads, [b'big', b'small']); smaller.assert_called_once()
         self.assertEqual([c for c in calls if c[1] == 'ig/media'], [('POST', 'ig/media')] * 2)
+
+    def run_hosted(self, statuses=('FINISHED',), host_error=None, container_error=None, story=False):
+        calls, uploads, status = [], [], iter(statuses)
+        def graph(m, path, tok, **k):
+            calls.append((m, path, k))
+            if path.endswith('/media'):
+                if container_error: raise RuntimeError(container_error)
+                return {'id': f'c{len(calls)}'}
+            if m == 'GET': return {'status_code': next(status)}
+            return {'id': 'pub'}
+        smaller = mock.Mock(return_value=b'small')
+        host = mock.Mock(side_effect=host_error, return_value='https://cards.example/reel.mp4')
+        rupload = mock.Mock(side_effect=lambda url, tok, data: uploads.append(data))
+        with mock.patch.object(ig, 'graph', graph), mock.patch.object(ig, 'rupload', rupload), mock.patch.object(ig, 'host', host), mock.patch.object(ig.time, 'sleep'):
+            try: out = ig.publish_video_story('ig', 't', b'big') if story else ig.publish_reel('ig', 't', b'big', 'cap', smaller=smaller)
+            except RuntimeError as e: out = e
+        media = [c[2] for c in calls if c[1] == 'ig/media']
+        return out, media, uploads, host, smaller
+
+    def test_processing_error_then_lighter_hosted_retry(self):
+        out, media, uploads, host, smaller = self.run_hosted(statuses=('ERROR', 'FINISHED'))
+        self.assertEqual(out, 'pub'); self.assertEqual(uploads, []); smaller.assert_called_once()
+        self.assertEqual([h.args[0] for h in host.call_args_list], [b'big', b'small'])
+        self.assertTrue(all('video_url' in m and 'upload_type' not in m for m in media))
+
+    def test_video_story_goes_by_video_url(self):
+        out, media, uploads, host, _ = self.run_hosted(story=True)
+        self.assertEqual(out, 'pub'); self.assertEqual(uploads, [])
+        self.assertEqual(media[0]['media_type'], 'STORIES'); self.assertEqual(media[0]['video_url'], 'https://cards.example/reel.mp4')
+
+    def test_host_connection_failure_uses_resumable_upload(self):
+        out, media, uploads, _, _ = self.run_hosted(host_error=TimeoutError('timed out'))
+        self.assertEqual(out, 'pub'); self.assertEqual(uploads, [b'big']); self.assertEqual(media[0]['upload_type'], 'resumable')
+
+    def test_graph_container_error_is_not_hidden(self):
+        out, media, uploads, _, _ = self.run_hosted(container_error='Graph refused the container: code 100')
+        self.assertIsInstance(out, RuntimeError); self.assertIn('code 100', str(out)); self.assertEqual(uploads, [])
 
     def test_processing_error_retries_on_new_container(self):
         out, calls, uploads, smaller = self.run_reel(statuses=('ERROR', 'FINISHED'))
@@ -123,6 +161,19 @@ class ReelRetry(unittest.TestCase):
     def test_publish_error_is_not_retried(self):
         out, calls, uploads, smaller = self.run_reel(publish_error='Publish refused')
         self.assertIsInstance(out, RuntimeError); self.assertEqual(len(uploads), 1); smaller.assert_not_called()
+
+    def test_reel_goes_by_video_url_from_our_host(self):
+        sent = []
+        def graph(m, path, tok, **k):
+            sent.append((m, path, k))
+            if path.endswith('/media'): return {'id': 'c1'}
+            if m == 'GET': return {'status_code': 'FINISHED'}
+            return {'id': 'pub'}
+        with mock.patch.object(ig, 'graph', graph), mock.patch.object(ig, 'rupload') as rup, \
+                mock.patch.object(ig, 'host', return_value='https://x.test/cards/reel-1.mp4') as host, mock.patch.object(ig.time, 'sleep'):
+            self.assertEqual(ig.publish_reel('ig', 't', b'vid', 'cap'), 'pub')
+        rup.assert_not_called(); self.assertTrue(host.call_args[0][1].endswith('.mp4'))
+        self.assertEqual(sent[0][2]['video_url'], 'https://x.test/cards/reel-1.mp4'); self.assertNotIn('upload_type', sent[0][2])
 
 if __name__ == '__main__':
     unittest.main()

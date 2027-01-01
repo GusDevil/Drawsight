@@ -38,7 +38,28 @@ const fs = require('node:fs');
   assert.equal((await call(req('PUT', '/cards/round-999-abc.jpg', await token(good), jpeg), '/cards/round-999-abc.jpg')).status, 201);
   const got = await call(req('GET', '/cards/round-999-abc.jpg'), '/cards/round-999-abc.jpg');
   assert.equal(got.status, 200); assert.equal(got.headers.get('content-type'), 'image/jpeg');
-  for (const path of ['/cards/../data/machine.json', '/cards/x.png', '/cards/UP.jpg', '/cards/a/b.jpg']) {
+  const mp4 = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6F, 0x6D, 0, 0, 2, 0, 0x69, 0x73, 0x6F, 0x6D, 0x6D, 0x70, 0x34, 0x31]);
+  assert.equal((await call(req('PUT', '/cards/reel-abc.mp4', await token(good), jpeg), '/cards/reel-abc.mp4')).status, 400, 'an mp4 path takes only an MP4');
+  assert.equal((await call(req('PUT', '/cards/reel-abc.mp4', null, mp4), '/cards/reel-abc.mp4')).status, 403);
+  assert.equal((await call(req('PUT', '/cards/reel-abc.mp4', await token(good), mp4), '/cards/reel-abc.mp4')).status, 201);
+  assert.equal((await call(req('GET', '/cards/reel-abc.mp4'), '/cards/reel-abc.mp4')).headers.get('content-type'), 'video/mp4');
+  const huge = new Uint8Array(31 * 1024 * 1024); huge.set(mp4);
+  assert.equal((await call(req('PUT', '/cards/reel-big.mp4', await token(good), huge), '/cards/reel-big.mp4')).status, 413, 'an oversized Reel is refused');
+  assert.ok(!store.has('cards/reel-big.mp4'), 'and nothing is stored');
+  assert.equal((await call(req('PUT', '/cards/reel-cut.mp4', await token(good), mp4.slice(0, 16)), '/cards/reel-cut.mp4')).status, 400, 'a truncated ftyp box is refused');
+  const declared = new Request('https://example.test/cards/reel-d.mp4', {method: 'PUT', body: mp4, headers: {authorization: await token(good), 'content-length': String(31 * 1024 * 1024)}});
+  Object.defineProperty(declared, 'body', {get() { throw new Error('body read despite an oversized Content-Length'); }});
+  assert.equal((await call(declared, '/cards/reel-d.mp4')).status, 413, 'an oversized Content-Length is refused unread');
+  let pulled = 0, cancelled = false;
+  const chunk = new Uint8Array(8 * 1024 * 1024); chunk.set(mp4);
+  const endless = new ReadableStream({pull(c) { pulled++; c.enqueue(chunk); }, cancel() { cancelled = true; }});
+  assert.equal((await call(new Request('https://example.test/cards/reel-s.mp4', {method: 'PUT', body: endless, duplex: 'half', headers: {authorization: await token(good)}}), '/cards/reel-s.mp4')).status, 413);
+  assert.ok(cancelled && pulled <= 5, `the stream stops right after the cap (${pulled} chunks)`);
+  const atCap = new Uint8Array(30 * 1024 * 1024); atCap.set(mp4);
+  assert.equal((await call(req('PUT', '/cards/reel-cap.mp4', await token(good), atCap), '/cards/reel-cap.mp4')).status, 201, 'exactly at the cap is fine');
+  assert.equal((await call(req('PUT', '/cards/reel-e.mp4', await token(good), new Uint8Array(0)), '/cards/reel-e.mp4')).status, 400, 'an empty body is refused');
+  assert.equal((await call(req('PUT', '/cards/round-999-abc.jpg', await token(good), mp4), '/cards/round-999-abc.jpg')).status, 400, 'a jpg path takes only a JPEG');
+  for (const path of ['/cards/../data/machine.json', '/cards/x.png', '/cards/UP.jpg', '/cards/a/b.jpg', '/cards/x.mov']) {
     assert.equal((await call(req('GET', path), path)).status, 404, path);
   }
   assert.equal((await call(req('DELETE', '/cards/round-999-abc.jpg', await token(good)), '/cards/round-999-abc.jpg')).status, 204);
