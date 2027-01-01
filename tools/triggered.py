@@ -280,7 +280,7 @@ def forecast_videos(todo, week, items_of):
             else: continue
             if blueprint.check(bp): print('Forecast video fails its gate:', blueprint.check(bp)); continue
             bp['review'] = rv
-            out.append((t[0], bp['caption'], lambda bp=bp: blueprint.video(bp), *t[3:]))
+            out.append((t[0], blueprint.caption(bp), lambda bp=bp: blueprint.video(bp), *t[3:]))
         except Exception as e: print('Forecast video skipped:', t[0][:60], repr(e)[:120])
     return out
 

@@ -312,12 +312,9 @@ def hearing(audio, lines):
     except Exception as e:
         return {'skipped': f'{type(e).__name__}: {str(e)[:120]}'}
     try:   # decoded here, not by faster-whisper: its own decoder calls av.open(metadata_errors=...), which newer PyAV refuses (Dec 31: every render failed)
-        import wave
-        with wave.open(str(audio)) as w:
-            sr, ch, width, raw = w.getframerate(), w.getnchannels(), w.getsampwidth(), w.readframes(w.getnframes())
-        x = np.frombuffer(raw, dtype={2: np.int16, 4: np.int32}[width]).astype(np.float32) / (2 ** (8 * width - 1))
-        x = x.reshape(-1, ch).mean(axis=1)
-        x = np.interp(np.arange(0, len(x), sr / 16000), np.arange(len(x)), x).astype(np.float32)
+        import subprocess   # band-limited resample to Whisper's 16 kHz mono with ffmpeg (already used for every render)
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(audio), '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, dtype=np.float32)
         segs, _ = model.transcribe(x, language='en', word_timestamps=True, beam_size=5)
         heard = [w for s in segs for w in s.words]
     except Exception as e:   # the listener can't run: say so, never block the post on the checker itself
