@@ -88,6 +88,41 @@ class Publishing(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 ig.publish('ig1', 't', 'https://cards.example/x.jpg', 'cap', wait=0)
 
+class ReelRetry(unittest.TestCase):
+    """publish_reel(): one lighter retry on a new container when the upload or processing is refused, never after publish."""
+    def run_reel(self, upload_fails=(), statuses=('FINISHED',), publish_error=None):
+        calls, uploads, status = [], [], iter(statuses)
+        def graph(m, path, tok, **k):
+            calls.append((m, path))
+            if path.endswith('/media'): return {'id': f'c{len(calls)}'}
+            if m == 'GET': return {'status_code': next(status)}
+            if publish_error: raise RuntimeError(publish_error)
+            return {'id': 'pub'}
+        def rupload(url, tok, data):
+            uploads.append(data)
+            if len(uploads) in upload_fails: raise RuntimeError('Video upload refused: HTTP 400')
+        smaller = mock.Mock(return_value=b'small')
+        with mock.patch.object(ig, 'graph', graph), mock.patch.object(ig, 'rupload', rupload), mock.patch.object(ig.time, 'sleep'):
+            try: out = ig.publish_reel('ig', 't', b'big', 'cap', smaller=smaller)
+            except RuntimeError as e: out = e
+        return out, calls, uploads, smaller
+
+    def test_upload_refused_then_lighter_encode_posts(self):
+        out, calls, uploads, smaller = self.run_reel(upload_fails=(1,))
+        self.assertEqual(out, 'pub'); self.assertEqual(uploads, [b'big', b'small']); smaller.assert_called_once()
+        self.assertEqual([c for c in calls if c[1] == 'ig/media'], [('POST', 'ig/media')] * 2)
+
+    def test_processing_error_retries_on_new_container(self):
+        out, calls, uploads, smaller = self.run_reel(statuses=('ERROR', 'FINISHED'))
+        self.assertEqual(out, 'pub'); self.assertEqual(uploads, [b'big', b'small']); smaller.assert_called_once()
+
+    def test_second_refusal_raises_after_one_retry(self):
+        out, calls, uploads, smaller = self.run_reel(upload_fails=(1, 2))
+        self.assertIsInstance(out, RuntimeError); self.assertEqual(len(uploads), 2); smaller.assert_called_once()
+
+    def test_publish_error_is_not_retried(self):
+        out, calls, uploads, smaller = self.run_reel(publish_error='Publish refused')
+        self.assertIsInstance(out, RuntimeError); self.assertEqual(len(uploads), 1); smaller.assert_not_called()
 
 if __name__ == '__main__':
     unittest.main()

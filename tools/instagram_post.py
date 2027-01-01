@@ -76,9 +76,10 @@ def ig_account(page, token):
 
 
 
-def ig_safe(video):
+def ig_safe(video, crf=23, maxrate='4M'):
     """The Reel re-encoded to Instagram's published spec (H.264 high 4.1, yuv420p, 30 fps, AAC 48 kHz, faststart, no extra boxes).
-    Instagram refused some renders with ProcessingFailedError that Facebook took (Dec 29-31); the original goes when ffmpeg can't run."""
+    Instagram refused every upload over about 10 MB with ProcessingFailedError (Dec 29 to Jan 1; 4 to 8 MB went through), so the
+    quality is set by CRF, which keeps flat graphics sharp at a fraction of the size; the original goes when ffmpeg can't run."""
     import subprocess, tempfile
     try:
         with tempfile.TemporaryDirectory() as d:
@@ -86,18 +87,24 @@ def ig_safe(video):
             src.write_bytes(video)
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-map', '0:v:0', '-map', '0:a:0', '-map_metadata', '-1',
                             '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.1', '-pix_fmt', 'yuv420p', '-r', '30', '-g', '60',
-                            '-b:v', '5M', '-maxrate', '8M', '-bufsize', '10M', '-c:a', 'aac', '-ar', '48000', '-ac', '2', '-b:a', '128k',
+                            '-crf', str(crf), '-maxrate', maxrate, '-bufsize', '8M', '-c:a', 'aac', '-ar', '48000', '-ac', '2', '-b:a', '128k',
                             '-movflags', '+faststart', str(out)], check=True, capture_output=True, timeout=300)
             return out.read_bytes()
     except Exception as e:
         print('Instagram re-encode skipped, sending the original:', repr(e)[:160]); return video
 
 
-def publish_reel(ig, token, video, caption):
-    """A Reel, sent straight to Meta (resumable upload), shown in Feed and Reels."""
-    c = graph('POST', f'{ig}/media', token, media_type='REELS', upload_type='resumable', caption=caption, share_to_feed='true')
-    rupload(f"https://rupload.facebook.com/ig-api-upload/{GRAPH.rsplit('/', 1)[1]}/{c['id']}", token, video)
-    return finish(ig, token, c['id'], wait=5, tries=60)
+def publish_reel(ig, token, video, caption, smaller=None):
+    """A Reel, sent straight to Meta (resumable upload), shown in Feed and Reels. If Instagram refuses the upload,
+    `smaller()` gives a lighter encode for one more try on a new container (nothing is public until publish)."""
+    for attempt in (0, 1):
+        c = graph('POST', f'{ig}/media', token, media_type='REELS', upload_type='resumable', caption=caption, share_to_feed='true')
+        try:
+            rupload(f"https://rupload.facebook.com/ig-api-upload/{GRAPH.rsplit('/', 1)[1]}/{c['id']}", token, video)
+            return finish(ig, token, c['id'], wait=5, tries=60)
+        except RuntimeError as e:   # refused at upload, or in processing (both before media_publish, so nothing went out)
+            if attempt or not smaller or not str(e).startswith(('Video upload', 'Instagram could not process')): raise
+            print(f'Instagram refused {len(video) / 1e6:.1f} MB; trying a lighter encode:', str(e)[:120]); video = smaller()
 
 
 def publish_video_story(ig, token, video):
@@ -201,7 +208,7 @@ def main():
             cards = card()
             if isinstance(cards, dict):
                 safe = ig_safe(cards['video'])   # encoded once, for the Reel and the Story
-                media = publish_reel(ig, token, safe, ig_caption(voiced(caption, cards)))
+                media = publish_reel(ig, token, safe, ig_caption(voiced(caption, cards)), smaller=lambda v=cards['video']: ig_safe(v, crf=28, maxrate='2500k'))
                 if motion_reel.LAST_FR:   # owner, 2026-12-29: French for Instagram without crowding the video; the Reel and caption stay English
                     try: graph('POST', f'{media}/comments', token, message=motion_reel.LAST_FR[:2200])
                     except (RuntimeError, ValueError) as e: print('French comment not posted:', e)
