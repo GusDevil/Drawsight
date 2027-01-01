@@ -84,8 +84,7 @@
       lang1: lang('l1'), lang2: lang('l2'),
       cdnWork: v('cdnStart') ? {start: v('cdnStart'), end: v('cdnEnd') || null, hours: +v('hours')} : null,
       frnYears: +v('frn'), noc, moCdn, moAbr: +v('moAbr') || 0,
-      // high-wage points need 12+ months of Canadian work in an eligible occupation
-      highWage: hwOf(noc) && (moCdn >= 12 || (v('cdnStart') && C.workYears({start: v('cdnStart'), end: v('cdnEnd') || null, hours: +v('hours')}, v('asof') || TODAY) >= 1)) ? hwOf(noc) : 0,
+      highWage: hwOf(noc),
       hasOffer: v('offer'), offerNoc, offerLevel: v('offer') ? hwOf(offerNoc || noc) : 0,
       sp: {edu: v('sp-edu'), lang: lang('sp'), cdnWork: {years: +v('sp-cdn')}},
       sibling: v('sib'), pnp: v('pnp')

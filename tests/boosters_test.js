@@ -107,4 +107,36 @@ const full = {ds_profile: JSON.stringify(single)};
 assert.equal(JSON.stringify(storageContext(full, true).get('profile', null)), JSON.stringify(single), 'quota failure retains readable legacy profile');
 assert.ok('ds_profile' in full, 'failed migration does not delete old profile');
 assert.equal(storageContext({drawsight_profile_v1: 'broken'}).get('profile', null), null, 'invalid saved JSON does not crash');
-console.log('Score boosters: ten worked profiles, caps, birthday edges, localized accessible rendering passed');
+
+async function calculatorFirstYear() {
+  const values = {asof: on, dob: '1997-01-01', spouse: 'none', edu: 'bach', noc: '11111',
+    cdnStart: '2026-06-01', hours: '30', moCdn: '6', 'l1-test': 'clb',
+    'l1-0': '9', 'l1-1': '9', 'l1-2': '9', 'l1-3': '9'};
+  const elements = {};
+  const element = id => elements[id] || (elements[id] = {
+    value: values[id] || '', addEventListener() {}, innerHTML: '', textContent: ''
+  });
+  let profile, redraw;
+  const data = {
+    highwage_2026: {nocs: [{code: '11111', name: 'Example', level: 70}], levels: {'70': 'high'}},
+    categories_2026: {categories: []}, forecasts: {}, noc_2021: {nocs: []}
+  };
+  const win = {CRS: C, BOOSTERS: {render: p => { profile = p; return ''; }}, DS: {
+    $: selector => element(selector.slice(1)), data: async name => data[name],
+    store: {get: () => null, set() {}}, esc: String, fmtDate: s => s,
+    D: s => new Date(s), adSlot: () => '', wireTabs: (el, attr, tab, draw) => { redraw = draw; draw(tab); }
+  }};
+  vm.runInNewContext(fs.readFileSync('site/assets/calc.js', 'utf8'),
+    {window: win, document: {getElementById: element}, URLSearchParams, location: {search: ''}});
+  await win.PAGES.calculator();
+  assert.equal(profile.highWage, 70, 'calculator preserves the occupation level before the first year');
+  assert.equal(C.score(profile, on).sections[0].lines[4].detail.highWage, 0, 'current score excludes high-wage points');
+  assert.equal(gain(profile, 'canadian'), 123, 'first Canadian year includes 70 high-wage points');
+  element('noc').value = '22222';
+  redraw('score');
+  assert.equal(profile.highWage, 0, 'unlisted occupations do not get high-wage points');
+  assert.equal(gain(profile, 'canadian'), 53, 'unlisted occupation adds only work and transferability points');
+}
+calculatorFirstYear().then(() => {
+  console.log('Score boosters: ten worked profiles, caps, birthday edges, localized accessible rendering passed');
+}).catch(error => { console.error(error); process.exitCode = 1; });
