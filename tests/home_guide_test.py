@@ -55,12 +55,16 @@ class HomeGuideTests(unittest.TestCase):
         self.assertIn("Sitemap: https://expressentrydrawsight.com/sitemap.xml", robots)
         self.assertNotRegex(robots, r"(?m)^Disallow: /\s*$")
 
-    def test_reserved_ad_heights_and_no_static_ad_markup(self):
+    def test_reserved_ad_heights_and_labelled_placement(self):
         css = (SITE / "assets/style.css").read_text(encoding="utf-8")
         self.assertRegex(css, r"\.ad\.ad-mid \.ad-box[^{]*\{ min-height: 90px; \}")
         self.assertRegex(css, r"max-width: 640px\) \{ \.ad\.ad-mid \.ad-box[^{]*\{ min-height: 100px; \}")
         self.assertRegex(css, r"\.ad\.ad-article \.ad-box[^{]*\{ min-height: 250px; \}")
-        self.assertNotIn('class="ad', self.html)
+        slot = '<aside class="ad ad-mid" aria-label="Advertisement" data-slot="home"><div class="ad-label">Advertisement</div><div class="ad-box"></div></aside>'
+        self.assertEqual(self.html.count(slot), 1)
+        self.assertGreater(self.html.index(slot), self.html.index("<!-- HOME_INTRO_END -->"))
+        self.assertGreater(self.html.index(slot), self.html.index('id="sightline"'))
+        self.assertEqual(self.html.count('class="ad ad-'), 1)
         self.assertEqual((SITE / "ads.txt").read_text(encoding="utf-8").count("pub-5928139543583447"), 1)
 
 

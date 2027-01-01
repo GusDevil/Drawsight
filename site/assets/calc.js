@@ -1,7 +1,7 @@
 /* Calculator page: CRS score, future score, what would raise it, eligibility (programs and categories), and chances by round type. */
 (function () {
   'use strict';
-  const {T = (s, v) => v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s, link = h => h, esc, data, store, fmtDate, pct, n0, n1, D, ruler, lineChart, adSlot, pInvited, pInvitedRound, typeName, $, $$, wireTabs} = window.DS;
+  const {T = (s, v) => v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s, link = h => h, esc, data, store, fmtDate, pct, n0, n1, D, ruler, lineChart, pInvited, pInvitedRound, typeName, $, $$, wireTabs} = window.DS;
   const C = window.CRS;
   const I18N = window.DS.I18N;
   const P = window.PAGES = window.PAGES || {};
@@ -276,7 +276,7 @@
       <p class="lede">${T("Uses IRCC's points grid as in force since Nov 3, 2026, including the new labour-market points. Answer what you can: the score updates as you type.")}</p>${I18N ? `<p class="small muted">${T('Job titles and occupation names (NOC) are searched in English, as on IRCC and ESDC sites.')}</p>` : ''}
       <p><a class="btn quiet" href="#calculator-results">${T('View live results')}</a></p>
       <div class="split"><div>${form(hw, cats)}</div>
-      <div class="sticky" id="calculator-results"><div class="panel"><h2 class="results-heading">${T('Your results')}</h2><p class="small muted">${T('These update as you change your answers.')} <a href="#calc">${T('Back to your answers')}</a></p><div class="steps" id="calc-tabs" role="tablist" aria-label="${T('Calculator results')}" aria-orientation="horizontal">${tabs.map(([k, v]) => `<button type="button" role="tab" id="calc-tab-${k}" aria-controls="calc-panel" data-tab="${k}" aria-selected="${k === initialTab}" tabindex="${k === initialTab ? 0 : -1}">${v}</button>`).join('')}</div><div id="calc-panel" role="tabpanel" tabindex="0" aria-labelledby="calc-tab-${initialTab}"><div id="res-body" aria-live="polite"></div></div></div>${adSlot('calculator')}</div></div></div>`;
+      <div class="sticky" id="calculator-results"><div class="panel"><h2 class="results-heading">${T('Your results')}</h2><p class="small muted">${T('These update as you change your answers.')} <a href="#calc">${T('Back to your answers')}</a></p><div class="steps" id="calc-tabs" role="tablist" aria-label="${T('Calculator results')}" aria-orientation="horizontal">${tabs.map(([k, v]) => `<button type="button" role="tab" id="calc-tab-${k}" aria-controls="calc-panel" data-tab="${k}" aria-selected="${k === initialTab}" tabindex="${k === initialTab ? 0 : -1}">${v}</button>`).join('')}</div><div id="calc-panel" role="tabpanel" tabindex="0" aria-labelledby="calc-tab-${initialTab}"><div id="res-body" aria-live="polite"></div></div></div></div></div></div>`;
     const ctx = {hw, cats, fc, tab: initialTab, nocName: c => { const z = noc.nocs.find(n => n.code === c); if (z) return z.title; for (const k of cats.categories) { const x = k.nocs.find(n => n.code === c); if (x) return x.name; } const y = hw.nocs.find(n => n.code === c); return y ? y.name : null; },
       hwLevel: c => { const y = hw.nocs.find(n => n.code === c); return y ? y.level : 0; }};
     const saved = store.get('profile', null);
