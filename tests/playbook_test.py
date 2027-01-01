@@ -148,7 +148,7 @@ class PlanOnInstagramAndFacebook(unittest.TestCase):
         with mock.patch.object(fb, '_news', []), mock.patch.object(fb, 'demand_counts', lambda now: {}), \
              mock.patch.object(fb, 'forecast_history', lambda now, save=None: None), mock.patch.dict('os.environ', {'GH_TOKEN': '', 'GITHUB_TOKEN': ''}), \
              mock.patch.object(blueprint, 'bank', lambda saved=None: bank), mock.patch.object(blueprint, 'check', lambda bp, facts=None: []), \
-             mock.patch.object(blueprint, 'caption', lambda bp: bp['caption']), mock.patch.object(episodes, 'scheduled', lambda now: []), mock.patch('gates.store', lambda data=None: {}):   # an ordinary day, not a scheduled one
+             mock.patch.object(blueprint, 'caption', lambda bp: bp['caption']), mock.patch.object(episodes, 'scheduled', lambda now: []), mock.patch.object(episodes, 'reserved', lambda now: False), mock.patch('gates.store', lambda data=None: {}):   # an ordinary day, not a scheduled one
             return [t[0] for t in fb.plan('site', posted, list(entries), now, text='caption', when='timestamp', platform=platform)]
 
     def test_every_platform_reaches_six_and_spreads_them(self):

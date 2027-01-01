@@ -1,0 +1,139 @@
+{
+ "id": "jan05-kai-work-years",
+ "title": "Kai's second year of work in Canada",
+ "mood": "building",
+ "format": "story",
+ "zone_s": 60,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "office",
+   "words": [
+    "One",
+    "more",
+    "year."
+   ],
+   "gold": [
+    1
+   ],
+   "big": "+13",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "One more year of work. | Thirteen more work points.",
+     "show": "One more year of work. | 13 more work points.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "character",
+   "setting": "office",
+   "cast": "kai",
+   "name": "Kai",
+   "face": "calm",
+   "pin_mood": "happy",
+   "pin_pose": "wave",
+   "lines": [
+    {
+     "say": "Meet Kai. | Single, skilled work in Canada for one year, | and a profile in the pool.",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "chalk",
+   "title": "Canadian work, single",
+   "rows": [
+    {
+     "n": "40",
+     "why": "1 year"
+    },
+    {
+     "n": "53",
+     "why": "2 years"
+    },
+    {
+     "n": "64",
+     "why": "3 years"
+    },
+    {
+     "n": "80",
+     "why": "5 years or more"
+    }
+   ],
+   "total": "",
+   "note": "Since Nov 3, 2026",
+   "lines": [
+    {
+     "say": "Since November third, | Canadian work counts | in a new part of the score. | One year: forty points. | Two years: fifty-three.",
+     "pause": 0.3,
+     "show": "Since November 3, | Canadian work counts | in a new part of the score. | 1 year: 40 points. | 2 years: 53."
+    },
+    {
+     "say": "Three years: sixty-four. | Five or more: eighty.",
+     "pause": 0.3,
+     "show": "3 years: 64. | 5 or more: 80."
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "reset",
+   "words": [
+    "Not",
+    "both."
+   ],
+   "gold": [
+    1
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "It's Canadian work or a high-wage job offer. | Not both.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "character",
+   "setting": "office",
+   "cast": "kai",
+   "name": "Kai",
+   "face": "determined",
+   "pin_mood": "proud",
+   "pin_pose": "up",
+   "lines": [
+    {
+     "say": "So when Kai's second year is done, | he updates his profile: | thirteen more points for work length.",
+     "show": "So when Kai's second year is done, | he updates his profile: | 13 more points for work length.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "How many years have you worked in Canada?",
+  "say": "How many years have you worked in Canada?"
+ },
+ "follow": {
+  "text": "Follow for every rule change, explained.",
+  "say": "Follow for every rule change, | explained."
+ },
+ "caption": "One more year of work in Canada: 13 more work-length points.\nHow Canadian work experience counts since Nov 3, 2026, under IRCC's CRS criteria. Kai is an example.",
+ "facts": [
+  {
+   "claim": "Canadian work single: 40/53/64/80; not both with a high-wage job offer",
+   "fact_id": "crs_lmi"
+  }
+ ],
+ "legal": {
+  "example": "Kai",
+  "estimate": false,
+  "check": true
+ }
+}

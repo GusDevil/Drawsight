@@ -43,13 +43,15 @@ class Standard(unittest.TestCase):
 
 class Approvals(unittest.TestCase):
     def test_every_approved_slot_has_its_source(self):
-        """An approved slot needs a review pass recorded under Ian's standing approval, dated inside its window."""
+        """An approved slot needs a recorded pass: inside Ian's standing approval window, or his own yes to that script (words and message id)."""
         a = json.loads((ROOT / 'content/approvals.json').read_text()); st = a['standing']
-        passed = {(p['date'], p['hour'], p.get('episode') or p.get('blueprint')) for p in a['passed']}
+        passed = {(p['date'], p['hour'], p.get('episode') or p.get('blueprint')): p for p in a['passed']}
         for r in json.loads((ROOT / 'content/schedule.json').read_text()):
             if r.get('approved'):
-                self.assertIn((r['date'], r['hour'], r.get('episode') or r.get('blueprint')), passed)
-                self.assertTrue(st['from'] <= r['date'] <= st['to'], r)
+                p = passed.get((r['date'], r['hour'], r.get('episode') or r.get('blueprint')))
+                self.assertIsNotNone(p, r)
+                own_yes = bool(p.get('words') and p.get('message', '').startswith('cmsg_'))
+                self.assertTrue(own_yes or st['from'] <= r['date'] <= st['to'], r)
 
 
 class Templates(unittest.TestCase):
@@ -106,6 +108,15 @@ class ScheduledBlueprints(unittest.TestCase):
         with mock.patch.object(Path, 'read_text', side_effect=lambda *a, **k: json.dumps(rows)):
             day = episodes.scheduled(datetime(2026, 12, 31, 9, 30))
         self.assertEqual(day, [(9, 'bp:content/scheduled/dec31-0900.json')])
+
+    def test_a_day_of_only_unapproved_rows_is_still_reserved(self):
+        import episodes
+        from datetime import datetime
+        rows = [{'date': '2027-01-05', 'hour': 9, 'blueprint': 'content/scheduled/jan05-0900.json', 'approved': False}]
+        with mock.patch.object(Path, 'read_text', side_effect=lambda *a, **k: json.dumps(rows)):
+            self.assertEqual(episodes.scheduled(datetime(2027, 1, 5, 9, 30)), [])
+            self.assertTrue(episodes.reserved(datetime(2027, 1, 5, 9, 30)), 'other content must not fill an unapproved day')
+            self.assertFalse(episodes.reserved(datetime(2027, 1, 6, 9, 30)))
 
     def test_dec31_blueprints_pass_the_checks_inside_their_zones(self):
         known = set(json.loads((ROOT / 'content/facts.json').read_text()))

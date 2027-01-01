@@ -509,6 +509,14 @@ def scheduled(now):
                   and (r.get('episode') in EPISODES or (r.get('blueprint') and r.get('approved'))) and not r.get('done'))
 
 
+def reserved(now):
+    """True when content/schedule.json has any row for today, approved or not: that day's slots are its own, so an
+    unapproved row leaves its slot empty instead of letting other content fill it (Ian's yes gates each script)."""
+    try: rows = json.loads(SCHEDULE.read_text())
+    except (OSError, ValueError): return False
+    return any(r.get('date') == now.date().isoformat() for r in rows)
+
+
 def posts(site, posted, entries, now, text='message', when='created_time', platform='facebook'):
     """The scheduled episode due now (its hour has come and it hasn't gone out on this platform), as plan()'s tuple. Never raises."""
     try:

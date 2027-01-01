@@ -417,6 +417,72 @@
    "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzW5U7GXZaUewGYWft6ddq42F",
    "at": "2026-12-31T15:36:03Z",
    "blueprint": "content/scheduled/jan04-2100.json"
+  },
+  {
+   "date": "2027-01-05",
+   "hour": 9,
+   "title": "Job offer points changed in November",
+   "approved_by": "Wainaina (Ian), owner, replying to the coordinator's question about which Jan 5 script should change, after the 6 PM (18 or older), 9 PM (work-length points) and 8 PM (master's or doctorate 30) corrections were posted",
+   "words": "Approve all",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWY7A9y35aiXt4nrvbZCmoFm",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWGxqzdeR7aGM2sy6jGCE882",
+   "at": "2027-01-01T18:35:51Z",
+   "blueprint": "content/scheduled/jan05-0900.json"
+  },
+  {
+   "date": "2027-01-05",
+   "hour": 12,
+   "title": "Noor's 30th birthday cost her 5 points",
+   "approved_by": "Wainaina (Ian), owner, replying to the coordinator's question about which Jan 5 script should change, after the 6 PM (18 or older), 9 PM (work-length points) and 8 PM (master's or doctorate 30) corrections were posted",
+   "words": "Approve all",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWY7A9y35aiXt4nrvbZCmoFm",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWGxqzdeR7aGM2sy6jGCE882",
+   "at": "2027-01-01T18:35:51Z",
+   "blueprint": "content/scheduled/jan05-1200.json"
+  },
+  {
+   "date": "2027-01-05",
+   "hour": 13,
+   "title": "How age points fall after 30",
+   "approved_by": "Wainaina (Ian), owner, replying to the coordinator's question about which Jan 5 script should change, after the 6 PM (18 or older), 9 PM (work-length points) and 8 PM (master's or doctorate 30) corrections were posted",
+   "words": "Approve all",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWY7A9y35aiXt4nrvbZCmoFm",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWGxqzdeR7aGM2sy6jGCE882",
+   "at": "2027-01-01T18:35:51Z",
+   "blueprint": "content/scheduled/jan05-1300.json"
+  },
+  {
+   "date": "2027-01-05",
+   "hour": 18,
+   "title": "A brother or sister in Canada: 15 points",
+   "approved_by": "Wainaina (Ian), owner, replying to the coordinator's question about which Jan 5 script should change, after the 6 PM (18 or older), 9 PM (work-length points) and 8 PM (master's or doctorate 30) corrections were posted",
+   "words": "Approve all",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWY7A9y35aiXt4nrvbZCmoFm",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWGxqzdeR7aGM2sy6jGCE882",
+   "at": "2027-01-01T18:35:51Z",
+   "blueprint": "content/scheduled/jan05-1800.json"
+  },
+  {
+   "date": "2027-01-05",
+   "hour": 20,
+   "title": "Studied in Canada? Up to 30 points",
+   "approved_by": "Wainaina (Ian), owner, replying to the coordinator's question about which Jan 5 script should change, after the 6 PM (18 or older), 9 PM (work-length points) and 8 PM (master's or doctorate 30) corrections were posted",
+   "words": "Approve all",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWY7A9y35aiXt4nrvbZCmoFm",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWGxqzdeR7aGM2sy6jGCE882",
+   "at": "2027-01-01T18:35:51Z",
+   "blueprint": "content/scheduled/jan05-2000.json"
+  },
+  {
+   "date": "2027-01-05",
+   "hour": 21,
+   "title": "Kai's second year of work in Canada",
+   "approved_by": "Wainaina (Ian), owner, replying to the coordinator's question about which Jan 5 script should change, after the 6 PM (18 or older), 9 PM (work-length points) and 8 PM (master's or doctorate 30) corrections were posted",
+   "words": "Approve all",
+   "message": "cmsg_018kSUoUzTxyLQxM7FaNrSzWY7A9y35aiXt4nrvbZCmoFm",
+   "in_reply_to": "cmsg_018kSUoUzTxyLQxM7FaNrSzWGxqzdeR7aGM2sy6jGCE882",
+   "at": "2027-01-01T18:35:51Z",
+   "blueprint": "content/scheduled/jan05-2100.json"
   }
  ],
  "templates": {
