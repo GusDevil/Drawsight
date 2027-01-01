@@ -88,11 +88,6 @@ class Publishing(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 ig.publish('ig1', 't', 'https://cards.example/x.jpg', 'cap', wait=0)
 
-
-if __name__ == '__main__':
-    unittest.main()
-
-
 class ReelRetry(unittest.TestCase):
     """publish_reel(): one lighter retry on a new container when the upload or processing is refused, never after publish."""
     def run_reel(self, upload_fails=(), statuses=('FINISHED',), publish_error=None):
@@ -128,3 +123,6 @@ class ReelRetry(unittest.TestCase):
     def test_publish_error_is_not_retried(self):
         out, calls, uploads, smaller = self.run_reel(publish_error='Publish refused')
         self.assertIsInstance(out, RuntimeError); self.assertEqual(len(uploads), 1); smaller.assert_not_called()
+
+if __name__ == '__main__':
+    unittest.main()
