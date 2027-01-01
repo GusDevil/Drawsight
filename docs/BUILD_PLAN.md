@@ -336,3 +336,5 @@ it is held until re-verified.
   Jan 6 2025) since per-category chances for them scored no better than none; Researchers in the week call; Worker heartbeat
   for dropped GitHub schedules (needs GH_DISPATCH_TOKEN); bot-started machine runs start posting; Telegram message ids kept
   so remove-post can delete them; research evidence cache saved and restored from one path.
+- 2027-01-01: standalone site draw-phase snapshot engine added; no posting-machine changes. Its rebuild hook needs a
+  separate owner-approved PR; site and personalized states remain follow-on work.

@@ -1,0 +1,143 @@
+{
+  "made_at": "2027-01-01T18:28:12-05:00",
+  "phase": "pre_window",
+  "streams": {
+    "Agriculture": {
+      "days_since_last": 1050,
+      "typical_gap_days": 70.5,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 285
+    },
+    "CEC": {
+      "days_since_last": 23,
+      "typical_gap_days": 14,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 458
+    },
+    "Education": {
+      "days_since_last": 471,
+      "typical_gap_days": 139,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 367
+    },
+    "FST": {
+      "days_since_last": 2339,
+      "typical_gap_days": 184.5,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 159
+    },
+    "FSW": {
+      "days_since_last": 1429,
+      "typical_gap_days": null,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 240
+    },
+    "French": {
+      "days_since_last": 16,
+      "typical_gap_days": 15,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 460
+    },
+    "General": {
+      "days_since_last": 983,
+      "typical_gap_days": 13,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 294
+    },
+    "Healthcare": {
+      "days_since_last": 119,
+      "typical_gap_days": 57,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 441
+    },
+    "Military": {
+      "days_since_last": 18,
+      "typical_gap_days": 144,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 459
+    },
+    "PNP": {
+      "days_since_last": 25,
+      "typical_gap_days": 14,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 457
+    },
+    "Physicians": {
+      "days_since_last": 120,
+      "typical_gap_days": 98.0,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 440
+    },
+    "Researchers": {
+      "days_since_last": 15,
+      "typical_gap_days": null,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 461
+    },
+    "STEM": {
+      "days_since_last": 36,
+      "typical_gap_days": 156,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 456
+    },
+    "SeniorManagers": {
+      "days_since_last": 107,
+      "typical_gap_days": 97.5,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 444
+    },
+    "Trades": {
+      "days_since_last": 92,
+      "typical_gap_days": 189.0,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 447
+    },
+    "Transport": {
+      "days_since_last": 65,
+      "typical_gap_days": 87.5,
+      "gap_state": null,
+      "chance_this_week": null,
+      "last_round": 453
+    }
+  },
+  "signals": {
+    "round_today": false,
+    "round_in_last_48h": false,
+    "surprise_last_round": null,
+    "ircc_news_48h": null,
+    "pool_snapshot_new": null,
+    "holiday_closed_days": [
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01"
+    ]
+  },
+  "sources": [
+    "site/data/rounds.json",
+    "site/data/week.json",
+    "site/data/meta.json",
+    "site/data/scorecard.json"
+  ],
+  "source_status": {
+    "rounds_current": true,
+    "week_current": true,
+    "closed_days_current": true
+  }
+}
