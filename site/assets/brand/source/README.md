@@ -15,3 +15,9 @@ These are the approved DrawSight logo files, supplied by the owner on Jan 1, 202
 Files 2, 3 and 4 look like cropped screenshots: they are low resolution, and files 2 and 3 carry part of a heading cut off at the top edge. Crop that text away when building from them, and ask the owner for higher-resolution (ideally vector) versions before shipping the favicon set or any large use of those three.
 
 Do not redraw or change the marks: build sizes and formats from these originals.
+
+For S2.3, Ian authorized non-generative digital upscaling of the cropped
+`../stamp-mono.png`. `../stamp-share-portrait.png` (294 × 276) and
+`../stamp-share-landscape.png` (220 × 207) were resized from that PNG with
+Pillow's Lanczos resampling, to match the canvas drawing dimensions. These
+are raster images, not vectors; upscaling cannot restore lost detail.

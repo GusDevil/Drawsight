@@ -666,6 +666,10 @@
     const state = {type, score: y};
     return {model, state, labels, html: window.Sightline.html(model, state, labels, {esc, n0})};
   }
+  function scoredReceipt(scorecard, round, type, date) {
+    return window.DSShareCard && window.DSShareCard.receiptFromScorecard
+      ? window.DSShareCard.receiptFromScorecard(scorecard, round, type, date, typeName(type)) : null;
+  }
   P.home = async function () {
     const [w, fc, challengerRecord, challenger, sc, rounds, pool] = await Promise.all([
       data('week'), data('forecasts'), data('challenger_record').catch(() => null),
@@ -798,6 +802,21 @@
     if (strip) window.Sightline.mount(main, strip.model, strip.state, strip.labels, {esc, n0}, v => {
       if (!(store.get('score', null) || {}).total) store.set('quick_score', v); else store.set('score', Object.assign({}, store.get('score', {}), {total: v}));
     });
+    window.DSShare = Object.assign(window.DSShare || {}, {
+      sightline: () => {
+        if (!strip) return null;
+        const view = window.Sightline.view(strip.model, strip.state.type, strip.state.score);
+        if (!view) return null;
+        return {type: view.stream.type, stream: view.stream.name, low: view.stream.low, high: view.stream.high,
+          cutoff: view.stream.cutoff, p80: view.stream.p80, score: strip.state.score,
+          scorecard: strip.model.scorecard, date: String(fc.made_at || w.made_at || '').slice(0, 10)};
+      },
+      receipt: (round, type, date) => {
+        const record = (sc && sc.live || []).find(r => String(r.round) === String(round) &&
+          (!type || r.type === type) && (!date || r.date === date));
+        return record ? scoredReceipt(sc, record.round, record.type, record.date) : null;
+      }
+    });
     const hs = $('#hero-score', main);
     if (hs && hs.addEventListener) hs.addEventListener('submit', ev => {
       ev.preventDefault(); const v = Math.round(+$('#hero-crs', main).value);
@@ -919,9 +938,12 @@
 
   // ---------- LOOK BACK ----------
   P.lookback = async function () {
-    const wb = await data('wayback');
+    const [wb, scorecard] = await Promise.all([data('wayback'), data('scorecard').catch(() => null)]);
     const challengerRecord = await data('challenger_record').catch(() => null);
     const challenger = challengerRecord && Array.isArray(challengerRecord.rounds) ? challengerRecord.rounds : [];
+    window.DSShare = Object.assign(window.DSShare || {}, {
+      receipt: (round, type, date) => scoredReceipt(scorecard, round, type, date)
+    });
     const weeks = wb.weeks.slice().reverse();
     const sel = new URLSearchParams(location.search).get('week') || weeks[0].monday;
     const main = $('#main');
@@ -942,10 +964,12 @@
       let h = `<h2 style="margin-top:0">${T('Week of {range}', {range: esc(fmtRange(w.monday, addDays(w.monday, 4)))})}</h2>`;
       if (w.week_call) h += `<h3>${T('Chances saved before the week')}</h3><p class="small muted">${T('Saved {time} ET. Outcomes reflect rounds recorded at the latest update and may change if IRCC data arrives late.', {time: esc(String(w.week_call.made_at).replace('T', ' '))})}</p><div class="tbl" role="region" aria-label="${T('Data table, scroll horizontally for more columns')}" tabindex="0"><table><thead><tr><th>${T('Type')}</th><th class="r">${T('Chance')}</th><th>${T('Recorded outcome')}</th></tr></thead><tbody>${Object.entries(w.week_call.probs).filter(([k]) => k !== 'any_other_category').sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${esc(typeName(k))}</td><td class="r num">${pct(v)}</td><td>${w.rounds.some(r => r.type === k) ? T('Round recorded') : T('No round recorded')}</td></tr>`).join('')}</tbody></table></div>`;
       if (!w.rounds.length) h += `<p>${T('No confirmed round is recorded for this week in the data available at the last update.')}</p>`;
-      h += `<div class="tbl" role="region" aria-label="${T('Data table, scroll horizontally for more columns')}" tabindex="0"><table><thead><tr><th>${T('Round')}</th><th>${T('Date')}</th><th>${T('Type')}</th><th class="r">${T('Invited')}</th><th class="r">${T('Actual cutoff')}</th><th class="r">${T('Live call (saved before)')}</th><th class="r">${T('Backtest call')}</th><th class="r">${T('Miss')}</th></tr></thead><tbody>` +
+      h += `<div class="tbl" role="region" aria-label="${T('Data table, scroll horizontally for more columns')}" tabindex="0"><table><thead><tr><th>${T('Round')}</th><th>${T('Date')}</th><th>${T('Type')}</th><th class="r">${T('Invited')}</th><th class="r">${T('Actual cutoff')}</th><th class="r">${T('Live call (saved before)')}</th><th class="r">${T('Backtest call')}</th><th class="r">${T('Miss')}</th><th>${T('Share')}</th></tr></thead><tbody>` +
         w.rounds.map(r => {
           const lv = r.live, bt = r.backtest; const miss = lv ? lv.error : bt ? bt.error : null;
-          return `<tr><td>#${r.n}</td><td>${esc(fmtDate(r.date, 'day'))}</td><td>${esc(typeName(r.type))}</td><td class="r num">${n0(r.size)}</td><td class="r num"><b>${r.cutoff}</b></td><td class="r num">${lv ? `${n1(lv.forecast)} <span class="muted">(${n0(lv.low)}–${n0(lv.high)})</span>` : `<span class="muted">${T('none')}</span>`}</td><td class="r num">${bt ? n1(bt.forecast) : `<span class="muted">${T('none')}</span>`}</td><td class="r num">${miss != null ? (miss > 0 ? '+' : '') + n1(miss) : ''}</td></tr>`;
+          const shareable = scoredReceipt(scorecard, r.n, r.type, r.date);
+          const share = shareable ? `<button type="button" class="btn share-receipt" data-share-receipt="${r.n}" data-share-type="${esc(r.type)}" data-share-date="${esc(r.date)}" aria-label="${T('Share receipt for round {round}', {round: r.n})}">${T('Share receipt')}</button>` : '';
+          return `<tr><td>#${r.n}</td><td>${esc(fmtDate(r.date, 'day'))}</td><td>${esc(typeName(r.type))}</td><td class="r num">${n0(r.size)}</td><td class="r num"><b>${r.cutoff}</b></td><td class="r num">${lv ? `${n1(lv.forecast)} <span class="muted">(${n0(lv.low)}–${n0(lv.high)})</span>` : `<span class="muted">${T('none')}</span>`}</td><td class="r num">${bt ? n1(bt.forecast) : `<span class="muted">${T('none')}</span>`}</td><td class="r num">${miss != null ? (miss > 0 ? '+' : '') + n1(miss) : ''}</td><td>${share}</td></tr>`;
         }).join('') + `</tbody></table></div><p class="small muted">${T('Miss = forecast minus actual (live call when there is one, otherwise backtest). Positive means we said higher than IRCC\'s cutoff.')}</p>`;
       if (w.rounds.length) h += `<h3>${T('Saved model comparisons')}</h3>${sideBySide(w.rounds, {id: 'archive', challenger})}`;
       $('#wk-body').innerHTML = h;
