@@ -106,7 +106,8 @@
       <div class="sl-score"><label for="sl-score">${esc(L.score)}</label>
         <input id="sl-score" type="number" inputmode="numeric" min="0" max="${MAX_SCORE}" value="${score || ''}" placeholder="${esc(L.placeholder)}" data-sl-input></div>
       <p class="sl-verdict" data-sl-verdict role="status">${esc(score ? sentence(L, v && v.relation, score) : '')}</p>
-      <p class="small muted sl-note">${esc(L.bandNote)} ${esc(L.note)} <a href="#home-guide">${esc(L.noteLink)}</a></p>
+      <p class="small muted sl-legend">${esc(L.bandNote)}</p>
+      <p class="small muted sl-note">${esc(L.note)} <a href="#home-guide">${esc(L.noteLink)}</a></p>
     </section>`;
   }
 
