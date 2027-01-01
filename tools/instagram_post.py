@@ -98,11 +98,12 @@ def video_container(ig, token, video, **fields):
     """An Instagram video container. Instagram fetches the Reel from our own host (video_url): its resumable upload
     (rupload) refused every Reel with ProcessingFailedError from Dec 29 on, whatever the size or encoding. rupload
     stays as the fallback for when the host can't take the file."""
-    try:
+    try:   # only the host's own failures fall back; a Graph error on the container stays as it is
         url = host(video, f"cards/reel-{hashlib.sha256(video).hexdigest()[:16]}.mp4")
-        return graph('POST', f'{ig}/media', token, video_url=url, **fields)['id']
-    except RuntimeError as e:
+    except (RuntimeError, OSError) as e:   # OSError: connection refused, timeout, DNS
         print('Video host unavailable, using the resumable upload:', str(e)[:160])
+    else:
+        return graph('POST', f'{ig}/media', token, video_url=url, **fields)['id']
     c = graph('POST', f'{ig}/media', token, upload_type='resumable', **fields)
     rupload(f"https://rupload.facebook.com/ig-api-upload/{GRAPH.rsplit('/', 1)[1]}/{c['id']}", token, video)
     return c['id']

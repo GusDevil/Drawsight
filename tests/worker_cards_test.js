@@ -43,6 +43,9 @@ const fs = require('node:fs');
   assert.equal((await call(req('PUT', '/cards/reel-abc.mp4', null, mp4), '/cards/reel-abc.mp4')).status, 403);
   assert.equal((await call(req('PUT', '/cards/reel-abc.mp4', await token(good), mp4), '/cards/reel-abc.mp4')).status, 201);
   assert.equal((await call(req('GET', '/cards/reel-abc.mp4'), '/cards/reel-abc.mp4')).headers.get('content-type'), 'video/mp4');
+  const huge = new Uint8Array(31 * 1024 * 1024); huge.set(mp4);
+  assert.equal((await call(req('PUT', '/cards/reel-big.mp4', await token(good), huge), '/cards/reel-big.mp4')).status, 413, 'an oversized Reel is refused');
+  assert.ok(!store.has('cards/reel-big.mp4'), 'and nothing is stored');
   assert.equal((await call(req('PUT', '/cards/round-999-abc.jpg', await token(good), mp4), '/cards/round-999-abc.jpg')).status, 400, 'a jpg path takes only a JPEG');
   for (const path of ['/cards/../data/machine.json', '/cards/x.png', '/cards/UP.jpg', '/cards/a/b.jpg', '/cards/x.mov']) {
     assert.equal((await call(req('GET', path), path)).status, 404, path);

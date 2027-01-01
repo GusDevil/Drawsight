@@ -68,7 +68,7 @@ const CARD_AUDIENCE = 'drawsight-cards';
 const REPO_ID = '1490621621';   // GusDevil/Drawsight (stable across renames)
 const CARD_PATH = /^\/cards\/[a-z0-9][a-z0-9-]{0,120}\.(jpg|mp4)$/;   // .mp4: Reels Instagram fetches (video_url)
 const MAX_CARD_BYTES = 8 * 1024 * 1024;
-const MAX_REEL_BYTES = 90 * 1024 * 1024;
+const MAX_REEL_BYTES = 30 * 1024 * 1024;   // our Reels are about 6 MB after ig_safe; a low cap keeps isolate memory safe
 let githubKeys = null, githubKeysAt = 0;
 
 function b64url(text) {
@@ -123,9 +123,10 @@ async function cards(request, env, path, keys = githubJwks) {
   catch { return new Response('Cannot verify', {status: 503}); }
   if (!ok) return new Response('Forbidden', {status: 403});
   if (request.method === 'DELETE') { await env.CARDS.delete(key); return new Response(null, {status: 204}); }
-  const body = new Uint8Array(await request.arrayBuffer());
+  const body = await readCapped(request, key.endsWith('.mp4') ? MAX_REEL_BYTES : MAX_CARD_BYTES);
+  if (!body) return new Response('Too large', {status: 413});
   if (key.endsWith('.mp4')) {   // an MP4 Reel: 'ftyp' box at byte 4
-    if (body.length < 12 || body.length > MAX_REEL_BYTES || String.fromCharCode(...body.slice(4, 8)) !== 'ftyp') {
+    if (body.length < 12 || String.fromCharCode(...body.slice(4, 8)) !== 'ftyp') {
       return new Response('An MP4 video is required', {status: 400});
     }
     await env.CARDS.put(key, body, {httpMetadata: {contentType: 'video/mp4'}});
@@ -136,6 +137,26 @@ async function cards(request, env, path, keys = githubJwks) {
   }
   await env.CARDS.put(key, body, {httpMetadata: {contentType: 'image/jpeg'}});
   return new Response(null, {status: 201});
+}
+
+// The request body, read chunk by chunk and abandoned as soon as it passes `max` bytes, so an oversized
+// upload never sits whole in the isolate's shared memory. Null when it is too large.
+async function readCapped(request, max) {
+  if (Number(request.headers.get('content-length') || 0) > max) return null;
+  if (!request.body) return new Uint8Array(0);
+  const reader = request.body.getReader(), parts = [];
+  let size = 0;
+  for (;;) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > max) { await reader.cancel(); return null; }
+    parts.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const part of parts) { out.set(part, at); at += part.length; }
+  return out;
 }
 
 // Private machine state (e.g. what was already posted where a platform cannot be read back), also in the
