@@ -1,0 +1,133 @@
+{
+ "id": "jan06-jo-work-abroad",
+ "title": "Jo's three years abroad",
+ "mood": "building",
+ "format": "story",
+ "zone_s": 60,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "office",
+   "words": [
+    "Three",
+    "years",
+    "abroad."
+   ],
+   "gold": [
+    2
+   ],
+   "big": "+50",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Three years of work abroad | can be worth fifty points.",
+     "pause": 0.4,
+     "show": "3 years of work abroad | can be worth 50 points."
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "character",
+   "setting": "office",
+   "cast": "jo",
+   "name": "Jo",
+   "face": "calm",
+   "pin_mood": "happy",
+   "pin_pose": "wave",
+   "lines": [
+    {
+     "say": "Meet Jo. | Single, three years of skilled work outside Canada, | and C L B eight in English.",
+     "pause": 0.3,
+     "show": "Meet Jo. | Single, 3 years of skilled work outside Canada, | and CLB 8 in English."
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "chalk",
+   "title": "Foreign work + language",
+   "rows": [
+    {
+     "n": "25",
+     "why": "CLB 7 or 8"
+    },
+    {
+     "n": "50",
+     "why": "CLB 9 in all four"
+    }
+   ],
+   "total": "",
+   "note": "IRCC's CRS criteria",
+   "lines": [
+    {
+     "say": "Under skill transferability, | Jo's work abroad with C L B eight | earns twenty-five points.",
+     "pause": 0.3,
+     "show": "Under skill transferability, | Jo's work abroad with CLB 8 | earns 25 points."
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "reset",
+   "words": [
+    "At",
+    "CLB",
+    "9?"
+   ],
+   "gold": [
+    2
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "With C L B nine in all four, | that same work earns fifty.",
+     "pause": 0.5,
+     "show": "With CLB 9 in all four, | that same work earns 50."
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "character",
+   "setting": "office",
+   "cast": "jo",
+   "name": "Jo",
+   "face": "determined",
+   "pin_mood": "proud",
+   "pin_pose": "up",
+   "lines": [
+    {
+     "say": "And each ability itself rises too, | from twenty-three to thirty-one points. | So Jo starts practising for a new test.",
+     "pause": 0.3,
+     "show": "And each ability itself rises too, | from 23 to 31 points. | So Jo starts practising for a new test."
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "How many years have you worked abroad?",
+  "say": "How many years have you worked abroad?"
+ },
+ "follow": {
+  "text": "Follow for the points most people overlook.",
+  "say": "Follow for the points | most people overlook."
+ },
+ "caption": "Three years of work abroad can be worth 50 CRS points.\nHow foreign work and language combine under skill transferability, under IRCC's CRS criteria. Jo is an example.",
+ "facts": [
+  {
+   "claim": "Foreign work 3+ years with language 25/50",
+   "fact_id": "crs_transferability"
+  },
+  {
+   "claim": "CLB 8 23, CLB 9 31",
+   "fact_id": "crs_first_language"
+  }
+ ],
+ "legal": {
+  "example": "Jo",
+  "estimate": false,
+  "check": true
+ }
+}

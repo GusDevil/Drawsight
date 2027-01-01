@@ -348,5 +348,41 @@
    "ircc_high_wage",
    "ircc_crs_criteria"
   ]
+ },
+ "crs_education": {
+  "page": "Comprehensive Ranking System (CRS) criteria",
+  "modified": "2026-11-03",
+  "checked": "2027-01-01",
+  "sources": [
+   "ircc_crs_criteria"
+  ],
+  "says": "Level of education, single (with spouse in brackets): less than high school 0; high school 30 (28); one-year credential 90 (84); two-year program 98 (91); bachelor's or 3-year-plus program 120 (112); two or more credentials, one of 3 years or more, 128 (119); master's or professional degree 135 (126); doctoral (PhD) 150 (140)."
+ },
+ "crs_first_language": {
+  "page": "Comprehensive Ranking System (CRS) criteria",
+  "modified": "2026-11-03",
+  "checked": "2027-01-01",
+  "sources": [
+   "ircc_crs_criteria"
+  ],
+  "says": "First official language, points per ability (reading, writing, speaking, listening), single (with spouse): below CLB 4 0; CLB 4 or 5 6 (6); CLB 6 9 (8); CLB 7 17 (16); CLB 8 23 (22); CLB 9 31 (29); CLB 10 or more 34 (32). Maximum 136 single, 128 with a spouse."
+ },
+ "crs_spouse_factors": {
+  "page": "Comprehensive Ranking System (CRS) criteria",
+  "modified": "2026-11-03",
+  "checked": "2027-01-01",
+  "sources": [
+   "ircc_crs_criteria"
+  ],
+  "says": "Spouse or common-law partner factors: up to 40 points (education 10, first official language 20, Canadian work experience 10). With a spouse, the principal applicant's core points use the lower 'with spouse' column."
+ },
+ "crs_transferability": {
+  "page": "Comprehensive Ranking System (CRS) criteria",
+  "modified": "2026-11-03",
+  "checked": "2027-01-01",
+  "sources": [
+   "ircc_crs_criteria"
+  ],
+  "says": "Skill transferability: maximum 100 points; each combination up to 50. Foreign work experience with language: 1 or 2 years of foreign work gives 13 (CLB 7 or more, one or more abilities under 9) or 25 (CLB 9 or more in all four); 3 years or more gives 25 or 50. Education with language: a post-secondary credential of two or more with one of 3 years, a master's or a doctorate gives 25 (CLB 7 or more) or 50 (CLB 9 or more in all four)."
  }
 }

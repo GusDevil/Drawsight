@@ -1,0 +1,139 @@
+{
+ "id": "jan06-spouse-points",
+ "title": "Applying with a spouse: up to 40 points",
+ "mood": "calm",
+ "format": "howto",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "kitchen",
+   "words": [
+    "Your",
+    "partner",
+    "counts."
+   ],
+   "gold": [
+    1
+   ],
+   "big": "+40",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Applying with a spouse? | Their profile can add up to forty points.",
+     "pause": 0.4,
+     "show": "Applying with a spouse? | Their profile can add up to 40 points."
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "doors",
+   "title": "Spouse factors",
+   "sub": "Up to 40 points",
+   "items": [
+    {
+     "sign": "Education",
+     "sub": "up to 10",
+     "badge": "ED"
+    },
+    {
+     "sign": "Language",
+     "sub": "up to 20",
+     "badge": "LA"
+    },
+    {
+     "sign": "Canadian work",
+     "sub": "up to 10",
+     "badge": "CW"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Your spouse's education adds up to ten. | Their language test, up to twenty. | Their Canadian work, up to ten.",
+     "pause": 0.3,
+     "show": "Your spouse's education adds up to 10. | Their language test, up to 20. | Their Canadian work, up to 10."
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "But",
+    "note",
+    "this."
+   ],
+   "gold": [
+    2
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "With a spouse, your own points | use IRCC's lower with-spouse column, | so plan with both numbers.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "fork",
+   "left": {
+    "title": "Single",
+    "lines": [
+     "Age 20-29: 110",
+     "PhD: 150",
+     "CLB 10: 34 each"
+    ]
+   },
+   "right": {
+    "title": "With a spouse",
+    "lines": [
+     "Age 20-29: 100",
+     "PhD: 140",
+     "CLB 10: 32 each"
+    ]
+   },
+   "lines": [
+    {
+     "say": "Age twenty to twenty-nine: one hundred ten single, one hundred with a spouse. | A doctorate: one fifty or one forty.",
+     "pause": 0.3,
+     "show": "Age 20 to 29: 110 single, 100 with a spouse. | A doctorate: 150 or 140."
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Are you applying with a spouse?",
+  "say": "Are you applying with a spouse?"
+ },
+ "follow": {
+  "text": "Follow to see where your points come from.",
+  "say": "Follow to see | where your points come from."
+ },
+ "caption": "Applying with a spouse? Their profile can add up to 40 CRS points.\nEducation 10, language 20, Canadian work 10, while your own points use the with-spouse column, under IRCC's CRS criteria.",
+ "facts": [
+  {
+   "claim": "Spouse factors up to 40",
+   "fact_id": "crs_spouse_factors"
+  },
+  {
+   "claim": "Age 110/100",
+   "fact_id": "crs_age"
+  },
+  {
+   "claim": "PhD 150/140",
+   "fact_id": "crs_education"
+  },
+  {
+   "claim": "CLB 10 34/32",
+   "fact_id": "crs_first_language"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}

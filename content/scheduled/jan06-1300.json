@@ -1,0 +1,119 @@
+{
+ "id": "jan06-language-points",
+ "title": "Language: up to 136 points",
+ "mood": "building",
+ "format": "data",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "classroom",
+   "words": [
+    "Four",
+    "skills.",
+    "136",
+    "points."
+   ],
+   "gold": [
+    2
+   ],
+   "big": "136",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Your first language test | can be worth one hundred thirty-six points.",
+     "show": "Your first language test | can be worth 136 points.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "burst",
+   "items": [
+    {
+     "title": "Level 7",
+     "line": "17 per ability"
+    },
+    {
+     "title": "Level 8",
+     "line": "23 per ability"
+    },
+    {
+     "title": "Level 9",
+     "line": "31 per ability"
+    },
+    {
+     "title": "Level 10+",
+     "line": "34 per ability"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Each of the four abilities | is scored on its own. | At level seven, seventeen points. | At level eight, twenty-three.",
+     "pause": 0.6,
+     "show": "Each of the four abilities | is scored on its own. | At level 7, 17 points. | At level 8, 23."
+    },
+    {
+     "say": "At level nine, thirty-one. | At ten or more, thirty-four.",
+     "pause": 0.6,
+     "show": "At level 9, 31. | At 10 or more, 34."
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "The",
+    "big",
+    "jump."
+   ],
+   "gold": [
+    2
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "The biggest jumps are from seven to eight, | and from eight to nine, | and they count four times over.",
+     "show": "The biggest jumps are from 7 to 8, | and from 8 to 9, | and they count four times over.",
+     "pause": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "quote",
+   "quote": "Maximum 136 points without a spouse, 128 with a spouse",
+   "source": "IRCC, CRS criteria: official languages",
+   "lines": [
+    {
+     "say": "With a spouse, the top is one hundred twenty-eight.",
+     "pause": 0.6,
+     "show": "With a spouse, the top is 128."
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "What level did you get in listening?",
+  "say": "What level did you get in listening?"
+ },
+ "follow": {
+  "text": "Follow to see where your points come from.",
+  "say": "Follow to see | where your points come from."
+ },
+ "caption": "Your first language test can be worth up to 136 CRS points.\nPoints for each of the four abilities, from CLB 6 to CLB 10, for a single applicant under IRCC's CRS criteria.",
+ "facts": [
+  {
+   "claim": "Per-ability points and maximums",
+   "fact_id": "crs_first_language"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}
