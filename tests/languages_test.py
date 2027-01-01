@@ -114,8 +114,9 @@ class LanguagesTest(unittest.TestCase):
         # dates come from Intl in the page's locale (en-CA for this test language); the switch names English and this language
         allowed |= set('English Test Jan Feb Mar Apr May Jun Jul Aug Sep Sept Oct Nov Dec January February March April June July August September October November December Mon Tue Wed Thu Fri Sat Sun Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split())
         profile = json.dumps({'ds_score': '{"total":478}', 'ds_cats': '["CEC","French"]', 'ds_profile': '{"pnp":false}', 'ds_quick_score': '478'})
-        runs = [(p, 'app.js,pages.js', {}) for p in ('home', 'forecasts', 'lookback', 'pool', 'record', 'how', 'changelog', 'readiness')]
-        runs += [(p, 'app.js,pages.js', {'LS': profile}) for p in ('home', 'forecasts')]
+        runs = [(p, 'app.js,pages.js', {}) for p in ('forecasts', 'lookback', 'pool', 'record', 'how', 'changelog', 'readiness')]
+        runs += [(p, 'app.js,pages.js', {'LS': profile}) for p in ('forecasts',)]
+        runs += [('home', 'app.js,odds.js,sightline.js,pages.js', env) for env in ({}, {'LS': profile})]
         runs += [('explore', 'app.js,explore.js', {}), ('static', 'app.js', {})]
         runs += [('category', 'app.js,category.js', {'CATEGORY': c}) for c in ('CEC', 'French', 'PNP', 'Healthcare', 'STEM', 'Trades')]
         with tempfile.TemporaryDirectory() as tmp:
