@@ -29,7 +29,7 @@ class Standard(unittest.TestCase):
         c = bp.caption(SAMPLE)
         self.assertIn('Kai is an example', c)
         self.assertIn('RCIC', c)   # it explains a rule someone may act on
-        self.assertIn('Forecasts are estimates. Not immigration advice. Not affiliated with IRCC.', c)   # owner, Dec 30: the line on every post
+        self.assertIn('An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.', c)   # owner, Jan 2 (Dec 30 rule, his neutral wording): the line on every post
         self.assertNotIn('legal', c.lower())
         self.assertNotRegex(c, r'https?:|www\.')
 

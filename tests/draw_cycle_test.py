@@ -31,7 +31,7 @@ def check_wording(t, case):
     tag, caption, make, link = t
     case.assertTrue(caption.startswith(tag + '\n'), tag)
     for must in ('not immigration advice', 'canada.ca', 'in the first comment.'):
-        case.assertIn(must, caption, tag)
+        case.assertIn(must, caption if must != 'not immigration advice' else caption.lower(), tag)
     case.assertNotIn('first comment', ig_caption(caption))
     case.assertIsNone(re.search(fb.playbook.load()['worry_words'], caption, re.I), tag)   # no fear or urgency
     case.assertIsNone(banned(caption), tag)                                         # no advice, no bait
@@ -137,7 +137,7 @@ class KeywordReply(unittest.TestCase):
     def test_one_word_crs_gets_the_calculator_and_never_advice(self):
         for t in ('CRS', 'crs!', ' Calculator '):
             a, r = fb.classify(t)
-            self.assertEqual(a, 'reply', t); self.assertIn('calculator.html', r); self.assertIn('not immigration advice', r)
+            self.assertEqual(a, 'reply', t); self.assertIn('calculator.html', r); self.assertIn('not immigration advice', r.lower())
             self.assertIn("can't assess your own case", r)
         self.assertEqual(fb.classify('CRS whatsapp me')[0], 'hide')     # sellers are still hidden first
         self.assertEqual(fb.classify('CRS is going up again'), ('skip', None))

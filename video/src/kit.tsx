@@ -153,10 +153,14 @@ export type Cap = {start: number; end: number; text: string};
 export type Span = {start: number; end: number};
 export const within = (t: number, s?: Span) => !!s && t >= s.start && t < s.end;
 
+// owner, Jan 2: plain on every video that this is a forecast, not advice, and not the government (his neutral wording)
 export const BrandBug: React.FC = () => (
-  <div style={{position: 'absolute', left: 70, top: 276, display: 'flex', alignItems: 'center', gap: 12, fontFamily: FONT, background: 'rgba(10,16,40,0.55)', borderRadius: 30, padding: '8px 18px'}}>
-    <div style={{width: 16, height: 16, borderRadius: 8, background: GOLD}} />
-    <div style={{color: PAPER, fontSize: 32, fontWeight: 700, textShadow: '0 2px 12px rgba(0,0,0,0.6)'}}>DrawSight</div>
+  <div style={{position: 'absolute', left: 70, top: 276, fontFamily: FONT, background: 'rgba(10,16,40,0.55)', borderRadius: 24, padding: '8px 18px'}}>
+    <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
+      <div style={{width: 16, height: 16, borderRadius: 8, background: GOLD}} />
+      <div style={{color: PAPER, fontSize: 32, fontWeight: 700, textShadow: '0 2px 12px rgba(0,0,0,0.6)'}}>DrawSight</div>
+    </div>
+    <div style={{color: PAPER, fontSize: 22, fontWeight: 700, marginTop: 4, textShadow: '0 2px 8px rgba(0,0,0,0.7)'}}>Educational forecast · Not advice · Not IRCC or the Government of Canada</div>
   </div>
 );
 
@@ -230,9 +234,9 @@ export const Outro: React.FC<{k: number; end: number; frame: number; fps: number
         <div style={{fontSize: 34, fontWeight: 700, color: PAPER, marginTop: 14}}>Instagram @drawsight · Telegram t.me/DrawSight</div>
       </div>
       {/* the legal end lines: only those that apply to this video (tools/episodes.py picks them) */}
-      <div style={{position: 'absolute', left: 70, width: 940, top: 1370, textAlign: 'center', fontFamily: FONT, color: PAPER, lineHeight: 1.35,
+      <div style={{position: 'absolute', left: 70, width: 940, top: 1272, textAlign: 'center', fontFamily: FONT, color: PAPER, lineHeight: 1.35,
         background: 'rgba(5,10,28,0.6)', borderRadius: 20, padding: '16px 14px'}}>
-        {legal.map((l, i) => <div key={i} style={{fontSize: i ? 30 : 36, color: i ? SOFT : PAPER, fontWeight: i ? 400 : 700, marginTop: i ? 8 : 0}}>{l}</div>)}
+        {legal.map((l, i) => <div key={i} style={{fontSize: i ? 27 : 31, color: i ? SOFT : PAPER, fontWeight: i ? 400 : 700, marginTop: i ? 8 : 0}}>{l}</div>)}
       </div>
     </AF>
   );

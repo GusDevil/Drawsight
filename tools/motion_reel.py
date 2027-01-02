@@ -711,7 +711,7 @@ def caption_text(tag, sentences):
     body = [s['show'] for s in sentences if s['scene'] != 'end']
     return '\n'.join([tag, *body, "Every category and your score's chances are in the first comment.",
                       "Chances are DrawSight estimates from the timing of IRCC's past rounds; IRCC does not announce round dates. "
-                      'DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.', AI_LINE])
+                      'An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.', AI_LINE])
 
 
 def spent(add=0.0):

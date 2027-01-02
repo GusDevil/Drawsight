@@ -23,7 +23,7 @@ class FacebookPostTest(unittest.TestCase):
         self.assertIn('6,000 invitations, lowest score invited 424.', m)
         self.assertIn('forecast before the round: 400 (24 points off, outside our range)', m)
         self.assertIn('Source: IRCC', m)
-        self.assertIn('not immigration advice', m)
+        self.assertIn('not immigration advice', m.lower())
         self.assertNotIn('forecast before the round', round_post(R[1], S['live'][1]))
 
     def test_only_recent_unposted_rounds_in_order(self):
@@ -51,7 +51,7 @@ class FacebookPostTest(unittest.TestCase):
 
     def test_comment_replies_link_the_right_page_and_never_advise(self):
         a, r = classify('When is the next healthcare draw?')
-        self.assertEqual(a, 'reply'); self.assertIn('healthcare-draws.html', r); self.assertIn('not immigration advice', r)
+        self.assertEqual(a, 'reply'); self.assertIn('healthcare-draws.html', r); self.assertIn('not immigration advice', r.lower())
         a, r = classify('My CRS is 480, will I get invited in the French draw?')
         self.assertIn("can't advise on individual cases", r); self.assertIn('french-draws.html', r); self.assertIn('licensed', r)
         self.assertEqual(classify('Thanks for the update!')[0], 'reply')      # a short thank-you gets a short thank-you
@@ -74,7 +74,7 @@ class FacebookPostTest(unittest.TestCase):
             self.assertEqual(action, 'reply', text)
             for w in wanted: self.assertIn(w, reply, text)
             self.assertTrue(reply.endswith(fb.NOT_ADVICE), text)
-            self.assertNotRegex(reply.lower(), r'you will|guarantee|don.t worry|you should|hurry|last chance', text)
+            self.assertNotRegex(reply.lower(), r'you will|(?<!not a )guarantee|don.t worry|you should|hurry|last chance', text)
             for link in re.findall(r'https://\S+', reply):
                 self.assertRegex(link, r'^https://(expressentrydrawsight\.com/|www\.canada\.ca/)', text)
         for kind in fb.REPLIES: self.assertTrue(fb.reply_text(kind, 'https://expressentrydrawsight.com/x', 'x').endswith(fb.NOT_ADVICE))

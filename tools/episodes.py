@@ -295,7 +295,7 @@ def countdown_music(sc, lines):
 
 # the legal end lines (owner, Dec 30: protect us at the end of every video, only the lines that apply to it). On screen: at most three
 # short lines, readable in the last seconds; legal_caption() gives the full set for the caption footer.
-NOT_ADVICE = 'Forecasts are estimates. Not immigration advice. Not affiliated with IRCC.'   # owner, Dec 30: the line on every post
+NOT_ADVICE = 'An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.'   # owner, Jan 2 (his pick, neutral wording): the line on every post
 CHECK = 'Check your situation on canada.ca or with a licensed consultant (RCIC) or lawyer.'
 
 

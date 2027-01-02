@@ -34,7 +34,7 @@ class Script(unittest.TestCase):
     def test_source_and_not_advice_are_spoken_and_every_kind_of_round_is_on_screen(self):
         for v in range(3):
             text = ' '.join(s['show'] for s in self.sentences(v))
-            self.assertIn('IRCC', text); self.assertIn('not immigration advice', text)
+            self.assertIn('IRCC', text); self.assertIn('not immigration advice', text.lower())
             for i in ITEMS: self.assertIn(m.spoken_name(i['name']), text)
         p = m.props('Next week', WEEK, ITEMS, m.hooks(ITEMS[0], WEEK)[0], {'pages': {0: 3.0, 1: 9.0}, 'end': 20.0, 'captions': [], 'duration': 30})
         self.assertEqual([i['name'] for g in p['pages'] for i in g['items']], [i['name'] for i in ITEMS])   # never a partial list
@@ -213,7 +213,7 @@ class RoundReel(unittest.TestCase):
             text = ' '.join(s['show'] for s in ss)
             self.assertIn('Our forecast before the round: 400, likely 388–412.', text)
             self.assertIn('24 points off, outside our range.', text)   # the miss, named plainly
-            self.assertIn("What's next", text); self.assertIn('not immigration advice', text)
+            self.assertIn("What's next", text); self.assertIn('not immigration advice', text.lower())
         with self.assertRaises(ValueError):
             m.round_check(ss + [{'scene': 'end', 'show': 'Cutoff about 431.'}], ROUND, fc, WHEN)
 

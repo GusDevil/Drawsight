@@ -108,9 +108,9 @@ def link_comment(targets, msg, token, post=None):
 LINK_WORDS = {'fr': {'comment': 'dans le premier commentaire.', 'bio': 'sur le site : lien dans la bio.', 'here': 'ici : {link}', 'below': 'ci-dessous.'},
               'es': {'comment': 'en el primer comentario.', 'bio': 'en el sitio: enlace en la bio.', 'here': 'aquí: {link}', 'below': 'abajo.'}}
 NOT_ADVICE_IN = {'en': 'not immigration advice', 'fr': "pas un avis en matière d'immigration", 'es': 'no es asesoría de inmigración'}
-END_CARD = {'en': ('Free Express Entry forecasts and guides', 'Independent: not IRCC, not the Government of Canada, and not immigration advice'),
-            'fr': ('Prévisions et guides Entrée express gratuits', "Indépendant : ni IRCC ni le gouvernement du Canada, et pas un avis en matière d'immigration"),
-            'es': ('Pronósticos y guías gratuitos de Express Entry', 'Independiente: no es IRCC ni el Gobierno de Canadá, y no es asesoría de inmigración')}
+END_CARD = {'en': ('Free Express Entry forecasts and guides', 'An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada'),
+            'fr': ('Prévisions et guides Entrée express gratuits', "Une prévision éducative, pas une garantie. Pas un avis en matière d'immigration. Aucun lien avec IRCC ni le gouvernement du Canada"),
+            'es': ('Pronósticos y guías gratuitos de Express Entry', 'Un pronóstico educativo, no una garantía. No es asesoría de inmigración. Sin vínculo con IRCC ni con el Gobierno de Canadá')}
 
 
 def localized(caption, where, link=''):
@@ -145,7 +145,7 @@ def round_post(r, call=None):
         lines.append(f"DrawSight's forecast before the round: {round(call['forecast'])} "
                      f"({miss} point{'' if miss == 1 else 's'} off, {'inside' if call.get('in_range') else 'outside'} our range).")
     lines += ['Where do you stand for the next round? Forecasts and score chances for every category are in the first comment.',
-              'Source: IRCC. Forecasts are estimates, not guarantees. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.']
+              'Source: IRCC. Forecasts are estimates, not guarantees. An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.']
     return '\n'.join(lines)
 
 
@@ -168,7 +168,7 @@ def week_post(monday, items):
     lines = [f'Week of {day(monday)}: every kind of Express Entry round, with its chance and expected cutoff']
     lines += [forecast_line(i) for i in items]
     lines += ["Every category, round size and your score's chances are in the first comment.",
-              'Forecasts are estimates from past IRCC rounds, not guarantees. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.']
+              'Forecasts are estimates from past IRCC rounds, not guarantees. An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.']
     return '\n'.join(lines)
 
 
@@ -187,7 +187,7 @@ def week_review(rounds, scorecard, now):
         lines.append(f"Round #{r['n']} ({r['name']}): {r['size']:,} invitations, lowest score {r['cutoff']}{miss}.")
         points.append(f"#{r['n']} {r['name']}: {r['size']:,} invited, cutoff {r['cutoff']}{miss}")
     caption = (f"{tag}\n" + '\n'.join(lines) + "\nEvery round and our full forecast record are in the first comment.\n"
-               "Source: IRCC. Forecasts are estimates, not guarantees. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+               "Source: IRCC. Forecasts are estimates, not guarantees. An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.")
     item = {'label': 'Week in review', 'title': f'Express Entry this week ({len(held)} round{"s" if len(held) != 1 else ""})',
             'points': points, 'source_line': 'Source: IRCC rounds; forecasts saved before each round. Not immigration advice.'}
     return [(tag, caption, lambda: explainer_card(item), HOME + 'record.html')]
@@ -255,7 +255,7 @@ def forecast_desk(week, rounds, now, posted_text=''):
     today = now.date()
     when = f"the week of {day(wk['monday'])}" if upcoming and wk.get('monday') else 'the rest of this week'
     tail = ("Chances are DrawSight estimates from the timing of IRCC's past rounds; IRCC does not announce round dates. Forecasts are estimates, "
-            "not guarantees. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+            "not guarantees. An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.")
     if not upcoming and cats[0]['chance'] >= 0.5:   # draw week: the list of what is still likely; otherwise one category in depth
         tag = f'Draw watch: {day(today.isoformat())}'
         every = week_items(week.get('this_week') or {}, 'p_now')   # the full list, not just the likeliest
@@ -326,7 +326,7 @@ def cutoff_board(rounds, now):
             'slides': [{'title': 'Latest cutoffs', 'points': [line(r) for r in rows[i:i + 4]]} for i in range(0, len(rows), 4)]}
     caption = (f"{tag}\nThe most recent IRCC round of each kind, newest first:\n" + '\n'.join(line(r) for r in rows) +
                "\nA cutoff only tells you about rounds of the same kind. Forecasts for the next rounds are in the first comment.\n"
-               "Source: IRCC rounds of invitations. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+               "Source: IRCC rounds of invitations. An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.")
     return [(tag, caption, lambda: carousel_cards(item), HOME + 'forecasts.html')]
 
 
@@ -345,7 +345,7 @@ def year_review(rounds, now):
             'hook': lines[0] + '. Swipe for each kind of round.',
             'slides': [{'title': 'Invitations by kind of round', 'points': lines[1:][i:i + 4]} for i in range(0, len(lines) - 1, 4)]}
     caption = (f"{tag}\n" + '\n'.join(lines) + "\nEvery round and our forecast record are in the first comment.\n"
-               "Source: IRCC rounds of invitations. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+               "Source: IRCC rounds of invitations. An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.")
     return [(tag, caption, lambda: carousel_cards(item), HOME + 'record.html')]
 
 
@@ -363,7 +363,7 @@ def video_events(week, rounds, scorecard, posted_text, now):
             tag = f"Video: Express Entry chances, week of {day(wk['monday'])}, {day(today)}"
             caption = (f"{tag}\nEvery kind of Express Entry round and its chance in the week of {day(wk['monday'])}:\n" + lines +
                        "\nEvery category and your score's chances are in the first comment.\nChances are DrawSight estimates from the timing of IRCC's past rounds; "
-                       "IRCC does not announce round dates. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+                       "IRCC does not announce round dates. An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.")
             cards = lambda items=items, wk=wk: chance_cards('Chances this week' if draw else 'Chances next week', f"Week of {day(wk['monday'])}", items)
             out.append((tag, caption, lambda c=cards, items=items, wk=wk, draw=draw, tag=tag: week_video(
                 tag, 'This week in Express Entry' if draw else 'Next week in Express Entry', wk, items, 'this_week' if draw else 'next_week', c, today, now),
@@ -436,14 +436,14 @@ def after_round(week, rounds, posted_text, now):
         caption = (f"{tag}\nIRCC's round #{r['n']} ({r['name']}, {day(r['date'])}) is now in our forecasts. Updated chances for {when}:\n" +
                    '\n'.join(forecast_line(i) for i in items) + f"\nMost likely next: {top['name']} ({round(top['chance'] * 100)}%).\n"
                    "Every category and your score's chances are in the first comment.\nChances are DrawSight estimates from the timing of IRCC's past rounds; "
-                   "IRCC does not announce round dates. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+                   "IRCC does not announce round dates. An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.")
         out.append((tag, caption, lambda items=items, r=r, when=when: chance_cards(f"After round #{r['n']}", f"Chances for {when}".replace('for the rest', 'rest'), items),
                     HOME + 'forecasts.html'))
     return out
 
 
 INDEPENDENT = ("Forecasts are DrawSight estimates from IRCC's past rounds and pool, not guarantees; IRCC does not announce round dates. "
-               "DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+               "An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.")
 
 
 def locked_in(week, now):
@@ -503,7 +503,7 @@ def month_record(scorecard, now):
               f"{inside} inside our stated range", f"Average miss: {sum(errs) / len(errs):.1f} points; largest: round #{worst['round']} ({abs(worst['actual'] - worst['forecast']):.0f} points)"]
     caption = (f"{tag}\nHow DrawSight's forecasts did against IRCC's actual cutoffs in {month}: " + '; '.join(points) + ".\n"
                "We publish every forecast before the round and every miss after it. The full track record is in the first comment.\n"
-               "Source: IRCC rounds; forecasts saved before each round. DrawSight is independent: not IRCC, and not immigration advice.")
+               "Source: IRCC rounds; forecasts saved before each round. An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.")
     item = {'label': 'Our track record', 'title': f'Forecast record: {month}', 'points': points,
             'source_line': 'IRCC rounds vs forecasts saved before each round. Not immigration advice.'}
     return [(tag, caption, lambda: explainer_card(item), HOME + 'record.html')]
@@ -553,7 +553,7 @@ def reel_first(it, platform):
     return platform in REEL_PLATFORMS and bool(it.get('reel_only'))   # guides keep their carousel too: one guide, two posts, supply for the floor
 
 
-SKIP_SPOKEN = re.compile(r'first comment|link in bio|DrawSight is independent|not immigration advice|^Source|^Sources|#', re.I)
+SKIP_SPOKEN = re.compile(r'first comment|link in bio|DrawSight is independent|An educational forecast|not immigration advice|^Source|^Sources|#', re.I)
 
 
 def spoken_lines(caption, most=5):
@@ -800,7 +800,7 @@ def news_posts(now, platform):
         summary = i['summary'][:400].rsplit(' ', 1)[0] + ('…' if len(i['summary']) > 400 else '')
         caption = (f"{tag}\n{summary}\nRead IRCC's official announcement: the link is in the first comment. "
                    "We'll explain what it means on our What's changed page once we have checked the details.\n"
-                   "Source: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+                   "Source: IRCC. An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.")
         item = {'label': 'IRCC update', 'fit': True, 'title': i['title'][:150], 'points': [summary] if summary else [],
                 'source_line': f"Source: IRCC news release, {day(i['published'][:10])}. Not immigration advice."}
         out.append((tag, caption, lambda item=item: explainer_card(item), i['link']))
@@ -828,7 +828,7 @@ def pool_post(pool, now):
         lines.append(f"{'Up' if change > 0 else 'Down'} {abs(change):,} since {day(prev['date'])}" if change else f"Unchanged since {day(prev['date'])}")
     caption = (f"{tag}\nIRCC's latest published distribution: " + '; '.join(lines) + '.\n'
                "Where does your score sit? The full distribution and the CRS calculator are in the first comment.\n"
-               "Source: IRCC. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.")
+               "Source: IRCC. An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.")
     item = {'label': 'Pool update', 'title': f'The Express Entry pool on {day(asof)}', 'points': lines,
             'source_line': f'Source: IRCC pool data as of {day(asof)}. Not immigration advice.'}
     return [(tag, caption, lambda: explainer_card(item), HOME + 'pool.html')]
@@ -1219,7 +1219,7 @@ def demand_counts(now):
     return out
 
 
-NOT_ADVICE = 'DrawSight is independent: not IRCC, and not immigration advice. (Automated reply.)'
+NOT_ADVICE = 'An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada. (Automated reply.)'
 TOKEN_HELP = "The Facebook Page token was refused, so DrawSight cannot post to Facebook or Instagram until it is replaced. Make a new never-expiring Page token (steps in docs/BUILD_PLAN.md, 'Page token'), update the FB_PAGE_TOKEN secret, run the facebook-check workflow, then close this issue."
 COMMENT_DAYS, MAX_REPLIES = 7, 10
 KEYWORD = re.compile(r'^\W*(crs|calculator)\W*$', re.I)   # a one-word comment asking for the calculator (keyword call to action)

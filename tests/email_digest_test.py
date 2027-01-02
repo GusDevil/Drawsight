@@ -24,7 +24,7 @@ class Digest(unittest.TestCase):
         self.assertIn('Round #461, 2026-12-17: Researchers with Canadian Work Experience, 500 invited, lowest score invited 518', text)
         self.assertNotIn('#400', text)
         for part in (body, text):
-            self.assertIn('not immigration advice', part); self.assertIn('rounds-invitations.html', part)
+            self.assertIn('not immigration advice', part.lower()); self.assertIn('rounds-invitations.html', part)
         self.assertIn('no new rounds', ed.digest(ROUNDS, date(2026, 12, 30))[0])
 
     def test_refuses_without_key_mailing_address_or_our_own_sender(self):

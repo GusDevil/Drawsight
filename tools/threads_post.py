@@ -18,7 +18,7 @@ from instagram_post import card_key, host, state, to_jpeg, to_portrait  # noqa: 
 API = 'https://graph.threads.net'
 MAX_TEXT = 500
 REFRESH_EVERY = timedelta(days=7)
-TAIL = 'Independent: not IRCC, not immigration advice.'
+TAIL = 'An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.'
 
 
 def call(verb, path, token, **params):

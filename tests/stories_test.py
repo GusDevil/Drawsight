@@ -89,7 +89,7 @@ class Templates(unittest.TestCase):
     def test_examples_are_labelled_everywhere_and_every_post_says_not_advice(self):
         for s in self.all:
             item, caption = stories.item_of(s, {})
-            self.assertIn('not immigration advice', caption)
+            self.assertIn('not immigration advice', caption.lower())
             self.assertIn('IRCC', caption)
             self.assertNotRegex(caption, r'Round #\d|Week of |Draw watch')   # never mistaken for the machine's own round or forecast posts
             if s['type'] != 'forecast_vs_reality':

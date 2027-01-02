@@ -41,8 +41,8 @@ CHECKER_MODEL = os.environ.get('CLAUDE_REVIEW_MODEL') or 'default'   # a differe
 USED = {}   # model setting -> the model Claude Code actually ran, to prove the two really differ
 AUTO_AFTER, DRAFTS_PER_WEEK, HOLD_CHECKS_PER_RUN = 20, 4, 5
 LABELS = {"Guide", "Myth or fact", "Stay safe", "What's changed", "What's coming"}
-IND = 'DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.'
-BANNED = re.compile(r"\byou should\b|\bwe (recommend|advise)\b|\bguarantee|\bwill (definitely |surely )?(be invited|get (an )?invit|qualify)|"
+IND = 'An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.'
+BANNED = re.compile(r"\byou should\b|\bwe (recommend|advise)\b|(?<!not a )\bguarantee|\bwill (definitely |surely )?(be invited|get (an )?invit|qualify)|"
                     r"\bdefinitely\b|\bcontact us\b|\bour (service|consultant|agent|fee)|whats\s?app|\bdm (me|us)\b|\bhire\b|"
                     r"\bcomment (yes|below)\b|\bshare (this|with)\b|\btag (a|someone)\b", re.I)
 SITE = {  # official source -> (our page that explains it, where the traffic goes; demand topic)

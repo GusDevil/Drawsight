@@ -87,7 +87,7 @@ def cited(s, queue, site='site'):
 
 def caption(s):
     return '\n'.join([tag(s), s['body'], s['more'],
-                      f"Source: {s['source']}. DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice."])
+                      f"Source: {s['source']}. An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada."])
 
 
 def sentences(s, hook):

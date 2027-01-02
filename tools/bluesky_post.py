@@ -22,7 +22,7 @@ from facebook_post import after_post, lang_of, plan, track  # noqa: E402
 PDS = 'https://bsky.social/xrpc'
 MAX_TEXT = 300
 MAX_BLOB = 950_000            # Bluesky refuses images over about 1 MB
-TAIL = 'Independent: not IRCC, not immigration advice.'
+TAIL = 'An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.'
 
 
 def xrpc(method, token=None, body=None, raw=None, ctype='application/json', query=''):

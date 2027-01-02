@@ -33,7 +33,7 @@ FACTS = {   # source id (work/model_lab/source_monitor.py) -> the canada.ca page
     'ircc_proof_of_funds': 'Express Entry: proof of funds (modified 2026-11-18)',
 }
 AFTER_DAYS, BUILD_UP_HOUR, MISSED_HOUR, SURPRISE_HOUR = 2, 10, 10, 12
-INDEPENDENT = 'DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.'
+INDEPENDENT = 'An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.'
 ESTIMATES = "Chances are DrawSight estimates from the timing of IRCC's past rounds, not an IRCC schedule. Forecasts are estimates, not guarantees."
 
 
