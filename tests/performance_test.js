@@ -42,19 +42,15 @@ test('prerender contains real first-screen content and uses the public Worker fi
     assert.match(header, /Some forecasts are under review/);
     assert.match(header, /Independent Express Entry insights/);
     const brandMark = await fs.readFile(path.join(root, 'site/assets/brand-mark.svg'), 'utf8');
-    const brandContents = brandMark.match(/<svg[^>]*>([\s\S]*)<\/svg>/)?.[1];
-    assert.ok(brandContents);
-    assert.ok(header.includes(brandContents), 'prerendered header and standalone brand mark must match');
     const lashes = brandMark.match(/<path d="M76 56[^>]+\/>/)?.[0];
     assert.ok(lashes, 'brand eye must include eyelashes');
     const socialArtwork = await fs.readFile(path.join(root, 'site/assets/social-preview.svg'), 'utf8');
     assert.ok(socialArtwork.includes(lashes), 'social artwork must use the same eyelashes');
-    const favicon = await fs.readFile(path.join(root, 'site/favicon.svg'), 'utf8');
-    const markOutline = favicon.match(/<path[^>]+\/>/)?.[0];
-    assert.ok(markOutline);
-    assert.ok(header.includes(markOutline), 'prerendered header and favicon must share the same mark outline');
-    assert.match(header, /M48 64c6-6 12-9/);
-    assert.match(header, /Draw<strong class="brand-sight">Sight<\/strong>/);
+    assert.match(header, /<a class="brand" href="index\.html"><img src="assets\/brand\/wordmark\.png\?v=20270101" width="892" height="210" alt="DrawSight"><span class="sr-only"> — Independent Express Entry insights<\/span><\/a>/);
+    const wordmark = await fs.readFile(path.join(root, 'site/assets/brand/wordmark.png'));
+    assert.equal(wordmark.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    assert.equal(wordmark.readUInt32BE(16), 892);
+    assert.equal(wordmark.readUInt32BE(20), 210);
     assert.doesNotMatch(header + intro, /PRIVATE_REVIEW_SENTINEL|method_id|level_model|kappa|<script/);
     await updateHomepage(site, now);
     assert.equal(await updateHomepage(site, now), false);
@@ -81,6 +77,16 @@ test('shared navigation is prerendered consistently on every content page', asyn
     const html = await fs.readFile(path.join(site, name), 'utf8');
     assert.ok(html.includes(headerForPage(name)), `stale shared header in ${name}`);
     assert.equal((html.match(/id="site-header"/g) || []).length, 1, name);
+  }
+});
+
+test('translated navigation uses the approved wordmark and a local home link', async () => {
+  const source = await fs.readFile(path.join(root, 'site/assets/app.js'), 'utf8');
+  for (const [lang, locale] of [['fr', 'fr-CA'], ['hi', 'hi-IN'], ['zh', 'zh-CN']]) {
+    const window = {DS_I18N: {lang, locale, pages: ['index']}};
+    vm.runInNewContext(source, {window, document: {addEventListener() {}}, Intl});
+    const header = window.DS.headerHtml('index.html');
+    assert.match(header, /<a class="brand" href="index\.html"><img src="\.\.\/assets\/brand\/wordmark\.png\?v=20270101" width="892" height="210" alt="DrawSight">/);
   }
 });
 
@@ -146,14 +152,14 @@ for (const options of [
   });
 }
 
-test('timer fallback loads advertising and unconfigured slots do not reserve empty space', async () => {
+test('timer fallback loads advertising and unconfigured slots reserve space', async () => {
   const h = await adsHarness({idle: false});
   h.listeners.get('load')();
   h.frames.shift()();
   h.frames.shift()();
   h.pending[0]();
   assert.equal(h.scripts.length, 1);
-  assert.equal(h.window.DS.adSlot('home'), '');
+  assert.match(h.window.DS.adSlot('home', 'mid'), /class="ad ad-mid".*class="ad-box"/);
   h.window.SITE.adSlots.home = '123';
   assert.match(h.window.DS.adSlot('home'), /class="ad"/);
   assert.doesNotMatch(h.window.DS.adSlot('home'), /wait/);

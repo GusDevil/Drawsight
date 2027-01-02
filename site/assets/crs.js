@@ -271,6 +271,6 @@
     return out.sort((a, b) => b.gain - a.gain);
   }
 
-  const api = {EDU, TESTS, ABIL, HW_LEVELS, OFFER_PTS, toCLB, score, timeline, whatIf, workYears, ageOn, iso, addYears};
+  const api = {EDU, TESTS, ABIL, HW_LEVELS, OFFER_PTS, toCLB, score, timeline, whatIf, workYears, ageOn, agePoints, iso, addYears};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CRS = api;
 })(typeof window !== 'undefined' ? window : globalThis);

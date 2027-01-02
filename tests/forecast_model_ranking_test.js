@@ -64,3 +64,16 @@ assert.doesNotMatch(window.PAGES.modelTable(forecast, 'CEC', {forecasts: fc, cha
 assert.doesNotThrow(() => rank(forecast, 'CEC', {scorecard: {live: [null, scorecard.live[0]], models_by_round: {1: {}}}}));
 assert.equal(rank({models: {}}, 'CEC', {}).length, 0);
 console.log('Live model ranking and challenger matching passed');
+
+// S1.7: model jargon lives only inside a closed "Inspect the math" drawer that links how.html
+{
+  const html = window.PAGES.modelTable(forecast, 'CEC', {scorecard, forecasts: fc, challenger});
+  assert.match(html, /^<details class="inspect-math"><summary>Inspect the math<\/summary>/);
+  assert.doesNotMatch(html.slice(0, html.indexOf('>') + 1), /\bopen\b/);
+  assert.match(html, /href="how\.html"/);
+  assert.ok(html.endsWith('</details>'));
+  const outside = html.replace(/<details[\s\S]*<\/details>/, '');
+  assert.doesNotMatch(outside, /challenger|equation model|×1\.6|margin/i);
+}
+
+require('./forecast_drawer_test.js');

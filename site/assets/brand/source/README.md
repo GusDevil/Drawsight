@@ -1,6 +1,6 @@
 # DrawSight logo: source files
 
-These are the approved DrawSight logo files, supplied by the owner on Jan 1, 2027, for ticket **S1.2** of `docs/COPILOT-SITE-PLAN.md`. They are the originals, unchanged. S1.2 builds the site's logo assets (SVG or optimised PNG, sizes, favicon set) from these files; nothing on the site uses them yet.
+These are the approved DrawSight logo files, supplied by the owner on Jan 1, 2027, for ticket **S1.2** of `docs/COPILOT-SITE-PLAN.md`. They are the originals, unchanged. The navbar uses the full wordmark; browser and app icons use downscaled versions of the primary emblem rather than enlarging the low-resolution badge.
 
 | File | What it is | Size |
 |---|---|---|
@@ -27,3 +27,9 @@ Build from the cropped copies. The originals stay here untouched.
 The three crops are still low resolution, because cropping can't add detail. They're fine for the favicon and other small sizes, but large uses need a higher-resolution (ideally vector) original from the owner. The favicon badge's left and bottom edges are cut off in the source screenshot itself, so a full favicon set needs the original file.
 
 Do not redraw or change the marks: build sizes and formats from these files.
+
+For S2.3, Ian authorized non-generative digital upscaling of the cropped
+`../stamp-mono.png`. `../stamp-share-portrait.png` (294 × 276) and
+`../stamp-share-landscape.png` (220 × 207) were resized from that PNG with
+Pillow's Lanczos resampling, to match the canvas drawing dimensions. These
+are raster images, not vectors; upscaling cannot restore lost detail.

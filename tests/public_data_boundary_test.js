@@ -3,7 +3,7 @@ const fs = require('node:fs');
 
 (async () => {
   const config = JSON.parse(fs.readFileSync('wrangler.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, ''));
-  assert.deepEqual(config.assets.run_worker_first, ['/geo', '/meta.json', '/data/*', '/cards/*', '/state/*', '/go/*', '/hit', '/subscribe', '/unsubscribe']);
+  assert.deepEqual(config.assets.run_worker_first, ['/geo', '/meta.json', '/data/*', '/cards/*', '/state/*', '/go/*', '/cal/*', '/hit', '/subscribe', '/unsubscribe']);
   const source = fs.readFileSync('worker/index.js');
   const worker = (await import('data:text/javascript;base64,' + source.toString('base64'))).default;
   const assets = {async fetch(request) {
@@ -28,6 +28,9 @@ const fs = require('node:fs');
   assert.equal(forecasts.week_call, undefined);
   assert.equal(forecasts.types.Healthcare.method, undefined);
   assert.equal((await (await get('/data/wayback.json')).json()).logged, undefined);
+  const flags = await (await get('/data/flags.json')).json();
+  assert.deepEqual(Object.keys(flags).sort(), ['adsense', 'licensed_consultant_bridge', 'partner_cards', 'pro_portal', 'supporter_pass']);
+  assert.ok(Object.values(flags).every(v => typeof v === 'boolean'));
   const scorecard = await (await get('/data/scorecard.json')).json();
   assert.equal(scorecard.calibration, undefined);
   const models = Object.values(scorecard.models_by_round).flat();
@@ -62,6 +65,10 @@ const fs = require('node:fs');
   }
   for (const data of [forecasts, scorecard, week, await (await get('/data/wayback.json')).json()]) {
     assert.doesNotMatch(JSON.stringify(data), /(?:bt3\/iter3_timing|hc_dist\/hc_bands3|nov22\/calib)\.py/);
+  }
+  for (const file of fs.readdirSync('site/rounds')) {
+    const receipt = fs.readFileSync('site/rounds/' + file, 'utf8');
+    assert.doesNotMatch(receipt, /(?:bt3\/iter3_timing|hc_dist\/hc_bands3|nov22\/calib)\.py|private_[a-z_]+|Saved model [0-9a-f]{16}/);
   }
   const head = await worker.fetch(new Request('https://example.test/data/forecasts.json', {method: 'HEAD'}), {ASSETS: assets});
   assert.equal(head.status, 200);

@@ -1,3 +1,10 @@
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
 User-agent: *
 Allow: /
+
 Sitemap: https://expressentrydrawsight.com/sitemap.xml

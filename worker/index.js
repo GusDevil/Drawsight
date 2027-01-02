@@ -1,5 +1,5 @@
 const PUBLIC_DATA = new Set([
-  'categories_2026.json', 'challenger.json', 'challenger_record.json', 'forecasts.json',
+  'categories_2026.json', 'challenger.json', 'challenger_record.json', 'flags.json', 'forecasts.json',
   'highwage_2026.json', 'meta.json', 'noc_2021.json', 'pool.json', 'rounds.json',
   'scorecard.json', 'wayback.json', 'week.json',
 ]);
@@ -473,7 +473,95 @@ async function roundWatch(env, now = new Date(), fetchFn = fetch) {
   return record;
 }
 
-export { publicData, verifyGithubToken, cards, state, go, hit, heartbeat, roundWatch, newestDraw, newestSnapshot, subscribe, unsubscribe, CONSENT };
+const IRCC_ROUNDS = 'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations.html';
+
+function icsEscape(value) {
+  return String(value).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
+}
+
+// RFC 5545 folding: at most 75 octets per line, never splitting a UTF-8 character.
+function icsFold(line) {
+  const encoder = new TextEncoder();
+  const out = [];
+  let current = '', size = 0;
+  for (const ch of line) {
+    const width = encoder.encode(ch).length;
+    if (size + width > (out.length ? 74 : 75)) { out.push(current); current = ''; size = 0; }
+    current += ch;
+    size += width;
+  }
+  out.push(current);
+  return out.join('\r\n ');
+}
+
+function icsDay(iso, offset = 0) {
+  const d = new Date(iso + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + offset);
+  return d.toISOString().slice(0, 10).replace(/-/g, '');
+}
+
+function icsEvent(uid, stamp, day, summary, description, url) {
+  return ['BEGIN:VEVENT', `UID:${uid}@expressentrydrawsight.com`, `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${icsDay(day)}`, `DTEND;VALUE=DATE:${icsDay(day, 1)}`,
+    `SUMMARY:${icsEscape(summary)}`, `DESCRIPTION:${icsEscape(description)}`, `URL:${url}`,
+    'TRANSP:TRANSPARENT', 'END:VEVENT'];
+}
+
+// Confirmed rounds only (plus the weekly forecast note in the all-streams feed); never predicted draw days.
+function buildIcs(rounds, week, stream = null) {
+  if (!Array.isArray(rounds)) throw new Error('rounds must be an array');
+  const valid = rounds.filter(r => r && Number.isInteger(r.n) && r.n > 0 && /^\d{4}-\d{2}-\d{2}$/.test(r.date)
+    && typeof r.type === 'string' && typeof r.name === 'string' && (!stream || r.type.toLowerCase() === stream));
+  const recent = valid.sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n);
+  const title = stream ? `DrawSight: confirmed ${recent[0]?.type || stream} rounds` : 'DrawSight: confirmed Express Entry rounds';
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DrawSight//Express Entry rounds//EN', 'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH', `X-WR-CALNAME:${icsEscape(title)}`,
+    'X-WR-CALDESC:Confirmed IRCC rounds republished by DrawSight. No predicted draw days: IRCC does not publish them.',
+    'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
+  for (const r of recent) {
+    const size = Number.isInteger(r.size) ? r.size.toLocaleString('en-CA') : 'unavailable';
+    lines.push(...icsEvent(`ircc-round-${r.n}-${r.type}`, icsDay(r.date) + 'T000000Z', r.date,
+      `IRCC round ${r.n}: ${r.name}` + (Number.isInteger(r.cutoff) ? `, cutoff ${r.cutoff}` : ''),
+      `Draw date: ${r.date}. Invitations: ${size}. Source: IRCC rounds page ${IRCC_ROUNDS} (independently republished by DrawSight; check official results for confirmation).`,
+      IRCC_ROUNDS));
+  }
+  const monday = week?.next_week?.monday || week?.this_week?.monday;
+  if (!stream && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(week?.made_at || '') && /^\d{4}-\d{2}-\d{2}$/.test(monday || '')) {
+    const made = week.made_at;
+    lines.push(...icsEvent(`forecast-updated-${monday}`, made.slice(0, 10).replace(/-/g, '') + 'T' + made.slice(11, 13) + made.slice(14, 16) + '00Z',
+      made.slice(0, 10), 'DrawSight forecast updated',
+      `DrawSight's independent estimates for the week of ${monday} were updated. Estimates, not IRCC announcements. IRCC does not publish draw dates.`,
+      'https://expressentrydrawsight.com/'));
+  }
+  lines.push('END:VCALENDAR');
+  return lines.map(line => icsFold(line) + '\r\n').join('');
+}
+
+async function calendar(request, env, path) {
+  const match = /^\/cal\/([a-z0-9-]+)\.ics$/i.exec(path);
+  if (!match || !['GET', 'HEAD'].includes(request.method)) return new Response('Not found', {status: 404});
+  const stream = match[1].toLowerCase() === 'all' ? null : match[1].toLowerCase();
+  const read = async name => {
+    const response = await env.ASSETS.fetch(new Request(new URL('/data/' + name, request.url), {method: 'GET'}));
+    if (!response.ok) throw new Error(name + ' unavailable');
+    return response.json();
+  };
+  let body;
+  try {
+    const [rounds, week] = await Promise.all([read('rounds.json'), stream ? null : read('week.json').catch(() => null)]);
+    if (stream && !rounds.some(r => typeof r?.type === 'string' && r.type.toLowerCase() === stream)) {
+      return new Response('Not found', {status: 404});
+    }
+    body = buildIcs(rounds, week, stream);
+  } catch (error) {
+    console.error('Calendar could not be prepared', error);
+    return new Response('Calendar temporarily unavailable', {status: 502, headers: {'cache-control': 'no-store'}});
+  }
+  return new Response(request.method === 'HEAD' ? null : body, {headers: {
+    'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'public, max-age=900', 'x-content-type-options': 'nosniff'}});
+}
+
+export { buildIcs, icsEscape, icsFold, calendar, publicData, verifyGithubToken, cards, state, go, hit, heartbeat, roundWatch, newestDraw, newestSnapshot, subscribe, unsubscribe, CONSENT };
 
 export default {
   async fetch(request, env, ctx) {
@@ -491,6 +579,7 @@ export default {
     if (path.startsWith('/cards/')) return cards(request, env, path);
     if (path.startsWith('/state/')) return state(request, env, path);
     if (path.startsWith('/go/')) return go(request, env, path, ctx);
+    if (path.startsWith('/cal/')) return calendar(request, env, path);
     if (path === '/hit') return hit(request, env, ctx);
     if (path === '/subscribe') return subscribe(request, env, url);
     if (path === '/unsubscribe') return unsubscribe(request, env, url);

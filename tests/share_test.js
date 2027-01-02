@@ -6,17 +6,23 @@ const vm = require('node:vm');
 const source = fs.readFileSync('site/assets/share.js', 'utf8');
 const url = 'https://expressentrydrawsight.com/';
 
-function setup(navigator) {
+function setup(navigator, shareData, shareCard, mobile = false) {
   let click;
+  const media = {matches: mobile, addEventListener(type, handler) { this.change = handler; }};
+  const calendar = {textContent: 'Add rounds to your calendar', setAttribute(name, value) { this[name] = value; },
+    classList: {add(name) { calendar.className = name; }}};
   const button = {hidden: true, addEventListener(type, handler) {
     assert.equal(type, 'click');
     click = handler;
-  }};
+  }, parentElement: {querySelector() { return calendar; }}, classList: {add(name) { button.className = name; }}};
   const status = {textContent: ''};
   const document = {getElementById(id) { return id === 'share-site' ? button : status; }};
-  vm.runInNewContext(source, {navigator, document, console});
+  const window = {DSShare: shareData ? {sightline: () => shareData} : null, DSShareCard: shareCard,
+    matchMedia: () => media};
+  vm.runInNewContext(source, {navigator, document, console, window});
   assert.equal(button.hidden, false);
-  return {click, status};
+  assert.equal(button.textContent, 'Share my Sightline');
+  return {click, status, calendar, media};
 }
 
 test('native sharing includes only the public homepage, not visitor data', async () => {
@@ -50,4 +56,21 @@ test('falls back to copying the public link or showing it for manual copying', a
   const manual = setup({});
   await manual.click();
   assert.equal(manual.status.textContent, `Copy this link: ${url}`);
+});
+
+test('opens a local Sightline card with the current stream and score data', async () => {
+  let opened;
+  const data = {type: 'CEC', score: 515};
+  const {click} = setup({}, data, {open: (payload, kind) => { opened = {payload, kind}; }});
+  await click();
+  assert.deepEqual(opened, {payload: data, kind: 'sightline'});
+});
+
+test('mobile calendar action gets a short visible label and full accessible name', () => {
+  const {calendar, media} = setup({}, null, null, true);
+  assert.equal(calendar.textContent, 'Calendar');
+  assert.equal(calendar['aria-label'], 'Add rounds to your calendar');
+  media.matches = false;
+  media.change();
+  assert.equal(calendar.textContent, 'Add rounds to your calendar');
 });
