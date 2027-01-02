@@ -43,6 +43,17 @@ const fs = require('node:fs');
     assert.equal(entry.s_later, undefined);
     assert.equal(entry.method, undefined);
   }
+  const phase = await (await get('/data/phase.json')).json();
+  assert.deepEqual(Object.keys(phase).sort(), ['made_at', 'phase', 'signals', 'source_status', 'sources', 'streams']);
+  assert.deepEqual(Object.keys(phase.signals).sort(), ['holiday_closed_days', 'ircc_news_48h', 'pool_snapshot_new',
+    'round_in_last_48h', 'round_today', 'surprise_last_round']);
+  assert.deepEqual(Object.keys(phase.source_status).sort(), ['closed_days_current', 'rounds_current', 'week_current']);
+  assert.deepEqual(phase.sources, ['site/data/rounds.json', 'site/data/week.json', 'site/data/meta.json', 'site/data/scorecard.json',
+    'site/data/pool.json', 'IRCC news feed (tools/policy_watch.py)']);
+  for (const stream of Object.values(phase.streams)) {
+    assert.deepEqual(Object.keys(stream).sort(), ['chance_this_week', 'days_since_last', 'gap_state', 'last_round', 'typical_gap_days']);
+  }
+  assert.doesNotMatch(JSON.stringify(phase), /private_|calib\.py|final7\.py|cecscan|Saved model|method|kappa/i);
   const synthetic = {
     '/data/forecasts.json': {types: {CEC: {next: {models: [{source: 'private identity'}]}}}},
     '/data/scorecard.json': {models_by_round: {'1': [{source: 'private identity', conditional_scenario: true}]}},

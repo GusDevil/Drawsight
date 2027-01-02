@@ -1,6 +1,6 @@
 const PUBLIC_DATA = new Set([
   'categories_2026.json', 'challenger.json', 'challenger_record.json', 'flags.json', 'forecasts.json',
-  'highwage_2026.json', 'meta.json', 'noc_2021.json', 'pool.json', 'rounds.json',
+  'highwage_2026.json', 'meta.json', 'noc_2021.json', 'phase.json', 'pool.json', 'rounds.json',
   'scorecard.json', 'wayback.json', 'week.json',
 ]);
 
