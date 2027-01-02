@@ -1,14 +1,14 @@
 {
  "status": "ok",
  "review": [],
- "last_check": "2027-01-01T08:11",
- "last_run": "2027-01-01T08:11",
+ "last_check": "2027-01-02T06:45",
+ "last_run": "2027-01-02T06:45",
  "last_round_seen": 461,
  "steps": [
   {
    "step": "fetch",
    "status": "ok",
-   "seconds": 3,
+   "seconds": 2,
    "tail": "FEED OK via canada.ca: 0 new\nOFFICIAL CAPTURE OK: 5e387b915a3cdd6d4781881cc867edd31546b068804b93455a6f4ab65d49c9db\n"
   },
   {
@@ -44,7 +44,7 @@
   {
    "step": "week_call",
    "status": "ok",
-   "seconds": 1,
+   "seconds": 0,
    "tail": ": 0.205,\n  \"Transport\": 0.028,\n  \"Military\": 0.036,\n  \"Researchers\": 0.025,\n  \"any_other_category\": 0.125\n },\n \"method\": \"smoothed share of draw weeks by draw-weeks-since-last (2025-26, 2026 double weight); Healthcare = half that + half days-since-last lognormal hazard (bt3/iter3_timing.py)\",\n \"healthcare_parts\": {\n  \"week_model\": 0.239,\n  \"days_since_hazard\": 0.196,\n  \"days_since_last\": 122\n }\n}\n"
   },
   {
@@ -63,7 +63,7 @@
    "step": "combine",
    "status": "ok",
    "seconds": 0,
-   "tail": "2027-01-07 | main 491 | A 502.5 | B 500.3 | FINAL 3500 496.2 (491, 508.5) pcf 0.612\n2027-01-21 | main 493 | A 506.5 | B 503.7 | FINAL 3500 499.1 (493, 511.7) pcf 0.612\n2027-02-04 | main 494 | A 510.5 | B 506.9 | FINAL 3500 501.4 (494, 515.3) pcf 0.612\n2027-02-18 | main 496 | A 514.7 | B 509.9 | FINAL 3500 504.1 (496, 518.9) pcf 0.612\n"
+   "tail": "2027-01-07 | main 491 | A 502.5 | B 500.3 | FINAL 3500 496.2 (491, 508.5) pcf 0.612\n2027-01-21 | main 493 | A 506.5 | B 503.7 | FINAL 3500 499.1 (493, 511.7) pcf 0.612\n2027-02-04 | main 495 | A 510.5 | B 506.9 | FINAL 3500 501.9 (495, 515.3) pcf 0.612\n2027-02-18 | main 496 | A 514.7 | B 509.9 | FINAL 3500 504.1 (496, 518.9) pcf 0.612\n"
   },
   {
    "step": "export",
@@ -92,7 +92,7 @@
   }
  },
  "fetch_failures": 0,
- "last_feed_ok": "2027-01-01T08:11",
+ "last_feed_ok": "2027-01-02T06:45",
  "pending_rebuild": false,
  "healthcare_combined_available": true,
  "method_review": {
