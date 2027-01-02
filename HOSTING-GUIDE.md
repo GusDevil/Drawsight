@@ -40,6 +40,10 @@ The shared brand mark is `site/assets/brand-mark.svg`; its inline header version
 
 The confirmed-rounds RSS feed is `site/draws.xml`. The machine regenerates it from `site/data/rounds.json` when publishing; run `python3 tools/generate_draw_feed.py` after manually changing the published rounds. Visitors need an RSS reader, and update timing depends on that reader. This feed is not an email or push notification service.
 
+The calendar feeds `/cal/all.ics` and `/cal/<stream>.ics` (for example `/cal/cec.ics`) are built by the Worker from `site/data/rounds.json` and `week.json` (no generator step): every confirmed IRCC round in the published data as all-day events, plus a weekly "DrawSight forecast updated" note in `all.ics`. There are no predicted draw days. They are served with `Cache-Control: max-age=900`.
+
+Round receipts in `site/rounds/` are generated with `python3 tools/generate_receipts.py` from the published rounds, live scorecard and current forecasts. Regenerate them when those inputs change. Only ranges with a valid saved date before the round date are scored as prospective; missing, invalid, same-day or later timestamps do not establish that timing. The round-quick workflow is not yet hooked up; adding that hook requires a separate approved PR. Historical pages show the current next-round estimates, not a reconstruction of forecasts after those rounds. Round times and tie-breaks are not present in the published rounds data and are shown as unavailable.
+
 The homepage links to `site/manifest.webmanifest` for installation on supported browsers. Installation controls vary by browser; there is no offline cache or push service. The PNG app icons are rendered from `site/assets/brand-mark.svg`.
 
 ## 3. Turn on the machine (10 minutes)
@@ -111,9 +115,9 @@ assume a page design or a search ranking will increase traffic.
 
 The checked-in publisher ID is `pub-5928139543583447`; it appears in `site/ads.txt`, the content-page
 account metadata and `SITE.adsenseClient`. These files do not establish account ownership, site approval,
-or whether Google is serving ads. Content pages load the script after the first paint, at browser idle
-or the first interaction, and release paused ad requests only after the location check;
-empty manual slot IDs do not disable account-configured Auto ads.
+or whether Google is serving ads. Reserved manual slots do not require slot IDs. The AdSense loader is
+disabled by default (`SITE.manualAdsReady`); empty slot IDs alone do not disable account-configured Auto ads.
+When enabled, eligible pages load the script after the first paint and location check.
 
 1. In AdSense, verify that this publisher ID belongs to the intended account, the domain is added, and its
    site and ads.txt statuses are accepted. If the ID must change, update all three locations consistently.
@@ -133,9 +137,11 @@ empty manual slot IDs do not disable account-configured Auto ads.
    [CMP requirements](https://support.google.com/adsense/answer/13554116) and
    [ad placement policies](https://support.google.com/adsense/answer/1346295). Avoid invalid or
    incentivised traffic and deceptive placement. Auto ads are configured in the account, so check their
-   actual placements too; code for manual slots alone cannot guarantee placement.
+   actual placements too; code for manual slots alone cannot guarantee placement. Disable Auto ads,
+   including anchor ads, in the account and verify the setting and live placements before setting
+   `SITE.manualAdsReady` to `true`. Keep it false if those settings cannot be verified.
 5. Submit the site for review if needed and check its status in AdSense. Approval is Google's decision.
-   After approval, configure Auto ads or manual slot IDs in `adSlots`; verify the live result.
+   After approval, configure actual manual slot IDs in `adSlots`; verify the live result on desktop and mobile.
 
 ### After approval: block bad immigration ads
 Immigration ads attract unlicensed "consultants". In AdSense > **Brand safety > Content > Blocking controls**:

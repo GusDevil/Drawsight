@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE, I18N = ROOT / 'site', ROOT / 'i18n'
 REG = json.loads((I18N / 'languages.json').read_text())
 DOMAIN = re.search(r'<link rel="canonical" href="(https://[^/"]+)/', (SITE / 'index.html').read_text()).group(1)
-JS_FILES = ['app.js', 'calc.js', 'crs.js', 'pages.js', 'explore.js', 'category.js', 'share.js']
+JS_FILES = ['app.js', 'calc.js', 'crs.js', 'boosters.js', 'odds.js', 'pages.js', 'explore.js', 'category.js', 'share.js', 'sharecard.js']
 MARK = ('<!-- LANG_START (tools/build_languages.py) -->', '<!-- LANG_END -->')
 SITEMAP_MARK = ('<!-- LANG_START -->', '<!-- LANG_END -->')
 APP_LIVE = re.compile(r"^  const LIVE = .*;(.*)$", re.M)
@@ -27,7 +27,10 @@ APP_LIVE = re.compile(r"^  const LIVE = .*;(.*)$", re.M)
 PAGES = sorted(p.stem for p in SITE.glob('*.html'))
 # Parts of English pages that the machine rewrites and the page's script draws again; translators never see them.
 MACHINE_BLOCKS = [r'<!-- HOME_INTRO_START -->.*?<!-- HOME_INTRO_END -->\n?',
-                  r'(?<=<div id="category-results">)<!-- CATEGORY_RESULTS_START -->.*?<!-- CATEGORY_RESULTS_END -->']
+                  r'(?<=<div id="category-results">)<!-- CATEGORY_RESULTS_START -->.*?<!-- CATEGORY_RESULTS_END -->',
+                  r'<!-- RESERVED_AD_START -->.*?<!-- RESERVED_AD_END -->\n?']
+AD_GUIDES = {'express-entry-process', 'express-entry-programs', 'express-entry-documents',
+             'how-to-calculate-crs', 'crs-cutoff-guide', 'proof-of-funds'}
 # Keys the code sets in one place and translates where it shows them (the regex cannot see them).
 CODE_EXTRA = ['Experimental challenger', 'Experimental challenger (research)', 'Loading…']
 
@@ -247,6 +250,19 @@ def page(lang, slug, strings, pages, live, bundle_v):
         if meta.get('source_sha') != sha(source(slug)):
             notice = f'<p class="alert">{t(FRAME_TEXT[0])} <a href="../{slug}.html" hreflang="en">{t(FRAME_TEXT[1])}</a></p>\n'
         body = relink(body, pages)
+    if slug == 'index' or slug in AD_GUIDES:
+        name, kind = ('home', 'mid') if slug == 'index' else ('article', 'article')
+        label = html.escape(T(strings, 'Advertisement'), quote=True)
+        slot = (f'<!-- RESERVED_AD_START --><aside class="ad ad-{kind}" aria-label="{label}" data-slot="{name}">'
+                f'<div class="ad-label">{label}</div><div class="ad-box"></div></aside><!-- RESERVED_AD_END -->\n')
+        if slug == 'index':
+            body = body.replace('<section id="home-guide"', slot + '<section id="home-guide"', 1)
+        else:
+            headings = list(re.finditer(r'<h2\b', body))
+            if len(headings) < 3:
+                raise ValueError(f'{code}/{slug}: cannot place reserved advertisement')
+            pos = headings[2].start()
+            body = body[:pos] + slot + body[pos:]
     review = lang['status'] != 'live'
     hidden = 'name="robots" content="noindex' in english(slug)   # pages the English site keeps out of search engines
     lost = slug == '404'   # served for any missing address under /<code>/: <base> keeps its links right at any depth
@@ -276,8 +292,9 @@ def page(lang, slug, strings, pages, live, bundle_v):
 <meta property="og:site_name" content="DrawSight">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0F2347">
-<link rel="icon" href="../favicon.svg?v=202612150440" type="image/svg+xml">
+<link rel="icon" href="../favicon.png?v=20270101" type="image/png">
 <link rel="stylesheet" href="../assets/style.css?v={en['style']}">
+<link rel="stylesheet" href="../assets/theme-dark.css?v={en['style']}">
 {ld}</head>
 <body{en['body'] or ' data-page="static"'} data-lang="{code}">
 <main id="main"><div class="wrap">

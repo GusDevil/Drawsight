@@ -9,7 +9,9 @@
     domain: 'expressentrydrawsight.com',     // set with tools/set_domain.py
     contact: 'contact@expressentrydrawsight.com',   // forwards to your inbox with Cloudflare Email Routing (see HOSTING-GUIDE.md)
     adsenseClient: 'ca-pub-5928139543583447', // Must match the content-page account metadata and ads.txt.
-    adSlots: {home: '', forecasts: '', calculator: '', lookback: ''},
+    adSlots: {home: '', forecasts: '', calculator: '', lookback: '', article: ''},
+    // Enable only after confirming Auto Ads (including anchors) are disabled in AdSense.
+    manualAdsReady: false,
     // Follow links, set with tools/set_social.py. An empty address shows no link at all (never a dead or placeholder link).
     social: {telegram: 'https://t.me/DrawSight', facebook: 'https://www.facebook.com/share/1AF4ibUtsg/', instagram: 'https://www.instagram.com/drawsight'},
     // Email signup consent (CASL): must match a version in worker/index.js CONSENT word for word (tests check this).
@@ -59,8 +61,28 @@
     return cache[name];
   }
   const store = {
-    get(k, d) { try { const v = localStorage.getItem('ds_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem('ds_' + k, JSON.stringify(v)); } catch (e) { /* storage off: keep going */ } }
+    get(k, d) {
+      try {
+        let v = localStorage.getItem(k === 'profile' ? 'drawsight_profile_v1' : 'ds_' + k);
+        if (k === 'profile' && v == null) {
+          v = localStorage.getItem('ds_profile');
+          if (v != null) {
+            JSON.parse(v);
+            try {
+              localStorage.setItem('drawsight_profile_v1', v);
+              localStorage.removeItem('ds_profile');
+            } catch (e) { /* A full store must not prevent reading an existing profile. */ }
+          }
+        }
+        return v == null ? d : JSON.parse(v);
+      } catch (e) { return d; }
+    },
+    set(k, v) {
+      try {
+        localStorage.setItem(k === 'profile' ? 'drawsight_profile_v1' : 'ds_' + k, JSON.stringify(v));
+        if (k === 'profile') localStorage.removeItem('ds_profile');
+      } catch (e) { /* storage off: keep going */ }
+    }
   };
   function wireTabs(list, keyAttribute, selected, onSelect) {
     if (!list) return;
@@ -190,9 +212,8 @@
     return `<span class="indep">${T('Independent. Not IRCC or the Government of Canada.')}</span><span>${T('Latest IRCC round: <b>#{n}</b> {type}, {date}, cutoff <b>{cutoff}</b>', {n: m.last_round.n, type: esc(typeName(m.last_round.type)), date: fmtDate(m.last_round.date, 'y'), cutoff: m.last_round.cutoff})}</span><span>${T('Model updated {date} at {time} ET', {date: esc(fmtDate(m.updated.slice(0, 10))), time: esc(m.updated.slice(11, 16))})}</span>${rev}${(m.fetch_failures || 0) >= 2 && m.feed_fail_since ? `<span>${T("IRCC's data feed hasn't answered since {date} at {time} ET. We keep checking every hour; a round IRCC published since then may not show yet.", {date: esc(fmtDate(m.feed_fail_since.slice(0, 10))), time: esc(m.feed_fail_since.slice(11, 16))})}</span>` : ''}`;
   }
   function headerHtml(here, meta) {
-    const logo = `<svg viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="brand-badge" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#263F61"/><stop offset="1" stop-color="#0F2347"/></linearGradient></defs><rect x="3" y="3" width="122" height="122" rx="31" fill="url(#brand-badge)"/><rect x="4" y="4" width="120" height="120" rx="30" fill="none" stroke="#8DA4BC" stroke-opacity=".38" stroke-width="2"/><path d="M37 30h25c22 0 38 13 38 34S84 98 62 98H37Z" fill="none" stroke="#FFFEFB" stroke-width="8" stroke-linejoin="round"/><path d="M76 56l2-3 M80 58l3-3 M84 61l3-2" fill="none" stroke="#FFFEFB" stroke-width="1.7" stroke-linecap="round"/><path d="M48 64c6-6 12-9 20-9s14 3 20 9c-6 6-12 9-20 9s-14-3-20-9Z" fill="#FFFEFB"/><circle cx="68" cy="64" r="6.5" fill="#C49541"/><circle cx="68" cy="64" r="3.5" fill="#0F2347"/><circle cx="66" cy="62" r="1.3" fill="#FFFEFB"/></svg>`;
     return `<a class="skip" href="#main">${T('Skip to content')}</a>
-      <div class="top"><div class="wrap"><a class="brand" href="${link('index.html')}">${logo}<span class="brand-text"><span class="brand-wordmark">Draw<strong class="brand-sight">Sight</strong></span><small class="brand-tag">${esc(T(SITE.tagline))}</small></span></a>
+      <div class="top"><div class="wrap"><a class="brand" href="${link('index.html')}"><img src="${UP}assets/brand/wordmark.png?v=20270101" width="892" height="210" alt="DrawSight"><span class="sr-only"> — ${esc(T(SITE.tagline))}</span></a>
       <button class="menu-btn" aria-expanded="false" aria-controls="nav">${T('Menu')}</button>
       <nav class="main" id="nav" aria-label="${T('Main')}">${NAV.map(([h, t]) => `<a href="${link(h)}"${h === here || (here === '' && h === 'index.html') ? ' aria-current="page"' : ''}>${T(t)}</a>`).join('')}</nav></div></div>
       <div class="status-bar" role="status"><div class="wrap" id="statusbar">${meta ? statusHtml(meta) : `<span class="indep">${T('Independent. Not IRCC or the Government of Canada.')}</span><span>${T('Latest data loads when JavaScript is enabled.')}</span>`}</div></div>`;
@@ -326,7 +347,7 @@
       $('#statusbar').innerHTML = statusHtml(m);
     }).catch(() => { $('#statusbar').textContent = T('Could not load the latest data. Refresh the page to try again.'); });
     languages(header);
-    startAds();
+    if (SITE.manualAdsReady && AD_PAGES.has(page)) startAds();
   }
 
   // ---------- language switch, the review notice and the scam line ----------
@@ -363,9 +384,11 @@
   //   EEA, UK, Switzerland: a configured Google-certified consent screen must decide
   // A visitor's own choice ("Ad choices" in the footer) always wins and is remembered on this device.
   const CMP_COUNTRIES = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' '));
-  function adSlot(name) {
-    if (!SITE.adsenseClient || !SITE.adSlots[name]) return '';
-    return `<aside class="ad" aria-label="${T('Advertisement')}" data-slot="${esc(name)}"><div class="ad-label">${T('Advertisement')}</div><div class="ad-box"></div></aside>`;
+  const AD_PAGES = new Set(['home', 'process-guide', 'programs-guide', 'docs-guide', 'crs-guide', 'cutoff-guide', 'funds-guide']);
+  // kind sets the reserved height (CSS .ad-mid, .ad-article) so an empty slot and a filled one take the same room
+  function adSlot(name, kind) {
+    if (!SITE.adsenseClient || (!SITE.adSlots[name] && name !== 'home' && name !== 'article')) return '';
+    return `<aside class="ad${kind ? ' ad-' + kind : ''}" aria-label="${T('Advertisement')}" data-slot="${esc(name)}"><div class="ad-label">${T('Advertisement')}</div><div class="ad-box"></div></aside>`;
   }
   async function visitorPlace() {
     const c = store.get('geo', null);
@@ -469,6 +492,7 @@
         h += `<p>${T('The estimate has changed as the week has progressed.')}</p>`;
       }
     }
+    h += `<details class="inspect-math"><summary>${T('Inspect the math')}</summary>`;
     if (rows.length) {
       h += `<h4>${T('Forecast cutoff by round size')}</h4><p>${T('IRCC picks the size, so we forecast every likely size.')}${rows[0].p_size != null ? ' ' + T("The chance of each size comes from IRCC's own past rounds of this type.") : ''}</p>
         <div class="tbl" role="region" aria-label="${T('Data table, scroll horizontally for more columns')}" tabindex="0"><table><thead><tr><th>${T('Round size')}</th>${rows[0].p_size != null ? `<th class="r">${T('Chance of this size')}</th>` : ''}<th class="r">${T('Cutoff')}</th><th class="r">${T('Estimated range')}</th>${rows.some(r => r.main != null) ? `<th class="r">${T('Equation model')}</th>` : ''}${rows.some(r => r.sandbox != null) ? `<th class="r">${T('Pool simulation')}</th>` : ''}${rows.some(r => r.statistical != null && r.sandbox != null) ? `<th class="r">${T('Statistical model')}</th>` : ''}</tr></thead><tbody>` +
@@ -477,6 +501,7 @@
     const hm = f.models && f.models[0];
     if (hm && hm.margin != null) h += `<h4>${T('Estimated margin')}</h4><p>${T("Projected margin of the headline: <b>±{margin} points</b>, from {basis}. The tests behind it knew IRCC's actual round size, so live calls can miss by more; the track record shows live calls. Future coverage is not guaranteed.", {margin: n1(hm.margin), basis: esc(T(hm.basis))})} <a href="forecasts.html?type=${esc(e.type)}">${T('See forecast comparisons')}</a></p>`;
     else if (m && m.p80 != null) h += `<h4>${T('Estimated margin')}</h4><p>${T('Historical margin <b>±{margin} points</b> ({basis}, {n} calls).', {margin: n1(m.p80), basis: esc(m.basis ? T(m.basis) : T('tests')), n: m.n})} ${m.within5 == null ? T('Average miss {mae} points.', {mae: n1(m.mae)}) : m.n < 10 ? T('Average miss {mae} points; {k} of {n} calls within 5 points.', {mae: n1(m.mae), k: Math.round(m.within5 * m.n), n: m.n}) : T('Average miss {mae} points; {share} of calls within 5 points.', {mae: n1(m.mae), share: pct(m.within5)})} ${T("These are retrospective tests that knew IRCC's actual round size, so live calls can miss by more; the track record shows live calls. These results do not guarantee future coverage.")} <a href="forecasts.html?type=${esc(e.type)}">${T('See forecast comparisons')}</a></p>`;
+    h += `<p><a href="${link('how.html')}">${T('How the models work')}</a></p></details>`;
     h += `<p class="small muted">${T('Where a comparable forecast was saved before a round, explore it alongside the confirmed result. See the <a href="record.html">track record</a> and <a href="lookback.html">look back</a> at past weeks; retrospective backtests are labelled separately.')}</p>`;
     return h;
   }
@@ -496,8 +521,21 @@
     } catch (e) {}
   }
   window.DS = {T, LANG, I18N, UP, link, count, simNote, followHtml, signupHtml, SITE, $, $$, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvited, pInvitedRound, typeName, confLabel, Phi, DAYS, MON, wireTabs, headerHtml, nextCards};
+  // Dormant monetization flags (data/flags.json). Anything unreadable counts as off. Nothing is built for a flag
+  // yet, so a [data-flag] slot is removed unless its flag is on, and an empty slot renders nothing either way.
+  async function flags() {
+    try { const f = await data('flags'); return f && typeof f === 'object' ? f : {}; } catch (e) { return {}; }
+  }
+  async function applyFlags(root) {
+    const slots = $$('[data-flag]', root);
+    if (!slots.length) return;
+    const f = await flags();
+    slots.forEach(el => { if (f[el.getAttribute('data-flag')] !== true) el.remove(); else el.hidden = !el.children.length && !el.textContent.trim(); });
+  }
+  Object.assign(window.DS, {flags, applyFlags});
   document.addEventListener('DOMContentLoaded', () => {
     shell();
+    applyFlags();
     count('view');
     const fn = window.PAGES && window.PAGES[document.body.dataset.page];
     if (fn) fn().then(() => fillAds()).catch(err => {

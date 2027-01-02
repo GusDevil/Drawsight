@@ -1,6 +1,9 @@
 # DrawSight: Express Entry draw forecasts with a self-learning machine
 
 - `site/`: the website. Plain HTML, CSS and JavaScript, no build step. `site/data/*.json` is written by the machine.
+  The calculator's “What could change my score” panel recomputes independent profile changes through `site/assets/crs.js`,
+  including zero gains and next-birthday age points. Profiles stay in browser storage (`drawsight_profile_v1`), with migration
+  from `ds_profile`; “Clear my answers” removes both keys. Run `node tests/boosters_test.js` for worked profiles and edge cases.
 - `work/`: the models and the machine.
   - `work/pipeline/run_pipeline.py`: one machine run (check IRCC, score, learn, re-forecast, publish, guardrails).
   - `work/ee_model/live/`: the main (equation and statistical) models and their learning steps: `score.py`, `learn_cec.py`,
