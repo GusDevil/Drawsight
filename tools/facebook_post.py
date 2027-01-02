@@ -955,7 +955,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     urgent = {t[0] for t in todo}   # rounds, IRCC news and pool data: right away, at any hour, on top of the day's slots
     if os.environ.get('POSTING') == 'urgent_only':   # owner, 2026-12-29: scheduled posts paused while the new videos are rebuilt; rounds, IRCC news and pool data still post
         print('POSTING=urgent_only: rounds, IRCC news, pool data, the scheduled episodes and checked episode blueprints post; the old cards do not.')
-        if platform in REEL_PLATFORMS and not episodes.scheduled(now) and behind(entries, now, when):   # an open slot on a normal day: the next checked episode
+        if platform in REEL_PLATFORMS and not episodes.reserved(now) and behind(entries, now, when):   # an open slot on a normal day: the next checked episode
             import blueprint; todo += [t for t in blueprint.posts(site, posted, entries, now, text, when, platform, post_log(platform))[:1] if t[0] not in posted]
         if platform in REEL_PLATFORMS:   # owner, Dec 30: next week's forecast between draw weeks and the locked draw-week forecast, as the template video Ian approves (never as cards)
             try:
@@ -985,7 +985,8 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     if log is None:   # without the durable log a guide could repeat: planned posts wait, everything else still goes
         print('Planned posts skipped this run: the post log could not be read.'); queue = []
     elif platform in REEL_PLATFORMS and CARDS_RETIRED:   # the episodes (tools/blueprint.py): the machine's Reels, to the owner's standard; never raises
-        import blueprint; todo += [t for t in blueprint.posts(site, posted, entries, now, text, when, platform, log) if t[0] not in posted]
+        import blueprint   # a day with schedule rows keeps its slots on draw-week days too: no other episode fills an unapproved one
+        if not episodes.reserved(now): todo += [t for t in blueprint.posts(site, posted, entries, now, text, when, platform, log) if t[0] not in posted]
     elif platform in REEL_PLATFORMS:   # Pool moments / Behind the forecast: one motion Reel a day at midday, never raises
         import relatable; todo += [t for t in relatable.posts(site, posted, entries, now, text, when, platform, log) if t[0] not in posted]
     if platform == 'facebook' and now.hour == 21 and queue and len(ready_items(queue, posted, now, platform, log)) < LOW_SUPPLY:
@@ -1009,7 +1010,7 @@ def plan(site, posted, entries, now, text='message', when='created_time', platfo
     except Exception as e: print('Playbook moment skipped:', e)
     if not launch and playbook.MOMENT.get(platform) not in DRAW_WEEK:   # owner, 2026-12-29: exactly 6 slots on a normal day, at Toronto's sweet spots
         rest = sorted((t for t in todo if t[0] not in urgent), key=lambda t: platform in REEL_PLATFORMS and not t[0].startswith('Video: '))   # video first: a Reel takes the slot when one is due
-        if platform in REEL_PLATFORMS and episodes.scheduled(now): rest = []   # a scheduled day: its episodes are the day's slots
+        if platform in REEL_PLATFORMS and episodes.reserved(now): rest = []   # a scheduled day: its episodes are the day's slots
         todo = [t for t in todo if t[0] in urgent] + (rest[:1] if rest and behind(entries, now, when) else [])
     if platform in VIDEO_FIRST: todo = [as_video(t, now.date()) for t in todo]
     return [with_ask(t, platform, queue) for t in todo]

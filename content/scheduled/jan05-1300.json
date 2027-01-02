@@ -1,0 +1,124 @@
+{
+ "id": "jan05-age-points",
+ "title": "How age points fall after 30",
+ "mood": "building",
+ "format": "data",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "paper",
+   "words": [
+    "110",
+    "to",
+    "zero."
+   ],
+   "gold": [
+    0
+   ],
+   "big": "110",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "One hundred ten points. | Then, year by year, zero.",
+     "pause": 0.4,
+     "show": "110 points. | Then, year by year, zero."
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "bars",
+   "title": "Age points, single",
+   "items": [
+    {
+     "value": 110,
+     "label": "20 to 29",
+     "sub": "110"
+    },
+    {
+     "value": 77,
+     "label": "35",
+     "sub": "77"
+    },
+    {
+     "value": 50,
+     "label": "40",
+     "sub": "50"
+    },
+    {
+     "value": 6,
+     "label": "44",
+     "sub": "6"
+    }
+   ],
+   "lines": [
+    {
+     "say": "For a single applicant, age twenty to twenty-nine is worth one hundred ten. | At thirty-five, seventy-seven.",
+     "pause": 0.3,
+     "show": "For a single applicant, age 20 to 29 is worth 110. | At 35, 77."
+    },
+    {
+     "say": "At forty, fifty. | At forty-four, six. | At forty-five, nothing.",
+     "pause": 0.3,
+     "show": "At 40, 50. | At 44, 6. | At 45, nothing."
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "With",
+    "a",
+    "spouse?"
+   ],
+   "gold": [
+    2
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "With a spouse, the top is one hundred, | and it falls the same way, year by year.",
+     "pause": 0.4,
+     "show": "With a spouse, the top is 100, | and it falls the same way, year by year."
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "clock",
+   "num": "45",
+   "label": "AGE",
+   "note": "Age points reach 0",
+   "tone": "calm",
+   "lines": [
+    {
+     "say": "So if a birthday is coming up, | check what your score will be | the day after it.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Did your age points surprise you?",
+  "say": "Did your age points surprise you?"
+ },
+ "follow": {
+  "text": "Follow to see where your points come from.",
+  "say": "Follow to see | where your points come from."
+ },
+ "caption": "Age points fall every year after 30.\n110 at 20 to 29, 77 at 35, 50 at 40, 0 at 45, for a single applicant under IRCC's CRS criteria.",
+ "facts": [
+  {
+   "claim": "Age points single and with spouse",
+   "fact_id": "crs_age"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}

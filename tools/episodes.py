@@ -509,6 +509,14 @@ def scheduled(now):
                   and (r.get('episode') in EPISODES or (r.get('blueprint') and r.get('approved'))) and not r.get('done'))
 
 
+def reserved(now):
+    """True when content/schedule.json has any row for today, approved or not: that day's slots are its own, so an
+    unapproved row leaves its slot empty instead of letting other content fill it (Ian's yes gates each script)."""
+    try: rows = json.loads(SCHEDULE.read_text())
+    except (OSError, ValueError): return False
+    return any(r.get('date') == now.date().isoformat() for r in rows)
+
+
 def posts(site, posted, entries, now, text='message', when='created_time', platform='facebook'):
     """The scheduled episode due now (its hour has come and it hasn't gone out on this platform), as plan()'s tuple. Never raises."""
     try:
@@ -523,6 +531,8 @@ def posts(site, posted, entries, now, text='message', when='created_time', platf
                 bp = json.loads((ROOT / name[3:]).read_text())
                 nxt = day[i + 1][0] if i + 1 < len(day) else 24
                 if not hour <= now.hour < min(nxt, hour + 2) or blueprint.tag(bp) in posted or log.get(blueprint.tag(bp)) == now.date().isoformat(): continue
+                from policy_watch import held
+                if (why := held(blueprint.sources(bp))): print(f'{blueprint.tag(bp)} paused:', why); continue   # Ian's yes never skips a source hold
                 return [(blueprint.tag(bp), blueprint.caption(bp), lambda bp=bp: blueprint.video(bp, approved=True), HOME + bp.get('link', ''))]
             title, cap, link = POST[name]
             nxt = day[i + 1][0] if i + 1 < len(day) else 24

@@ -1,0 +1,118 @@
+{
+ "id": "jan05-job-offer-points",
+ "title": "Job offer points changed in November",
+ "mood": "building",
+ "format": "howto",
+ "zone_s": 35,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "office",
+   "words": [
+    "Job",
+    "offers",
+    "changed."
+   ],
+   "gold": [
+    0
+   ],
+   "big": "NOV 3",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Job offer points changed | on November third, twenty twenty-six.",
+     "pause": 0.4,
+     "show": "Job offer points changed | on November 3, 2026."
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "cards",
+   "title": "A job offer now",
+   "items": [
+    {
+     "label": "High-wage job",
+     "line": "50, 70 or 100 points"
+    },
+    {
+     "label": "Any other job",
+     "line": "0 CRS points"
+    },
+    {
+     "label": "LMIA",
+     "line": "No longer needed"
+    }
+   ],
+   "lines": [
+    {
+     "say": "Now a job offer earns points | only in a high-wage occupation: | fifty, seventy or one hundred.",
+     "pause": 0.3,
+     "show": "Now a job offer earns points | only in a high-wage occupation: | 50, 70 or 100."
+    },
+    {
+     "say": "Any other job offer adds zero. | And an L M I A is no longer needed | for it to count.",
+     "pause": 0.3,
+     "show": "Any other job offer adds 0. | And an LMIA is no longer needed | for it to count."
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "reset",
+   "words": [
+    "One,",
+    "not",
+    "both."
+   ],
+   "gold": [
+    2
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "Canadian work experience, | or a high-wage job offer. | Points for one, not both.",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "quote",
+   "quote": "Having an LMIA will not give you more CRS points or give your profile priority.",
+   "source": "IRCC, Express Entry: changes",
+   "lines": [
+    {
+     "say": "In IRCC's words, | an L M I A won't give you more points.",
+     "pause": 0.3,
+     "show": "In IRCC's words, | an LMIA won't give you more points."
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "Does your job offer still count?",
+  "say": "Does your job offer still count?"
+ },
+ "follow": {
+  "text": "Follow for every rule change, explained.",
+  "say": "Follow for every rule change, | explained."
+ },
+ "caption": "Job offer points changed on Nov 3, 2026.\nOnly a job in a high-wage occupation adds CRS points now, and an LMIA is no longer needed.",
+ "facts": [
+  {
+   "claim": "High-wage job offer 50/70/100, other jobs 0, LMIA no longer needed",
+   "fact_id": "job_offer_high_wage"
+  },
+  {
+   "claim": "Canadian work experience or a high-wage job offer, not both",
+   "fact_id": "crs_lmi"
+  }
+ ],
+ "legal": {
+  "example": null,
+  "estimate": false,
+  "check": true
+ }
+}

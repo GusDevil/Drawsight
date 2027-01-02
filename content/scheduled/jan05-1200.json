@@ -1,0 +1,137 @@
+{
+ "id": "jan05-noor-birthday",
+ "title": "Noor's 30th birthday cost her 5 points",
+ "mood": "calm",
+ "format": "story",
+ "zone_s": 45,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "hook",
+   "setting": "kitchen",
+   "words": [
+    "Happy",
+    "birthday.",
+    "Minus",
+    "five."
+   ],
+   "gold": [
+    2
+   ],
+   "big": "-5",
+   "prop": "none",
+   "lines": [
+    {
+     "say": "Happy birthday. | Minus five points.",
+     "pause": 0.4,
+     "show": "Happy birthday. | Minus 5 points."
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "character",
+   "setting": "kitchen",
+   "cast": "noor",
+   "name": "Noor",
+   "face": "calm",
+   "pin_mood": "happy",
+   "pin_pose": "wave",
+   "lines": [
+    {
+     "say": "Meet Noor. | She's single, her profile is in the pool, | and next week she turns thirty.",
+     "pause": 0.3,
+     "show": "Meet Noor. | She's single, her profile is in the pool, | and next week she turns 30."
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "chalk",
+   "title": "Age points, single",
+   "rows": [
+    {
+     "n": "110",
+     "why": "Age 20 to 29"
+    },
+    {
+     "n": "105",
+     "why": "Age 30"
+    },
+    {
+     "n": "99",
+     "why": "Age 31"
+    }
+   ],
+   "total": "",
+   "note": "IRCC's CRS criteria",
+   "lines": [
+    {
+     "say": "Under IRCC's points grid, | age twenty to twenty-nine is worth one hundred ten points. | At thirty, one oh five.",
+     "pause": 0.3,
+     "show": "Under IRCC's points grid, | age 20 to 29 is worth 110 points. | At 30, 105."
+    },
+    {
+     "say": "At thirty-one, ninety-nine. | And it keeps dropping, to zero at forty-five.",
+     "pause": 0.3,
+     "show": "At 31, 99. | And it keeps dropping, to 0 at 45."
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "kind": "reset",
+   "words": [
+    "One",
+    "birthday."
+   ],
+   "gold": [
+    1
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "One birthday, | and thirty is worth five points less | than twenty-nine.",
+     "show": "One birthday, | and 30 is worth 5 points less | than 29.",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "kind": "character",
+   "setting": "kitchen",
+   "cast": "noor",
+   "name": "Noor",
+   "face": "determined",
+   "pin_mood": "proud",
+   "pin_pose": "up",
+   "lines": [
+    {
+     "say": "So Noor looks for points | she can still add: | her French, and more time at work.",
+     "pause": 0.3
+    }
+   ]
+  }
+ ],
+ "ask": {
+  "text": "What age bracket are you in?",
+  "say": "What age bracket are you in? | Tell us below."
+ },
+ "follow": {
+  "text": "Follow for the points most people overlook.",
+  "say": "Follow for the points | most people overlook."
+ },
+ "caption": "Noor's 30th birthday costs her 5 CRS points.\nHow age points work under IRCC's CRS criteria, from 110 down to 0 at 45. Noor is an example.",
+ "facts": [
+  {
+   "claim": "Age points single: 110 at 20-29, 105 at 30, 99 at 31, 0 at 45",
+   "fact_id": "crs_age"
+  }
+ ],
+ "legal": {
+  "example": "Noor",
+  "estimate": false,
+  "check": true
+ }
+}
