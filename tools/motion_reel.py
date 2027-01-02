@@ -34,13 +34,13 @@ MODEL_FILES = {'kokoro-v1.0.onnx': '7d5df8ecf7d4b1878015a32686053fd0eebe2bc37723
 BUDGET = float(os.environ.get('MOTION_BUDGET', 480))   # seconds for voice + music + render; past it, the card Reel goes out
 RUN_BUDGET = float(os.environ.get('MOTION_RUN_BUDGET', 600))   # all renders in one workflow run (every poster step), inside the job's 20 minutes
 CACHE = Path(os.environ.get('MOTION_CACHE', Path(tempfile.gettempdir()) / 'drawsight-motion'))   # one render serves every platform in a run
-VERSION = 10  # bump when the look or script changes, so cached renders are not reused
+VERSION = 11  # bump when the look or script changes, so cached renders are not reused
 LOW = 0.15    # kinds of round under this chance are read out together (all still on screen)
 MAX_SECONDS = 90   # Facebook Page reels: 3-90 s
 LONGEST = 60   # the longest slot's length (owner, 2026-12-29: 35-60 s, a guide): longer Reels lose spoken headings, then speak a little quicker
 BEAT = 3.0   # the longest a caption stays on screen
 GAP, SCENE_GAP, LEAD, TAIL = 0.25, 0.45, 0.15, 1.5   # seconds of silence between sentences / scenes; before the voice; after it
-SOURCE = 'Source: IRCC rounds of invitations · Not immigration advice'
+SOURCE = 'IRCC rounds · Educational forecast · Not advice · Not affiliated with IRCC'   # owner, Jan 2: on screen the whole video
 AI_LINE = 'Narration in this video is AI-generated.'   # the one AI-voice line: end card and caption, only on a voiced Reel (Meta: label realistic-sounding AI audio)
 # The one ask each Reel ends on, said and on the end card (owner, 2026-12-29): forecasts and rounds ask for a follow,
 # guides and stories point to the site. The end card also shows the site and our handles (HANDLES_LINE).
@@ -48,7 +48,7 @@ FOLLOW_LINE = 'Follow DrawSight for the result of every round.'
 SITE_LINE = 'Check your own CRS score, free, at expressentrydrawsight.com.'
 HANDLES_LINE = 'Instagram @drawsight · Telegram t.me/DrawSight · Facebook: DrawSight'
 END_LINES = ['Source: IRCC rounds of invitations. DrawSight estimates, not guarantees.',
-             'Not IRCC, not the Government of Canada, and not immigration advice.', AI_LINE]
+             'An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.', AI_LINE]
 
 
 def enabled():
@@ -547,7 +547,7 @@ def guide_check(sentences, it):
 def guide_props(it, hook, tl, sentences):
     at = lambda s: max(0.0, s['start'] - 0.15)
     base = {'duration': tl['duration'], 'label': it['label'].replace(' video', ''), 'title': hook['title'], 'cover': hook['cover'],
-            'end': tl['end'], 'captions': tl['captions'], 'source': f"Source: IRCC, checked {it['checked']} · Not immigration advice",
+            'end': tl['end'], 'captions': tl['captions'], 'source': f"IRCC, checked {it['checked']} · Not advice · Not affiliated with IRCC",
             'endLines': [f"Source: IRCC's official pages, checked {it['checked']}.", END_LINES[1], END_LINES[2]], 'cast': cast_for(it)}
     if it.get('options'):
         ans = next(s for s in sentences if s.get('answer'))

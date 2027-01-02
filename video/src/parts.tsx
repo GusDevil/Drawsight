@@ -36,7 +36,7 @@ export const Header: React.FC<{label: string; source: string}> = ({label, source
       <div style={{color: GOLD, fontSize: 34, fontWeight: 700, letterSpacing: 1}}>{label.toUpperCase()}</div>
       <div style={{color: INK, background: SOFT, fontSize: 24, fontWeight: 700, padding: '4px 14px', borderRadius: 20}}>AI VOICE</div>
     </div>
-    <div style={{color: SOFT, fontSize: 28, marginTop: 10}}>{source}</div>
+    <div style={{color: SOFT, fontSize: 22, marginTop: 10}}>{source}</div>
   </div>
 );
 
