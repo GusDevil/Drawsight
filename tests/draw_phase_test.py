@@ -1,6 +1,7 @@
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from copy import deepcopy
 from datetime import datetime, timedelta
@@ -73,6 +74,8 @@ class PhaseTest(unittest.TestCase):
         row["made_at"] = "2027-01-05"
         row["low"] = float("nan")
         self.assertIsNone(self.build()["signals"]["surprise_last_round"])
+        row["low"] = 10 ** 400
+        self.assertIsNone(self.build()["signals"]["surprise_last_round"])
         row["low"] = 480
         self.score["live"].append(deepcopy(row))
         self.assertIsNone(self.build()["signals"]["surprise_last_round"])
@@ -88,7 +91,7 @@ class PhaseTest(unittest.TestCase):
         self.week["made_at"] = "2027-01-06T10:00"
         self.meta["last_feed_ok"] = "2027-01-06T11:00"
         self.assertEqual(self.build()["phase"], "unknown")
-        for invalid in [True, -0.1, 1.1, float("nan"), None, "0.9"]:
+        for invalid in [True, -0.1, 1.1, 10 ** 400, float("nan"), None, "0.9"]:
             self.week["this_week"]["expected"][0]["p_now"] = invalid
             self.assertIsNone(self.build()["streams"]["CEC"]["chance_this_week"])
             self.assertEqual(self.build()["phase"], "unknown")
@@ -110,7 +113,9 @@ class PhaseTest(unittest.TestCase):
         self.meta["last_feed_ok"] = "2027-01-08T11:00"
         self.week["this_week"]["closed_days"] = []
         self.assertEqual(self.build()["streams"]["CEC"]["gap_state"], "dormant")
-        self.rounds[-1]["date"] = "2027-01-03"
+        self.rounds = [{"n": 1, "date": "2026-12-28", "type": "CEC"},
+                       {"n": 2, "date": "2026-12-30", "type": "CEC"},
+                       {"n": 3, "date": "2027-01-01", "type": "CEC"}]
         self.assertIsNone(self.build()["streams"]["CEC"]["gap_state"])
         self.week["this_week"]["closed_days"] = [{"date": "2026-12-25"}]
         self.assertIsNone(self.build()["signals"]["holiday_closed_days"])
@@ -175,6 +180,52 @@ class PhaseTest(unittest.TestCase):
         self.assertIsNone(self.build()["streams"]["CEC"]["chance_this_week"])
         self.assertEqual(self.build()["phase"], "unknown")
 
+    def test_historical_gap_bounds_and_180_day_inactivity(self):
+        self.rounds = [{"n": 1, "date": "2026-12-30", "type": "CEC"},
+                       {"n": 2, "date": "2027-01-01", "type": "CEC"}]
+        self.assertEqual(self.build()["streams"]["CEC"]["gap_state"], "long")
+        self.week["this_week"]["closed_days"] = [{"date": "2027-01-05"}, {"date": "2027-01-06"}]
+        self.assertIsNone(self.build()["streams"]["CEC"]["gap_state"])
+        self.rounds = [{"n": 1, "date": (self.now.date() - timedelta(days=180)).isoformat(), "type": "CEC"}]
+        self.assertEqual(self.build()["streams"]["CEC"]["gap_state"], "dormant")
+        self.week["made_at"] = "2027-01-06T11:00"
+        self.assertEqual(self.build()["streams"]["CEC"]["gap_state"], "dormant")
+        self.meta["last_feed_ok"] = "2027-01-06T11:00"
+        self.assertIsNone(self.build()["streams"]["CEC"]["gap_state"])
+
+    def test_news_feed_coverage_and_policy_phase(self):
+        def feed(entries):
+            return ('<feed xmlns="http://www.w3.org/2005/Atom">' + entries + '</feed>').encode()
+        def item(when, title="Museum visit", link="https://www.canada.ca/example"):
+            return f'<entry><published>{when}</published><title>{title}</title><link href="{link}"/></entry>'
+        recent = item("2027-01-07T16:00:00Z", "Express Entry news")
+        older = item("2027-01-05T16:59:59Z")
+        self.assertTrue(draw_phase.news_signal(feed(recent + older), self.now))
+        result = draw_phase.build(self.rounds, self.week, self.meta, self.score, self.now, news=feed(recent + older))
+        self.assertEqual(result["phase"], "policy_news")
+        self.assertFalse(draw_phase.news_signal(feed(item("2027-01-07T16:00:00Z") + older), self.now))
+        for invalid in [None, b"<broken", feed(""), feed(item("2027-01-07T16:00:00Z")),
+                        feed(older + recent), feed(item("2027-01-07T18:00:00Z")),
+                        feed(item("2027-01-07T16:00:00", "Express Entry")),
+                        feed(item("2027-01-07T16:00:00Z", "Express Entry", ""))]:
+            self.assertIsNone(draw_phase.news_signal(invalid, self.now))
+
+    def test_pool_recency_is_positive_only_and_quiet_requires_proof(self):
+        for asof in ["2027-01-07", "2027-01-06"]:
+            result = draw_phase.build(self.rounds, self.week, self.meta, self.score, self.now,
+                                      pool={"latest": {"asof": asof}})
+            self.assertTrue(result["signals"]["pool_snapshot_new"])
+            self.assertEqual(result["phase"], "policy_news")
+        for asof in ["2027-01-05", "2027-01-08", "bad"]:
+            result = draw_phase.build(self.rounds, self.week, self.meta, self.score, self.now,
+                                      pool={"latest": {"asof": asof}})
+            self.assertIsNone(result["signals"]["pool_snapshot_new"])
+        signals = {"round_today": False, "round_in_last_48h": False, "surprise_last_round": None,
+                   "ircc_news_48h": False, "pool_snapshot_new": False}
+        self.assertEqual(draw_phase.select_phase(signals, {"CEC": 0.49}, {"CEC": 0.49}, True, True, 3), "quiet")
+        signals["pool_snapshot_new"] = None
+        self.assertEqual(draw_phase.select_phase(signals, {"CEC": 0.49}, {"CEC": 0.49}, True, True, 3), "unknown")
+
     def test_stale_missing_future_malformed_and_timezones(self):
         for bad in [None, "2027-01-06T23:59", "2027-01-07T12:01", "bad"]:
             self.meta["last_feed_ok"] = bad
@@ -197,11 +248,52 @@ class PhaseTest(unittest.TestCase):
         path = root / "phase-test-output.json"
         try:
             subprocess.run([sys.executable, str(root / "tools/draw_phase.py"),
-                            "--output", str(path)], cwd=root, check=True)
+                            "--output", str(path), "--no-news"], cwd=root, check=True)
             data = json.loads(path.read_text())
             self.assertEqual(set(data), {"made_at", "phase", "streams", "signals", "sources", "source_status"})
         finally:
             path.unlink(missing_ok=True)
+
+    def test_cli_missing_and_invalid_required_and_optional_sources(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory(dir=root) as directory:
+            data = Path(directory)
+            command = [sys.executable, str(root / "tools/draw_phase.py"), "--data-dir", directory, "--no-news"]
+            missing = subprocess.run(command, cwd=root, capture_output=True, text=True)
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertIn("required", missing.stderr)
+            self.assertIn("rounds.json", missing.stderr)
+            for name in ("rounds", "week", "meta", "pool"):
+                (data / (name + ".json")).write_text((root / "site/data" / (name + ".json")).read_text())
+            (data / "rounds.json").write_text("{broken")
+            broken = subprocess.run(command, cwd=root, capture_output=True, text=True)
+            self.assertNotEqual(broken.returncode, 0)
+            self.assertIn("rounds.json", broken.stderr)
+            (data / "rounds.json").write_text("[]")
+            invalid = subprocess.run(command, cwd=root, capture_output=True, text=True)
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertIn("non-empty", invalid.stderr)
+            (data / "rounds.json").write_text((root / "site/data/rounds.json").read_text())
+            optional = subprocess.run(command, cwd=root, capture_output=True, text=True)
+            self.assertEqual(optional.returncode, 0, optional.stderr)
+            self.assertIn("optional", optional.stderr)
+            self.assertTrue((data / "phase.json").exists())
+
+    def test_invalid_required_source_fields_are_actionable(self):
+        root = Path(__file__).resolve().parents[1]
+        inputs = [json.loads((root / "site/data" / (name + ".json")).read_text())
+                  for name in ("rounds", "week", "meta", "pool")]
+        for index, mutate, message in (
+            (0, lambda value: value[0].update(date="bad"), "rounds.json"),
+            (1, lambda value: value["this_week"].update(expected=[{"type": "CEC", "p_now": "bad"}]), "week.json"),
+            (1, lambda value: value["next_week"]["expected"].append(deepcopy(value["next_week"]["expected"][0])), "duplicate"),
+            (2, lambda value: value.update(fetch_failures="0"), "meta.json"),
+            (3, lambda value: value["latest"].update(asof="2100-01-01"), "pool.json"),
+        ):
+            fixture = deepcopy(inputs)
+            mutate(fixture[index])
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                draw_phase.required_inputs(*fixture, self.now.date())
 
 
 if __name__ == "__main__":

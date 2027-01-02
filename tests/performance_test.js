@@ -152,14 +152,14 @@ for (const options of [
   });
 }
 
-test('timer fallback loads advertising and unconfigured slots do not reserve empty space', async () => {
+test('timer fallback loads advertising and unconfigured slots reserve space', async () => {
   const h = await adsHarness({idle: false});
   h.listeners.get('load')();
   h.frames.shift()();
   h.frames.shift()();
   h.pending[0]();
   assert.equal(h.scripts.length, 1);
-  assert.equal(h.window.DS.adSlot('home'), '');
+  assert.match(h.window.DS.adSlot('home', 'mid'), /class="ad ad-mid".*class="ad-box"/);
   h.window.SITE.adSlots.home = '123';
   assert.match(h.window.DS.adSlot('home'), /class="ad"/);
   assert.doesNotMatch(h.window.DS.adSlot('home'), /wait/);

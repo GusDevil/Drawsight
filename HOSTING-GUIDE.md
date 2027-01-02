@@ -115,9 +115,9 @@ assume a page design or a search ranking will increase traffic.
 
 The checked-in publisher ID is `pub-5928139543583447`; it appears in `site/ads.txt`, the content-page
 account metadata and `SITE.adsenseClient`. These files do not establish account ownership, site approval,
-or whether Google is serving ads. Content pages load the script after the first paint, at browser idle
-or the first interaction, and release paused ad requests only after the location check;
-empty manual slot IDs do not disable account-configured Auto ads.
+or whether Google is serving ads. Reserved manual slots do not require slot IDs. The AdSense loader is
+disabled by default (`SITE.manualAdsReady`); empty slot IDs alone do not disable account-configured Auto ads.
+When enabled, eligible pages load the script after the first paint and location check.
 
 1. In AdSense, verify that this publisher ID belongs to the intended account, the domain is added, and its
    site and ads.txt statuses are accepted. If the ID must change, update all three locations consistently.
@@ -137,9 +137,11 @@ empty manual slot IDs do not disable account-configured Auto ads.
    [CMP requirements](https://support.google.com/adsense/answer/13554116) and
    [ad placement policies](https://support.google.com/adsense/answer/1346295). Avoid invalid or
    incentivised traffic and deceptive placement. Auto ads are configured in the account, so check their
-   actual placements too; code for manual slots alone cannot guarantee placement.
+   actual placements too; code for manual slots alone cannot guarantee placement. Disable Auto ads,
+   including anchor ads, in the account and verify the setting and live placements before setting
+   `SITE.manualAdsReady` to `true`. Keep it false if those settings cannot be verified.
 5. Submit the site for review if needed and check its status in AdSense. Approval is Google's decision.
-   After approval, configure Auto ads or manual slot IDs in `adSlots`; verify the live result.
+   After approval, configure actual manual slot IDs in `adSlots`; verify the live result on desktop and mobile.
 
 ### After approval: block bad immigration ads
 Immigration ads attract unlicensed "consultants". In AdSense > **Brand safety > Content > Blocking controls**:

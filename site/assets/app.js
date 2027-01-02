@@ -10,6 +10,8 @@
     contact: 'contact@expressentrydrawsight.com',   // forwards to your inbox with Cloudflare Email Routing (see HOSTING-GUIDE.md)
     adsenseClient: 'ca-pub-5928139543583447', // Must match the content-page account metadata and ads.txt.
     adSlots: {home: '', forecasts: '', calculator: '', lookback: '', article: ''},
+    // Enable only after confirming Auto Ads (including anchors) are disabled in AdSense.
+    manualAdsReady: false,
     // Follow links, set with tools/set_social.py. An empty address shows no link at all (never a dead or placeholder link).
     social: {telegram: 'https://t.me/DrawSight', facebook: 'https://www.facebook.com/share/1AF4ibUtsg/', instagram: 'https://www.instagram.com/drawsight'},
     // Email signup consent (CASL): must match a version in worker/index.js CONSENT word for word (tests check this).
@@ -345,7 +347,7 @@
       $('#statusbar').innerHTML = statusHtml(m);
     }).catch(() => { $('#statusbar').textContent = T('Could not load the latest data. Refresh the page to try again.'); });
     languages(header);
-    startAds();
+    if (SITE.manualAdsReady && AD_PAGES.has(page)) startAds();
   }
 
   // ---------- language switch, the review notice and the scam line ----------
@@ -382,9 +384,10 @@
   //   EEA, UK, Switzerland: a configured Google-certified consent screen must decide
   // A visitor's own choice ("Ad choices" in the footer) always wins and is remembered on this device.
   const CMP_COUNTRIES = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' '));
+  const AD_PAGES = new Set(['home', 'process-guide', 'programs-guide', 'docs-guide', 'crs-guide', 'cutoff-guide', 'funds-guide']);
   // kind sets the reserved height (CSS .ad-mid, .ad-article) so an empty slot and a filled one take the same room
   function adSlot(name, kind) {
-    if (!SITE.adsenseClient || !SITE.adSlots[name]) return '';
+    if (!SITE.adsenseClient || (!SITE.adSlots[name] && name !== 'home' && name !== 'article')) return '';
     return `<aside class="ad${kind ? ' ad-' + kind : ''}" aria-label="${T('Advertisement')}" data-slot="${esc(name)}"><div class="ad-label">${T('Advertisement')}</div><div class="ad-box"></div></aside>`;
   }
   async function visitorPlace() {
@@ -518,16 +521,6 @@
     } catch (e) {}
   }
   window.DS = {T, LANG, I18N, UP, link, count, simNote, followHtml, signupHtml, SITE, $, $$, esc, data, store, fmtDate, fmtRange, pct, n0, n1, D, addDays, ruler, lineChart, barsChart, adSlot, explainType, pInvited, pInvitedRound, typeName, confLabel, Phi, DAYS, MON, wireTabs, headerHtml, nextCards};
-  // One in-article slot on the long static guides, before their third section. Never on pages with inputs, the scam page
-  // or the readiness checklist; nothing is added until an article slot id is set in SITE.adSlots.
-  const ARTICLE_AD_PAGES = new Set(['process-guide', 'programs-guide', 'docs-guide', 'crs-guide', 'cutoff-guide']);
-  function articleAd() {
-    if (!ARTICLE_AD_PAGES.has(document.body.dataset.page)) return;
-    const main = $('#main'), heads = main ? $$('h2', main) : [];
-    if (heads.length < 4 || $('input, select, textarea, button, form', main)) return;
-    const html = adSlot('article', 'article');
-    if (html) heads[2].insertAdjacentHTML('beforebegin', html);
-  }
   // Dormant monetization flags (data/flags.json). Anything unreadable counts as off. Nothing is built for a flag
   // yet, so a [data-flag] slot is removed unless its flag is on, and an empty slot renders nothing either way.
   async function flags() {
@@ -543,7 +536,6 @@
   document.addEventListener('DOMContentLoaded', () => {
     shell();
     applyFlags();
-    articleAd();
     count('view');
     const fn = window.PAGES && window.PAGES[document.body.dataset.page];
     if (fn) fn().then(() => fillAds()).catch(err => {

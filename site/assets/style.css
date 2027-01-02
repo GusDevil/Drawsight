@@ -329,7 +329,7 @@ input[type=checkbox], input[type=radio] { width: auto; margin-right: 8px; accent
 .ad.ad-mid .ad-box, .ad.ad-mid ins.adsbygoogle { min-height: 90px; }
 @media (max-width: 640px) { .ad.ad-mid .ad-box, .ad.ad-mid ins.adsbygoogle { min-height: 100px; } }
 .ad.ad-article .ad-box, .ad.ad-article ins.adsbygoogle { min-height: 250px; }
-.ad.live .ad-box { border: 0; }
+.ad.live .ad-box { border-color: transparent; }
 
 /* consent */
 .consent { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 640px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; box-shadow: 0 6px 24px rgba(19,35,63,.18); z-index: 40; font-size: 15px; }

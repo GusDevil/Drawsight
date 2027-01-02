@@ -1,114 +1,114 @@
 {
-  "made_at": "2027-01-01T18:28:12-05:00",
-  "phase": "pre_window",
+  "made_at": "2027-01-02T08:24:03-05:00",
+  "phase": "unknown",
   "streams": {
     "Agriculture": {
-      "days_since_last": 1050,
+      "days_since_last": 1051,
       "typical_gap_days": 70.5,
       "gap_state": null,
       "chance_this_week": null,
       "last_round": 285
     },
     "CEC": {
-      "days_since_last": 23,
+      "days_since_last": 24,
       "typical_gap_days": 14,
       "gap_state": null,
       "chance_this_week": null,
       "last_round": 458
     },
     "Education": {
-      "days_since_last": 471,
+      "days_since_last": 472,
       "typical_gap_days": 139,
       "gap_state": null,
       "chance_this_week": null,
       "last_round": 367
     },
     "FST": {
-      "days_since_last": 2339,
+      "days_since_last": 2340,
       "typical_gap_days": 184.5,
       "gap_state": null,
       "chance_this_week": null,
       "last_round": 159
     },
     "FSW": {
-      "days_since_last": 1429,
+      "days_since_last": 1430,
       "typical_gap_days": null,
       "gap_state": null,
       "chance_this_week": null,
       "last_round": 240
     },
     "French": {
-      "days_since_last": 16,
+      "days_since_last": 17,
       "typical_gap_days": 15,
       "gap_state": null,
       "chance_this_week": null,
       "last_round": 460
     },
     "General": {
-      "days_since_last": 983,
+      "days_since_last": 984,
       "typical_gap_days": 13,
       "gap_state": null,
       "chance_this_week": null,
       "last_round": 294
     },
     "Healthcare": {
-      "days_since_last": 119,
+      "days_since_last": 120,
       "typical_gap_days": 57,
       "gap_state": null,
       "chance_this_week": null,
       "last_round": 441
     },
     "Military": {
-      "days_since_last": 18,
+      "days_since_last": 19,
       "typical_gap_days": 144,
       "gap_state": null,
       "chance_this_week": null,
       "last_round": 459
     },
     "PNP": {
-      "days_since_last": 25,
+      "days_since_last": 26,
       "typical_gap_days": 14,
       "gap_state": null,
       "chance_this_week": null,
       "last_round": 457
     },
     "Physicians": {
-      "days_since_last": 120,
+      "days_since_last": 121,
       "typical_gap_days": 98.0,
       "gap_state": null,
       "chance_this_week": null,
       "last_round": 440
     },
     "Researchers": {
-      "days_since_last": 15,
+      "days_since_last": 16,
       "typical_gap_days": null,
       "gap_state": null,
       "chance_this_week": null,
       "last_round": 461
     },
     "STEM": {
-      "days_since_last": 36,
+      "days_since_last": 37,
       "typical_gap_days": 156,
       "gap_state": null,
       "chance_this_week": null,
       "last_round": 456
     },
     "SeniorManagers": {
-      "days_since_last": 107,
+      "days_since_last": 108,
       "typical_gap_days": 97.5,
       "gap_state": null,
       "chance_this_week": null,
       "last_round": 444
     },
     "Trades": {
-      "days_since_last": 92,
+      "days_since_last": 93,
       "typical_gap_days": 189.0,
       "gap_state": null,
       "chance_this_week": null,
       "last_round": 447
     },
     "Transport": {
-      "days_since_last": 65,
+      "days_since_last": 66,
       "typical_gap_days": 87.5,
       "gap_state": null,
       "chance_this_week": null,
@@ -116,28 +116,24 @@
     }
   },
   "signals": {
-    "round_today": false,
-    "round_in_last_48h": false,
+    "round_today": null,
+    "round_in_last_48h": null,
     "surprise_last_round": null,
     "ircc_news_48h": null,
     "pool_snapshot_new": null,
-    "holiday_closed_days": [
-      "2026-12-28",
-      "2026-12-29",
-      "2026-12-30",
-      "2026-12-31",
-      "2027-01-01"
-    ]
+    "holiday_closed_days": null
   },
   "sources": [
     "site/data/rounds.json",
     "site/data/week.json",
     "site/data/meta.json",
-    "site/data/scorecard.json"
+    "site/data/scorecard.json",
+    "site/data/pool.json",
+    "IRCC news feed (tools/policy_watch.py)"
   ],
   "source_status": {
-    "rounds_current": true,
-    "week_current": true,
-    "closed_days_current": true
+    "rounds_current": false,
+    "week_current": false,
+    "closed_days_current": false
   }
 }
