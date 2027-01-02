@@ -2,7 +2,7 @@
   "about": "Story templates (owner's plan, Phase 4, approved Dec 28 2026), read by tools/stories.py. Each template's text posts as it is. [[slot]] marks a claude_slot: Claude (tools/writer.py ask) may write that piece later, within the slot's rules; a fill that fails any check (length, card fit, banned or worry words, a number not in the post's facts, a pronoun, a link) is dropped and the template text posts. {name} fields are filled from content/stories/characters.json, IRCC's rounds (site/data/rounds.json) and DrawSight's scorecard (site/data/scorecard.json). Every number a post can carry comes from those or from the IRCC facts below.",
   "checked": "Dec 29, 2026",
   "label": "Example: not a real person",
-  "independent": "DrawSight is independent: not IRCC, not the Government of Canada, and not immigration advice.",
+  "independent": "An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.",
   "facts": {
     "crs_grid": {"text": "CRS points follow IRCC's Comprehensive Ranking System grid as in force from November 3, 2026.", "source": "ircc_crs_criteria", "checked": "2026-12-29", "page_modified": "2026-11-03"},
     "cat_12_months": {"text": "Healthcare, STEM, trades, education and transport categories: at least 12 months of full-time work (or the same amount part-time) in the past 3 years, in one listed occupation, in Canada or abroad; it doesn't have to be continuous.", "short": "12 months of work in the past 3 years, in a listed job", "source": "ircc_category_selection", "checked": "2026-12-29", "page_modified": "2026-11-18"},

@@ -189,7 +189,7 @@ def key(bp):
     return hashlib.sha256((json.dumps(bp, sort_keys=True) + episode.__doc__ + str(ENGINE)).encode()).hexdigest()[:16]
 
 
-ENGINE = 1
+ENGINE = 2   # Jan 2: the neutral disclaimer under the brand tag and on the end card; older renders must not post
 
 
 def episode_limits():

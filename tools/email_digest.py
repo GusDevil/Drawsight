@@ -39,10 +39,10 @@ def digest(rounds, today):
     intro = 'IRCC confirmed these rounds in the last 7 days:' if lines else 'IRCC has not confirmed a new round in the last 7 days.'
     text = '\n'.join([intro, *[f'- {line}' for line in lines], '',
                       f"This week's forecasts, with ranges and chances: {HOME}forecasts", f'Official results: {IRCC_ROUNDS}', '',
-                      'DrawSight is independent: not IRCC or the Government of Canada, and not immigration advice.', ''])
+                      'An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.', ''])
     body = (f'<p>{html.escape(intro)}</p>' + (f'<ul>{"".join(f"<li>{html.escape(line)}</li>" for line in lines)}</ul>' if lines else '') +
             f'<p><a href="{HOME}forecasts">This week\'s forecasts, with ranges and chances</a> · <a href="{IRCC_ROUNDS}">Official IRCC results</a></p>'
-            '<p style="color:#505E70;font-size:13px">DrawSight is independent: not IRCC or the Government of Canada, and not immigration advice.</p>')
+            '<p style="color:#505E70;font-size:13px">An educational forecast, not a guarantee. Not immigration advice. Not affiliated with IRCC or the Government of Canada.</p>')
     return subject, body, text
 
 

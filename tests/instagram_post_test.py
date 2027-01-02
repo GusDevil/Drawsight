@@ -16,7 +16,7 @@ class Captions(unittest.TestCase):
             out = ig.ig_caption(caption)
             self.assertNotIn('first comment', out)
             self.assertIn('link in bio', out)
-            self.assertIn('not immigration advice', out)
+            self.assertIn('not immigration advice', out.lower())
             self.assertLessEqual(out.count('#'), 5)
 
 

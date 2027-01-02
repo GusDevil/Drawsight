@@ -31,7 +31,7 @@ class Scripts(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         for s in relatable.scripts():
             c = relatable.caption(s)
-            self.assertIn('IRCC', c); self.assertIn('not immigration advice', c)
+            self.assertIn('IRCC', c); self.assertIn('not immigration advice', c.lower())
             self.assertTrue(relatable.tag(s).startswith(('Video: Pool moment: ', 'Video: Behind the forecast: ')))
 
     def test_nothing_planned_without_motion_reels(self):

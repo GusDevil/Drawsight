@@ -18,7 +18,7 @@ class Text(unittest.TestCase):
             text = th.thread_text(c, LINK)
             self.assertLessEqual(len(text), 500, c[:40])
             self.assertTrue(text.startswith(c.split('\n')[0]))
-            self.assertIn(LINK, text); self.assertIn('not immigration advice', text)
+            self.assertIn(LINK, text); self.assertIn('not immigration advice', text.lower())
             self.assertLessEqual(text.count('https://'), 5)
 
 

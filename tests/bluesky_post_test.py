@@ -16,7 +16,7 @@ class Text(unittest.TestCase):
             text, (a, b) = bs.post_text(tag, LINK)
             self.assertLessEqual(len(text), 300)
             self.assertEqual(text.encode()[a:b].decode(), LINK)
-            self.assertIn('not immigration advice', text)
+            self.assertIn('not immigration advice', text.lower())
 
     def test_record_carries_alt_caption_and_link(self):
         rec = bs.record('Title', 'Title\nfull caption', LINK, {'ref': 'blob'}, datetime(2026, 12, 29, 14, tzinfo=timezone.utc))

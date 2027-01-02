@@ -109,7 +109,7 @@ class QueueContent(unittest.TestCase):
         for it in QUEUE:
             self.assertTrue(it['caption'].startswith(it['tag'] + '\n'), it['tag'])   # the tag is how repeats are prevented
             advice, comment, gone = LANG_LINES[it.get('lang', 'en')]   # French and Spanish posts carry the same lines in their language
-            self.assertIn(advice, it['caption'], it['tag'])
+            self.assertIn(advice, it['caption'].lower(), it['tag'])
             self.assertIn(comment, it['caption'], it['tag'])
             self.assertNotIn(gone, ig_caption(it['caption']), it['tag'])
             if it.get('lang'): self.assertTrue(it.get('source_line'), it['tag'])   # the card footer in the post's language
@@ -181,7 +181,7 @@ class NewsPosts(unittest.TestCase):
         self.assertEqual([p[0] for p in posts], ['IRCC update: Canada announces 2027 Express Entry categories'])
         tag, caption, card, link = posts[0]
         self.assertEqual(link, 'https://www.canada.ca/en/news/a.html')
-        self.assertIn('not immigration advice', caption)
+        self.assertIn('not immigration advice', caption.lower())
         self.assertNotIn('first comment', ig_caption(caption))
         self.assertTrue(card().startswith(b'\x89PNG'))
 
