@@ -219,9 +219,10 @@ def main():
             cards = card()
             if isinstance(cards, dict):
                 safe = ig_safe(cards['video'])   # encoded once, for the Reel and the Story
-                media = publish_reel(ig, token, safe, ig_caption(voiced(caption, cards)), smaller=lambda v=cards['video']: ig_safe(v, crf=28, maxrate='2500k'))
+                reel = publish_reel(ig, token, safe,   # not `media`: that list feeds the comment answers below
+                                      ig_caption(voiced(caption, cards)), smaller=lambda v=cards['video']: ig_safe(v, crf=28, maxrate='2500k'))
                 if motion_reel.LAST_FR:   # owner, 2026-12-29: French for Instagram without crowding the video; the Reel and caption stay English
-                    try: graph('POST', f'{media}/comments', token, message=motion_reel.LAST_FR[:2200])
+                    try: graph('POST', f'{reel}/comments', token, message=motion_reel.LAST_FR[:2200])
                     except (RuntimeError, ValueError) as e: print('French comment not posted:', e)
                 from reels import save_pack; save_pack(tag, caption, cards['video'])
                 try: publish_video_story(ig, token, safe); print('Video Story posted:', tag)

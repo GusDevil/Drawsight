@@ -175,5 +175,25 @@ class ReelRetry(unittest.TestCase):
         rup.assert_not_called(); self.assertTrue(host.call_args[0][1].endswith('.mp4'))
         self.assertEqual(sent[0][2]['video_url'], 'https://x.test/cards/reel-1.mp4'); self.assertNotIn('upload_type', sent[0][2])
 
+
+class MainAfterAReel(unittest.TestCase):
+    def test_comment_answers_get_the_media_list_after_a_reel_posts(self):
+        """Jan 1: a posted Reel's id overwrote `media`, so answering comments crashed and turned the run red."""
+        seen = {}
+        listing = [{'id': 'm1', 'caption': 'old', 'timestamp': '2027-01-01T12:00:00+0000', 'media_product_type': 'REELS'}]
+        def graph(m, path, tok, **k):
+            if path == 'ig/media': return {'data': listing}
+            return {'username': 'drawsight'}
+        env = {'FB_PAGE_ID': 'p', 'FB_PAGE_TOKEN': 't', **{v: 'x' for v in ig.OIDC_VARS}}
+        with mock.patch.dict(ig.os.environ, env), mock.patch.object(ig.sys, 'argv', ['instagram_post.py']), \
+             mock.patch.object(ig, 'ig_account', return_value='ig'), mock.patch.object(ig, 'graph', graph), \
+             mock.patch.object(ig, 'plan', return_value=[('Video: X', 'cap', lambda: {'video': b'v'}, '')]), \
+             mock.patch.object(ig, 'ig_safe', return_value=b'v'), mock.patch.object(ig, 'publish_reel', return_value='reel1'), \
+             mock.patch.object(ig, 'publish_video_story', return_value='s1'), mock.patch.object(ig, 'after_post'), \
+             mock.patch('reels.save_pack'), \
+             mock.patch.object(ig, 'answer_ig_comments', side_effect=lambda i, t, u, media, now: seen.setdefault('media', media)):
+            self.assertEqual(ig.main(), 0)
+        self.assertEqual(seen['media'], listing)
+
 if __name__ == '__main__':
     unittest.main()

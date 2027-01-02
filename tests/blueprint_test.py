@@ -118,6 +118,20 @@ class ScheduledBlueprints(unittest.TestCase):
             self.assertTrue(episodes.reserved(datetime(2027, 1, 5, 9, 30)), 'other content must not fill an unapproved day')
             self.assertFalse(episodes.reserved(datetime(2027, 1, 6, 9, 30)))
 
+    def test_an_approved_row_waits_while_its_source_is_held(self):
+        import episodes, policy_watch, gates
+        from datetime import datetime
+        rows = [{'date': '2027-01-05', 'hour': 9, 'blueprint': 'content/scheduled/jan05-0900.json', 'approved': True}]
+        real = Path.read_text
+        fake = lambda self, *a, **k: json.dumps(rows) if self.name == 'schedule.json' else real(self, *a, **k)
+        now = datetime(2027, 1, 5, 9, 30)
+        with mock.patch.object(Path, 'read_text', fake), mock.patch('facebook_post.post_log', lambda platform: {}), \
+             mock.patch.object(gates, 'store', lambda data=None: {}):
+            with mock.patch.object(policy_watch, 'held', lambda sources: 'waiting for re-verification of: ircc_express_entry_changes'):
+                self.assertEqual(episodes.posts('site', '', [], now), [])
+            with mock.patch.object(policy_watch, 'held', lambda sources: ''):
+                self.assertEqual(len(episodes.posts('site', '', [], now)), 1)
+
     def test_dec31_blueprints_pass_the_checks_inside_their_zones(self):
         known = set(json.loads((ROOT / 'content/facts.json').read_text()))
         for f in sorted((ROOT / 'content/scheduled').glob('dec31-*.json')):
