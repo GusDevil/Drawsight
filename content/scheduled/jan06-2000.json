@@ -75,14 +75,9 @@
    "note": "IRCC's CRS criteria",
    "lines": [
     {
-     "say": "Three years of skilled work abroad | earns twenty-five points | with level seven or higher in every skill,",
-     "pause": 0.2,
-     "show": "3 years of skilled work abroad | earns 25 points | with level 7 or higher in every skill,"
-    },
-    {
-     "say": "and fifty with level nine.",
-     "pause": 0.35,
-     "show": "and 50 with level 9."
+     "say": "Three years of skilled work abroad | earns twenty-five points | with level seven or higher in every skill, | and fifty with level nine in every skill.",
+     "show": "3 years of skilled work abroad | earns 25 points | with level 7 or higher in every skill, | and 50 with level 9 in every skill.",
+     "pause": 0.35
     }
    ]
   },

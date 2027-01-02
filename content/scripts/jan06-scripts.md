@@ -53,8 +53,7 @@ The same scripts as the reviewed v2 draft, tightened so each fits its time slot.
 - There are up to 100 points most people never count.
 - They're called skill transferability points. They reward strong language with education or work abroad.
 - Each combination can add up to 50 points, and the total stops at 100.
-- 3 years of skilled work abroad earns 25 points with level 7 or higher in every skill,
-- and 50 with level 9.
+- 3 years of skilled work abroad earns 25 points with level 7 or higher in every skill, and 50 with level 9 in every skill.
 - A master's degree follows the same rule: 25 or 50 points, depending on your language level.
 - That's why level 9 in all four skills is worth far more than it looks.
 - Ask: Have you counted your transferability points?
