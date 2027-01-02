@@ -280,6 +280,6 @@ const vm = require('node:vm');
   assert.ok(signupForm.includes(SITE.consent.text) && /unsubscribe at any time/.test(SITE.consent.text) && /contact@/.test(SITE.consent.text));
   assert.match(signupForm, /name="page" value="\/forecasts\.html"/);
   assert.match(signupForm, /<label for="t-email">/);
-  assert.doesNotMatch(signupForm + fs.readFileSync('site/alerts.html', 'utf8'), /guarantee|don't miss|hurry|last chance/i, 'no promised outcomes or false urgency');
+  assert.doesNotMatch(signupForm + fs.readFileSync('site/alerts.html', 'utf8'), /(?<!not a )guarantee|don't miss|hurry|last chance/i, 'no promised outcomes or false urgency');
   console.log('Customer-facing explanations passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });

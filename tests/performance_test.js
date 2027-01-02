@@ -65,7 +65,7 @@ test('prerender contains real first-screen content and uses the public Worker fi
     assert.match(html, /id="home-live"/);
     assert.equal((forecastPage.match(/id="site-header"/g) || []).length, 1);
     assert.match(forecastPage, /href="forecasts.html" aria-current="page"/);
-    assert.match(forecastPage, /Independent\. Not IRCC or the Government of Canada/);
+    assert.match(forecastPage, /Not immigration advice\. Not affiliated with IRCC or the Government of Canada/);
     assert.doesNotMatch(forecastPage, /PRIVATE_REVIEW_SENTINEL/);
     assert.throws(() => replaceSection('no markers', 'HOME_INTRO', intro), /marker pair/);
   } finally {
