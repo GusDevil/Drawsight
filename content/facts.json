@@ -383,6 +383,15 @@
   "sources": [
    "ircc_crs_criteria"
   ],
-  "says": "Skill transferability: maximum 100 points; each combination up to 50. Foreign work experience with first official language: 1 or 2 years of foreign work gives 13 (CLB 7 or more in all four abilities, one or more under CLB 9) or 25 (CLB 9 or more in all four); 3 years or more gives 25 or 50. Education with language: two or more credentials with one of 3 years, a master's or a doctorate gives 25 (CLB 7 or more in all four, one or more under 9) or 50 (CLB 9 or more in all four)."
+  "says": "Skill transferability: maximum 100 points; each combination up to 50. Foreign work experience with first official language: 1 or 2 years of foreign work gives 13 (CLB 7 or more in all four abilities, one or more under CLB 9) or 25 (CLB 9 or more in all four); 3 years or more gives 25 or 50. Education with first official language: two or more post-secondary credentials with at least one from a program of 3 years or more, or a master's, entry-to-practice professional degree or doctorate, gives 25 (CLB 7 or more in all four, one or more under 9) or 50 (CLB 9 or more in all four)."
+ },
+ "ielts_one_skill": {
+  "says": "\"We don't accept IELTS One Skill Retake for Express Entry.\" Accepted English tests: CELPIP (General), IELTS (General Training), PTE Core; French: TEF Canada, TCF Canada.",
+  "page": "Express Entry: language test results",
+  "modified": "2026-10-16",
+  "checked": "2027-01-02",
+  "sources": [
+   "ircc_language_tests"
+  ]
  }
 }

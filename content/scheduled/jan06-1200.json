@@ -1,6 +1,6 @@
 {
- "id": "jan06-ines-listening",
- "title": "Ines retook one part of her test",
+ "id": "jan06-ines-new-test",
+ "title": "Ines booked a full new test",
  "mood": "calm",
  "format": "story",
  "zone_s": 45,
@@ -10,21 +10,20 @@
    "kind": "hook",
    "setting": "kitchen",
    "words": [
-    "One",
-    "skill.",
     "Eight",
+    "hidden",
     "points."
    ],
    "gold": [
-    3
+    1
    ],
    "big": "+8",
    "prop": "none",
    "lines": [
     {
-     "say": "One skill up one level. | Eight more points.",
+     "say": "Ines found eight extra points | hiding in one skill.",
      "pause": 0.4,
-     "show": "One skill up one level. | 8 more points."
+     "show": "Ines found 8 extra points | hiding in one skill."
     }
    ]
   },
@@ -39,41 +38,29 @@
    "pin_pose": "wave",
    "lines": [
     {
-     "say": "Meet Ines. | She's single, with C L B eight in listening | and C L B nine in everything else.",
-     "pause": 0.3,
-     "show": "Meet Ines. | She's single, with CLB 8 in listening | and CLB 9 in everything else."
+     "say": "Ines is single | and in the Express Entry pool.",
+     "pause": 0.3
+    },
+    {
+     "say": "The English test shows level nine | in reading, writing and speaking, | but level eight in listening.",
+     "pause": 0.35,
+     "show": "The English test shows level 9 | in reading, writing and speaking, | but level 8 in listening."
     }
    ]
   },
   {
    "id": "s3",
-   "kind": "chalk",
-   "title": "Points per ability, single",
-   "rows": [
-    {
-     "n": "17",
-     "why": "CLB 7"
-    },
-    {
-     "n": "23",
-     "why": "CLB 8"
-    },
-    {
-     "n": "31",
-     "why": "CLB 9"
-    },
-    {
-     "n": "34",
-     "why": "CLB 10 or more"
-    }
-   ],
-   "total": "",
-   "note": "Each of the four abilities counts",
+   "kind": "quote",
+   "quote": "We don't accept IELTS One Skill Retake for Express Entry.",
+   "source": "IRCC, language test results",
    "lines": [
     {
-     "say": "IRCC scores each ability on its own. | C L B eight is worth twenty-three points. | C L B nine, thirty-one.",
-     "pause": 0.3,
-     "show": "IRCC scores each ability on its own. | CLB 8 is worth 23 points. | CLB 9, 31."
+     "say": "Ines wanted to retake only listening. | But IRCC does not accept | the IELTS One Skill Retake for Express Entry.",
+     "pause": 0.3
+    },
+    {
+     "say": "So Ines booked a full new test.",
+     "pause": 0.35
     }
    ]
   },
@@ -81,8 +68,8 @@
    "id": "s4",
    "kind": "reset",
    "words": [
-    "Just",
-    "listening."
+    "Every",
+    "day."
    ],
    "gold": [
     1
@@ -90,14 +77,37 @@
    "tone": "spot",
    "lines": [
     {
-     "say": "So moving listening from eight to nine | adds eight points on its own.",
-     "pause": 0.5,
-     "show": "So moving listening from 8 to 9 | adds 8 points on its own."
+     "say": "Ines practised listening every day.",
+     "pause": 0.5
     }
    ]
   },
   {
    "id": "s5",
+   "kind": "chalk",
+   "title": "Listening points, single",
+   "rows": [
+    {
+     "n": "23",
+     "why": "Level 8"
+    },
+    {
+     "n": "31",
+     "why": "Level 9"
+    }
+   ],
+   "total": "",
+   "note": "Points for one skill",
+   "lines": [
+    {
+     "say": "Listening came back at level nine. | That one skill rose | from twenty-three points to thirty-one.",
+     "pause": 0.35,
+     "show": "Listening came back at level 9. | That one skill rose | from 23 points to 31."
+    }
+   ]
+  },
+  {
+   "id": "s6",
    "kind": "character",
    "setting": "kitchen",
    "cast": "ines",
@@ -107,25 +117,29 @@
    "pin_pose": "up",
    "lines": [
     {
-     "say": "With C L B nine in all four, | her skill transferability points can rise too. | She books a new test.",
-     "pause": 0.3,
-     "show": "With CLB 9 in all four, | her skill transferability points can rise too. | She books a new test."
+     "say": "Level nine in all four | may also add skill transferability points.",
+     "pause": 0.35,
+     "show": "Level 9 in all four | may also add skill transferability points."
     }
    ]
   }
  ],
  "ask": {
-  "text": "Which skill is your lowest?",
-  "say": "Which skill is your lowest? | Tell us below."
+  "text": "Which of your four skills is the lowest?",
+  "say": "Which of your four skills is the lowest?"
  },
  "follow": {
-  "text": "Follow for the points most people overlook.",
-  "say": "Follow for the points | most people overlook."
+  "text": "Follow for more ways to raise your score.",
+  "say": "Follow for more ways | to raise your score."
  },
- "caption": "One language skill up one level: 8 more points for Ines.\nHow CRS scores each ability on its own, under IRCC's CRS criteria. Ines is an example.",
+ "caption": "Ines found 8 extra points hiding in one skill.\nIRCC doesn't accept the IELTS One Skill Retake for Express Entry, so Ines booked a full new test. Ines is an example.",
  "facts": [
   {
-   "claim": "Per-ability points CLB 7/8/9/10",
+   "claim": "One Skill Retake not accepted",
+   "fact_id": "ielts_one_skill"
+  },
+  {
+   "claim": "Level 8 23, level 9 31 per skill",
    "fact_id": "crs_first_language"
   },
   {

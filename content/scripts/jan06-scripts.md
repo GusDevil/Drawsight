@@ -1,67 +1,76 @@
-# DrawSight scripts for Jan 6, 2027 (waiting for Ian's yes)
+# DrawSight scripts for Jan 6, 2027: v2, trimmed to fit each time slot (waiting for Ian's yes)
 
-## 9 AM: Your education: up to 150 points (howto, zone 35 s)
+The same scripts as the reviewed v2 draft, tightened so each fits its time slot. The points, facts and examples are unchanged. Numbers appear on screen; the lines below are what the voice says.
 
-- Your education alone can be worth up to 150 points.
-- For a single applicant, high school is worth 30. A bachelor's or 3-year program, 120.
-- A master's, 135. A doctorate, 150.
-- Two or more credentials, one of them 3 years or longer, earn 128.
-- Studied outside Canada? You'll need an educational credential assessment. With a spouse, the top is 140.
-- Ask: What is your highest credential?
-- Follow: Follow to see where your points come from.
-- Sources: crs_education, language_ecas (canada.ca, checked Jan 1, 2027)
+## 9 AM: Your highest degree: up to 150 points (howto, zone 35 s)
 
-## 12 PM: Ines retook one part of her test (story, zone 45 s)
+- Your highest degree can be worth up to 150 points.
+- A bachelor's degree earns 120 points for a single applicant. A doctorate earns the most, at 150.
+- Two credentials earn 128 points, as long as one of them took 3 years or more.
+- If you studied outside Canada, your profile needs an educational credential assessment that is less than 5 years old.
+- Ask: Which credential is on your profile?
+- Follow: Follow for each part of your score, explained.
+- Sources: crs_education, language_ecas (canada.ca)
 
-- One skill up one level. 8 more points.
-- Meet Ines. She's single, with CLB 8 in listening and CLB 9 in everything else.
-- IRCC scores each ability on its own. CLB 8 is worth 23 points. CLB 9, 31.
-- So moving listening from 8 to 9 adds 8 points on its own.
-- With CLB 9 in all four, her skill transferability points can rise too. She books a new test.
-- Ask: Which skill is your lowest?
-- Follow: Follow for the points most people overlook.
-- Sources: crs_first_language, crs_transferability (canada.ca, checked Jan 1, 2027)
+## 12 PM: Ines booked a full new test (story, zone 45 s)
 
-## 1 PM: Language: up to 136 points (data, zone 35 s)
+- Ines found 8 extra points hiding in one skill.
+- Ines is single and in the Express Entry pool.
+- The English test shows level 9 in reading, writing and speaking, but level 8 in listening.
+- Ines wanted to retake only listening. But IRCC does not accept the IELTS One Skill Retake for Express Entry.
+- So Ines booked a full new test.
+- Ines practised listening every day.
+- Listening came back at level 9. That one skill rose from 23 points to 31.
+- Level 9 in all four may also add skill transferability points.
+- Ask: Which of your four skills is the lowest?
+- Follow: Follow for more ways to raise your score.
+- Sources: crs_first_language, crs_transferability, ielts_one_skill (canada.ca)
 
-- Your first language test can be worth 136 points.
-- Each of the four abilities is scored on its own. At level 7, 17 points. At level 8, 23.
-- At level 9, 31. At 10 or more, 34.
-- The biggest jumps are from 7 to 8, and from 8 to 9, and they count four times over.
-- With a spouse, the top is 128.
-- Ask: What level did you get in listening?
-- Follow: Follow to see where your points come from.
-- Sources: crs_first_language (canada.ca, checked Jan 1, 2027)
+## 1 PM: Where your language points jump (data, zone 35 s)
 
-## 6 PM: Applying with a spouse: up to 40 points (howto, zone 35 s)
+- Your language test can earn up to 136 points.
+- Each of your four skills is scored separately.
+- The biggest jumps come at level 7 and 9. One skill from 6 to 7 adds 8 points, and so does 8 to 9.
+- Raise all four from 8 to 9, and that's 32 more points.
+- At level 8? Level 9 is worth training for.
+- Ask: Which skill would you retest first?
+- Follow: Follow to see how every point counts.
+- Sources: crs_first_language (canada.ca)
 
-- Applying with a spouse? Their profile can add up to 40 points.
-- Your spouse's education adds up to 10. Their language test, up to 20. Their Canadian work, up to 10.
-- With a spouse, your own points use IRCC's lower with-spouse column, so plan with both numbers.
-- Age 20 to 29: 110 single, 100 with a spouse. A doctorate: 150 or 140.
-- Ask: Are you applying with a spouse?
-- Follow: Follow to see where your points come from.
-- Sources: crs_age, crs_education, crs_first_language, crs_spouse_factors (canada.ca, checked Jan 1, 2027)
+## 6 PM: Applying with a spouse (howto, zone 35 s)
 
-## 8 PM: Skill transferability: the hidden 100 (data, zone 45 s)
+- Applying with your spouse changes how your score is counted.
+- Your spouse can add up to 40 points, but your own points count a little less.
+- Their language test can add up to 20 points, and their education and Canadian work up to 10 each.
+- At 29, your age points drop from 110 to 100.
+- So have your spouse take a language test. It can win back much of that difference.
+- Ask: Is your spouse's test on your profile?
+- Follow: Follow for plain answers for couples.
+- Sources: crs_age, crs_spouse_factors (canada.ca)
 
-- There are up to 100 points most people never look at.
-- IRCC calls them skill transferability points. They reward strong language combined with your education or your work abroad.
-- Each pair is worth up to 50. The total stops at 100.
-- The key number is CLB 9 in all four abilities.
-- 3 or more years of work abroad: 25 points with CLB 7 or more in all four abilities. 50 with CLB 9 in all four.
-- Ask: Did you count your transferability points?
-- Follow: Follow for the points most people overlook.
-- Sources: crs_transferability (canada.ca, checked Jan 1, 2027)
+## 8 PM: The 100 points most people never count (data, zone 45 s)
 
-## 9 PM: Jo's three years abroad (story, zone 60 s)
+- There are up to 100 points most people never count.
+- They're called skill transferability points. They reward strong language with education or work abroad.
+- Each combination can add up to 50 points, and the total stops at 100.
+- 3 years of skilled work abroad earns 25 points with level 7 or higher in every skill,
+- and 50 with level 9.
+- A master's degree follows the same rule: 25 or 50 points, depending on your language level.
+- That's why level 9 in all four skills is worth far more than it looks.
+- Ask: Have you counted your transferability points?
+- Follow: Follow for the points people miss.
+- Sources: crs_transferability (canada.ca)
 
-- 3 years of work abroad can be worth 50 points.
-- Meet Jo. Single, 3 years of skilled work outside Canada, and CLB 8 in all four abilities in English, Jo's first official language.
-- Under skill transferability, Jo's work abroad with CLB 8 earns 25 points.
-- With CLB 9 in all four, that same work earns 50.
-- And each ability itself rises too, from 23 to 31 points. So Jo starts practising for a new test.
-- Ask: How many years have you worked abroad?
-- Follow: Follow for the points most people overlook.
-- Sources: crs_first_language, crs_transferability (canada.ca, checked Jan 1, 2027)
+## 9 PM: Jo almost enrolled in another diploma (story, zone 60 s)
+
+- Jo almost enrolled in another diploma, then checked the points grid.
+- Jo is single, with 3 years of skilled work outside Canada and level 8 in all four English skills.
+- Another diploma would take a year of study. So before enrolling, Jo checked what a better English score would do.
+- Jo's work abroad already earned 25 skill transferability points. At level 9 in every skill, that same work earns 50.
+- Each skill would also rise from 23 points to 31.
+- So Jo spent 3 months preparing and booked a new test.
+- The results came back at level 9 in all four skills. For Jo, those two changes added 57 points, without a single new course.
+- Ask: A new test or a new course first?
+- Follow: Follow for more real choices, worked through step by step.
+- Sources: crs_first_language, crs_transferability (canada.ca)
 

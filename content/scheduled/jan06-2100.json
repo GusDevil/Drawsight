@@ -1,6 +1,6 @@
 {
- "id": "jan06-jo-work-abroad",
- "title": "Jo's three years abroad",
+ "id": "jan06-jo-new-test",
+ "title": "Jo almost enrolled in another diploma",
  "mood": "building",
  "format": "story",
  "zone_s": 60,
@@ -10,20 +10,18 @@
    "kind": "hook",
    "setting": "office",
    "words": [
-    "Three",
-    "years",
-    "abroad."
+    "Another",
+    "diploma?"
    ],
    "gold": [
-    2
+    1
    ],
-   "big": "+50",
+   "big": "+57",
    "prop": "none",
    "lines": [
     {
-     "say": "Three years of work abroad | can be worth fifty points.",
-     "pause": 0.4,
-     "show": "3 years of work abroad | can be worth 50 points."
+     "say": "Jo almost enrolled in another diploma, | then checked the points grid.",
+     "pause": 0.4
     }
    ]
   },
@@ -38,58 +36,79 @@
    "pin_pose": "wave",
    "lines": [
     {
-     "say": "Meet Jo. | Single, three years of skilled work outside Canada, | and C L B eight in all four abilities | in English, Jo's first official language.",
-     "show": "Meet Jo. | Single, 3 years of skilled work outside Canada, | and CLB 8 in all four abilities | in English, Jo's first official language.",
-     "pause": 0.3
+     "say": "Jo is single, | with three years of skilled work outside Canada | and level eight in all four English skills.",
+     "pause": 0.35,
+     "show": "Jo is single, | with 3 years of skilled work outside Canada | and level 8 in all four English skills."
     }
    ]
   },
   {
    "id": "s3",
+   "kind": "fork",
+   "left": {
+    "title": "Another diploma",
+    "lines": [
+     "A year of study"
+    ]
+   },
+   "right": {
+    "title": "A new English test",
+    "lines": [
+     "Level 9 in all four"
+    ]
+   },
+   "lines": [
+    {
+     "say": "Another diploma would take a year of study. | So before enrolling, Jo checked | what a better English score would do.",
+     "pause": 0.35
+    }
+   ]
+  },
+  {
+   "id": "s4",
    "kind": "chalk",
-   "title": "Foreign work + language",
+   "title": "Work abroad + language",
    "rows": [
     {
      "n": "25",
-     "why": "CLB 7+ in all four"
+     "why": "Level 7 or 8 in all four"
     },
     {
      "n": "50",
-     "why": "CLB 9+ in all four"
+     "why": "Level 9 in all four"
     }
    ],
    "total": "",
    "note": "IRCC's CRS criteria",
    "lines": [
     {
-     "say": "Under skill transferability, | Jo's work abroad with C L B eight | earns twenty-five points.",
-     "pause": 0.3,
-     "show": "Under skill transferability, | Jo's work abroad with CLB 8 | earns 25 points."
-    }
-   ]
-  },
-  {
-   "id": "s4",
-   "kind": "reset",
-   "words": [
-    "At",
-    "CLB",
-    "9?"
-   ],
-   "gold": [
-    2
-   ],
-   "tone": "spot",
-   "lines": [
-    {
-     "say": "With C L B nine in all four, | that same work earns fifty.",
-     "pause": 0.5,
-     "show": "With CLB 9 in all four, | that same work earns 50."
+     "say": "Jo's work abroad already earned | twenty-five skill transferability points. | At level nine in every skill, | that same work earns fifty.",
+     "pause": 0.35,
+     "show": "Jo's work abroad already earned | 25 skill transferability points. | At level 9 in every skill, | that same work earns 50."
     }
    ]
   },
   {
    "id": "s5",
+   "kind": "reset",
+   "words": [
+    "And",
+    "more."
+   ],
+   "gold": [
+    1
+   ],
+   "tone": "spot",
+   "lines": [
+    {
+     "say": "Each skill would also rise | from twenty-three points to thirty-one.",
+     "pause": 0.5,
+     "show": "Each skill would also rise | from 23 points to 31."
+    }
+   ]
+  },
+  {
+   "id": "s6",
    "kind": "character",
    "setting": "office",
    "cast": "jo",
@@ -99,29 +118,34 @@
    "pin_pose": "up",
    "lines": [
     {
-     "say": "And each ability itself rises too, | from twenty-three to thirty-one points. | So Jo starts practising for a new test.",
-     "pause": 0.3,
-     "show": "And each ability itself rises too, | from 23 to 31 points. | So Jo starts practising for a new test."
+     "say": "So Jo spent three months preparing | and booked a new test.",
+     "pause": 0.35,
+     "show": "So Jo spent 3 months preparing | and booked a new test."
+    },
+    {
+     "say": "The results came back at level nine | in all four skills. | For Jo, those two changes added fifty-seven points, | without a single new course.",
+     "pause": 0.35,
+     "show": "The results came back at level 9 | in all four skills. | For Jo, those two changes added 57 points, | without a single new course."
     }
    ]
   }
  ],
  "ask": {
-  "text": "How many years have you worked abroad?",
-  "say": "How many years have you worked abroad?"
+  "text": "A new test or a new course first?",
+  "say": "A new test or a new course first?"
  },
  "follow": {
-  "text": "Follow for the points most people overlook.",
-  "say": "Follow for the points | most people overlook."
+  "text": "Follow for more real choices, worked through step by step.",
+  "say": "Follow for more real choices, | worked through step by step."
  },
- "caption": "Three years of work abroad can be worth 50 CRS points.\nHow foreign work and language combine under skill transferability, under IRCC's CRS criteria. Jo is an example.",
+ "caption": "Jo almost enrolled in another diploma, then checked the points grid.\nLevel 9 in all four English skills added 57 CRS points for Jo, under IRCC's CRS criteria. Jo is an example.",
  "facts": [
   {
-   "claim": "Foreign work 3+ years with language 25/50",
+   "claim": "Work abroad + language 25/50",
    "fact_id": "crs_transferability"
   },
   {
-   "claim": "CLB 8 23, CLB 9 31",
+   "claim": "Level 8 23, level 9 31",
    "fact_id": "crs_first_language"
   }
  ],

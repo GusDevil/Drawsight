@@ -1,6 +1,6 @@
 {
  "id": "jan06-language-points",
- "title": "Language: up to 136 points",
+ "title": "Where your language points jump",
  "mood": "building",
  "format": "data",
  "zone_s": 35,
@@ -10,10 +10,9 @@
    "kind": "hook",
    "setting": "classroom",
    "words": [
-    "Four",
-    "skills.",
-    "136",
-    "points."
+    "Up",
+    "to",
+    "136."
    ],
    "gold": [
     2
@@ -22,9 +21,9 @@
    "prop": "none",
    "lines": [
     {
-     "say": "Your first language test | can be worth one hundred thirty-six points.",
-     "show": "Your first language test | can be worth 136 points.",
-     "pause": 0.4
+     "say": "Your language test | can earn up to one hundred thirty-six points.",
+     "pause": 0.4,
+     "show": "Your language test | can earn up to 136 points."
     }
    ]
   },
@@ -33,32 +32,31 @@
    "kind": "burst",
    "items": [
     {
+     "title": "Level 6",
+     "line": "9 per skill"
+    },
+    {
      "title": "Level 7",
-     "line": "17 per ability"
+     "line": "17 per skill"
     },
     {
      "title": "Level 8",
-     "line": "23 per ability"
+     "line": "23 per skill"
     },
     {
      "title": "Level 9",
-     "line": "31 per ability"
-    },
-    {
-     "title": "Level 10+",
-     "line": "34 per ability"
+     "line": "31 per skill"
     }
    ],
    "lines": [
     {
-     "say": "Each of the four abilities | is scored on its own. | At level seven, seventeen points. | At level eight, twenty-three.",
-     "pause": 0.6,
-     "show": "Each of the four abilities | is scored on its own. | At level 7, 17 points. | At level 8, 23."
+     "say": "Each of your four skills is scored separately.",
+     "pause": 0.4
     },
     {
-     "say": "At level nine, thirty-one. | At ten or more, thirty-four.",
-     "pause": 0.6,
-     "show": "At level 9, 31. | At 10 or more, 34."
+     "say": "The biggest jumps come | at level seven and nine. | One skill from six to seven | adds eight points, | and so does eight to nine.",
+     "pause": 0.4,
+     "show": "The biggest jumps come | at level 7 and 9. | One skill from 6 to 7 | adds 8 points, | and so does 8 to 9."
     }
    ]
   },
@@ -66,48 +64,52 @@
    "id": "s3",
    "kind": "reset",
    "words": [
-    "The",
-    "big",
-    "jump."
+    "All",
+    "four?"
    ],
    "gold": [
-    2
+    1
    ],
    "tone": "spot",
    "lines": [
     {
-     "say": "The biggest jumps are from seven to eight, | and from eight to nine, | and they count four times over.",
-     "show": "The biggest jumps are from 7 to 8, | and from 8 to 9, | and they count four times over.",
-     "pause": 0.6
+     "say": "Raise all four from eight to nine, | and that's thirty-two more points.",
+     "pause": 0.45,
+     "show": "Raise all four from 8 to 9, | and that's 32 more points."
     }
    ]
   },
   {
    "id": "s4",
-   "kind": "quote",
-   "quote": "Maximum 136 points without a spouse, 128 with a spouse",
-   "source": "IRCC, CRS criteria: official languages",
+   "kind": "cards",
+   "title": "Worth training for",
+   "items": [
+    {
+     "label": "At level 8?",
+     "line": "Level 9 adds 8 points per skill"
+    }
+   ],
    "lines": [
     {
-     "say": "With a spouse, the top is one hundred twenty-eight.",
-     "pause": 0.6,
-     "show": "With a spouse, the top is 128."
+     "say": "At level eight? | Level nine is worth training for.",
+     "pause": 0.4,
+     "show": "At level 8? | Level 9 is worth training for."
     }
    ]
   }
  ],
  "ask": {
-  "text": "What level did you get in listening?",
-  "say": "What level did you get in listening?"
+  "text": "Which skill would you retest first?",
+  "say": "Which skill would you retest first?"
  },
  "follow": {
-  "text": "Follow to see where your points come from.",
-  "say": "Follow to see | where your points come from."
+  "text": "Follow to see how every point counts.",
+  "say": "Follow to see how every point counts."
  },
- "caption": "Your first language test can be worth up to 136 CRS points.\nPoints for each of the four abilities, from CLB 6 to CLB 10, for a single applicant under IRCC's CRS criteria.",
+ "caption": "Your language test can earn up to 136 CRS points.\nThe biggest jumps are level 6 to 7 and level 8 to 9, each worth 8 points per skill for a single applicant, under IRCC's CRS criteria.",
  "facts": [
   {
-   "claim": "Per-ability points and maximums",
+   "claim": "Per-skill points and maximum",
    "fact_id": "crs_first_language"
   }
  ],

@@ -1,6 +1,6 @@
 {
  "id": "jan06-education-points",
- "title": "Your education: up to 150 points",
+ "title": "Your highest degree: up to 150 points",
  "mood": "building",
  "format": "howto",
  "zone_s": 35,
@@ -21,9 +21,9 @@
    "prop": "none",
    "lines": [
     {
-     "say": "Your education alone | can be worth up to one hundred fifty points.",
+     "say": "Your highest degree | can be worth up to one hundred fifty points.",
      "pause": 0.4,
-     "show": "Your education alone | can be worth up to 150 points."
+     "show": "Your highest degree | can be worth up to 150 points."
     }
    ]
   },
@@ -38,7 +38,7 @@
     },
     {
      "n": "120",
-     "why": "Bachelor's or 3-year program"
+     "why": "Bachelor's degree"
     },
     {
      "n": "135",
@@ -53,14 +53,9 @@
    "note": "IRCC's CRS criteria",
    "lines": [
     {
-     "say": "For a single applicant, | high school is worth thirty. | A bachelor's or three-year program, one hundred twenty.",
-     "pause": 0.3,
-     "show": "For a single applicant, | high school is worth 30. | A bachelor's or 3-year program, 120."
-    },
-    {
-     "say": "A master's, one hundred thirty-five. | A doctorate, one hundred fifty.",
-     "pause": 0.3,
-     "show": "A master's, 135. | A doctorate, 150."
+     "say": "A bachelor's degree earns one hundred twenty points | for a single applicant. | A doctorate earns the most, at one hundred fifty.",
+     "pause": 0.35,
+     "show": "A bachelor's degree earns 120 points | for a single applicant. | A doctorate earns the most, at 150."
     }
    ]
   },
@@ -77,51 +72,51 @@
    "tone": "spot",
    "lines": [
     {
-     "say": "Two or more credentials, | one of them three years or longer, | earn one hundred twenty-eight.",
+     "say": "Two credentials earn one hundred twenty-eight points, | as long as one of them | took three years or more.",
      "pause": 0.4,
-     "show": "Two or more credentials, | one of them 3 years or longer, | earn 128."
+     "show": "Two credentials earn 128 points, | as long as one of them | took 3 years or more."
     }
    ]
   },
   {
    "id": "s4",
    "kind": "cards",
-   "title": "Before you count it",
+   "title": "Studied outside Canada?",
    "items": [
     {
-     "label": "Studied abroad",
-     "line": "You need an educational credential assessment"
+     "label": "You need",
+     "line": "An educational credential assessment"
     },
     {
-     "label": "With a spouse",
-     "line": "The top is 140, not 150"
+     "label": "It must be",
+     "line": "Less than 5 years old"
     }
    ],
    "lines": [
     {
-     "say": "Studied outside Canada? | You'll need an educational credential assessment. | With a spouse, the top is one hundred forty.",
-     "pause": 0.3,
-     "show": "Studied outside Canada? | You'll need an educational credential assessment. | With a spouse, the top is 140."
+     "say": "If you studied outside Canada, | your profile needs an educational credential assessment | that is less than five years old.",
+     "pause": 0.35,
+     "show": "If you studied outside Canada, | your profile needs an educational credential assessment | that is less than 5 years old."
     }
    ]
   }
  ],
  "ask": {
-  "text": "What is your highest credential?",
-  "say": "What is your highest credential?"
+  "text": "Which credential is on your profile?",
+  "say": "Which credential is on your profile?"
  },
  "follow": {
-  "text": "Follow to see where your points come from.",
-  "say": "Follow to see | where your points come from."
+  "text": "Follow for each part of your score, explained.",
+  "say": "Follow for each part of your score, | explained."
  },
- "caption": "Your education can be worth up to 150 CRS points.\nFrom 30 for high school to 150 for a doctorate, for a single applicant under IRCC's CRS criteria.",
+ "caption": "Your highest degree can be worth up to 150 CRS points.\nA bachelor's earns 120 and a doctorate 150 for a single applicant, under IRCC's CRS criteria.",
  "facts": [
   {
-   "claim": "Education points single and with spouse",
+   "claim": "Education points",
    "fact_id": "crs_education"
   },
   {
-   "claim": "ECA needed for education outside Canada",
+   "claim": "ECA under 5 years for education outside Canada",
    "fact_id": "language_ecas"
   }
  ],

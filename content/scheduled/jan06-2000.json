@@ -1,6 +1,6 @@
 {
  "id": "jan06-transferability",
- "title": "Skill transferability: the hidden 100",
+ "title": "The 100 points most people never count",
  "mood": "upbeat",
  "format": "data",
  "zone_s": 45,
@@ -21,9 +21,9 @@
    "prop": "none",
    "lines": [
     {
-     "say": "There are up to one hundred points | most people never look at.",
+     "say": "There are up to one hundred points | most people never count.",
      "pause": 0.4,
-     "show": "There are up to 100 points | most people never look at."
+     "show": "There are up to 100 points | most people never count."
     }
    ]
   },
@@ -33,37 +33,65 @@
    "title": "Skill transferability",
    "items": [
     {
-     "label": "Education + language",
+     "label": "Language + work abroad",
      "line": "up to 50"
     },
     {
-     "label": "Foreign work + language",
+     "label": "Language + education",
      "line": "up to 50"
     },
     {
      "label": "Total",
-     "line": "no more than 100"
+     "line": "up to 100"
     }
    ],
    "lines": [
     {
-     "say": "IRCC calls them skill transferability points. | They reward strong language | combined with your education or your work abroad.",
-     "pause": 0.3
+     "say": "They're called skill transferability points. | They reward strong language | with education or work abroad.",
+     "pause": 0.35
     },
     {
-     "say": "Each pair is worth up to fifty. | The total stops at one hundred.",
-     "pause": 0.3,
-     "show": "Each pair is worth up to 50. | The total stops at 100."
+     "say": "Each combination can add up to fifty points, | and the total stops at one hundred.",
+     "pause": 0.35,
+     "show": "Each combination can add up to 50 points, | and the total stops at 100."
     }
    ]
   },
   {
    "id": "s3",
+   "kind": "chalk",
+   "title": "3 years of work abroad",
+   "rows": [
+    {
+     "n": "25",
+     "why": "Level 7+ in all four, one below 9"
+    },
+    {
+     "n": "50",
+     "why": "Level 9+ in all four"
+    }
+   ],
+   "total": "",
+   "note": "IRCC's CRS criteria",
+   "lines": [
+    {
+     "say": "Three years of skilled work abroad | earns twenty-five points | with level seven or higher in every skill,",
+     "pause": 0.2,
+     "show": "3 years of skilled work abroad | earns 25 points | with level 7 or higher in every skill,"
+    },
+    {
+     "say": "and fifty with level nine.",
+     "pause": 0.35,
+     "show": "and 50 with level 9."
+    }
+   ]
+  },
+  {
+   "id": "s4",
    "kind": "reset",
    "words": [
-    "CLB",
-    "9",
-    "matters."
+    "Same",
+    "rule."
    ],
    "gold": [
     1
@@ -71,49 +99,43 @@
    "tone": "spot",
    "lines": [
     {
-     "say": "The key number is C L B nine | in all four abilities.",
+     "say": "A master's degree follows the same rule: | twenty-five or fifty points, | depending on your language level.",
      "pause": 0.4,
-     "show": "The key number is CLB 9 | in all four abilities."
+     "show": "A master's degree follows the same rule: | 25 or 50 points, | depending on your language level."
     }
    ]
   },
   {
-   "id": "s4",
-   "kind": "chalk",
-   "title": "Foreign work + language",
-   "rows": [
+   "id": "s5",
+   "kind": "cards",
+   "title": "Why level 9 matters",
+   "items": [
     {
-     "n": "25",
-     "why": "3+ years abroad, CLB 7+ in all four"
-    },
-    {
-     "n": "50",
-     "why": "3+ years abroad, CLB 9+ in all four"
+     "label": "Level 9 in all four",
+     "line": "Can double these points"
     }
    ],
-   "total": "",
-   "note": "IRCC's CRS criteria",
    "lines": [
     {
-     "say": "Three or more years of work abroad: | twenty-five points with C L B seven or more | in all four abilities. | Fifty with C L B nine in all four.",
-     "show": "3 or more years of work abroad: | 25 points with CLB 7 or more | in all four abilities. | 50 with CLB 9 in all four.",
-     "pause": 0.3
+     "say": "That's why level nine in all four skills | is worth far more than it looks.",
+     "pause": 0.35,
+     "show": "That's why level 9 in all four skills | is worth far more than it looks."
     }
    ]
   }
  ],
  "ask": {
-  "text": "Did you count your transferability points?",
-  "say": "Did you count your transferability points?"
+  "text": "Have you counted your transferability points?",
+  "say": "Have you counted your transferability points?"
  },
  "follow": {
-  "text": "Follow for the points most people overlook.",
-  "say": "Follow for the points | most people overlook."
+  "text": "Follow for the points people miss.",
+  "say": "Follow for the points people miss."
  },
- "caption": "Skill transferability: up to 100 CRS points most people never look at.\nLanguage combined with education or work abroad, up to 50 per pair, under IRCC's CRS criteria.",
+ "caption": "There are up to 100 CRS points most people never count.\nSkill transferability rewards strong language combined with education or work abroad, up to 50 per pair, under IRCC's CRS criteria.",
  "facts": [
   {
-   "claim": "Transferability 100 max, 50 per pair, foreign work with language 25/50",
+   "claim": "Transferability 100 max, 50 per pair, 25/50 tiers",
    "fact_id": "crs_transferability"
   }
  ],
