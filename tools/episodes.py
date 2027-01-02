@@ -531,6 +531,8 @@ def posts(site, posted, entries, now, text='message', when='created_time', platf
                 bp = json.loads((ROOT / name[3:]).read_text())
                 nxt = day[i + 1][0] if i + 1 < len(day) else 24
                 if not hour <= now.hour < min(nxt, hour + 2) or blueprint.tag(bp) in posted or log.get(blueprint.tag(bp)) == now.date().isoformat(): continue
+                from policy_watch import held
+                if (why := held(blueprint.sources(bp))): print(f'{blueprint.tag(bp)} paused:', why); continue   # Ian's yes never skips a source hold
                 return [(blueprint.tag(bp), blueprint.caption(bp), lambda bp=bp: blueprint.video(bp, approved=True), HOME + bp.get('link', ''))]
             title, cap, link = POST[name]
             nxt = day[i + 1][0] if i + 1 < len(day) else 24
